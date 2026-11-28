@@ -770,7 +770,7 @@ export function LeaderOrb(props: { lang: string; rank: number | null; need: numb
     <button type="button" ref={ref} className={`r10-orb${join ? ' join' : ''}`} id="meOrb" data-still={still ? '1' : '0'}
       aria-label={`${tx.orbLabel}${props.rank ? ` · #${props.rank}` : ''}`}
       onPointerDown={props.onWarm} onClick={join ? props.onFace : props.onOpen}>
-      <span className="r10-orbc">
+      <span className={`r10-orbc${props.rank && !join ? ' r10-orbc-rk' : ''}`}>
         <i className="r10-orbhl" aria-hidden="true" />
         <span className="r10-orb3d" aria-hidden="true">
           <i className="r10-orbsh" />
