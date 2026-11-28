@@ -36,6 +36,7 @@ const COPY = {
     next: 'ถัดไป', pickType: 'เลือกประเภท...', pasteMaps: 'วางลิงก์ Maps...', mapsOk: 'กรุงเทพฯ',
     s2: 'ของแถมสมาชิก', s2s: 'ไม่บังคับ เลือกทีหลังได้', no: 'ยังไม่มีของแถม', noS: 'ลงร้านอย่างเดียวก่อน', yes: 'เพิ่มของแถม', yesS: 'คนแวะร้านมากขึ้น',
     tw: 'ท็อปปิ้งฟรี 1 อย่าง', tc: 'เมื่อซื้อครบ ฿150', lim: 'ต่อวันไม่เกิน', photo: 'รูปของแถม',
+    terms: ['การลงร้านถือว่ายอมรับ', 'ข้อตกลงพาร์ทเนอร์', 'ของกริ๊ง!'],
     nudge: 'เพิ่มของแถมทีหลังได้ทุกเมื่อ ร้านที่มีของแถมมีคนแวะมากกว่า', pause: 'พักร้านได้ทุกเมื่อ แจ้งล่วงหน้า 2 วัน', submit: 'ลงร้านฟรี', sending: 'กำลังส่ง…',
     doneH: 'ได้รับร้านของคุณแล้ว', doneS: 'กริ๊ง! จะทักกลับทาง LINE ภายใน 24 ชั่วโมง', doneQr: 'พร้อมส่งสติ๊กเกอร์ QR ของร้านให้คุณ', doneBtn: 'กลับไปที่กริ๊ง!',
     kinds: { cafe: 'คาเฟ่', dessert: 'ของหวาน', bar: 'บาร์', restaurant: 'ร้านอาหาร', stay: 'โฮสเทล / เกสต์เฮาส์' },
@@ -64,6 +65,7 @@ const COPY = {
     next: 'Next', pickType: 'Pick a type...', pasteMaps: 'Paste Maps link...', mapsOk: 'Bangkok',
     s2: 'Member treat', s2s: 'Optional. Decide later if you like', no: 'No treat for now', noS: 'Just list my place', yes: 'Add a treat', yesS: 'Brings more visits',
     tw: 'One free topping', tc: 'With any ฿150 order', lim: 'Most per day', photo: 'Treat photo',
+    terms: ['By listing, you agree to Kring’s ', 'partner terms', ''],
     nudge: 'Add a treat any time. Places with a treat get more visits.', pause: 'Pause any time with 2 days’ notice', submit: 'List my place free', sending: 'Sending…',
     doneH: 'Your place is in', doneS: 'Kring will message you on LINE within 24 hours', doneQr: 'with your free QR sticker', doneBtn: 'Back to Kring',
     kinds: { cafe: 'Café', dessert: 'Dessert', bar: 'Bar', restaurant: 'Restaurant', stay: 'Hostel / guesthouse' },
@@ -363,7 +365,8 @@ export function mountApply(root: HTMLElement) {
         h('div', { class: 'ap-sh' }, h('div', { class: 'n' }, '2 / 2'), h('h2', {}, t.s2), h('p', {}, t.s2s)),
         h('div', { class: 'ap-opts', role: 'radiogroup', 'aria-label': t.s2 }, optNo, optYes), panel, file,
         h('p', { class: 'ap-nudge' }, t.nudge), top),
-      h('div', { class: 'ap-bot2' }, h('p', { class: 'ap-pz' }, svg(I.pause), t.pause), send)));
+      h('div', { class: 'ap-bot2' }, h('p', { class: 'ap-pz' }, svg(I.pause), t.pause),
+        h('p', { class: 'ap-terms', id: 'apTerms' }, t.terms[0], h('a', { href: '/partner-terms', target: '_blank', rel: 'noopener' }, t.terms[1]), t.terms[2]), send)));
     window.scrollTo(0, 0);
   }
 

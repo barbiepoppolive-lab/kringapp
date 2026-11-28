@@ -138,3 +138,5 @@ html, body { margin: 0; background: var(--ap-bg); color: var(--ap-coco); overscr
 /* short phones (iPhone SE): keep the pinned button clear of the copy */
 @media (max-height: 700px) { .ap-copy { bottom: 160px; } .ap-bot { bottom: calc(env(safe-area-inset-bottom) + 84px); } .ap-tabs { padding-top: 6px; } }
 .ap-in input:focus-visible { outline: none; }
+.ap-terms { margin: -4px 0 10px; text-align: center; font-size: 12px; color: var(--ap-mute); }
+.ap-terms a { color: var(--ap-coco70); text-decoration: underline; text-underline-offset: 2px; }
