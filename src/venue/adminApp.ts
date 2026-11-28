@@ -41,7 +41,7 @@ type Social = { id: string; subreddit: string; thread_url: string; thread_title:
   status: 'pending' | 'sending' | 'sent' | 'skipped'; send_mode: 'api' | 'manual' | null; final_text: string | null; result_url: string | null; error: string | null;
   created_at: string; sent_at: string | null };
 type SStatus = { sent_today: number; max_per_day: number; next_allowed_at: string; kring_allowed: boolean };
-type App = { id: string; venue_name: string; owner_name: string; line_id: string | null; phone: string | null; category: string; band: number;
+type App = { id: string; venue_name: string; owner_name: string | null; line_id: string | null; phone: string | null; category: string; band: number;
   band1_discount_thb: number | null; band1_min_bill_thb: number | null; city: string; district: string | null; maps_url: string; referral_host_code: string | null;
   created_at: string; photo_b64: string | null; kind: string | null; treat_text: string | null; extra_photos_b64: string[]; licensed_stay?: boolean | null };
 type Stat = { venue_id: string; name: string; area: string; status: 'live' | 'paused'; approved_at: string; approved_by: string; referral_host_code: string | null;
@@ -1058,8 +1058,8 @@ async function replyQueue() {
 }
 
 // ───────────────────────────── New venue queue ─────────────────────────────
-const CAT_OF: Record<string, string> = { cafe: 'coffee', dessert: 'coffee', casual: 'food', restaurant: 'food', rooftop: 'food', studio: 'classes', experience: 'fun', stay: 'stay' };
-const KIND_LABEL: Record<string, string> = { cafe: 'Café', restaurant: 'Restaurant', dessert: 'Dessert', stay: 'Place to stay' };
+const CAT_OF: Record<string, string> = { bar: 'fun', cafe: 'coffee', dessert: 'coffee', casual: 'food', restaurant: 'food', rooftop: 'food', studio: 'classes', experience: 'fun', stay: 'stay' };
+const KIND_LABEL: Record<string, string> = { cafe: 'Café', restaurant: 'Restaurant', dessert: 'Dessert', bar: 'Bar', stay: 'Place to stay' };
 const VENUE_CHIPS: Chip[] = [
   ['Photos unclear', 'The photos are not clear enough. Please send a clear shopfront photo.', 'รูปยังไม่ชัดพอ รบกวนส่งรูปหน้าร้านที่ชัดๆ มาใหม่อีกครั้งครับ'],
   ['Outside our areas', 'Your place is outside the areas Kring covers for now.', 'ตอนนี้ร้านของคุณยังอยู่นอกย่านที่กริ๊ง!ให้บริการครับ'],
@@ -1092,7 +1092,7 @@ function welcomeActions(venueId: string, owner: Owner, previewBox?: HTMLElement)
   return el('div', { class: 'stack' }, main,
     lid ? btn('ghost full', [ic('copy'), 'Copy message only'], () => void copyMsg(), { id: 'copyLine' }) : null,
     el('div', { class: 'two', style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
-      el('a', { class: 'btn ghost', href: standLink(venueId) + '&f=sticker', target: '_blank', rel: 'noopener', id: 'dlSticker-' + venueId }, ic('print'), 'Door sticker'),
+      el('a', { class: 'btn ghost', href: standLink(venueId) + '&f=sticker', target: '_blank', rel: 'noopener', id: 'dlSticker-' + venueId }, ic('print'), 'QR sticker'),
       el('a', { class: 'btn ghost', href: standLink(venueId) + '&f=stand', target: '_blank', rel: 'noopener', id: 'dlStand-' + venueId }, ic('print'), 'A6 stand')));
 }
 
@@ -1100,7 +1100,7 @@ function venueApproved(venueId: string, owner: Owner, next: () => void) {
   const prev = el('div', {});
   const s = el('div', { class: 'scr' },
     el('div', { class: 'okhero', id: 'pinCard' }, el('div', { class: 'ic' }, ic('party')), el('h1', { style: 'font-size:28px' }, `${owner.name} is live`),
-      el('p', { class: 'dim', style: 'margin:6px 0 0' }, owner.practice ? 'Practice listing · hidden from Deals' : 'Now showing in Deals')),
+      el('p', { class: 'dim', style: 'margin:6px 0 0' }, owner.practice ? 'Practice listing · hidden from Deals' : (owner.dealEn || owner.dealTh) ? 'Now showing in Deals' : 'Listed · no treat, so no Deals card')),
     el('div', { class: 'sec' }, 'Welcome message (Thai + English, English shown)'), prev,
     el('div', { style: 'margin-top:14px' }, welcomeActions(venueId, owner, prev)),
     el('div', { style: 'margin-top:14px' }, btn('go big full', ['Next', ic('chev')], next, { id: 'venueNext' })));
@@ -1112,8 +1112,8 @@ function appBody(a: App, api: QApi): HTMLElement {
   const sel = (id: string, opts: readonly string[], v: string) => { const s = el('select', { id }); for (const o of opts) s.append(el('option', { value: o, selected: o === v }, o)); return s; };
   const area = sel('area-' + a.id, V5_AREAS, (V5_AREAS as readonly string[]).includes(a.district || '') ? a.district! : 'Bangkok');
   const cat = sel('cat-' + a.id, ['coffee', 'food', 'classes', 'fun', 'stay'], CAT_OF[a.kind || a.category] || 'coffee');
-  const hoursEn = el('input', { id: 'hoursEn-' + a.id, placeholder: '08:00–18:00 daily' });
-  const hoursTh = el('input', { id: 'hoursTh-' + a.id, placeholder: '08:00–18:00 (Thai)' });
+  const hoursEn = el('input', { id: 'hoursEn-' + a.id, placeholder: 'Optional · e.g. 08:00–18:00 daily' });
+  const hoursTh = el('input', { id: 'hoursTh-' + a.id, placeholder: 'Optional · 08:00–18:00 (Thai)' });
   const dealEn = el('input', { id: 'dealEn-' + a.id });
   const dealTh = el('input', { id: 'dealTh-' + a.id });
   if (a.treat_text) { const tr = splitTreat(a.treat_text); dealTh.value = tr.th; dealEn.value = tr.en; }
@@ -1139,8 +1139,9 @@ function appBody(a: App, api: QApi): HTMLElement {
   const reject = btn('out-bad big', [ic('x'), 'Reject'], undefined, { id: 'reject-' + a.id });
   approve.onclick = async () => {
     msg.replaceChildren(); app.querySelectorAll('label .err').forEach((n) => n.remove());
-    if (hoursTh.value.trim().length < 3) return err(hoursTh, 'Fill in the opening hours (Thai)');
-    if (hoursEn.value.trim().length < 3) return err(hoursEn, 'Fill in the opening hours (English)');
+    // m253: hours are optional (the new form no longer asks; empty = "see Google Maps"); a treat is optional too
+    if (hoursTh.value.trim() && hoursTh.value.trim().length < 3) return err(hoursTh, 'Opening hours (Thai): at least 3 characters, or leave empty');
+    if (hoursEn.value.trim() && hoursEn.value.trim().length < 3) return err(hoursEn, 'Opening hours (English): at least 3 characters, or leave empty');
     flushWrite(); approve.disabled = reject.disabled = true; approve.replaceChildren('Working…');
     try {
       const up = await uploadPhotos(a.id, photos, files.files);
@@ -1168,19 +1169,20 @@ function appBody(a: App, api: QApi): HTMLElement {
     a.extra_photos_b64?.length ? el('div', { class: 'pgrid', style: 'margin:-4px 0 14px' }, ...a.extra_photos_b64.map((b) => el('img', { src: `data:image/jpeg;base64,${b}`, alt: '' }))) : null,
     el('div', { class: 'row' }, el('h2', { class: 'grow', style: 'font-size:26px' }, a.venue_name), pill(KIND_LABEL[a.kind || ''] || a.category, 'p')),
     el('div', { class: 'facts' },
-      el('span', { class: 'fact' }, el('b', {}, a.owner_name)),
+      a.owner_name ? el('span', { class: 'fact' }, el('b', {}, a.owner_name)) : null,
       a.line_id ? el('span', { class: 'fact' }, 'LINE ', el('b', {}, a.line_id)) : null,
       a.phone ? el('a', { class: 'fact', href: 'tel:' + a.phone }, a.phone) : null,
       a.referral_host_code ? el('span', { class: 'fact' }, ic('link'), 'Ref ', el('b', {}, a.referral_host_code)) : null,
       el('a', { class: 'fact', href: a.maps_url, target: '_blank', rel: 'noopener' }, ic('open'), [a.district, a.city].filter(Boolean).join(', ') || 'Map'),
       el('span', { class: 'fact' }, ic('clock'), ago(a.created_at))),
-    a.treat_text ? el('div', { class: 'card', style: 'margin-top:12px' }, el('div', { class: 'faint xs' }, 'TREAT · THEIR WORDS'), el('div', { style: 'margin-top:4px;font-weight:600' }, a.treat_text)) : null,
+    a.treat_text ? el('div', { class: 'card', style: 'margin-top:12px' }, el('div', { class: 'faint xs' }, 'TREAT · THEIR WORDS'), el('div', { style: 'margin-top:4px;font-weight:600' }, a.treat_text))
+      : a.kind ? el('div', { class: 'card', style: 'margin-top:12px', id: 'noTreat-' + a.id }, el('div', { class: 'faint xs' }, 'TREAT'), el('div', { style: 'margin-top:4px;font-weight:600' }, 'No treat for now · just listing (leave the deal boxes empty to list without a Deals card)')) : null,
     a.licensed_stay ? el('p', { class: 'okc sm' }, '✓ Owner ticked "licensed to take guests"') : null,
     el('div', { class: 'sec' }, 'Shown in the app'),
     el('div', { class: 'stack' },
       el('div', { class: 'g2' }, el('label', { class: 'f' }, 'Area', area), el('label', { class: 'f' }, 'Deals category', cat)),
       el('div', { class: 'g2' }, el('label', { class: 'f' }, 'Hours (English)', hoursEn), el('label', { class: 'f' }, 'Hours (Thai)', hoursTh)),
-      el('label', { class: 'f' }, 'Deal (English) · baht, no percent', dealEn),
+      el('label', { class: 'f' }, 'Deal (English) · baht, no percent · empty = no treat', dealEn),
       el('label', { class: 'f' }, 'Deal (Thai)', dealTh),
       el('div', { class: 'g2' }, el('label', { class: 'f' }, 'Thai name (optional)', nameTh), el('label', { class: 'f' }, 'Link name (stand QR)', slug)),
       el('label', { class: 'f' }, 'More photos (up to 3)', files),
@@ -1577,12 +1579,17 @@ async function venueDetail(id: string) {
           el('div', { style: 'margin-top:14px' }, btn('pri full', [ic('copy'), 'Copy PIN + link'], () => void navigator.clipboard?.writeText(`PIN ${pin}\n${link}`).then(() => toast('Copied', { ms: 1500 })))));
       } catch (e) { toast(errText(e)); }
     }),
-    el('a', { class: 'li', href: standLink(id) + '&f=sticker', target: '_blank', rel: 'noopener', id: 'dlSticker-' + id }, el('span', { class: 'ic' }, ic('print')), el('span', { class: 'grow' }, el('b', {}, 'Door sticker 10 cm')), ic('open')),
+    el('a', { class: 'li', href: standLink(id) + '&f=sticker', target: '_blank', rel: 'noopener', id: 'dlSticker-' + id }, el('span', { class: 'ic' }, ic('print')), el('span', { class: 'grow' }, el('b', {}, 'QR sticker + QR (PNG / PDF)'), el('span', { class: 's', id: 'qrSignups-' + id }, 'Sign-ups from its QR: …')), ic('open')),
     el('a', { class: 'li', href: standLink(id) + '&f=stand', target: '_blank', rel: 'noopener', id: 'dlStand-' + id }, el('span', { class: 'ic' }, ic('print')), el('span', { class: 'grow' }, el('b', {}, 'A6 stand (PDF)')), ic('open')),
     actionLi('pause', live ? 'Pause venue' : 'Resume venue', live ? 'Hides it from members' : 'Shows it to members again', 'toggle-' + id, async () => {
       if (live && !confirm(`Pause ${s.name}?`)) return;
       await rpc('kr8_admin_set_venue_live', { p_venue: id, p_live: !live }).catch((e) => toast(errText(e))); void refresh();
     }, live));
+  void rpc<{ venue_id: string; signups: number; face_checked: number }[]>('kr8_admin_venue_signups').then((rows) => {
+    const r = rows.find((x) => x.venue_id === id);
+    const n = document.getElementById('qrSignups-' + id);
+    if (n) n.textContent = `Sign-ups from its QR: ${r?.signups ?? 0} (${r?.face_checked ?? 0} face-checked)`;
+  }).catch(() => undefined);
   const sc = el('div', { class: 'scr' },
     el('div', { class: 'row', style: 'margin:6px 0 16px' }, el('a', { class: 'icb', href: '#listings', 'aria-label': 'Back', id: 'venueBack' }, ic('back')),
       el('div', { class: 'grow' }, el('h1', { style: 'font-size:24px' }, s.name), el('div', { class: 'dim sm' }, `${s.area} · approved ${bkkTime(s.approved_at)} by ${s.approved_by}`)),

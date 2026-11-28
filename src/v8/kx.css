@@ -1400,3 +1400,10 @@
 .v8-app-root .bx-skr em { margin-left: auto; width: 46px; height: 11px; border-radius: 6px; background: rgba(255,214,120,.14); }
 @media (prefers-reduced-motion: no-preference) { .v8-app-root .bx-skel { animation: bxSkel 1.6s ease-in-out infinite; } }
 @keyframes bxSkel { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+/* m253 (28 Nov): a partner place's page (QR sticker): its treat, and "Join Kring" for visitors */
+.v8-app-root .kx-vtreat { position: relative; z-index: 6; margin: 14px 16px 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 18px;
+  background: linear-gradient(135deg, #1f1640, #2a1238); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.v8-app-root .kx-vtreat .ph { width: 48px; height: 48px; border-radius: 12px; flex: none; background: #0d0c14 center / cover no-repeat; display: grid; place-items: center; font-style: normal; font-size: 22px; }
+.v8-app-root .kx-vtreat small { display: block; font: 700 0.72rem var(--kx-j); color: #ffc44d; }
+.v8-app-root .kx-vtreat b { display: block; font: 800 0.95rem var(--kx-j); color: #fff; line-height: 1.3; }
+.v8-app-root .kx-btn.kx-join { background: #ff4fa3; box-shadow: 0 10px 28px rgba(255,79,163,.3); }

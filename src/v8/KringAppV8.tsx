@@ -2968,7 +2968,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     try {
       const q = new URLSearchParams(location.search);
       const pid = q.get('place');
-      if (pid && /^[0-9a-f-]{36}$/.test(pid)) kxOpenPlace(pid);
+      // m253: a partner's QR sticker opens that place's own page (?place=<venue slug>&src=v_<slug>); a uuid = a Kring place
+      if (pid && (/^[0-9a-f-]{36}$/.test(pid) || /^[a-z0-9-]{3,40}$/.test(pid))) kxOpenPlace(pid);
     } catch { /* ignore */ }
     const ref = v5StoredRef();
     if (/^k[0-9]{5,7}$/.test(ref)) kxRefName(ref).then((n) => { if (n) setKxInviter(n); }).catch(() => undefined);
@@ -3712,15 +3713,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     try { const u = new URL(location.href); u.searchParams.delete('v'); u.searchParams.delete('src'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch { /* ignore */ }
     setSheet(null);
   };
-  // door sticker QR: kringapp.com/app/?place=<slug> → that place in Deals
-  const placeLinkRef = useRef<string | null>((() => { try { return new URLSearchParams(location.search).get('place'); } catch { return null; } })());
-  useEffect(() => {
-    const id = placeLinkRef.current;
-    if (!id || !deals.length) return;
-    placeLinkRef.current = null;
-    openReelPlace({ dealId: id } as NonNullable<V8FeedItem['place']>);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deals.length]);
+  // door sticker QR kringapp.com/app/?place=<slug>: since m253 (28 Nov) it opens the place's own page (see the ?place effect above)
 
   const openReelPlace = (place: NonNullable<V8FeedItem['place']>) => {
     setDealCat('all');
@@ -8161,6 +8154,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <PlacePage key={kxPlaceId} L={L} Lf={Lf} lang={lang} id={kxPlaceId} toast={showToast} onBack={() => setSheet(null)} half={kxPlaceHalf.half} preview={kxPlaceHalf.preview}
             shareUrl={(id) => withRef(`${location.origin}${import.meta.env.BASE_URL}?place=${encodeURIComponent(id)}`, getMyRef())}
             shareLink={(url, name) => void shareNow(url, shareText(shareLang, 'place', name))}
+            signedIn={signedIn || !!v5Uid} onJoin={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}
             onPost={(p) => requireSignInForAction(() => kxPostAt(p))} />
         )}
         {sheet === 'help' && (

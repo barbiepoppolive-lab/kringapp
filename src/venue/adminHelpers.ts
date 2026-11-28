@@ -62,6 +62,21 @@ export function lineMessage(o: { name: string; contact?: string | null; link: st
   const hi = base ? `สวัสดีครับ คุณ${base}` : 'สวัสดีครับ';
   const th = o.dealTh || o.dealEn || '';
   const en = o.dealEn || o.dealTh || '';
+  // m253 (28 Nov): a place listed without a treat gets the short welcome (no pass / staff steps)
+  if (!th && !en) return [
+    `${hi} 🎉 ยินดีต้อนรับร้าน ${o.name} สู่กริ๊ง!ครับ`,
+    o.practice ? 'ตอนนี้เป็นร้านทดลอง (ยังไม่แสดงในแอป) ลองใช้ได้เต็มที่ครับ' : 'ร้านของคุณขึ้นในแอปกริ๊ง!แล้วครับ',
+    'สมาชิกแท็กร้านคุณในรีลได้ และทุกคลิปจะอยู่บนหน้าร้านของคุณในแอป',
+    'สติ๊กเกอร์ QR ของร้านจะส่งให้ฟรี ลูกค้าสแกนแล้วเห็นหน้าร้านคุณบนกริ๊ง!ทันที',
+    'อยากเพิ่มของแถมให้สมาชิกเมื่อไหร่ ทักมาทาง LINE นี้ได้เลยครับ ร้านที่มีของแถมมีคนแวะมากกว่า',
+    '',
+    `Hello${enName ? ' ' + enName : ''}! Welcome to Kring, ${o.name} 🎉`,
+    o.practice ? 'You are a practice listing for now (not shown in the app yet), so try it as much as you like.' : 'Your place is now live in the Kring app.',
+    'Members can tag your place in their Reels, and every clip stays on your page in the app.',
+    'Your free Kring QR sticker is on its way: guests scan it and see your page on Kring.',
+    'Want to add a treat for members any time? Just message us here. Places with a treat get more visits.',
+    '— Barbie · Founder, KRING',
+  ].join('\n');
   return [
     `${hi} 🎉 ยินดีต้อนรับร้าน ${o.name} สู่กริ๊ง!ครับ`,
     o.practice ? 'ตอนนี้เป็นร้านทดลอง (ยังไม่แสดงในแอป) ลองใช้ได้เต็มที่ครับ' : 'ร้านของคุณขึ้นในแอปกริ๊ง!แล้วครับ',

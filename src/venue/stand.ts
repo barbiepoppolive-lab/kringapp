@@ -1,7 +1,9 @@
 /**
  * Print files for one partner venue: kringapp.com/app/stand.html?v=<slug>[&f=stand|sticker]
  *  · A6 counter stand (105 × 148 mm, 300 dpi) with the venue's own QR → /app/?v=<slug>&src=stand (STAFF SWIPE, D-10NOV-C)
- *  · 10 cm round door sticker with a QR → /app/?place=<slug> (the venue's page in the app)
+ *  · Kring QR sticker (9 × 11 cm, m253 28 Nov) with the place's own QR → /app/?place=<slug>&src=v_<slug>: the place's page in the
+ *    app (its name, member clips, its treat, "Join Kring"); sign-ups from it are counted per place (kr8_admin_venue_signups)
+ *  · the bare QR as a PNG, for the place's own menu or poster
  * Drawn on a canvas with the app's own fonts (Thai shapes correctly), then wrapped in a PDF by jsPDF. Public page: the
  * owner opens it from the welcome LINE message; it only reads kr8_stand_info (name, area, treat).
  * Copy rules: Thai first with English under it, treat in baht or a free item, no percent, no yellow.
@@ -24,7 +26,7 @@ export function standUrl(slug: string, origin = location.origin): string {
   return `${origin}${basePath()}?v=${encodeURIComponent(slug)}&src=stand`;
 }
 export function placeUrl(slug: string, origin = location.origin): string {
-  return `${origin}${basePath()}?place=${encodeURIComponent(slug)}`;
+  return `${origin}${basePath()}?place=${encodeURIComponent(slug)}&src=v_${encodeURIComponent(slug)}`;
 }
 
 function drawQr(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number) {
@@ -120,26 +122,41 @@ export function drawStand(v: Info, origin = location.origin): HTMLCanvasElement 
   return c;
 }
 
-/** 10 cm round door sticker, 1181 × 1181 px (transparent outside the circle). */
+const KINK = '#0B0A12', KBLUE = '#3440E0';
+
+/** Kring QR sticker, 9 × 11 cm (1063 × 1299 px at 300 dpi), white with rounded corners: logo, place name, its own QR, one line. */
 export function drawSticker(v: Info, origin = location.origin): HTMLCanvasElement {
-  const S = mm(100);
-  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const W = mm(90), H = mm(110);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d')!;
-  const R = S / 2;
-  const grad = g.createLinearGradient(0, 0, S, S); grad.addColorStop(0, ORANGE); grad.addColorStop(1, PINK);
-  g.fillStyle = grad; g.beginPath(); g.arc(R, R, R, 0, Math.PI * 2); g.fill();
-  g.fillStyle = CREAM; g.beginPath(); g.arc(R, R, R - 70, 0, Math.PI * 2); g.fill();
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.save(); g.globalCompositeOperation = 'multiply'; rings(g, R, 215, 40, 14); g.restore();
-  g.fillStyle = INK; g.font = `800 64px ${EN}`; g.fillText('Kring partner', R, 330);
-  g.fillStyle = PINK; g.font = `700 42px ${TH}`; g.fillText('ร้านพาร์ทเนอร์กริ๊ง!', R, 390);
-  const qs = 470; drawQr(g, placeUrl(v.id, origin), R - qs / 2, 425, qs);
-  g.fillStyle = INK; g.font = `700 36px ${TH}`; g.fillText('สแกนดูร้านเราในแอป', R, 960);
-  g.fillStyle = DIM; g.font = `600 30px ${EN}`; g.fillText('Scan to see us on Kring', R, 1002);
-  // white text on the ring: the venue name
-  g.fillStyle = '#fff'; g.font = `800 34px ${TH}`;
-  const name = (v.name_th || v.name).slice(0, 28);
-  g.fillText(name, R, S - 22);
+  g.fillStyle = '#fff'; roundRect(g, 0, 0, W, H, 70); g.fill();
+  g.strokeStyle = 'rgba(11,10,18,.08)'; g.lineWidth = 4; roundRect(g, 2, 2, W - 4, H - 4, 68); g.stroke();
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  // logo: interlocking blue + pink rings, "Kring"
+  g.lineWidth = 15;
+  g.strokeStyle = KBLUE; g.beginPath(); g.arc(112, 128, 44, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = PINK; g.beginPath(); g.arc(160, 128, 44, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = KBLUE; g.beginPath(); g.arc(112, 128, 44, -0.55, 0.55); g.stroke();
+  g.fillStyle = KINK; g.font = `800 76px ${EN}`; g.fillText('Kring', 228, 154);
+  g.textAlign = 'right'; g.fillStyle = DIM; g.font = `700 40px ${TH}`; g.fillText('กริ๊ง!', W - 70, 150);
+  // place name
+  g.textAlign = 'center'; g.fillStyle = KINK; g.font = `800 62px ${TH}`;
+  let y = lines(g, v.name_th || v.name, W / 2, 285, W - 140, 70, 2);
+  if (v.name_th && v.name_th !== v.name) { g.fillStyle = DIM; g.font = `600 36px ${EN}`; y = lines(g, v.name, W / 2, y - 14, W - 160, 44, 1); }
+  // the place's own QR
+  const qs = 640, qx = (W - qs) / 2, qy = Math.max(y + 10, 330);
+  drawQr(g, placeUrl(v.id, origin), qx, qy, qs);
+  // one line, Thai with small English under it (print for a Thai counter)
+  g.fillStyle = KINK; g.font = `800 50px ${TH}`; g.fillText('สแกนดูร้านเราบนกริ๊ง!', W / 2, qy + qs + 78);
+  g.fillStyle = DIM; g.font = `600 32px ${EN}`; g.fillText('Scan to see us on Kring', W / 2, qy + qs + 124);
+  return c;
+}
+
+/** The place's QR alone (1200 × 1200 px, white margin), for menus and posters. */
+export function drawQrOnly(v: Info, origin = location.origin): HTMLCanvasElement {
+  const S = 1200; const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+  drawQr(g, placeUrl(v.id, origin), 60, 60, S - 120);
   return c;
 }
 
@@ -175,6 +192,7 @@ async function boot() {
   if (!v) { app.replaceChildren(el('p', { class: 'err', id: 'standErr' }, tx(['ไม่พบร้านนี้ หรือร้านยังไม่ได้รับอนุมัติ', 'This venue is not found or not approved yet']))); return; }
   await fontsReady();
   const stand = drawStand(v), sticker = drawSticker(v);
+  const hasTreat = !!(v.deal_en || v.deal_th);   // the A6 stand is the treat stand: places without a treat get the QR sticker only
   const base = `kring-${v.id}`;
   const card = (id: string, title: TxPair, sub: TxPair, cv: HTMLCanvasElement, pdf: () => void, pngName: string) => {
     cv.className = 'preview'; cv.id = id + 'Canvas';
@@ -186,14 +204,17 @@ async function boot() {
   };
   const s1 = card('stand', ['ป้ายตั้งโต๊ะ A6', 'A6 counter stand'], ['10.5 × 14.8 ซม. · 300 dpi · วางที่เคาน์เตอร์', '10.5 × 14.8 cm · 300 dpi · for the counter'], stand,
     () => void toPdf(stand, 105, 148, base + '-stand-A6'), base + '-stand-A6');
-  const s2 = card('sticker', ['สติกเกอร์ประตู กลม 10 ซม.', '10 cm round door sticker'], ['พิมพ์บนสติกเกอร์ แล้วตัดตามเส้นวงกลม', 'Print on sticker paper and cut along the circle'], sticker,
-    () => void toPdf(sticker, 100, 100, base + '-door-sticker-10cm', true), base + '-door-sticker-10cm');
+  const s2 = card('sticker', ['สติ๊กเกอร์ QR กริ๊ง! 9 × 11 ซม.', 'Kring QR sticker, 9 × 11 cm'], ['QR ของร้านนี้ เปิดหน้าร้านในแอปกริ๊ง! พิมพ์บนสติ๊กเกอร์แล้วตัดตามขอบ', 'This place’s own QR, opens its page on Kring. Print on sticker paper and cut along the edge'], sticker,
+    () => void toPdf(sticker, 90, 110, base + '-qr-sticker'), base + '-qr-sticker');
+  const qrOnly = drawQrOnly(v);
+  const s3 = card('qronly', ['QR ของร้านอย่างเดียว', 'The QR on its own'], ['ใส่ในเมนูหรือโปสเตอร์ของร้าน', 'For the place’s menu or poster'], qrOnly,
+    () => void toPdf(qrOnly, 60, 60, base + '-qr'), base + '-qr');
   app.replaceChildren(
     el('header', { class: 'top' }, el('b', {}, 'Kring'), el('span', {}, tx(['ไฟล์พิมพ์ของร้าน', 'Print files for your place']))),
     el('h1', {}, v.name_th || v.name), v.name_th && v.name_th !== v.name ? el('p', { class: 'muted' }, v.name) : '',
     v.practice ? el('p', { class: 'note', id: 'practiceTag' }, tx(['ร้านทดลอง · ยังไม่แสดงในแอป แต่สแกนและสไลด์ได้จริง', 'Practice listing · not shown in the app yet, but scanning and sliding work'])) : '',
     el('p', { class: 'muted' }, tx(['ร้านพิมพ์ทั่วไปพิมพ์ได้ หรือพิมพ์เองบนกระดาษ A4 แล้วตัด', 'Any print shop can print these, or print on A4 at home and cut'])),
-    ...(first === 'sticker' ? [s2, s1] : [s1, s2]),
+    ...(hasTreat ? (first === 'sticker' ? [s2, s3, s1] : [s1, s2, s3]) : [s2, s3]),
   );
   document.documentElement.dataset.ready = '1';
 }

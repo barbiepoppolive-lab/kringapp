@@ -1143,6 +1143,8 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Top': 'ท็อป',
     'No Reels here yet. Be the first.': 'ยังไม่มีรีลที่นี่ โพสต์เป็นคนแรกเลย',
     'Post a Reel here': 'โพสต์รีลที่นี่',
+    'Treat for Kring members': 'ของแถมสำหรับสมาชิกกริ๊ง!',
+    'Join Kring': 'เข้าร่วมกริ๊ง!',
     'Photo': 'รูป',
     'This place isn’t on Kring any more.': 'สถานที่นี้ไม่อยู่บนกริ๊ง! แล้ว',
     'Your code is on the way': 'โค้ดกำลังมา',

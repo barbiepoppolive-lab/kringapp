@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './kx.css';
 import { cleanPlaceName, distM, fmtDist, fmtN, isMapsLink, KX_AREAS, mapsUrl, parseMapsCoords, togglePick } from './kxLogic';
-import { kxAddPlace, kxMemberAddPlace, kxPhoton, kxPlacePage, kxSearchPlaces, placePhoto, type KxPlace, type KxPlacePage, type KxPlaceReel, type KxSavedReel } from './v5Kx';
+import { isPlaceUuid, kxAddPlace, kxMemberAddPlace, kxPhoton, kxPlacePage, kxSearchPlaces, kxVenuePage, placePhoto, type KxPlace, type KxPlacePage, type KxPlaceReel, type KxSavedReel } from './v5Kx';
 import { signReelPaths } from './v5Reel';
 import { kxArea } from './v5Strings';
 import { lineOut } from './invite';
@@ -296,7 +296,9 @@ export function PlacePage(props: { L: Tx; Lf: Txf; lang: string; id: string; onB
   /** audit 18 Nov: the app's one-tap share (LINE picker inside LINE, copy without a share sheet). Without it: the phone's share sheet. */
   shareLink?: (url: string, name: string) => void;
   /** polish #3: opened from a Reel's 📍 pin: a half-sheet over the Reel, filled at once with what the pin already knows */
-  half?: boolean; preview?: { name_en: string; name_th: string | null; area: string } | null }) {
+  half?: boolean; preview?: { name_en: string; name_th: string | null; area: string } | null;
+  /** m253: signed-out visitors on a partner place's page (its QR sticker) get a "Join Kring" button */
+  signedIn?: boolean; onJoin?: () => void }) {
   const { L, Lf } = props;
   const [d, setD] = useState<KxPlacePage | null | undefined>(undefined);
   const [tab, setTab] = useState<'top' | 'recent'>('top');
@@ -306,7 +308,7 @@ export function PlacePage(props: { L: Tx; Lf: Txf; lang: string; id: string; onB
   useEffect(() => {
     let dead = false;
     setD(undefined);
-    kxPlacePage(props.id).then((r) => {
+    (isPlaceUuid(props.id) ? kxPlacePage(props.id) : kxVenuePage(props.id)).then((r) => {
       if (dead) return;
       setD(r);
       const paths = [...(r?.top || []), ...(r?.recent || [])].map((x) => x.poster_path);
@@ -341,11 +343,16 @@ export function PlacePage(props: { L: Tx; Lf: Txf; lang: string; id: string; onB
   const p = d.place;
   const list = tab === 'top' ? d.top : d.recent;
   const hero = placePhoto(p.photo_url) || (d.top[0] && posters[d.top[0].poster_path]) || '';
-  const dist = pos ? distM(pos.lat, pos.lng, p.lat, p.lng) : null;
+  const dist = pos && p.lat != null && p.lng != null ? distM(pos.lat, pos.lng, p.lat, p.lng) : null;
+  const ven = d.venue || null;
+  const treat = ven?.treat || null;
+  const treatWords = treat ? (props.lang === 'th' ? (treat.deal_th || treat.deal_en) : (treat.deal_en || treat.deal_th)) : '';
+  const placeUuid = isPlaceUuid(p.id) ? p.id : null;   // a venue not linked to a Kring place yet: no "Post a Reel here"
+  const mapsHref = ven?.maps_url || (p.lat != null && p.lng != null ? mapsUrl(p.lat, p.lng) : '');
   const cols: KxPlaceReel[][] = [[], []];
   list.forEach((r, i) => cols[i % 2].push(r));
   const share = async () => {
-    const url = props.shareUrl(p.id);
+    const url = props.shareUrl(ven ? ven.id : p.id);
     if (props.shareLink) { props.shareLink(url, props.lang === 'th' ? (p.name_th || p.name_en) : p.name_en); return; }
     try {
       const out = lineOut(url);   // face-fixes: opened from LINE → the friend lands in the real browser
@@ -374,8 +381,14 @@ export function PlacePage(props: { L: Tx; Lf: Txf; lang: string; id: string; onB
             <b><i className="kx-live" />{Lf('{0} here now', String(d.here_now))}</b>
           </>
         ) : <b className="dimb">{d.reels_count === 1 ? L('1 Reel here') : Lf('{0} Reels here', fmtN(d.reels_count))}</b>}
-        <a className="kx-mp" id="kxOpenMaps" href={mapsUrl(p.lat, p.lng)} target="_blank" rel="noopener noreferrer">{L('Open in Maps')}</a>
+        {mapsHref ? <a className="kx-mp" id="kxOpenMaps" href={mapsHref} target="_blank" rel="noopener noreferrer">{L('Open in Maps')}</a> : null}
       </div>
+      {treat && treatWords ? (
+        <div className="kx-vtreat" id="kxVenueTreat">
+          {treat.img ? <i className="ph" style={{ backgroundImage: `url('${treat.img}')` }} /> : <i className="ph em">✨</i>}
+          <div><small>{L('Treat for Kring members')}</small><b>{treatWords}</b></div>
+        </div>
+      ) : null}
       <div className="kx-seg">
         <button type="button" className={tab === 'top' ? 'on' : ''} onClick={() => setTab('top')}>{L('Top')}</button>
         <button type="button" className={tab === 'recent' ? 'on' : ''} onClick={() => setTab('recent')}>{L('Recent')}</button>
@@ -396,9 +409,13 @@ export function PlacePage(props: { L: Tx; Lf: Txf; lang: string; id: string; onB
       )}
       {p.photo_credit && placePhoto(p.photo_url) ? <p className="kx-photoby">{L('Photo')}: {p.photo_credit}</p> : null}
       <div className="kx-fd" />
-      <button type="button" className="kx-btn kx-fab" id="kxPostHere" onClick={() => props.onPost({ id: p.id, name_en: p.name_en, name_th: p.name_th, area: p.area, kr_area: p.kr_area, photo_url: p.photo_url, lat: p.lat, lng: p.lng })}>
-        ＋ {L('Post a Reel here')}
-      </button>
+      {ven && !props.signedIn && props.onJoin ? (
+        <button type="button" className="kx-btn kx-fab kx-join" id="kxVenueJoin" onClick={props.onJoin}>{L('Join Kring')}</button>
+      ) : placeUuid ? (
+        <button type="button" className="kx-btn kx-fab" id="kxPostHere" onClick={() => props.onPost({ id: placeUuid, name_en: p.name_en, name_th: p.name_th, area: p.area, kr_area: p.kr_area, photo_url: p.photo_url, lat: p.lat ?? 0, lng: p.lng ?? 0 })}>
+          ＋ {L('Post a Reel here')}
+        </button>
+      ) : null}
       {open ? <ReelViewer L={L} reel={open} onClose={() => setOpen(null)} /> : null}
     </>
   );

@@ -183,10 +183,19 @@ export async function kxMemberAddPlace(name: string, area: string, mapsUrl: stri
   }
 }
 export const kxAddPlace = (p: KxPlace) => rpc<string>('kr8_add_place', { p_name_en: p.name_en, p_name_th: p.name_th, p_area: p.area, p_lat: p.lat, p_lng: p.lng, p_osm_ref: p.osm_ref || null });
-export interface KxPlacePage { place: { id: string; name_en: string; name_th: string | null; area: string; kr_area: string; lat: number; lng: number; photo_url: string | null; photo_credit: string | null };
-  reels_count: number; here_now: number; faces: string[]; top: KxPlaceReel[]; recent: KxPlaceReel[] }
+export interface KxPlacePage { place: { id: string; name_en: string; name_th: string | null; area: string; kr_area: string; lat: number | null; lng: number | null; photo_url: string | null; photo_credit: string | null };
+  reels_count: number; here_now: number; faces: string[]; top: KxPlaceReel[]; recent: KxPlaceReel[];
+  /** m253: a partner place's own page (QR sticker kringapp.com/app/?place=<slug>&src=v_<slug>) */
+  venue?: KxVenueInfo }
+export interface KxVenueInfo { id: string; place_id: string | null; maps_url: string | null; kind: string | null;
+  treat: { id: string; deal_en: string | null; deal_th: string | null; img: string | null } | null }
 export interface KxPlaceReel { id: string; poster_path: string; video_path: string; likes: number; name: string }
 export const kxPlacePage = (id: string) => rpc<KxPlacePage | null>('kr8_place_page', { p_id: id });
+export const isPlaceUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+/** A partner venue slug (kr8_venues.id), e.g. "baan-rim-nam". */
+export const isVenueSlug = (id: string) => /^[a-z0-9-]{3,40}$/.test(id) && !isPlaceUuid(id);
+/** m253: a partner place's page by its venue slug (public). Same shape as kr8_place_page plus `venue`. */
+export const kxVenuePage = (slug: string) => rpc<KxPlacePage | null>('kr8_venue_page', { p_slug: slug });
 export interface KxFeedExtra { post_id: string; tiktok: string | null; places: { id: string; name_en: string; name_th: string | null; photo_url: string | null; area: string; here_now: number }[] }
 export const kxFeedExtras = (ids: string[]) => (ids.length ? rpc<KxFeedExtra[]>('kr8_feed_extras', { p_posts: ids.slice(0, 100) }) : Promise.resolve([] as KxFeedExtra[]));
 /** "/app/media/places/x.jpg" → same-site URL (works on previews too); https URLs as they are. */
