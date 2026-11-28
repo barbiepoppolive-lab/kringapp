@@ -19,7 +19,7 @@ import { rvArea, rvLangs } from './rvLabels';
 import { rvHeroIn } from './rvMotion';
 import { RingGlyph, SocialPills } from './V5KxCard';
 import { GenderChip } from './V5Gender';
-import { AskText } from './askTr';
+import { AskText, useAskTr } from './askTr';
 import { ProfileBadges } from './badges';
 import { FriendVerifyNote, fvMarkShown, fvShownToday } from './V5Unverified';
 import type { V5Profile } from './v5Live';
@@ -45,18 +45,20 @@ const IcPeople = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 
 /** "#tags" in a caption, coloured pink / cyan in turn. Returns React nodes (never raw HTML). */
 /** S (15 Nov): Reel caption, 2 lines then "…more" (เพิ่มเติม); tap opens it in place. Hashtags muted (they sit in the 2 lines). */
-export function ReelCaption(props: { text: string; L: Tx }) {
+export function ReelCaption(props: { text: string; L: Tx; id?: string }) {
+  // 29 Nov (founder: "the app is not getting auto translated"): the caption shows in the reader's app language (kr8-ask-translate, kind r)
+  const text = useAskTr('r', props.id || '', props.text) || props.text;
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (el && !open) setLong(el.scrollHeight > el.clientHeight + 2);
-  }, [props.text, open]);
-  if (!props.text) return null;
+  }, [text, open]);
+  if (!text) return null;
   return (
     <div className={`cap reel-cap${open ? ' open' : ''}`} data-act="caption">
-      <div ref={ref} className="reel-cap-t">{hlTags(props.text)}</div>
+      <div ref={ref} className="reel-cap-t">{hlTags(text)}</div>
       {long && !open ? <button type="button" className="reel-more" onClick={(e) => { e.stopPropagation(); setOpen(true); }}>…{props.L('more')}</button> : null}
     </div>
   );
@@ -271,7 +273,7 @@ export function GoReelPlayer(props: {
                 {r.place ? (
                   <button type="button" className="go-place" data-go="place" onClick={() => props.onPlace?.(r.place!.id)}><IcPin /><span>{props.lang === 'th' && r.place.name_th ? r.place.name_th : r.place.name_en}</span></button>
                 ) : null}
-                {r.body ? <ReelCaption text={r.body} L={L} /> : null}
+                {r.body ? <ReelCaption text={r.body} L={L} id={r.id} /> : null}
                 {r.people && r.people.length ? (
                   <p className="go-with" data-go="with">{L('with')}{r.people.map((p) => <button type="button" key={p.user_id} onClick={() => props.onProfile(p.user_id)}>@{p.first_name}</button>)}</p>
                 ) : null}

@@ -5044,7 +5044,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         );
                         return p.area ? <span className="reel-pin area" data-act="area"><RvPin /><b>{kxArea(lang, p.area, L)}</b></span> : null;
                       })() : null}
-                      {p.video ? <ReelCaption text={p.cap || ''} L={L} /> : <div className="cap">{p.cap}</div>}
+                      {p.video ? <ReelCaption text={p.cap || ''} L={L} id={p.id} /> : <div className="cap">{p.cap}</div>}
                       {p.video && goPeople[p.id]?.length ? (
                         <p className="go-with" data-act="with">{L('with')}{goPeople[p.id].map((x) => <button type="button" key={x.user_id} onClick={() => void openProfile(x.user_id)}>@{x.first_name}</button>)}</p>
                       ) : null}
