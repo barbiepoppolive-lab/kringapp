@@ -12,6 +12,10 @@ import { useEffect, useRef, useState } from 'react';
 import './comments.css';
 import { commentReasonText } from './commentStrings';
 import { postAgo } from './postTime';
+import { useAskTr } from './askTr';
+
+/** 29 Nov: a comment in the reader's app language (kr8-ask-translate, kind c); the original shows until it is ready */
+function CBody(props: { id: string; text: string; skip?: boolean }) { return <>{useAskTr('c', props.id, props.text, props.skip) || props.text}</>; }
 import {
   v5CommentAdd, v5CommentDelete, v5CommentReply, v5CommentReport, v5CommentsSetOff, v5ReelComments,
   type V5Comment, type V5Comments,
@@ -118,7 +122,7 @@ export function CommentsSheet(props: {
               style={c.photo ? { backgroundImage: `url('${c.photo}')` } : undefined}>{c.photo ? null : initial(c.official ? 'K' : c.name)}</button>
             <div className="kc-main">
               <div className="kc-who"><b>{c.official ? L('Kring Team') : c.name}</b><span>{postAgo(c.at)}</span></div>
-              <p className="kc-body" dir="auto">{c.parent_id && c.to_name ? <span className="kc-to">@{c.to_name} </span> : null}{c.body}</p>
+              <p className="kc-body" dir="auto">{c.parent_id && c.to_name ? <span className="kc-to">@{c.to_name} </span> : null}<CBody id={c.id} text={c.body} skip={c.mine} /></p>
               {!props.readOnly && can !== 'signin' && reportId !== c.id ? (
                 <div className="kc-acts">
                   {can === 'ok' ? (

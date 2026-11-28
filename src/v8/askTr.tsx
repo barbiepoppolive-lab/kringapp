@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { hasThai, mostlyEnglish } from './askThai';
 
 /** q / qd / a = Ask BKK texts; b (0183) = a member's bio, o (m240) = a member's own profile question (id = the member's user_id) */
-export type TrKind = 'q' | 'qd' | 'a' | 'b' | 'o';
+export type TrKind = 'q' | 'qd' | 'a' | 'b' | 'o' | 'r' | 'c';   // 29 Nov: r = Reel / photo caption (post id), c = Reel comment
 type Entry = { text: string | null; done: boolean };
 const cache = new Map<string, Entry>();
 const subs = new Set<() => void>();
