@@ -1,4 +1,3 @@
-import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 vi.mock('./boardPhotos', () => ({ boardPhoto: () => null, ensureBoardPhotos: () => Promise.resolve(), useBoardPhotosVer: () => 0 }));

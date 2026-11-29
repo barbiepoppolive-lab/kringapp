@@ -387,7 +387,7 @@ export function RingsSheet(props: { L: Tx; Lf: Txf; d: RingsChipData; mine: bool
         {props.mine && props.onHistory ? (
           <button type="button" className="mc-row" id="meSheetRings" onClick={go(props.onHistory)}>
             <span className="mc-e" aria-hidden="true"><RingGlyph /></span>
-            <span className="mc-t"><b>{d.rings === null ? '…' : Lf(d.rings === 1 ? '1 Ring' : '{0} Rings', fmtN(d.rings))}</b><small>{L('From likes, Reels and tasks')}</small></span>
+            <span className="mc-t"><b>{d.rings === null ? '…' : Lf(d.rings === 1 ? '1 Ring' : '{0} Rings', fmtN(d.rings))}</b><small>{L('From likes, Reels, tasks and friends')}</small></span>
             <Go t={L('History')} />
           </button>
         ) : null}
@@ -426,7 +426,8 @@ export function myChipData(kx: KxCardExtras | null | undefined, hook: WeekHookDa
     const up = week.rows?.find((r) => (r.all_rank || r.rank) === rank - 1);
     if (up) gap = { n: Math.max(1, up.rings - week.me.rings + 1), to: rank - 1 };
   }
-  return { rings: kx ? kx.lifetime ?? 0 : null, rank, tasks, gap, top: hook.top, claim: (tasks?.ready ?? 0) + (kx?.prizes ?? 0), prizes: kx?.prizes ?? 0,
+  // 30 Nov (sheet 07): the chip and the Rings sheet show this week's Rings (the board number), not the lifetime total
+  return { rings: kx ? week?.me?.rings ?? kx.week ?? 0 : null, rank, tasks, gap, top: hook.top, claim: (tasks?.ready ?? 0) + (kx?.prizes ?? 0), prizes: kx?.prizes ?? 0,
     near: rank ? hook.near ?? null : null, needs: hook.needs ?? null };
 }
 

@@ -31,7 +31,7 @@ describe('Me tab rv4 A: skyline head + one line', () => {
   it('25 Nov chip: ◎ Rings · 🔥 tasks done today · 🏆 rank (no 🏆 part when unranked); the big Rings box is gone', () => {
     me({ weekHook: hook(), chipTasks: { ...tasks, ready: 0 } });
     const c = document.getElementById('meChip')!;
-    expect(c.textContent).toContain('420');
+    expect(c.textContent).toContain('31');   // 30 Nov (sheet 07): this week's Rings, not the lifetime 420
     expect(c.textContent).toContain('🔥3');
     expect(c.textContent).not.toContain('🏆');   // 25 Nov: no "🏆 –" next to the week badge
     expect(document.getElementById('meChipBadge')).toBeNull();
@@ -48,7 +48,7 @@ describe('Me tab rv4 A: skyline head + one line', () => {
     me({ weekHook: hook({ rank: 3, prize: 600 }), chipTasks: tasks, week, onRanking, onRings, onTasks, onClaimTasks });
     open();
     const sh = document.getElementById('meRingsSheet')!.textContent || '';
-    for (const t of ['#3 this week', '38 Rings to #2', '#1 wins ฿1,500', '420 Rings', 'From likes, Reels and tasks', '3 of 4 today', 'Leaderboard', 'History', 'Tasks', 'Claim 1 Ring'])
+    for (const t of ['#3 this week', '38 Rings to #2', '#1 wins ฿1,500', '120 Rings', 'From likes, Reels, tasks and friends', '3 of 4 today', 'Leaderboard', 'History', 'Tasks', 'Claim 1 Ring'])
       expect(sh, t).toContain(t);
     fireEvent.click(document.getElementById('meSheetClaim')!);
     expect(onClaimTasks).toHaveBeenCalled();

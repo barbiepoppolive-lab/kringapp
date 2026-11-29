@@ -68,7 +68,10 @@
 .v8-app-root .cn-share { display: flex; justify-content: space-around; gap: 6px; }
 .v8-app-root .cn-share button { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: #fff; font: 600 0.78rem var(--kx-j); cursor: pointer; min-width: 60px; }
 .v8-app-root .cn-share i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); font: 800 1.1rem var(--kx-j); font-style: normal; }
-.v8-app-root .cn-share i.ln { color: #06C755; } .v8-app-root .cn-share i.fb { color: #4a8cff; }
+.v8-app-root .cn-share i.ln { color: #06C755; } .v8-app-root .cn-share i.ln svg { width: 26px; height: 26px; } .v8-app-root .cn-share i.fb { color: #4a8cff; font-size: 1.3rem; }
+.v8-app-root .cn-share button span { white-space: nowrap; }
+/* 30 Nov audit: sheets clear the bottom tab bar (Got it was hidden on 412x915) */
+.v8-app-root .cn-sh { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .v8-app-root .cn-tip { margin: 14px 0 0; text-align: center; color: rgba(255,255,255,.6); font: 600 0.8rem/1.4 var(--kx-j); }
 
 /* Rewards: prizes tabs + Weekly 50 card */

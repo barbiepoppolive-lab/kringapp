@@ -7,7 +7,6 @@
  */
 import { useEffect, useRef } from 'react';
 import './inviteWelcome.css';
-import { LineLogo } from './V5Sheets';
 import { useJoinGo } from './JoinPrompt';
 import { v5LogClient } from './v5Live';
 
@@ -41,7 +40,7 @@ export function inviterShort(name: string): string {
 }
 const CREDIT: Record<'th' | 'en', (n: string) => string> = {
   en: (n) => `Do the 5-second face scan, then daily tasks on 3 days, and ${n} gets credit for bringing you.`,
-  th: (n) => `สแกนหน้า 5 วินาที แล้วทำภารกิจรายวันครบ 3 วัน ${n} จะได้เครดิตที่ชวนคุณมา`,
+  th: (n) => `สแกนหน้า 5 วินาที แล้วทำภารกิจรายวันให้ครบ 3 วัน ${n} จะได้แต้มชวนเพื่อน`,
 };
 const SEEN = (code: string) => `kr8_iw_seen:${code}`;
 export function inviteSeen(code: string): boolean { try { return localStorage.getItem(SEEN(code)) === '1'; } catch { return false; } }
@@ -64,29 +63,31 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const logged = useRef(false);
   useEffect(() => { if (!logged.current) { logged.current = true; v5LogClient('invite_welcome', 'shown', 'card'); } }, []);
   const look = () => { v5LogClient('invite_welcome', 'look', 'card'); p.onLook(); };
+  // 30 Nov (founder sheet 12 C): full-screen Bangkok skyline, the inviter's face, "Join <name> on Kring", one green LINE button, the credit line
+  const lk = p.lang === 'th' ? 'th' : p.lang === 'en' ? 'en' : null;
+  const V3 = { en: { h: (n: string) => `Join ${n} on Kring`, s: 'Join free, post short clips of your Bangkok and get seen.', line: 'Continue with LINE', look: 'Watch Reels first' },
+               th: { h: (n: string) => `มาเล่นกริ๊ง! กับ ${n}`, s: 'สมัครฟรี โพสต์คลิปสั้นๆ มุมกรุงเทพฯ ของคุณ ให้คนได้เห็น', line: 'เข้าสู่ระบบด้วย LINE', look: 'ดูรีลก่อน' } };
+  const v = lk ? V3[lk] : null;
   return (
-    <div className="iw" id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
+    <div className="iw iw2" id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-      <div className="iw-card">
-        <Face inviter={p.inviter} cls="iw-face" />
-        <p className="iw-k">{tx.k(name)}</p>
-        <h2 className="iw-h" id="iwH">{tx.h}</h2>
-        <p className="iw-s">{tx.s}</p>
-        {p.faces.length >= 3 ? (
-          <div className="iw-ok"><i>{p.faces.slice(0, 3).map((f, i) => <img key={i} src={f} alt="" />)}</i>{tx.ok}</div>
-        ) : <div className="iw-ok">{tx.ok}</div>}
+      <p className="iw2-logo" aria-hidden="true">{p.lang === 'th' ? 'กริ๊ง!' : 'กริ๊ง! Kring'}</p>
+      <div className="iw2-body">
+        <div className="iw2-faces">
+          {p.faces[0] ? <img className="iw2-side" src={p.faces[0]} alt="" /> : null}
+          <Face inviter={p.inviter} cls="iw2-face" />
+          {p.faces[1] ? <img className="iw2-side" src={p.faces[1]} alt="" /> : null}
+        </div>
+        <h2 className="iw2-h" id="iwH">{v ? v.h(name) : tx.k(name)}</h2>
+        <p className="iw2-s">{v ? v.s : tx.s}</p>
         {lineOn ? (
-          <button type="button" className="iw-line" id="iwLine" disabled={busy} onClick={() => void go('line')}>
-            <span className="iw-lg" aria-hidden="true"><LineLogo /></span>{tx.line}
-          </button>
+          <button type="button" className="iw2-line" id="iwLine" disabled={busy} onClick={() => void go('line')}>{v ? v.line : tx.line}</button>
         ) : (
-          <button type="button" className="iw-line iw-plain" id="iwMore" disabled={busy} onClick={p.onFallback}>{tx.line}</button>
+          <button type="button" className="iw2-line" id="iwMore" disabled={busy} onClick={p.onFallback}>{v ? v.line : tx.line}</button>
         )}
         {goog && <button type="button" className="iw-g" id="iwGoogle" disabled={busy} onClick={() => void go('google')}>{tx.google}</button>}
-        <button type="button" className="iw-look" id="iwLook" onClick={look}>{tx.look}</button>
-        <p className="iw-fine">{tx.fine}</p>
-        {/* rules v3 (29 Nov, screen 12 C): what makes the inviter's friend count */}
-        {CREDIT[p.lang === 'th' ? 'th' : 'en'] ? <p className="iw-fine iw-credit" id="iwCredit">{CREDIT[p.lang === 'th' ? 'th' : 'en'](name)}</p> : null}
+        {lk ? <p className="iw2-credit" id="iwCredit">{CREDIT[lk](name).split(name).map((x, i, arr) => <span key={i}>{x}{i < arr.length - 1 ? <b>{name}</b> : null}</span>)}</p> : <p className="iw2-credit">{tx.fine}</p>}
+        <button type="button" className="iw2-look" id="iwLook" onClick={look}>{v ? v.look : tx.look}</button>
       </div>
     </div>
   );

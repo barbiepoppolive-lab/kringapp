@@ -29,12 +29,15 @@ const PHRASINGS: Record<string, [string, string]> = {
   bestie: ['สตรีคเพื่อนซี้เริ่มยังไง', 'how does the bestie streak work'],
   b5: ['ห้าโมงเย็นต้องโพสต์อะไร', 'what should I post at 5pm'],
   orb: ['ลีดเดอร์บอร์ดอยู่ไหน', 'where is the leaderboard'],
+  friend_rings: ['ลิงก์ชวนเพื่อนได้อะไร', 'what do I get when I invite a friend'],
+  connectors: ['บอร์ดคอนเนคเตอร์คืออะไร', 'what is the connectors board'],
+  rising50: ['ดาวรุ่ง 50 ได้อะไร', 'what do I get for 50 rings'],
 };
 
 describe('Kring Helper FAQ matcher', () => {
   it('has the 25 approved FAQs (18 + 6 for Retention 10 + m259 reel_face) with unique ids and 6 chips', () => {
-    expect(HELP_FAQS).toHaveLength(25);
-    expect(new Set(HELP_FAQS.map((f) => f.id)).size).toBe(25);
+    expect(HELP_FAQS).toHaveLength(28);   // + rules v3: friend_rings, connectors, rising50
+    expect(new Set(HELP_FAQS.map((f) => f.id)).size).toBe(28);
     expect(HELP_CHIPS).toHaveLength(6);
     for (const id of HELP_CHIPS) expect(faqById(id)?.chipTh).toBeTruthy();
     expect(Object.keys(PHRASINGS).sort()).toEqual(HELP_FAQS.map((f) => f.id).sort());
@@ -84,14 +87,14 @@ describe('T-392 FAQ truth check: answers match the code', () => {
   const en = (id: string, r?: Record<string, number>) => faqAnswer(faqById(id)!, false, r);
   const th = (id: string, r?: Record<string, number>) => faqAnswer(faqById(id)!, true, r);
   it('prize_win: the best Reel of each day counts (board v2), with the ladder, floor and Founding Local from the rules', () => {
-    expect(en('prize_win')).toBe('Every week the top 8 on the board share ฿4,400 (฿1,500 for #1). You need at least 25 Rings, your best Reel of each day counts, and Reels with you in them. The first 50 members with an approved Reel also get ฿100 (Founding Local).');
+    expect(en('prize_win')).toBe('Every week the top 8 on the board share ฿3,000 (฿1,200 for #1). You need at least 25 Rings, your best Reel of each day counts, and Reels with you in them. The first 50 members with an approved Reel also get ฿100 (Founding Local).');
     expect(th('prize_win')).toContain('นับรีลที่ดีที่สุดของแต่ละวัน');
     expect(th('prize_win')).toMatch(/ครับ$/);
     for (const t of [en('prize_win'), th('prize_win')]) expect(t).not.toMatch(/\{|best 2|2 รีล/);
   });
   it('prize_win follows a config change without a code edit', () => {
     const t = en('prize_win', { best_reels: 2, min_rings_for_paid_seat: 30, prize_4: 0, founding_on: 0 });
-    expect(t).toContain('top 3 on the board share ฿3,000');
+    expect(t).toContain('top 3 on the board share ฿2,150');   // rules v3 ladder 1200 + 550 + 400
     expect(t).toContain('at least 30 Rings');
     expect(t).not.toContain('Founding Local');
   });

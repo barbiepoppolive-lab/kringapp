@@ -17,7 +17,7 @@ import { signReelPaths } from './v5Reel';
 import { RingToast, rulesVariant, WinSheet, winRules } from './V5KxRules';
 import { BackIcon, Crown, InfoIcon, Medal, PlusIcon, ShareIcon, type Tone } from './BoardArt';
 import { rankDelta, seenRankAtStart } from './prizeRace';
-import { DailyTopStrip, FairPlaySheet, NewcomersLeague } from './V5Ret10';
+import { FairPlaySheet, NewcomersLeague } from './V5Ret10';
 import { dailyStore, openHowItWorks, r10Tx } from './ret10';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { lineOut, refCode } from './invite';
@@ -238,6 +238,10 @@ export function boardCopy(lang: string) {
     top: (d: number | null) => (th ? (d ? `คุณอันดับ 1 · นำ ${fmtN(d)} ริง` : 'คุณอันดับ 1') : (d ? `You’re #1 · ${fmtN(d)} ${d === 1 ? 'Ring' : 'Rings'} ahead` : 'You’re #1')),
     chase: (rank: number, need: number, to: number) => (th ? `อันดับ ${rank} · อีก ${fmtN(need)} ริงถึงอันดับ ${to}` : `#${rank} · ${fmtN(need)} ${need === 1 ? 'Ring' : 'Rings'} to #${to}`),
     rankOnly: (rank: number) => (th ? `อันดับ ${rank}` : `#${rank}`),
+    // 30 Nov (sheet 02): "You’re #2 · 247 Rings · 134 to #1", one line at 360–412 px
+    chase2: (rank: number, rings: number, need: number, to: number) => (th ? `คุณอยู่อันดับ ${rank} · ${fmtN(rings)} ริง · อีก ${fmtN(need)} ถึงอันดับ ${to}` : `You’re #${rank} · ${fmtN(rings)} Rings · ${fmtN(need)} to #${to}`),
+    floor: (rank: number, rings: number, need: number) => (th ? `คุณอยู่อันดับ ${rank} · ${fmtN(rings)} ริง · ขาดอีก ${fmtN(need)} ริง` : `You’re #${rank} · ${fmtN(rings)} Rings · ${fmtN(need)} to qualify`),
+    unranked: (seat: number | null, prize: number) => (seat ? (th ? `ที่ ${seat} ยังว่าง · ${baht(prize)} · โพสต์คลิปเลย` : `Seat #${seat} is open · ${baht(prize)} · post a Reel`) : (th ? 'ยังไม่ติดบอร์ด · โพสต์คลิปเลย' : 'Not on the board yet · post a Reel')),
     share: th ? 'แชร์' : 'Share',
     myReel: th ? 'คลิปของฉัน' : 'My Reel',
     myRank: th ? 'อันดับของฉัน' : 'My rank',
@@ -383,8 +387,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   const elig = (r: KxRankRow, short = false) => (r.needs && r.is_me ? <em className="rka-elig">{short   // r13: the podium card is narrow → short line ("+17 to qualify"), clamped to 2 lines
     ? (lang === 'th' ? `อีก ${fmtN(Math.max(1, r.needs - r.rings))} ริงมีสิทธิ์` : `+${fmtN(Math.max(1, r.needs - r.rings))} to qualify`)
     : Lf('{0} more Rings to be eligible', fmtN(Math.max(1, r.needs - r.rings)))}</em> : null);
-  // 20 Nov (founder): a prize seat under the Rings floor shows its prize greyed with "25 Rings to unlock" (payout needs the floor too)
-  const unlock = (r: KxRankRow | undefined) => (r && r.needs && !r.paid ? <small className="rv5-unlock">{lang === 'th' ? `ต้องมี ${fmtN(r.needs)} ริง` : `${fmtN(r.needs)} Rings to unlock`}</small> : null);
+  // 30 Nov (sheet 02): prize amounts stay clean; the prize line explains the 25-Ring minimum
   // 20 Nov: one thin blue→pink line per row = my Rings against the rank just above me
   const progLine = (r: KxRankRow) => { const up = rows.find((x) => x.rank === r.rank - 1); const pct = up && up.rings > 0 ? Math.max(4, Math.min(100, Math.round((r.rings * 100) / up.rings))) : 100; return <i className="rv5-prog" aria-hidden="true"><b style={{ width: `${pct}%` }} /></i>; };
   // plain render functions (not components): the countdown re-render must not remount rows
@@ -405,7 +408,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
         {progLine(r)}
       </span>
       {r.prize > 0 && r.all_rank <= paid
-        ? <span className={`kx-pz${r.paid ? '' : ' off'}`} data-prize={r.prize}>{baht(r.prize)}{unlock(r)}</span>
+        ? <span className="kx-pz" data-prize={r.prize}>{baht(r.prize)}</span>
         : <span className="kx-tl" />}
     </div>
   );
@@ -462,11 +465,11 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   // board-1 v3: the pinned row is ONE line ("You’re #1 · 54 Rings ahead" / "#4 · 6 Rings to #3"); the bar only while chasing the next rank
   const pin = ((): { text: React.ReactNode; chase: boolean; pct: number } => {
     const gp = data?.gap;
-    if (!gp || !gp.rank) return { text: <>{own.l1}{own.l2 ? <> · {own.l2}</> : null}</>, chase: false, pct: 0 };
+    if (!gp || !gp.rank) return { text: own.key === 'review' ? <>{own.l1} · {own.l2}</> : C.unranked(gp?.target?.open && gp.target.prize > 0 ? gp.target.rank : null, gp?.target?.prize ?? 0), chase: false, pct: 0 };
     if (gp.state === 'top') return { text: C.top(gp.behind?.diff ?? null), chase: false, pct: 100 };
-    if (gp.state === 'floor' || (prog.below && gp.rings > 0)) return { text: `${C.rankOnly(gp.rank)} · ${Lf('{0} more Rings for a prize seat', fmtN(prog.need))}`, chase: true, pct: prog.pct };
+    if (gp.state === 'floor' || (prog.below && gp.rings > 0)) return { text: C.floor(gp.rank, gp.rings, prog.need), chase: true, pct: prog.pct };
     const t = gp.target;
-    if (t && t.need > 0) return { text: C.chase(gp.rank, t.need, t.rank), chase: true, pct: Math.max(6, Math.min(96, Math.round((gp.rings * 100) / (gp.rings + t.need)))) };
+    if (t && t.need > 0) return { text: C.chase2(gp.rank, gp.rings, t.need, t.rank), chase: true, pct: Math.max(6, Math.min(96, Math.round((gp.rings * 100) / (gp.rings + t.need)))) };
     return { text: C.rankOnly(gp.rank), chase: false, pct: 0 };
   })();
   const delta = props.myId && data?.gap?.rank ? rankDelta(seenRankAtStart(props.myId), data.week_start, data.gap.rank) : null;
@@ -486,7 +489,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
           {/* 22 Nov founder: after the close, anyone can replay last week's top 10 (opens the week-close celebration, everyone view) */}
 <div className="bx-hrow">
           <button type="button" className="bx-lw" id="kxLastWeek" onClick={() => window.dispatchEvent(new Event('kr8:lastweek'))}>
-            🏆 {lang === 'th' ? 'ผลสัปดาห์ที่แล้ว' : 'Last week’s winners'} <b aria-hidden="true">›</b>
+            🏆 {lang === 'th' ? 'ผู้ชนะสัปดาห์ที่แล้ว' : 'Last week’s winners'} <b aria-hidden="true">›</b>
           </button>
           {props.prizesSlot || null}</div>
           <div className="cn-tabs three" id="kxBoardTabs" role="tablist">
@@ -497,7 +500,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
         </div>
         <button type="button" className="bx-i" id="kxWinOpen" aria-label={L('How to win')} onClick={() => (tab === 1 || tab === 2 ? setConnHow(true) : props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))}><InfoIcon /></button>
       </div>
-      {tab === 0 ? <DailyTopStrip lang={lang} onPerson={(id) => setMath(id)} /> : null}
+      {/* 30 Nov (sheet 02): no daily top-3 bar on the board; the daily bonus rule stays in the ⓘ How it works sheet */}
       {tab === 2 ? <Rising50Board lang={lang} d={rise} onPerson={(id) => props.onPerson(id)} onPost={props.onPost} /> : tab === 1 ? <ConnBoard lang={lang} d={conn} onPerson={(id) => props.onPerson(id)} onInvite={() => props.onInviteFriend?.()} /> : data === null && !err ? <BoardSkeleton /> : err ? <p className="kx-empty pad">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : (
         <>
           <div className="bx-pod" id="kxPodium">
@@ -521,7 +524,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
                   </div>
                   <span className="bx-nm">{r ? (r.is_me ? L('You') : r.first_name) : L('Your spot?')}</span>
                   {r ? Score({ r, cls: 'bx-r' }) : <span className="bx-r none">&nbsp;</span>}
-                  {pz > 0 ? <b className={`bx-pz${r && !r.paid ? ' off' : ''}`} data-prize={pz}>{baht(pz)}{unlock(r)}</b> : <b className="bx-pz none">&nbsp;</b>}
+                  {pz > 0 ? <b className="bx-pz" data-prize={pz}>{baht(pz)}</b> : <b className="bx-pz none">&nbsp;</b>}
                   <i className={`bx-pool p${rank}`} aria-hidden="true" />
                 </div>
               );
@@ -594,7 +597,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
         ) : null}
         {props.onShareWin && props.myId && data ? (
           <button type="button" className="bx-swin" id="kxShareWinOpen" lang={lang === 'th' ? 'th' : 'en'} onClick={props.onShareWin}>
-            <ShareIcon />{lang === 'th' ? 'แชร์รับริง' : 'Share & win Rings'} ›
+            <ShareIcon />{lang === 'th' ? 'แชร์ลุ้นริง' : 'Share & win Rings'} ›
           </button>
         ) : null}
         <button type="button" className={`bx-cta${share ? ' share' : ' post'}`} id="kxBoardCta" data-act={share ? 'share' : 'post'} aria-busy={latest === undefined}

@@ -13,6 +13,7 @@ const T: Record<string, string> = {
     '{0} Rings': '{0} 个 Ring',
     '1 Ring': '1 个 Ring',
     'From likes, Reels and tasks': '来自点赞、Reels 和任务',
+    'From likes, Reels, tasks and friends': '来自点赞、Reels、任务和好友',
     '{0} of {1} today': '今天 {0}/{1}',
     'Leaderboard': '排行榜',
     'History': '记录',

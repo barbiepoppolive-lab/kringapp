@@ -16,13 +16,13 @@ export const RINGS = {
   opens_day_cap: 30,
   best_reels: 1,   // 15 Nov founder rule: only each member's best Reel counts (live kr8_rings_config.best_reels = 1)
   board_size: 10,
-  prize_1: 1500,
-  prize_2: 900,
-  prize_3: 600,
-  prize_4: 500,
-  prize_5: 400,
-  prize_6: 250,
-  prize_7: 150,
+  prize_1: 1200,   // rules v3 (founder 29 Nov): 1200/550/400/300/200/150/100/100 = ฿3,000; the server value wins when loaded
+  prize_2: 550,
+  prize_3: 400,
+  prize_4: 300,
+  prize_5: 200,
+  prize_6: 150,
+  prize_7: 100,
   prize_8: 100,
   prize_9: 0,
   prize_10: 0,
@@ -59,4 +59,4 @@ export function weeklyLadder(r: Partial<RingsRules> = RINGS): number[] {
   return out;
 }
 export const weeklySeats = (r?: Partial<RingsRules>) => weeklyLadder(r).length;          // 8
-export const weeklyTotal = (r?: Partial<RingsRules>) => sumBaht(weeklyLadder(r));        // 4400
+export const weeklyTotal = (r?: Partial<RingsRules>) => sumBaht(weeklyLadder(r));        // 3000 (rules v3)

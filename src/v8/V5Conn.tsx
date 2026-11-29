@@ -9,6 +9,7 @@ import { kxConnMe, kxConnProfile, kxLastWeekWinners, kxRising50, type KxConnMe, 
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { fmtN } from './kxLogic';
 import { Crown, Medal, PlusIcon, type Tone } from './BoardArt';
+import { LineLogo } from './V5Sheets';
 
 const baht = (n: number) => `฿${fmtN(n)}`;
 /** The third board's name in ONE place (the founder may rename it). */
@@ -20,50 +21,50 @@ const isTh = (lang: string) => lang === 'th';
 export function connTx(lang: string) {
   const th = isTh(lang);
   return th ? {
-    weekly: 'รายสัปดาห์', conn: 'นักชวนเพื่อน', connLong: 'นักชวนเพื่อนแห่งสัปดาห์', connShort: 'ชวนเพื่อน',
-    friends: (n: number) => `เพื่อน ${fmtN(n)} คน`, active: (n: number) => `เพื่อนแอคทีฟ ${fmtN(n)} คน`,
-    prizeLine: (a: number, r: number) => `เส้นรางวัล · เพื่อนแอคทีฟ ${a} คน + ${r} ริง`,
-    needs: (r: number, has: number) => `ต้องมี ${r} ริง · มี ${has}`,
-    def: (d: number) => `เพื่อนแอคทีฟ = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน`,
-    pinTop: (n: number) => `คุณอันดับ 1 · เพื่อน ${fmtN(n)} คน`,
-    pin: (rk: number, n: number, more: number, to: number) => `คุณอันดับ ${rk} · เพื่อน ${fmtN(n)} คน · อีก ${fmtN(more)} คนถึงอันดับ ${to}`,
-    pinNone: 'ยังไม่มีเพื่อนแอคทีฟ · ชวนคนแรกเลย',
+    weekly: 'รายสัปดาห์', conn: 'คอนเนคเตอร์', connLong: 'คอนเนคเตอร์แห่งสัปดาห์', connShort: 'คอนเนคเตอร์',
+    friends: (n: number) => `${fmtN(n)} เพื่อน`, active: (n: number) => `เพื่อนที่ใช้งานจริง ${fmtN(n)} คน`,
+    prizeLine: (a: number, r: number) => `เส้นรับรางวัล · เพื่อนใช้งานจริง ${a} คน + ${r} ริง`,
+    needs: (r: number, has: number) => `ขาดอีก ${Math.max(1, r - has)} ริง (มี ${has})`,
+    def: (d: number) => `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน`,
+    pinTop: (n: number) => `คุณอยู่อันดับ 1 · ${fmtN(n)} เพื่อน`,
+    pin: (rk: number, n: number, more: number, to: number) => `คุณอยู่อันดับ ${rk} · ${fmtN(n)} เพื่อน · อีก ${fmtN(more)} ถึงอันดับ ${to}`,
+    pinNone: 'ยังไม่มีเพื่อนที่ใช้งานจริง · ชวนคนแรกเลย',
     yourSpot: 'ที่ของคุณ?', grab: (a: number) => `฿${a} Grab`, allTaken: (n: number) => `ครบ ${n} ที่นั่งแล้วสัปดาห์นี้`,
     seatsLeft: (l: number, n: number) => `เหลือ ${l} จาก ${n} ที่นั่ง · ใครถึง 50 ริงก่อนได้ก่อน`, racing: 'กำลังลุ้นถึง 50', noRacers: 'ยังไม่มีใครบนบอร์ดสัปดาห์นี้',
     riseMe: (r: number, t: number) => `${fmtN(r)}/${t} · อีก ${fmtN(Math.max(0, t - r))} ริง`, riseWon: (a: number) => `ถึง 50 แล้ว · ได้โค้ด Grab ฿${a}`, riseFull: (r: number, t: number) => `${fmtN(r)}/${t} · ที่นั่งเต็มแล้วสัปดาห์นี้`,
     riseRule: (n: number, t: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์ ได้โค้ด Grab คนละ 1 โค้ด ต้องสแกนหน้าผ่าน`,
     you: 'คุณ', invite: 'ชวนเพื่อน', empty: 'ยังไม่มีใครบนบอร์ดนักชวนเพื่อนสัปดาห์นี้ เป็นคนแรกเลย!',
-    howTitle: 'วิธีชนะ', howWeekly: 'บอร์ดรายสัปดาห์', howHero: 'ชวนเพื่อนมาเล่น Kring',
-    howSub: '4 คนที่มีเพื่อนแอคทีฟมากที่สุดของสัปดาห์ได้รางวัล',
-    youLine: (n: number, rk: number | null) => `คุณ · เพื่อน ${fmtN(n)} คน${rk ? ` · อันดับ ${rk}` : ''}`,
+    howTitle: 'วิธีชนะ', howWeekly: 'บอร์ดรายสัปดาห์', howHero: 'ชวนเพื่อนมากริ๊ง!',
+    howSub: '4 คนที่มีเพื่อนใช้งานจริงมากที่สุดในสัปดาห์นี้ได้รางวัล',
+    youLine: (n: number, rk: number | null) => `คุณ · ${fmtN(n)} เพื่อน${rk ? ` · อันดับ ${rk}` : ''}`,
     steps: (d: number, a: number, r: number, f: number, p: number, mx: number) => [
       'แชร์ลิงก์ส่วนตัวของคุณ กด ชวนเพื่อน',
-      `เพื่อนสมัคร สแกนหน้าผ่าน และทำภารกิจรายวันครบ ${d} วันในสัปดาห์แรก = เพื่อนแอคทีฟ`,
-      `ชนะได้เมื่อมีเพื่อนแอคทีฟอย่างน้อย ${a} คน และมีริงของตัวเอง ${r} ริงในสัปดาห์นั้น`,
-      `เพื่อนช่วยเพิ่มริงด้วย: +${f} เมื่อสแกนหน้าผ่าน +${p} เมื่อโพสต์แรก นับได้สัปดาห์ละ ${mx} คน`,
-      'คะแนนเท่ากัน? ใครถึงก่อนชนะ ลิงก์แคมเปญแบบจ้างไม่นับ'],
-    prizesTop4: 'รางวัลนักชวนเพื่อน · 4 อันดับ',
-    w50: 'ล่า 50 ริง', w50Line: (n: number, a: number, t: number) => `${n} คนแรกที่ถึง ${t} ริง ได้โค้ด Grab ${baht(a)}`,
+      `เพื่อนสมัคร สแกนหน้าผ่าน และทำภารกิจรายวันครบ ${d} วันในสัปดาห์แรก ก็นับเป็นเพื่อนที่ใช้งานจริงแล้ว`,
+      `ต้องมีเพื่อนที่ใช้งานจริงอย่างน้อย ${a} คน และริงของตัวเองอย่างน้อย ${r} ริงในสัปดาห์นี้`,
+      `เพื่อนช่วยเพิ่มริงด้วย: +${f} ตอนสแกนหน้าผ่าน +${p} ตอนโพสต์แรก นับได้สูงสุด ${mx} คนต่อสัปดาห์`,
+      'คะแนนเท่ากัน? ใครถึงก่อนชนะ ลิงก์จากแคมเปญที่จ้างไม่นับ'],
+    prizesTop4: 'รางวัลคอนเนคเตอร์ · 4 อันดับแรก',
+    w50: 'ล่า 50 ริง', w50Line: (n: number, a: number, t: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ รับโค้ด Grab ${baht(a)}`,
     gotIt: 'เข้าใจแล้ว',
-    invTitle: 'ชวนเพื่อนของคุณ', invClose: 'บอร์ดปิดวันอาทิตย์ 23:59',
-    invStat: (n: number, rk: number | null) => `เพื่อนแอคทีฟ ${fmtN(n)} คน${rk ? ` · นักชวนเพื่อนอันดับ ${rk}` : ''}`,
-    invRings: (f: number, p: number, mx: number) => `+${f} ริง เมื่อเพื่อนสแกนหน้าผ่าน +${p} เมื่อโพสต์แรก · สัปดาห์ละไม่เกิน ${mx} คน`,
+    invTitle: 'ชวนเพื่อนมาเล่น', invClose: 'บอร์ดปิดวันอาทิตย์ 23:59 น.',
+    invStat: (n: number, rk: number | null) => `เพื่อนที่ใช้งานจริง ${fmtN(n)} คน${rk ? ` · คอนเนคเตอร์อันดับ ${rk}` : ''}`,
+    invRings: (f: number, p: number, mx: number) => `ได้ +${f} ริงเมื่อเพื่อนสแกนหน้าผ่าน และอีก +${p} เมื่อเพื่อนโพสต์แรก · สูงสุด ${mx} คนต่อสัปดาห์`,
     days: (n: string, d: number, of: number) => `${n} ${d}/${of} วัน`,
-    tip: 'กลุ่ม Facebook ได้ผลดีสุด (มหาลัย · ย่านบ้าน · กลุ่มงานอดิเรก)', copy: 'คัดลอก', myReel: 'รีลของฉัน +5',
-    prizes: 'รางวัล', total: (t: number, w: number) => `รวม ${baht(t)} · ${w} รางวัล`, weeklyTop: (n: number) => `รายสัปดาห์ · ${n} อันดับ`, connTop: 'นักชวนเพื่อน · 4 อันดับ',
+    tip: 'แชร์ในกลุ่ม Facebook ได้ผลสุด (มหาลัย · ย่านบ้าน · กลุ่มงานอดิเรก)', copy: 'คัดลอก', myReel: 'รีลของฉัน +5', igStory: 'สตอรี่ IG',
+    prizes: 'รางวัล', total: (t: number, w: number) => `รวม ${baht(t)} · ${w} รางวัล`, weeklyTop: (n: number) => `รายสัปดาห์ · ${n} อันดับ`, connTop: 'คอนเนคเตอร์ · 4 อันดับ',
     weeklyNote: (f: number) => `ที่นั่งรางวัลต้องมี ${f} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
-    connNote: (d: number, a: number, r: number) => `เพื่อนแอคทีฟ = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน ต้องมี ${a} คน + ริงของตัวเอง ${r} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
+    connNote: (d: number, a: number, r: number) => `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน ต้องมี ${a} คน + ริงของตัวเอง ${r} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
     w50Card: (a: number) => `ล่า 50 ริง · โค้ด Grab ${baht(a)}`, w50Sub: (n: number, t: number, left: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ · เหลือ ${left} จาก ${n}`,
     w50Got: 'คุณได้แล้ว! กดรับโค้ดด้านบน',
     soon: 'เร็วๆ นี้', cafeT: 'Kring Cafés', cafeS: 'ถ่ายรูปกับสติกเกอร์กริ๊ง รับริงเพิ่ม', nightT: 'Kring Night for Two', nightS: 'ค่ำคืนพิเศษสำหรับสองคน ให้ผู้ชนะอันดับต้นๆ',
-    lwTitle: 'ผลสัปดาห์ที่แล้ว', lwWeek: (w: string) => `สัปดาห์ ${w}`, both: 'ทั้งสองบอร์ด', lwFoot: 'ผู้ชนะทุกคนสแกนหน้าผ่านแล้ว รางวัลอยู่ในแอปที่หน้ารางวัล',
+    lwTitle: 'ผู้ชนะสัปดาห์ที่แล้ว', lwWeek: (w: string) => `สัปดาห์ ${w}`, both: 'ทั้งสองบอร์ด', lwFoot: 'ผู้ชนะทุกคนสแกนหน้าผ่านแล้ว รางวัลอยู่ในแอปที่หน้ารางวัล',
     lwNone: 'ยังไม่มีผู้ชนะในบอร์ดนี้', ringsN: (n: number) => `${fmtN(n)} ริง`,
-    brought: (n: number) => `ชวนเพื่อนมา Kring ${fmtN(n)} คน`, won: (n: number) => `ชนะนักชวนเพื่อน ${n} สัปดาห์`, superTag: 'Super Connector',
-    sheetConn: (rk: number | null) => rk ? `นักชวนเพื่อน · อันดับ ${rk}` : 'นักชวนเพื่อน', sheetW50: 'ล่า 50 ริง',
-    sheetW50Got: (a: number, left: number) => `คุณได้โค้ด Grab ${baht(a)} · เหลือ ${left} จาก 10`,
+    brought: (n: number) => `ชวนเพื่อนมากริ๊ง! ${fmtN(n)} คน`, won: (n: number) => `ชนะคอนเนคเตอร์ ${n} สัปดาห์`, superTag: 'Super Connector',
+    sheetConn: (rk: number | null) => rk ? `คอนเนคเตอร์ · อันดับ ${rk}` : 'คอนเนคเตอร์', sheetW50: 'ล่า 50 ริง',
+    sheetW50Got: (a: number, left: number) => `คุณได้โค้ด Grab ${baht(a)} · เหลือ ${left} จาก 10 สิทธิ์`,
     sheetW50Go: (t: number, left: number) => `10 คนแรกที่ถึง ${t} ริงได้รางวัล · เหลือ ${left}`, prizesGo: 'รางวัล',
-    more: (m: number, to: number) => `อีก ${m} คนถึงอันดับ ${to}`,
-    joinedLine: (n: number) => `เพื่อน ${fmtN(n)} คนสมัครผ่านคุณ`, joinedSub: 'เพื่อนแอคทีฟนับบนบอร์ดนักชวนเพื่อนด้วย',
+    more: (m: number, to: number) => `อีก ${m} ถึงอันดับ ${to}`,
+    joinedLine: (n: number) => `เพื่อน ${fmtN(n)} คนสมัครผ่านคุณ`, joinedSub: 'เพื่อนที่ใช้งานจริงนับบนบอร์ดคอนเนคเตอร์ด้วย',
     friendsMath: (n: number, f: number, p: number) => `เพื่อน ${n} คน × (สแกนหน้า ${f} + โพสต์แรก ${p})`, friendsLbl: 'เพื่อน',
   } : {
     weekly: 'Weekly', conn: 'Connectors', connLong: 'Kring Connectors', connShort: 'Conn.',
@@ -95,7 +96,7 @@ export function connTx(lang: string) {
     invStat: (n: number, rk: number | null) => `${n === 1 ? '1 active friend' : `${fmtN(n)} active friends`}${rk ? ` · #${rk} Connector` : ''}`,
     invRings: (f: number, p: number, mx: number) => `+${f} Rings when a friend passes the face check, +${p} more at their first post · up to ${mx} friends a week`,
     days: (n: string, d: number, of: number) => `${n} ${d}/${of} days`,
-    tip: 'Facebook groups work best (uni · your area · hobby groups)', copy: 'Copy', myReel: 'My Reel +5',
+    tip: 'Facebook groups work best (uni · your area · hobby groups)', copy: 'Copy', myReel: 'My Reel +5', igStory: 'IG Story',
     prizes: 'Prizes', total: (t: number, w: number) => `Total ${baht(t)} · ${w} winners`, weeklyTop: (n: number) => `Weekly · top ${n}`, connTop: 'Connectors · top 4',
     weeklyNote: (f: number) => `A prize seat needs ${f} Rings. Ties: first to reach wins.`,
     connNote: (d: number, a: number, r: number) => `Active friend = joined via your link + passed face scan + did daily tasks on ${d} days. Need ${a} + ${r} Rings of your own. Ties: first to reach wins.`,
@@ -369,7 +370,7 @@ export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose:
 
 // ───── 05 C: Bring your friends (invite sheet) ─────
 export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClose: () => void; onShare: () => void; onLine: () => void; onFacebook: () => void; onCopy: () => void;
-  onReel?: () => void }) {
+  onReel: () => void; onStory: () => void }) {
   const T = connTx(props.lang);
   const d = props.d;
   const fr = (d?.friends || []).slice(0, 4);
@@ -392,10 +393,11 @@ export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClo
       <p className="cn-rings">{T.invRings(d?.friend_face ?? 10, d?.friend_post ?? 10, d?.friend_week_max ?? 5)}</p>
       <button type="button" className="cn-btn big" id="cnInviteGo" onClick={props.onShare}>{T.invite}</button>
       <div className="cn-share">
-        <button type="button" onClick={props.onLine}><i className="ln">L</i><span>LINE</span></button>
-        <button type="button" onClick={props.onFacebook}><i className="fb">f</i><span>Facebook</span></button>
-        {props.onReel ? <button type="button" onClick={props.onReel}><i>▶</i><span>{T.myReel}</span></button> : null}
-        <button type="button" onClick={props.onCopy}><i>🔗</i><span>{T.copy}</span></button>
+        <button type="button" id="cnShareLine" onClick={props.onLine}><i className="ln"><LineLogo /></i><span>LINE</span></button>
+        <button type="button" id="cnShareFb" onClick={props.onFacebook}><i className="fb">f</i><span>Facebook</span></button>
+        <button type="button" id="cnShareStory" onClick={props.onStory}><i className="ig"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" /></svg></i><span>{T.igStory}</span></button>
+        <button type="button" id="cnShareReel" onClick={props.onReel}><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 8.8v6.4l5-3.2z" fill="currentColor" /></svg></i><span>{T.myReel}</span></button>
+        <button type="button" id="cnShareCopy" onClick={props.onCopy}><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></i><span>{T.copy}</span></button>
       </div>
       <p className="cn-tip">💡 {T.tip}</p>
     </Sheet>

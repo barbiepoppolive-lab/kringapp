@@ -13,6 +13,7 @@ const T: Record<string, string> = {
     '{0} Rings': '{0}링',
     '1 Ring': '1링',
     'From likes, Reels and tasks': '좋아요, 릴스, 미션으로 모은 링',
+    'From likes, Reels, tasks and friends': '좋아요, 릴스, 미션, 친구로 모은 링',
     '{0} of {1} today': '오늘 {0}/{1}',
     'Leaderboard': '순위',
     'History': '기록',

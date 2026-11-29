@@ -1,4 +1,4 @@
-import { ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
+import { ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
 import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cardBadgeIcons } from './badges';
@@ -227,7 +227,7 @@ import { v5HelpEvent, v5HelpOpen } from './v5Live';
 import { bkkClock, bkkDay, dayLabel, postAgo } from './postTime';
 import { JoinPrompt, cameFromSharedReel, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
-import { HowItWorksHost, HowToWinHost, MyPrizesBtn, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
+import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
 import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as r10Err, extraStore, openHtw, poStore, r10Tx, reelOpeners, type R10Reel } from './ret10';
 import { DeletePostHost, delTx, openDelPost, type DelKind } from './delPost';
 import './glass.css';   // 20 Nov: light glass on every sheet; last so it wins
@@ -2874,6 +2874,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // rules v3 (29 Nov): Bring your friends sheet (screen 05 C) and Last week's winners for both boards (13 B)
   const [connInvite, setConnInvite] = useState(false);
   const [lastWeekOpen, setLastWeekOpen] = useState(false);
+  const [connHowOpen, setConnHowOpen] = useState(false);
+  useEffect(() => { const on = () => setConnHowOpen(true); window.addEventListener('kr8:connhow', on); return () => window.removeEventListener('kr8:connhow', on); }, []);
   setLastWeekOpenRef.current = setLastWeekOpen;
   const connMe = useConn(v5Card && live ? v5Uid || null : null, !!live);
   useEffect(() => {
@@ -8284,15 +8286,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onLine={() => { const u = lineOut(shareWinUrl()); openOut(lineShareUrl(shareText(shareLang, 'invite'), u)); }}
             onFacebook={() => openOut(facebookShareUrl(shareWinUrl()))}
             onCopy={() => { void copyText(shareWinUrl()).then((ok) => showToast(ok ? L('Link copied') : shareWinUrl())).catch(() => showToast(shareWinUrl())); }}
-            onReel={shareWinReel ? () => void kxShareReelId(shareWinReel) : undefined} />
+            onReel={() => { if (shareWinReel) void kxShareReelId(shareWinReel); else { setConnInvite(false); requireSignInForAction(() => kxPostAt()); } }}
+            onStory={() => { void shareNow(shareWinUrl(), shareText(shareLang, 'invite')); }} />
         )}
         {lastWeekOpen && live && <LastWeekSheet lang={lang} onClose={() => setLastWeekOpen(false)} />}
+        {connHowOpen && live && <ConnHowSheet lang={lang} d={connMe} onClose={() => setConnHowOpen(false)} onWeekly={() => { setConnHowOpen(false); if (r10On) openHtw('board'); }} />}
         {sheet === 'ranking' && live && (
           <RankingPage L={L} Lf={Lf} lang={lang} myArea={v5Card?.area || null} myPhoto={v5Card?.photo || null} myName={v5Card?.first_name || ''} myId={v5Card ? v5Uid || null : null}
             onBack={() => setSheet(null)} onPerson={(id) => void goOpenBest(id)} onPost={() => requireSignInForAction(() => kxPostAt())}
             onShare={(reel) => void kxShareReelId(reel)} onShareDown={prefetchReelLink} onShareWin={openShareWin}
             onInviteFriend={() => window.dispatchEvent(new Event('kr8:conninvite'))}
-            onHtw={r10On ? () => openHtw('board') : undefined} prizesSlot={r10On ? <MyPrizesBtn lang={lang} id="kxMyPrizes" cls="ico" dot={(kxMe?.prizes ?? 0) > 0} onOpen={openMyPrizes} /> : null}
+            onHtw={r10On ? () => openHtw('board') : undefined} prizesSlot={null /* 30 Nov (sheet 02): no 🎁 next to Last week's winners */}
             needsVerify={!!meProfile && !(meProfile.verified || v5Card?.verified || faceOkNow) && !v5Ghost && !verifyPending} onVerify={() => setSheet('verify')} />
         )}
         {kxCeleb && live && (

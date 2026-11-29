@@ -14,6 +14,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     '{0} Rings': '{0} ริง',
     '1 Ring': '1 ริง',
     'From likes, Reels and tasks': 'ได้จากไลก์ รีล และภารกิจ',
+    'From likes, Reels, tasks and friends': 'ได้จากไลก์ รีล ภารกิจ และเพื่อนที่ชวนมา',
     '{0} of {1} today': 'วันนี้ {0} จาก {1}',
     'Leaderboard': 'ตารางอันดับ',
     'History': 'ประวัติ',

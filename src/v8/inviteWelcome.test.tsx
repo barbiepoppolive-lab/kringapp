@@ -22,8 +22,10 @@ describe('invite welcome (27 Nov)', () => {
   it('card: inviter name, one LINE button, "Watch Reels first" switches to the bar; one language', () => {
     const onLook = vi.fn();
     render(<InviteWelcome lang="th" inviter={{ name: 'Pichy Review💗', photo: null }} faces={[]} onLook={onLook} onFallback={() => {}} />);
-    expect(document.querySelector('.iw-k')!.textContent).toBe('คำเชิญจาก Pichy');
-    expect(document.getElementById('iwLine')!.textContent).toContain(inviteTx('th').line);
+    // 30 Nov (founder sheet 12 C): "มาเล่นกริ๊ง! กับ Pichy" + one green LINE button + the credit line
+    expect(document.getElementById('iwH')!.textContent).toBe('มาเล่นกริ๊ง! กับ Pichy');
+    expect(document.getElementById('iwLine')!.textContent).toBe('เข้าสู่ระบบด้วย LINE');
+    expect(document.getElementById('iwCredit')!.textContent).toContain('Pichy');
     expect(document.body.textContent).not.toMatch(/[A-Za-z]{4,}/.source === '' ? /x/ : /Accept|Watch|Free/);
     fireEvent.click(document.getElementById('iwLook')!);
     expect(onLook).toHaveBeenCalled();
