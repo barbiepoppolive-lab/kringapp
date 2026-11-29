@@ -22,17 +22,17 @@
 .iwb-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:no-preference){.iw-card{animation:iwIn .32s ease-out}@keyframes iwIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}
 /* 30 Nov: invite landing per founder sheet 12 C (full-screen skyline, one green LINE button) */
-.v8-app-root .iw.iw2 { display: flex; flex-direction: column; justify-content: space-between; padding: max(18px, env(safe-area-inset-top)) 22px max(26px, env(safe-area-inset-bottom));
+.iw.iw2 { display: flex; flex-direction: column; justify-content: space-between; padding: max(18px, env(safe-area-inset-top)) 22px max(26px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(8,7,16,.1) 0%, rgba(8,7,16,0) 30%, rgba(8,7,16,.55) 58%, #0b0a14 82%), #0b0a14 url('./art/board_bg.jpg') center top / cover no-repeat; }
-.v8-app-root .iw2-logo { margin: 0; text-align: center; color: #fff; font: 800 1.2rem/1 var(--kx-j, system-ui); text-shadow: 0 1px 8px rgba(0,0,0,.5); }
-.v8-app-root .iw2-body { text-align: center; color: #fff; }
-.v8-app-root .iw2-faces { display: flex; justify-content: center; align-items: center; margin-bottom: 14px; }
-.v8-app-root .iw2-face { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff; position: relative; z-index: 1; display: grid; place-items: center; background: #2b2740; font: 800 2rem var(--kx-j, system-ui); }
-.v8-app-root .iw2-side { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255,255,255,.7); margin: 0 -10px; }
-.v8-app-root .iw2-h { margin: 0 0 8px; font: 800 1.85rem/1.15 var(--kx-j, system-ui); }
-.v8-app-root .iw2-s { margin: 0 auto 18px; max-width: 330px; color: rgba(255,255,255,.82); font: 500 1rem/1.45 var(--kx-j, system-ui); }
-.v8-app-root .iw2-line { width: 100%; max-width: 360px; height: 54px; border: 0; border-radius: 999px; background: #06C755; color: #fff; font: 800 1.1rem/1 var(--kx-j, system-ui); cursor: pointer; }
-.v8-app-root .iw2-line:disabled { opacity: .7; }
-.v8-app-root .iw2-credit { margin: 14px auto 6px; max-width: 340px; color: rgba(255,255,255,.65); font: 500 0.86rem/1.45 var(--kx-j, system-ui); }
-.v8-app-root .iw2-credit b { color: #FFD36B; }
-.v8-app-root .iw2-look { border: 0; background: none; color: rgba(255,255,255,.6); font: 600 0.84rem var(--kx-j, system-ui); text-decoration: underline; cursor: pointer; padding: 6px; }
+.iw2-logo { margin: 0; text-align: center; color: #fff; font: 800 1.2rem/1 var(--kx-j, system-ui); text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.iw2-body { text-align: center; color: #fff; }
+.iw2-faces { display: flex; justify-content: center; align-items: center; margin-bottom: 14px; }
+.iw2-face { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff; position: relative; z-index: 1; display: grid; place-items: center; background: #2b2740; font: 800 2rem var(--kx-j, system-ui); }
+.iw2-side { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255,255,255,.7); margin: 0 -10px; }
+.iw2-h { margin: 0 0 8px; font: 800 1.85rem/1.15 var(--kx-j, system-ui); }
+.iw2-s { margin: 0 auto 18px; max-width: 330px; color: rgba(255,255,255,.82); font: 500 1rem/1.45 var(--kx-j, system-ui); }
+.iw2-line { width: 100%; max-width: 360px; height: 54px; border: 0; border-radius: 999px; background: #06C755; color: #fff; font: 800 1.1rem/1 var(--kx-j, system-ui); cursor: pointer; }
+.iw2-line:disabled { opacity: .7; }
+.iw2-credit { margin: 14px auto 6px; max-width: 340px; color: rgba(255,255,255,.65); font: 500 0.86rem/1.45 var(--kx-j, system-ui); }
+.iw2-credit b { color: #FFD36B; }
+.iw2-look { border: 0; background: none; color: rgba(255,255,255,.6); font: 600 0.84rem var(--kx-j, system-ui); text-decoration: underline; cursor: pointer; padding: 6px; }
