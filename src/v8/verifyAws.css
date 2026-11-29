@@ -12,7 +12,8 @@
 .v8-app-root .kfa .kfv2-arrow .kfa-chev { display: flex; gap: 2px; }
 .v8-app-root .kfa .kfv2-arrow.left .kfa-chev { flex-direction: row-reverse; }
 .v8-app-root .kfa .kfv2-arrow i { width: 16px; height: 16px; border-top-width: 4px; border-right-width: 4px; opacity: .3; }
-.v8-app-root .kfa-head { display: block; overflow: visible; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .45)); }
+/* the arrow sits inside .kfv2-oval, whose `svg` rule (absolute, full size) must not catch the head */
+.v8-app-root .kfa .kfv2-oval svg.kfa-head { position: static; inset: auto; width: 40px; height: 48px; display: block; overflow: visible; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .45)); }
 .v8-app-root .kfa-head-skull { fill: rgba(255, 247, 236, .16); stroke: #FFF7EC; stroke-width: 2.4; }
 .v8-app-root .kfa-head-ear { fill: #FFF7EC; opacity: 0; }
 .v8-app-root .kfa-head-face circle { fill: #FFF7EC; }
