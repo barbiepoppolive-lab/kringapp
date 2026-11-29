@@ -226,7 +226,8 @@ import { bkkClock, bkkDay, dayLabel, postAgo } from './postTime';
 import { JoinPrompt, cameFromSharedReel, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, MyPrizesBtn, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
-import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as r10Err, extraStore, openHtw, r10Tx, reelOpeners, type R10Reel } from './ret10';
+import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as r10Err, extraStore, openHtw, poStore, r10Tx, reelOpeners, type R10Reel } from './ret10';
+import { DeletePostHost, delTx, openDelPost, type DelKind } from './delPost';
 import './glass.css';   // 20 Nov: light glass on every sheet; last so it wins
 
 const V9_L: Record<string, Record<string, string>> = {
@@ -8033,6 +8034,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <button type="button" className="reel-share" id="reelMoreSave" onClick={() => { handleToggleSave(activeReel.id); setSheet(null); }}><span className="ic">🔖</span>{activeReel.id && savedIds[activeReel.id] ? t.saved : t.save}</button>
                 <button type="button" className="reel-share" id="reelNotInterested" onClick={() => handleNotInterested(activeReel)}><span className="ic">🙈</span>{L('Not interested')}</button>
                 <button type="button" className="reel-share danger" id="reelMoreReport" onClick={() => setReportStep(true)}><span className="ic">⚑</span>{L('Report')}</button>
+                {(activeReel as V5FeedItem).mine && activeReel.id ? (
+                  <button type="button" className="reel-share danger" id="reelMoreDelete" onClick={() => { setSheet(null); openDelPost({ id: activeReel.id as string, kind: 'reel', step: 'confirm' }); }}><span className="ic">🗑</span>{delTx(lang).del}</button>
+                ) : null}
               </div>
             ) : (
               <>
@@ -8301,6 +8305,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {photoOpen && r10On ? <PhotoSheet lang={lang} area={v5Card?.area || null} toast={showToast} onClose={() => setPhotoOpen(false)}
           onPosted={() => { void tasksRefresh(); if (v5Uid) void photoStoreOf(v5Uid).refresh(); pushOptInAsk('photo'); }} /> : null}
         {r10On ? <PhotoViewer lang={lang} toast={(c) => showToast(v5Msg(new Error(c)))} onComment={(id) => openComments(id)} /> : null}
+        {/* 29 Nov (member Otop): delete my own Reel / photo — the in-page menu + confirm, then every list drops it */}
+        <DeletePostHost lang={lang} toast={showToast} onDeleted={(id: string, kind: DelKind) => {
+          setGoMine((cur) => (cur ? cur.filter((x) => x.id !== id) : cur));
+          setGoOtherReels((cur) => (cur ? { ...cur, reels: cur.reels.filter((x) => x.id !== id) } : cur));
+          setGoPlayer((cur) => (cur && cur.reels.some((r) => r.id === id) ? null : cur));
+          dropReelLocally(id);
+          if (sheet === 'reelmore') setSheet(null);
+          if (kind === 'photo' && v5Uid) void photoStoreOf(v5Uid).refresh();
+          if (kind === 'reel') { void poStore.refresh(); goLoadMine(); }
+          void tasksRefresh();
+        }} />
         {r10On ? <HowItWorksHost lang={lang} onWin={() => openHtw('how')} /> : live && !signedIn ? <HowItWorksHost lang={lang} /> : null}
         {r10On ? <HowToWinHost lang={lang} uid={v5Uid || null} onOpen={() => { if (!goMine) goLoadMine(); }} onAct={htwAct}
           latestReel={[...(goMine || [])].filter((r) => r.status !== 'hidden').sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0]?.id || null} /> : null}

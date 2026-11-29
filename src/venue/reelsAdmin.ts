@@ -6,7 +6,7 @@ import { signReelPaths } from '../v8/v5Reel';
 import { basePath, bkkTime, el, rpc, tx, type TxPair } from './shared';
 
 type AdminReel = { id: string; author_id: string; author_name: string; ref_code: string | null; area: string; body: string; created_at: string;
-  video_path: string; poster_path: string; duration_ms: number; width: number; height: number; status: 'pending' | 'approved' | 'hidden';
+  video_path: string; poster_path: string; duration_ms: number; width: number; height: number; status: 'pending' | 'approved' | 'hidden' | 'deleted by member';
   author_approved: number; reviewed_at: string | null };
 type Attr = { kind: 'ref' | 'src'; code: string; signed_up: number; first_reel: number; live_14d: number; three_reels_2days: number };
 export type Check = { user_id: string; first_name: string; ref_code: string | null; src_code: string | null; joined_at: string; approved: boolean;
@@ -29,7 +29,7 @@ type Award = { award_id: string; period: 'day' | 'week'; period_start: string; r
   poster_path: string; awarded_at: string };
 
 const T = {
-  pending: ['รอตรวจ', 'Waiting'], approved: ['อนุมัติแล้ว', 'Approved'], hidden: ['ซ่อนแล้ว', 'Hidden'],
+  pending: ['รอตรวจ', 'Waiting'], approved: ['อนุมัติแล้ว', 'Approved'], hidden: ['ซ่อนแล้ว', 'Hidden'], 'deleted by member': ['ลบโดยสมาชิก', 'Deleted by member'],
   approve: ['อนุมัติ', 'Approve'], hide: ['ซ่อน', 'Hide'], none: ['ไม่มีรีลในรายการนี้', 'No Reels here'],
   by: ['โดย', 'by'], ref: ['รหัสผู้แนะนำ', 'Recruiter code'], noRef: ['ไม่มีรหัส', 'no code'],
   creator: ['ครีเอเตอร์', 'Creator'], firstOk: ['รีลแรกที่อนุมัติ', 'First approved Reel'], first14: ['อนุมัติใน 14 วันแรก', 'Approved in first 14 days'],
@@ -59,12 +59,12 @@ export const reelLink = (id: string) => `${location.origin}${basePath()}?reel=${
 const bkkToday = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 const mondayOf = (d: string) => { const t = new Date(d + 'T00:00:00Z'); const k = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - k); return t.toISOString().slice(0, 10); };
 
-let reelFilter: 'pending' | 'approved' | 'hidden' = 'pending';
+let reelFilter: 'pending' | 'approved' | 'hidden' | 'deleted by member' = 'pending';
 
 export async function reelsView(body: HTMLElement) {
   const tabs = el('div', { class: 'row', style: 'margin:0 0 12px' });
-  for (const s of ['pending', 'approved', 'hidden'] as const) {
-    const b = el('button', { class: reelFilter === s ? '' : 'ghost', id: 'reelFilter-' + s }, tx(T[s]));
+  for (const s of ['pending', 'approved', 'hidden', 'deleted by member'] as const) {
+    const b = el('button', { class: reelFilter === s ? '' : 'ghost', id: 'reelFilter-' + s.replace(/ /g, '-') }, tx(T[s]));
     b.onclick = () => { reelFilter = s; void reelsView(body); };
     tabs.append(b);
   }
@@ -85,12 +85,14 @@ export async function reelsView(body: HTMLElement) {
       r.body ? el('p', { class: 'meta' }, r.body) : null,
       el('div', { class: 'meta', style: 'word-break:break-all' }, el('a', { href: reelLink(r.id), target: '_blank', rel: 'noopener', style: 'color:var(--gold)' }, `Reel ${r.id.slice(0, 8)}`)));
     const row = el('div', { class: 'row', style: 'margin-top:10px' });
-    if (r.status !== 'approved') {
+    // 29 Nov: a Reel the member deleted stays deleted (kept for content use); no Approve / Hide here
+    if (r.status === 'deleted by member') row.append(el('small', { class: 'meta' }, 'The member deleted this Reel. Hidden everywhere; video file and Rings kept.'));
+    else if (r.status !== 'approved') {
       const ok = el('button', { id: 'approveReel-' + r.id }, tx(T.approve));
       ok.onclick = async () => { ok.disabled = true; try { await rpc('kr8_admin_review_reel', { p_reel: r.id, p_status: 'approved' }); card.remove(); } catch (e) { ok.disabled = false; msg.replaceChildren(errBox(e)); } };
       row.append(ok);
     }
-    if (r.status !== 'hidden') {
+    if (r.status !== 'hidden' && r.status !== 'deleted by member') {
       const hide = el('button', { class: 'bad', id: 'hideReel-' + r.id }, tx(T.hide));
       hide.onclick = async () => { hide.disabled = true; try { await rpc('kr8_admin_review_reel', { p_reel: r.id, p_status: 'hidden' }); card.remove(); } catch (e) { hide.disabled = false; msg.replaceChildren(errBox(e)); } };
       row.append(hide);

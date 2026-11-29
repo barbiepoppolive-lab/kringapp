@@ -16,6 +16,7 @@ import {
 import { v5CompressImage, v5DailyPhotoCheck, v5ToggleLike, v5ToggleSave } from './v5Live';
 import { tasksRefresh, useTasks } from './V5Tasks';
 import './ret10.css';
+import { DEL_DONE, delTx, openDelPost } from './delPost';
 
 export const R10_PLAY = 'kr8:r10-play';
 export const R10_PROFILE = 'kr8:r10-profile';
@@ -708,6 +709,11 @@ export function PhotoViewer(props: { lang: string; onComment?: (postId: string) 
     window.addEventListener(PHOTO_VIEW, on);
     return () => window.removeEventListener(PHOTO_VIEW, on);
   }, []);
+  useEffect(() => {   // 29 Nov: my photo was deleted → close the viewer
+    const on = (e: Event) => { const id = (e as CustomEvent<{ id: string }>).detail?.id; setP((cur) => (cur && cur.id === id ? null : cur)); };
+    window.addEventListener(DEL_DONE, on);
+    return () => window.removeEventListener(DEL_DONE, on);
+  }, []);
   if (!p) return null;
   const [t, tip] = p.reason ? poReason(props.lang, p.reason) : ['', ''];
   // m241 (27 Nov, founder): a daily photo can be liked, saved and commented on, like a Reel
@@ -724,7 +730,14 @@ export function PhotoViewer(props: { lang: string; onComment?: (postId: string) 
   };
   return (
     <Sheet id="r10PhotoView" label={tx.phTitle} onClose={() => setP(null)} cls="r10-pv">
-      <div className="r10-pvimg" style={{ backgroundImage: `url("${p.photo}")` }} onDoubleClick={() => { if (!p.liked) void like(); }} />
+      <div className="r10-pvimg" style={{ backgroundImage: `url("${p.photo}")`, position: 'relative' }} onDoubleClick={() => { if (!p.liked) void like(); }}>
+        {p.mine ? (
+          <button type="button" className="kdel-vmore kdel-pvmore" id="r10PvMore" aria-label={delTx(props.lang).more}
+            onClick={(e) => { e.stopPropagation(); openDelPost({ id: p.id, kind: 'photo', step: 'menu' }); }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+          </button>
+        ) : null}
+      </div>
       <div className="r10-pvact" id="r10PhotoActs">
         <button type="button" id="r10PvLike" className={p.liked ? 'on' : ''} aria-pressed={!!p.liked} aria-label={tx.pvLike} disabled={!!p.mine} onClick={() => void like()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" /></svg>{p.likes ? <b>{p.likes}</b> : null}</button>

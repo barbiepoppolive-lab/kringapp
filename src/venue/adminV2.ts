@@ -562,8 +562,9 @@ const HIDE_REASONS: [string, string, string][] = [   // same texts as REEL_CHIPS
   ['Not their own clip', 'This clip looks copied. Please post a Reel you filmed yourself.', 'คลิปนี้ดูเหมือนก๊อปมา รบกวนโพสต์รีลที่คุณถ่ายเองนะครับ'],
   ['Fake engagement', 'This Reel was hidden for fake engagement (bought views or many accounts).', 'รีลนี้ถูกซ่อนเพราะยอดไม่จริง (ซื้อวิวหรือใช้หลายบัญชี) ครับ'],
 ];
-interface ReelLite { id: string; status: string; hidden?: boolean; board_off?: boolean; board_off_reason?: string | null; poster_path?: string | null; video_path?: string | null; author?: string | null; likes?: number; saves?: number; shares?: number; views?: number; note?: string | null; at?: string }
+interface ReelLite { id: string; status: string; hidden?: boolean; deleted_at?: string | null; board_off?: boolean; board_off_reason?: string | null; poster_path?: string | null; video_path?: string | null; author?: string | null; likes?: number; saves?: number; shares?: number; views?: number; note?: string | null; at?: string }
 function reelWhy(r: ReelLite): string {
+  if (r.deleted_at) return `The member deleted this Reel ${ago(r.deleted_at)}. It is hidden everywhere; the video file and the Rings it already earned are kept.`;
   if (r.hidden || r.status === 'hidden') return `This Reel is hidden${r.note ? ` (reason the member saw: ${r.note.split('\n').pop()})` : ''}.`;
   if (r.status === 'pending') return 'This Reel waits for your OK. Watch it: a real spot in Bangkok, filmed by them? → Approve. Otherwise → Hide and pick why.';
   if (r.board_off) return `This Reel is live in the feed but earns no board Rings${r.board_off_reason ? ` (${r.board_off_reason})` : ''}.`;
@@ -591,12 +592,13 @@ function openReelSheet(r0: ReelLite, after?: () => void): void {
   const reasons = el('div', { class: 'xs-chips', hidden: true }, ...HIDE_REASONS.map(([label, en, th], i) => xbtn(label, 'bad', `xHideWhy-${i}`,
     closeThen(() => { later(k, 'Reel hidden · reason sent', () => rpc('kr8_admin_review_reel', { p_reel: r0.id, p_status: 'hidden', p_note: `${th}\n${en}` })); after?.(); }))));
   const hidden = r0.hidden || r0.status === 'hidden';
-  const actions = [
+  const deleted = !!r0.deleted_at || r0.status === 'deleted by member';
+  const actions = deleted ? [] : [
     !hidden && r0.status !== 'approved' ? xbtn('Approve', 'ok', 'xReelOk', closeThen(() => { later(k, 'Reel approved', () => rpc('kr8_admin_review_reel', { p_reel: r0.id, p_status: 'approved' })); after?.(); })) : null,
     hidden ? xbtn('Show again (approve)', 'ok', 'xReelShow', closeThen(() => { later(k, 'Reel live again', () => rpc('kr8_admin_review_reel', { p_reel: r0.id, p_status: 'approved' })); after?.(); }))
       : xbtn('Hide…', 'bad', 'xReelHide', () => { reasons.hidden = !reasons.hidden; }),
   ];
-  openSheet({ kind: 'reel', id: r0.id, title: hidden ? 'Hidden Reel' : r0.status === 'pending' ? 'Reel waiting' : 'Live Reel', who: p ? [whoOf(p)] : [], why: reelWhy(r0),
+  openSheet({ kind: 'reel', id: r0.id, title: deleted ? 'Deleted by member' : hidden ? 'Hidden Reel' : r0.status === 'pending' ? 'Reel waiting' : 'Live Reel', who: p ? [whoOf(p)] : [], why: reelWhy(r0),
     evidence: [video, checkBox, reasons, r0.likes != null ? xrow(`${r0.likes} likes · ${r0.saves ?? 0} saves · ${r0.shares ?? 0} shares`, `${r0.views ?? 0} views${r0.at ? ` · posted ${ago(r0.at)}` : ''}`) : null],
     actions,
     load: async () => {
@@ -1251,7 +1253,8 @@ interface M360 {
     gender: string | null; ig: string | null; tt: string | null; verified: boolean; photo_check: string | null; ref: string | null; src: string | null; joined_at: string; last_active_at: string | null; age_ok_at: string | null; ghost: boolean };
   email_hint: string | null; signed_up_at: string | null; last_sign_in_at: string | null; line: boolean;
   consents: { terms_version: string | null; terms_at: string | null; promo_ok: boolean | null; promo_at: string | null; web_reels: boolean | null; web_reels_at: string | null; log: { at: string; version: string; kind: string; promo: boolean | null; source: string | null }[] };
-  reels: { id: string; status: string; hidden: boolean; board_off: boolean; board_off_reason: string | null; likes: number; saves: number; shares: number; views: number; at: string; poster_path: string | null; note: string | null }[];
+  /** m258: daily photos the member deleted (kept, hidden everywhere) */ deleted_photos?: { id: string; at: string; deleted_at: string; photo: string }[];
+  reels: { id: string; status: string; hidden: boolean; deleted_at?: string | null; board_off: boolean; board_off_reason: string | null; likes: number; saves: number; shares: number; views: number; at: string; poster_path: string | null; note: string | null }[];
   rings_week: { likes: number | null; saves: number | null; opens: number | null; score: number | null } | null; board: { rank: number; rings: number } | null;
   rings_ledger: { at: string; delta: number; reason: string }[]; results: { week: string; rank: number; rings: number }[];
   claims: { id: string; brand: string; amount: number; status: Claim['status']; held: boolean; used: boolean; created_at: string; assigned_at: string | null; hold_reason: string | null; decided: string | null; decided_at: string | null }[];
@@ -1293,7 +1296,7 @@ export async function memberView(uid: string) {
   const timeline: { at: string; t: string; go: () => void }[] = [
     ...(c ? [{ at: c.joined_at, t: 'Joined' + (c.ref ? ` via ${c.ref}` : ''), go: () => openSheet({ kind: 'event', id: `${uid}:joined`, title: 'Joined Kring', who: [whoOf({ user_id: uid, no: c.no, name: c.name })],
       why: `${c.name} made a card ${ago(c.joined_at)}${c.ref ? ` using the invite / recruiter code ${c.ref}` : c.src ? `, coming from ${c.src}` : ' with no invite code'}.`, evidence: [xrow('Joined', both(c.joined_at, true))] }) }] : []),
-    ...m.reels.map((r) => ({ at: r.at, t: `Posted a Reel (${r.hidden ? 'hidden' : r.status})`, go: () => openReelSheet(reelOf(r)) })),
+    ...m.reels.map((r) => ({ at: r.at, t: `Posted a Reel (${r.deleted_at ? 'deleted by member' : r.hidden ? 'hidden' : r.status})`, go: () => openReelSheet(reelOf(r)) })),
     ...m.checks.map((v) => ({ at: v.at, t: `Face check ${v.status}${v.auto ? ` · robot said ${v.auto}` : ''}`, go: () => checkSheet(v) })),
     ...m.claims.map((x) => ({ at: x.created_at, t: `Claimed ฿${x.amount} ${x.brand} · ${claimChip({ ...x, user_id: uid } as unknown as Claim).text}`, go: () => openClaimSheet(asClaim(x)) })),
     ...m.links.map((l) => ({ at: l.at, t: `Linked to #${l.no}: ${linkVerdict(l).text}${l.dismissed ? ' · you said different people' : ''}`, go: () => { location.hash = `#m/${l.user_id}`; } })),
@@ -1327,8 +1330,14 @@ export async function memberView(uid: string) {
         () => openClaimsSheet('Claims', `Every prize claim by ${c?.name || 'this member'}. Tap one to see why it was paid, held or refused.`, m.claims.map(asClaim), 'm-' + uid))),
     m.reels.length ? el('div', { class: 'v2reels' }, ...m.reels.map((r) => tap(el('div', { class: 'v2reel', 'data-reel': r.id },
       r.poster_path && urls[r.poster_path] ? el('img', { src: urls[r.poster_path], alt: '' }) : el('span', { class: 'none' }),
-      el('small', {}, r.hidden || r.status === 'hidden' ? '🙈 hidden' : r.status === 'pending' ? '⏳ waiting' : r.board_off ? '⛔ off board' : '✓ live'),
+      el('small', {}, r.deleted_at ? '🗑 deleted by member' : r.hidden || r.status === 'hidden' ? '🙈 hidden' : r.status === 'pending' ? '⏳ waiting' : r.board_off ? '⛔ off board' : '✓ live'),
       el('small', {}, `♥${r.likes} 🔖${r.saves} ↗${r.shares} 👁${r.views}`)), () => openReelSheet(reelOf(r))))) : '',
+    // m258: photos the member deleted stay visible here, marked
+    m.deleted_photos?.length ? el('div', { class: 'v2reels', id: 'v2DeletedPhotos' }, ...m.deleted_photos.map((ph) => tap(el('div', { class: 'v2reel', 'data-photo': ph.id },
+      el('img', { src: ph.photo, alt: '' }), el('small', {}, '🗑 photo deleted by member'), el('small', {}, `posted ${ago(ph.at)} · deleted ${ago(ph.deleted_at)}`)),
+      () => openSheet({ kind: 'event', id: `photo:${ph.id}`, title: 'Photo deleted by member', who: [whoOf({ user_id: uid, no: c?.no ?? null, name: c?.name ?? null })],
+        why: `${c?.name || 'The member'} deleted this daily photo ${ago(ph.deleted_at)}. It is hidden everywhere; the photo is kept.`,
+        evidence: [el('img', { src: ph.photo, alt: '', style: 'width:100%;border-radius:12px' }), xrow('Posted', both(ph.at, true)), xrow('Deleted', both(ph.deleted_at, true))] })))) : '',
     el('div', { class: 'lt-list' },
       tr ? sec('Trust score', `${trustWords(tr).text} · ${tr.score} / 100`,
         tr.reasons.length

@@ -28,6 +28,7 @@ import type { PickedPlace } from './V5KxPlaces';
 import { postAgo } from './postTime';
 import { poOpen, r10Tx, usePoMap } from './ret10';
 import { PHOTO_VIEW, usePhotos } from './V5Ret10';
+import { delTx, openDelPost, TileMore, useLongPress } from './delPost';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -227,6 +228,12 @@ export function GoReelPlayer(props: {
     else if (res !== !cur.saved) setOver((o) => ({ ...o, [r.id]: { ...o[r.id], saved: res, saves: Math.max(0, (cur.saves || 0) + (res ? 1 : 0) - (cur.saved ? 1 : 0)) } }));
   };
   const vp = props.viewProfile;
+  // 29 Nov: own Reel → ⋯ (top right) → Delete post → the in-page confirm (delPost.tsx)
+  const [more, setMore] = useState(false);
+  const curR = reels[idx];
+  const curMine = !!curR?.mine;
+  const dtx = delTx(props.lang);
+  useEffect(() => { setMore(false); }, [idx]);
   return (
     <div className="go-player" id="goPlayer" role="dialog" aria-label={L('Reels')}>
       <div className="go-feed" ref={box} onScroll={onScroll}>
@@ -327,7 +334,18 @@ export function GoReelPlayer(props: {
             <span className="go-av s" style={vp.photo ? { backgroundImage: `url('${vp.photo}')` } : undefined} />{L('View profile')}<IcArrow />
           </button>
         ) : props.title ? <span className="go-score">{props.title}</span> : null}
+        {curMine ? (
+          <button type="button" className="kdel-vmore" id="goPlayerMore" aria-label={dtx.more} aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+          </button>
+        ) : null}
       </div>
+      {more && curMine && curR ? (
+        <div className="kme-menu go-menu" role="menu" id="goPlayerMenu">
+          <button type="button" role="menuitem" className="bad" id="goPlayerDelete" onClick={() => { setMore(false); openDelPost({ id: curR.id, kind: 'reel', step: 'confirm' }); }}>{dtx.del}</button>
+          <button type="button" role="menuitem" id="goPlayerMenuCancel" onClick={() => setMore(false)}>{dtx.cancel}</button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -335,9 +353,12 @@ export function GoReelPlayer(props: {
 // ───────────── grid ─────────────
 function Tile(props: { L: Tx; poster?: string; rings?: number | null; week?: boolean; pending?: boolean; likes?: number; i: number; onOpen: () => void; id: string;
   /** own hidden Reel (audit P2-3): "Hidden · reason" */ hidden?: string | null; /** 20 Nov: "Not yet" (tips, not a strike) */ notYet?: boolean;
-  /** Retention 10: own approved Reel kept to the profile (not the main feed) */ po?: string | null }) {
+  /** Retention 10: own approved Reel kept to the profile (not the main feed) */ po?: string | null;
+  /** 29 Nov: own tile → ⋯ / long-press menu (Delete post) */ onMore?: () => void; lang?: string }) {
+  const lp = useLongPress(props.onMore);
   return (
-    <button type="button" className="go-gt" data-go-tile={props.id} style={{ animationDelay: `${Math.min(props.i, 12) * 35}ms` }} onClick={props.onOpen}>
+    <button type="button" className={`go-gt${props.onMore ? ' kdel-own' : ''}`} data-go-tile={props.id} style={{ animationDelay: `${Math.min(props.i, 12) * 35}ms` }}
+      {...lp.handlers} onClick={() => { if (lp.swallow()) return; props.onOpen(); }}>
       {props.poster ? <img src={props.poster} alt="" loading="lazy" /> : null}
       {props.po ? <span className="go-gw rv po" data-po="1">{props.po}</span>
         : props.notYet ? <span className="go-gw rv ny" data-notyet="1">{props.L('Not yet')}</span>
@@ -345,23 +366,36 @@ function Tile(props: { L: Tx; poster?: string; rings?: number | null; week?: boo
         : props.pending ? <span className="go-gw rv">{props.L('in review')}</span> : props.week ? <span className="go-gw">{props.L('This week')}</span> : null}
       {props.pending || props.hidden != null ? null : props.rings !== null && props.rings !== undefined ? <span className="go-gs"><RingGlyph /> {fmtN(props.rings)}</span>
         : props.likes ? <span className="go-gs">♥ {fmtN(props.likes)}</span> : null}
+      {props.onMore ? <TileMore lang={props.lang || 'en'} id={props.id} onMore={props.onMore} /> : null}
+    </button>
+  );
+}
+/** 29 Nov: an own photo tile (long-press or ⋯ = Delete post) */
+function PhotoTile(props: { ph: { id: string; photo: string; feed?: boolean }; own: boolean; lang: string; poTx: string | null; onOpen: () => void }) {
+  const more = props.own ? () => openDelPost({ id: props.ph.id, kind: 'photo', step: 'menu' }) : undefined;
+  const lp = useLongPress(more);
+  return (
+    <button type="button" className={`go-gt r10-pht${more ? ' kdel-own' : ''}`} data-photo={props.ph.id} {...lp.handlers} onClick={() => { if (lp.swallow()) return; props.onOpen(); }}>
+      <img src={props.ph.photo} alt="" loading="lazy" />
+      {props.poTx ? <span className="go-gw rv po" data-po="1">{props.poTx}</span> : null}
+      {more ? <TileMore lang={props.lang} id={props.ph.id} onMore={more} /> : null}
     </button>
   );
 }
 const RV4_FILL = ['thonglor', 'siam-square', 'charoen-krung', 'one-bangkok', 'bacc'].map((n) => `${import.meta.env.BASE_URL}media/places/${n}.jpg`);
 export function GoGrid(props: { L: Tx; reels: KxGridReel[]; onOpen: (i: number) => void; add?: { label: string; onAdd: () => void };
   /** rv4 Me A: the "+" tile first, and quiet Bangkok photos fill the first two rows (decoration only, not Reels) */ me?: boolean; lang?: string;
-  /** m226: this member's daily photos join the grid (newest first, before the Reels) */ photoUser?: string | null }) {
+  /** m226: this member's daily photos join the grid (newest first, before the Reels) */ photoUser?: string | null;
+  /** 29 Nov: my own grid (Me or my own profile page) → each tile gets Delete post */ own?: boolean }) {
+  const own = !!(props.me || props.own);
+  const lang = props.lang || 'en';
   const posters = usePosters(props.reels.map((r) => r.poster_path));
   const po = usePoMap(!!props.me);   // Retention 10: "On your profile" tiles (own grid only)
   const poTx = props.me ? r10Tx(props.lang || 'en').poTag : '';
   const photos = usePhotos(props.photoUser);
   const photoTiles = photos.map((ph) => (
-    <button type="button" key={ph.id} className="go-gt r10-pht" data-photo={ph.id}
-      onClick={() => { try { window.dispatchEvent(new CustomEvent(PHOTO_VIEW, { detail: { ...ph, mine: !!props.me, user: props.photoUser } })); } catch { /* old browser */ } }}>
-      <img src={ph.photo} alt="" loading="lazy" />
-      {props.me && !ph.feed ? <span className="go-gw rv po" data-po="1">{poTx}</span> : null}
-    </button>
+    <PhotoTile key={ph.id} ph={ph} own={own} lang={lang} poTx={props.me && !ph.feed ? poTx : null}
+      onOpen={() => { try { window.dispatchEvent(new CustomEvent(PHOTO_VIEW, { detail: { ...ph, mine: own, user: props.photoUser } })); } catch { /* old browser */ } }} />
   ));
   const addT = props.add ? <button type="button" className="go-gt add" id="goGridAdd" aria-label={props.add.label} onClick={props.add.onAdd}><span><IcPlus /><em>{props.add.label}</em></span></button> : null;
   const fill = props.me ? RV4_FILL.slice(0, Math.max(0, 5 - props.reels.length - (props.photoUser ? 0 : 0))) : [];
@@ -371,7 +405,8 @@ export function GoGrid(props: { L: Tx; reels: KxGridReel[]; onOpen: (i: number) 
       {photoTiles}
       {props.reels.map((r, i) => (
         <Tile key={r.id} L={props.L} id={r.id} i={i} poster={posters[r.poster_path]} rings={r.rings} week={r.this_week} pending={r.status === 'pending'} hidden={r.status === 'hidden' ? reviewNoteText(r.note) : null} notYet={r.status === 'hidden' && isNotYetNote(r.note)}
-          po={props.me && r.id in po && r.status === 'approved' ? poTx : null} onOpen={() => (props.me && r.id in po && r.status === 'approved' ? poOpen(r.id) : props.onOpen(i))} />
+          po={props.me && r.id in po && r.status === 'approved' ? poTx : null} onOpen={() => (props.me && r.id in po && r.status === 'approved' ? poOpen(r.id) : props.onOpen(i))}
+          lang={lang} onMore={own ? () => openDelPost({ id: r.id, kind: 'reel', step: 'menu' }) : undefined} />
       ))}
       {props.me ? fill.map((f) => <span key={f} className="go-gt rv4-fill" aria-hidden="true" style={{ backgroundImage: `url('${f}')` }} />) : addT}
     </div>
@@ -512,7 +547,7 @@ export function GoProfilePage(props: {
       {props.slot || null}
       <button type="button" className="rv-wk rv4-wk" id="profileScore" aria-label={L('See the math')} onClick={props.onMath}>
         <RingGlyph /><b>{fmtN(props.kx?.week ?? 0)}</b><span>{L('Rings this week')}</span><i aria-hidden="true">›</i></button>
-      {props.reels === null ? <p className="go-empty">…</p> : list.length || profPhotos.length ? <GoGrid L={L} reels={list} photoUser={p.user_id} onOpen={props.onOpen} /> : <p className="go-empty" id="profileNoReels">{L('No Reels yet')}</p>}
+      {props.reels === null ? <p className="go-empty">…</p> : list.length || profPhotos.length ? <GoGrid L={L} reels={list} photoUser={p.user_id} onOpen={props.onOpen} own={p.mine} lang={props.lang} /> : <p className="go-empty" id="profileNoReels">{L('No Reels yet')}</p>}
     </div>
   );
 }
