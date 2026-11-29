@@ -250,6 +250,8 @@ export function boardCopy(lang: string) {
     cdLabel: th ? 'เวลาที่เหลือของสัปดาห์นี้' : 'Time left this week',
   };
 }
+/** 30 Nov: build 1 ships with two boards; build 2 turns on the third (Rising 50) once the founder says go. */
+export const RISING_TAB = false;
 const Stopwatch = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" strokeWidth="2" />
     <path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v2.4M18.4 6.6l1.3-1.3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -304,7 +306,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   // 28 Nov: the last board this phone saw shows at once (same member, same open week); the fresh one replaces it a moment later
   const [data, setData] = useState<KxRanking | null>(() => kxBoardPeek(props.myId));
   // rules v3: Weekly | Connectors switch (?board=conn opens Connectors)
-  const [tab, setTab] = useState<0 | 1 | 2>(() => { try { const b = new URLSearchParams(location.search).get('board'); return b === 'conn' ? 1 : b === 'rising50' ? 2 : 0; } catch { return 0; } });
+  const [tab, setTab] = useState<0 | 1 | 2>(() => { try { const b = new URLSearchParams(location.search).get('board'); return b === 'conn' ? 1 : b === 'rising50' && RISING_TAB ? 2 : 0; } catch { return 0; } });
   const conn = useConn(props.myId, true);
   const rise = useRising50(props.myId, tab === 2);
   const CT = connTx(lang);
@@ -492,10 +494,10 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
             🏆 {lang === 'th' ? 'ผู้ชนะสัปดาห์ที่แล้ว' : 'Last week’s winners'} <b aria-hidden="true">›</b>
           </button>
           {props.prizesSlot || null}</div>
-          <div className="cn-tabs three" id="kxBoardTabs" role="tablist">
+          <div className={`cn-tabs${RISING_TAB ? ' three' : ''}`} id="kxBoardTabs" role="tablist">
             <button type="button" role="tab" id="kxTabWeekly" aria-selected={tab === 0} className={tab === 0 ? 'on' : ''} onClick={() => setTab(0)}>🏆 {CT.weekly}</button>
             <button type="button" role="tab" id="kxTabConn" aria-selected={tab === 1} className={tab === 1 ? 'on' : ''} onClick={() => setTab(1)}>🤝 {CT.conn}</button>
-            <button type="button" role="tab" id="kxTabRise" aria-selected={tab === 2} className={tab === 2 ? 'on' : ''} onClick={() => setTab(2)}>⚡ {risingName(lang)}</button>
+            {RISING_TAB ? <button type="button" role="tab" id="kxTabRise" aria-selected={tab === 2} className={tab === 2 ? 'on' : ''} onClick={() => setTab(2)}>⚡ {risingName(lang)}</button> : null}
           </div>
         </div>
         <button type="button" className="bx-i" id="kxWinOpen" aria-label={L('How to win')} onClick={() => (tab === 1 || tab === 2 ? setConnHow(true) : props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))}><InfoIcon /></button>

@@ -283,3 +283,5 @@ export interface KxRiseRow { user_id: string; first_name: string; pv: string | n
 export interface KxRising50 { on: boolean; ends_at: string; target: number; slots: number; amount: number; filled: number; full: boolean;
   seats: KxRiseRow[]; racers: KxRiseRow[]; me: { rings: number; won: boolean; on_board: boolean } }
 export const kxRising50 = () => rpc<KxRising50>('kr8_rising50');
+// m265 (30 Nov): pushes go out in the member's app language; the app tells the server which one (quiet, best effort)
+export const kxSetUiLang = (lang: string) => rpcRaw<null>('kr8_set_ui_lang', { p_lang: lang }).catch(() => null);

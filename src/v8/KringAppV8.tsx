@@ -1,4 +1,5 @@
 import { ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
+import { kxSetUiLang } from './v5Kx';
 import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cardBadgeIcons } from './badges';
@@ -2878,6 +2879,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { const on = () => setConnHowOpen(true); window.addEventListener('kr8:connhow', on); return () => window.removeEventListener('kr8:connhow', on); }, []);
   setLastWeekOpenRef.current = setLastWeekOpen;
   const connMe = useConn(v5Card && live ? v5Uid || null : null, !!live);
+  useEffect(() => { if (live && v5Uid) void kxSetUiLang(lang); }, [live, v5Uid, lang]);   // m265: pushes in the member's own app language
   useEffect(() => {
     const on = () => { setConnInvite(true); if (live && v5Uid) kxBreakdown(v5Uid).then((b) => { const best = [...(b?.reels || [])].sort((x, y) => (y.score || 0) - (x.score || 0))[0]?.post_id || null; setShareWinReel(best); if (best) prefetchReelLink(best); }).catch(() => undefined); };
     window.addEventListener('kr8:conninvite', on);
