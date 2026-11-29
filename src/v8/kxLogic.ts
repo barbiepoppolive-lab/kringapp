@@ -40,7 +40,9 @@ export type Brand = (typeof BRANDS)[number];
 export const BRAND_NAME: Record<Brand, string> = { grab: 'Grab', shopeepay: 'ShopeePay', truemoney: 'TrueMoney' };
 /** Ways to get a prize that are switched on (ShopeePay is hidden by a config flag). */
 /** The ways to take a prize, in the order shown. Founding Local: TrueMoney first (and pre-selected); weekly prizes: Grab first. */
-export const claimBrands = (_R: Pick<RingsRules, 'shopeepay_on'> = RINGS, _kind?: 'weekly' | 'founding' | null): Brand[] =>
+export const claimBrands = (_R: Pick<RingsRules, 'shopeepay_on'> = RINGS, _kind?: string | null): Brand[] =>
+  // 29 Nov rules v3: the Weekly 50 prize is a Grab code
+  _kind === 'weekly50' ? ['grab'] :
   // 19 Nov founder decision: every prize is paid in TrueMoney only — Grab and ShopeePay are not offered.
   ['truemoney'];
 /** TrueMoney share of a prize in percent, from the server config (1–100). */

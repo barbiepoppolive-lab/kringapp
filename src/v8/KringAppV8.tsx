@@ -1,3 +1,5 @@
+import { ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
+import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cardBadgeIcons } from './badges';
 import './fonts-v8.css';
@@ -2796,9 +2798,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [kxPrizeSel, setKxPrizeSel] = useState<KxPrize | null>(null);
   const [kxResult, setKxResult] = useState<KxWeekResult | null>(null);
   /** 22 Nov: week-close celebration (winner: gift → fireworks → claim; everyone else: fireworks + Top 3). */
+  const setLastWeekOpenRef = useRef<(v: boolean) => void>(() => undefined);
   const [kxCeleb, setKxCeleb] = useState<{ mode: 'winner' | 'all'; week: string; top3: KxTop3['top'] } | null>(null);
   useEffect(() => {   // 22 Nov: "Last week's winners" on the ranking page replays the everyone view
-    const on = () => { kxTop3().then((t) => { if (t && t.top?.length) setKxCeleb({ mode: 'all', week: t.week, top3: t.top }); }).catch(() => {}); };
+    // rules v3 (29 Nov, screen 13 B): one sheet with both boards (Weekly | Connectors)
+    const on = () => setLastWeekOpenRef.current(true);
+    void kxTop3;
     window.addEventListener('kr8:lastweek', on);
     return () => window.removeEventListener('kr8:lastweek', on);
   }, []);
@@ -2866,6 +2871,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }).catch(() => undefined);
   };
   const shareWinUrl = () => withRef(kxInviteLink(null), getMyRef());
+  // rules v3 (29 Nov): Bring your friends sheet (screen 05 C) and Last week's winners for both boards (13 B)
+  const [connInvite, setConnInvite] = useState(false);
+  const [lastWeekOpen, setLastWeekOpen] = useState(false);
+  setLastWeekOpenRef.current = setLastWeekOpen;
+  const connMe = useConn(v5Card && live ? v5Uid || null : null, !!live);
+  useEffect(() => {
+    const on = () => { setConnInvite(true); if (live && v5Uid) kxBreakdown(v5Uid).then((b) => { const best = [...(b?.reels || [])].sort((x, y) => (y.score || 0) - (x.score || 0))[0]?.post_id || null; setShareWinReel(best); if (best) prefetchReelLink(best); }).catch(() => undefined); };
+    window.addEventListener('kr8:conninvite', on);
+    return () => window.removeEventListener('kr8:conninvite', on);
+  }, [live, v5Uid]);
   const openOut = (x: string) => { if (inAppBrowser(navigator.userAgent) === 'line') location.href = x; else window.open(x, '_blank', 'noopener'); };
   /** The post-success / "Your Reel is live" button. Pending: my profile link (+ref) with "my new Reel is coming up" text. */
   const sharePosted = (m: { id: string; mode: 'posted' | 'pending' | 'live' }) => {
@@ -5737,12 +5752,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => setSheet('verify')}
               verifyHidden={verifyRowHidden(v5Uid, verifyHideTick)} onVerifyHide={() => { hideVerifyRow(v5Uid); setVerifyHideTick((n) => n + 1); }}
               orbSlot={r10On && !adminView ? (
-                <LeaderOrb lang={lang} verified={!!meProfile.verified} rank={kxWeek?.gap?.rank ?? kxWeekRank ?? null}
+                <LeaderOrb lang={lang} verified={!!meProfile.verified} rank={kxWeek?.gap?.rank ?? kxWeekRank ?? null} connRank={connMe?.me.n ? connMe.me.rank : null}
                   need={kxWeek?.gap?.target?.need ?? null} nextRank={kxWeek?.gap?.target?.rank ?? null} state={kxWeek?.gap?.state ?? null}
                   onOpen={() => setSheet('ranking')} onFace={() => setSheet('verify')}
                   onWarm={() => { void import('./V5KxRanking').catch(() => undefined); if (kxWeek) void ensureBoardPhotos(kxWeek.rows); }} />
               ) : null}
-              prizesSlot={r10On && !adminView ? <MyPrizesBtn lang={lang} id="meMyPrizes" cls="me" dot={(kxMe?.prizes ?? 0) > 0} onOpen={openMyPrizes} /> : null}
+              prizesSlot={null /* rules v3 (founder pick 01 D): no extra My prizes line under the orb; the Rings chip badge + sheet lead to prizes */}
+              ringsExtra={live && v5Uid ? <ConnSheetRows lang={lang} d={connMe} onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))} onPrizes={openMyPrizes} /> : null}
               onbSlot={(onbOn && onb) || meProfile.verified ? (
                 <>
                   {onbOn && onb ? <OnbMeLine lang={lang} st={onb} onGo={onbGo} extra={<Follow3Row lang={lang} onOpen={() => setF3Open(true)} />} /> : null}
@@ -8182,7 +8198,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onDone={(list) => { setPostPlaces(list); if (list[0] && !postArea) setPostArea(list[0].kr_area || 'Bangkok'); setPlaceSearchOpen(false); }} />
         )}
         {sheet === 'rewards' && live && (
-          <RewardsPage L={L} Lf={Lf} lang={lang} data={kxRewards} fallbackWeek={kxMe?.week ?? 0}
+          <RewardsPage L={L} Lf={Lf} lang={lang} data={kxRewards} fallbackWeek={kxMe?.week ?? 0} myId={v5Card ? v5Uid || null : null}
             onBack={() => setSheet(null)} onClaim={(p) => { setKxPrizeSel(p); setSheet('claim'); }}
             onCode={(id) => { setKxClaimFocus({ id, fresh: false }); setSheet('claimed'); }}
             onHistory={() => { setKxClaimFocus({ id: null, fresh: false }); setSheet('claimed'); }}
@@ -8260,10 +8276,20 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onReel={() => { if (shareWinReel) void kxShareReelId(shareWinReel); }}
             onReelDown={() => prefetchReelLink(shareWinReel)} />
         )}
+        {connInvite && live && v5Uid && (
+          <ConnInviteSheet lang={lang} d={connMe} onClose={() => setConnInvite(false)}
+            onShare={() => { void shareNow(shareWinUrl(), shareText(shareLang, 'invite')); }}
+            onLine={() => { const u = lineOut(shareWinUrl()); openOut(lineShareUrl(shareText(shareLang, 'invite'), u)); }}
+            onFacebook={() => openOut(facebookShareUrl(shareWinUrl()))}
+            onCopy={() => { void copyText(shareWinUrl()).then((ok) => showToast(ok ? L('Link copied') : shareWinUrl())).catch(() => showToast(shareWinUrl())); }}
+            onReel={shareWinReel ? () => void kxShareReelId(shareWinReel) : undefined} />
+        )}
+        {lastWeekOpen && live && <LastWeekSheet lang={lang} onClose={() => setLastWeekOpen(false)} />}
         {sheet === 'ranking' && live && (
           <RankingPage L={L} Lf={Lf} lang={lang} myArea={v5Card?.area || null} myPhoto={v5Card?.photo || null} myName={v5Card?.first_name || ''} myId={v5Card ? v5Uid || null : null}
             onBack={() => setSheet(null)} onPerson={(id) => void goOpenBest(id)} onPost={() => requireSignInForAction(() => kxPostAt())}
             onShare={(reel) => void kxShareReelId(reel)} onShareDown={prefetchReelLink} onShareWin={openShareWin}
+            onInviteFriend={() => window.dispatchEvent(new Event('kr8:conninvite'))}
             onHtw={r10On ? () => openHtw('board') : undefined} prizesSlot={r10On ? <MyPrizesBtn lang={lang} id="kxMyPrizes" cls="ico" dot={(kxMe?.prizes ?? 0) > 0} onOpen={openMyPrizes} /> : null}
             needsVerify={!!meProfile && !(meProfile.verified || v5Card?.verified || faceOkNow) && !v5Ghost && !verifyPending} onVerify={() => setSheet('verify')} />
         )}
@@ -8272,7 +8298,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             name={v5Card?.first_name || ''} photo={v5Card?.photo || null} top3={kxCeleb.top3} inviteCode={getMyRef() || undefined} shareLink={withRef(kxInviteLink(null), getMyRef())}
             onClose={() => { const w = kxCeleb.mode === 'winner'; setKxCeleb(null); if (w && kxResult) setSheet('result'); }}
             makeStory={() => cardBlob({ lang, moment: 'proof', look: 'B3', rank: kxResult?.rank ?? 1, daysLeft: 0, won: kxResult?.prize?.amount ?? 0,
-              paidN: 8, pool: 4400, code: displayCode(null, getMyRef() || ''), hero: v5Card?.photo || null })}
+              paidN: weeklyLadder(kxRewards?.rules ? ringsRules(kxRewards.rules) : undefined).length || 8, pool: weeklyTotal(kxRewards?.rules ? ringsRules(kxRewards.rules) : undefined), code: displayCode(null, getMyRef() || ''), hero: v5Card?.photo || null })}
             onShare={() => { setKxCeleb(null); openShareWin(); }}
             onPrize={() => {
               setKxCeleb(null);

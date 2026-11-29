@@ -1,0 +1,478 @@
+/**
+ * Rules v3 (founder 29 Nov, decisions 66-75): Kring Connectors board, friend Rings, Weekly 50, last week's winners for both boards,
+ * the Coming soon teaser (variant B) and the profile "Brought X friends" card. Every number comes from the server
+ * (kr8_rules_v3_me / kr8_conn_profile / kr8_last_week_winners, m261). One language at a time: Thai mode = Thai, every other mode = English.
+ */
+import React, { useEffect, useState } from 'react';
+import './conn.css';
+import { kxConnMe, kxConnProfile, kxLastWeekWinners, type KxConnMe, type KxConnProfile, type KxConnRow, type KxFace, type KxLastWin } from './v5Kx';
+import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
+import { fmtN } from './kxLogic';
+import { Crown, Medal, PlusIcon, type Tone } from './BoardArt';
+
+const baht = (n: number) => `฿${fmtN(n)}`;
+const isTh = (lang: string) => lang === 'th';
+
+/** All rules v3 copy, Thai and English (founder-picked screens 01-13). */
+export function connTx(lang: string) {
+  const th = isTh(lang);
+  return th ? {
+    weekly: 'รายสัปดาห์', conn: 'นักชวนเพื่อน', connLong: 'นักชวนเพื่อนแห่งสัปดาห์', connShort: 'ชวนเพื่อน',
+    friends: (n: number) => `เพื่อน ${fmtN(n)} คน`, active: (n: number) => `เพื่อนแอคทีฟ ${fmtN(n)} คน`,
+    prizeLine: (a: number, r: number) => `เส้นรางวัล · เพื่อนแอคทีฟ ${a} คน + ${r} ริง`,
+    needs: (r: number, has: number) => `ต้องมี ${r} ริง · มี ${has}`,
+    def: (d: number) => `เพื่อนแอคทีฟ = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน`,
+    pinTop: (n: number) => `คุณอันดับ 1 · เพื่อน ${fmtN(n)} คน`,
+    pin: (rk: number, n: number, more: number, to: number) => `คุณอันดับ ${rk} · เพื่อน ${fmtN(n)} คน · อีก ${fmtN(more)} คนถึงอันดับ ${to}`,
+    pinNone: 'ยังไม่มีเพื่อนแอคทีฟสัปดาห์นี้ · ชวนเพื่อนคนแรกเลย',
+    you: 'คุณ', invite: 'ชวนเพื่อน', empty: 'ยังไม่มีใครบนบอร์ดนักชวนเพื่อนสัปดาห์นี้ เป็นคนแรกเลย!',
+    howTitle: 'วิธีชนะ', howWeekly: 'บอร์ดรายสัปดาห์', howHero: 'ชวนเพื่อนมาเล่น Kring',
+    howSub: '4 คนที่มีเพื่อนแอคทีฟมากที่สุดของสัปดาห์ได้รางวัล',
+    youLine: (n: number, rk: number | null) => `คุณ · เพื่อน ${fmtN(n)} คน${rk ? ` · อันดับ ${rk}` : ''}`,
+    steps: (d: number, a: number, r: number, f: number, p: number, mx: number) => [
+      'แชร์ลิงก์ส่วนตัวของคุณ กด ชวนเพื่อน',
+      `เพื่อนสมัคร สแกนหน้าผ่าน และทำภารกิจรายวันครบ ${d} วันในสัปดาห์แรก = เพื่อนแอคทีฟ`,
+      `ชนะได้เมื่อมีเพื่อนแอคทีฟอย่างน้อย ${a} คน และมีริงของตัวเอง ${r} ริงในสัปดาห์นั้น`,
+      `เพื่อนช่วยเพิ่มริงด้วย: +${f} เมื่อสแกนหน้าผ่าน +${p} เมื่อโพสต์แรก นับได้สัปดาห์ละ ${mx} คน`,
+      'คะแนนเท่ากัน? ใครถึงก่อนชนะ ลิงก์แคมเปญแบบจ้างไม่นับ'],
+    prizesTop4: 'รางวัลนักชวนเพื่อน · 4 อันดับ',
+    w50: 'ล่า 50 ริง', w50Line: (n: number, a: number, t: number) => `${n} คนแรกที่ถึง ${t} ริง ได้โค้ด Grab ${baht(a)}`,
+    gotIt: 'เข้าใจแล้ว',
+    invTitle: 'ชวนเพื่อนของคุณ', invClose: 'บอร์ดปิดวันอาทิตย์ 23:59',
+    invStat: (n: number, rk: number | null) => `เพื่อนแอคทีฟ ${fmtN(n)} คน${rk ? ` · นักชวนเพื่อนอันดับ ${rk}` : ''}`,
+    invRings: (f: number, p: number, mx: number) => `+${f} ริง เมื่อเพื่อนสแกนหน้าผ่าน +${p} เมื่อโพสต์แรก · สัปดาห์ละไม่เกิน ${mx} คน`,
+    days: (n: string, d: number, of: number) => `${n} ${d}/${of} วัน`,
+    tip: 'กลุ่ม Facebook ได้ผลดีสุด (มหาลัย · ย่านบ้าน · กลุ่มงานอดิเรก)', copy: 'คัดลอก', myReel: 'รีลของฉัน +5',
+    prizes: 'รางวัล', total: (t: number, w: number) => `รวม ${baht(t)} · ${w} รางวัล`, weeklyTop: (n: number) => `รายสัปดาห์ · ${n} อันดับ`, connTop: 'นักชวนเพื่อน · 4 อันดับ',
+    weeklyNote: (f: number) => `ที่นั่งรางวัลต้องมี ${f} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
+    connNote: (d: number, a: number, r: number) => `เพื่อนแอคทีฟ = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน ต้องมี ${a} คน + ริงของตัวเอง ${r} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
+    w50Card: (a: number) => `ล่า 50 ริง · โค้ด Grab ${baht(a)}`, w50Sub: (n: number, t: number, left: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ · เหลือ ${left} จาก ${n}`,
+    w50Got: 'คุณได้แล้ว! กดรับโค้ดด้านบน',
+    soon: 'เร็วๆ นี้', cafeT: 'Kring Cafés', cafeS: 'ถ่ายรูปกับสติกเกอร์กริ๊ง รับริงเพิ่ม', nightT: 'Kring Night for Two', nightS: 'ค่ำคืนพิเศษสำหรับสองคน ให้ผู้ชนะอันดับต้นๆ',
+    lwTitle: 'ผลสัปดาห์ที่แล้ว', lwWeek: (w: string) => `สัปดาห์ ${w}`, both: 'ทั้งสองบอร์ด', lwFoot: 'ผู้ชนะทุกคนสแกนหน้าผ่านแล้ว รางวัลอยู่ในแอปที่หน้ารางวัล',
+    lwNone: 'ยังไม่มีผู้ชนะในบอร์ดนี้', ringsN: (n: number) => `${fmtN(n)} ริง`,
+    brought: (n: number) => `ชวนเพื่อนมา Kring ${fmtN(n)} คน`, won: (n: number) => `ชนะนักชวนเพื่อน ${n} สัปดาห์`, superTag: 'Super Connector',
+    sheetConn: (rk: number | null) => rk ? `นักชวนเพื่อน · อันดับ ${rk}` : 'นักชวนเพื่อน', sheetW50: 'ล่า 50 ริง',
+    sheetW50Got: (a: number, left: number) => `คุณได้โค้ด Grab ${baht(a)} · เหลือ ${left} จาก 10`,
+    sheetW50Go: (t: number, left: number) => `${left} คนแรกที่ถึง ${t} ริงได้รางวัล`, prizesGo: 'รางวัล',
+    more: (m: number, to: number) => `อีก ${m} คนถึงอันดับ ${to}`,
+    joinedLine: (n: number) => `เพื่อน ${fmtN(n)} คนสมัครผ่านคุณ`, joinedSub: 'เพื่อนแอคทีฟนับบนบอร์ดนักชวนเพื่อนด้วย',
+    friendsMath: (n: number, f: number, p: number) => `เพื่อน ${n} คน × (สแกนหน้า ${f} + โพสต์แรก ${p})`, friendsLbl: 'เพื่อน',
+  } : {
+    weekly: 'Weekly', conn: 'Connectors', connLong: 'Kring Connectors', connShort: 'Conn.',
+    friends: (n: number) => (n === 1 ? '1 friend' : `${fmtN(n)} friends`), active: (n: number) => (n === 1 ? '1 active friend' : `${fmtN(n)} active friends`),
+    prizeLine: (a: number, r: number) => `Prize line · ${a} active friends + ${r} Rings`,
+    needs: (r: number, has: number) => `needs ${r} Rings · has ${has}`,
+    def: (d: number) => `Active friend = joined via your link + passed face scan + did daily tasks on ${d} days`,
+    pinTop: (n: number) => `You’re #1 · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`}`,
+    pin: (rk: number, n: number, more: number, to: number) => `You’re #${rk} · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`} · ${more} more to #${to}`,
+    pinNone: 'No active friends yet this week · invite your first',
+    you: 'You', invite: 'Invite a friend', empty: 'Nobody on the Connectors board yet this week. Be the first!',
+    howTitle: 'How to win', howWeekly: 'Weekly board', howHero: 'Bring friends to Kring',
+    howSub: 'The 4 members with the most active friends this week win.',
+    youLine: (n: number, rk: number | null) => `You · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`}${rk ? ` · #${rk}` : ''}`,
+    steps: (d: number, a: number, r: number, f: number, p: number, mx: number) => [
+      'Share your personal link. Tap Invite a friend.',
+      `Your friend joins, passes the face scan and does daily tasks on ${d} days in their first week. Now they’re an active friend.`,
+      `Win with at least ${a} active friends and ${r} of your own Rings this week.`,
+      `Friends add Rings too: +${f} at the face check, +${p} at their first post. Up to ${mx} friends a week.`,
+      'Tie? First to get there wins. Paid campaign links don’t count.'],
+    prizesTop4: 'Connectors prizes · top 4',
+    w50: 'Weekly 50', w50Line: (n: number, a: number, t: number) => `the first ${n} to reach ${t} Rings get a ${baht(a)} Grab code`,
+    gotIt: 'Got it',
+    invTitle: 'Bring your friends', invClose: 'Boards close Sunday 23:59',
+    invStat: (n: number, rk: number | null) => `${n === 1 ? '1 active friend' : `${fmtN(n)} active friends`}${rk ? ` · #${rk} Connector` : ''}`,
+    invRings: (f: number, p: number, mx: number) => `+${f} Rings when a friend passes the face check, +${p} more at their first post · up to ${mx} friends a week`,
+    days: (n: string, d: number, of: number) => `${n} ${d}/${of} days`,
+    tip: 'Facebook groups work best (uni · your area · hobby groups)', copy: 'Copy', myReel: 'My Reel +5',
+    prizes: 'Prizes', total: (t: number, w: number) => `Total ${baht(t)} · ${w} winners`, weeklyTop: (n: number) => `Weekly · top ${n}`, connTop: 'Connectors · top 4',
+    weeklyNote: (f: number) => `A prize seat needs ${f} Rings. Ties: first to reach wins.`,
+    connNote: (d: number, a: number, r: number) => `Active friend = joined via your link + passed face scan + did daily tasks on ${d} days. Need ${a} + ${r} Rings of your own. Ties: first to reach wins.`,
+    w50Card: (a: number) => `Weekly 50 · ${baht(a)} Grab code`, w50Sub: (n: number, t: number, left: number) => `First ${n} members to reach ${t} Rings this week · ${left} of ${n} left`,
+    w50Got: 'You got it! Claim your code above',
+    soon: 'Coming soon', cafeT: 'Kring Cafés', cafeS: 'Photo + Kring sticker = extra Rings', nightT: 'Kring Night for Two', nightS: 'A treat for two, for top winners',
+    lwTitle: 'Last week’s winners', lwWeek: (w: string) => `Week of ${w}`, both: 'Both boards', lwFoot: 'All winners passed the face check. Prizes are in the app under Rewards.',
+    lwNone: 'No winners on this board yet', ringsN: (n: number) => `${fmtN(n)} Rings`,
+    brought: (n: number) => `Brought ${fmtN(n)} ${n === 1 ? 'friend' : 'friends'} to Kring`, won: (n: number) => `Won Connectors ${n} ${n === 1 ? 'week' : 'weeks'}`, superTag: 'Super Connector',
+    sheetConn: (rk: number | null) => rk ? `Kring Connectors · #${rk}` : 'Kring Connectors', sheetW50: 'Weekly 50',
+    sheetW50Got: (a: number, left: number) => `You got a ${baht(a)} Grab code · ${left} of 10 left`,
+    sheetW50Go: (t: number, left: number) => `First to ${t} Rings win · ${left} of 10 left`, prizesGo: 'Prizes',
+    more: (m: number, to: number) => `${m} more to #${to}`,
+    joinedLine: (n: number) => `${fmtN(n)} ${n === 1 ? 'friend' : 'friends'} joined through you`, joinedSub: 'Active ones also count on Connectors',
+    friendsMath: (n: number, f: number, p: number) => `${n} ${n === 1 ? 'friend' : 'friends'} × (${f} face check + ${p} first post)`, friendsLbl: 'Friends',
+  };
+}
+
+// ───── one shared copy of kr8_rules_v3_me per signed-in member ─────
+let cache: KxConnMe | null = null;
+let cacheFor = '';
+let at = 0;
+let inflight: Promise<KxConnMe | null> | null = null;
+const subs = new Set<(d: KxConnMe | null) => void>();
+function photosOf(d: KxConnMe) {
+  const faces = d.rows.flatMap((r) => (r.faces || []).map((f) => ({ user_id: f.user_id, pv: f.pv })));
+  void ensureBoardPhotos([...d.rows.map((r) => ({ user_id: r.user_id, pv: r.pv })), ...faces, ...d.friends.map((f) => ({ user_id: f.user_id, pv: f.pv }))]);
+}
+export const connStore = {
+  peek: (uid: string | null | undefined): KxConnMe | null => (uid && uid === cacheFor ? cache : null),
+  refresh(uid: string | null | undefined, force = false): Promise<KxConnMe | null> {
+    if (!uid) return Promise.resolve(null);
+    if (uid !== cacheFor) { cache = null; cacheFor = uid; at = 0; }
+    if (inflight) return inflight;
+    if (!force && cache && Date.now() - at < 60_000) return Promise.resolve(cache);
+    const mine = uid;
+    inflight = kxConnMe().then((d) => {
+      if (mine !== cacheFor || !d) return cache;
+      cache = d; at = Date.now(); photosOf(d); subs.forEach((f) => f(d)); return d;
+    }).catch(() => cache).finally(() => { inflight = null; });
+    return inflight;
+  },
+};
+/** the member's rules v3 data (null while loading / signed out); refreshes every 5 min while mounted */
+export function useConn(uid: string | null | undefined, on = true): KxConnMe | null {
+  const [d, setD] = useState<KxConnMe | null>(() => connStore.peek(uid));
+  useEffect(() => {
+    if (!on || !uid) { setD(null); return undefined; }
+    const f = (x: KxConnMe | null) => setD(x);
+    subs.add(f);
+    setD(connStore.peek(uid));
+    void connStore.refresh(uid).then((x) => setD(x));
+    const t = window.setInterval(() => { if (document.visibilityState !== 'hidden') void connStore.refresh(uid, true); }, 300_000);
+    return () => { subs.delete(f); window.clearInterval(t); };
+  }, [uid, on]);
+  return d;
+}
+
+/** a small face: the photo kept on this phone (initial until it arrives) */
+export function Face(props: { f: KxFace | { user_id: string; pv: string | null }; name?: string; size?: number; cls?: string }) {
+  useBoardPhotosVer();
+  const ph = boardPhoto(props.f.user_id, props.f.pv);
+  const s = props.size || 26;
+  return <i className={`cn-face ${props.cls || ''}`} style={{ width: s, height: s, ...(ph ? { backgroundImage: `url('${ph}')` } : {}) }} aria-hidden="true">{ph ? '' : (props.name || '').charAt(0).toUpperCase()}</i>;
+}
+/** up to 3 friend faces + "+N" */
+export function Faces(props: { faces: KxFace[] | null | undefined; n: number; size?: number }) {
+  const f = (props.faces || []).slice(0, 3);
+  if (!f.length) return null;
+  const more = Math.max(0, props.n - f.length);
+  return (
+    <span className="cn-faces" aria-hidden="true">
+      {f.map((x) => <Face key={x.user_id} f={x} size={props.size} />)}
+      {more ? <i className="cn-face cn-more" style={{ width: props.size || 26, height: props.size || 26 }}>+{more}</i> : null}
+    </span>
+  );
+}
+
+/** next step on the Connectors board for my pinned row */
+export function connPin(lang: string, d: KxConnMe | null): string {
+  const T = connTx(lang);
+  if (!d || !d.me || !d.me.n) return T.pinNone;
+  if (d.me.rank === 1) return T.pinTop(d.me.n);
+  if (d.me.rank && d.me.above) return T.pin(d.me.rank, d.me.n, Math.max(1, d.me.above.n - d.me.n + 1), d.me.above.rank);
+  return T.youLine(d.me.n, d.me.rank);
+}
+
+// ───── 03 C: the Connectors board (the body under the Weekly | Connectors switch) ─────
+const TONE: Record<number, Tone> = { 1: 'gold', 2: 'blue', 3: 'rose' };
+export function ConnBoard(props: { lang: string; d: KxConnMe | null; onPerson: (id: string) => void; onInvite: () => void }) {
+  const { lang, d } = props;
+  const T = connTx(lang);
+  useBoardPhotosVer();
+  if (!d) return <div className="cn-wait" aria-busy="true"><i /><i /><i /></div>;
+  const rows = d.rows;
+  const at = (rk: number) => rows.find((r) => r.rank === rk);
+  const ph = (r: KxConnRow) => boardPhoto(r.user_id, r.pv);
+  const name = (r: KxConnRow) => (r.is_me ? `${T.you} · ${r.first_name}` : r.first_name);
+  const lineAfter = rows.filter((r) => r.qualified && r.rank <= 4).length;
+  const Row = (r: KxConnRow) => (
+    <div className={`kx-row bx-row cn-row${r.is_me ? ' mer' : ''}${r.qualified ? '' : ' plain'}`} data-rank={r.rank} key={r.user_id}>
+      <button type="button" className="who" onClick={() => props.onPerson(r.user_id)} aria-label={r.is_me ? T.you : r.first_name}>
+        <span className="n">{r.rank}</span>
+        <span className="bx-ra"><i className="kx-av" style={{ width: 36, height: 36, ...(ph(r) ? { backgroundImage: `url('${ph(r)}')` } : {}) }} aria-hidden="true">{ph(r) ? '' : r.first_name.charAt(0).toUpperCase()}</i></span>
+      </button>
+      <span className="bx-rt">
+        <button type="button" className="t" onClick={() => props.onPerson(r.user_id)}>{name(r)}</button>
+        <span className="cn-sub">{T.friends(r.n)} <Faces faces={r.faces} n={r.faces_n} size={20} /></span>
+        <i className="rv5-prog" aria-hidden="true"><b style={{ width: `${Math.max(6, Math.min(100, Math.round((r.n * 100) / Math.max(1, rows[0]?.n || 1))))}%` }} /></i>
+      </span>
+      {r.prize > 0 ? <span className="kx-pz" data-prize={r.prize}>{baht(r.prize)}</span>
+        : r.needs ? <span className="cn-need" data-needs={r.needs}>{T.needs(r.needs, r.rings)}</span> : <span className="kx-tl" />}
+    </div>
+  );
+  return (
+    <div className="cn-board" id="cnBoard" data-rows={rows.length}>
+      {rows.length === 0 ? (
+        <div className="cn-empty" id="cnEmpty"><p>{T.empty}</p><button type="button" className="cn-btn" onClick={props.onInvite}>{T.invite}</button></div>
+      ) : (
+        <>
+          <div className="bx-pod cn-pod" id="cnPodium">
+            <i className="bx-aura" aria-hidden="true" />
+            {[2, 1, 3].map((rank) => {
+              const r = at(rank);
+              return (
+                <div key={rank} className={`bx-pc p${rank}${r ? '' : ' open'}${r?.is_me ? ' me' : ''}`}>
+                  <i className={`bx-beam b${rank}`} aria-hidden="true" />
+                  <div className="bx-ph">
+                    <Crown tone={TONE[rank]} w={rank === 1 ? 40 : 30} cls="bx-crown" />
+                    {r ? (
+                      <button type="button" className="bx-img" data-rank={rank} aria-label={r.first_name} onClick={() => props.onPerson(r.user_id)}
+                        style={ph(r) ? { backgroundImage: `url('${ph(r)}')` } : undefined}>{ph(r) ? '' : r.first_name.charAt(0).toUpperCase()}</button>
+                    ) : <button type="button" className="bx-img empty" aria-label={T.invite} onClick={props.onInvite}><PlusIcon /></button>}
+                    <Medal n={rank as 1 | 2 | 3} />
+                  </div>
+                  <span className="bx-nm">{r ? name(r) : T.invite}</span>
+                  {r ? <span className="cn-pn">{T.friends(r.n)}</span> : <span className="cn-pn">&nbsp;</span>}
+                  {r ? <Faces faces={r.faces} n={r.faces_n} size={22} /> : null}
+                  {r && r.prize > 0 ? <b className="bx-pz" data-prize={r.prize}>{baht(r.prize)}</b>
+                    : r && r.needs ? <small className="cn-need sm">{T.needs(r.needs, r.rings)}</small>
+                    : <b className="bx-pz none">{r ? '' : baht(d.prizes[rank - 1] || 0)}</b>}
+                  <i className={`bx-pool p${rank}`} aria-hidden="true" />
+                </div>
+              );
+            })}
+          </div>
+          <div className="kx-list bx-list" id="cnList">
+            {rows.filter((r) => r.rank > 3 && r.rank <= Math.max(3, lineAfter)).map(Row)}
+            <div className="kx-div bx-line cn-line" id="cnPrizeLine"><span>{T.prizeLine(d.min_active, d.min_rings)}</span></div>
+            {rows.filter((r) => r.rank > Math.max(3, lineAfter)).map(Row)}
+          </div>
+        </>
+      )}
+      <p className="cn-def" id="cnDef">{T.def(d.task_days)}</p>
+    </div>
+  );
+}
+
+// ───── shared bits for sheets ─────
+function Sheet(props: { id: string; label: string; onClose: () => void; children: React.ReactNode; cls?: string }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') props.onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [props.onClose]);
+  return (
+    <div className="kx-shbg cn-shbg" onClick={props.onClose}>
+      <div className={`cn-sh ${props.cls || ''}`} id={props.id} role="dialog" aria-modal="true" aria-label={props.label} onClick={(e) => e.stopPropagation()}>
+        <span className="grab" />
+        {props.children}
+      </div>
+    </div>
+  );
+}
+function Tabs(props: { a: string; b: string; v: 0 | 1; on: (v: 0 | 1) => void; id?: string }) {
+  return (
+    <div className="cn-tabs" id={props.id} role="tablist">
+      <button type="button" role="tab" aria-selected={props.v === 0} className={props.v === 0 ? 'on' : ''} onClick={() => props.on(0)}>{props.a}</button>
+      <button type="button" role="tab" aria-selected={props.v === 1} className={props.v === 1 ? 'on' : ''} onClick={() => props.on(1)}>{props.b}</button>
+    </div>
+  );
+}
+
+// ───── 04 C: How to win · Connectors ─────
+export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose: () => void; onWeekly: () => void }) {
+  const T = connTx(props.lang);
+  const d = props.d;
+  const fr = (d?.friends || []).filter((f) => f.active);
+  const st = T.steps(d?.task_days ?? 3, d?.min_active ?? 3, d?.min_rings ?? 25, d?.friend_face ?? 10, d?.friend_post ?? 10, d?.friend_week_max ?? 5);
+  return (
+    <Sheet id="cnHow" label={T.howTitle} onClose={props.onClose}>
+      <h2>{T.howTitle}</h2>
+      <Tabs a={T.howWeekly} b={T.conn} v={1} on={(v) => { if (v === 0) { props.onClose(); props.onWeekly(); } }} />
+      <div className="cn-hero">
+        <h3>{T.howHero}</h3>
+        <p>{T.howSub}</p>
+        {d ? <div className="cn-hero-me"><Faces faces={fr.map((f) => ({ user_id: f.user_id, pv: f.pv }))} n={fr.length} size={30} /><b>{T.youLine(d.me.n, d.me.rank)}</b></div> : null}
+      </div>
+      <ol className="cn-steps">{st.map((s, i) => <li key={i}><i>{i + 1}</i><span>{s}</span></li>)}</ol>
+      <div className="cn-pzbox"><small>{T.prizesTop4}</small>
+        <div className="cn-chips">{(d?.prizes || [400, 250, 150, 100]).map((p, i) => <span key={i}><b>#{i + 1}</b> {baht(p)}</span>)}</div></div>
+      <p className="cn-w50l"><i aria-hidden="true">⚡</i><span><b>{T.w50}</b> · {T.w50Line(d?.w50.slots ?? 10, d?.w50.amount ?? 50, d?.w50.target ?? 50)}</span></p>
+      <button type="button" className="cn-ok" id="cnHowOk" onClick={props.onClose}>{T.gotIt}</button>
+    </Sheet>
+  );
+}
+
+// ───── 05 C: Bring your friends (invite sheet) ─────
+export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClose: () => void; onShare: () => void; onLine: () => void; onFacebook: () => void; onCopy: () => void;
+  onReel?: () => void }) {
+  const T = connTx(props.lang);
+  const d = props.d;
+  const fr = (d?.friends || []).slice(0, 4);
+  const pending = fr.find((f) => !f.active);
+  return (
+    <Sheet id="cnInvite" label={T.invTitle} onClose={props.onClose} cls="cn-inv">
+      <button type="button" className="cn-x" aria-label="Close" onClick={props.onClose}>✕</button>
+      <h2>{T.invTitle}</h2>
+      <p className="cn-sub2">{T.invClose}</p>
+      <div className="cn-frs">
+        {fr.map((f) => (
+          <span key={f.user_id} className={`cn-fr${f.active ? ' on' : ''}`}>
+            <Face f={f} name={f.first_name} size={54} />
+            {!f.active && f === pending ? <small>{T.days(f.first_name, f.days, d?.task_days ?? 3)}</small> : null}
+          </span>
+        ))}
+        <button type="button" className="cn-fr add" aria-label={T.invite} onClick={props.onShare}><PlusIcon /></button>
+      </div>
+      {d ? <p className="cn-stat">{T.invStat(d.me.n, d.me.rank)}</p> : null}
+      <p className="cn-rings">{T.invRings(d?.friend_face ?? 10, d?.friend_post ?? 10, d?.friend_week_max ?? 5)}</p>
+      <button type="button" className="cn-btn big" id="cnInviteGo" onClick={props.onShare}>{T.invite}</button>
+      <div className="cn-share">
+        <button type="button" onClick={props.onLine}><i className="ln">L</i><span>LINE</span></button>
+        <button type="button" onClick={props.onFacebook}><i className="fb">f</i><span>Facebook</span></button>
+        {props.onReel ? <button type="button" onClick={props.onReel}><i>▶</i><span>{T.myReel}</span></button> : null}
+        <button type="button" onClick={props.onCopy}><i>🔗</i><span>{T.copy}</span></button>
+      </div>
+      <p className="cn-tip">💡 {T.tip}</p>
+    </Sheet>
+  );
+}
+
+// ───── 06 C: Prizes block on the Rewards page (Weekly top 8 | Connectors top 4) + Weekly 50 card ─────
+export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: number[]; floor: number; myRank: number | null }) {
+  const T = connTx(props.lang);
+  const [v, setV] = useState<0 | 1>(0);
+  const d = props.d;
+  const wk = props.ladder.filter((x) => x > 0);
+  const cp = d?.prizes || [400, 250, 150, 100];
+  const w50 = d?.w50 || { target: 50, slots: 10, amount: 50, left: 10, mine: false };
+  const total = wk.reduce((s, n) => s + n, 0) + cp.reduce((s, n) => s + n, 0) + w50.slots * w50.amount;
+  return (
+    <div className="cn-prizes" id="cnPrizes">
+      <div className="kx-sec"><h2>{T.prizes}</h2><span>{T.total(total, wk.length + cp.length + w50.slots)}</span></div>
+      <Tabs a={T.weeklyTop(wk.length)} b={T.connTop} v={v} on={setV} id="cnPrizeTabs" />
+      {v === 0 ? (
+        <>
+          <div className="kx-ladder" id="kxLadder">
+            {wk.map((amt, i) => <span key={i} className={props.myRank === i + 1 ? 'me' : ''} data-rank={i + 1} data-amount={amt}><i>#{i + 1}</i><b>{baht(amt)}</b></span>)}
+          </div>
+          <p className="kx-ladder-note" id="kxLadderNote">{T.weeklyNote(props.floor)}</p>
+        </>
+      ) : (
+        <>
+          <div className="kx-ladder cn-l4" id="cnLadder">
+            {cp.map((amt, i) => <span key={i} className={d?.me.rank === i + 1 && d.me.qualified ? 'me' : ''} data-rank={i + 1} data-amount={amt}><i>#{i + 1}</i><b>{baht(amt)}</b></span>)}
+          </div>
+          <p className="kx-ladder-note">{T.connNote(d?.task_days ?? 3, d?.min_active ?? 3, d?.min_rings ?? 25)}</p>
+        </>
+      )}
+      <div className={`cn-w50${w50.mine ? ' got' : ''}`} id="cnW50" data-left={w50.left}>
+        <i aria-hidden="true">⚡</i>
+        <span><b>{T.w50Card(w50.amount)}</b><small>{w50.mine ? T.w50Got : T.w50Sub(w50.slots, w50.target, w50.left)}</small></span>
+      </div>
+    </div>
+  );
+}
+
+// ───── 07 C: Connectors + Weekly 50 rows in the Me Rings sheet ─────
+export function ConnSheetRows(props: { lang: string; d: KxConnMe | null; onInvite: () => void; onPrizes: () => void }) {
+  const T = connTx(props.lang);
+  const d = props.d;
+  if (!d) return null;
+  const fr = d.friends.filter((f) => f.active);
+  const pending = d.friends.find((f) => !f.active);
+  const sub = [d.me.rank && d.me.rank > 1 && d.me.above ? T.more(Math.max(1, d.me.above.n - d.me.n + 1), d.me.above.rank) : '',
+    pending ? T.days(pending.first_name, pending.days, d.task_days) : '', !d.me.n && !pending ? T.invite : ''].filter(Boolean).join(' · ');
+  return (
+    <>
+      <button type="button" className="mc-row" id="meSheetConn" onClick={props.onInvite}>
+        <span className="mc-e cn-e" aria-hidden="true">{fr.length ? <Faces faces={fr.map((f) => ({ user_id: f.user_id, pv: f.pv }))} n={fr.length} size={22} /> : '🤝'}</span>
+        <span className="mc-t"><b>{T.sheetConn(d.me.n ? d.me.rank : null)}</b>{sub ? <small>{sub}</small> : null}</span>
+        <span className="mc-go">{T.invite.split(' ')[0]}<i aria-hidden="true">›</i></span>
+      </button>
+      <button type="button" className="mc-row" id="meSheetW50" onClick={props.onPrizes}>
+        <span className="mc-e" aria-hidden="true">⚡</span>
+        <span className="mc-t"><b>{T.sheetW50}{d.w50.mine ? ' ✓' : ''}</b>
+          <small>{d.w50.mine ? T.sheetW50Got(d.w50.amount, d.w50.left) : T.sheetW50Go(d.w50.target, d.w50.left)}</small></span>
+        <span className="mc-go">{T.prizesGo}<i aria-hidden="true">›</i></span>
+      </button>
+    </>
+  );
+}
+
+// ───── 08 C: friends card under the Rings math (my own) ─────
+export function ConnMathCard(props: { lang: string; d: KxConnMe | null; onOpen: () => void }) {
+  const T = connTx(props.lang);
+  const d = props.d;
+  if (!d || !d.friends.length) return null;
+  const n = d.friends.length;
+  return (
+    <button type="button" className="cn-mathcard" id="cnMathCard" onClick={props.onOpen}>
+      <Faces faces={d.friends.map((f) => ({ user_id: f.user_id, pv: f.pv }))} n={n} size={26} />
+      <span><b>{T.joinedLine(n)}</b><small>{T.joinedSub}</small></span>
+      {d.me.rank && d.me.n ? <em>#{d.me.rank} ›</em> : <em>›</em>}
+    </button>
+  );
+}
+
+// ───── 09 C: profile card (Brought X friends · Won Connectors N weeks · Super Connector) ─────
+export function ConnProfileCard(props: { lang: string; userId: string }) {
+  const T = connTx(props.lang);
+  const [p, setP] = useState<KxConnProfile | null>(null);
+  useEffect(() => {
+    let dead = false;
+    setP(null);
+    kxConnProfile(props.userId).then((x) => { if (!dead && x) { setP(x); void ensureBoardPhotos(x.faces); } }).catch(() => undefined);
+    return () => { dead = true; };
+  }, [props.userId]);
+  if (!p || p.brought < 1) return null;
+  return (
+    <div className={`cn-prof${p.super ? ' sup' : ''}`} id="cnProfile" data-brought={p.brought}>
+      <Faces faces={p.faces} n={Math.min(p.brought, p.faces.length)} size={30} />
+      <span><b>{T.brought(p.brought)}</b>{p.won_weeks > 0 ? <small>{T.won(p.won_weeks)}</small> : null}</span>
+      {p.super ? <i className="cn-super" id="cnSuper">✦ {T.superTag}</i> : null}
+    </div>
+  );
+}
+
+// ───── 13 B: Last week's winners (both boards) ─────
+export function LastWeekSheet(props: { lang: string; onClose: () => void }) {
+  const T = connTx(props.lang);
+  const [v, setV] = useState<0 | 1>(0);
+  const [d, setD] = useState<{ week: string | null; weekly: KxLastWin[]; connectors: KxLastWin[] } | null>(null);
+  useBoardPhotosVer();
+  useEffect(() => {
+    kxLastWeekWinners().then((x) => { setD(x); if (x) void ensureBoardPhotos([...x.weekly, ...x.connectors]); }).catch(() => setD({ week: null, weekly: [], connectors: [] }));
+  }, []);
+  const list = d ? (v === 0 ? d.weekly : d.connectors) : [];
+  const wk = d?.week ? (() => {
+    const a = Date.parse(`${d.week}T00:00:00Z`); const f = (t: number, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(isTh(props.lang) ? 'th-TH' : 'en-GB', { ...o, timeZone: 'UTC' }).format(t);
+    return `${f(a, { day: 'numeric' })}–${f(a + 6 * 864e5, { day: 'numeric', month: 'short' })}`;
+  })() : '';
+  return (
+    <Sheet id="cnLastWeek" label={T.lwTitle} onClose={props.onClose}>
+      <h2>{T.lwTitle}</h2>
+      {wk ? <p className="cn-sub2">{T.lwWeek(wk)}</p> : null}
+      <Tabs a={T.weekly} b={T.conn} v={v} on={setV} />
+      {d === null ? <p className="cn-sub2">…</p> : list.length === 0 ? <p className="cn-sub2" id="cnLwNone">{T.lwNone}</p> : (
+        <div className="cn-lw">
+          {list.map((w) => {
+            const ph = boardPhoto(w.user_id, w.pv);
+            return (
+              <div className="cn-lwr" key={w.user_id + w.rank} data-rank={w.rank}>
+                <span className="n">{w.rank}</span>
+                <i className="cn-face" style={{ width: 40, height: 40, ...(ph ? { backgroundImage: `url('${ph}')` } : {}) }}>{ph ? '' : w.first_name.charAt(0).toUpperCase()}</i>
+                <span className="t"><b>{w.first_name}{w.both ? <em className="cn-both">{T.both}</em> : null}</b><small>{v === 0 ? T.ringsN(w.rings || 0) : T.friends(w.n || 0)}</small></span>
+                <b className="a">{baht(w.amount)}</b>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <p className="cn-foot">{T.lwFoot}</p>
+    </Sheet>
+  );
+}
+
+// ───── Coming soon teaser, variant B (founder pick 29 Nov): two half-width photo cards, in-app only, no dates, no amounts ─────
+export function ComingSoon(props: { lang: string }) {
+  const T = connTx(props.lang);
+  return (
+    <div className="cs-b" id="kxComingSoon">
+      <div className="cs-h">{T.soon}</div>
+      <div className="cs-grid">
+        <div className="cs-card"><div className="cs-ph cs-cafe" /><i className="cs-stk" aria-hidden="true" /><div className="cs-cap"><b>{T.cafeT}</b><small>{T.cafeS}</small></div></div>
+        <div className="cs-card"><div className="cs-ph cs-roof" /><div className="cs-cap"><b>{T.nightT}</b><small>{T.nightS}</small></div></div>
+      </div>
+    </div>
+  );
+}

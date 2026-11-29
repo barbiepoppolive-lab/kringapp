@@ -337,7 +337,8 @@ export function RingsChip(props: { L: Tx; Lf: Txf; d: RingsChipData; mine: boole
 
 export function RingsSheet(props: { L: Tx; Lf: Txf; d: RingsChipData; mine: boolean; onClose: () => void;
   onRanking?: () => void; onHistory?: () => void; onTasks?: () => void; onClaimPrize?: () => void;
-  onClaim?: () => Promise<'ok' | 'face' | 'fail'>; onShareBest?: () => void; onShareBestDown?: () => void }) {
+  onClaim?: () => Promise<'ok' | 'face' | 'fail'>; onShareBest?: () => void; onShareBestDown?: () => void;
+  /** rules v3 (29 Nov, screen 07 C): Kring Connectors + Weekly 50 rows */ extra?: React.ReactNode }) {
   const { L, Lf, d } = props;
   const [busy, setBusy] = useState(false);
   const [fail, setFail] = useState(false);
@@ -390,6 +391,7 @@ export function RingsSheet(props: { L: Tx; Lf: Txf; d: RingsChipData; mine: bool
             <Go t={L('History')} />
           </button>
         ) : null}
+        {props.mine ? props.extra || null : null}
         {props.mine && d.tasks && props.onTasks ? (
           <button type="button" className="mc-row" id="meSheetTasks" onClick={go(props.onTasks)}>
             <span className="mc-e" aria-hidden="true">🔥</span>
@@ -481,6 +483,8 @@ export type MeViewProps = {
   orbSlot?: React.ReactNode;
   /** r12: "My prizes 🎁" under the orb → Rewards, scrolled to won prizes */
   prizesSlot?: React.ReactNode;
+  /** rules v3: extra rows in my Rings sheet (Connectors, Weekly 50) */
+  ringsExtra?: React.ReactNode;
   /** 25 Nov (mock F): today's tasks for the Rings chip + sheet, the sheet's links, and the claim (same kr8_task_claim as the tasks sheet) */
   chipTasks?: ChipTasks | null; onTasks?: () => void; onClaimTasks?: () => Promise<'ok' | 'face' | 'fail'>;
   /** the weekly board as loaded (for "N Rings to #2") */
@@ -540,7 +544,7 @@ export function MeView(props: MeViewProps) {
           Founding ฿100 is closed, so the line sells the weekly board (same copy as the live fix). */}
       {chip && chipOpen ? (
         <RingsSheet L={L} Lf={Lf} d={chip} mine onClose={closeChip} onRanking={props.onRanking} onHistory={props.onRings} onTasks={props.onTasks}
-          onClaimPrize={props.onRings} onClaim={props.onClaimTasks} onShareBest={props.onShareBest} onShareBestDown={props.onShareBestDown} />
+          onClaimPrize={props.onRings} onClaim={props.onClaimTasks} onShareBest={props.onShareBest} onShareBestDown={props.onShareBestDown} extra={props.ringsExtra} />
       ) : null}
       <MeHead L={L} lang={props.lang} p={p} onEdit={props.onEdit} note={<QaBubble L={L} q={p.qa_q} a={p.qa_answer} qKey={props.qaKey || 'soi_shop'} onTap={props.onQa} />} stats={(
         <div className="rv4-pst" id="meStats">

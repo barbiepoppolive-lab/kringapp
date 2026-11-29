@@ -1,3 +1,4 @@
+import { ConnMathCard, useConn } from './V5Conn';
 import { useAskTr } from './askTr';
 /**
  * Retention 10 (26 Nov 2026) — the screens. Founder-approved mock canvas, built light: dark glass like the tasks sheet and the
@@ -511,6 +512,7 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
   useEffect(() => { let dead = false; setD(undefined); fairPlay(props.user).then((r) => { if (!dead) setD(r); }).catch(() => { if (!dead) setD(null); }); return () => { dead = true; }; }, [props.user]);
   const df = new Intl.DateTimeFormat(props.lang === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const parts = d ? fpParts(d) : [];
+  const conn = useConn(d && d.is_me ? props.user : null);   // rules v3: my friends card under the math
   const total = parts.reduce((s, p) => s + p.rings, 0) || 1;
   const names = (list: { user_id: string | null; name: string | null; n: number }[]) => (
     <div className="r10-who2">{list.map((p, i) => (
@@ -577,6 +579,7 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
               ))}
             </div>
           ) : null}
+          {d.is_me ? <ConnMathCard lang={props.lang} d={conn} onOpen={() => { props.onClose(); window.dispatchEvent(new Event('kr8:conninvite')); }} /> : null}
           {props.onShare && d.is_me ? <button type="button" className="r10-main" id="fpShare" onClick={props.onShare}>{props.shareLabel || tx.fpShare}</button> : null}
         </>
       )}
@@ -758,7 +761,7 @@ export function PhotoViewer(props: { lang: string; onComment?: (postId: string) 
  *  28 Nov (founder): the Kring rings (blue + pink, interlocked as in the logo) float inside the circle with a slow 3D tilt, and one
  *  thin pink light travels round the edge. CSS transforms/opacity only; paused when the orb is off screen or the app is in the
  *  background; still with "reduce motion". The rank (if any) is a small tag on the circle. */
-export function LeaderOrb(props: { lang: string; rank: number | null; need: number | null; nextRank: number | null; state?: string | null; verified: boolean; onOpen: () => void; onFace: () => void; onWarm?: () => void }) {
+export function LeaderOrb(props: { lang: string; rank: number | null; connRank?: number | null; need: number | null; nextRank: number | null; state?: string | null; verified: boolean; onOpen: () => void; onFace: () => void; onWarm?: () => void }) {
   const tx = r10Tx(props.lang);
   const join = !props.verified;
   const line = join ? tx.orbFace
@@ -801,7 +804,8 @@ export function LeaderOrb(props: { lang: string; rank: number | null; need: numb
         </span>
         {props.rank && !join ? <b className="r10-orbrk">#{props.rank}</b> : null}
       </span>
-      <small>{join ? tx.orbJoin : line || tx.orbLabel}</small>
+      {/* rules v3 (29 Nov, screen 01 D): both boards under the orb */}
+      <small>{join ? tx.orbJoin : props.connRank ? `${props.rank ? `${props.lang === 'th' ? 'รายสัปดาห์' : 'Weekly'} #${props.rank} · ` : ''}${props.lang === 'th' ? 'ชวนเพื่อน' : 'Conn.'} #${props.connRank}` : line || tx.orbLabel}</small>
     </button>
   );
 }

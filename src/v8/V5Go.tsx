@@ -6,6 +6,7 @@
  *  · GoCompose      ONE compose screen after the clip is picked: caption + hashtags, Add place, Tag people, Post
  *  · GoCoach        one-time coach marks (kept on the account, see goCoach.ts)
  */
+import { ConnProfileCard } from './V5Conn';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReelCamera, type CamAccess } from './V5Camera';
 import { rememberSound, soundHintWanted, soundWanted, SOUND_PREF_EVENT } from './reelSound';
@@ -536,6 +537,8 @@ export function GoProfilePage(props: {
             {handle || props.kx?.tiktok_handle ? <SocialPills ig={handle} tt={props.kx?.tiktok_handle ?? null} compact /> : null}
           </div>
         ) : null} />
+      {/* rules v3 (29 Nov, screen 09 C): Brought X friends · Won Connectors N weeks · Super Connector */}
+      <ConnProfileCard lang={props.lang} userId={p.user_id} />
       {!p.mine ? (
         <div className="go-pbtns rv-acts rv4-acts">
           <button type="button" className="rv-hi" id="profileHi" onClick={props.onHi}>

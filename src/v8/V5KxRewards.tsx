@@ -3,6 +3,7 @@
  * TrueMoney full value on live), the gold ticket with the code + Copy + Open, history with NEW / USED, the live claims line, and the week-close result.
  * Rings are a score, never money: prizes are baht. Every prize and every code is decided by the server (kr8_close_week / kr8_claim_prize).
  */
+import { ComingSoon, PrizesBlock, useConn } from './V5Conn';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import './kx.css';
 import { ago, BRAND_NAME, claimBrands, fmtN, tmPct, valueFor, type Brand } from './kxLogic';
@@ -73,7 +74,10 @@ function LiveRow(props: { L: Tx; Lf: Txf; r: KxRecent; chip?: boolean }) {
 }
 
 /** "#4 this week" / "Founding Local #14" for a prize or a claim. */
-export function prizeTitle(L: Tx, Lf: Txf, lang: string, p: { kind: 'weekly' | 'founding' | null; rank: number | null; founding_no: number | null; week: string | null }, short = false): string {
+export function prizeTitle(L: Tx, Lf: Txf, lang: string, p: { kind: 'weekly' | 'founding' | 'connectors' | 'weekly50' | null; rank: number | null; founding_no: number | null; week: string | null }, short = false): string {
+  // rules v3 (29 Nov): Kring Connectors top 4 and Weekly 50 prizes
+  if (p.kind === 'connectors') return `${lang === 'th' ? `นักชวนเพื่อน อันดับ ${p.rank ?? ''}` : `Kring Connectors #${p.rank ?? ''}`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
+  if (p.kind === 'weekly50') return `${lang === 'th' ? 'ล่า 50 ริง · โค้ด Grab' : 'Weekly 50 · Grab code'}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
   if (p.kind === 'founding') return `${L('Founding Local')} #${String(p.founding_no ?? '').padStart(2, '0')}`;
   if (p.kind === 'weekly') return `${Lf('#{0} of the week', String(p.rank ?? ''))}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
   return L('KRING REWARD');
@@ -91,17 +95,17 @@ export function weekLabel(lang: string, week: string): string {
  * Rewards home: this week's Rings + rank and the next step, My prizes (one-tap Claim), the prize ladder, one live-claims line.
  * No task list, no invite card, no balance: Rings are a score.
  */
-export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewards | null; fallbackWeek?: number | null;
+export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewards | null; fallbackWeek?: number | null; myId?: string | null;
   onBack: () => void; onClaim: (p: KxPrize) => void; onCode: (claimId: string | null) => void; onHistory: () => void; onRanking: () => void; onMath: () => void }) {
   const { L, Lf, data } = props;
   const R = ringsRules(data?.rules);
   const live = useRecentClaims(true);
   const ladder = data?.ladder?.length ? data.ladder : Array.from({ length: 10 }, (_, i) => (R as unknown as Record<string, number>)[`prize_${i + 1}`] || 0);
   const paid = ladder.filter((x) => x > 0);
-  const total = paid.reduce((s, n) => s + n, 0);
   const own = ownRow(L, Lf, data?.gap, null);
   const prizes = data?.prizes || [];
   const claimOf = (p: KxPrize) => (data?.claims || []).find((c) => c.id === p.claim_id);
+  const conn = useConn(props.myId, !!props.myId);
   return (
     <div className="kx-page kx-rw" id="kxRewards">
       <div className="kx-hd2">
@@ -126,9 +130,9 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
           const c = claimOf(p);
           return (
             <div className={`kx-pzc ${p.status}`} key={p.id} data-prize-id={p.id} data-status={p.status} data-kind={p.kind}>
-              <span className="ic" aria-hidden="true">{p.kind === 'founding' ? '★' : '🏆'}</span>
+              <span className="ic" aria-hidden="true">{p.kind === 'founding' ? '★' : p.kind === 'connectors' ? '🤝' : p.kind === 'weekly50' ? '⚡' : '🏆'}</span>
               <span className="t">{prizeTitle(L, Lf, props.lang, p, true)}<small>{p.status === 'won' ? <b className="amt">{baht(p.amount)}</b> : c?.status === 'pending' ? L('Your code is on the way') : c ? brandAmt(L, c.brand, c.amount) : L('Claimed')}
-                {p.kind === 'weekly' && p.week ? ` · ${weekLabel(props.lang, p.week)}` : ''}</small></span>
+                {p.kind !== 'founding' && p.week ? ` · ${weekLabel(props.lang, p.week)}` : ''}</small></span>
               {p.status === 'won' && p.opens_at && Date.parse(p.opens_at) > Date.now()
                 ? <span className="kx-wait" data-opens-at={p.opens_at}><TE th={`ตรวจผลอยู่ · เปิดรับ ${openTime('th', p.opens_at)}`} en={`Checking results · opens ${openTime('en', p.opens_at)}`} /></span>
                 : p.status === 'won'
@@ -138,16 +142,12 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
           );
         })}
       </div>
-      <div className="kx-sec"><h2>{L('Weekly prizes')}</h2><span>{Lf('Top {0} share {1} every week', String(paid.length), baht(total))}</span></div>
-      <div className="kx-ladder" id="kxLadder">
-        {ladder.slice(0, 10).map((amt, i) => (
-          <span key={i} className={`${amt > 0 ? '' : 'no'}${data?.rank === i + 1 ? ' me' : ''}`} data-rank={i + 1} data-amount={amt}><i>#{i + 1}</i><b>{amt > 0 ? baht(amt) : '–'}</b></span>
-        ))}
-      </div>
-      <p className="kx-ladder-note" id="kxLadderNote">{(data?.floor ?? R.min_rings_for_paid_seat) > 0 ? Lf('A prize seat needs {0} Rings. #9 and #10 are on the board with no prize.', String(data?.floor ?? R.min_rings_for_paid_seat)) : L('#9 and #10 are on the board with no prize.')}</p>
+      {/* rules v3 (29 Nov, screen 06 C): Weekly top 8 | Connectors top 4 + Weekly 50 */}
+      <PrizesBlock lang={props.lang} d={conn} ladder={paid} floor={data?.floor ?? R.min_rings_for_paid_seat} myRank={data?.rank ?? null} />
       <div className="kx-liveline" id="kxLive">
         {live && live[0] ? <LiveRow L={L} Lf={Lf} r={live[0]} chip /> : <span className="kx-livechip empty"><span className="kx-dot" />{live === null ? '…' : L('No claims yet. Yours could be the first.')}</span>}
       </div>
+      <ComingSoon lang={props.lang} />
     </div>
   );
 }

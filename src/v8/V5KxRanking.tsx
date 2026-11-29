@@ -21,6 +21,7 @@ import { DailyTopStrip, FairPlaySheet, NewcomersLeague } from './V5Ret10';
 import { dailyStore, openHowItWorks, r10Tx } from './ret10';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { lineOut, refCode } from './invite';
+import { ConnBoard, ConnHowSheet, connPin, connTx, useConn } from './V5Conn';
 import { boardMoment, displayCode, cardBlob, cardCaption, cardLink, linkCopiedToast, shareCard, storyButtonLabel, storyFileName, type ShareCard } from './rankStory';
 
 type Tx = (en: string) => string;
@@ -292,10 +293,17 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   /** 0066: not face-verified yet → a small nudge under my photo (everyone still shows on the board; 0111: it is only needed to claim a prize) */
   needsVerify?: boolean; onVerify?: () => void;
   /** r12: ⓘ opens the app's How to win sheet; the My prizes button on the header row */
-  onHtw?: () => void; prizesSlot?: React.ReactNode }) {
+  onHtw?: () => void; prizesSlot?: React.ReactNode;
+  /** rules v3 (29 Nov): the Connectors tab's Invite a friend → the Bring your friends sheet */
+  onInviteFriend?: () => void }) {
   const { L, Lf, lang } = props;
   // 28 Nov: the last board this phone saw shows at once (same member, same open week); the fresh one replaces it a moment later
   const [data, setData] = useState<KxRanking | null>(() => kxBoardPeek(props.myId));
+  // rules v3: Weekly | Connectors switch (?board=conn opens Connectors)
+  const [tab, setTab] = useState<0 | 1>(() => { try { return new URLSearchParams(location.search).get('board') === 'conn' ? 1 : 0; } catch { return 0; } });
+  const conn = useConn(props.myId, true);
+  const CT = connTx(lang);
+  const [connHow, setConnHow] = useState(false);
   const [err, setErr] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [math, setMath] = useState<string | null>(null);
@@ -480,11 +488,15 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
             🏆 {lang === 'th' ? 'ผลสัปดาห์ที่แล้ว' : 'Last week’s winners'} <b aria-hidden="true">›</b>
           </button>
           {props.prizesSlot || null}</div>
+          <div className="cn-tabs" id="kxBoardTabs" role="tablist">
+            <button type="button" role="tab" id="kxTabWeekly" aria-selected={tab === 0} className={tab === 0 ? 'on' : ''} onClick={() => setTab(0)}>🏆 {CT.weekly}</button>
+            <button type="button" role="tab" id="kxTabConn" aria-selected={tab === 1} className={tab === 1 ? 'on' : ''} onClick={() => setTab(1)}>🤝 {CT.conn}</button>
+          </div>
         </div>
-        <button type="button" className="bx-i" id="kxWinOpen" aria-label={L('How to win')} onClick={() => (props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))}><InfoIcon /></button>
+        <button type="button" className="bx-i" id="kxWinOpen" aria-label={L('How to win')} onClick={() => (tab === 1 ? setConnHow(true) : props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))}><InfoIcon /></button>
       </div>
-      <DailyTopStrip lang={lang} onPerson={(id) => setMath(id)} />
-      {data === null && !err ? <BoardSkeleton /> : err ? <p className="kx-empty pad">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : (
+      {tab === 0 ? <DailyTopStrip lang={lang} onPerson={(id) => setMath(id)} /> : null}
+      {tab === 1 ? <ConnBoard lang={lang} d={conn} onPerson={(id) => props.onPerson(id)} onInvite={() => props.onInviteFriend?.()} /> : data === null && !err ? <BoardSkeleton /> : err ? <p className="kx-empty pad">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : (
         <>
           <div className="bx-pod" id="kxPodium">
             <i className="bx-aura" aria-hidden="true" />
@@ -527,6 +539,19 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
       )}
       <div className="bx-endpad" />
       <div className="bx-pin" id="kxPin">
+        {tab === 1 ? (
+          <>
+            {props.myId ? (
+              <div className="bx-you" id="cnMeRow" data-conn-rank={conn?.me.rank ?? ''}>
+                <span className="rka-meph bx-ra me"><Av photo={props.myPhoto} name={props.myName} size={42} /></span>
+                <span className="t"><span className="l1" id="cnMeNext">{connPin(lang, conn)}</span></span>
+              </div>
+            ) : null}
+            <button type="button" className="bx-cta share" id="cnInviteCta" onClick={() => props.onInviteFriend?.()}>
+              <span className="ic"><ShareIcon /></span><span className="tx">{CT.invite}</span>
+            </button>
+          </>
+        ) : <>
         {toast && rv ? <RingToast v={rv} lang={lang} pts={wr?.save ?? 3} who="Mint" act="save" /> : null}
         {toastMsg ? <p className="bx-toast" id="kxStoryToast" role="status" lang={lang === 'th' ? 'th' : 'en'}>{toastMsg}</p> : null}
         {props.myId && data ? (
@@ -564,11 +589,13 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
           <span className="ic">{share ? <ShareIcon /> : <PlusIcon />}</span>
           <span className="tx">{share ? C.share : postLabel}</span>
         </button>
-      </div>
+              </>}
+</div>
       {math ? <MathSheet L={L} Lf={Lf} lang={lang} user={math} onClose={() => setMath(null)} onHow={() => { setMath(null); setHow(true); }}
         onProfile={(id) => { setMath(null); props.onPerson(id); }}
         onShare={(reel) => { setMath(null); if (reel) props.onShare(reel); else props.onPost(); }} /> : null}
       {how ? <HowSheet L={L} onClose={() => setHow(false)} /> : null}
+      {connHow ? <ConnHowSheet lang={lang} d={conn} onClose={() => setConnHow(false)} onWeekly={() => (props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))} /> : null}
       {wr && win ? <WinSheet v={rv || 'C'} lang={lang} r={wr} glass onClose={() => setWin(false)} extra={<SeatsLine L={L} Lf={Lf} lang={lang} left={seatsLeft} />}
         more={daily?.on ? <button type="button" className="r10-link rw-hw" id="kxWinHow" onClick={() => { setWin(false); openHowItWorks('win'); }}>{r10Tx(lang).hwLink} ›</button> : null} /> : null}
       {shareOpen && latest ? (

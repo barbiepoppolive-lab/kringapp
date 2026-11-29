@@ -39,7 +39,7 @@ export interface KxGap { state: GapState; rank: number | null; rings: number; fl
   above: { rank: number; name: string; need: number } | null; behind: { rank: number; diff: number } | null; top10_need: number | null }
 
 // ───────────── rewards ─────────────
-export interface KxPrize { id: string; kind: 'weekly' | 'founding'; week: string | null; rank: number | null; founding_no: number | null; amount: number; rings: number | null;
+export interface KxPrize { id: string; kind: 'weekly' | 'founding' | 'connectors' | 'weekly50'; week: string | null; rank: number | null; founding_no: number | null; amount: number; rings: number | null;
   status: 'won' | 'claimed'; claim_id: string | null; created_at: string;
   /** 0066: a weekly prize waiting for the founder's check opens at this time (null = claimable now) */
   opens_at?: string | null }
@@ -259,3 +259,22 @@ export const kxNotePhotoCheck = (ok: boolean) => rpc<void>('kr8_note_photo_check
 export const kxSetGender = (gender: string | null, show: boolean) => rpc<{ gender: 'male' | 'female' | 'kathoey' | null; show_gender: boolean }>('kr8_set_gender', { p_gender: gender, p_show: show });
 /** Someone's gender, only if they chose to show it on their card (otherwise null). */
 export const kxGenderShown = (user: string) => rpc<string | null>('kr8_gender_shown', { p_user: user }).catch(() => null);
+
+// ───── m261 rules v3 (29 Nov): Kring Connectors, friend Rings, Weekly 50 ─────
+export interface KxFace { user_id: string; pv: string | null }
+export interface KxConnRow { rank: number; user_id: string; first_name: string; pv: string | null; n: number; rings: number; qualified: boolean; is_me: boolean;
+  prize: number; needs: number | null; faces: KxFace[] | null; faces_n: number }
+export interface KxConnFriend { user_id: string; pv: string | null; first_name: string; days: number; active: boolean; joined_at: string; this_week: boolean }
+export interface KxConnMe {
+  on: boolean; week_start: string; ends_at: string; prizes: number[]; min_active: number; min_rings: number; task_days: number;
+  friend_face: number; friend_post: number; friend_week_max: number;
+  rows: KxConnRow[];
+  me: { rank: number | null; n: number; qualified: boolean; rings: number; above: { rank: number; n: number } | null; friend_rings: number; paid_partner: boolean };
+  friends: KxConnFriend[]; brought: number;
+  w50: { target: number; slots: number; amount: number; left: number; mine: boolean };
+}
+export const kxConnMe = () => rpc<KxConnMe>('kr8_rules_v3_me');
+export interface KxConnProfile { brought: number; won_weeks: number; super: boolean; faces: KxFace[] }
+export const kxConnProfile = (id: string) => rpc<KxConnProfile | null>('kr8_conn_profile', { p_user: id });
+export interface KxLastWin { rank: number; user_id: string; pv: string | null; first_name: string; amount: number; rings?: number; n?: number; both: boolean }
+export const kxLastWeekWinners = () => rpc<{ week: string | null; weekly: KxLastWin[]; connectors: KxLastWin[] }>('kr8_last_week_winners');
