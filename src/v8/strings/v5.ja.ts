@@ -863,5 +863,18 @@ const T: Record<string, string> = {
   "Yours when Kring approves your Reel · claim 24 h after posting": "Kring が Reel を承認したらあなたのもの · 投稿24時間後に受け取り",
   "To claim the ฿100, post a Reel at a real place (add the place) and get it approved.": "฿100 を受け取るには、実在の場所で Reel を投稿（場所を追加）し、承認されてください。",
   "Your Reel is approved! The ฿100 can be claimed 24 hours after you posted it.": "Reel が承認されました！投稿から24時間後に ฿100 を受け取れます。",
+  // m255 (29 Nov) face check
+  "This face already has a Kring account": "この顔はすでに Kring アカウントがあります",
+  "One person, one account.": "1人1アカウントです。",
+  "Talk to the team": "チームに相談",
+  "Welcome back! You already have an account": "おかえりなさい！すでにアカウントがあります",
+  "This face already has a Kring account. One person, one account.": "この顔はすでに Kring アカウントがあります。1人1アカウントです。",
+  "You signed in with LINE": "LINE でサインインしていました",
+  "You signed in with Google": "Google でサインインしていました",
+  "You signed in with email": "メールでサインインしていました",
+  "Sign in with {0}": "{0} でサインイン",
+  "email": "メール",
+  "Not you? Talk to the team": "あなたではない？チームに相談",
+  "Turn your head toward the arrow": "矢印の方へ顔を向けて",
 };
 export default T;

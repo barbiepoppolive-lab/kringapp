@@ -863,5 +863,18 @@ const T: Record<string, string> = {
   "Yours when Kring approves your Reel · claim 24 h after posting": "Kring 审核通过你的 Reel 后归你 · 发布 24 小时后可领取",
   "To claim the ฿100, post a Reel at a real place (add the place) and get it approved.": "要领取 ฿100，请在真实地点发布 Reel（添加地点）并通过审核。",
   "Your Reel is approved! The ฿100 can be claimed 24 hours after you posted it.": "你的 Reel 已通过审核！发布 24 小时后即可领取 ฿100。",
+  // m255 (29 Nov) face check
+  "This face already has a Kring account": "这张脸已经有 Kring 账号了",
+  "One person, one account.": "一人一个账号。",
+  "Talk to the team": "联系团队",
+  "Welcome back! You already have an account": "欢迎回来！你已经有账号了",
+  "This face already has a Kring account. One person, one account.": "这张脸已经有 Kring 账号了。一人一个账号。",
+  "You signed in with LINE": "你之前用 LINE 登录",
+  "You signed in with Google": "你之前用 Google 登录",
+  "You signed in with email": "你之前用邮箱登录",
+  "Sign in with {0}": "用 {0} 登录",
+  "email": "邮箱",
+  "Not you? Talk to the team": "不是你？联系团队",
+  "Turn your head toward the arrow": "把头转向箭头",
 };
 export default T;

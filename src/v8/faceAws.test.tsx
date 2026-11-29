@@ -4,7 +4,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { webcrypto } from 'crypto';
-import { AWS_LIMITS, cardSimilarity, checkFrame, decide, liveCheck, pickOther, summarize, type AwsFace } from './faceAwsDecide';
+import { AWS_LIMITS, cardSimilarity, checkFrame, decide, liveCheck, pickOther, pickOthers, summarize, type AwsFace } from './faceAwsDecide';
 import { signV4 } from '../../supabase/functions/face-check-aws/sigv4';
 import { AWS_RETRY_TEXT, FACE_AWS_CONSENT_VERSION, frameSize, retryText } from './V5VerifyAws';
 import { faceAwsOn } from './V5VerifyPick';
@@ -49,7 +49,14 @@ describe('decision rules (faceAwsDecide)', () => {
     expect(liveCheck({ straight: [face(0)], left: [face(22)], right: [face(25)] }).ok).toBe(true);
     // real fails on 20 Nov that now pass: [-1.4, 0, 17.9] (one clear turn) and [0.5, 12.1, -1.1] → retry still (12 < 15, other 1.6)
     expect(liveCheck({ straight: [face(-1.4)], left: [face(0)], right: [face(17.9)] }).ok).toBe(true);
-    expect(liveCheck({ straight: [face(0.5)], left: [face(12.1)], right: [face(-1.1)] })).toEqual({ ok: false, why: 'turn_right_missing' });
+    // 29 Nov: one clear turn of 10° now counts ([0.5, 12.1, -1.1] passes); 9° alone or two small turns still retry
+    expect(liveCheck({ straight: [face(0.5)], left: [face(12.1)], right: [face(-1.1)] }).ok).toBe(true);
+    expect(liveCheck({ straight: [face(0)], left: [face(9)], right: [face(-2)] })).toEqual({ ok: false, why: 'turn_right_missing' });
+    expect(liveCheck({ straight: [face(0)], left: [face(6)], right: [face(-6)] }).ok).toBe(true);
+    expect(liveCheck({ straight: [face(0)], left: [face(5)], right: [face(-5)] })).toEqual({ ok: false, why: 'turn_left_missing' });
+    // real 28 Nov fails (#809 −5° in every frame, #812 0–2°): no turn → still retry
+    expect(liveCheck({ straight: [face(-5.1)], left: [face(-5.5)], right: [face(-5.5)] }, AWS_LIMITS, { left2: [face(-5)], right2: [face(-5)] }).ok).toBe(false);
+    expect(liveCheck({ straight: [face(0.4)], left: [face(0)], right: [face(0.2)] }).ok).toBe(false);
     // a calibrated sign is ignored
     expect(liveCheck(good, { ...AWS_LIMITS, yawSign: -1 }).ok).toBe(true);
   });
@@ -64,6 +71,12 @@ describe('decision rules (faceAwsDecide)', () => {
     expect(liveCheck({ ...good, straight: [face(1, shut)] }, AWS_LIMITS, { straight2: [face(1)] }).ok).toBe(true);
     expect(liveCheck({ straight: [face(1, shut)], left: [face(24, shut)], right: [face(-22, shut)] }, AWS_LIMITS, { straight2: [face(1, shut)] }))
       .toEqual({ ok: false, why: 'eyes_closed' });
+  });
+  it('pickOthers: every other member at or above the line, best first, own face skipped', () => {
+    const r = { FaceMatches: [{ Similarity: 99.9, Face: { ExternalImageId: 'DEAD' } }, { Similarity: 99.5, Face: { ExternalImageId: 'live' } },
+      { Similarity: 99.97, Face: { ExternalImageId: 'dead' } }, { Similarity: 100, Face: { ExternalImageId: 'me' } }, { Similarity: 80, Face: { ExternalImageId: 'far' } }] };
+    expect(pickOthers(r, 'ME', 95)).toEqual([{ user_id: 'dead', similarity: 100 }, { user_id: 'live', similarity: 99.5 }]);
+    expect(pickOthers(null, 'me', 95)).toEqual([]);
   });
   it('pass / review', () => {
     expect(decide({ card: 97, other: null, autoOn: true })).toEqual({ result: 'pass', reasons: [], cardFix: null });

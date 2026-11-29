@@ -863,5 +863,18 @@ const T: Record<string, string> = {
   "Yours when Kring approves your Reel · claim 24 h after posting": "Kring이 Reel을 승인하면 받아요 · 게시 24시간 후 수령",
   "To claim the ฿100, post a Reel at a real place (add the place) and get it approved.": "฿100을 받으려면 실제 장소에서 Reel을 올리고(장소 추가) 승인을 받으세요.",
   "Your Reel is approved! The ฿100 can be claimed 24 hours after you posted it.": "Reel이 승인됐어요! 게시 24시간 후 ฿100을 받을 수 있어요.",
+  // m255 (29 Nov) face check
+  "This face already has a Kring account": "이 얼굴은 이미 Kring 계정이 있어요",
+  "One person, one account.": "한 사람, 한 계정.",
+  "Talk to the team": "팀에 문의하기",
+  "Welcome back! You already have an account": "다시 오신 걸 환영해요! 이미 계정이 있어요",
+  "This face already has a Kring account. One person, one account.": "이 얼굴은 이미 Kring 계정이 있어요. 한 사람, 한 계정.",
+  "You signed in with LINE": "LINE으로 로그인했었어요",
+  "You signed in with Google": "Google로 로그인했었어요",
+  "You signed in with email": "이메일로 로그인했었어요",
+  "Sign in with {0}": "{0}(으)로 로그인",
+  "email": "이메일",
+  "Not you? Talk to the team": "본인이 아닌가요? 팀에 문의하기",
+  "Turn your head toward the arrow": "화살표 쪽으로 고개를 돌려요",
 };
 export default T;

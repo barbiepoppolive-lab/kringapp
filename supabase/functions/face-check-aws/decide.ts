@@ -45,7 +45,7 @@ export interface FaceAwsLimits {
 }
 export const AWS_LIMITS: FaceAwsLimits = {
   minConf: 90, otherFaceMinW: 0.12, minBright: 20, minSharp: 6, minBoxW: 0.16,
-  straightMaxYaw: 15, straightMaxPitch: 25, turnMinYaw: 7, turnMinGap: 14, yawSign: 0,
+  straightMaxYaw: 15, straightMaxPitch: 25, turnMinYaw: 6, turnMinGap: 14, yawSign: 0,
   cardMin: 80, dupMin: 95,
 };
 
@@ -92,7 +92,8 @@ export function checkFrame(step: FaceStep, faces: AwsFace[], lim: FaceAwsLimits 
 const closed = (f: AwsFace) => f.eyesOpen === false && f.eyesConf >= 80;
 const open = (f: AwsFace) => f.eyesOpen === true;
 /** a clear single turn this big (either way) is enough on its own: a held-up photo cannot turn 15° */
-export const ONE_TURN_YAW = 12;   // 28 Nov: 15 → 12 (real members, still far beyond what a held-up photo can do)
+export const ONE_TURN_YAW = 10;   // 28 Nov: 15 → 12; 29 Nov: 12 → 10 and turnMinYaw 7 → 6 (real fails: most turned 0–5°, the new
+                                  // animated head hint fixes those; this only rescues near-misses, still a real head turn)
 
 /** extra frames the app may send (20 Nov): a 2nd straight frame (eyes) and an earlier frame of each turn (the bigger turn counts) */
 export type ExtraFrames = Partial<Record<'straight2' | 'left2' | 'right2', AwsFace[]>>;
@@ -152,6 +153,19 @@ export function pickOther(resp: unknown, uid: string): OtherMatch | null {
     if (!best || sim > best.similarity) best = { user_id: id, similarity: round1(sim) };
   }
   return best;
+}
+
+/** 29 Nov (account recovery): EVERY other member at or above `min` (most similar first, one entry per member). The database
+ *  picks among them: a live account beats a deleted one, so two new accounts of one deleted face can't both get in. */
+export function pickOthers(resp: unknown, uid: string, min: number): OtherMatch[] {
+  const list = (resp as { FaceMatches?: { Similarity?: number; Face?: { ExternalImageId?: string } }[] } | null)?.FaceMatches || [];
+  const best = new Map<string, number>();
+  for (const m of list) {
+    const id = m?.Face?.ExternalImageId?.toLowerCase(), sim = num(m?.Similarity);
+    if (!id || sim === null || sim < min || id === uid.toLowerCase()) continue;
+    if (!best.has(id) || sim > best.get(id)!) best.set(id, round1(sim));
+  }
+  return [...best].map(([user_id, similarity]) => ({ user_id, similarity })).sort((a, b) => b.similarity - a.similarity).slice(0, 10);
 }
 
 export type FaceAwsDecision = { result: 'pass'; reasons: [] } | { result: 'review'; reasons: string[] };

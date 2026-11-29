@@ -863,5 +863,18 @@ const T: Record<string, string> = {
   "Yours when Kring approves your Reel · claim 24 h after posting": "Kring आपकी Reel मंज़ूर करे तो आपका · पोस्ट के 24 घंटे बाद क्लेम करें",
   "To claim the ฿100, post a Reel at a real place (add the place) and get it approved.": "฿100 क्लेम करने के लिए किसी असली जगह पर Reel पोस्ट करें (जगह जोड़ें) और मंज़ूरी पाएँ।",
   "Your Reel is approved! The ฿100 can be claimed 24 hours after you posted it.": "आपकी Reel मंज़ूर हो गई! पोस्ट करने के 24 घंटे बाद ฿100 क्लेम कर सकते हैं।",
+  // m255 (29 Nov) face check
+  "This face already has a Kring account": "इस चेहरे का Kring अकाउंट पहले से है",
+  "One person, one account.": "एक व्यक्ति, एक अकाउंट।",
+  "Talk to the team": "टीम से बात करें",
+  "Welcome back! You already have an account": "वापसी पर स्वागत है! आपका अकाउंट पहले से है",
+  "This face already has a Kring account. One person, one account.": "इस चेहरे का Kring अकाउंट पहले से है। एक व्यक्ति, एक अकाउंट।",
+  "You signed in with LINE": "आपने LINE से साइन इन किया था",
+  "You signed in with Google": "आपने Google से साइन इन किया था",
+  "You signed in with email": "आपने ईमेल से साइन इन किया था",
+  "Sign in with {0}": "{0} से साइन इन करें",
+  "email": "ईमेल",
+  "Not you? Talk to the team": "आप नहीं हैं? टीम से बात करें",
+  "Turn your head toward the arrow": "सिर को तीर की ओर घुमाएँ",
 };
 export default T;

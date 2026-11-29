@@ -7,6 +7,27 @@
   text-shadow: 0 4px 24px rgba(0, 0, 0, .5); animation: kfa-tick .65s var(--ease, ease) both; pointer-events: none; }
 @keyframes kfa-tick { from { opacity: 0; transform: scale(1.35); } 30% { opacity: .95; transform: scale(1); } to { opacity: 0; transform: scale(.9); } }
 
+/* 29 Nov (B): turn hint = an animated head above bigger arrows, beside the oval (never covers the face) */
+.v8-app-root .kfa .kfv2-arrow { flex-direction: column; align-items: center; gap: 8px; }
+.v8-app-root .kfa .kfa-chev { display: flex; gap: 2px; }
+.v8-app-root .kfa .kfv2-arrow.left .kfa-chev { flex-direction: row-reverse; }
+.v8-app-root .kfa .kfv2-arrow i { width: 16px; height: 16px; border-top-width: 4px; border-right-width: 4px; opacity: .3; }
+.v8-app-root .kfa-head { display: block; overflow: visible; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .45)); }
+.v8-app-root .kfa-head-skull { fill: rgba(255, 247, 236, .16); stroke: #FFF7EC; stroke-width: 2.4; }
+.v8-app-root .kfa-head-ear { fill: #FFF7EC; opacity: 0; }
+.v8-app-root .kfa-head-face circle { fill: #FFF7EC; }
+.v8-app-root .kfa-head-face path { fill: none; stroke: #FFF7EC; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* base = the turned pose (what reduced motion shows); the animation goes straight → turned → hold → back */
+.v8-app-root .kfa-head.left .kfa-head-face { transform: translateX(-7px); }
+.v8-app-root .kfa-head.right .kfa-head-face { transform: translateX(7px); }
+.v8-app-root .kfa-head .kfa-head-ear { opacity: 1; }
+.v8-app-root .kfa-head.left .kfa-head-face { animation: kfa-turn-l 1.6s ease-in-out infinite; }
+.v8-app-root .kfa-head.right .kfa-head-face { animation: kfa-turn-r 1.6s ease-in-out infinite; }
+.v8-app-root .kfa-head .kfa-head-ear { animation: kfa-ear 1.6s ease-in-out infinite; }
+@keyframes kfa-turn-l { 0%, 12% { transform: translateX(0); } 45%, 80% { transform: translateX(-7px); } 100% { transform: translateX(0); } }
+@keyframes kfa-turn-r { 0%, 12% { transform: translateX(0); } 45%, 80% { transform: translateX(7px); } 100% { transform: translateX(0); } }
+@keyframes kfa-ear { 0%, 20% { opacity: 0; } 45%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .v8-app-root .kfa *, .v8-app-root .kfa *::before { animation: none !important; }
 }

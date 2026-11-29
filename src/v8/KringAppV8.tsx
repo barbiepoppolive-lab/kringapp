@@ -1885,7 +1885,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         else if (!s0?.user?.id && ((q0.get('ref') && !cameFromInvite(`?${q0.toString()}`) && !['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => q0.get(k))) || v5JoinAsked.current) && !sheetRef.current && !installAskRef.current) setSheet('signin');
         // audit P3-14: ?open=rewards while signed out → sign-in first; the rewards page opens right after (pushOpenRef effect)
         else if (!s0?.user?.id && q0.get('open') === 'rewards' && !sheetRef.current) { setV5SignInNotice(L('Sign in to see your rewards')); setSheet('signin'); }
-        else if (!s0?.user?.id && q0.get('open') === 'share' && !sheetRef.current) setSheet('signin');
+        else if (!s0?.user?.id && (q0.get('open') === 'share' || q0.get('open') === 'signin') && !sheetRef.current) setSheet('signin');   // m255: "Welcome back" → sign in with email
       } catch { /* ignore */ }
       off = await v5OnAuth((s1) => {
         const id = s1?.user?.id || '';

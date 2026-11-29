@@ -9,7 +9,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { brightness } from './v5Mp';
 import { DARK } from './verifyLive';
-import { v5AccountCheckRequest, v5ErrCode, v5FaceAwsCheck, v5HandoffCreate, v5LogClient } from './v5Live';
+import { v5AccountCheckRequest, v5ErrCode, v5FaceAwsCheck, v5FaceRefusalMe, v5HandoffCreate, v5LogClient, v5SignInGoogle, v5SignInLine, v5SignOut } from './v5Live';
+import type { V5FaceLogin, V5FaceRefusal } from './v5Live';
+import { pushDisable } from './push';
 import { CAM_STEPS, camDenied, camFix, copyText, firstFrame, inAppBrowser, withTimeout } from './camGuard';
 import type { CamFix } from './camGuard';
 import { CamFixCarousel, FaceDoneScreen, OpenInBrowserGuide, guideApp } from './faceGuides';
@@ -18,7 +20,7 @@ import './verify.css';
 import './verifyAws.css';
 
 type Tx = (en: string) => string;
-type Stage = 'needphoto' | 'intro' | 'camera' | 'sending' | 'pass' | 'review' | 'retry' | 'limit' | 'error' | 'refused';
+type Stage = 'needphoto' | 'intro' | 'camera' | 'sending' | 'pass' | 'review' | 'retry' | 'limit' | 'error' | 'refused' | 'recover' | 'checking';
 export type AwsStep = 'straight' | 'left' | 'right';
 export const AWS_STEPS: readonly AwsStep[] = ['straight', 'left', 'right'];
 
@@ -80,7 +82,10 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
   onFallback?: (why: string) => void }) {
   const { L } = props;
   const mode: VerifyMode = props.mode || 'me';
-  const [stage, setStage] = useState<Stage>(!props.photo ? 'needphoto' : consentSaved() && !props.nudge ? 'camera' : 'intro');
+  // m255 (29 Nov): first ask whether this account already has a same-face refusal; if so the camera never opens
+  const firstStage: Stage = !props.photo ? 'needphoto' : consentSaved() && !props.nudge ? 'camera' : 'intro';
+  const [stage, setStage] = useState<Stage>('checking');
+  const [refusal, setRefusal] = useState<V5FaceRefusal | null>(null);
   const [agree, setAgree] = useState(false);
   const [step, setStep] = useState<AwsStep>('straight');
   const [count, setCount] = useState<number | null>(null);
@@ -105,8 +110,14 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
     streamRef.current = null;
   };
   useEffect(() => {
-    if (stage === 'camera') void start();
-    return undefined;
+    let live = true;
+    void v5FaceRefusalMe().then((r) => {
+      if (!live) return;
+      if (r) { setRefusal(r); setStage(r.kind === 'active' ? 'recover' : 'refused'); v5LogClient('verify_aws_refused_open', r.kind); return; }
+      setStage(firstStage);
+      if (firstStage === 'camera') void start();
+    });
+    return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => stop, []);
@@ -207,7 +218,11 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       setLeft(typeof r.tries_left === 'number' ? r.tries_left : null);
       if (r.result === 'pass') { setStage('pass'); props.onVerified?.(); }
       else if (r.result === 'review') { setStage('review'); props.onSent(); }
-      else if (r.result === 'refused') { v5LogClient('verify_aws_refused', 'same_face'); setStage('refused'); }
+      else if (r.result === 'refused') {
+        const kind = r.kind === 'active' ? 'active' : 'blocked';
+        v5LogClient('verify_aws_refused', kind === 'active' ? 'same_face_active' : 'same_face');
+        setRefusal({ kind, login: r.login ?? null }); setStage(kind === 'active' ? 'recover' : 'refused');
+      }
       else { v5LogClient('verify_aws_retry', r.why || 'retry'); setWhy(r.why || 'no_face'); setStage('retry'); }
     } catch (e) {
       const code = v5ErrCode(e);
@@ -221,7 +236,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
   };
 
   // 20 Nov (founder: the text said "right" while his preview went left): the words never name a side; the arrow on screen shows it
-  const prompt = step === 'straight' ? L('Look straight at the camera') : L('Turn your head toward the arrow, until your cheek shows');
+  const prompt = step === 'straight' ? L('Look straight at the camera') : L('Turn your head toward the arrow');
   return (
     <div className="kfv2 kfa" id="sh-verify" data-stage={stage} data-step={step} data-engine="aws" role="dialog" aria-modal="true" aria-label={L('Get verified ✓')}>
       {stage === 'camera' && (
@@ -234,7 +249,13 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
               <ellipse cx="50" cy="66.5" rx="48" ry="64.5" className="arc" pathLength={320} stroke="url(#kfag)"
                 style={{ strokeDasharray: `${Math.max(0.001, (shot / 3) * 320)} 320` }} />
             </svg>
-            {stage === 'camera' && step !== 'straight' && <span className={`kfv2-arrow ${step}`} aria-hidden="true"><i /><i /><i /></span>}
+            {/* 29 Nov (B): most failed turns were 0–5°: an animated head shows the turn, beside bigger arrows */}
+            {stage === 'camera' && step !== 'straight' && (
+              <span className={`kfv2-arrow ${step}`} aria-hidden="true" id="verifyTurnHint">
+                <TurnHead dir={step} />
+                <span className="kfa-chev"><i /><i /><i /></span>
+              </span>
+            )}
             {stage === 'camera' && count !== null && <span className="kfa-count" key={`${step}${count}`} id="verifyCount" aria-hidden="true">{count}</span>}
           </div>
           <div className="kfv2-top">
@@ -305,6 +326,9 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
 
       {/* 0171 (20 Nov, founder): the same face is already on another account → refused automatically, with a one-tap appeal */}
       {stage === 'refused' && <RefusedPanel L={L} onClose={close} />}
+      {/* m255 rule 1: this face already has a live account → "Welcome back" + that account's sign-in (masked) */}
+      {stage === 'recover' && <RecoverPanel L={L} onClose={close} login={refusal?.login ?? null} />}
+      {stage === 'checking' && <div className="kfv2-panel" id="verifyChecking" aria-busy="true" />}
 
       {stage === 'limit' && (
         <Panel L={L} onClose={close} icon="fail" title={L('That’s 3 tries for today')} text={L('Try again tomorrow, in good light.')} id="verifyLimit">
@@ -348,6 +372,22 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
   );
 }
 
+/** 29 Nov (B): a small head that turns toward the arrow (face features slide, the far ear shows); still on reduced motion */
+export function TurnHead({ dir }: { dir: 'left' | 'right' }) {
+  return (
+    <svg className={`kfa-head ${dir}`} viewBox="0 0 40 48" width="40" height="48">
+      <g className="kfa-head-turn">
+        <ellipse className="kfa-head-skull" cx="20" cy="24" rx="15" ry="19" />
+        <ellipse className="kfa-head-ear" cx={dir === 'left' ? 35 : 5} cy="25" rx="2.6" ry="4.5" />
+        <g className="kfa-head-face">
+          <circle cx="14" cy="21" r="2" /><circle cx="26" cy="21" r="2" />
+          <path d="M20 23 L18 30 L21 30" /><path d="M15 35 Q20 38 25 35" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 const FACE_PRIVACY_URL = 'https://kringapp.com/terms#face';
 function PrivacyLink({ L }: { L: Tx }) {
   return <a className="kfv2-privacy" id="verifyPrivacy" href={FACE_PRIVACY_URL} target="_blank" rel="noopener noreferrer">{L('How we protect your face')}</a>;
@@ -366,32 +406,58 @@ function Panel(props: { L: Tx; onClose: () => void; icon: 'photo' | 'intro' | 'f
   );
 }
 
-/** 0171: "one person, one account" refusal. One tap sends an account check request to Kring (optional short note). */
+/** 0171 → m255 (29 Nov, founder): "one person, one account". No more scans for this account; the only way on is the team
+ *  ("Talk to the team" = the existing account check request; the team can allow a new check). */
 export function RefusedPanel({ L, onClose, send = v5AccountCheckRequest }: { L: Tx; onClose: () => void; send?: (note?: string) => Promise<string> }) {
-  const [note, setNote] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const ask = async () => {
     setState('sending');
-    try { await send(note); setState('sent'); v5LogClient('verify_aws_appeal', 'sent'); }
+    try { await send(); setState('sent'); v5LogClient('verify_aws_appeal', 'sent'); }
     catch { setState('error'); }
   };
   return (
-    <Panel L={L} onClose={onClose} icon="fail" id="verifyRefused" title={L('This face is already on another Kring account')}
-      text={L('Kring is one person, one account, so this account can’t be verified or win prizes.')}>
+    <Panel L={L} onClose={onClose} icon="fail" id="verifyRefused" title={L('This face already has a Kring account')} text={L('One person, one account.')}>
       {state === 'sent' ? (
         <p className="kfv2-small" id="verifyAppealSent" role="status">{L('Sent ✓ Our team will check your account and reply in your Kring messages.')}</p>
       ) : (
-        <>
-          <label className="kfv2-small" htmlFor="verifyAppealNote" style={{ display: 'block', textAlign: 'left' }}>{L('Anything we should know? (optional)')}</label>
-          <textarea id="verifyAppealNote" className="kfv2-note" maxLength={300} rows={2} value={note} onChange={(e) => setNote(e.target.value)}
-            style={{ width: '100%', boxSizing: 'border-box', borderRadius: 12, padding: '10px 12px', font: 'inherit', background: 'rgba(255,255,255,.06)', color: 'inherit', border: '1px solid rgba(255,255,255,.18)' }} />
-          <button type="button" className="kfv2-cta" id="verifyAppeal" disabled={state === 'sending'} onClick={() => void ask()}>
-            {state === 'sending' ? L('Sending…') : L('Ask Kring to check my account')}
-          </button>
-          {state === 'error' && <p className="kfv2-small" role="alert">{L('Couldn’t send. Check your connection and try again.')}</p>}
-        </>
+        <button type="button" className="kfv2-cta" id="verifyAppeal" disabled={state === 'sending'} onClick={() => void ask()}>
+          {state === 'sending' ? L('Sending…') : L('Talk to the team')}
+        </button>
       )}
-      <button type="button" className="kfv2-2nd" id="verifyRefusedOk" onClick={onClose}>{L('OK')}</button>
+      {state === 'error' && <p className="kfv2-small" role="alert">{L('Couldn’t send. Check your connection and try again.')}</p>}
+    </Panel>
+  );
+}
+
+const LOGIN_NAME: Record<V5FaceLogin['method'], string> = { line: 'LINE', google: 'Google', email: 'email' };
+/** m255 rule 1: the face belongs to a live account. Sign out of this new account and sign in the way the old one does. */
+export function RecoverPanel({ L, onClose, login, send = v5AccountCheckRequest }: { L: Tx; onClose: () => void; login: V5FaceLogin | null; send?: (note?: string) => Promise<string> }) {
+  const [busy, setBusy] = useState(false);
+  const [asked, setAsked] = useState<'idle' | 'sent' | 'error'>('idle');
+  const m = login?.method || 'email';
+  const how = m === 'line' ? L('You signed in with LINE') : m === 'google' ? L('You signed in with Google') : L('You signed in with email');
+  const go = async () => {
+    setBusy(true);
+    v5LogClient('verify_recover_signin', m);
+    try { await pushDisable(); } catch { /* not on */ }
+    await v5SignOut();
+    try { localStorage.removeItem('kr8_signed_in'); } catch { /* private mode */ }
+    const base = window.location.pathname.replace(/[^/]*$/, '') || '/app/';
+    const r = m === 'line' ? await v5SignInLine() : m === 'google' ? await v5SignInGoogle() : 'EMAIL';
+    if (r !== 'redirect') window.location.replace(`${base}?open=signin`);
+  };
+  return (
+    <Panel L={L} onClose={onClose} icon="intro" id="verifyRecover" title={L('Welcome back! You already have an account')} text={L('This face already has a Kring account. One person, one account.')}>
+      <p className="kfv2-small" id="verifyRecoverHow">{how}{login?.hint ? <><br /><b dir="ltr">{login.hint}</b></> : null}</p>
+      <button type="button" className="kfv2-cta" id="verifyRecoverGo" disabled={busy} onClick={() => void go()}>
+        {busy ? L('Sending…') : L('Sign in with {0}').replace('{0}', m === 'email' ? L('email') : LOGIN_NAME[m])}
+      </button>
+      {asked === 'sent' ? <p className="kfv2-small" role="status">{L('Sent ✓ Our team will check your account and reply in your Kring messages.')}</p> : (
+        <button type="button" className="kfv2-2nd" id="verifyRecoverTeam" onClick={() => { void send().then(() => setAsked('sent')).catch(() => setAsked('error')); }}>
+          {L('Not you? Talk to the team')}
+        </button>
+      )}
+      {asked === 'error' && <p className="kfv2-small" role="alert">{L('Couldn’t send. Check your connection and try again.')}</p>}
     </Panel>
   );
 }

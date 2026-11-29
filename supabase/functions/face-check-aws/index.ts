@@ -27,7 +27,7 @@
 //      mock: 'pass' | 'lookalike' | 'card_mismatch' | 'dark' | 'no_turn' | 'aws_down'; FACE_AWS_MOCK_OTHER = a user id for 'lookalike').
 //      SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY are set by Supabase.
 // Rate limits: face_aws_hour (default 20) calls per member per hour + the usual verify_tries_day decisions a day (database).
-import { AWS_LIMITS, cardSimilarity, decide, liveCheck, pickOther, summarize, type FaceAwsLimits, type FaceStep } from './decide.ts';
+import { AWS_LIMITS, cardSimilarity, decide, liveCheck, pickOther, pickOthers, summarize, type FaceAwsLimits, type FaceStep } from './decide.ts';
 import { signV4 } from './sigv4.ts';
 import { ageVerdict, copyHits, copySummary, scanFramePaths, type CopyHit, type TextDet } from './copyscan.ts';
 import { dailyPhotoVerdict, type DailyV, type DFace, type DLabel } from './dailyphoto.ts';
@@ -159,7 +159,7 @@ export function ageOf(resp: unknown): { Low: number; High: number } | null {
 }
 
 async function search(b64: string): Promise<unknown> {
-  const p = { CollectionId: COLLECTION, Image: img(b64), FaceMatchThreshold: 80, MaxFaces: 5, QualityFilter: 'NONE' };   // 19 Nov: 80 so look-alikes are kept for the prize check
+  const p = { CollectionId: COLLECTION, Image: img(b64), FaceMatchThreshold: 80, MaxFaces: 15, QualityFilter: 'NONE' };   // 19 Nov: 80 so look-alikes are kept for the prize check; 29 Nov 5 → 15 (one member can have several faces)
   try { return await rk<unknown>('SearchFacesByImage', p); }
   catch (e) {
     // first run: the collection does not exist yet → make it (empty, so no matches this time)
@@ -215,7 +215,12 @@ function mockRk(target: string, p: Record<string, unknown>): unknown {
 
 // ───────── the member's check ─────────
 type Gate = { again: boolean; verified: boolean; photo?: string | null; tries_left?: number; card_min?: number; dup_min?: number; auto_on?: number };
-type Rec = { result: 'pass' | 'review' | 'fail' | 'block'; reasons: string[]; verified: boolean; tries_left: number; verification_id?: string };
+type Login = { method: 'line' | 'google' | 'email'; hint?: string | null };
+type Rec = { result: 'pass' | 'review' | 'fail' | 'block'; reasons: string[]; verified: boolean; tries_left: number; verification_id?: string;
+  /** 29 Nov: 'active' = this face already has a live Kring account (the app shows "Welcome back" + that account's sign-in, masked);
+   *  'blocked' = one person, one account (e.g. a deleted prize winner) */
+  kind?: 'active' | 'blocked'; login?: Login | null };
+type Refusal = { kind: 'active' | 'blocked'; login?: Login | null } | null;
 
 async function check(uid: string, body: Record<string, unknown>): Promise<Response> {
   const t0 = Date.now();
@@ -228,13 +233,22 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
   const more = { straight2: frameB64(fr.straight2), left2: frameB64(fr.left2), right2: frameB64(fr.right2) };
   if (MOCK) mockCase = typeof body.mock === 'string' ? body.mock : 'pass';
 
-  const gate = await rpc<Gate>('kr8_face_aws_gate', { p_user: uid, p_consent: consent });
+  // 29 Nov: after a same-face refusal the account gets no new scans (re-check only via the team): answer with the refusal itself
+  let gate: Gate;
+  try { gate = await rpc<Gate>('kr8_face_aws_gate', { p_user: uid, p_consent: consent }); }
+  catch (e) {
+    if (!(e instanceof DbError) || e.code !== 'FACE_REFUSED') throw e;
+    const r = await rpc<Refusal>('kr8_face_refusal_of', { p_user: uid }).catch(() => null);
+    return json({ result: 'refused', reasons: ['aws_same_face'], verified: false, tries_left: 0, kind: r?.kind ?? 'blocked', login: r?.login ?? null });
+  }
   if (gate.again) return json({ result: 'pass', again: true, verified: true, reasons: [] });
   const lim: FaceAwsLimits = { ...AWS_LIMITS, yawSign: YAW_SIGN, cardMin: gate.card_min ?? AWS_LIMITS.cardMin, dupMin: gate.dup_min ?? AWS_LIMITS.dupMin };
   const S = frames.straight;
+  let others: { user_id: string; similarity: number }[] = [];   // 29 Nov: every other member ≥ dupMin (the database picks a live one first)
   const record = (decision: 'pass' | 'review' | 'fail', reasons: string[], live: Record<string, unknown>, path: string | null, card: number | null, dup: { user_id: string; similarity: number } | null) =>
     rpc<Rec>('kr8_face_aws_record', { p_user: uid, p_selfie_path: path, p_consent: consent, p_decision: decision, p_reasons: reasons,
-      p_live: { ...live, device, ms: Date.now() - t0 }, p_card_sim: card, p_dup_user: dup?.user_id ?? null, p_dup_sim: dup?.similarity ?? null });
+      p_live: { ...live, device, ms: Date.now() - t0 }, p_card_sim: card, p_dup_user: dup?.user_id ?? null, p_dup_sim: dup?.similarity ?? null,
+      p_dup_more: others.map((o) => o.user_id) });
   /** keep the straight frame (private bucket, deleted ~30 days after the decision) for the founder, then write the decision */
   const keep = async (decision: 'pass' | 'review', reasons: string[], live: Record<string, unknown>, card: number | null, dup: { user_id: string; similarity: number } | null) => {
     const path = `${uid}/${crypto.randomUUID()}.jpg`;
@@ -267,6 +281,7 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
       ]);
       card = cmp ? cardSimilarity(cmp) : null;
       other = pickOther(srch, uid);
+      others = pickOthers(srch, uid, lim.dupMin);
       await noteLookalikes(uid, srch);
     }
   } catch (e) {
@@ -297,7 +312,7 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
   log({ check: rec.result, reasons: rec.reasons, ms: Date.now() - t0 });
   // 0171 (20 Nov, founder): the same face as another account is refused straight away (no founder card); the app shows the
   // "one person, one account" screen with "Ask Kring to check my account". The other account is never named to the member.
-  if (rec.result === 'block') return json({ result: 'refused', reasons: rec.reasons, verified: false, tries_left: rec.tries_left });
+  if (rec.result === 'block') return json({ result: 'refused', reasons: rec.reasons, verified: false, tries_left: rec.tries_left, kind: rec.kind ?? 'blocked', login: rec.login ?? null });
   return json({ result: rec.result === 'pass' ? 'pass' : 'review', reasons: rec.reasons, verified: rec.verified, tries_left: rec.tries_left });
 }
 

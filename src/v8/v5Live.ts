@@ -893,7 +893,19 @@ export async function v5VerifyInstant(selfie: Blob | null, check: Record<string,
   }
 }
 /** 0125 server face check (AWS Rekognition, edge function face-check-aws): what the server answered. */
-export interface V5FaceAwsResult { result: 'pass' | 'review' | 'retry' | 'refused'; why?: string; reasons?: string[]; verified?: boolean; tries_left?: number; again?: boolean }
+/** m255 (29 Nov): how a live account with the same face signs in, masked (b•••@gmail.com); LINE never shows an address */
+export interface V5FaceLogin { method: 'line' | 'google' | 'email'; hint?: string | null }
+/** m255: 'active' = this face already has a live Kring account ("Welcome back", sign in that way); 'blocked' = one person, one account */
+export interface V5FaceRefusal { kind: 'active' | 'blocked'; login?: V5FaceLogin | null }
+export interface V5FaceAwsResult { result: 'pass' | 'review' | 'retry' | 'refused'; why?: string; reasons?: string[]; verified?: boolean; tries_left?: number; again?: boolean;
+  kind?: 'active' | 'blocked'; login?: V5FaceLogin | null }
+/** m255: the signed-in member's standing same-face refusal (null = none). The face check shows it instead of the camera. */
+export async function v5FaceRefusalMe(timeoutMs = 3000): Promise<V5FaceRefusal | null> {
+  try {
+    const r = await Promise.race([rpcRaw<V5FaceRefusal | null>('kr8_face_refusal_me', {}), new Promise<null>((ok) => setTimeout(() => ok(null), timeoutMs))]);
+    return r && (r.kind === 'active' || r.kind === 'blocked') ? r : null;
+  } catch { return null; }   // older database / offline: the normal check runs (the server refuses again if needed)
+}
 const blobB64 = (b: Blob) => new Promise<string>((ok, bad) => {
   const r = new FileReader();
   r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, ''));
