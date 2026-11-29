@@ -361,3 +361,6 @@
 .v8-app-root .r10-mcr b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .v8-app-root .r10-mct { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.07); font: 800 1rem/1.2 var(--rv-f, system-ui); color: #fff; }
 .v8-app-root .r10-mct b { font-size: 1.5rem; color: #FFC24D; font-variant-numeric: tabular-nums; }
+.v8-app-root .r10-orb:has(.r10-orbd) .r10-orbhl { display: none; }
+.v8-app-root .r10-orbd .tk.w { stroke: rgba(255,200,110,.34); }
+.v8-app-root .r10-orbd .tk.c { stroke: rgba(255,90,190,.3); }

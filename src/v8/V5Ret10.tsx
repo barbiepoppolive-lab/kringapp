@@ -555,7 +555,7 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
           {d.is_me && d.reel_rows ? null : d.rings === 0 ? <p className="r10-note" id="fpNone">{tx.fpNone}</p> : (
             <div className="r10-stack" aria-hidden="true">{parts.map((p) => <i key={p.key} className={`c-${p.key}`} style={{ width: `${(p.rings / total) * 100}%` }} />)}</div>
           )}
-          <div className="r10-fps" hidden={!!(d.is_me && d.reel_rows)}>
+          {d.is_me && d.reel_rows ? null : <div className="r10-fps">
             {d.likes_verified.n + d.likes_newer.n > 0 ? (
               <section className="r10-fpc" data-fp="likes">
                 <div className="r10-fpt"><span><i className="c-likes" />{tx.fpLikes}</span><b>{d.likes_verified.rings + d.likes_newer.rings}</b></div>
@@ -589,7 +589,7 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
             {d.ask_opens > 0 ? <section className="r10-fpc" data-fp="ask"><div className="r10-fpt"><span><i className="c-tasks" />{tx.fpAsk}</span><b>{d.ask_opens}</b></div></section> : null}
             {d.invites_shown && d.invites > 0 ? <section className="r10-fpc" data-fp="invites"><div className="r10-fpt"><span><i className="c-invites" />{tx.fpInv}</span><b>{d.invites}</b></div></section> : null}
             {d.lag !== 0 ? <section className="r10-fpc" data-fp="lag"><div className="r10-fpt"><span>{tx.fpLag}</span><b>{d.lag > 0 ? `+${d.lag}` : d.lag}</b></div></section> : null}
-          </div>
+          </div>}
           <p className="r10-note">{tx.fpReels}{d.more_reels > 0 ? ` · ${d.more_reels === 1 ? tx.fpMore1 : fmt(tx.fpMore, d.more_reels)}` : ''} · {tx.fpSame}</p>
           <button type="button" className="r10-link" id="fpDays" aria-expanded={days} onClick={() => setDays((x) => !x)}>{days ? tx.fpDaysHide : tx.fpDays}</button>
           {days ? (

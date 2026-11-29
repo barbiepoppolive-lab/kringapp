@@ -549,7 +549,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
         {tab === 2 ? (
           <>
             {props.myId ? (
-              <div className="bx-you" id="rsMeRow" data-rings={rise?.me.rings ?? ''}>
+              <div className="bx-you" id="rsMeRow" data-rings={rise?.me.rings ?? ''} data-old={riseOld(rise) ? '1' : '0'}>
                 <span className="rka-meph bx-ra me"><Av photo={props.myPhoto} name={props.myName} size={42} /></span>
                 <span className="t"><span className="l1" id="rsMeNext">{risePin(lang, rise)}</span>
                   {rise && !rise.me.won && !riseOld(rise) ? <span className="bx-bar" id="rsMeBar" data-pct={Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target)))}><i style={{ width: `${Math.max(4, Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target))))}%` }} /></span> : null}</span>
