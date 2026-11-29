@@ -7,7 +7,7 @@ import { KX_L, V5_L } from './v5Strings';
 const kxMock = vi.hoisted(() => ({ kxClaimPrize: vi.fn(), kxRecentClaims: vi.fn(), kxTagCandidates: vi.fn(), kxCoachSeen: vi.fn(), kxCoachState: vi.fn(), kxCoachReset: vi.fn() }));
 vi.mock('./v5Kx', async (orig) => ({ ...(await orig<typeof import('./v5Kx')>()), ...kxMock }));
 vi.mock('./v5Reel', () => ({ REEL_MAX_MS: 60000, REEL_MIN_MS: 5000, pickMime: () => 'video/webm', signReelPaths: vi.fn().mockImplementation(async (p: string[]) => Object.fromEntries(p.map((x) => [x, `https://signed/${x}`]))) }));
-import { addTag, CAPTION_MAX, GoCoach, GoCompose, GoMeReels, GoProfilePage, GoReelPlayer, GO_TAGS, gridToGo, hashtagsOf, hlTags, PeoplePicker, type GoReel } from './V5Go';
+import { addTag, CAPTION_MAX, GoCoach, GoCompose, GoMeReels, GoProfilePage, GoReelPlayer, GO_TAGS, gridToGo, hashtagsOf, hlTags, PeoplePicker, type GoReel, YOU_IDEAS, youIdea } from './V5Go';
 import { COACH_ORDER, coachDue, coachLocal, coachMark, coachPick, coachReplay, coachSync, newCoachState } from './goCoach';
 import { ClaimedPage, ClaimPage, isLink } from './V5KxRewards';
 import { claimBrands, tmPct, valueFor } from './kxLogic';
@@ -98,17 +98,25 @@ describe('compose: one screen after the clip is picked', () => {
     expect(document.getElementById('goPeopleRow')).toBeTruthy();
     expect(document.getElementById('shareNowBtn')!.textContent).toBe('Post');
     expect(document.getElementById('goCompose')!.textContent).not.toMatch(/Where was this filmed/i);
-    expect(screen.getByText('Needed for your Reel to count in the ranking')).toBeTruthy();
+    expect(screen.getByText('Optional · helps friends find the spot')).toBeTruthy();   // m259: pin optional
+    expect(document.getElementById('goIdea')!.textContent).toMatch(/^✨ Be in it today: /);   // m259: one "you in it" idea
     fireEvent.click(document.querySelector('[data-tag="#bangkok"]')!);
     expect(onCaption).toHaveBeenCalledWith('Sunday lanes #bangkok ');
   });
-  it('Post without a place does not post: the place row asks for one', async () => {
+  it('m259: Post without a place goes through (the pin is optional)', () => {
     const onPost = vi.fn();
     render(<GoCompose {...base} reel={reel} caption="" onCaption={vi.fn()} places={[]} people={[]} onPost={onPost} />);
     fireEvent.click(document.getElementById('shareNowBtn')!);
-    await waitFor(() => expect(document.getElementById('goPlaceRow')!.className).toContain('need'));
-    expect(onPost).not.toHaveBeenCalled();
-    expect(document.getElementById('goPlaceHint')!.textContent).toBe('Add a place first. It puts your Reel on the ranking.');
+    expect(onPost).toHaveBeenCalledTimes(1);
+    expect(document.getElementById('goPlaceRow')!.className).not.toContain('need');
+    expect(document.getElementById('goPlaceHint')!.textContent).toBe('Optional · helps friends find the spot');
+  });
+  it('m259: the "you in it" idea rotates once a Bangkok day through 5 ideas', () => {
+    const d0 = Date.UTC(2026, 10, 29, 17, 0, 0);   // Mon 30 Nov 00:00 Bangkok
+    const seen = new Set([0, 1, 2, 3, 4].map((i) => youIdea(d0 + i * 86400_000)));
+    expect(seen.size).toBe(YOU_IDEAS.length);
+    expect(youIdea(d0)).toBe(youIdea(d0 + 23 * 3600_000));
+    expect(youIdea(d0)).not.toBe(youIdea(d0 - 60_000));   // 23:59 Sunday is the day before
   });
   it('with a place: the chip shows it and Post goes through; tagged people show as @name', () => {
     const onPost = vi.fn();

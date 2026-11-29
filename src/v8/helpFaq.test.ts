@@ -11,6 +11,7 @@ const PHRASINGS: Record<string, [string, string]> = {
   rings_what: ['เก็บริงยังไง', 'how do rings work'],
   rings_line: ['ส่งลิงก์ในไลน์แล้วริงไม่เพิ่ม', "why didn't my LINE shares count"],
   prize_win: ['อยากชนะรางวัลต้องทำไง', 'how can I win something this week'],
+  reel_face: ['ไม่อยากให้เห็นหน้าในคลิปได้ไหม', "I'm shy, can I post without my face"],   // m259
   week_end: ['สัปดาห์นี้จบเมื่อไหร่', 'when is the end of the week'],
   reel_board: ['รีลฉันไม่ขึ้นบอร์ดเลย', "I can't see my reel on the leaderboard"],
   claim_how: ['จะรับรางวัลต้องกดตรงไหน', 'where do I claim my voucher'],
@@ -31,9 +32,9 @@ const PHRASINGS: Record<string, [string, string]> = {
 };
 
 describe('Kring Helper FAQ matcher', () => {
-  it('has the 24 approved FAQs (18 + 6 for Retention 10) with unique ids and 6 chips', () => {
-    expect(HELP_FAQS).toHaveLength(24);
-    expect(new Set(HELP_FAQS.map((f) => f.id)).size).toBe(24);
+  it('has the 25 approved FAQs (18 + 6 for Retention 10 + m259 reel_face) with unique ids and 6 chips', () => {
+    expect(HELP_FAQS).toHaveLength(25);
+    expect(new Set(HELP_FAQS.map((f) => f.id)).size).toBe(25);
     expect(HELP_CHIPS).toHaveLength(6);
     for (const id of HELP_CHIPS) expect(faqById(id)?.chipTh).toBeTruthy();
     expect(Object.keys(PHRASINGS).sort()).toEqual(HELP_FAQS.map((f) => f.id).sort());
@@ -83,7 +84,7 @@ describe('T-392 FAQ truth check: answers match the code', () => {
   const en = (id: string, r?: Record<string, number>) => faqAnswer(faqById(id)!, false, r);
   const th = (id: string, r?: Record<string, number>) => faqAnswer(faqById(id)!, true, r);
   it('prize_win: the best Reel of each day counts (board v2), with the ladder, floor and Founding Local from the rules', () => {
-    expect(en('prize_win')).toBe('Every week the top 8 on the board share ฿4,400 (฿1,500 for #1). You need at least 25 Rings, your best Reel of each day counts, and the Reel must be pinned to a Bangkok place. The first 50 members with an approved Reel also get ฿100 (Founding Local).');
+    expect(en('prize_win')).toBe('Every week the top 8 on the board share ฿4,400 (฿1,500 for #1). You need at least 25 Rings, your best Reel of each day counts, and Reels with you in them. The first 50 members with an approved Reel also get ฿100 (Founding Local).');
     expect(th('prize_win')).toContain('นับรีลที่ดีที่สุดของแต่ละวัน');
     expect(th('prize_win')).toMatch(/ครับ$/);
     for (const t of [en('prize_win'), th('prize_win')]) expect(t).not.toMatch(/\{|best 2|2 รีล/);
