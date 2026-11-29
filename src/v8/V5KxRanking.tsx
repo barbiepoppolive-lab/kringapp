@@ -251,7 +251,7 @@ export function boardCopy(lang: string) {
   };
 }
 /** 30 Nov: build 1 ships with two boards; build 2 turns on the third (Rising 50) once the founder says go. */
-export const RISING_TAB = false;
+export const RISING_TAB = true;
 const Stopwatch = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" strokeWidth="2" />
     <path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v2.4M18.4 6.6l1.3-1.3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
