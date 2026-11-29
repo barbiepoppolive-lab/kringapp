@@ -23,7 +23,7 @@
 @media (prefers-reduced-motion:no-preference){.iw-card{animation:iwIn .32s ease-out}@keyframes iwIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}
 /* 30 Nov: invite landing per founder sheet 12 C (full-screen skyline, one green LINE button) */
 .iw.iw2 { display: flex; flex-direction: column; justify-content: space-between; padding: max(18px, env(safe-area-inset-top)) 22px max(26px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(8,7,16,.1) 0%, rgba(8,7,16,0) 30%, rgba(8,7,16,.55) 58%, #0b0a14 82%), #0b0a14 url('./art/board_bg.jpg') center top / cover no-repeat; }
+  background: linear-gradient(180deg, rgba(8,7,16,.1) 0%, rgba(8,7,16,0) 30%, rgba(8,7,16,.55) 58%, #0b0a14 82%), #0b0a14 url('/media/board/skyline.jpg') center top / cover no-repeat; }
 .iw2-logo { margin: 0; text-align: center; color: #fff; font: 800 1.2rem/1 var(--kx-j, system-ui); text-shadow: 0 1px 8px rgba(0,0,0,.5); }
 .iw2-body { text-align: center; color: #fff; }
 .iw2-faces { display: flex; justify-content: center; align-items: center; margin-bottom: 14px; }
