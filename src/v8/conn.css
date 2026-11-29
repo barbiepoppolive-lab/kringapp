@@ -123,3 +123,5 @@
 .v8-app-root .cs-cap { position: absolute; left: 11px; right: 10px; bottom: 10px; z-index: 1; }
 .v8-app-root .cs-cap b { display: block; font: 800 0.84rem/1.3 var(--kx-j); color: #fff; }
 .v8-app-root .cs-cap small { display: block; font: 600 0.72rem/1.4 var(--kx-j); color: rgba(255,255,255,.8); margin-top: 2px; }
+/* the Connectors pinned line wraps to two lines instead of cutting off */
+.v8-app-root #cnMeRow .l1 { white-space: normal; overflow: visible; text-overflow: clip; display: block; line-height: 1.3; }
