@@ -5,18 +5,18 @@ import { ReelNudgeSheet, prizeLine } from './V5ReelNudge';
 import { fmtBaht, RINGS, ringsRules, weeklyLadder, weeklySeats, weeklyTotal } from './rewardsConfig';
 
 describe('weekly prize ladder (locked 15 Nov, audit P1-3 16 Nov)', () => {
-  it('is Top 8, ฿1500/900/600/500/400/250/150/100 = ฿4,400, 25-Ring floor', () => {
-    expect(weeklyLadder()).toEqual([1500, 900, 600, 500, 400, 250, 150, 100]);
+  it('is Top 8, rules v3 ฿1200/550/400/300/200/150/100/100 = ฿3,000, 25-Ring floor', () => {
+    expect(weeklyLadder()).toEqual([1200, 550, 400, 300, 200, 150, 100, 100]);
     expect(weeklySeats()).toBe(8);
-    expect(weeklyTotal()).toBe(4400);
-    expect(fmtBaht(weeklyTotal())).toBe('฿4,400');
+    expect(weeklyTotal()).toBe(3000);
+    expect(fmtBaht(weeklyTotal())).toBe('฿3,000');
     expect(RINGS.min_rings_for_paid_seat).toBe(25);
   });
   it('follows the server rules, never a hard-coded Top 5', () => {
     const r = ringsRules({ prize_6: 0, min_rings_for_paid_seat: 30 });
     expect(weeklySeats(r)).toBe(5);
-    expect(prizeLine(r).en).toBe('Every week the Top 5 share ฿3,900 · a prize seat needs 30 Rings');
-    expect(prizeLine(ringsRules()).th).toContain('ท็อป 8 แบ่งกัน ฿4,400');
+    expect(prizeLine(r).en).toBe('Every week the Top 5 share ฿2,650 · a prize seat needs 30 Rings');
+    expect(prizeLine(ringsRules()).th).toContain('ท็อป 8 แบ่งกัน ฿3,000');
   });
 });
 
@@ -27,7 +27,7 @@ describe('Why post on Kring perks', () => {
     for (const p of PERKS) for (const t of p.slice(1)) expect(t).not.toMatch(BANNED);
     const all = PERKS.flat().join(' ');
     expect(all).not.toMatch(/฿30|฿50|per friend|a friend|ชวนเพื่อน/);
-    expect(PERKS[5][4]).toBe('Every week the Top 8 share ฿4,400');
+    expect(PERKS[5][4]).toBe('Every week the Top 8 share ฿3,000');
   });
   it('renders the Me card and the nudge strip', () => {
     render(<><PerksCard /><PerksStrip /></>);

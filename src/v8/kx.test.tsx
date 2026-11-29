@@ -11,6 +11,8 @@ import { KX_AREA_TH, KX_L, V5_L } from './v5Strings';
 const kxMock = vi.hoisted(() => { const rk = vi.fn(); return ({ kxClaimPrize: vi.fn(), kxRecentClaims: vi.fn(), kxMarkUsed: vi.fn(), kxBreakdown: vi.fn(), kxRanking: rk, kxRankingLite: rk }); });
 vi.mock('./v5Kx', async (orig) => ({ ...(await orig<typeof import('./v5Kx')>()), ...kxMock }));
 vi.mock('./v5Reel', () => ({ signReelPaths: vi.fn().mockResolvedValue({}) }));
+// 30 Nov: the app's fallback ladder is now rules v3 (1200/550/...); these logic tests keep their original fixture ladder
+vi.mock('./rewardsConfig', async (orig) => { const m = await orig<typeof import('./rewardsConfig')>(); return { ...m, RINGS: { ...m.RINGS, prize_1: 1500, prize_2: 900, prize_3: 600, prize_4: 500, prize_5: 400, prize_6: 250, prize_7: 150, prize_8: 100 } }; });
 const fpMock = vi.hoisted(() => vi.fn());
 vi.mock('./ret10', async (orig) => ({ ...(await orig<typeof import('./ret10')>()), fairPlay: fpMock, newcomers: vi.fn().mockResolvedValue(null) }));
 import { ClaimedPage, ClaimPage, ResultPage, RewardsPage } from './V5KxRewards';
@@ -230,7 +232,7 @@ describe('the pinned own row: next step in Rings and what it pays', () => {
     expect(rankGap(full, 'nobody')).toMatchObject({ state: 'off', target: { rank: 8, need: 119, prize: 100, open: false } });
     expect(rankGap(board([88, 64, 51, 33, 18]), 'nobody')).toMatchObject({ state: 'off', target: { rank: 6, need: 25, prize: 250, open: true } });
     expect(rankGap(board([88, 64, 51, 33, 18]), 'm5')).toMatchObject({ state: 'floor', prizeNow: 0, target: { rank: 5, need: 7, prize: 400 } });
-    expect(rankGap(board([30, 10]), 'm2', ringsRules({ min_rings_for_paid_seat: 0 }))).toMatchObject({ state: 'paid', prizeNow: 900, target: { rank: 1, need: 21 } });
+    expect(rankGap(board([30, 10]), 'm2', ringsRules({ min_rings_for_paid_seat: 0 }))).toMatchObject({ state: 'paid', prizeNow: 550, target: { rank: 1, need: 21 } });
   });
   const gap = (g: Partial<KxGap>): KxGap => ({ state: 'board', rank: 9, rings: 107, floor: 25, prize_now: 0, target: { rank: 8, need: 12, prize: 100, open: false }, above: null, behind: null, top10_need: null, ...g });
   it('six states of the row text', () => {
@@ -273,7 +275,7 @@ describe('Ranking screen', () => {
     expect([...document.querySelectorAll('.kx-row .kx-tl')].map((e) => e.textContent).filter(Boolean)).toEqual([]);
     expect(document.querySelectorAll('.kx-row .rv5-prog').length).toBeGreaterThanOrEqual(2);
     expect(document.querySelectorAll('[data-rank]').length).toBe(10);
-    expect(document.querySelector('#kxMeNext')!.textContent).toBe('#9 · 12 Rings to #8');   // board-1 v3: one line
+    expect(document.querySelector('#kxMeNext')!.textContent).toBe('You’re #9 · 107 Rings · 12 to #8');   // 30 Nov sheet 02 wording   // board-1 v3: one line
     expect(document.querySelector('.bx-tt h1')!.textContent).toBe('Weekly Ranking');
     // board-1 v3: a live countdown pill ("3d 08:14:22", last 24 h "08:14:22", last hour "14:22")
     expect(document.querySelector('#kxCountdown')!.textContent).toMatch(/^(\d+d \d\d:\d\d:\d\d|\d\d:\d\d:\d\d|\d\d:\d\d)$/);
@@ -294,7 +296,7 @@ describe('Ranking screen', () => {
     expect([...document.querySelectorAll('[data-seat="open"]')].map((e) => e.textContent)).toEqual(['6Your spot?฿250', '7Your spot?฿150', '8Your spot?฿100']);
     // board-1 (Kring Light): the "X more Rings to be eligible" line is only on MY row now; another member under the floor = dimmed prize
     expect(document.querySelector('[data-rank="5"]')!.textContent).not.toContain('more Rings to be eligible');
-    expect(document.querySelector('[data-rank="5"] .kx-pz')!.className).toContain('off');
+    expect(document.querySelector('[data-rank="5"] .kx-pz')!.className).not.toContain('off');   // 30 Nov sheet 02: clean prize amounts
     expect(document.querySelector('[data-rank="5"]')!.className).toContain('low');
     expect(document.querySelector('#kxMeRow')!.textContent).toContain('Seat #6 is open · ฿250');
   });

@@ -45,9 +45,9 @@ describe('Board V2: prizes', () => {
   it('podium ฿900 · ฿1,500 · ฿600 as gold text, #4–#8 ฿500 / 400 / 250 / 150 / 100 from the config', async () => {
     page();
     await waitFor(() => expect(document.querySelector('#kxPodium')).toBeTruthy());
-    expect(prizeLadder().slice(0, 8)).toEqual([1500, 900, 600, 500, 400, 250, 150, 100]);
-    expect([...document.querySelectorAll('#kxPodium .bx-pz[data-prize]')].map((e) => e.textContent)).toEqual(['฿900', '฿1,500', '฿600']);
-    expect([...document.querySelectorAll('.bx-row .kx-pz')].map((e) => e.textContent)).toEqual(['฿500', '฿400', '฿250', '฿150', '฿100']);
+    expect(prizeLadder().slice(0, 8)).toEqual([1200, 550, 400, 300, 200, 150, 100, 100]);   // rules v3 fallback
+    expect([...document.querySelectorAll('#kxPodium .bx-pz[data-prize]')].map((e) => e.textContent)).toEqual(['฿550', '฿1,200', '฿400']);
+    expect([...document.querySelectorAll('.bx-row .kx-pz')].map((e) => e.textContent)).toEqual(['฿300', '฿200', '฿150', '฿100', '฿100']);
     expect(document.querySelectorAll('.bx-row').length).toBe(5);
   });
   it('#9 and below: plain rows with a progress line (rv5, founder 20 Nov), under the prize line', async () => {
@@ -87,7 +87,7 @@ describe('Board V2: pinned row + progress to 25 Rings', () => {
     await waitFor(() => expect(document.querySelector('#kxMeRow')).toBeTruthy());
     const me = document.querySelector('#kxMeRow')!;
     // board-1 v3: ONE line; the bar shows while chasing (here: the 25-Ring prize seat)
-    expect(me.querySelector('#kxMeNext')!.textContent).toBe('#14 · 13 more Rings for a prize seat');
+    expect(me.querySelector('#kxMeNext')!.textContent).toBe('You’re #14 · 12 Rings · 13 to qualify');   // 30 Nov sheet 02 wording
     const bar = me.querySelector('#kxMeBar')!;
     expect(bar.getAttribute('data-pct')).toBe('48');
   });
@@ -96,7 +96,7 @@ describe('Board V2: pinned row + progress to 25 Rings', () => {
     page();
     await waitFor(() => expect(document.querySelector('#kxMeBar')).toBeTruthy());
     expect(document.querySelector('#kxMeBar')!.getAttribute('data-pct')).toBe('91');
-    expect(document.querySelector('#kxMeNext')!.textContent).toBe('#9 · 3 Rings to #8');
+    expect(document.querySelector('#kxMeNext')!.textContent).toBe('You’re #9 · 30 Rings · 3 to #8');
   });
   it('floorProgress / latestApproved', () => {
     expect(floorProgress(12, 25)).toEqual({ pct: 48, below: true, need: 13 });
@@ -170,7 +170,7 @@ describe('Board V2: one language at a time', () => {
     const text = document.querySelector('#kxRanking')!.textContent!;
     expect(text).toContain('อันดับประจำสัปดาห์');
     expect(document.querySelector('#kxSeatsLeft')).toBeNull();   // board-1 v3: seats left moved into the ⓘ sheet
-    expect(text).toContain('อีก 13 ริง ได้ที่นั่งรับรางวัล');
+    expect(text).toContain('ขาดอีก 13 ริง');
     expect(text).not.toMatch(/[A-Za-z]{2,}/);
     expect(document.querySelectorAll('#kxRanking [lang="en"]').length).toBe(0);
   });
@@ -189,7 +189,7 @@ describe('Board V2: one language at a time', () => {
     const sheet = await waitFor(() => { const e = document.querySelector('#kxWin'); if (!e) throw new Error('no sheet'); return e; });
     expect(sheet.className).toContain('glass');
     expect(sheet.textContent).toContain('วิธีชนะ');
-    expect(sheet.textContent).toContain('฿1,500');
+    expect(sheet.textContent).toContain('฿1,200');
     expect(sheet.textContent!.replace(/TrueMoney|Grab/g, '')).not.toMatch(/[A-Za-z]{3,}/);
   });
   it('new board copy has Thai and every other language, and no banned words', () => {
