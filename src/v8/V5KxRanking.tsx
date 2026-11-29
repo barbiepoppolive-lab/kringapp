@@ -10,6 +10,8 @@ import './kx.css';
 import { countdown, fmtN, mathLines, weekEnd } from './kxLogic';
 import { kxBoardPeek, kxBoardSave, kxBreakdown, kxCardExtras, kxMemberReels, kxRankingLite, kxRules, kxSeatsLeft, type KxBreakdown, type KxGap, type KxRanking, type KxRankRow } from './v5Kx';
 import { RingGlyph } from './V5KxCard';
+import { pushRankSeen } from './push';
+import { pushOptInAsk } from './V5PushOptIn';
 import { InviteHint } from './V5Invite';
 import { signReelPaths } from './v5Reel';
 import { RingToast, rulesVariant, WinSheet, winRules } from './V5KxRules';
@@ -321,7 +323,8 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
     let dead = false;
     Promise.resolve(kxRules()).then((c) => { if (!dead) setCfg(c || null); }).catch(() => undefined);
     Promise.resolve(kxSeatsLeft()).then((n) => { if (!dead) setSeatsLeft(typeof n === 'number' ? n : null); }).catch(() => undefined);
-    const got = (d: KxRanking | null) => { if (dead || !d) return; setData(d); setErr(false); kxBoardSave(props.myId, d); void ensureBoardPhotos(d.rows); };
+    const got = (d: KxRanking | null) => { if (dead || !d) return; setData(d); setErr(false); kxBoardSave(props.myId, d); void ensureBoardPhotos(d.rows);
+      if (pushRankSeen(props.myId, d.week_start, d.me?.rank, d.me?.rings)) pushOptInAsk('passed'); };   // 29 Nov: someone passed you → offer notifications
     const cached = kxBoardPeek(props.myId);
     if (cached) void ensureBoardPhotos(cached.rows);
     // a failed read keeps the board already on screen; the error shows only when there is nothing to show

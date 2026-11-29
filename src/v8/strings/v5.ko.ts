@@ -377,7 +377,9 @@ const T: Record<string, string> = {
     'Not now · remind me later': '나중에 · 다시 알려 주세요',
     'Notifications': '알림',
     // 16 Nov push (dings)
-    'Get a ding when you’re verified, your reward is ready, or your Reel goes live': '인증이 끝나거나, 리워드가 준비되거나, Reel이 공개되면 알림 받기',
+    'Get pinged when someone passes you on the board, likes your Reel, or a friend joins through your link': '누가 보드에서 나를 앞지르거나, 내 Reel에 좋아요를 누르거나, 친구가 내 링크로 가입하면 바로 알려드려요',
+    'Tap Share ⬆️ in Safari': 'Safari에서 공유 ⬆️ 누르기',
+    'Open Kring from your Home Screen and tap Turn on': '홈 화면에서 Kring을 열고 ‘켜기’ 누르기',
     'On iPhone, add Kring to your home screen first, then turn on dings': 'iPhone에서는 먼저 Kring을 홈 화면에 추가한 다음 알림을 켜세요',
     'Turn on': '켜기',
     'How to add': '추가 방법',

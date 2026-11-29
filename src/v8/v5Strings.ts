@@ -383,7 +383,9 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Not now · remind me later': 'ไว้ทีหลัง · เตือนฉันอีกครั้ง',
     'Notifications': 'การแจ้งเตือน',
     // 16 Nov push (dings)
-    'Get a ding when you’re verified, your reward is ready, or your Reel goes live': 'รับการแจ้งเตือนเมื่อยืนยันตัวตนผ่าน รางวัลพร้อมรับ หรือ Reel ของคุณขึ้นฟีดแล้ว',
+    'Get pinged when someone passes you on the board, likes your Reel, or a friend joins through your link': 'รู้ทันทีเมื่อมีคนแซงคุณบนบอร์ด กดใจรีลคุณ หรือเพื่อนสมัครผ่านลิงก์คุณ',
+    'Tap Share ⬆️ in Safari': 'แตะปุ่มแชร์ ⬆️ ใน Safari',
+    'Open Kring from your Home Screen and tap Turn on': 'เปิดกริ๊ง!จากหน้าจอโฮม แล้วแตะ “เปิด”',
     'On iPhone, add Kring to your home screen first, then turn on dings': 'บน iPhone ให้เพิ่ม กริ๊ง! ลงหน้าจอโฮมก่อน แล้วค่อยเปิดการแจ้งเตือน',
     'Turn on': 'เปิด',
     'How to add': 'ดูวิธีเพิ่ม',

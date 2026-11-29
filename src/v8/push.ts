@@ -152,7 +152,7 @@ export async function pushResync(uid: string, d: PushDeps = defaultPushDeps(), n
 // ───────── when to ask (the small card) ─────────
 const ASK_KEY = 'kr8_push_ask';
 const ASK_EVENT = 'kr8-push-ask';
-export const PUSH_SNOOZE_MS = 14 * 864e5;
+export const PUSH_SNOOZE_MS = 3 * 864e5;   // 29 Nov (founder): after "Not now", ask again after 3 days (was 14)
 // 'daily_task' (20 Nov, founder): the planned daily tasks are the main moment to offer "Remind me tomorrow" (LINE first, phone
 // dings second, iPhone via home screen). Call pushMoment('daily_task') when a member finishes one; the card then shows once.
 export type PushMoment = 'minted' | 'first_reel' | 'escaped' | 'daily_task';
@@ -205,7 +205,11 @@ export function parsePushLink(url: string): PushLink | null {
 // Same subscribe code as above (pushEnable); this only decides WHEN to offer it. At most once per 3 days per device.
 export const OPTIN_KEY = 'kr8_push_optin';
 export const OPTIN_GAP_MS = 3 * 864e5;
-export type OptInTrigger = 'reel' | 'photo' | 'me';
+// 29 Nov: + 'passed' (someone passed the member on the weekly board) and 'like' (the member's first like, seen on this phone)
+export type OptInTrigger = 'reel' | 'photo' | 'me' | 'passed' | 'like';
+export const OPTIN_TRIGGERS: OptInTrigger[] = ['reel', 'photo', 'me', 'passed', 'like'];
+/** When two moments arrive together, the stronger one names the sheet (a pass or a like beats an upload, an upload beats Me). */
+export const optInRank = (t: OptInTrigger): number => (t === 'passed' || t === 'like' ? 3 : t === 'me' ? 1 : 2);
 export type OptInVariant = 'ok' | 'ios-install' | 'inapp';
 /** Pure. Never when notifications are already on for this phone, blocked, or impossible here. */
 export function optInVariant(state: PushState): OptInVariant | null {
@@ -219,3 +223,35 @@ export function optInLast(): number | null {
   try { const n = Number(localStorage.getItem(OPTIN_KEY)); return Number.isFinite(n) && n > 0 ? n : null; } catch { return null; }
 }
 export function optInMark(now = Date.now()) { try { localStorage.setItem(OPTIN_KEY, String(now)); } catch { /* private mode */ } }
+
+// ───────── 29 Nov: the two new moments (board pass, first like). Pure checks + a small per-member memory on this phone ─────────
+export interface RankSeen { w: string; r: number; g: number }
+/** Pure. Same week, a worse place, and the member's own Rings did not fall (so someone else went past them). */
+export function rankPassed(prev: RankSeen | null, cur: RankSeen): boolean {
+  if (!prev || prev.w !== cur.w || !(prev.r > 0) || !(cur.r > 0) || !(prev.g > 0)) return false;
+  return cur.r > prev.r && cur.g >= prev.g;
+}
+/** Pure. First like: this phone saw the member with 0 likes (or any lower count) and now sees more; fires once per member. */
+export function likeArrived(prev: number | null, cur: number, done: boolean): boolean {
+  return !done && prev !== null && Number.isFinite(cur) && cur > prev;
+}
+const RANK_KEY = (uid: string) => `kr8_push_rank:${uid}`;
+const LIKE_KEY = (uid: string) => `kr8_push_likes:${uid}`;
+const getJ = <T,>(k: string): T | null => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : null; } catch { return null; } };
+const setJ = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+/** Called whenever the app reads the weekly board (app open, Feed, Me, the board itself). true = someone just passed them. */
+export function pushRankSeen(uid: string | null | undefined, week: string | null | undefined, rank: number | null | undefined, rings: number | null | undefined): boolean {
+  if (!uid || !week || !rank || rank < 1) return false;
+  const cur: RankSeen = { w: week, r: rank, g: Number(rings) || 0 };
+  const prev = getJ<RankSeen>(RANK_KEY(uid));
+  setJ(RANK_KEY(uid), cur);
+  return rankPassed(prev, cur);
+}
+/** Called when Me reads the member's own likes total. true = the first like this phone has seen arrive. */
+export function pushLikesSeen(uid: string | null | undefined, likes: number | null | undefined): boolean {
+  if (!uid || typeof likes !== 'number' || !Number.isFinite(likes)) return false;
+  const prev = getJ<{ n: number; done?: boolean }>(LIKE_KEY(uid));
+  const hit = likeArrived(prev ? prev.n : null, likes, !!prev?.done);
+  setJ(LIKE_KEY(uid), { n: likes, done: !!prev?.done || hit });
+  return hit;
+}
