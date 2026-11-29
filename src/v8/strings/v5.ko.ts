@@ -911,5 +911,6 @@ const T: Record<string, string> = {
     "＋ Add a photo or Reel": "＋ 사진 또는 Reel 추가",
     "Show more": "더 보기",
     "Loading…": "불러오는 중…",
+    "✨ New rules & prizes are being updated — coming soon": "✨ 새로운 규칙과 상품을 업데이트하고 있어요. 곧 공개됩니다",
 };
 export default T;

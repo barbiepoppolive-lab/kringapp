@@ -1,0 +1,5 @@
+.v8-app-root .kr-rnote-w { display: flex; justify-content: center; padding: 8px 16px 2px; position: relative; z-index: 2; }
+.v8-app-root .dt-sheet .kr-rnote-w { padding: 0 0 10px; }
+.v8-app-root .kr-rnote { margin: 0; max-width: 100%; box-sizing: border-box; padding: 5px 12px; border-radius: 999px; text-align: center;
+  font: 600 0.75rem/1.35 var(--kx-j, 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif); color: rgba(255,255,255,.92); letter-spacing: 0;
+  background: rgba(10,8,20,.38); border: 1px solid rgba(255,255,255,.16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }

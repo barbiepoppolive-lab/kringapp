@@ -1,6 +1,8 @@
 /** V5 strings. English is the key; TH / ZH / HI / JA / KO below. Looked up by L() / Lf() in KringAppV8. */
 export const V5_L: Record<string, Record<string, string>> = {
   th: {
+    // ── 29 Nov hotfix: rules-updating notice on board / rewards / tasks ──
+    '✨ New rules & prizes are being updated — coming soon': '✨ กติกาและรางวัลใหม่กำลังอัปเดต เร็วๆ นี้',
     // ── Me: Rings chip, its sheet, question bubble (25 Nov 2026) ──
     'My soi’s go-to': 'ร้านประจำในซอย',
     'Your soi’s go-to shop?': 'ร้านประจำในซอยคุณคือร้านไหน',

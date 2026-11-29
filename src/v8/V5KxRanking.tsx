@@ -10,6 +10,7 @@ import './kx.css';
 import { countdown, fmtN, mathLines, weekEnd } from './kxLogic';
 import { kxBoardPeek, kxBoardSave, kxBreakdown, kxCardExtras, kxMemberReels, kxRankingLite, kxRules, kxSeatsLeft, type KxBreakdown, type KxGap, type KxRanking, type KxRankRow } from './v5Kx';
 import { RingGlyph } from './V5KxCard';
+import { RulesNotice } from './rulesNotice';
 import { InviteHint } from './V5Invite';
 import { signReelPaths } from './v5Reel';
 import { RingToast, rulesVariant, WinSheet, winRules } from './V5KxRules';
@@ -480,6 +481,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
         </div>
         <button type="button" className="bx-i" id="kxWinOpen" aria-label={L('How to win')} onClick={() => (props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))}><InfoIcon /></button>
       </div>
+      <RulesNotice lang={lang} id="kxRulesNotice" />
       <DailyTopStrip lang={lang} onPerson={(id) => setMath(id)} />
       {data === null && !err ? <BoardSkeleton /> : err ? <p className="kx-empty pad">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : (
         <>

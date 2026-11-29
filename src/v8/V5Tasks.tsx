@@ -7,6 +7,7 @@ import { TotHero } from './totHero';
 import { TotReasons, TotStreak } from './totReasons';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './tasks.css';
+import { RulesNotice } from './rulesNotice';
 import { RoastCard } from './V5Roast';
 import { B5TaskRow, openPhotoSheet, PhotoTaskRow, WelcomeCard } from './V5Ret10';
 import { extraStore } from './ret10';
@@ -281,6 +282,7 @@ export function TasksSheet(props: { lang: string; onClose: () => void; onAsk: (q
       <div className="dt-dim" onClick={props.onClose} />
       <div className="dt-sheet" id="dtSheet">
         <div className="dt-grab" />
+        <RulesNotice lang={props.lang} id="dtRulesNotice" />
         <div className="dt-head">
           <div className="dt-ht"><b>{all ? tx.allDone : tx.today}</b>{streak > 0 ? <span className="dt-sk">{fmt(tx.streak, streak)}</span> : null}</div>
           <div className="dt-hb">

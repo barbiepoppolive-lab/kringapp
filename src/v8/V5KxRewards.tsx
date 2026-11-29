@@ -12,6 +12,7 @@ import { v5ErrCode, v5LogClient, v5SignInLine, v5UploadClaimPhoto } from './v5Li
 import { v5ErrText } from './v5Strings';
 import { ClaimFace, TE } from './V5ClaimFace';
 import { NeonCard, RingGlyph } from './V5KxCard';
+import { RulesNotice } from './rulesNotice';
 import { baht, ownRow } from './V5KxRanking';
 
 type Tx = (en: string) => string;
@@ -109,6 +110,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         <h1>{L('Rewards')}</h1>
         <button type="button" className="kx-soft" id="kxHistoryBtn" onClick={props.onHistory}>{L('History')}</button>
       </div>
+      <RulesNotice lang={props.lang} id="kxRwRulesNotice" />
       <div className="kx-bal wk" id="kxWeek">
         <RingGlyph white size={150} />
         {/* 16 Nov fix: the label and the Ranking pill share one row (the pill never overlaps), the streak sits on its own line */}

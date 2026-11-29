@@ -911,5 +911,6 @@ const T: Record<string, string> = {
     "＋ Add a photo or Reel": "＋ 添加照片或 Reel",
     "Show more": "显示更多",
     "Loading…": "加载中…",
+    "✨ New rules & prizes are being updated — coming soon": "✨ 新规则和奖品正在更新中，敬请期待",
 };
 export default T;

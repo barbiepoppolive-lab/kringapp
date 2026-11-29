@@ -911,5 +911,6 @@ const T: Record<string, string> = {
     "＋ Add a photo or Reel": "＋ फ़ोटो या Reel जोड़ें",
     "Show more": "और देखें",
     "Loading…": "लोड हो रहा है…",
+    "✨ New rules & prizes are being updated — coming soon": "✨ नए नियम और इनाम अपडेट हो रहे हैं — जल्द आ रहे हैं",
 };
 export default T;
