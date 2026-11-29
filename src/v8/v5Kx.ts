@@ -278,3 +278,8 @@ export interface KxConnProfile { brought: number; won_weeks: number; super: bool
 export const kxConnProfile = (id: string) => rpc<KxConnProfile | null>('kr8_conn_profile', { p_user: id });
 export interface KxLastWin { rank: number; user_id: string; pv: string | null; first_name: string; amount: number; rings?: number; n?: number; both: boolean }
 export const kxLastWeekWinners = () => rpc<{ week: string | null; weekly: KxLastWin[]; connectors: KxLastWin[] }>('kr8_last_week_winners');
+// m263 (30 Nov): the Rising 50 tab = the live race to the Weekly 50 prize (same prizes + board as kr8_w50_tick)
+export interface KxRiseRow { user_id: string; first_name: string; pv: string | null; rings: number; is_me: boolean; rank?: number; at?: string }
+export interface KxRising50 { on: boolean; ends_at: string; target: number; slots: number; amount: number; filled: number; full: boolean;
+  seats: KxRiseRow[]; racers: KxRiseRow[]; me: { rings: number; won: boolean; on_board: boolean } }
+export const kxRising50 = () => rpc<KxRising50>('kr8_rising50');

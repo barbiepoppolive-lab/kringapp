@@ -5,12 +5,15 @@
  */
 import React, { useEffect, useState } from 'react';
 import './conn.css';
-import { kxConnMe, kxConnProfile, kxLastWeekWinners, type KxConnMe, type KxConnProfile, type KxConnRow, type KxFace, type KxLastWin } from './v5Kx';
+import { kxConnMe, kxConnProfile, kxLastWeekWinners, kxRising50, type KxConnMe, type KxConnProfile, type KxConnRow, type KxFace, type KxLastWin, type KxRising50, type KxRiseRow } from './v5Kx';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { fmtN } from './kxLogic';
 import { Crown, Medal, PlusIcon, type Tone } from './BoardArt';
 
 const baht = (n: number) => `฿${fmtN(n)}`;
+/** The third board's name in ONE place (the founder may rename it). */
+export const RISING_NAME = { th: 'ดาวรุ่ง 50', en: 'Rising 50' } as const;
+export const risingName = (lang: string) => (lang === 'th' ? RISING_NAME.th : RISING_NAME.en);
 const isTh = (lang: string) => lang === 'th';
 
 /** All rules v3 copy, Thai and English (founder-picked screens 01-13). */
@@ -25,6 +28,10 @@ export function connTx(lang: string) {
     pinTop: (n: number) => `คุณอันดับ 1 · เพื่อน ${fmtN(n)} คน`,
     pin: (rk: number, n: number, more: number, to: number) => `คุณอันดับ ${rk} · เพื่อน ${fmtN(n)} คน · อีก ${fmtN(more)} คนถึงอันดับ ${to}`,
     pinNone: 'ยังไม่มีเพื่อนแอคทีฟ · ชวนคนแรกเลย',
+    yourSpot: 'ที่ของคุณ?', grab: (a: number) => `฿${a} Grab`, allTaken: (n: number) => `ครบ ${n} ที่นั่งแล้วสัปดาห์นี้`,
+    seatsLeft: (l: number, n: number) => `เหลือ ${l} จาก ${n} ที่นั่ง · ใครถึง 50 ริงก่อนได้ก่อน`, racing: 'กำลังลุ้นถึง 50', noRacers: 'ยังไม่มีใครบนบอร์ดสัปดาห์นี้',
+    riseMe: (r: number, t: number) => `${fmtN(r)}/${t} · อีก ${fmtN(Math.max(0, t - r))} ริง`, riseWon: (a: number) => `ถึง 50 แล้ว · ได้โค้ด Grab ฿${a}`, riseFull: (r: number, t: number) => `${fmtN(r)}/${t} · ที่นั่งเต็มแล้วสัปดาห์นี้`,
+    riseRule: (n: number, t: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์ ได้โค้ด Grab คนละ 1 โค้ด ต้องสแกนหน้าผ่าน`,
     you: 'คุณ', invite: 'ชวนเพื่อน', empty: 'ยังไม่มีใครบนบอร์ดนักชวนเพื่อนสัปดาห์นี้ เป็นคนแรกเลย!',
     howTitle: 'วิธีชนะ', howWeekly: 'บอร์ดรายสัปดาห์', howHero: 'ชวนเพื่อนมาเล่น Kring',
     howSub: '4 คนที่มีเพื่อนแอคทีฟมากที่สุดของสัปดาห์ได้รางวัล',
@@ -67,6 +74,10 @@ export function connTx(lang: string) {
     pinTop: (n: number) => `You’re #1 · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`}`,
     pin: (rk: number, n: number, more: number, to: number) => `You’re #${rk} · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`} · ${more} more to #${to}`,
     pinNone: 'No active friends yet · invite your first',
+    yourSpot: 'Your spot?', grab: (a: number) => `฿${a} Grab`, allTaken: (n: number) => `All ${n} seats taken this week`,
+    seatsLeft: (l: number, n: number) => `${l} of ${n} seats left · first to 50 Rings gets it`, racing: 'Racing to 50', noRacers: 'Nobody on the board yet this week',
+    riseMe: (r: number, t: number) => `${fmtN(r)}/${t} · ${fmtN(Math.max(0, t - r))} to go`, riseWon: (a: number) => `Reached 50 · ฿${a} Grab code won`, riseFull: (r: number, t: number) => `${fmtN(r)}/${t} · all seats taken this week`,
+    riseRule: (n: number, t: number) => `The first ${n} to reach ${t} Rings this week each get a Grab code. Face check needed.`,
     you: 'You', invite: 'Invite a friend', empty: 'Nobody on the Connectors board yet this week. Be the first!',
     howTitle: 'How to win', howWeekly: 'Weekly board', howHero: 'Bring friends to Kring',
     howSub: 'The 4 members with the most active friends this week win.',
@@ -172,7 +183,8 @@ export function connPin(lang: string, d: KxConnMe | null): string {
   return T.youLine(d.me.n, d.me.rank);
 }
 
-// ───── 03 C: the Connectors board (the body under the Weekly | Connectors switch) ─────
+// ───── 03 C: the Connectors board (the body under the Weekly | Connectors | Rising 50 switch) ─────
+// 30 Nov (founder): the prize seats ฿400 / ฿250 / ฿150 / ฿100 always show; only members who qualify (3+ active friends + 25 Rings) take a seat.
 const TONE: Record<number, Tone> = { 1: 'gold', 2: 'blue', 3: 'rose' };
 export function ConnBoard(props: { lang: string; d: KxConnMe | null; onPerson: (id: string) => void; onInvite: () => void }) {
   const { lang, d } = props;
@@ -180,10 +192,11 @@ export function ConnBoard(props: { lang: string; d: KxConnMe | null; onPerson: (
   useBoardPhotosVer();
   if (!d) return <div className="cn-wait" aria-busy="true"><i /><i /><i /></div>;
   const rows = d.rows;
-  const at = (rk: number) => rows.find((r) => r.rank === rk);
+  const seat = (rk: number) => rows.find((r) => r.rank === rk && r.qualified && rk <= 4);
   const ph = (r: KxConnRow) => boardPhoto(r.user_id, r.pv);
   const name = (r: KxConnRow) => (r.is_me ? `${T.you} · ${r.first_name}` : r.first_name);
-  const lineAfter = rows.filter((r) => r.qualified && r.rank <= 4).length;
+  const prize = (rk: number) => d.prizes[rk - 1] || 0;
+  const below = rows.filter((r) => !(r.qualified && r.rank <= 4));
   const Row = (r: KxConnRow) => (
     <div className={`kx-row bx-row cn-row${r.is_me ? ' mer' : ''}${r.qualified ? '' : ' plain'}`} data-rank={r.rank} key={r.user_id}>
       <button type="button" className="who" onClick={() => props.onPerson(r.user_id)} aria-label={r.is_me ? T.you : r.first_name}>
@@ -193,52 +206,114 @@ export function ConnBoard(props: { lang: string; d: KxConnMe | null; onPerson: (
       <span className="bx-rt">
         <button type="button" className="t" onClick={() => props.onPerson(r.user_id)}>{name(r)}</button>
         <span className="cn-sub">{T.friends(r.n)} <Faces faces={r.faces} n={r.faces_n} size={20} /></span>
-        <i className="rv5-prog" aria-hidden="true"><b style={{ width: `${Math.max(6, Math.min(100, Math.round((r.n * 100) / Math.max(1, rows[0]?.n || 1))))}%` }} /></i>
+        <i className="rv5-prog" aria-hidden="true"><b style={{ width: `${Math.max(6, Math.min(100, Math.round((r.n * 100) / Math.max(1, d.min_active))))}%` }} /></i>
       </span>
       {r.prize > 0 ? <span className="kx-pz" data-prize={r.prize}>{baht(r.prize)}</span>
         : r.needs ? <span className="cn-need" data-needs={r.needs}>{T.needs(r.needs, r.rings)}</span> : <span className="kx-tl" />}
     </div>
   );
+  const EmptySeat = (rk: number) => (
+    <button type="button" className="kx-row bx-row seat" data-rank={rk} data-seat="open" key={`s${rk}`} onClick={props.onInvite}>
+      <span className="n">{rk}</span><i className="kx-plus" aria-hidden="true"><PlusIcon /></i>
+      <span className="bx-rt"><span className="t">{T.yourSpot}</span></span>
+      <span className="kx-pz">{baht(prize(rk))}</span>
+    </button>
+  );
+  const s4 = seat(4);
   return (
     <div className="cn-board" id="cnBoard" data-rows={rows.length}>
-      {rows.length === 0 ? (
-        <div className="cn-empty" id="cnEmpty"><p>{T.empty}</p><button type="button" className="cn-btn" onClick={props.onInvite}>{T.invite}</button></div>
-      ) : (
-        <>
-          <div className="bx-pod cn-pod" id="cnPodium">
-            <i className="bx-aura" aria-hidden="true" />
-            {[2, 1, 3].map((rank) => {
-              const r = at(rank);
-              return (
-                <div key={rank} className={`bx-pc p${rank}${r ? '' : ' open'}${r?.is_me ? ' me' : ''}`}>
-                  <i className={`bx-beam b${rank}`} aria-hidden="true" />
-                  <div className="bx-ph">
-                    <Crown tone={TONE[rank]} w={rank === 1 ? 40 : 30} cls="bx-crown" />
-                    {r ? (
-                      <button type="button" className="bx-img" data-rank={rank} aria-label={r.first_name} onClick={() => props.onPerson(r.user_id)}
-                        style={ph(r) ? { backgroundImage: `url('${ph(r)}')` } : undefined}>{ph(r) ? '' : r.first_name.charAt(0).toUpperCase()}</button>
-                    ) : <button type="button" className="bx-img empty" aria-label={T.invite} onClick={props.onInvite}><PlusIcon /></button>}
-                    <Medal n={rank as 1 | 2 | 3} />
-                  </div>
-                  <span className="bx-nm">{r ? name(r) : T.invite}</span>
-                  {r ? <span className="cn-pn">{T.friends(r.n)}</span> : <span className="cn-pn">&nbsp;</span>}
-                  {r ? <Faces faces={r.faces} n={r.faces_n} size={22} /> : null}
-                  {r && r.prize > 0 ? <b className="bx-pz" data-prize={r.prize}>{baht(r.prize)}</b>
-                    : r && r.needs ? <small className="cn-need sm">{T.needs(r.needs, r.rings)}</small>
-                    : <b className="bx-pz none">{r ? '' : baht(d.prizes[rank - 1] || 0)}</b>}
-                  <i className={`bx-pool p${rank}`} aria-hidden="true" />
-                </div>
-              );
-            })}
-          </div>
-          <div className="kx-list bx-list" id="cnList">
-            {rows.filter((r) => r.rank > 3 && r.rank <= Math.max(3, lineAfter)).map(Row)}
-            <div className="kx-div bx-line cn-line" id="cnPrizeLine"><span>{T.prizeLine(d.min_active, d.min_rings)}</span></div>
-            {rows.filter((r) => r.rank > Math.max(3, lineAfter)).map(Row)}
-          </div>
-        </>
-      )}
+      <div className="bx-pod cn-pod" id="cnPodium">
+        <i className="bx-aura" aria-hidden="true" />
+        {[2, 1, 3].map((rank) => {
+          const r = seat(rank);
+          return (
+            <div key={rank} className={`bx-pc p${rank}${r ? '' : ' open'}${r?.is_me ? ' me' : ''}`}>
+              <i className={`bx-beam b${rank}`} aria-hidden="true" />
+              <div className="bx-ph">
+                <Crown tone={TONE[rank]} w={rank === 1 ? 40 : 30} cls="bx-crown" />
+                {r ? (
+                  <button type="button" className="bx-img" data-rank={rank} aria-label={r.first_name} onClick={() => props.onPerson(r.user_id)}
+                    style={ph(r) ? { backgroundImage: `url('${ph(r)}')` } : undefined}>{ph(r) ? '' : r.first_name.charAt(0).toUpperCase()}</button>
+                ) : <button type="button" className="bx-img empty" data-seat="open" aria-label={T.yourSpot} onClick={props.onInvite}><PlusIcon /></button>}
+                <Medal n={rank as 1 | 2 | 3} />
+              </div>
+              <span className="bx-nm">{r ? name(r) : T.yourSpot}</span>
+              {r ? <span className="cn-pn">{T.friends(r.n)}</span> : null}
+              {r ? <Faces faces={r.faces} n={r.faces_n} size={22} /> : null}
+              <b className="bx-pz" data-prize={prize(rank)}>{baht(prize(rank))}</b>
+              <i className={`bx-pool p${rank}`} aria-hidden="true" />
+            </div>
+          );
+        })}
+      </div>
+      <div className="kx-list bx-list" id="cnList">
+        {s4 ? Row(s4) : EmptySeat(4)}
+        <div className="kx-div bx-line cn-line" id="cnPrizeLine"><span>{T.prizeLine(d.min_active, d.min_rings)}</span></div>
+        {below.map(Row)}
+      </div>
       <p className="cn-def" id="cnDef">{T.def(d.task_days)}</p>
+    </div>
+  );
+}
+
+// ───── Rising 50 (30 Nov, founder): the race to the Weekly 50 prize, as a third board ─────
+let riseCache: { uid: string; d: KxRising50 } | null = null;
+export function useRising50(uid: string | null | undefined, on: boolean): KxRising50 | null {
+  const [d, setD] = useState<KxRising50 | null>(() => (uid && riseCache?.uid === uid ? riseCache.d : null));
+  useEffect(() => {
+    if (!on || !uid) return undefined;
+    let dead = false;
+    const go = () => kxRising50().then((x) => { if (dead || !x) return; riseCache = { uid, d: x }; setD(x); void ensureBoardPhotos([...x.seats, ...x.racers]); }).catch(() => undefined);
+    void go();
+    const t = window.setInterval(() => { if (document.visibilityState !== 'hidden') void go(); }, 300_000);
+    return () => { dead = true; window.clearInterval(t); };
+  }, [uid, on]);
+  return d;
+}
+export function risePin(lang: string, d: KxRising50 | null): string {
+  const T = connTx(lang);
+  if (!d) return '';
+  if (d.me.won) return T.riseWon(d.amount);
+  if (d.full) return T.riseFull(d.me.rings, d.target);
+  return T.riseMe(d.me.rings, d.target);
+}
+export function Rising50Board(props: { lang: string; d: KxRising50 | null; onPerson: (id: string) => void; onPost: () => void }) {
+  const { lang, d } = props;
+  const T = connTx(lang);
+  useBoardPhotosVer();
+  if (!d) return <div className="cn-wait" aria-busy="true"><i /><i /><i /></div>;
+  const Av = (r: KxRiseRow) => { const ph = boardPhoto(r.user_id, r.pv); return <i className="kx-av" style={{ width: 36, height: 36, ...(ph ? { backgroundImage: `url('${ph}')` } : {}) }} aria-hidden="true">{ph ? '' : r.first_name.charAt(0).toUpperCase()}</i>; };
+  const seats = Array.from({ length: d.slots }, (_, i) => d.seats.find((x) => x.rank === i + 1) || null);
+  return (
+    <div className="cn-board rs-board" id="rsBoard" data-filled={d.filled}>
+      <p className={`rs-state${d.full ? ' full' : ''}`} id="rsState">{d.full ? T.allTaken(d.slots) : T.seatsLeft(Math.max(0, d.slots - d.filled), d.slots)}</p>
+      <div className="kx-list bx-list" id="rsSeats">
+        {seats.map((r, i) => r ? (
+          <div className={`kx-row bx-row${r.is_me ? ' mer' : ''}`} data-rank={i + 1} data-seat="won" key={`w${i}`}>
+            <button type="button" className="who" onClick={() => props.onPerson(r.user_id)} aria-label={r.first_name}><span className="n">{i + 1}</span><span className="bx-ra">{Av(r)}</span></button>
+            <span className="bx-rt"><button type="button" className="t" onClick={() => props.onPerson(r.user_id)}>{r.is_me ? `${T.you} · ${r.first_name}` : r.first_name}</button>
+              <span className="cn-sub">{fmtN(r.rings)} {lang === 'th' ? 'ริง' : 'Rings'} ✓</span></span>
+            <span className="kx-pz rs-pz">{T.grab(d.amount)}</span>
+          </div>
+        ) : (
+          <button type="button" className="kx-row bx-row seat" data-rank={i + 1} data-seat="open" key={`o${i}`} onClick={props.onPost}>
+            <span className="n">{i + 1}</span><i className="kx-plus" aria-hidden="true"><PlusIcon /></i>
+            <span className="bx-rt"><span className="t">{T.yourSpot}</span></span>
+            <span className="kx-pz rs-pz">{T.grab(d.amount)}</span>
+          </button>
+        ))}
+        <div className="kx-div bx-line" id="rsLine"><span>{T.racing}</span></div>
+        {d.racers.length === 0 ? <p className="cn-def">{T.noRacers}</p> : d.racers.map((r, i) => (
+          <div className={`kx-row bx-row plain${r.is_me ? ' mer' : ''}`} data-rank={i + 1} key={r.user_id} data-rings={r.rings}>
+            <button type="button" className="who" onClick={() => props.onPerson(r.user_id)} aria-label={r.first_name}><span className="n">{i + 1}</span><span className="bx-ra">{Av(r)}</span></button>
+            <span className="bx-rt"><button type="button" className="t" onClick={() => props.onPerson(r.user_id)}>{r.is_me ? `${T.you} · ${r.first_name}` : r.first_name}</button>
+              <span className="cn-sub">{fmtN(Math.min(r.rings, d.target))}/{d.target}</span>
+              <i className="rv5-prog" aria-hidden="true"><b style={{ width: `${Math.max(4, Math.min(100, Math.round((r.rings * 100) / Math.max(1, d.target))))}%` }} /></i></span>
+            <span className="kx-tl" />
+          </div>
+        ))}
+      </div>
+      <p className="cn-def" id="rsRule">{T.riseRule(d.slots, d.target)}</p>
     </div>
   );
 }

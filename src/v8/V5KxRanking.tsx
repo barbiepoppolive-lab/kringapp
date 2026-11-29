@@ -21,7 +21,7 @@ import { DailyTopStrip, FairPlaySheet, NewcomersLeague } from './V5Ret10';
 import { dailyStore, openHowItWorks, r10Tx } from './ret10';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { lineOut, refCode } from './invite';
-import { ConnBoard, ConnHowSheet, connPin, connTx, useConn } from './V5Conn';
+import { ConnBoard, ConnHowSheet, connPin, connTx, risePin, risingName, Rising50Board, useConn, useRising50 } from './V5Conn';
 import { boardMoment, displayCode, cardBlob, cardCaption, cardLink, linkCopiedToast, shareCard, storyButtonLabel, storyFileName, type ShareCard } from './rankStory';
 
 type Tx = (en: string) => string;
@@ -300,8 +300,9 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   // 28 Nov: the last board this phone saw shows at once (same member, same open week); the fresh one replaces it a moment later
   const [data, setData] = useState<KxRanking | null>(() => kxBoardPeek(props.myId));
   // rules v3: Weekly | Connectors switch (?board=conn opens Connectors)
-  const [tab, setTab] = useState<0 | 1>(() => { try { return new URLSearchParams(location.search).get('board') === 'conn' ? 1 : 0; } catch { return 0; } });
+  const [tab, setTab] = useState<0 | 1 | 2>(() => { try { const b = new URLSearchParams(location.search).get('board'); return b === 'conn' ? 1 : b === 'rising50' ? 2 : 0; } catch { return 0; } });
   const conn = useConn(props.myId, true);
+  const rise = useRising50(props.myId, tab === 2);
   const CT = connTx(lang);
   const [connHow, setConnHow] = useState(false);
   const [err, setErr] = useState(false);
@@ -488,15 +489,16 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
             🏆 {lang === 'th' ? 'ผลสัปดาห์ที่แล้ว' : 'Last week’s winners'} <b aria-hidden="true">›</b>
           </button>
           {props.prizesSlot || null}</div>
-          <div className="cn-tabs" id="kxBoardTabs" role="tablist">
+          <div className="cn-tabs three" id="kxBoardTabs" role="tablist">
             <button type="button" role="tab" id="kxTabWeekly" aria-selected={tab === 0} className={tab === 0 ? 'on' : ''} onClick={() => setTab(0)}>🏆 {CT.weekly}</button>
             <button type="button" role="tab" id="kxTabConn" aria-selected={tab === 1} className={tab === 1 ? 'on' : ''} onClick={() => setTab(1)}>🤝 {CT.conn}</button>
+            <button type="button" role="tab" id="kxTabRise" aria-selected={tab === 2} className={tab === 2 ? 'on' : ''} onClick={() => setTab(2)}>⚡ {risingName(lang)}</button>
           </div>
         </div>
-        <button type="button" className="bx-i" id="kxWinOpen" aria-label={L('How to win')} onClick={() => (tab === 1 ? setConnHow(true) : props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))}><InfoIcon /></button>
+        <button type="button" className="bx-i" id="kxWinOpen" aria-label={L('How to win')} onClick={() => (tab === 1 || tab === 2 ? setConnHow(true) : props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))}><InfoIcon /></button>
       </div>
       {tab === 0 ? <DailyTopStrip lang={lang} onPerson={(id) => setMath(id)} /> : null}
-      {tab === 1 ? <ConnBoard lang={lang} d={conn} onPerson={(id) => props.onPerson(id)} onInvite={() => props.onInviteFriend?.()} /> : data === null && !err ? <BoardSkeleton /> : err ? <p className="kx-empty pad">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : (
+      {tab === 2 ? <Rising50Board lang={lang} d={rise} onPerson={(id) => props.onPerson(id)} onPost={props.onPost} /> : tab === 1 ? <ConnBoard lang={lang} d={conn} onPerson={(id) => props.onPerson(id)} onInvite={() => props.onInviteFriend?.()} /> : data === null && !err ? <BoardSkeleton /> : err ? <p className="kx-empty pad">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : (
         <>
           <div className="bx-pod" id="kxPodium">
             <i className="bx-aura" aria-hidden="true" />
@@ -539,7 +541,20 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
       )}
       <div className="bx-endpad" />
       <div className="bx-pin" id="kxPin">
-        {tab === 1 ? (
+        {tab === 2 ? (
+          <>
+            {props.myId ? (
+              <div className="bx-you" id="rsMeRow" data-rings={rise?.me.rings ?? ''}>
+                <span className="rka-meph bx-ra me"><Av photo={props.myPhoto} name={props.myName} size={42} /></span>
+                <span className="t"><span className="l1" id="rsMeNext">{risePin(lang, rise)}</span>
+                  {rise && !rise.me.won ? <span className="bx-bar" id="rsMeBar" data-pct={Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target)))}><i style={{ width: `${Math.max(4, Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target))))}%` }} /></span> : null}</span>
+              </div>
+            ) : null}
+            <button type="button" className="bx-cta post" id="rsPostCta" onClick={props.onPost}>
+              <span className="ic"><PlusIcon /></span><span className="tx">{postLabel}</span>
+            </button>
+          </>
+        ) : tab === 1 ? (
           <>
             {props.myId ? (
               <div className="bx-you" id="cnMeRow" data-conn-rank={conn?.me.rank ?? ''}>
