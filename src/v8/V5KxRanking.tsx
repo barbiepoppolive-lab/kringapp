@@ -306,7 +306,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   // 28 Nov: the last board this phone saw shows at once (same member, same open week); the fresh one replaces it a moment later
   const [data, setData] = useState<KxRanking | null>(() => kxBoardPeek(props.myId));
   // rules v3: Weekly | Connectors switch (?board=conn opens Connectors)
-  const [tab, setTab] = useState<0 | 1 | 2>(() => { try { const b = new URLSearchParams(location.search).get('board'); return b === 'conn' ? 1 : b === 'rising50' && RISING_TAB ? 2 : 0; } catch { return 0; } });
+  const [tab, setTab] = useState<0 | 1 | 2>(() => { try { const w = window as unknown as { __kr8Board?: string }; const once = w.__kr8Board; w.__kr8Board = undefined; const b = once || new URLSearchParams(location.search).get('board'); return b === 'conn' ? 1 : b === 'rising50' && RISING_TAB ? 2 : 0; } catch { return 0; } });
   const conn = useConn(props.myId, true);
   const rise = useRising50(props.myId, tab === 2);
   const CT = connTx(lang);

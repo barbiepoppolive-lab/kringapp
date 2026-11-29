@@ -3176,7 +3176,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   /** r12: How to win action buttons → the real screen */
   /** 30 Nov: open the board on one tab (the board reads ?board= when it opens) */
   const openBoard = (b: 'weekly' | 'conn' | 'rising50') => {
-    try { const u = new URL(window.location.href); if (b === 'weekly') u.searchParams.delete('board'); else u.searchParams.set('board', b); window.history.replaceState(window.history.state, '', u.toString()); } catch { /* ignore */ }
+    (window as unknown as { __kr8Board?: string }).__kr8Board = b === 'weekly' ? 'weekly' : b;   // read once by the board when it opens
+    try { const u = new URL(window.location.href); u.searchParams.delete('board'); window.history.replaceState(window.history.state, '', u.toString()); } catch { /* ignore */ }
     setSheet(null); window.setTimeout(() => setSheet('ranking'), 0);
   };
   const htwActRef = useRef<(a: HtwAct) => void>(() => undefined);
