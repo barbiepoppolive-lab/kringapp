@@ -947,7 +947,24 @@ export function AskAwardLine(props: { lang: string }) {
 }
 
 // ───────────────────────────── r12: How to win (founder mock htw_a2, 26 Nov) ─────────────────────────────
-export type HtwAct = 'tasks' | 'top' | 'ask' | 'invite' | 'share' | 'photo' | 'reel';
+export type HtwAct = 'tasks' | 'top' | 'ask' | 'invite' | 'share' | 'photo' | 'reel' | 'vote' | 'feed' | 'conn' | 'rising' | 'weekly';
+/** 30 Nov (founder): every rule line leads to its task. One label per action, one language per screen. */
+export const GO_TX: Record<'en' | 'th', Record<HtwAct, string>> = {
+  en: { reel: 'Post a Reel', photo: 'Add a photo', ask: 'Answer today’s question', vote: 'Vote now', tasks: 'Open my tasks', invite: 'Invite a friend',
+    feed: 'Go to Feed', weekly: 'See the weekly board', top: 'See the weekly board', conn: 'Open Connectors', rising: 'See the race', share: 'Share my Reel' },
+  th: { reel: 'โพสต์รีล', photo: 'เพิ่มรูป', ask: 'ตอบคำถามวันนี้', vote: 'โหวตเลย', tasks: 'เปิดภารกิจ', invite: 'ชวนเพื่อน',
+    feed: 'ไปที่ฟีด', weekly: 'ดูบอร์ดรายสัปดาห์', top: 'ดูบอร์ดรายสัปดาห์', conn: 'เปิดคอนเนคเตอร์', rising: 'ดูการแข่ง', share: 'แชร์รีลของฉัน' },
+};
+const RX = {
+  en: { reelT: 'Your Reel of the day', reelS: 'You in it +{0} · scenery +{1} · one a day counts', photoT: 'Photos', photoS: 'Photo +{0} · photo of the day +{1}',
+    askT: 'Answer Ask BKK', askS: 'Today’s question +{0} · best answer +{1} at 8pm', voteT: 'This or that', voteS: 'Vote once a day +{0}',
+    tasksS: 'Watch 3 Reels +{0} · all done +{1} · up to {2} a day', likeT: 'Likes, saves and link opens', likeS: 'Like +{0} · save +{1} · each open of your link +{2} · visitors count ×{3}',
+    connT: 'Kring Connectors', connS: 'Most active friends this week · top 4 win · {0} active friends + {1} Rings to qualify' },
+  th: { reelT: 'รีลประจำวัน', reelS: 'มีคุณอยู่ในรีล +{0} · วิว +{1} · นับวันละ 1 รีล', photoT: 'รูป', photoS: 'รูป +{0} · รูปประจำวัน +{1}',
+    askT: 'ตอบ ถาม BKK', askS: 'คำถามวันนี้ +{0} · คำตอบเด็ด +{1} ตอน 2 ทุ่ม', voteT: 'อันไหนดี', voteS: 'โหวตวันละครั้ง +{0}',
+    tasksS: 'ดู 3 คลิป +{0} · ครบทุกอย่าง +{1} · สูงสุดวันละ {2}', likeT: 'ไลก์ เซฟ และคนเปิดลิงก์', likeS: 'ไลก์ +{0} · เซฟ +{1} · คนเปิดลิงก์ของคุณ +{2} · นักท่องเที่ยวนับ ×{3}',
+    connT: 'คอนเนคเตอร์', connS: 'เพื่อนที่ใช้งานจริงมากสุดในสัปดาห์ · 4 อันดับแรกได้รางวัล · ต้องมีเพื่อน {0} คน + {1} ริง' },
+};
 const HTW = {
   en: { title: 'How to win', upTo: 'Up to', aWeek: 'a week',
     heroWon: 'Just from daily tasks ({0} a day). Last week that alone won a prize seat (#{1} · {2}).', heroTop: 'Just from daily tasks ({0} a day). Last week that alone took #1 ({1}).',
@@ -1023,19 +1040,26 @@ export function HowToWinSheet(props: { lang: string; uid: string | null; latestR
   const askQ = tasks?.tasks?.find((x) => x.id === 'ask')?.question?.id || null;
   const b = [c('daily_top_1', 10), c('daily_top_2', 6), c('daily_top_3', 3), c('daily_climb', 5)];
   const share: { a: HtwAct; label: string } = props.latestReel ? { a: 'share', label: t.shGo } : photos.length ? { a: 'reel', label: t.shReel } : { a: 'photo', label: t.shFirst };
+  const rx = RX[lang], g = GO_TX[lang];
+  void share;
   const rows: { k: string; ic: string; tt: string; s: string; v: string; u: string; steps: string[]; go: string; act: HtwAct; arg?: string | null; fine?: string }[] = [
-    { k: 'tasks', ic: '✅', tt: t.tasksT, s: fmt(t.tasksS, c('task_photo', 3), c('task_post', 5), c('task_ask', 3), c('task_vote', 1), c('task_watch', 1), c('task_bonus', 2), c('task_photo_day', 2)), v: String(perDay), u: t.perDay,
-      steps: [t.tasks1, t.tasks2, fmt(t.tasks3, c('task_bonus', 2))], go: t.tasksGo, act: 'tasks' },
+    { k: 'reel', ic: '🎬', tt: rx.reelT, s: fmt(rx.reelS, c('task_post', 5), c('task_photo', 3)), v: `+${c('task_post', 5)}`, u: t.perDay, steps: [], go: g.reel, act: 'reel' },
+    { k: 'photo', ic: '📷', tt: rx.photoT, s: fmt(rx.photoS, c('task_photo', 3), c('task_photo_day', 2)), v: `+${c('task_photo', 3)}`, u: t.perDay, steps: [], go: g.photo, act: 'photo' },
+    { k: 'askq', ic: '💬', tt: rx.askT, s: fmt(rx.askS, c('task_ask', 3), c('ask_award', 5)), v: `+${c('task_ask', 3)}`, u: t.perDay, steps: [], go: g.ask, act: 'ask', arg: askQ },
+    { k: 'vote', ic: '🗳️', tt: rx.voteT, s: fmt(rx.voteS, c('task_vote', 1)), v: `+${c('task_vote', 1)}`, u: t.perDay, steps: [], go: g.vote, act: 'vote' },
+    { k: 'tasks', ic: '✅', tt: t.tasksT, s: fmt(rx.tasksS, c('task_watch', 1), c('task_bonus', 2), perDay), v: String(perDay), u: t.perDay,
+      steps: [t.tasks1, t.tasks2, fmt(t.tasks3, c('task_bonus', 2))], go: g.tasks, act: 'tasks' },
+    { k: 'likes', ic: '❤️', tt: rx.likeT, s: fmt(rx.likeS, c('like', 1), c('save', 3), open, c('traveller_mult', 2)), v: `+${open * cap}`, u: t.dayMax,
+      steps: [t.sh1, fmt(t.sh2, open, cap), fmt(t.sh3, c('like', 1), c('save', 3), c('traveller_mult', 2))], go: g.feed, act: 'feed' },
+    { k: 'conn', ic: '🤝', tt: rx.connT, s: fmt(rx.connS, c('conn_min_active', 3), c('conn_min_rings', 25)), v: '#1–4', u: t.perWeek, steps: [], go: g.conn, act: 'conn' },
     { k: 'top', ic: '🌙', tt: t.topT, s: fmt(t.topS, b[0], b[1], b[2], b[3]), v: `+${b[0]}`, u: t.perDay,
-      steps: [t.top1, fmt(t.top2, b[0], b[1], b[2], b[3]), fmt(t.top3, c('daily_top_min', 10))], go: t.topGo, act: 'top' },
+      steps: [t.top1, fmt(t.top2, b[0], b[1], b[2], b[3]), fmt(t.top3, c('daily_top_min', 10))], go: g.weekly, act: 'weekly' },
     { k: 'ask', ic: '🏅', tt: t.askT, s: t.askS, v: `+${c('ask_award', 5) * c('ask_award_week_max', 2)}`, u: t.perWeek,
-      steps: [t.ask1, fmt(t.ask2, c('ask_award', 5)), fmt(t.ask3, c('ask_award_week_max', 2))], go: t.askGo, act: 'ask', arg: askQ },
+      steps: [t.ask1, fmt(t.ask2, c('ask_award', 5)), fmt(t.ask3, c('ask_award_week_max', 2))], go: g.ask, act: 'ask', arg: askQ },
     { k: 'friend', ic: '👯', tt: t.invT, s: fmt(t.invS, c('invite', 10), c('friend_post', 10), c('friend_week_max', 5)), v: `+${c('invite', 10) + c('friend_post', 10)}`, u: t.each,
-      steps: [t.inv1, fmt(t.inv2, c('invite', 10), c('friend_post', 10)), fmt(t.inv3, c('friend_week_max', 5))], go: t.invGo, act: 'invite', fine: t.invFine },
+      steps: [t.inv1, fmt(t.inv2, c('invite', 10), c('friend_post', 10)), fmt(t.inv3, c('friend_week_max', 5))], go: g.invite, act: 'invite', fine: t.invFine },
     { k: 'w50', ic: '⚡', tt: t.w50T, s: fmt(t.w50S, c('w50_slots', 10), c('w50_rings', 50), c('w50_thb', 50)), v: String(c('w50_rings', 50)), u: t.perWeek,
-      steps: [fmt(t.w501, c('w50_rings', 50)), fmt(t.w502, c('w50_slots', 10), c('w50_thb', 50)), t.w503], go: t.w50Go, act: 'top' },
-    { k: 'share', ic: '🔗', tt: t.shT, s: fmt(t.shS, open, c('like', 1), c('save', 3), c('traveller_mult', 2)), v: `+${open * cap}`, u: t.dayMax,
-      steps: [t.sh1, fmt(t.sh2, open, cap), fmt(t.sh3, c('like', 1), c('save', 3), c('traveller_mult', 2))], go: share.label, act: share.a, arg: props.latestReel },
+      steps: [fmt(t.w501, c('w50_rings', 50)), fmt(t.w502, c('w50_slots', 10), c('w50_thb', 50)), t.w503], go: g.rising, act: 'rising' },
   ];
   return (
     <Sheet id="kxHtw" label={t.title} onClose={props.onClose} cls="r10-htw">
@@ -1056,16 +1080,16 @@ export function HowToWinSheet(props: { lang: string; uid: string | null; latestR
           const on = ex === r.k;
           return (
             <div key={r.k} className={`htw-r${on ? ' on' : ''}`} data-htw={r.k}>
-              <button type="button" className="htw-row" aria-expanded={on} onClick={() => setEx(on ? null : r.k)}>
+              <button type="button" className="htw-row" aria-expanded={on} onClick={() => (r.steps.length ? setEx(on ? null : r.k) : props.onAct(r.act, r.arg))}>
                 <i className="ic" aria-hidden="true">{r.ic}</i>
                 <span className="t"><b>{r.tt}</b><small>{r.s}</small></span>
                 <span className="v"><span><RingsIc s={20} />{r.v}</span><small>{r.u}</small></span>
-                <i className="chev" aria-hidden="true">›</i>
+                {r.steps.length ? <i className="chev" aria-hidden="true">›</i> : null}
               </button>
-              {on ? (
+              <button type="button" className="htw-cta" data-go={r.act} onClick={() => props.onAct(r.act, r.arg)}>{r.go}<i aria-hidden="true">›</i></button>
+              {on && r.steps.length ? (
                 <div className="htw-ex">
                   <ol>{r.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
-                  <button type="button" className="r10-main htw-go" data-go={r.act} onClick={() => props.onAct(r.act, r.arg)}>{r.go}</button>
                   {r.fine ? <p className="fine">{r.fine}</p> : null}
                 </div>
               ) : null}

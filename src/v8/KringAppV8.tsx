@@ -3174,13 +3174,24 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [b5Tick, setB5Tick] = useState(0);
   const r10On = live && signedIn && !!v5Card && !adminView;
   /** r12: How to win action buttons → the real screen */
+  /** 30 Nov: open the board on one tab (the board reads ?board= when it opens) */
+  const openBoard = (b: 'weekly' | 'conn' | 'rising50') => {
+    try { const u = new URL(window.location.href); if (b === 'weekly') u.searchParams.delete('board'); else u.searchParams.set('board', b); window.history.replaceState(window.history.state, '', u.toString()); } catch { /* ignore */ }
+    setSheet(null); window.setTimeout(() => setSheet('ranking'), 0);
+  };
+  const htwActRef = useRef<(a: HtwAct) => void>(() => undefined);
+  useEffect(() => {   // 30 Nov: rule lines inside other sheets (Connectors how-to, FAQ) lead to their task
+    const f = (e: Event) => htwActRef.current((e as CustomEvent<string>).detail as HtwAct);
+    window.addEventListener('kr8:htwgo', f);
+    return () => window.removeEventListener('kr8:htwgo', f);
+  }, []);
   const htwAct = (a: HtwAct, arg?: string | null) => {
     if (a === 'tasks') { setSheet(null); setMeTasks(true); return; }
-    if (a === 'top') {
-      setSheet('ranking');
-      let n = 0; const go = () => { const el = document.getElementById('kxDailyTop'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); else if (++n < 20) window.setTimeout(go, 150); };
-      window.setTimeout(go, 200); return;
-    }
+    if (a === 'top' || a === 'weekly') { openBoard('weekly'); return; }
+    if (a === 'conn') { openBoard('conn'); return; }
+    if (a === 'rising') { if (connMe?.w50?.new === false) { setSheet(null); window.dispatchEvent(new Event('kr8:conninvite')); } else openBoard('rising50'); return; }
+    if (a === 'vote') { setAskOpenThread(null); onbGo('vote'); return; }
+    if (a === 'feed') { setSheet(null); setTab('feed'); pickFeedMode('reels'); return; }
     if (a === 'ask') {   // r13: open TODAY's question (newest Kring Team question in the live Ask feed) with the answer box, not the task's pick
       setSheet(null); setTab('feed'); pickFeedMode('ask');
       void askApi.feed().then((qs) => [...qs].filter((q) => q.by.official).sort((x, y) => (x.at < y.at ? 1 : -1))[0]?.id || qs[0]?.id || arg || null)
@@ -3188,11 +3199,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         .then((id) => { if (id) { setAskAnswerFor(id); setAskOpenThread(id); } });
       return;
     }
-    if (a === 'invite') { void kxShareInvite(); return; }
+    if (a === 'invite') { setSheet(null); window.dispatchEvent(new Event('kr8:conninvite')); return; }
     if (a === 'share') { if (arg) void kxShareReelId(arg); return; }
     if (a === 'photo') { setSheet(null); openPhotoSheet(); return; }
     if (a === 'reel') { setSheet(null); kxPostAt(); }
   };
+  htwActRef.current = (a) => htwAct(a);
   const extra10 = extraStore.use(r10On);
   const b5Row10 = b5Store.use(r10On);
   useEffect(() => {   // the 5pm banner opens at 17:00 Bangkok even if the app was opened before
@@ -4192,6 +4204,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     shareOpenRef.current = false;
     openShareWin();
   }, [live, signedIn, v5Uid, !!v5Card, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // 30 Nov (founder): kringapp.com/rules → every rule opens its task in the app: /app/?go=reel|photo|ask|vote|tasks|invite|feed|weekly|conn|rising
+  const goOpenRef = useRef<HtwAct | null>((() => { try { const g = new URLSearchParams(location.search).get('go') || ''; return (['reel', 'photo', 'ask', 'vote', 'tasks', 'invite', 'feed', 'weekly', 'conn', 'rising'] as const).includes(g as never) ? g as HtwAct : null; } catch { return null; } })());
+  useEffect(() => {
+    if (!goOpenRef.current || !live || !signedIn || !v5Uid || !v5Card || adminViewActive()) return;
+    const g = goOpenRef.current;
+    goOpenRef.current = null;
+    try { const u = new URL(location.href); u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* ignore */ }
+    window.setTimeout(() => htwAct(g), 700);
+  }, [live, signedIn, v5Uid, !!v5Card]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (live && signedIn && v5Uid) void pushResync(v5Uid).catch(() => undefined); }, [live, signedIn, v5Uid]);
   // came here from an in-app browser after tapping Turn on dings (?dings=1): ask again here, one tap
   useEffect(() => {
@@ -5765,7 +5786,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   onWarm={() => { void import('./V5KxRanking').catch(() => undefined); if (kxWeek) void ensureBoardPhotos(kxWeek.rows); }} />
               ) : null}
               prizesSlot={null /* rules v3 (founder pick 01 D): no extra My prizes line under the orb; the Rings chip badge + sheet lead to prizes */}
-              ringsExtra={live && v5Uid ? <ConnSheetRows lang={lang} d={connMe} onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))} onPrizes={openMyPrizes} /> : null}
+              ringsExtra={live && v5Uid ? <ConnSheetRows lang={lang} d={connMe} onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))} onPrizes={openMyPrizes} onRising={() => openBoard('rising50')} /> : null}
               onbSlot={(onbOn && onb) || meProfile.verified ? (
                 <>
                   {onbOn && onb ? <OnbMeLine lang={lang} st={onb} onGo={onbGo} extra={<Follow3Row lang={lang} onOpen={() => setF3Open(true)} />} /> : null}
@@ -8372,7 +8393,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {sheet === 'help' && (
           // 18 Nov (0097): Kring Helper. "Talk to the team" opens the member's Kring Team chat (works before the face check)
           <HelpSheet lang={lang} name={v5Card?.first_name || user.name || ''} onClose={() => setSheet(null)}
-            rules={kxRewards?.rules ?? null} loadRules={live ? kxRules : undefined}
+            rules={kxRewards?.rules ?? null} loadRules={live ? kxRules : undefined} onGo={(a) => { setSheet(null); window.setTimeout(() => htwAct(a), 0); }}
             onEvent={(k, faq, q) => { if (live && signedIn) void v5HelpEvent(k, faq, q, lang); }}
             onTeam={async (q) => {
               if (!live) { window.location.href = 'mailto:ops@kringapp.com?subject=Kring%20help'; return; }

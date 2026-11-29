@@ -246,3 +246,15 @@ export function matchHelp(query: string): HelpMatch {
 
 /** Member-facing banned words (founder copy rules). Used by tests on every Help string. */
 export const HELP_BANNED = ['meet', 'guide', 'tour', 'host', 'creator', 'reviews', 'hidden gem', 'alcohol', 'gift', 'wallet', 'credit', 'lucky', 'draw', 'temples', 'ลุ้น'];
+
+/** 30 Nov (founder): every Rings rule leads to its task. FAQ id → the place to do it (the app maps the action), with the button label. */
+export type FaqGo = 'reel' | 'photo' | 'ask' | 'vote' | 'tasks' | 'invite' | 'feed' | 'weekly' | 'conn' | 'rising';
+export const FAQ_GO: Record<string, FaqGo> = {
+  rings_what: 'tasks', friend_rings: 'invite', connectors: 'conn', rising50: 'rising', photo_task: 'photo', ask_award: 'ask',
+  newcomers: 'weekly', orb: 'weekly', rings_line: 'feed', prize_win: 'weekly', reel_face: 'reel', week_end: 'weekly', reel_board: 'reel',
+};
+export const FAQ_GO_LABEL: Record<FaqGo, [string, string]> = {
+  reel: ['โพสต์รีล', 'Post a Reel'], photo: ['เพิ่มรูป', 'Add a photo'], ask: ['ตอบคำถามวันนี้', 'Answer today’s question'], vote: ['โหวตเลย', 'Vote now'],
+  tasks: ['เปิดภารกิจ', 'Open my tasks'], invite: ['ชวนเพื่อน', 'Invite a friend'], feed: ['ไปที่ฟีด', 'Go to Feed'], weekly: ['ดูบอร์ดรายสัปดาห์', 'See the weekly board'],
+  conn: ['เปิดคอนเนคเตอร์', 'Open Connectors'], rising: ['ดูการแข่ง', 'See the race'],
+};

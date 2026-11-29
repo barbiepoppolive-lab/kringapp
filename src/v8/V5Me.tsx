@@ -391,7 +391,8 @@ export function RingsSheet(props: { L: Tx; Lf: Txf; d: RingsChipData; mine: bool
             <Go t={L('History')} />
           </button>
         ) : null}
-        {props.mine ? props.extra || null : null}
+        {/* 30 Nov: each extra row leads to its task, so the sheet closes after the tap */}
+        {props.mine && props.extra ? <div style={{ display: 'contents' }} onClick={() => props.onClose()}>{props.extra}</div> : null}
         {props.mine && d.tasks && props.onTasks ? (
           <button type="button" className="mc-row" id="meSheetTasks" onClick={go(props.onTasks)}>
             <span className="mc-e" aria-hidden="true">🔥</span>

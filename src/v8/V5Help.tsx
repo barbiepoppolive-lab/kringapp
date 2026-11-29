@@ -5,7 +5,7 @@
  * ONE language at a time (founder rule, 18 Nov): Thai mode shows Thai only; every other language shows English only.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { HELP_CHIPS, HELP_EMAIL, HELP_TEAM_PROMISE, faqAnswer, faqById, matchHelp, type HelpFaq } from './helpFaq';
+import { FAQ_GO, FAQ_GO_LABEL, HELP_CHIPS, HELP_EMAIL, HELP_TEAM_PROMISE, faqAnswer, faqById, matchHelp, type FaqGo, type HelpFaq } from './helpFaq';
 import './help.css';
 
 /** helper UI copy: [Thai, English] */
@@ -85,9 +85,11 @@ export interface HelpSheetProps {
   rules?: Record<string, number> | null;
   /** fetches the live rules when `rules` isn't given (T-392) */
   loadRules?: () => Promise<Record<string, number> | null>;
+  /** 30 Nov: a Rings-rule answer gets a button to the place to do it */
+  onGo?: (a: FaqGo) => void;
 }
 
-export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRules }: HelpSheetProps) {
+export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRules, onGo }: HelpSheetProps) {
   const thai = lang === 'th';
   const [fetched, setFetched] = useState<Record<string, number> | null>(null);
   useEffect(() => {
@@ -202,6 +204,10 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
                 <span className="hp-tag">{thai ? HELP_UI.fromFaq[0] : HELP_UI.fromFaq[1]}</span>
                 <b className="hp-aq"><Bi th={f.qTh} en={f.qEn} thai={thai} /></b>
                 <p className="hp-ans"><Bi th={faqAnswer(f, true, liveRules)} en={faqAnswer(f, false, liveRules)} thai={thai} /></p>
+                {onGo && FAQ_GO[f.id] ? (
+                  <button type="button" className="htw-cta hp-go" data-go={FAQ_GO[f.id]} onClick={() => onGo(FAQ_GO[f.id])}>
+                    {FAQ_GO_LABEL[FAQ_GO[f.id]][thai ? 0 : 1]}<i aria-hidden="true">›</i></button>
+                ) : null}
                 <div className="hp-yn">
                   <button type="button" className={`up${m.vote === 'up' ? ' on' : ''}`} data-vote="up" disabled={!!m.vote} onClick={() => vote(m.id, 'up')}>
                     <span aria-hidden="true">👍</span><Bi k="answered" thai={thai} />

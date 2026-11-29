@@ -364,3 +364,26 @@
 .v8-app-root .r10-orb:has(.r10-orbd) .r10-orbhl { display: none; }
 .v8-app-root .r10-orbd .tk.w { stroke: rgba(255,200,110,.34); }
 .v8-app-root .r10-orbd .tk.c { stroke: rgba(255,90,190,.3); }
+
+/* ───── 30 Nov (founder): rules sheets = semi-translucent black panel over Bangkok, warm gold rule text, soft pink glowing CTA on every rule ───── */
+.v8-app-root .r10-wrap:has(.r10-htw) .r10-dim, .v8-app-root .kx-shbg:has(#cnHow) { background: rgba(4,3,9,.28); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.v8-app-root .r10-sheet.r10-htw, .v8-app-root .cn-sh#cnHow { background: rgba(10,8,16,.66); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 -1px 0 rgba(255,214,140,.16), 0 -18px 40px rgba(0,0,0,.35); }
+.v8-app-root .r10-htw .htw-h, .v8-app-root #cnHow h2 { color: #FFDB8A; }
+.v8-app-root .r10-htw .htw-r { display: flex; flex-direction: column; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(255,214,140,.08); }
+.v8-app-root .r10-htw .htw-r.on { background: rgba(0,0,0,.4); }
+.v8-app-root .r10-htw .htw-row { padding-bottom: 4px; }
+.v8-app-root .r10-htw .htw-row .t b { color: #FFD27A; }
+.v8-app-root .r10-htw .htw-row .t small, .v8-app-root .r10-htw .htw-row .v small { color: #E9D6AE; opacity: .82; }
+.v8-app-root .r10-htw .htw-row .v { color: #FFC24D; }
+.v8-app-root .r10-htw .htw-ex, .v8-app-root #cnHow .cn-steps span, .v8-app-root #cnHow .cn-hero p, .v8-app-root #cnHow .cn-w50l { color: #F0DFB8; }
+.v8-app-root .r10-htw .htw-hero { background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 1px rgba(255,214,140,.12); }
+.v8-app-root .r10-htw .htw-hero p, .v8-app-root .r10-htw .htw-hero small { color: #E9D6AE; }
+.v8-app-root .r10-htw .htw-pz { background: rgba(0,0,0,.28); }
+.v8-app-root .htw-cta { align-self: flex-end; display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0 12px 11px auto; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 700 .8125rem/1 var(--rv-f, system-ui); color: #fff; white-space: nowrap; background: linear-gradient(90deg, #FF4FB8, #FF71A8);
+  box-shadow: 0 0 12px rgba(255,79,184,.32), 0 2px 8px rgba(0,0,0,.28); -webkit-tap-highlight-color: transparent; }
+.v8-app-root .htw-cta i { font-style: normal; font-size: 1rem; opacity: .9; }
+.v8-app-root .htw-cta:active { transform: scale(.97); }
+.v8-app-root #cnHow .htw-cta { display: flex; margin: 2px 0 12px auto; }
+.v8-app-root .hp-go.htw-cta { display: flex; margin: 10px 0 2px; }

@@ -350,6 +350,8 @@ function Tabs(props: { a: string; b: string; v: 0 | 1; on: (v: 0 | 1) => void; i
 }
 
 // ───── 04 C: How to win · Connectors ─────
+/** 30 Nov: rule lines lead to their task; the app (KringAppV8) runs the action */
+export const htwGo = (a: string) => window.dispatchEvent(new CustomEvent('kr8:htwgo', { detail: a }));
 export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose: () => void; onWeekly: () => void }) {
   const T = connTx(props.lang);
   const d = props.d;
@@ -365,9 +367,12 @@ export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose:
         {d ? <div className="cn-hero-me"><Faces faces={fr.map((f) => ({ user_id: f.user_id, pv: f.pv }))} n={fr.length} size={30} /><b>{T.youLine(d.me.n, d.me.rank)}</b></div> : null}
       </div>
       <ol className="cn-steps">{st.map((s, i) => <li key={i}><i>{i + 1}</i><span>{s}</span></li>)}</ol>
+      <button type="button" className="htw-cta" data-go="invite" id="cnHowInvite" onClick={() => { props.onClose(); htwGo('invite'); }}>{T.invite}<i aria-hidden="true">›</i></button>
       <div className="cn-pzbox"><small>{T.prizesTop4}</small>
         <div className="cn-chips">{(d?.prizes || [400, 250, 150, 100]).map((p, i) => <span key={i}><b>#{i + 1}</b> {baht(p)}</span>)}</div></div>
       <p className="cn-w50l"><i aria-hidden="true">⚡</i><span><b>{T.w50}</b> · {T.w50Line(d?.w50.slots ?? 10, d?.w50.amount ?? 50, d?.w50.target ?? 50)}</span></p>
+      <button type="button" className="htw-cta" data-go="rising" id="cnHowRising" onClick={() => { props.onClose(); htwGo('rising'); }}>
+        {d?.w50.new === false ? T.invite : props.lang === 'th' ? 'ดูการแข่ง' : 'See the race'}<i aria-hidden="true">›</i></button>
       <button type="button" className="cn-ok" id="cnHowOk" onClick={props.onClose}>{T.gotIt}</button>
     </Sheet>
   );
@@ -446,7 +451,7 @@ export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: n
 }
 
 // ───── 07 C: Connectors + Weekly 50 rows in the Me Rings sheet ─────
-export function ConnSheetRows(props: { lang: string; d: KxConnMe | null; onInvite: () => void; onPrizes: () => void }) {
+export function ConnSheetRows(props: { lang: string; d: KxConnMe | null; onInvite: () => void; onPrizes: () => void; onRising?: () => void }) {
   const T = connTx(props.lang);
   const d = props.d;
   if (!d) return null;
@@ -461,11 +466,11 @@ export function ConnSheetRows(props: { lang: string; d: KxConnMe | null; onInvit
         <span className="mc-t"><b>{T.sheetConn(d.me.n ? d.me.rank : null)}</b>{sub ? <small>{sub}</small> : null}</span>
         <span className="mc-go">{T.invite.split(' ')[0]}<i aria-hidden="true">›</i></span>
       </button>
-      <button type="button" className="mc-row" id="meSheetW50" onClick={props.onPrizes}>
+      <button type="button" className="mc-row" id="meSheetW50" onClick={d.w50.mine ? props.onPrizes : d.w50.new === false ? props.onInvite : (props.onRising || props.onPrizes)}>
         <span className="mc-e" aria-hidden="true">⚡</span>
         <span className="mc-t"><b>{T.sheetW50}{d.w50.mine ? ' ✓' : ''}</b>
           <small>{d.w50.mine ? T.sheetW50Got(d.w50.amount, d.w50.left) : d.w50.new === false ? T.riseOld : T.sheetW50Go(d.w50.target, d.w50.left)}</small></span>
-        <span className="mc-go">{T.prizesGo}<i aria-hidden="true">›</i></span>
+        <span className="mc-go">{d.w50.mine ? T.prizesGo : d.w50.new === false ? T.invite.split(' ')[0] : (props.lang === 'th' ? 'ดูการแข่ง' : 'Race')}<i aria-hidden="true">›</i></span>
       </button>
     </>
   );
