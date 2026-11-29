@@ -8,10 +8,11 @@ import './kx.css';
 import './go.css';
 import { checkProfilePhoto } from './v5Face';
 import { GenderChip, GenderRow, genderPayload, isGender, type Gender } from './V5Gender';
+import { OpenToRow, cleanOpenTo, type OpenToKey } from './V5OpenTo';
 import { kxNotePhotoCheck, kxSetGender } from './v5Kx';
 import { LEVEL_KEY, levelFor, memberNo, parseHandle, socialUrl, type Social } from './kxLogic';
 import { kxSetTiktok } from './v5Kx';
-import { v5AcceptTerms, v5CompressImage, v5ErrCode, v5LogClient, v5MyTraveller, v5SaveCard, v5SetIgHandle, v5SetSocialsShown, v5TakeLinePrefill, V5_AREAS, V5_LANGS, V5_TERMS_VERSION } from './v5Live';
+import { v5AcceptTerms, v5CompressImage, v5ErrCode, v5LogClient, v5MyTraveller, v5SaveCard, v5SetIgHandle, v5SetOpenTo, v5SetSocialsShown, v5TakeLinePrefill, V5_AREAS, V5_LANGS, V5_TERMS_VERSION } from './v5Live';
 import type { V5Card, V5Me } from './v5Live';
 import { v5ErrText } from './v5Strings';
 import { CardConsentText } from './V5Sheets';
@@ -202,6 +203,9 @@ export function V5MintSheet(props: {
   // optional, never pre-filled: a new card starts with nothing chosen and "show" off
   const [gender, setGender] = useState<Gender | null>(isGender(card?.gender) ? card.gender : null);
   const [showGender, setShowGender] = useState<boolean>(isGender(card?.gender) && card?.show_gender === true);
+  // m256 (People tab Variant B): what I'm open to, edited here on an existing card
+  const openWas = cleanOpenTo(card?.open_to);
+  const [openTo, setOpenTo] = useState<OpenToKey[]>(openWas);
   // 0138 (19 Nov, founder): members can no longer pick "traveller" themselves; the card keeps what it is and the traveller
   // tag is asked for with a passport photo (TravellerPage). The server guard keeps who as it was anyway.
   const who = whoToSave(card?.who);
@@ -324,6 +328,10 @@ export function V5MintSheet(props: {
           try { const r = await v5SetSocialsShown(showSocials); if (me.card) me.card = { ...me.card, ...r } as V5Card; }
           catch (e) { props.toast(errText(e)); }
         }
+        if (openTo.join() !== openWas.join()) {
+          try { const r = await v5SetOpenTo(openTo); if (me.card) me.card = { ...me.card, open_to: cleanOpenTo(r) } as V5Card; }
+          catch (e) { props.toast(errText(e)); }
+        } else if (me.card) me.card = { ...me.card, open_to: openWas } as V5Card;
         props.toast(L('Card saved · กริ๊ง!'));
         props.onSaved(me);
         // a new card photo on a member without the ✓: check the face against it now
@@ -445,6 +453,7 @@ export function V5MintSheet(props: {
             </select>
           </label>
           <div className="kx-ef kx-ef-plain"><GenderRow L={L} value={gender} show={showGender} disabled={busy} onChange={(g, sh) => { setGender(g); setShowGender(sh); }} /></div>
+          <div className="kx-ef kx-ef-plain" id="kxOpenTo"><OpenToRow L={L} value={openTo} onChange={setOpenTo} disabled={busy} label={L('Open to')} /></div>
           <div className="kx-ef kx-ef-plain"><TravellerRow L={L} state={trav} cardWho={card?.who} onOpen={() => setTravOpen(true)} /></div>
           {notice && err(notice)}
         </div>

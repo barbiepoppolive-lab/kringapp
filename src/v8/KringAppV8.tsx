@@ -107,6 +107,7 @@ import { parsePushLink, pushConfigured, pushDisable, pushEnable, pushMoment, pus
 import { PUSH_ASK_LINE, PushAskCard } from './V5Push';
 import { PushOptInHost, pushOptInAsk } from './V5PushOptIn';
 import { GenderAskSheet } from './V5GenderAsk';
+import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter } from './V5InviteWelcome';
 import { isGender as isGenderV } from './V5Gender';
 import { EscapeScreen } from './V5Escape';
@@ -1390,6 +1391,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [filterInt, setFilterInt] = useState<string>('');
   const [pplPanel, setPplPanel] = useState<'' | 'lang' | 'int'>('');
   const [pplSearchOpen, setPplSearchOpen] = useState<boolean>(false);
+  // People tab Variant B (founder-approved 29 Nov): Show me switch (remembered per phone + member) and three more quick chips
+  const [showMe, setShowMeState] = useState<'' | 'female' | 'male' | 'kathoey'>('');
+  const [fMore, setFMore] = useState<boolean>(false);
+  const [fNew, setFNew] = useState<boolean>(false);
+  const [fClips, setFClips] = useState<boolean>(false);
   const [blockedIds, setBlockedIds] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem('kr8_blocked');
@@ -1543,7 +1549,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [buildOpen, setBuildOpen] = useState(false);
   /** 25 Nov: the Me question bubble opens the builder straight on its question step */
   const [buildStart, setBuildStart] = useState<BuildStep | null>(null);
-  const [buildAsk, setBuildAsk] = useState<'people' | 'hi' | null>(null);
+  const [pplAsk, setPplAsk] = useState<boolean>(false);
   const buildAskedRef = useRef(false);   // at most one re-prompt per app session
   /** open join: the builder was opened right after a new card, so closing it lands in the Feed (not People, which waits for the face check) */
   const joinBuildRef = useRef(false);
@@ -2104,8 +2110,24 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
 
   const peopleStills = feedItems.map((f) => f.poster || (f.video ? f.img : '')).filter((u): u is string => !!u).slice(0, 6);
   const myArea = (v5Card?.area || '').trim().toLowerCase();
+  // Variant B: "Show me" is remembered on this phone for this member (guest = its own key)
+  const showMeKey = `kr8_showme:${v5Uid || 'guest'}`;
+  useEffect(() => {
+    try { const v = localStorage.getItem(showMeKey); setShowMeState(v === 'female' || v === 'male' || v === 'kathoey' ? v : ''); } catch { setShowMeState(''); }
+  }, [showMeKey]);
+  const setShowMe = (v: '' | 'female' | 'male' | 'kathoey') => {
+    setShowMeState(v);
+    try { if (v) localStorage.setItem(showMeKey, v); else localStorage.removeItem(showMeKey); } catch { /* private mode: this session only */ }
+  };
+  const pplAny = !!(filterLang || filterWho || filterOnline || searchQuery || pplNear || filterInt || showMe || fMore || fNew || fClips);
+  const pplClearAll = () => { setShowMe(''); setFilterOnline(false); setFMore(false); setFNew(false); setPplNear(false); setFClips(false); setFilterLang(''); setFilterInt(''); setSearchQuery(''); setPplPanel(''); };
   const filteredPeople = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    // Variant B: search also finds interests, in English and in the screen's language
+    const intHit = (p: V8Person) => !!q && (p.interests || []).some((k) => {
+      const e = INTEREST[k];
+      return k.replace(/_/g, ' ').includes(q) || (!!e && (e[1].toLowerCase().includes(q) || L(e[1]).toLowerCase().includes(q)));
+    });
     const list = people.filter((p) => {
       if (blockedIds.includes(p.id) || blockedIds.includes(p.name)) return false;
       // 20 Nov: People listed face-verified members only. 25 Nov open join (founder): unverified members stay visible, without the ✓
@@ -2115,18 +2137,33 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         p.name.toLowerCase().includes(q) ||
         p.hook.toLowerCase().includes(q) ||
         p.tags.toLowerCase().includes(q) ||
-        p.langs.toLowerCase().includes(q);
+        p.langs.toLowerCase().includes(q) ||
+        intHit(p);
       const matchLang = !filterLang || p.langCodes.some((c) => langCode(c) === filterLang);
       const matchWho = !filterWho || p.who === filterWho;
       const matchOnline = !filterOnline || p.online;
       const matchNear = !pplNear || !myArea || (p.area || '').trim().toLowerCase() === myArea;
       const matchInt = !filterInt || (p.interests || []).includes(filterInt);
-      return matchQuery && matchLang && matchWho && matchOnline && matchNear && matchInt;
+      const matchShow = !showMe || p.gender === showMe;
+      const matchMore = !fMore || (p.openTo || []).includes('more');
+      const matchNew = !fNew || p.isNew === true;
+      const matchClips = !fClips || (p.reels || 0) > 0;
+      return matchQuery && matchLang && matchWho && matchOnline && matchNear && matchInt && matchShow && matchMore && matchNew && matchClips;
     });
     // revamp Phase 1: verified members first, then Kring Locals (Thai members lead), server order otherwise; no-photo cards stay last
     const key = (p: V8Person) => (p.img === NEUTRAL_IMG ? 4 : 0) + (p.verified ? 0 : 2) + (p.who === 'traveller' ? 1 : 0);
     return list.map((p, i) => [p, i] as const).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
-  }, [people, blockedIds, searchQuery, filterLang, filterWho, filterOnline, pplNear, myArea, filterInt, live, adminView]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [people, blockedIds, searchQuery, filterLang, filterWho, filterOnline, pplNear, myArea, filterInt, live, adminView, showMe, fMore, fNew, fClips, lang]);
+  // Variant B: interest chips suggested while typing (counts from the people already loaded, no extra call)
+  const pplIntSug = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const n = new Map<string, number>();
+    for (const p of people) for (const k of p.interests || []) if (INTEREST[k]) n.set(k, (n.get(k) || 0) + 1);
+    const hit = (k: string) => !q || k.replace(/_/g, ' ').includes(q) || INTEREST[k][1].toLowerCase().includes(q) || L(INTEREST[k][1]).toLowerCase().includes(q);
+    return [...n.entries()].filter(([k]) => hit(k)).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [people, searchQuery, lang]);
   const pplLangs = useMemo(() => {
     const n = new Map<string, number>();
     for (const p of people) for (const c of p.langCodes || []) { const k = langCode(c); if (k) n.set(k, (n.get(k) || 0) + 1); }
@@ -2693,11 +2730,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const markBuildStep = (key: string) => setCoachDone((p) => (p && p.includes(key) ? p : [...(p || []), key]));
   const startBuild = () => { setCoachDone((p) => p || []); setTimeout(() => setBuildOpen(true), 120); };
   /** Re-prompt at the moment it matters (opening People, tapping to message someone), never on a timer. Once per app session. */
-  const askBuild = (where: 'people' | 'hi'): boolean => {
-    if (!buildNeeded || buildAskedRef.current || buildOpen) return false;
+  // People tab Variant B (29 Nov): the one-time "Help the right people find you" prompt (gender + Open to) REPLACES the old
+  // "People see you better with a full card" sheet. Once per phone per member (Save or Later), only while something is missing.
+  const askBuild = (_where: 'people' | 'hi'): boolean => {
+    if (!live || adminView || !v5Card || !v5Uid || buildAskedRef.current || buildOpen) return false;
     if (OPEN_JOIN && unvRef.current) return false;   // before the face check, the face-check prompt is the one ask
+    if (!needsPeopleAsk(v5Card) || peopleAskSeen(v5Uid)) return false;
     buildAskedRef.current = true;
-    setBuildAsk(where);
+    setPplAsk(true);
     return true;
   };
 
@@ -5084,11 +5124,56 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   <button type="button" role="tab" key={k || 'all'} data-who={k || 'all'} className={filterWho === k ? 'on' : ''} aria-pressed={filterWho === k} onClick={() => setFilterWho(k)}>{label}</button>
                 ))}
               </div>
+              {(pplSearchOpen || searchQuery) ? (
+                <div className="search-row kot-srow">
+                  <div className="sbox">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <input id="pplSearch" aria-label={L('Search name or interest')} placeholder={L('Search name or interest')} value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)} enterKeyHint="search" autoComplete="off" />
+                    {searchQuery ? (
+                      <button type="button" id="pplSearchClear" aria-label={L('Clear')} onClick={() => setSearchQuery('')}
+                        style={{ background: 'none', border: 0, color: 'rgba(255,247,236,0.6)', cursor: 'pointer', fontSize: 12 }}>✕</button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+              {/* Variant B: Show me switch, remembered on this phone */}
+              <div className="kot-sm" id="pplShowMe">
+                <span>{L('Show me')}</span>
+                <div className="kot-sw" role="radiogroup" aria-label={L('Show me')}>
+                  {([['female', L('Women')], ['male', L('Men')], ['kathoey', L('Kathoey')], ['', L('Everyone')]] as const).map(([k, label]) => (
+                    <button type="button" role="radio" key={k || 'all'} data-show={k || 'all'} aria-checked={showMe === k} className={showMe === k ? 'on' : ''}
+                      onClick={() => setShowMe(k)}>{label}</button>
+                  ))}
+                </div>
+              </div>
+              {(pplSearchOpen || searchQuery) ? (
+                <div className="kot-sug" id="pplIntSug">
+                  {pplIntSug.map(([k, n]) => (
+                    <button type="button" key={k} data-int={k} className={filterInt === k ? 'on' : ''}
+                      onClick={() => { setFilterInt(k); setSearchQuery(''); setPplSearchOpen(false); setPplPanel(''); }}>
+                      {`${INTEREST[k][0]} ${L(INTEREST[k][1])} · ${n}`}
+                    </button>
+                  ))}
+                </div>
+              ) : (
               <div className="rv-fchips" id="pplChips">
+                <button type="button" data-chip="online" className={filterOnline ? 'on' : ''} aria-pressed={filterOnline} onClick={() => setFilterOnline((v) => !v)}>
+                  <em aria-hidden="true">🟢</em>{L('Online now')}
+                </button>
+                <button type="button" data-chip="more" className={fMore ? 'on' : ''} aria-pressed={fMore} onClick={() => setFMore((v) => !v)}>
+                  <em aria-hidden="true">💞</em>{L('Open to more')}
+                </button>
+                <button type="button" data-chip="new" className={fNew ? 'on' : ''} aria-pressed={fNew} onClick={() => setFNew((v) => !v)}>
+                  <em aria-hidden="true">✨</em>{L('New this week')}
+                </button>
                 <button type="button" data-chip="near" className={pplNear ? 'on' : ''} aria-pressed={pplNear} disabled={!myArea}
                   onClick={() => { setPplNear((n) => !n); setPplPanel(''); }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
                   {pplNear && v5Card?.area ? rvArea(v5Card.area) : L('Nearby')}
+                </button>
+                <button type="button" data-chip="clips" className={fClips ? 'on' : ''} aria-pressed={fClips} onClick={() => setFClips((v) => !v)}>
+                  <em aria-hidden="true">🎬</em>{L('Has clips')}
                 </button>
                 <button type="button" data-chip="lang" className={filterLang ? 'on' : pplPanel === 'lang' ? 'open' : ''} aria-expanded={pplPanel === 'lang'}
                   onClick={() => setPplPanel((x) => (x === 'lang' ? '' : 'lang'))}>
@@ -5098,8 +5183,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   onClick={() => setPplPanel((x) => (x === 'int' ? '' : 'int'))}>
                   {filterInt && INTEREST[filterInt] ? L(INTEREST[filterInt][1]) : L('Interests')}<i aria-hidden="true">▾</i>
                 </button>
-              </div></>)}
-              {pplPanel === 'lang' ? (
+              </div>
+              )}</>)}
+              {!(pplSearchOpen || searchQuery) && pplPanel === 'lang' ? (
                 <div className="rv-fsub" id="pplLangRow">
                   {['', ...pplLangs].map((k) => (
                     <button type="button" key={k || 'any'} data-lang={k || 'any'} className={filterLang === k ? 'on' : ''}
@@ -5107,12 +5193,24 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   ))}
                 </div>
               ) : null}
-              {pplPanel === 'int' ? (
+              {!(pplSearchOpen || searchQuery) && pplPanel === 'int' ? (
                 <div className="rv-fsub" id="pplIntRow">
                   {pplInts.length ? ['', ...pplInts].map((k) => (
                     <button type="button" key={k || 'any'} data-int={k || 'any'} className={filterInt === k ? 'on' : ''}
                       onClick={() => { setFilterInt(k); setPplPanel(''); }}>{k ? `${INTEREST[k]?.[0] || ''} ${L(INTEREST[k]?.[1] || k)}`.trim() : L('All interests')}</button>
                   )) : <span className="rv-fnone">{L('Members are still adding their interests')}</span>}
+                </div>
+              ) : null}
+              {/* Variant B: what is switched on, in words, + Clear all */}
+              {!unvRef.current && (showMe || filterOnline || fMore || fNew || pplNear || fClips || filterLang || filterInt) ? (
+                <div className="kot-rl" id="pplActive">
+                  <b>{[
+                    showMe === 'female' ? L('Women') : showMe === 'male' ? L('Men') : showMe === 'kathoey' ? L('Kathoey') : '',
+                    filterOnline ? L('Online now') : '', fMore ? L('Open to more') : '', fNew ? L('New this week') : '',
+                    pplNear ? (v5Card?.area ? rvArea(v5Card.area) : L('Nearby')) : '', fClips ? L('Has clips') : '',
+                    filterLang ? rvLangs([filterLang]) : '', filterInt && INTEREST[filterInt] ? L(INTEREST[filterInt][1]) : '',
+                  ].filter(Boolean).join(' · ')}</b>
+                  <button type="button" id="pplClearAll" onClick={pplClearAll}>{L('Clear all')}</button>
                 </div>
               ) : null}
             </div>
@@ -5122,7 +5220,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <p className="ppl-sub">{L('People into the same things')}</p>
               </>
             )}
-            {(!live || pplSearchOpen || searchQuery) ? (
+            {!live ? (
             <div className="search-row">
               <div className="sbox">
                 <svg viewBox="0 0 24 24">
@@ -5221,26 +5319,35 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <div className="kp-empty-t">{L('You’re offline')}</div>
               <div className="kp-empty-s">{L('People load again when you’re back online.')}</div>
             </div>
+          ) : filteredPeople.length === 0 && live && (showMe || filterOnline) && !(fMore || fNew || fClips || pplNear || filterLang || filterInt || searchQuery) ? (
+            // Variant B friendly empty states: nobody of this kind yet / nobody online right now
+            <div className="kp-empty" id="pplEmptyKind">
+              <div className="kp-empty-t">
+                {showMe && !filterOnline
+                  ? (showMe === 'kathoey' ? L('No Kathoey members here yet') : showMe === 'female' ? L('No women here yet') : L('No men here yet'))
+                  : L('Nobody’s online right now')}
+              </div>
+              <div className="kp-empty-s">
+                {showMe && !filterOnline ? L('New people join every week. Check back soon.') : L('People drop in all day. Check back in a little while.')}
+              </div>
+              <button type="button" className="kp-empty-btn" id="pplEmptyAll"
+                onClick={() => { if (showMe && !filterOnline) setShowMe(''); else setFilterOnline(false); }}>
+                {showMe && !filterOnline ? L('Show everyone') : L('Show everyone')}
+              </button>
+            </div>
           ) : filteredPeople.length === 0 ? (
             <div className="kp-empty">
               <div className="kp-empty-t">
-                {(filterLang || filterWho || filterOnline || searchQuery || pplNear || filterInt) ? t.emptyPeopleTitle : L('People appear here as they join')}
+                {pplAny ? t.emptyPeopleTitle : L('People appear here as they join')}
               </div>
               <div className="kp-empty-s">
-                {(filterLang || filterWho || filterOnline || searchQuery || pplNear || filterInt) ? t.emptyPeopleSub : (signedIn ? (live ? L('You’re one of the first. Post a Reel so people can find you.') : L('You’re one of the first. Post a photo so people can find you.')) : L('Sign in and make your card to see people and say hi.'))}
+                {pplAny ? t.emptyPeopleSub : (signedIn ? (live ? L('You’re one of the first. Post a Reel so people can find you.') : L('You’re one of the first. Post a photo so people can find you.')) : L('Sign in and make your card to see people and say hi.'))}
               </div>
-              {(filterLang || filterWho || filterOnline || searchQuery || pplNear || filterInt) ? (
+              {pplAny ? (
                 <button
                   type="button"
                   className="kp-empty-btn"
-                  onClick={() => {
-                    setPplNear(false);
-                    setFilterInt('');
-                    setFilterLang('');
-                    setFilterWho('');
-                    setFilterOnline(false);
-                    setSearchQuery('');
-                  }}
+                  onClick={() => { pplClearAll(); setFilterWho(''); }}
                 >
                   {L("Clear filters")}
                 </button>
@@ -5256,7 +5363,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   {signedIn ? (live ? L('Post a Reel') : L('Post a photo')) : L('Join the community now')}
                 </button>
               )}
-              {!(filterLang || filterWho || filterOnline || searchQuery || pplNear || filterInt) && (() => {
+              {!pplAny && (() => {
                 // polish #1: real Reel stills, blurred, behind one Join button (no grey placeholder cards)
                 const stills = peopleStills;
                 if (!stills.length) return null;
@@ -5277,9 +5384,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           ) : (
             <div className="ppl-grid" id="pplGrid">
               {/* m214: "Answered like you" (after 2+ answers/votes), above the cards, only without filters */}
-              {!(filterLang || filterWho || filterOnline || searchQuery || pplNear || filterInt) ? alikeRow('any', null, 'people') : null}
+              {!pplAny ? alikeRow('any', null, 'people') : null}
               {filteredPeople.map((p) => {
-                const tags = (p.interests || []).filter((k) => INTEREST[k]).slice(0, 2);
+                // Variant B: the matching interest leads (search or Interests chip), shown in pink-white
+                const sq = searchQuery.trim().toLowerCase();
+                const hl = (k: string) => k === filterInt || (!!sq && (k.replace(/_/g, ' ').includes(sq) || INTEREST[k][1].toLowerCase().includes(sq) || L(INTEREST[k][1]).toLowerCase().includes(sq)));
+                const tags = (p.interests || []).filter((k) => INTEREST[k]).sort((x, y) => Number(hl(y)) - Number(hl(x))).slice(0, 2);
+                const ot = cardOpenTo(p.openTo);
                 const hi = (e: React.MouseEvent) => {
                   e.stopPropagation();
                   openSayHi(p.name, p.img, `${p.who === 'traveller' ? L('Traveller') : L('Thai local')} · ${Lf('Speaks {0}', p.langs)}`, p.id);
@@ -5304,6 +5415,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   <div className="rv-ph">
                     <div className="img" style={{ backgroundImage: `url('${p.img}')` }} />
                     {p.online ? <span className="odot" aria-label={L('Online')} /> : null}
+                    {p.isNew ? <span className="kot-new">{L('New')}</span> : null}
                   </div>
                   <div className="info">
                     <div className="top">
@@ -5315,8 +5427,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       {(() => { const ic = cardBadgeIcons(p.badges, p.lastRank); return ic ? <span className="kb-ic" aria-hidden="true">{ic}</span> : null; })()}
                     </div>
                     <div className="langs">{p.area ? <span className="rv-area">{rvArea(p.area)}</span> : null}{p.langCodes?.length ? rvLangs(p.langCodes) : p.langs}</div>
-                    {tags.length ? (
-                      <div className="rv-tags">{tags.map((k) => <span key={k}>{L(INTEREST[k][1])}</span>)}</div>
+                    {tags.length || ot ? (
+                      <div className="rv-tags">
+                        {ot ? <span className={ot === 'more' ? 'kot-more' : 'kot-ot'} data-open={ot}>{OPEN_TO_LABEL[ot][0]} {L(OPEN_TO_LABEL[ot][2])}</span> : null}
+                        {tags.map((k) => <span key={k}>{hl(k) ? <mark>{L(INTEREST[k][1])}</mark> : L(INTEREST[k][1])}</span>)}
+                      </div>
                     ) : live ? null : <span className={`hook ${p.who === 'traveller' ? 'trav' : ''}`}>{p.hook}</span>}
                   </div>
                   <button type="button" className="hibtn" aria-label={Lf('Say hi to {0}', p.name)} onClick={hi}>
@@ -7898,7 +8013,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         )}
         {live && (!sheet || installAsking) && <A2HSBanner L={L} blocked={['preparing', 'uploading', 'saving'].includes(reelStage) || pushOptOpen} onClose={installAskDone} />}
         {live && <EscapeScreen L={L} lang={lang} liff={isLiffOpen(typeof location === 'undefined' ? '' : location.search, typeof navigator === 'undefined' ? '' : navigator.userAgent)} signedIn={signedIn} authReady={v5AuthReady} />}
-        {live && signedIn && !!v5Card && !isGenderV(v5Card.gender) && !sheet && !goPlayer && !installAsking && !pushOptOpen && !buildOpen && !photoOpen
+        {live && signedIn && !!v5Card && !isGenderV(v5Card.gender) && !pplAsk && !sheet && !goPlayer && !installAsking && !pushOptOpen && !buildOpen && !photoOpen
           && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
           <GenderAskSheet L={L} toast={showToast}
             onSaved={(g, sh) => setV5Card((c) => (c ? { ...c, gender: g, show_gender: sh } : c))} />
@@ -8460,18 +8575,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             }}
           />
         )}
-        {/* Re-prompt: shown on opening People or tapping to message someone, never on a timer */}
-        {buildAsk && buildNeeded && !buildOpen && (
-          <>
-            <div className="sheet-backdrop" id="buildAskBackdrop" onClick={() => setBuildAsk(null)} />
-            <div className="kpb-ask" id="buildAsk">
-              <h3>{L('People see you better with a full card')}</h3>
-              <p>{Lf('Members with a full card get far more replies. {0}', buildLeftLabel(L, Lf, buildDone || []))}</p>
-              <button type="button" className="kpb-cta" id="buildAskGo"
-                onClick={() => { setBuildAsk(null); setBuildOpen(true); }}>{L('Finish your profile')}</button>
-              <button type="button" className="kpb-later" id="buildAskLater" onClick={() => setBuildAsk(null)}>{L('Not now')}</button>
-            </div>
-          </>
+        {/* People tab Variant B: one-time prompt on opening People or tapping Say hi (replaces the old full-card sheet) */}
+        {pplAsk && live && !!v5Card && !!v5Uid && !buildOpen && (
+          <PeopleAskSheet L={L} uid={v5Uid} card={v5Card} toast={showToast}
+            onClose={() => setPplAsk(false)}
+            onSaved={(r) => { setPplAsk(false); setV5Card((c) => (c ? { ...c, ...r } : c)); showToast(L('Saved')); }} />
         )}
         {/* Toast Notification (only mounted when active) */}
         {toastMsg && (

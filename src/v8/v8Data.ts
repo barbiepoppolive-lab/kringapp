@@ -74,6 +74,10 @@ export interface V8Person {
   /** m211: team badges + last closed week's board place (1-8), from kr8_people_extras */
   badges?: string[];
   lastRank?: number | null;
+  /** m256 (People tab Variant B): gender for the Show me switch, Open to keys, card made in the last 7 days */
+  gender?: string | null;
+  openTo?: string[];
+  isNew?: boolean;
 }
 
 export interface V8Deal {

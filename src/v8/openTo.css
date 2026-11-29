@@ -1,0 +1,41 @@
+/* People tab Variant B (29 Nov): Open to chips, the one-time prompt, the Show me switch, quick chips, results line, card tags. */
+.kot-row { margin: 14px 0 4px; }
+.kot-row .kx-lab { display: block; margin: 0 0 9px; font-size: 0.8125rem; font-weight: 600; color: rgba(255,255,255,.62); }
+.kot-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kot-chips button { height: 38px; padding: 0 15px; border: 0; border-radius: 19px; display: inline-flex; align-items: center; gap: 6px; background: none;
+  color: #E9E6F2; font: inherit; font-size: 0.875rem; font-weight: 500; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); cursor: pointer; }
+.kot-chips button em { font-style: normal; }
+.kot-chips button.on { color: #fff; background: rgba(236,70,182,.14); box-shadow: inset 0 0 0 1px rgba(236,70,182,.55); }
+.kot-chips.kot-g button.on { background: #fff; color: #15131F; box-shadow: none; font-weight: 600; }
+.kot-chips button:disabled { opacity: .6; }
+.kot-ask h2 { font-size: 1.3125rem; line-height: 1.25; }
+.kot-ask .kpo-body { margin: 6px 0 2px; }
+.kot-ask .kpo-go { margin-top: 18px; }
+.kot-ask .kpo-go:disabled { opacity: .45; }
+
+/* Show me switch */
+.v8-app-root #s-people .kot-sm { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; }
+.v8-app-root #s-people .kot-sm > span { flex: none; font-size: 0.8125rem; font-weight: 500; color: #A6A4B5; }
+.v8-app-root #s-people .kot-sw { flex: 1; min-width: 0; display: flex; height: 34px; padding: 3px; border-radius: 17px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.v8-app-root #s-people .kot-sw button { flex: 1; min-width: 0; border: 0; border-radius: 14px; background: none; color: #A6A4B5; font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; white-space: nowrap; padding: 0 2px; }
+.v8-app-root #s-people .kot-sw button.on { background: #fff; color: #15131F; }
+/* quick chips sit in the existing .rv-fchips row */
+.v8-app-root #s-people .rv-fchips button em { font-style: normal; font-size: 0.8125rem; }
+/* results line + Clear all */
+.v8-app-root #s-people .kot-rl { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; font-size: 0.8125rem; }
+.v8-app-root #s-people .kot-rl b { min-width: 0; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root #s-people .kot-rl button { flex: none; border: 0; background: none; padding: 4px 0; color: #ff8cd6; font: inherit; font-weight: 600; cursor: pointer; }
+/* interest suggestions while typing */
+.v8-app-root #s-people .kot-sug { display: flex; gap: 8px; margin: 10px 0 0; overflow-x: auto; scrollbar-width: none; }
+.v8-app-root #s-people .kot-sug::-webkit-scrollbar { display: none; }
+.v8-app-root #s-people .kot-sug button { flex: none; height: 34px; padding: 0 14px; border: 0; border-radius: 17px; display: inline-flex; align-items: center; gap: 6px;
+  background: none; color: #E9E6F2; font: inherit; font-size: 0.8125rem; font-weight: 500; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); cursor: pointer; white-space: nowrap; }
+.v8-app-root #s-people .kot-sug button.on { color: #fff; background: rgba(236,70,182,.14); box-shadow: inset 0 0 0 1px rgba(236,70,182,.5); }
+/* card: Open to tag + New label */
+.v8-app-root #pplGrid .rv-pc .rv-tags span.kot-more { background: rgba(236,70,182,.25); box-shadow: inset 0 0 0 1px rgba(255,127,208,.4); }
+.v8-app-root #pplGrid .rv-pc .rv-tags span mark { background: none; color: #ffd6f0; font-weight: 700; }
+.v8-app-root #pplGrid .rv-pc .kot-new { position: absolute; z-index: 2; left: 9px; top: 7px; height: 20px; padding: 0 8px; border-radius: 10px;
+  background: rgba(14,15,25,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font-size: 0.6875rem; font-weight: 600; line-height: 20px; color: #fff; }
+.v8-app-root #pplGrid .rv-pc .odot + .kot-new { left: 24px; }
+/* profile meta: Open to */
+.kme-meta .kot-p { color: #fff; }

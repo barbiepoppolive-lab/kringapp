@@ -420,6 +420,8 @@ export interface V5Card {
   show_socials?: boolean | null;
   ig_handle_hidden?: string | null;
   tiktok_handle_hidden?: string | null;
+  /** m256: what the member is open to ('friends' | 'chat' | 'more'); null = never answered */
+  open_to?: string[] | null;
 }
 export interface V5Me {
   card: V5Card | null;
@@ -494,12 +496,23 @@ export async function v5People(): Promise<V8Person[]> {
     here: r.here === true,
   })));
   // 0170 (revamp Phase 1): interest tags + Reel counts for the cards; additive, the list still shows if this call fails
+  // m256 (People tab Variant B): the same one call also brings gender, Open to, "new this week" and "active now"; falls back to the old call
   try {
     const ids = list.map((p) => p.id).filter((id) => /^[0-9a-f-]{36}$/.test(id)).slice(0, 200);
     if (ids.length) {
-      const ex = await rpcRaw<{ user_id: string; interests: string[] | null; reels: number | null; badges?: string[] | null; last_rank?: number | null }[] | null>('kr8_people_extras', { p_ids: ids });
+      type Ex = { user_id: string; interests: string[] | null; reels: number | null; badges?: string[] | null; last_rank?: number | null;
+        gender?: string | null; open_to?: string[] | null; is_new?: boolean | null; active?: boolean | null };
+      const ex = await rpcRaw<Ex[] | null>('kr8_people_extras2', { p_ids: ids })
+        .catch(() => rpcRaw<Ex[] | null>('kr8_people_extras', { p_ids: ids }));
       const by = new Map((ex || []).map((e) => [e.user_id, e] as const));
-      for (const p of list) { const e = by.get(p.id); if (e) { p.interests = e.interests || []; p.reels = e.reels ?? 0; p.badges = e.badges || []; p.lastRank = e.last_rank ?? null; } }
+      for (const p of list) {
+        const e = by.get(p.id);
+        if (e) {
+          p.interests = e.interests || []; p.reels = e.reels ?? 0; p.badges = e.badges || []; p.lastRank = e.last_rank ?? null;
+          p.gender = e.gender ?? null; p.openTo = e.open_to || []; p.isNew = e.is_new === true;
+          if (e.active === true) p.online = true;
+        }
+      }
     }
   } catch { /* the cards simply show without tags */ }
   return list;
@@ -798,7 +811,11 @@ export interface V5Profile {
   badges?: string[] | null; last_week?: V5LastWeek | null;
   /** m214: consecutive Bangkok days with an Ask BKK answer or a This-or-That vote (the tag shows from 2) */
   streak?: number | null;
+  /** m256: Open to keys */
+  open_to?: string[] | null;
 }
+/** m256: save what I'm open to ('friends' | 'chat' | 'more'); returns the saved list */
+export const v5SetOpenTo = (keys: string[]) => rpc<string[]>('kr8_set_open_to', { p_open: keys });
 /** 0251: save the step-6 answer (max 140, checked like the bio; empty clears it) */
 export const v5SetQa = (q: string, answer: string) => rpc<{ qa_q: string | null; qa_answer: string | null }>('kr8_set_qa', { p_q: q, p_answer: answer });
 export const v5Profile = (user?: string | null) => rpc<V5Profile>('kr8_profile', { p_user: user || null });

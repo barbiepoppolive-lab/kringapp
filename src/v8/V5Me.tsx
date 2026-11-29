@@ -6,6 +6,7 @@
  * One language per screen: every visible string goes through L().
  */
 import { rvArea, rvLangs } from './rvLabels';
+import { OPEN_TO_LABEL, cleanOpenTo } from './V5OpenTo';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { rvHeroIn, rvSettle } from './rvMotion';
@@ -679,6 +680,7 @@ export function ProfileView(props: {
       )}
       <div className="kme-meta">
         {p.online ? <span className="g">● {L('Online')}</span> : p.here ? <span className="g">● {Lf('Here now · {0}', L(p.area))}</span> : null}
+        {cleanOpenTo(p.open_to).map((k) => <span key={`o-${k}`} className="kot-p" data-open={k}>{OPEN_TO_LABEL[k][0]} {L(OPEN_TO_LABEL[k][1])}</span>)}
         {(p.interests || []).map((k) => INTEREST[k] ? <span key={k}>{INTEREST[k][0]} {L(INTEREST[k][1])}</span> : null)}
       </div>
       {p.bio ? <p className="kme-bio">{p.bio}</p> : null}
