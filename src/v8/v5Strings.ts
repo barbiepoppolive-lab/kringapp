@@ -910,6 +910,8 @@ export const V5_L: Record<string, Record<string, string>> = {
     "Nobody’s online right now": "ตอนนี้ยังไม่มีใครออนไลน์",
     "People drop in all day. Check back in a little while.": "มีคนแวะเข้ามาทั้งวัน ลองกลับมาดูอีกสักพักนะ",
     "Show everyone": "ดูทุกคน",
+    "Loading…": "กำลังโหลด…",
+    "Show more": "ดูเพิ่ม",
     "Online now": "ออนไลน์อยู่",
     "Nearby": "ใกล้ ๆ",
     "New": "ใหม่",

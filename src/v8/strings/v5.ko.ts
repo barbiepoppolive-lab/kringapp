@@ -909,5 +909,7 @@ const T: Record<string, string> = {
     "Photo or vertical video · 5–60 seconds": "사진 또는 세로 영상 · 5–60초",
     "Turning your photo into a Reel…": "사진을 Reel로 만드는 중…",
     "＋ Add a photo or Reel": "＋ 사진 또는 Reel 추가",
+    "Show more": "더 보기",
+    "Loading…": "불러오는 중…",
 };
 export default T;

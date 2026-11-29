@@ -56,6 +56,7 @@ import {
   v5Messages,
   v5OnAuth,
   v5People,
+  v5PeopleFind,
   v5Report,
   v5SendMessage,
   v5LinkTry,
@@ -2121,7 +2122,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   };
   const pplAny = !!(filterLang || filterWho || filterOnline || searchQuery || pplNear || filterInt || showMe || fMore || fNew || fClips);
   const pplClearAll = () => { setShowMe(''); setFilterOnline(false); setFMore(false); setFNew(false); setPplNear(false); setFClips(false); setFilterLang(''); setFilterInt(''); setSearchQuery(''); setPplPanel(''); };
-  const filteredPeople = useMemo(() => {
+  const localFiltered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     // Variant B: search also finds interests, in English and in the screen's language
     const intHit = (p: V8Person) => !!q && (p.interests || []).some((k) => {
@@ -2155,6 +2156,44 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return list.map((p, i) => [p, i] as const).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [people, blockedIds, searchQuery, filterLang, filterWho, filterOnline, pplNear, myArea, filterInt, live, adminView, showMe, fMore, fNew, fClips, lang]);
+  // m257 (founder fix 2): with any filter on, the server answers over ALL members (60 a page). The phone's own result shows at once
+  // (always a subset of the server's), then the full answer replaces it, usually within a few hundred ms.
+  const pplFindKey = live && !adminView && pplAny
+    ? JSON.stringify([showMe, filterOnline, fMore, fNew, fClips, pplNear && !!myArea, filterLang, filterInt, searchQuery.trim().toLowerCase(), filterWho])
+    : '';
+  const [pplRemote, setPplRemote] = useState<{ key: string; list: V8Person[]; total: number } | null>(null);
+  const [pplMoreBusy, setPplMoreBusy] = useState(false);
+  const pplFindArgs = () => {
+    const q = searchQuery.trim().toLowerCase();
+    const qInts = q ? Object.keys(INTEREST).filter((k) => k.replace(/_/g, ' ').includes(q) || INTEREST[k][1].toLowerCase().includes(q) || L(INTEREST[k][1]).toLowerCase().includes(q)) : [];
+    return { show: showMe || undefined, online: filterOnline, more: fMore, isNew: fNew, clips: fClips, near: pplNear && !!myArea,
+      lang: filterLang || undefined, int: filterInt || undefined, q: q || undefined, qInts, who: filterWho || undefined };
+  };
+  useEffect(() => {
+    if (!pplFindKey) return;
+    let on = true;
+    const t = setTimeout(() => {
+      void v5PeopleFind(pplFindArgs()).then((r) => { if (on) setPplRemote({ key: pplFindKey, ...r }); }).catch(() => undefined);
+    }, searchQuery ? 220 : 0);
+    return () => { on = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pplFindKey]);
+  const pplRemoteNow = pplFindKey && pplRemote && pplRemote.key === pplFindKey ? pplRemote : null;
+  const pplWaiting = !!pplFindKey && !pplRemoteNow;
+  const filteredPeople = useMemo(() => {
+    if (!pplRemoteNow) return localFiltered;
+    const list = pplRemoteNow.list.filter((p) => !blockedIds.includes(p.id) && !blockedIds.includes(p.name));
+    const key = (p: V8Person) => (p.img === NEUTRAL_IMG ? 4 : 0) + (p.verified ? 0 : 2) + (p.who === 'traveller' ? 1 : 0);
+    return list.map((p, i) => [p, i] as const).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
+  }, [pplRemoteNow, localFiltered, blockedIds]);
+  const pplMoreLeft = pplRemoteNow ? Math.max(0, pplRemoteNow.total - pplRemoteNow.list.length) : 0;
+  const pplLoadMore = () => {
+    if (!pplRemoteNow || pplMoreBusy) return;
+    const k = pplRemoteNow.key; setPplMoreBusy(true);
+    void v5PeopleFind(pplFindArgs(), pplRemoteNow.list.length)
+      .then((r) => setPplRemote((cur) => (cur && cur.key === k ? { key: k, total: r.total || cur.total, list: [...cur.list, ...r.list.filter((x) => !cur.list.some((y) => y.id === x.id))] } : cur)))
+      .catch(() => undefined).finally(() => setPplMoreBusy(false));
+  };
   // Variant B: interest chips suggested while typing (counts from the people already loaded, no extra call)
   const pplIntSug = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -5302,7 +5341,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
 
           {unvRef.current ? (
             <UnvPeopleWall lang={lang} stills={people.map((p) => p.img).filter((u) => !!u && u !== NEUTRAL_IMG).concat(peopleStills).slice(0, 8)} onVerify={() => setFaceIntro('people')} />
-          ) : peopleLoading ? (
+          ) : peopleLoading || (pplWaiting && filteredPeople.length === 0) ? (
             <div
               style={{
                 padding: '48px 24px',
@@ -5382,7 +5421,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               })()}
             </div>
           ) : (
-            <div className="ppl-grid" id="pplGrid">
+            <div className="ppl-grid" id="pplGrid" data-total={pplRemoteNow ? pplRemoteNow.total : undefined} data-server={pplRemoteNow ? '1' : pplFindKey ? '0' : undefined}>
               {/* m214: "Answered like you" (after 2+ answers/votes), above the cards, only without filters */}
               {!pplAny ? alikeRow('any', null, 'people') : null}
               {filteredPeople.map((p) => {
@@ -5441,6 +5480,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 </div>
                 );
               })}
+              {pplMoreLeft > 0 ? (
+                <button type="button" className="kp-empty-btn kot-moreb" id="pplMore" disabled={pplMoreBusy} onClick={pplLoadMore}>
+                  {pplMoreBusy ? L('Loading…') : L('Show more')}
+                </button>
+              ) : null}
             </div>
           )}
         </section>

@@ -909,5 +909,7 @@ const T: Record<string, string> = {
     "Photo or vertical video · 5–60 seconds": "照片或竖屏视频 · 5–60 秒",
     "Turning your photo into a Reel…": "正在把你的照片变成 Reel…",
     "＋ Add a photo or Reel": "＋ 添加照片或 Reel",
+    "Show more": "显示更多",
+    "Loading…": "加载中…",
 };
 export default T;

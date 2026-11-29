@@ -49,3 +49,4 @@
 /* member profile: Open to pills sit above the interest pills */
 .v8-app-root .rv4-ptags.kot-ptags span { color: #E9E6F2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
 .v8-app-root .rv4-ptags.kot-ptags span.kot-more { color: #fff; background: rgba(236,70,182,.14); box-shadow: inset 0 0 0 1px rgba(236,70,182,.55); }
+.v8-app-root #pplGrid .kot-moreb { grid-column: 1 / -1; justify-self: center; margin: 6px auto 10px; }

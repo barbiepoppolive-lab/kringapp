@@ -496,6 +496,7 @@ export async function v5People(): Promise<V8Person[]> {
     here: r.here === true,
   })));
   // 0170 (revamp Phase 1): interest tags + Reel counts for the cards; additive, the list still shows if this call fails
+  for (const p of list) if (p.img && p.img !== NEUTRAL_IMG) pplPhotos.set(p.id, p.img);
   // m256 (People tab Variant B): the same one call also brings gender, Open to, "new this week" and "active now"; falls back to the old call
   try {
     const ids = list.map((p) => p.id).filter((id) => /^[0-9a-f-]{36}$/.test(id)).slice(0, 200);
@@ -516,6 +517,31 @@ export async function v5People(): Promise<V8Person[]> {
     }
   } catch { /* the cards simply show without tags */ }
   return list;
+}
+/** m257 (People tab Variant B, founder fix 2): every People filter runs on the server over ALL listable members, 60 a page.
+ *  A photo is sent only for someone this phone has not shown yet (p_have), so a filter change stays small. */
+const pplPhotos = new Map<string, string>();
+export interface PeopleFind {
+  show?: string; online?: boolean; more?: boolean; isNew?: boolean; clips?: boolean; near?: boolean;
+  lang?: string; int?: string; q?: string; qInts?: string[]; who?: string;
+}
+type FindRow = PersonRow & { interests: string[] | null; reels: number | null; badges: string[] | null; last_rank: number | null;
+  gender: string | null; open_to: string[] | null; is_new: boolean | null; active: boolean | null; total: number | null };
+export async function v5PeopleFind(f: PeopleFind, offset = 0, limit = 60): Promise<{ list: V8Person[]; total: number }> {
+  const have = [...pplPhotos.keys()].slice(0, 400);
+  const rows = (await rpcRaw<FindRow[] | null>('kr8_people_find', {
+    p_show: f.show || null, p_online: !!f.online, p_more: !!f.more, p_new: !!f.isNew, p_clips: !!f.clips, p_near: !!f.near,
+    p_lang: f.lang || null, p_int: f.int || null, p_q: f.q || null, p_q_ints: f.qInts && f.qInts.length ? f.qInts : null, p_who: f.who || null,
+    p_have: have, p_limit: limit, p_offset: offset,
+  })) || [];
+  for (const r of rows) if (r.photo) pplPhotos.set(r.user_id, r.photo);
+  const list: V8Person[] = rows.map((r) => ({
+    id: r.user_id, name: r.first_name, langs: (r.langs || []).join(' · '), langCodes: r.langs || [], who: r.who,
+    online: r.here === true || r.active === true, verified: r.verified === true, img: r.photo || pplPhotos.get(r.user_id) || NEUTRAL_IMG,
+    hook: r.bio || '', tags: '', area: r.area, here: r.here === true, interests: r.interests || [], reels: r.reels ?? 0,
+    badges: r.badges || [], lastRank: r.last_rank ?? null, gender: r.gender ?? null, openTo: r.open_to || [], isNew: r.is_new === true,
+  }));
+  return { list, total: rows.length ? Number(rows[0].total || rows.length) : 0 };
 }
 export interface FeedRow { id: string; kind: 'photo' | 'plan' | 'ask' | 'reel'; area: string; body: string; photo: string | null; event_id: string | null; here: boolean; created_at: string;
   video_path?: string | null; poster_path?: string | null; reel_status?: 'pending' | 'approved' | null;
