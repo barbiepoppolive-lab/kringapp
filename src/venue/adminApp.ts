@@ -533,8 +533,13 @@ async function reelQueue() {
     // 0150: the founder picks Feed or Profile only; the Feed quality bot's suggestion is the big button (Feed when it has no view)
     const qc = checks.get(r.id);
     const sugProfile = qc?.suggest === 'profile' || qc?.suggest === 'not_yet';
-    const approveTo = (feed: boolean) => api.done(feed ? 'Approved · in the Feed' : 'Approved · Profile only',
-      feed && !qc?.feed_off ? rpcWrite('kr8_admin_review_reel', { p_reel: r.id, p_status: 'approved' }) : async () => {
+    // m259 (founder 29 Nov): "you in it" (face, back, hands, outfit, mirror or voice) +5, "scenery only" +3 for the post task, from Mon 30 Nov.
+    // Default = you in it (nothing saved). A tap saves the mark at once, before any approve, so every approve button below uses it.
+    let selfSaved: Promise<unknown> = Promise.resolve();
+    const selfSeg = selfToggle(r.id, (p) => { selfSaved = p; });
+    const approveTo = (feed: boolean) => api.done((feed ? 'Approved · in the Feed' : 'Approved · Profile only') + (selfSeg.dataset.self === 'scenery' ? ' · scenery +3' : ''),
+      feed && !qc?.feed_off ? async () => { await selfSaved; await rpcWrite('kr8_admin_review_reel', { p_reel: r.id, p_status: 'approved' })(); } : async () => {
+        await selfSaved;
         await rpcWrite('kr8_admin_review_reel', { p_reel: r.id, p_status: 'approved' })();
         await setReelFeed(rpc, r.id, !feed, feed ? undefined : feedOffReason(qc));
       });
@@ -542,6 +547,7 @@ async function reelQueue() {
     const hideReel = (ready?: string) => rejectSheet('Why hide?', 'The member sees this reason on their Reel.', REEL_CHIPS, 'hideReel-' + r.id,
       (why) => rpc('kr8_admin_review_reel', { p_reel: r.id, p_status: 'hidden', p_note: why }), api.next, { cta: 'Send · hide', done: 'Hidden · reason sent', ready });
     api.actions(el('div', {},
+      selfSeg,
       el('div', { class: 'two' },
         btn(sugProfile ? 'ghost big' : 'go big', [ic('check'), 'Approve · Feed'], () => approveTo(true), { id: 'approveReel-' + r.id }),
         btn(sugProfile ? 'go big' : 'ghost big', [ic('users'), 'Approve · Profile only'], () => approveTo(false), { id: 'approveProfile-' + r.id })),
@@ -562,6 +568,24 @@ async function reelQueue() {
         el('a', { class: 'fact', href: reelLink(r.id), target: '_blank', rel: 'noopener' }, ic('open'), 'Open Reel')),
       reelCheckRow(r.id, checks.get(r.id)));
   });
+}
+
+/** m259: two-way switch above the approve buttons. "You in it" (default, +5) or "Scenery only" (+3, from Mon 30 Nov). English only (admin). */
+export function selfToggle(reelId: string, onSave: (p: Promise<unknown>) => void): HTMLElement {
+  const box = el('div', { class: 'seg', id: 'selfSeg-' + reelId, role: 'group', 'aria-label': 'Who is in this Reel', 'data-self': 'you', style: 'margin-bottom:10px' });
+  const you = el('button', { type: 'button', class: 'on', id: 'selfYou-' + reelId, 'aria-pressed': 'true' }, 'You in it · +5');
+  const scen = el('button', { type: 'button', id: 'selfScen-' + reelId, 'aria-pressed': 'false' }, 'Scenery only · +3');
+  const set = (self: boolean) => {
+    if ((box.dataset.self === 'you') === self) return;
+    box.dataset.self = self ? 'you' : 'scenery';
+    you.classList.toggle('on', self); scen.classList.toggle('on', !self);
+    you.setAttribute('aria-pressed', String(self)); scen.setAttribute('aria-pressed', String(!self));
+    const p = rpc('kr8_admin_reel_self', { p_reel: reelId, p_self: self }).catch((e) => { toast(`Did not save: ${errText(e)}`); });
+    onSave(p);
+  };
+  you.onclick = () => set(true); scen.onclick = () => set(false);
+  box.append(you, scen);
+  return box;
 }
 
 // ───────────────────────────── Face queue ─────────────────────────────

@@ -3921,8 +3921,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     // errfix-1 (18 Nov): a ghost account is refused by kr8_create_reel AFTER the whole video went up (#58: 6 tries, up to 18 MB
     // each, files left behind). Say it before preparing or uploading anything.
     if (v5Ghost) { setReelProblem(L('Ghost mode is on, so this account can’t post Reels. Turn ghost mode off, or post from a normal account.')); v5LogClient('reel_ghost_block', 'publish'); return; }
-    const reelArea = postArea || postPlaces[0]?.kr_area || (postPlaces.length ? 'Bangkok' : '');
-    if (!reelArea) { showToast(L('Add the area pin first')); return; }   // area pin is required for Reels
+    // m259 (founder 29 Nov): the pin is optional; with no place and no area the Reel is filed under Bangkok
+    const reelArea = postArea || postPlaces[0]?.kr_area || 'Bangkok';
     const ac = reelWorkRef.current.ready ? null : makeAudio();   // inside the tap: lets the phone capture the sound
     try {
       if (!reelWorkRef.current.ready) {

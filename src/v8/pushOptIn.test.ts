@@ -29,8 +29,8 @@ describe('r14 notification opt-in', () => {
 describe('m233 photo of the day', () => {
   it('sits right after the post task with its own copy', () => {
     expect(TASK_ORDER.slice(0, 2)).toEqual(['post', 'photo']);
-    expect(TX.en.postS).toBe('Reel +5 · or photo +3 · once a day');
-    expect(TX.th.postS).toBe('รีล +5 · หรือรูป +3 · วันละ 1 ครั้ง');
+    expect(TX.en.postS).toBe('Reel with you in it +5 · scenery or photo +3 · once a day');   // m259
+    expect(TX.th.postS).toBe('รีลที่มีคุณ +5 · รีลวิวหรือรูป +3 · วันละ 1 ครั้ง');
     expect(TX.en.photoS).toBe('A photo from your day, once a day · +2');
     expect(TX.th.photoS).toBe('รูปจากวันของคุณ วันละ 1 รูป · +2');
   });

@@ -592,6 +592,19 @@ export function PeoplePicker(props: { L: Tx; picked: KxTagPerson[]; onDone: (lis
   );
 }
 
+/** m259 (founder 29 Nov): rotating "you in it" ideas for the Reel compose screen, one a Bangkok day (one language at a time via L). */
+export const YOU_IDEAS = [
+  'Today’s outfit at your favourite café',
+  'Your hand + your drink + your view',
+  'Say 1 sentence about your day',
+  'A mirror shot before you head out',
+  'Your back, walking your favourite street',
+] as const;
+export function youIdea(now: number = Date.now()): (typeof YOU_IDEAS)[number] {
+  const day = Math.floor((now + 7 * 3600_000) / 86400_000);   // Bangkok day number
+  return YOU_IDEAS[day % YOU_IDEAS.length];
+}
+
 export function GoCompose(props: {
   L: Tx; Lf: Txf; lang: string; reel: ReelInfo | null; stage: string; progress: number; problem: string;
   caption: string; onCaption: (s: string) => void; places: PickedPlace[]; onAddPlace: () => void; onRemovePlace: (id: string) => void;
@@ -608,9 +621,9 @@ export function GoCompose(props: {
   const place = props.places[0];
   const placeLabel = props.places.map((p) => (props.lang === 'th' && p.name_th ? p.name_th : p.name_en)).join(' · ');
   useEffect(() => { if (place) setNeed(false); }, [place]);
+  // m259 (founder 29 Nov): the place pin is optional; a Reel just needs you in it
   const post = () => {
     if (busy) return;
-    if (!place) { setNeed(false); requestAnimationFrame(() => setNeed(true)); return; }
     props.onPost();
   };
   const file = (
@@ -643,11 +656,12 @@ export function GoCompose(props: {
             onChange={(e) => props.onCaption(e.target.value)} onScroll={(e) => { if (hl.current) hl.current.scrollTop = (e.target as HTMLTextAreaElement).scrollTop; }} disabled={busy} />
         </div>
       </div>
+      <p className="go-idea" id="goIdea">{L('✨ Be in it today:')} {L(youIdea())}</p>
       <div className="go-hrow" id="goTags"><span># {L('Hashtags')}</span>
         {GO_TAGS.map((h) => <button type="button" key={h} data-tag={h} disabled={busy} onClick={() => props.onCaption(addTag(props.caption, h))}>{h}</button>)}
       </div>
       <button type="button" className={`go-crow${need ? ' need' : ''}`} id="goPlaceRow" disabled={busy} onClick={props.onAddPlace}>
-        <IcPin /><span className="ct"><b>{L('Add place')}</b><small id="goPlaceHint">{need ? L('Add a place first. It puts your Reel on the ranking.') : L('Needed for your Reel to count in the ranking')}</small></span>
+        <IcPin /><span className="ct"><b>{L('Add place')}</b><small id="goPlaceHint">{need ? L('Add a place first. It puts your Reel on the ranking.') : L('Optional · helps friends find the spot')}</small></span>
         {place ? <span className="go-cchip" id="goPlaceChip">{placeLabel}</span> : <span className="go-cgo">›</span>}
       </button>
       <button type="button" className="go-crow" id="goPeopleRow" disabled={busy} onClick={() => setPicker(true)}>

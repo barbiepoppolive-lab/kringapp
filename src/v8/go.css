@@ -135,6 +135,7 @@
 .v8-app-root .go-capw textarea { background: none; border: 0; outline: 0; resize: none; color: transparent; caret-color: #fff; width: 100%; height: 100%; -webkit-text-fill-color: transparent; }
 .v8-app-root .go-capw textarea::placeholder { color: var(--go-mu); -webkit-text-fill-color: var(--go-mu); }
 .v8-app-root .go-capw:focus-within { box-shadow: inset 0 0 0 1.5px var(--kx-pk); }
+.v8-app-root .go-idea { margin: -2px 0 10px; font-size: 0.8125rem; font-weight: 600; line-height: 1.35; color: var(--go-mu); }   /* m259: one light "you in it" idea line */
 .v8-app-root .go-hrow { display: flex; gap: 7px; overflow-x: auto; align-items: center; margin: 0 -16px 12px; padding: 0 16px; scrollbar-width: none; }
 .v8-app-root .go-hrow > span { font-size: 0.7188rem; font-weight: 700; color: var(--go-mu); white-space: nowrap; margin-right: 2px; }
 .v8-app-root .go-hrow button { height: 32px; padding: 0 11px; border-radius: 99px; font-size: 0.7812rem; font-weight: 700; white-space: nowrap; color: var(--kx-cy); box-shadow: inset 0 0 0 1px rgba(63,240,255,.45); background: rgba(63,240,255,.07); }
