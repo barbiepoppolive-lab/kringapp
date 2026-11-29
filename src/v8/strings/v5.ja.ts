@@ -377,7 +377,9 @@ const T: Record<string, string> = {
     'Not now · remind me later': 'あとで · 後で知らせて',
     'Notifications': '通知',
     // 16 Nov push (dings)
-    'Get a ding when you’re verified, your reward is ready, or your Reel goes live': '本人確認の完了、リワードの準備完了、Reel の公開をお知らせします',
+    'Get pinged when someone passes you on the board, likes your Reel, or a friend joins through your link': 'ボードで誰かに抜かれた時、Reel にいいねが付いた時、友達があなたのリンクから参加した時にお知らせ',
+    'Tap Share ⬆️ in Safari': 'Safari で共有 ⬆️ をタップ',
+    'Open Kring from your Home Screen and tap Turn on': 'ホーム画面から Kring を開き「オンにする」をタップ',
     'On iPhone, add Kring to your home screen first, then turn on dings': 'iPhone では、まず Kring をホーム画面に追加してから通知をオンにしてください',
     'Turn on': 'オンにする',
     'How to add': '追加のしかた',

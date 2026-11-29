@@ -1,10 +1,10 @@
 /** r14 (26 Nov, founder): "Want to know the moment your Reel is approved?" bottom sheet. Raises phone-notification opt-in so the
  *  app spends fewer LINE messages. Shown right after a Reel / photo upload, and once on Me for members who have posted; never on a
  *  first app open for the Me moment, at most once per 3 days per device, never when notifications are on or blocked.
- *  [Turn on] uses the existing web-push code (push.ts pushEnable). iPhone Safari tab: the 2-step Add to Home Screen guide instead.
+ *  [Turn on] uses the existing web-push code (push.ts pushEnable). iPhone Safari tab: the 3-step Add to Home Screen guide instead.
  *  One language at a time. Logged as kr8_log_client 'push_prompt' shown / accepted / denied / later (detail = trigger + variant). */
 import { useEffect, useRef, useState } from 'react';
-import { optInDue, optInLast, optInMark, optInVariant, pushAskDone, pushAskLater, pushAskRead, pushAskWrite, pushEnable, pushState,
+import { OPTIN_TRIGGERS, optInDue, optInLast, optInMark, optInRank, optInVariant, pushAskDone, pushAskLater, pushAskRead, pushAskWrite, pushEnable, pushState,
   type OptInTrigger, type OptInVariant } from './push';
 import { openEscape } from './escape';
 import { v5LogClient } from './v5Live';
@@ -12,7 +12,8 @@ import './push.css';
 import './pushOptIn.css';
 
 const EVENT = 'kr8-push-optin';
-/** Call after a successful upload ('reel' / 'photo') or when Me opens for a member who has posted ('me'). */
+/** Call after a successful upload ('reel' / 'photo'), when Me opens for a member who has posted ('me'), when someone passed the
+ *  member on the board ('passed', 29 Nov) or their first like arrived ('like', 29 Nov). */
 export function pushOptInAsk(by: OptInTrigger) { try { window.dispatchEvent(new CustomEvent<OptInTrigger>(EVENT, { detail: by })); } catch { /* old browser */ } }
 
 /** true on the first app open on this device (the Me moment waits for a later open) */
@@ -21,11 +22,13 @@ const FIRST_OPEN = (() => {
 })();
 
 const TX = {
-  th: { title: 'อยากรู้ทันทีไหมว่ารีลผ่านแล้ว?', body: 'เปิดการแจ้งเตือน รับข่าวเมื่อรีลผ่าน ริงเข้า และอันดับขยับ', on: 'เปิดการแจ้งเตือน', later: 'ไว้ทีหลัง',
-    ios1: 'แตะปุ่มแชร์ ⬆️ ด้านล่าง', ios2: 'แตะ “เพิ่มไปยังหน้าจอโฮม”', iosNote: 'แล้วเปิดกริ๊ง!จากหน้าจอโฮม และเปิดการแจ้งเตือน', gotIt: 'เข้าใจแล้ว',
+  th: { title: 'อยากรู้ทันทีไหมว่ารีลผ่านแล้ว?', body: 'รู้ทันทีเมื่อมีคนแซงคุณบนบอร์ด กดใจรีลคุณ หรือเพื่อนสมัครผ่านลิงก์คุณ', on: 'เปิดการแจ้งเตือน', later: 'ไว้ทีหลัง',
+    titlePassed: 'มีคนแซงคุณบนบอร์ดแล้ว', titleLike: 'มีคนกดใจรีลของคุณแล้ว!',
+    ios1: 'แตะปุ่มแชร์ ⬆️ ใน Safari', ios2: 'แตะ “เพิ่มไปยังหน้าจอโฮม”', ios3: 'เปิดกริ๊ง!จากหน้าจอโฮม แล้วแตะ “เปิดการแจ้งเตือน”', gotIt: 'เข้าใจแล้ว',
     okToast: 'เปิดการแจ้งเตือนแล้ว · กริ๊ง!', denied: 'การแจ้งเตือนถูกปิดอยู่ อนุญาตให้ kringapp.com ในการตั้งค่าเบราว์เซอร์', err: 'เปิดการแจ้งเตือนไม่สำเร็จ ลองอีกครั้งในการตั้งค่า' },
-  en: { title: 'Want to know the moment your Reel is approved?', body: 'Turn on notifications for approvals, new Rings and rank changes', on: 'Turn on notifications', later: 'Later',
-    ios1: 'Tap Share ⬆️ at the bottom', ios2: 'Tap “Add to Home Screen”', iosNote: 'Then open Kring from your Home Screen and turn on notifications', gotIt: 'Got it',
+  en: { title: 'Want to know the moment your Reel is approved?', body: 'Get pinged when someone passes you on the board, likes your Reel, or a friend joins through your link', on: 'Turn on notifications', later: 'Later',
+    titlePassed: 'Someone just passed you on the board', titleLike: 'Someone liked your Reel!',
+    ios1: 'Tap Share ⬆️ in Safari', ios2: 'Tap “Add to Home Screen”', ios3: 'Open Kring from your Home Screen, tap “Turn on notifications”', gotIt: 'Got it',
     okToast: 'Notifications on · Kring!', denied: 'Notifications are blocked. Allow them for kringapp.com in your browser settings.', err: 'Couldn’t turn on notifications. Try again in Settings.' },
 };
 export const optInTx = (lang: string) => (lang === 'th' ? TX.th : TX.en);
@@ -46,11 +49,11 @@ export function PushOptInHost(props: { lang: string; blocked: boolean; toast: (m
       const p = pending.current;
       if (!p || checking.current || openRef.current) return;
       if (Date.now() > p.until) { pending.current = null; return; }
-      if (blockedRef.current || document.getElementById('a2hs') || document.getElementById('escape') || document.getElementById('goCoach')) return;
+      if (blockedRef.current || document.getElementById('a2hs') || document.getElementById('escape') || document.getElementById('goCoach') || document.getElementById('pushAsk')) return;
       checking.current = true;
       try {
         pending.current = null;
-        if (p.by === 'me' && FIRST_OPEN) return;
+        if ((p.by === 'me' || p.by === 'passed' || p.by === 'like') && FIRST_OPEN) return;   // never on the first app open
         if (!optInDue(optInLast(), Date.now())) return;
         const v = optInVariant(await pushState().catch(() => 'unsupported' as const));
         if (!v || blockedRef.current) return;
@@ -61,7 +64,9 @@ export function PushOptInHost(props: { lang: string; blocked: boolean; toast: (m
     };
     const on = (e: Event) => {
       const by = (e as CustomEvent<OptInTrigger>).detail;
-      if (by !== 'reel' && by !== 'photo' && by !== 'me') return;
+      if (!OPTIN_TRIGGERS.includes(by)) return;
+      const had = pending.current;
+      if (had && Date.now() <= had.until && optInRank(had.by) > optInRank(by)) return;   // a stronger moment is already waiting
       pending.current = { by, until: Date.now() + 30000 };   // waits (up to 30 s) for whatever else is on screen to close
       window.setTimeout(() => void tryShow(), by === 'me' ? 1500 : 1200);
     };
@@ -99,7 +104,7 @@ export function PushOptInHost(props: { lang: string; blocked: boolean; toast: (m
         <span className="kpo-grab" aria-hidden="true" />
         <div className="kpo-head">
           <span className="kpa-ic kpo-ic" aria-hidden="true"><i /><i /><b /></span>
-          <h2 id="kpoH">{tx.title}</h2>
+          <h2 id="kpoH">{open.by === 'passed' ? tx.titlePassed : open.by === 'like' ? tx.titleLike : tx.title}</h2>
         </div>
         <p className="kpo-body">{tx.body}</p>
         {open.v === 'ios-install' ? (
@@ -107,8 +112,8 @@ export function PushOptInHost(props: { lang: string; blocked: boolean; toast: (m
             <div className="kpo-steps" id="pushOptInIos">
               <div className="kpo-step"><b>1</b><span className="share" aria-hidden="true" /><small>{tx.ios1}</small></div>
               <div className="kpo-step"><b>2</b><span className="plus" aria-hidden="true">＋</span><small>{tx.ios2}</small></div>
+              <div className="kpo-step"><b>3</b><span className="kpa-ic kpo-app" aria-hidden="true"><i /><i /><b /></span><small>{tx.ios3}</small></div>
             </div>
-            <p className="kpo-note">{tx.iosNote}</p>
           </>
         ) : null}
         <button type="button" className="kpo-go" id="pushOptInOn" disabled={busy} onClick={() => void go()}>{open.v === 'ios-install' ? tx.gotIt : tx.on}</button>

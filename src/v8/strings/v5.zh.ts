@@ -377,7 +377,9 @@ const T: Record<string, string> = {
     'Not now · remind me later': '以后再说 · 稍后提醒我',
     'Notifications': '通知',
     // 16 Nov push (dings)
-    'Get a ding when you’re verified, your reward is ready, or your Reel goes live': '在你通过认证、奖励可领取或 Reel 上线时收到提醒',
+    'Get pinged when someone passes you on the board, likes your Reel, or a friend joins through your link': '有人在榜单上超过你、给你的 Reel 点赞，或朋友通过你的链接加入时，立刻提醒你',
+    'Tap Share ⬆️ in Safari': '在 Safari 中点分享 ⬆️',
+    'Open Kring from your Home Screen and tap Turn on': '从主屏幕打开 Kring，点“开启”',
     'On iPhone, add Kring to your home screen first, then turn on dings': '在 iPhone 上，请先把 Kring 添加到主屏幕，再开启提醒',
     'Turn on': '开启',
     'How to add': '查看添加方法',

@@ -377,7 +377,9 @@ const T: Record<string, string> = {
     'Not now · remind me later': 'अभी नहीं · बाद में याद दिलाएँ',
     'Notifications': 'सूचनाएँ',
     // 16 Nov push (dings)
-    'Get a ding when you’re verified, your reward is ready, or your Reel goes live': 'जब आप वेरिफ़ाई हों, आपका रिवॉर्ड तैयार हो या आपकी Reel लाइव हो, तो सूचना पाएँ',
+    'Get pinged when someone passes you on the board, likes your Reel, or a friend joins through your link': 'जब कोई बोर्ड पर आपसे आगे निकले, आपकी Reel को लाइक करे, या कोई दोस्त आपके लिंक से जुड़े, तुरंत पता चले',
+    'Tap Share ⬆️ in Safari': 'Safari में शेयर ⬆️ टैप करें',
+    'Open Kring from your Home Screen and tap Turn on': 'होम स्क्रीन से Kring खोलें और Turn on टैप करें',
     'On iPhone, add Kring to your home screen first, then turn on dings': 'iPhone पर पहले Kring को होम स्क्रीन पर जोड़ें, फिर सूचनाएँ चालू करें',
     'Turn on': 'चालू करें',
     'How to add': 'जोड़ने का तरीका',

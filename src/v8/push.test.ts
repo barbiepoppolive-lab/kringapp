@@ -6,7 +6,7 @@ import {
 } from './push';
 import { normAppLink, pushSendArgs } from '../venue/pushAdmin';
 import { V5_L } from './v5Strings';
-import { PUSH_ASK_LINE, PUSH_IOS_LINE } from './V5Push';
+import { PUSH_ASK_LINE, PUSH_IOS_LINE, PUSH_IOS_STEPS } from './V5Push';
 
 const KEY = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM';
 const ANDROID: PushEnv = { ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', standalone: false, hasSW: true, hasPush: true, hasNotif: true };
@@ -194,11 +194,12 @@ describe('admin Send notification', () => {
 
 describe('words', () => {
   const BANNED = /\b(meet|guide|tour|host|creator|reviews|hidden gem|alcohol|gift|wallet|credit|lucky|draw|temples)\b/i;
-  const KEYS = [PUSH_ASK_LINE, PUSH_IOS_LINE, 'Turn on', 'How to add', 'Dings', 'Dings on · กริ๊ง!', 'Dings off',
+  const KEYS = [PUSH_ASK_LINE, PUSH_IOS_LINE, ...PUSH_IOS_STEPS, 'Turn on', 'How to add', 'Dings', 'Dings on · กริ๊ง!', 'Dings off',
     'Dings are blocked. Allow notifications for kringapp.com in your browser settings.', 'Could not turn on dings. Try again in Settings.',
     'On · this phone gets dings', 'Blocked in your browser settings', 'Add Kring to your home screen first', 'This browser can’t show dings'];
   it('every new line has Thai, and no banned word in either language', () => {
-    expect(PUSH_ASK_LINE).toBe('Get a ding when you’re verified, your reward is ready, or your Reel goes live');
+    expect(PUSH_ASK_LINE).toBe('Get pinged when someone passes you on the board, likes your Reel, or a friend joins through your link');   // 29 Nov
+    expect(V5_L.th[PUSH_ASK_LINE]).toBe('รู้ทันทีเมื่อมีคนแซงคุณบนบอร์ด กดใจรีลคุณ หรือเพื่อนสมัครผ่านลิงก์คุณ');
     for (const k of KEYS) {
       const th = V5_L.th[k];
       expect(th, k).toBeTruthy();

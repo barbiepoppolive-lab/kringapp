@@ -14,15 +14,20 @@
 .kpo-ic b { box-shadow: 0 0 0 2px rgba(30,26,48,.9); }
 .kpo h2 { margin: 0; font-size: 1.0938rem; line-height: 1.35; font-weight: 800; letter-spacing: -.005em; }
 .kpo-body { margin: 0 0 14px; color: rgba(255,255,255,.82); font-size: 0.875rem; line-height: 1.5; font-weight: 500; }
-.kpo-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; }
-.kpo-step { position: relative; display: grid; justify-items: center; gap: 7px; padding: 12px 8px 10px; border-radius: 16px;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.08); }
+.kpo-steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.kpo-step { position: relative; display: grid; justify-items: center; align-content: start; gap: 7px; padding: 12px 6px 10px; border-radius: 16px;
+  background: rgba(255,255,255,.07); }
 .kpo-step > b { position: absolute; top: 8px; left: 9px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
   background: rgba(255,255,255,.16); font-size: 0.6875rem; font-weight: 800; }
 .kpo-step small { font-size: 0.7812rem; font-weight: 700; color: #f1eefc; line-height: 1.35; text-align: center; }
 .kpo-step .share { width: 26px; height: 30px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28' fill='none' stroke='%239db4ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v15M7 7l5-5 5 5M5 12H3v14h18V12h-2'/%3E%3C/svg%3E"); }
 .kpo-step .plus { width: 30px; height: 30px; border-radius: 8px; border: 2px solid #9db4ff; display: grid; place-items: center; color: #9db4ff;
   font-size: 1.125rem; font-weight: 800; box-sizing: border-box; }
+/* 29 Nov step 3: the Kring app icon (same two rings as the sheet's own icon, smaller) */
+.kpo-step .kpo-app { width: 30px; height: 30px; border-radius: 8px; }
+.kpo-step .kpo-app i { top: 8px; width: 12px; height: 12px; border-width: 2px; }
+.kpo-step .kpo-app i:first-child { left: 5px; } .kpo-step .kpo-app i:nth-child(2) { left: 13px; }
+.kpo-step .kpo-app b { width: 8px; height: 8px; right: -2px; top: -2px; box-shadow: none; }
 .kpo-note { margin: 0 0 12px; color: rgba(255,255,255,.7); font-size: 0.75rem; line-height: 1.45; font-weight: 600; text-align: center; }
 .kpo-go { display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; border: 0; border-radius: 25px;
   background: linear-gradient(90deg, #5b6cff, #ff4fa3); color: #fff; font: inherit; font-size: 0.9688rem; font-weight: 800; cursor: pointer; }

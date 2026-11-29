@@ -104,7 +104,7 @@ import { startSessionBeat } from './sessionBeat';
 import { v5CommentCounts } from './v5Live';
 import { rvHeroFrom } from './rvMotion';
 import { inAppBrowser, A2HSBanner, a2hsFirstValue, a2hsMoment, a2hsSignedInVisit, InstallChip, openInstallSheet, takeInstallAsk } from './A2HS';
-import { parsePushLink, pushConfigured, pushDisable, pushEnable, pushMoment, pushResync, pushState, type PushLink, type PushState } from './push';
+import { parsePushLink, pushConfigured, pushDisable, pushEnable, pushLikesSeen, pushMoment, pushRankSeen, pushResync, pushState, type PushLink, type PushState } from './push';
 import { PUSH_ASK_LINE, PushAskCard } from './V5Push';
 import { PushOptInHost, pushOptInAsk } from './V5PushOptIn';
 import { GenderAskSheet } from './V5GenderAsk';
@@ -2935,6 +2935,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     kxRankingLite('all').then((r) => {
       setKxWeek(r); setKxWeekRank(r.me?.rank ?? null); setKxRankLine(kxTileLine(r));
       kxBoardSave(v5Uid, r);   // 28 Nov: the board opens with this at once (then refreshes itself)
+      if (pushRankSeen(v5Uid, r.week_start, r.me?.rank, r.me?.rings)) pushOptInAsk('passed');   // 29 Nov: someone passed you on the board
       // the "This week" Rings on Me come from the same board (kr8_week_board), so the row and the banners never disagree
       setKxMe((m) => (m ? { ...m, week: r.me?.rings ?? 0, week_rank: r.me?.all_rank ?? null } : m));
     }).catch(() => { kxWeekAt.current = 0; });
@@ -3432,6 +3433,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       const p = await v5Profile();
       setMeProfile(p);
       void signPosters(p.reels.map((r) => r.poster_path));
+      if (pushLikesSeen(v5Uid, p.likes)) pushOptInAsk('like');   // 29 Nov: the first like this phone has seen arrive
       kxCardExtras().then(setKxMe).catch(() => undefined);
       kxLoadWeek(true);
       void kxLoadSaved();
