@@ -271,7 +271,7 @@ export interface KxConnMe {
   rows: KxConnRow[];
   me: { rank: number | null; n: number; qualified: boolean; rings: number; above: { rank: number; n: number } | null; friend_rings: number; paid_partner: boolean };
   friends: KxConnFriend[]; brought: number;
-  w50: { target: number; slots: number; amount: number; left: number; mine: boolean };
+  w50: { target: number; slots: number; amount: number; left: number; mine: boolean; new?: boolean };   // m267: new = joined this board week
 }
 export const kxConnMe = () => rpc<KxConnMe>('kr8_rules_v3_me');
 export interface KxConnProfile { brought: number; won_weeks: number; super: boolean; faces: KxFace[] }
@@ -280,8 +280,8 @@ export interface KxLastWin { rank: number; user_id: string; pv: string | null; f
 export const kxLastWeekWinners = () => rpc<{ week: string | null; weekly: KxLastWin[]; connectors: KxLastWin[] }>('kr8_last_week_winners');
 // m263 (30 Nov): the Rising 50 tab = the live race to the Weekly 50 prize (same prizes + board as kr8_w50_tick)
 export interface KxRiseRow { user_id: string; first_name: string; pv: string | null; rings: number; is_me: boolean; rank?: number; at?: string }
-export interface KxRising50 { on: boolean; ends_at: string; target: number; slots: number; amount: number; filled: number; full: boolean;
-  seats: KxRiseRow[]; racers: KxRiseRow[]; me: { rings: number; won: boolean; on_board: boolean } }
+export interface KxRising50 { on: boolean; new_only?: boolean; ends_at: string; target: number; slots: number; amount: number; filled: number; full: boolean;
+  seats: KxRiseRow[]; racers: KxRiseRow[]; me: { rings: number; won: boolean; on_board: boolean; is_new?: boolean } }
 export const kxRising50 = () => rpc<KxRising50>('kr8_rising50');
 // m265 (30 Nov): pushes go out in the member's app language; the app tells the server which one (quiet, best effort)
 export const kxSetUiLang = (lang: string) => rpcRaw<null>('kr8_set_ui_lang', { p_lang: lang }).catch(() => null);

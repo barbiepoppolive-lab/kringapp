@@ -504,6 +504,26 @@ function BestieSheet(props: { lang: string; items: Bestie[]; onClose: () => void
 // ───────────────────────────── 9. Fair-play breakdown ─────────────────────────────
 const APP_ORDER = ['facebook', 'instagram', 'tiktok', 'line', 'other'];
 const APP_NAME: Record<string, string> = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', line: 'LINE' };
+/** screen 08 C (founder pick): my own math as one list: each counted Reel (place + score), then tasks and every other source, then the total */
+function MathC(props: { d: FairPlay; lang: string; df: Intl.DateTimeFormat }) {
+  const { d } = props;
+  const tx = r10Tx(props.lang);
+  const th = props.lang === 'th';
+  const rows: { k: string; label: string; v: number }[] = (d.reel_rows || []).map((r) => ({
+    k: `r-${r.post_id}`, v: r.score,
+    label: (th ? r.place_th || r.place_en : r.place_en || r.place_th) || fmt(tx.mathReel, props.df.format(Date.parse(`${r.day}T12:00:00Z`))),
+  }));
+  const extra: [string, string, number][] = [
+    ['tasks', tx.fpTasks, d.tasks + d.ask_opens], ['award', tx.fpAward, d.ask_awards || 0], ['dtop', tx.fpTop, d.daily_top || 0],
+    ['dclimb', tx.fpClimb, d.daily_climb || 0], ['inv', tx.dInv, d.invites_shown ? d.invites : 0], ['lag', tx.fpLag, d.lag]];
+  for (const [k, label, v] of extra) if (v !== 0 || k === 'tasks') rows.push({ k, label, v });
+  return (
+    <div className="r10-mc" id="fpMathC">
+      {rows.map((r) => <div className="r10-mcr" key={r.k} data-k={r.k}><span>{r.label}</span><b>{r.v > 0 && r.k === 'lag' ? `+${r.v}` : r.v.toLocaleString("en-US")}</b></div>)}
+      <div className="r10-mct" id="fpMathTotal"><span>{tx.mathTotal}</span><b>{d.rings.toLocaleString("en-US")}</b></div>
+    </div>
+  );
+}
 export function FairPlaySheet(props: { lang: string; user: string; onClose: () => void; onProfile?: (id: string) => void; onHow?: () => void;
   onShare?: () => void; shareLabel?: string }) {
   const tx = r10Tx(props.lang);
@@ -526,15 +546,16 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
         <>
           <div className="r10-fph">
             <span>
-              <b id="fpTitle">{d.is_me ? fmt(tx.fpTitleMe, d.rings) : fmt(tx.fpTitle, d.first_name, d.rings)}</b>
-              <small>{d.rank ? fmt(tx.fpRank, d.rank) : tx.fpOpen}</small>
+              <b id="fpTitle">{d.is_me && d.reel_rows ? tx.mathTitle : d.is_me ? fmt(tx.fpTitleMe, d.rings) : fmt(tx.fpTitle, d.first_name, d.rings)}</b>
+              <small>{d.is_me && d.reel_rows ? fmt(tx.mathSub, d.first_name) : d.rank ? fmt(tx.fpRank, d.rank) : tx.fpOpen}</small>
             </span>
             {!d.is_me && props.onProfile ? <button type="button" className="r10-link sm" id="fpProfile" onClick={() => props.onProfile?.(d.user_id)}>{tx.fpProfile}</button> : null}
           </div>
-          {d.rings === 0 ? <p className="r10-note" id="fpNone">{tx.fpNone}</p> : (
+          {d.is_me && d.reel_rows ? <MathC d={d} lang={props.lang} df={df} /> : null}
+          {d.is_me && d.reel_rows ? null : d.rings === 0 ? <p className="r10-note" id="fpNone">{tx.fpNone}</p> : (
             <div className="r10-stack" aria-hidden="true">{parts.map((p) => <i key={p.key} className={`c-${p.key}`} style={{ width: `${(p.rings / total) * 100}%` }} />)}</div>
           )}
-          <div className="r10-fps">
+          <div className="r10-fps" hidden={!!(d.is_me && d.reel_rows)}>
             {d.likes_verified.n + d.likes_newer.n > 0 ? (
               <section className="r10-fpc" data-fp="likes">
                 <div className="r10-fpt"><span><i className="c-likes" />{tx.fpLikes}</span><b>{d.likes_verified.rings + d.likes_newer.rings}</b></div>
@@ -762,7 +783,21 @@ export function PhotoViewer(props: { lang: string; onComment?: (postId: string) 
  *  28 Nov (founder): the Kring rings (blue + pink, interlocked as in the logo) float inside the circle with a slow 3D tilt, and one
  *  thin pink light travels round the edge. CSS transforms/opacity only; paused when the orb is off screen or the app is in the
  *  background; still with "reduce motion". The rank (if any) is a small tag on the circle. */
-export function LeaderOrb(props: { lang: string; rank: number | null; connRank?: number | null; need: number | null; nextRank: number | null; state?: string | null; verified: boolean; onOpen: () => void; onFace: () => void; onWarm?: () => void }) {
+/** screen 01 D: how full the two orb rings are. Weekly = your Rings over the Rings you need for the next place (or the prize floor);
+ *  #1 = full. Connectors = active friends over the place above (or the 3-friend minimum). 0 = empty glowing track. */
+export function orbWeekFill(w: { me: { rank: number; rings: number } | null; gap: { rank: number | null; rings: number; target: { need: number } | null } | null } | null): number {
+  if (!w || !w.gap) return 0;
+  const rings = w.me?.rings ?? w.gap.rings ?? 0, rank = w.gap.rank ?? w.me?.rank ?? null;
+  if (rank === 1 && rings > 0) return 1;
+  const need = w.gap.target?.need;
+  return need != null && rings + need > 0 ? Math.max(0, Math.min(1, rings / (rings + need))) : 0;
+}
+export function orbConnFill(c: { min_active?: number; me: { rank: number | null; n: number; qualified: boolean; above: { n: number } | null } } | null): number {
+  if (!c || !c.me.n) return 0;
+  if (c.me.rank === 1 && c.me.qualified) return 1;
+  return Math.max(0, Math.min(1, c.me.above ? c.me.n / Math.max(1, c.me.above.n) : c.me.n / Math.max(c.me.n, c.min_active || 3)));
+}
+export function LeaderOrb(props: { lang: string; rank: number | null; connRank?: number | null; wFill?: number; cFill?: number; need: number | null; nextRank: number | null; state?: string | null; verified: boolean; onOpen: () => void; onFace: () => void; onWarm?: () => void }) {
   const tx = r10Tx(props.lang);
   const join = !props.verified;
   const line = join ? tx.orbFace
@@ -785,9 +820,17 @@ export function LeaderOrb(props: { lang: string; rank: number | null; connRank?:
   }, []);
   return (
     <button type="button" ref={ref} className={`r10-orb${join ? ' join' : ''}`} id="meOrb" data-still={still ? '1' : '0'}
-      aria-label={`${tx.orbLabel}${props.rank ? ` · #${props.rank}` : ''}`}
+      aria-label={`${tx.orbLabel}${props.rank ? ` · #${props.rank}` : ''}${line ? ` · ${line}` : ''}`}
       onPointerDown={props.onWarm} onClick={join ? props.onFace : props.onOpen}>
-      <span className={`r10-orbc${props.rank && !join ? ' r10-orbc-rk' : ''}`}>
+      <span className="r10-orbc">
+        {/* screen 01 D (founder pick): two thin glowing progress rings for every member: gold = weekly, pink = Connectors.
+            Unranked members see the empty tracks glowing softly. */}
+        <svg className="r10-orbd" viewBox="0 0 80 80" aria-hidden="true" focusable="false" data-w={Math.round((props.wFill ?? 0) * 100)} data-c={Math.round((props.cFill ?? 0) * 100)}>
+          <circle className="tk c" cx="40" cy="40" r="38" pathLength={100} />
+          <circle className="tk w" cx="40" cy="40" r="34" pathLength={100} />
+          {(props.cFill ?? 0) > 0 ? <circle className="pg c" cx="40" cy="40" r="38" pathLength={100} strokeDasharray={`${Math.max(3, Math.min(100, (props.cFill ?? 0) * 100))} 100`} /> : null}
+          {(props.wFill ?? 0) > 0 ? <circle className="pg w" cx="40" cy="40" r="34" pathLength={100} strokeDasharray={`${Math.max(3, Math.min(100, (props.wFill ?? 0) * 100))} 100`} /> : null}
+        </svg>
         <i className="r10-orbhl" aria-hidden="true" />
         <span className="r10-orb3d" aria-hidden="true">
           <i className="r10-orbsh" />
@@ -803,10 +846,13 @@ export function LeaderOrb(props: { lang: string; rank: number | null; connRank?:
             <path d="M18.05 12.57A7.5 7.5 0 0 1 15.3 16.14" fill="none" stroke="url(#r10OrbB)" strokeWidth="2.6" strokeLinecap="butt" />
           </svg>
         </span>
-        {props.rank && !join ? <b className="r10-orbrk">#{props.rank}</b> : null}
       </span>
       {/* rules v3 (29 Nov, screen 01 D): both boards under the orb */}
-      <small>{join ? tx.orbJoin : props.connRank ? `${props.rank ? `${props.lang === 'th' ? 'รายสัปดาห์' : 'Weekly'} #${props.rank} · ` : ''}${props.lang === 'th' ? 'คอนเนคเตอร์' : 'Conn.'} #${props.connRank}` : line || tx.orbLabel}</small>
+      <small id="meOrbLine">{join ? tx.orbJoin : props.rank || props.connRank ? (
+        <>{props.rank ? <span className="ow">{props.lang === 'th' ? 'รายสัปดาห์' : 'Weekly'} #{props.rank}</span> : null}
+          {props.rank && props.connRank ? ' · ' : null}
+          {props.connRank ? <span className="oc">{props.lang === 'th' ? 'คอนเนคเตอร์' : 'Conn.'} #{props.connRank}</span> : null}</>
+      ) : tx.orbNone}</small>
     </button>
   );
 }
@@ -916,7 +962,7 @@ const HTW = {
     ask1: 'Answer today’s Ask BKK question with a real tip', ask2: 'At 8pm the most helpful and the funniest answers win +{0} each', ask3: 'Up to {0} awards a week', askGo: 'Answer today’s question',
     invT: 'Bring a friend', invS: '+{0} at the face check · +{1} at their first post · up to {2} friends a week',
     inv1: 'Tap Invite a friend to share your personal link', inv2: 'Your friend signs up and does the 5-second face check: +{0}. Their first post: +{1} more', inv3: 'Up to {0} friends a week count on the weekly board. Active friends also count on Connectors', invGo: 'Invite a friend', invFine: 'Second accounts, look-alike faces and paid campaign links don’t count',
-    w50T: RISING_NAME.en, w50S: 'First {0} to {1} Rings this week get a ฿{2} Grab code', w501: 'Reach {0} Rings this week (all Rings count)', w502: 'The first {0} members to get there each win a ฿{1} Grab code', w503: 'Your prize shows in Rewards within about 5 minutes', w50Go: 'See the race',
+    w50T: RISING_NAME.en, w50S: 'New members: the first {0} to reach {1} Rings this week get a ฿{2} Grab code', w501: 'For members who joined Kring this week: reach {0} Rings in your first week (all Rings count)', w502: 'The first {0} new members to get there each win a ฿{1} Grab code', w503: 'Your prize shows in Rewards within about 5 minutes', w50Go: 'See the race',
     tabW: 'Weekly board', tabC: 'Connectors',
     shT: 'Share your post', shS: 'Each person who opens your link +{0} · likes +{1} · saves +{2} · travellers ×{3}',
     sh1: 'Tap Share and send your link to friends, your IG story or LINE', sh2: 'Each person who opens it gives +{0}, up to {1} a day', sh3: 'Likes +{0} and saves +{1}. Verified travellers count ×{2}',
@@ -935,7 +981,7 @@ const HTW = {
     ask1: 'ตอบคำถาม ถาม BKK ของวันนี้ด้วยทริคที่ใช้ได้จริง', ask2: 'ตอน 2 ทุ่ม คำตอบที่มีประโยชน์ที่สุดและฮาที่สุดได้ +{0}', ask3: 'ได้สูงสุด {0} รางวัลต่อสัปดาห์', askGo: 'ตอบคำถามวันนี้',
     invT: 'ชวนเพื่อนมาเล่น', invS: '+{0} ตอนสแกนหน้าผ่าน · +{1} ตอนโพสต์แรก · สูงสุด {2} คนต่อสัปดาห์',
     inv1: 'กด ชวนเพื่อน เพื่อแชร์ลิงก์ส่วนตัวของคุณ', inv2: 'เพื่อนสมัครและสแกนใบหน้า 5 วินาที ได้ +{0} โพสต์แรกของเพื่อนได้อีก +{1}', inv3: 'บอร์ดรายสัปดาห์นับได้สูงสุด {0} คนต่อสัปดาห์ เพื่อนที่ใช้งานจริงนับบนบอร์ดคอนเนคเตอร์ด้วย', invGo: 'ชวนเพื่อน', invFine: 'บัญชีที่สอง หน้าที่คล้ายกัน และลิงก์จากแคมเปญที่จ้างไม่นับ',
-    w50T: RISING_NAME.th, w50S: '{0} คนแรกที่ถึง {1} ริงในสัปดาห์นี้ รับโค้ด Grab ฿{2}', w501: 'เก็บให้ถึง {0} ริงในสัปดาห์นี้ (ริงทุกแบบนับหมด)', w502: '{0} คนแรกที่ถึง ได้โค้ด Grab ฿{1} คนละ 1 โค้ด', w503: 'รางวัลขึ้นในหน้ารางวัลภายในประมาณ 5 นาที', w50Go: 'ดูการแข่ง',
+    w50T: RISING_NAME.th, w50S: 'สมาชิกใหม่ {0} คนแรกที่ถึง {1} ริงในสัปดาห์นี้ รับโค้ด Grab ฿{2}', w501: 'สำหรับสมาชิกที่สมัครกริ๊ง!สัปดาห์นี้: เก็บให้ถึง {0} ริงในสัปดาห์แรก (ริงทุกแบบนับหมด)', w502: 'สมาชิกใหม่ {0} คนแรกที่ถึง ได้โค้ด Grab ฿{1} คนละ 1 โค้ด', w503: 'รางวัลขึ้นในหน้ารางวัลภายในประมาณ 5 นาที', w50Go: 'ดูการแข่ง',
     tabW: 'บอร์ดรายสัปดาห์', tabC: 'คอนเนคเตอร์',
     shT: 'แชร์โพสต์ของคุณ', shS: 'คนเปิดลิงก์ของคุณ คนละ +{0} · ไลก์ +{1} · เซฟ +{2} · นักท่องเที่ยว ×{3}',
     sh1: 'กดแชร์ แล้วส่งลิงก์ให้เพื่อน ลงสตอรี่ IG หรือ LINE', sh2: 'ทุกคนที่เปิดลิงก์ได้ +{0} สูงสุดวันละ {1} คน', sh3: 'ไลก์ +{0} เซฟ +{1} นักท่องเที่ยวที่ยืนยันแล้วนับ ×{2}',

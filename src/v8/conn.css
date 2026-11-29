@@ -139,3 +139,8 @@
 /* 30 Nov: the three pills may be wider than the title column between the back and (i) buttons: centre them on the screen instead */
 .v8-app-root .cn-tabs.three { position: relative; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 12px); }
 @media (max-width: 374px) { .v8-app-root .cn-tabs.three button { padding: 0 6px; font-size: 0.72rem; letter-spacing: -0.2px; } }
+/* 10 D: the friends-joined row in Activity */
+.v8-app-root .cn-act .n { display: flex; flex-direction: column; gap: 3px; }
+.v8-app-root .cn-actf { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
+.v8-app-root .cn-actf em { font-style: normal; font-weight: 700; font-size: .75rem; color: #FFC24D; }
+.v8-app-root .cn-hi { background: linear-gradient(90deg, #FF4FD8, #FF6FA8) !important; color: #fff !important; border: 0 !important; }

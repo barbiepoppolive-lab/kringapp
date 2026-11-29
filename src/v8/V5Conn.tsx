@@ -29,10 +29,11 @@ export function connTx(lang: string) {
     pinTop: (n: number) => `คุณอยู่อันดับ 1 · ${fmtN(n)} เพื่อน`,
     pin: (rk: number, n: number, more: number, to: number) => `คุณอยู่อันดับ ${rk} · ${fmtN(n)} เพื่อน · อีก ${fmtN(more)} ถึงอันดับ ${to}`,
     pinNone: 'ยังไม่มีเพื่อนที่ใช้งานจริง · ชวนคนแรกเลย',
-    yourSpot: 'ที่ของคุณ?', grab: (a: number) => `฿${a} Grab`, allTaken: (n: number) => `ครบ ${n} ที่นั่งแล้วสัปดาห์นี้`,
-    seatsLeft: (l: number, n: number) => `เหลือ ${l} จาก ${n} ที่นั่ง · ใครถึง 50 ริงก่อนได้ก่อน`, racing: 'กำลังลุ้นถึง 50', noRacers: 'ยังไม่มีใครบนบอร์ดสัปดาห์นี้',
+    yourSpot: 'ที่ของคุณ?', grab: (a: number) => `฿${a} Grab`, allTaken: (n: number) => `สมาชิกใหม่เท่านั้น · ครบ ${n} ที่นั่งแล้วสัปดาห์นี้`,
+    seatsLeft: (l: number, n: number) => `สมาชิกใหม่เท่านั้น · เหลือ ${l} จาก ${n} ที่นั่ง`, racing: 'สมาชิกใหม่ที่กำลังล่า 50 ริง', noRacers: 'ยังไม่มีสมาชิกใหม่บนบอร์ดสัปดาห์นี้',
+    riseOld: 'สำหรับสมาชิกที่สมัครสัปดาห์นี้ · ชวนเพื่อนมาร่วมล่า', openSeat: 'ที่นั่งว่าง',
     riseMe: (r: number, t: number) => `${fmtN(r)}/${t} · อีก ${fmtN(Math.max(0, t - r))} ริง`, riseWon: (a: number) => `ถึง 50 แล้ว · ได้โค้ด Grab ฿${a}`, riseFull: (r: number, t: number) => `${fmtN(r)}/${t} · ที่นั่งเต็มแล้วสัปดาห์นี้`,
-    riseRule: (n: number, t: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์ ได้โค้ด Grab คนละ 1 โค้ด ต้องสแกนหน้าผ่าน`,
+    riseRule: (n: number, t: number) => `สำหรับสมาชิกที่สมัครกริ๊ง!สัปดาห์นี้ สมาชิกใหม่ ${n} คนแรกที่ถึง ${t} ริง ได้โค้ด Grab คนละ 1 โค้ด ต้องสแกนหน้าผ่าน`,
     you: 'คุณ', invite: 'ชวนเพื่อน', empty: 'ยังไม่มีใครบนบอร์ดนักชวนเพื่อนสัปดาห์นี้ เป็นคนแรกเลย!',
     howTitle: 'วิธีชนะ', howWeekly: 'บอร์ดรายสัปดาห์', howHero: 'ชวนเพื่อนมากริ๊ง!',
     howSub: '4 คนที่มีเพื่อนใช้งานจริงมากที่สุดในสัปดาห์นี้ได้รางวัล',
@@ -44,7 +45,7 @@ export function connTx(lang: string) {
       `เพื่อนช่วยเพิ่มริงด้วย: +${f} ตอนสแกนหน้าผ่าน +${p} ตอนโพสต์แรก นับได้สูงสุด ${mx} คนต่อสัปดาห์`,
       'คะแนนเท่ากัน? ใครถึงก่อนชนะ ลิงก์จากแคมเปญที่จ้างไม่นับ'],
     prizesTop4: 'รางวัลคอนเนคเตอร์ · 4 อันดับแรก',
-    w50: RISING_NAME.th, w50Line: (n: number, a: number, t: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ รับโค้ด Grab ${baht(a)}`,
+    w50: RISING_NAME.th, w50Line: (n: number, a: number, t: number) => `สมาชิกใหม่ (สมัครสัปดาห์นี้) ${n} คนแรกที่ถึง ${t} ริง รับโค้ด Grab ${baht(a)}`,
     gotIt: 'เข้าใจแล้ว',
     invTitle: 'ชวนเพื่อนมาเล่น', invClose: 'บอร์ดปิดวันอาทิตย์ 23:59 น.',
     invStat: (n: number, rk: number | null) => `เพื่อนที่ใช้งานจริง ${fmtN(n)} คน${rk ? ` · คอนเนคเตอร์อันดับ ${rk}` : ''}`,
@@ -54,7 +55,7 @@ export function connTx(lang: string) {
     prizes: 'รางวัล', total: (t: number, w: number) => `รวม ${baht(t)} · ${w} รางวัล`, weeklyTop: (n: number) => `รายสัปดาห์ · ${n} อันดับ`, connTop: 'คอนเนคเตอร์ · 4 อันดับ',
     weeklyNote: (f: number) => `ที่นั่งรางวัลต้องมี ${f} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
     connNote: (d: number, a: number, r: number) => `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน ต้องมี ${a} คน + ริงของตัวเอง ${r} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
-    w50Card: (a: number) => `${RISING_NAME.th} · โค้ด Grab ${baht(a)}`, w50Sub: (n: number, t: number, left: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ · เหลือ ${left} จาก ${n}`,
+    w50Card: (a: number) => `${RISING_NAME.th} · โค้ด Grab ${baht(a)}`, w50Sub: (n: number, t: number, left: number) => `สมาชิกใหม่ ${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ · เหลือ ${left} จาก ${n}`,
     w50Got: 'คุณได้แล้ว! กดรับโค้ดด้านบน',
     soon: 'เร็วๆ นี้', cafeT: 'Kring Cafés', cafeS: 'ถ่ายรูปกับสติกเกอร์กริ๊ง รับริงเพิ่ม', nightT: 'Kring Night for Two', nightS: 'ค่ำคืนพิเศษสำหรับสองคน ให้ผู้ชนะอันดับต้นๆ',
     lwTitle: 'ผู้ชนะสัปดาห์ที่แล้ว', lwWeek: (w: string) => `สัปดาห์ ${w}`, both: 'ทั้งสองบอร์ด', lwFoot: 'ผู้ชนะทุกคนสแกนหน้าผ่านแล้ว รางวัลอยู่ในแอปที่หน้ารางวัล',
@@ -62,7 +63,7 @@ export function connTx(lang: string) {
     brought: (n: number) => `ชวนเพื่อนมากริ๊ง! ${fmtN(n)} คน`, won: (n: number) => `ชนะคอนเนคเตอร์ ${n} สัปดาห์`, superTag: 'Super Connector',
     sheetConn: (rk: number | null) => rk ? `คอนเนคเตอร์ · อันดับ ${rk}` : 'คอนเนคเตอร์', sheetW50: RISING_NAME.th,
     sheetW50Got: (a: number, left: number) => `คุณได้โค้ด Grab ${baht(a)} · เหลือ ${left} จาก 10 สิทธิ์`,
-    sheetW50Go: (t: number, left: number) => `10 คนแรกที่ถึง ${t} ริงได้รางวัล · เหลือ ${left}`, prizesGo: 'รางวัล',
+    sheetW50Go: (t: number, left: number) => `สมาชิกใหม่ 10 คนแรกที่ถึง ${t} ริงได้รางวัล · เหลือ ${left}`, prizesGo: 'รางวัล',
     more: (m: number, to: number) => `อีก ${m} ถึงอันดับ ${to}`,
     joinedLine: (n: number) => `เพื่อน ${fmtN(n)} คนสมัครผ่านคุณ`, joinedSub: 'เพื่อนที่ใช้งานจริงนับบนบอร์ดคอนเนคเตอร์ด้วย',
     friendsMath: (n: number, f: number, p: number) => `เพื่อน ${n} คน × (สแกนหน้า ${f} + โพสต์แรก ${p})`, friendsLbl: 'เพื่อน',
@@ -75,10 +76,11 @@ export function connTx(lang: string) {
     pinTop: (n: number) => `You’re #1 · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`}`,
     pin: (rk: number, n: number, more: number, to: number) => `You’re #${rk} · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`} · ${more} more to #${to}`,
     pinNone: 'No active friends yet · invite your first',
-    yourSpot: 'Your spot?', grab: (a: number) => `฿${a} Grab`, allTaken: (n: number) => `All ${n} seats taken this week`,
-    seatsLeft: (l: number, n: number) => `${l} of ${n} seats left · first to 50 Rings gets it`, racing: 'Racing to 50', noRacers: 'Nobody on the board yet this week',
+    yourSpot: 'Your spot?', grab: (a: number) => `฿${a} Grab`, allTaken: (n: number) => `New members only · all ${n} seats taken this week`,
+    seatsLeft: (l: number, n: number) => `New members only · ${l} of ${n} seats left`, racing: 'New members racing to 50', noRacers: 'No new members on the board yet this week',
+    riseOld: 'For members who joined this week · invite a friend to race', openSeat: 'Open seat',
     riseMe: (r: number, t: number) => `${fmtN(r)}/${t} · ${fmtN(Math.max(0, t - r))} to go`, riseWon: (a: number) => `Reached 50 · ฿${a} Grab code won`, riseFull: (r: number, t: number) => `${fmtN(r)}/${t} · all seats taken this week`,
-    riseRule: (n: number, t: number) => `The first ${n} to reach ${t} Rings this week each get a Grab code. Face check needed.`,
+    riseRule: (n: number, t: number) => `For members who joined Kring this week. The first ${n} new members to reach ${t} Rings each get a Grab code. Face check needed.`,
     you: 'You', invite: 'Invite a friend', empty: 'Nobody on the Connectors board yet this week. Be the first!',
     howTitle: 'How to win', howWeekly: 'Weekly board', howHero: 'Bring friends to Kring',
     howSub: 'The 4 members with the most active friends this week win.',
@@ -90,7 +92,7 @@ export function connTx(lang: string) {
       `Friends add Rings too: +${f} at the face check, +${p} at their first post. Up to ${mx} friends a week.`,
       'Tie? First to get there wins. Paid campaign links don’t count.'],
     prizesTop4: 'Connectors prizes · top 4',
-    w50: RISING_NAME.en, w50Line: (n: number, a: number, t: number) => `the first ${n} to reach ${t} Rings get a ${baht(a)} Grab code`,
+    w50: RISING_NAME.en, w50Line: (n: number, a: number, t: number) => `the first ${n} new members (joined this week) to reach ${t} Rings get a ${baht(a)} Grab code`,
     gotIt: 'Got it',
     invTitle: 'Bring your friends', invClose: 'Boards close Sunday 23:59',
     invStat: (n: number, rk: number | null) => `${n === 1 ? '1 active friend' : `${fmtN(n)} active friends`}${rk ? ` · #${rk} Connector` : ''}`,
@@ -100,7 +102,7 @@ export function connTx(lang: string) {
     prizes: 'Prizes', total: (t: number, w: number) => `Total ${baht(t)} · ${w} winners`, weeklyTop: (n: number) => `Weekly · top ${n}`, connTop: 'Connectors · top 4',
     weeklyNote: (f: number) => `A prize seat needs ${f} Rings. Ties: first to reach wins.`,
     connNote: (d: number, a: number, r: number) => `Active friend = joined via your link + passed face scan + did daily tasks on ${d} days. Need ${a} + ${r} Rings of your own. Ties: first to reach wins.`,
-    w50Card: (a: number) => `${RISING_NAME.en} · ${baht(a)} Grab code`, w50Sub: (n: number, t: number, left: number) => `First ${n} members to reach ${t} Rings this week · ${left} of ${n} left`,
+    w50Card: (a: number) => `${RISING_NAME.en} · ${baht(a)} Grab code`, w50Sub: (n: number, t: number, left: number) => `First ${n} new members to reach ${t} Rings this week · ${left} of ${n} left`,
     w50Got: 'You got it! Claim your code above',
     soon: 'Coming soon', cafeT: 'Kring Cafés', cafeS: 'Photo + Kring sticker = extra Rings', nightT: 'Kring Night for Two', nightS: 'A treat for two, for top winners',
     lwTitle: 'Last week’s winners', lwWeek: (w: string) => `Week of ${w}`, both: 'Both boards', lwFoot: 'All winners passed the face check. Prizes are in the app under Rewards.',
@@ -108,7 +110,7 @@ export function connTx(lang: string) {
     brought: (n: number) => `Brought ${fmtN(n)} ${n === 1 ? 'friend' : 'friends'} to Kring`, won: (n: number) => `Won Connectors ${n} ${n === 1 ? 'week' : 'weeks'}`, superTag: 'Super Connector',
     sheetConn: (rk: number | null) => rk ? `Kring Connectors · #${rk}` : 'Kring Connectors', sheetW50: RISING_NAME.en,
     sheetW50Got: (a: number, left: number) => `You got a ${baht(a)} Grab code · ${left} of 10 left`,
-    sheetW50Go: (t: number, left: number) => `First to ${t} Rings win · ${left} of 10 left`, prizesGo: 'Prizes',
+    sheetW50Go: (t: number, left: number) => `New members: first to ${t} Rings win · ${left} of 10 left`, prizesGo: 'Prizes',
     more: (m: number, to: number) => `${m} more to #${to}`,
     joinedLine: (n: number) => `${fmtN(n)} ${n === 1 ? 'friend' : 'friends'} joined through you`, joinedSub: 'Active ones also count on Connectors',
     friendsMath: (n: number, f: number, p: number) => `${n} ${n === 1 ? 'friend' : 'friends'} × (${f} face check + ${p} first post)`, friendsLbl: 'Friends',
@@ -271,10 +273,13 @@ export function useRising50(uid: string | null | undefined, on: boolean): KxRisi
   }, [uid, on]);
   return d;
 }
+/** m267 (founder 30 Nov): Rising 50 is for members who joined this board week; older members get a friendly line + invite */
+export const riseOld = (d: KxRising50 | null): boolean => !!d && !!d.new_only && d.me.is_new === false && !d.me.won;
 export function risePin(lang: string, d: KxRising50 | null): string {
   const T = connTx(lang);
   if (!d) return '';
   if (d.me.won) return T.riseWon(d.amount);
+  if (riseOld(d)) return T.riseOld;
   if (d.full) return T.riseFull(d.me.rings, d.target);
   return T.riseMe(d.me.rings, d.target);
 }
@@ -299,7 +304,7 @@ export function Rising50Board(props: { lang: string; d: KxRising50 | null; onPer
         ) : (
           <button type="button" className="kx-row bx-row seat" data-rank={i + 1} data-seat="open" key={`o${i}`} onClick={props.onPost}>
             <span className="n">{i + 1}</span><i className="kx-plus" aria-hidden="true"><PlusIcon /></i>
-            <span className="bx-rt"><span className="t">{T.yourSpot}</span></span>
+            <span className="bx-rt"><span className="t">{riseOld(d) ? T.openSeat : T.yourSpot}</span></span>
             <span className="kx-pz rs-pz">{T.grab(d.amount)}</span>
           </button>
         ))}
@@ -434,7 +439,7 @@ export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: n
       )}
       <div className={`cn-w50${w50.mine ? ' got' : ''}`} id="cnW50" data-left={w50.left}>
         <i aria-hidden="true">⚡</i>
-        <span><b>{T.w50Card(w50.amount)}</b><small>{w50.mine ? T.w50Got : T.w50Sub(w50.slots, w50.target, w50.left)}</small></span>
+        <span><b>{T.w50Card(w50.amount)}</b><small>{w50.mine ? T.w50Got : w50.new === false ? T.riseOld : T.w50Sub(w50.slots, w50.target, w50.left)}</small></span>
       </div>
     </div>
   );
@@ -459,7 +464,7 @@ export function ConnSheetRows(props: { lang: string; d: KxConnMe | null; onInvit
       <button type="button" className="mc-row" id="meSheetW50" onClick={props.onPrizes}>
         <span className="mc-e" aria-hidden="true">⚡</span>
         <span className="mc-t"><b>{T.sheetW50}{d.w50.mine ? ' ✓' : ''}</b>
-          <small>{d.w50.mine ? T.sheetW50Got(d.w50.amount, d.w50.left) : T.sheetW50Go(d.w50.target, d.w50.left)}</small></span>
+          <small>{d.w50.mine ? T.sheetW50Got(d.w50.amount, d.w50.left) : d.w50.new === false ? T.riseOld : T.sheetW50Go(d.w50.target, d.w50.left)}</small></span>
         <span className="mc-go">{T.prizesGo}<i aria-hidden="true">›</i></span>
       </button>
     </>
@@ -550,6 +555,35 @@ export function ComingSoon(props: { lang: string }) {
         <div className="cs-card"><div className="cs-ph cs-cafe" /><i className="cs-stk" aria-hidden="true" /><div className="cs-cap"><b>{T.cafeT}</b><small>{T.cafeS}</small></div></div>
         <div className="cs-card"><div className="cs-ph cs-roof" /><div className="cs-cap"><b>{T.nightT}</b><small>{T.nightS}</small></div></div>
       </div>
+    </div>
+  );
+}
+
+// ───── 10 D (founder pick, with 10 B): the Activity row = the newest friend who joined through me, the faces of all my friends this week, my Connectors place ─────
+export function ConnActivityRow(props: { lang: string; d: KxConnMe | null; onPerson: (id: string) => void; ago: (iso: string) => string }) {
+  const { lang, d } = props;
+  useBoardPhotosVer();
+  const fr = (d?.friends || []).filter((f) => f.this_week).sort((a, b) => Date.parse(b.joined_at) - Date.parse(a.joined_at));
+  if (!d || !fr.length) return null;
+  const th = lang === 'th';
+  const last = fr[0];
+  const rk = d.me.n ? d.me.rank : null;
+  const more = rk && rk > 1 && d.me.above ? Math.max(1, d.me.above.n - d.me.n + 1) : null;
+  const head = th
+    ? `🎉 ${last.first_name} สมัครผ่านคุณแล้ว${rk ? ` · ตอนนี้คุณเป็นคอนเนคเตอร์อันดับ ${rk}${more ? ` อีก ${more} เพื่อนถึงอันดับ ${rk - 1}` : ''}` : ''}`
+    : `🎉 ${last.first_name} joined through you${rk ? ` · you’re now #${rk} Connector${more ? `, ${more} more ${more === 1 ? 'friend' : 'friends'} to #${rk - 1}` : ''}` : ''}`;
+  const sub = th ? `เพื่อน ${fmtN(fr.length)} คน${rk ? ` · คอนเนคเตอร์อันดับ ${rk}` : ''}` : `${fmtN(fr.length)} ${fr.length === 1 ? 'friend' : 'friends'}${rk ? ` · #${rk} Connector` : ''}`;
+  const ph = boardPhoto(last.user_id, last.pv);
+  return (
+    <div className="li new cn-act" id="actConnRow" data-activity="friend_join">
+      <button type="button" className="av" aria-label={last.first_name} onClick={() => props.onPerson(last.user_id)}>
+        <i className="kx-av" style={{ width: 44, height: 44, ...(ph ? { backgroundImage: `url('${ph}')` } : {}) }} aria-hidden="true">{ph ? '' : last.first_name.charAt(0).toUpperCase()}</i>
+      </button>
+      <button type="button" className="who" onClick={() => props.onPerson(last.user_id)}>
+        <span className="n">{head}<small>{props.ago(last.joined_at)}</small>
+          <span className="cn-actf"><Faces faces={fr.map((f) => ({ user_id: f.user_id, pv: f.pv }))} n={fr.length} size={20} /><em>{sub}</em></span></span>
+      </button>
+      <button type="button" className="pb cn-hi" id="actSayHi" onClick={() => props.onPerson(last.user_id)}>{th ? 'ทักทาย' : 'Say hi'}</button>
     </div>
   );
 }

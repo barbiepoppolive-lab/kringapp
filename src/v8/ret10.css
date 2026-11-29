@@ -341,3 +341,23 @@
 .v8-app-root .r10-pvact #r10PvSave.on svg { fill: #f4f1fa; }
 
 .v8-app-root .r10-phwhy { color: #ff8a8a; font-weight: 600; }
+
+/* screen 01 D (founder pick, 30 Nov): two thin glowing progress rings around the orb, for every member (gold = weekly, pink = Connectors) */
+.v8-app-root .r10-orbd { position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px; transform: rotate(-90deg); overflow: visible; pointer-events: none; }
+.v8-app-root .r10-orbd circle { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.v8-app-root .r10-orbd .tk.w { stroke: rgba(255,200,110,.22); filter: drop-shadow(0 0 2.5px rgba(255,190,90,.45)); }
+.v8-app-root .r10-orbd .tk.c { stroke: rgba(255,90,190,.2); filter: drop-shadow(0 0 2.5px rgba(255,80,190,.4)); }
+.v8-app-root .r10-orbd .pg.w { stroke: #FFC24D; filter: drop-shadow(0 0 3px rgba(255,190,80,.85)); }
+.v8-app-root .r10-orbd .pg.c { stroke: #FF4FB8; filter: drop-shadow(0 0 3px rgba(255,79,184,.85)); }
+.v8-app-root .r10-orb small .ow { color: #FFC24D; font-weight: 800; }
+.v8-app-root .r10-orb small .oc { color: #FF7ACB; font-weight: 800; }
+.v8-app-root .r10-orb:has(.r10-orbd) .r10-orbc { box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.v8-app-root .r10-orb:has(.r10-orbd) { gap: 12px; }
+
+/* screen 08 C: See the math = one plain list, then the total */
+.v8-app-root .r10-mc { margin: 6px 0 4px; }
+.v8-app-root .r10-mcr { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px solid rgba(255,255,255,.08); font: 600 .9375rem/1.3 var(--rv-f, system-ui); color: #F4F1FA; }
+.v8-app-root .r10-mcr span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .r10-mcr b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.v8-app-root .r10-mct { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.07); font: 800 1rem/1.2 var(--rv-f, system-ui); color: #fff; }
+.v8-app-root .r10-mct b { font-size: 1.5rem; color: #FFC24D; font-variant-numeric: tabular-nums; }

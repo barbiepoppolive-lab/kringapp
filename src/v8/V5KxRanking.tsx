@@ -21,7 +21,7 @@ import { FairPlaySheet, NewcomersLeague } from './V5Ret10';
 import { dailyStore, openHowItWorks, r10Tx } from './ret10';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { lineOut, refCode } from './invite';
-import { ConnBoard, ConnHowSheet, connPin, connTx, risePin, risingName, Rising50Board, useConn, useRising50 } from './V5Conn';
+import { ConnBoard, ConnHowSheet, connPin, connTx, riseOld, risePin, risingName, Rising50Board, useConn, useRising50 } from './V5Conn';
 import { boardMoment, displayCode, cardBlob, cardCaption, cardLink, linkCopiedToast, shareCard, storyButtonLabel, storyFileName, type ShareCard } from './rankStory';
 
 type Tx = (en: string) => string;
@@ -503,7 +503,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
         <button type="button" className="bx-i" id="kxWinOpen" aria-label={L('How to win')} onClick={() => (tab === 1 || tab === 2 ? setConnHow(true) : props.onHtw ? props.onHtw() : daily?.on ? openHowItWorks('board') : wr ? setWin(true) : setHow(true))}><InfoIcon /></button>
       </div>
       {/* 30 Nov (sheet 02): no daily top-3 bar on the board; the daily bonus rule stays in the ⓘ How it works sheet */}
-      {tab === 2 ? <Rising50Board lang={lang} d={rise} onPerson={(id) => props.onPerson(id)} onPost={props.onPost} /> : tab === 1 ? <ConnBoard lang={lang} d={conn} onPerson={(id) => props.onPerson(id)} onInvite={() => props.onInviteFriend?.()} /> : data === null && !err ? <BoardSkeleton /> : err ? <p className="kx-empty pad">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : (
+      {tab === 2 ? <Rising50Board lang={lang} d={rise} onPerson={(id) => props.onPerson(id)} onPost={riseOld(rise) ? () => props.onInviteFriend?.() : props.onPost} /> : tab === 1 ? <ConnBoard lang={lang} d={conn} onPerson={(id) => props.onPerson(id)} onInvite={() => props.onInviteFriend?.()} /> : data === null && !err ? <BoardSkeleton /> : err ? <p className="kx-empty pad">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : (
         <>
           <div className="bx-pod" id="kxPodium">
             <i className="bx-aura" aria-hidden="true" />
@@ -552,12 +552,18 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
               <div className="bx-you" id="rsMeRow" data-rings={rise?.me.rings ?? ''}>
                 <span className="rka-meph bx-ra me"><Av photo={props.myPhoto} name={props.myName} size={42} /></span>
                 <span className="t"><span className="l1" id="rsMeNext">{risePin(lang, rise)}</span>
-                  {rise && !rise.me.won ? <span className="bx-bar" id="rsMeBar" data-pct={Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target)))}><i style={{ width: `${Math.max(4, Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target))))}%` }} /></span> : null}</span>
+                  {rise && !rise.me.won && !riseOld(rise) ? <span className="bx-bar" id="rsMeBar" data-pct={Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target)))}><i style={{ width: `${Math.max(4, Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target))))}%` }} /></span> : null}</span>
               </div>
             ) : null}
-            <button type="button" className="bx-cta post" id="rsPostCta" onClick={props.onPost}>
-              <span className="ic"><PlusIcon /></span><span className="tx">{postLabel}</span>
-            </button>
+            {riseOld(rise) ? (
+              <button type="button" className="bx-cta share" id="rsInviteCta" onClick={() => props.onInviteFriend?.()}>
+                <span className="ic"><ShareIcon /></span><span className="tx">{CT.invite}</span>
+              </button>
+            ) : (
+              <button type="button" className="bx-cta post" id="rsPostCta" onClick={props.onPost}>
+                <span className="ic"><PlusIcon /></span><span className="tx">{postLabel}</span>
+              </button>
+            )}
           </>
         ) : tab === 1 ? (
           <>

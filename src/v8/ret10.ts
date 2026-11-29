@@ -46,6 +46,8 @@ export interface FairPlay {
   rules_adjust: number; tasks: number; ask_opens: number; ask_awards?: number; daily_top?: number; daily_climb?: number; invites: number; invites_shown: boolean; lag: number;
   weights: { like: number; save: number; open: number; mult: number };
   days: { day: string; reels: number; tasks: number; bonus?: number; invites: number }[];
+  /** m268 (screen 08 C): each counted Reel with its place and score */
+  reel_rows?: { post_id: string; day: string; score: number; place_en: string | null; place_th: string | null; area: string | null }[];
 }
 export interface Newcomers {
   week_start: string; ends_at: string; mine_new: boolean; top: number;
@@ -217,6 +219,7 @@ const EN = {
   fpDays: 'See day by day', fpDaysHide: 'Hide days', fpProfile: 'View profile', fpMember: 'A member', fpSame: 'Same math for everyone.',
   fpShare: 'Share my Reel · each open +5', fpNone: 'No Rings yet this week.', fpReels: 'Best Reel of each day counts', fpMore: '{0} more Reels not counted (one per day counts)', fpMore1: '1 more Reel not counted (one per day counts)',
   dReels: 'Reels', dTasks: 'Tasks', dInv: 'Friends',
+  mathTitle: 'See the math', mathSub: '{0} · this week', mathTotal: 'Weekly Rings', mathReel: 'Reel · {0}',
   // 10
   ncTitle: 'Newcomers league', ncSub: 'Only members who joined this week · top 3 get the Rising Local tag', ncTo: '{0} Rings to #{1}', ncTop: 'You’re #1 of the newcomers',
   // m228 daily bonuses
@@ -274,6 +277,7 @@ const TH: Tx = {
   fpDays: 'ดูทีละวัน', fpDaysHide: 'ซ่อนรายวัน', fpProfile: 'ดูโปรไฟล์', fpMember: 'สมาชิก', fpSame: 'คิดแบบเดียวกันทุกคน',
   fpShare: 'แชร์รีลของฉัน · เปิดครั้งละ +5', fpNone: 'สัปดาห์นี้ยังไม่มีริง', fpReels: 'นับรีลที่ดีที่สุดของแต่ละวัน', fpMore: 'อีก {0} รีลไม่นับ (นับวันละ 1 รีล)', fpMore1: 'อีก 1 รีลไม่นับ (นับวันละ 1 รีล)',
   dReels: 'รีล', dTasks: 'ภารกิจ', dInv: 'เพื่อน',
+  mathTitle: 'ที่มาของริง', mathSub: '{0} · สัปดาห์นี้', mathTotal: 'ริงประจำสัปดาห์', mathReel: 'รีล · {0}',
   ncTitle: 'ลีกน้องใหม่', ncSub: 'เฉพาะคนที่เข้าร่วมสัปดาห์นี้ · 3 อันดับแรกได้ป้าย ดาวรุ่ง', ncTo: 'อีก {0} ริงถึงอันดับ {1}', ncTop: 'คุณคืออันดับ 1 ของน้องใหม่',
   // m228 daily bonuses
   dtTitle: 'ท็อป 3 วันนี้', dtSub: 'รับโบนัสตอน 23:59', dtEmpty: 'ติดท็อป 3 วันนี้: เก็บให้ได้ {0} ริง', dtWon: 'ผู้ชนะเมื่อคืน', dtWonSub: 'โบนัสรอบต่อไป 23:59',

@@ -25,7 +25,7 @@ describe('Rising 50 board (30 Nov)', () => {
   });
   it('all 10 seats filled: says so', () => {
     const { container } = render(<Rising50Board lang="en" d={rise(10)} onPerson={() => undefined} onPost={() => undefined} />);
-    expect(container.textContent).toContain('All 10 seats taken this week');
+    expect(container.textContent).toContain('New members only · all 10 seats taken this week');
     expect(container.querySelectorAll('[data-seat="open"]').length).toBe(0);
   });
   it('Thai mode is Thai only', () => {
@@ -34,6 +34,27 @@ describe('Rising 50 board (30 Nov)', () => {
     expect(container.textContent).not.toMatch(/Your spot|seats left|Racing/);
   });
   it('own progress line: 32/50 · 18 to go', () => { expect(risePin('en', rise(1))).toBe('32/50 · 18 to go'); });
+  // m267 (founder 30 Nov 03:08 IST): Rising 50 is for members who joined this board week only
+  const newOnly = (isNew: boolean): KxRising50 => ({ ...rise(3), new_only: true, me: { rings: 32, won: false, on_board: true, is_new: isNew } });
+  it('new member: own progress, "Your spot?" seats, "New members only" subtitle', () => {
+    expect(risePin('en', newOnly(true))).toBe('32/50 · 18 to go');
+    const { container } = render(<Rising50Board lang="en" d={newOnly(true)} onPerson={() => undefined} onPost={() => undefined} />);
+    expect(container.textContent).toContain('New members only · 7 of 10 seats left');
+    expect(container.textContent).toContain('Your spot?');
+  });
+  it('older member: friendly line instead of progress, seats say "Open seat", taps invite', () => {
+    expect(risePin('en', newOnly(false))).toBe('For members who joined this week · invite a friend to race');
+    expect(risePin('th', newOnly(false))).toBe('สำหรับสมาชิกที่สมัครสัปดาห์นี้ · ชวนเพื่อนมาร่วมล่า');
+    let invited = 0;
+    const { container } = render(<Rising50Board lang="en" d={newOnly(false)} onPerson={() => undefined} onPost={() => { invited++; }} />);
+    expect(container.textContent).toContain('Open seat');
+    expect(container.textContent).not.toContain('Your spot?');
+    (container.querySelector('[data-seat="open"]') as HTMLButtonElement).click();
+    expect(invited).toBe(1);
+  });
+  it('before m267 is live (no new_only flag) nothing changes for anyone', () => {
+    expect(risePin('en', { ...rise(1), me: { rings: 32, won: false, on_board: true, is_new: false } })).toBe('32/50 · 18 to go');
+  });
 });
 describe('Connectors prize seats (30 Nov)', () => {
   it('nobody qualified: the 4 prize seats still show ฿400 / ฿250 / ฿150 / ฿100 with Your spot?', () => {

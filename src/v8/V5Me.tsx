@@ -752,7 +752,8 @@ export function ActivitySheet(props: { L: Tx; Lf: Txf; rows: V5Activity[] | null
   onFollowBack: (id: string) => Promise<void>; onPerson: (id: string) => void; onReel: (id: string) => void; seenAt?: string; onMarkRead?: () => void;
   /** 0189: a 'comment' line opens that Reel's comments */ onComments?: (postId: string) => void;
   /** 0182: the friend-verify line is in the app's language only */ lang?: string;
-  /** m213: an 'ask_reply' line opens that Ask BKK question */ onAsk?: (postId: string) => void }) {
+  /** m213: an 'ask_reply' line opens that Ask BKK question */ onAsk?: (postId: string) => void;
+  /** 10 D (30 Nov): the friends-joined row on top (rendered by the caller) */ topRow?: (ago: (iso: string) => string) => React.ReactNode }) {
   const { L, Lf } = props;
   // 0182: today's friend-verify line counts as today's one showing (My Reel stats then stays quiet)
   useEffect(() => {
@@ -807,6 +808,7 @@ export function ActivitySheet(props: { L: Tx; Lf: Txf; rows: V5Activity[] | null
         <b>{L('Activity')}</b>
         {unread && rows.length ? <button type="button" className="kme-mark" id="activityMarkRead" onClick={() => { setSeen(rows[0].at); props.onMarkRead?.(); }}>{L('Mark all read')}</button> : null}
       </div>
+      {props.topRow ? <div className="kme-list" id="activityTop">{props.topRow((iso) => ago(L, Lf, iso))}</div> : null}
       {props.rows === null ? <p className="kme-empty">…</p> : rows.length === 0 ? (
         <p className="kme-empty" id="activityEmpty">{L('Nothing yet. Follows, likes and rewards show up here.')}</p>
       ) : (
