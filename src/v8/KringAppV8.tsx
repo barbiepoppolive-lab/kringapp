@@ -4161,6 +4161,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (link.ask) { setSheet(null); setTab('feed'); setAskOpenThread(link.ask); pickFeedMode('ask'); return; }   // m213
     if (link.tab) setTab(link.tab);
     if (link.rewards && live) { setKxReady(false); setSheet('rewards'); void kxLoadRewards(); }
+    if (link.ranking && live) setSheet('ranking');   // rules v3: Sunday countdown push
   };
   // a ding tapped while Kring is open: the service worker focuses this window and sends the link (no reload)
   const openPushLinkRef = useRef(openPushLink);
@@ -4173,11 +4174,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => sw.removeEventListener('message', on);
   }, []);
   // a ding tapped while Kring was closed opens /app/?tab=me&open=rewards: the rewards page once the member is signed in
-  const pushOpenRef = useRef<boolean>((() => { try { return new URLSearchParams(location.search).get('open') === 'rewards'; } catch { return false; } })());
+  const pushOpenRef = useRef<string | null>((() => { try { const o = new URLSearchParams(location.search).get('open'); return o === 'rewards' || o === 'ranking' ? o : null; } catch { return null; } })());
   useEffect(() => {
     if (!pushOpenRef.current || !live || !signedIn || !v5Uid) return;
-    pushOpenRef.current = false;
-    openPushLink({ rewards: true });
+    const o = pushOpenRef.current;
+    pushOpenRef.current = null;
+    openPushLink(o === 'ranking' ? { ranking: true } : { rewards: true });
   }, [live, signedIn, v5Uid]);   // eslint-disable-line react-hooks/exhaustive-deps
   // 22 Nov: kringapp.com/app/?open=share → the Share & win Rings sheet once signed in with a card (signed out: sign-in first)
   const shareOpenRef = useRef<boolean>((() => { try { return new URLSearchParams(location.search).get('open') === 'share'; } catch { return false; } })());

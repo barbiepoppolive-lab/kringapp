@@ -185,7 +185,7 @@ export const pushAskWrite = writeAsk;
 export const PUSH_ASK_EVENT = ASK_EVENT;
 
 /** A link from a ding → what the app should do (pure; used by the service-worker message and on start). */
-export interface PushLink { tab?: 'feed' | 'people' | 'deals' | 'me'; rewards?: boolean; reel?: string; /** m213 */ ask?: string }
+export interface PushLink { tab?: 'feed' | 'people' | 'deals' | 'me'; rewards?: boolean; reel?: string; /** m213 */ ask?: string; /** rules v3 */ ranking?: boolean }
 export function parsePushLink(url: string): PushLink | null {
   let u: URL;
   try { u = new URL(url, 'https://kringapp.com'); } catch { return null; }
@@ -194,6 +194,7 @@ export function parsePushLink(url: string): PushLink | null {
   const t = u.searchParams.get('tab');
   if (t && ['feed', 'people', 'deals', 'me'].includes(t)) out.tab = t as PushLink['tab'];
   if (u.searchParams.get('open') === 'rewards') out.rewards = true;
+  if (u.searchParams.get('open') === 'ranking') out.ranking = true;   // rules v3: Sunday countdown → the boards
   const r = u.searchParams.get('reel');
   if (r && /^[0-9a-f-]{36}$/.test(r)) { out.reel = r; out.tab = 'feed'; }
   const a = u.searchParams.get('ask');   // m213: the evening summary opens an Ask BKK question
