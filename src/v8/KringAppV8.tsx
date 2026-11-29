@@ -3167,6 +3167,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [b5Open, setB5Open] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [photoIntro, setPhotoIntro] = useState(() => !photoIntroSeen());   // m242: one-time intro to the photo of the day
+  // 30 Nov (re-audit build 4): opened through a rule button (How to win, FAQ, Connectors how-to) or a /rules deep link (?go=) → land on the task:
+  // no one-time intros, coach marks or push/install asks this visit. Nothing is marked seen, so they come on the next normal open.
+  const [ctaQuiet, setCtaQuiet] = useState(() => { try { return !!new URLSearchParams(location.search).get('go'); } catch { return false; } });
   const [attnBubble, setAttnBubble] = useState(false);
   useEffect(() => { const on = (e: Event) => setAttnBubble(!!(e as CustomEvent<boolean>).detail); window.addEventListener('kr8:attn-bubble', on); return () => window.removeEventListener('kr8:attn-bubble', on); }, []);
   useEffect(() => { const on = () => setPhotoOpen(true); window.addEventListener(PHOTO_OPEN, on); return () => window.removeEventListener(PHOTO_OPEN, on); }, []);
@@ -3187,6 +3190,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => window.removeEventListener('kr8:htwgo', f);
   }, []);
   const htwAct = (a: HtwAct, arg?: string | null) => {
+    setCtaQuiet(true);
     if (a === 'tasks') { setSheet(null); setMeTasks(true); return; }
     if (a === 'top' || a === 'weekly') { openBoard('weekly'); return; }
     if (a === 'conn') { openBoard('conn'); return; }
@@ -3347,7 +3351,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     } catch { void openProfile(id); }
   };
   const coachTry = (due: CoachKey[], find: (k: CoachKey) => { el: Element | null | undefined; text: string }) => {
-    if (!live || coachSpot) return;
+    if (!live || coachSpot || ctaQuiet) return;
     const st = coachRef.current;
     const key = coachPick(st, due.filter((k) => coachDue(st, k, { sheetOpen: false, onScreen: false })));
     if (!key) return;
@@ -3792,7 +3796,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     kxRefCard(code).then((c) => {
       if (dead) return;
       if (!c || !c.name) { fallback(); return; }
-      setIvInviter({ name: c.name, photo: c.photo || null });
+      setIvInviter({ name: c.name, photo: c.photo || null, friends: (c.friends || []).filter((f) => f && f.name && f.photo).slice(0, 2), friendsN: c.friends_n || 0 });
       if (inviteSeen(code)) setIvMode('bar'); else { markInviteSeen(code); setIvMode('card'); }
     }).catch(fallback);
     return () => { dead = true; };
@@ -4923,7 +4927,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} faces={[]} onLook={() => setIvMode('bar')}
+            <InviteWelcome lang={lang} inviter={ivInviter} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSheet('signin'); }} />
           ) : tab === 'feed' ? (
             <InviteBar lang={lang} inviter={ivInviter} onFallback={() => { setSignInNotice(''); setSheet('signin'); }} />
@@ -8107,23 +8111,23 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             )}
           </div>
         )}
-        {live && (!sheet || installAsking) && <A2HSBanner L={L} blocked={['preparing', 'uploading', 'saving'].includes(reelStage) || pushOptOpen} onClose={installAskDone} />}
+        {live && (!sheet || installAsking) && <A2HSBanner L={L} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage) || pushOptOpen} onClose={installAskDone} />}
         {live && <EscapeScreen L={L} lang={lang} liff={isLiffOpen(typeof location === 'undefined' ? '' : location.search, typeof navigator === 'undefined' ? '' : navigator.userAgent)} signedIn={signedIn} authReady={v5AuthReady} />}
         {live && signedIn && !!v5Card && !isGenderV(v5Card.gender) && !pplAsk && !sheet && !goPlayer && !installAsking && !pushOptOpen && !buildOpen && !photoOpen
           && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
           <GenderAskSheet L={L} toast={showToast}
             onSaved={(g, sh) => setV5Card((c) => (c ? { ...c, gender: g, show_gender: sh } : c))} />
         )}
-        {live && signedIn && !!v5Card && photoIntro && !!(meProfile?.verified || v5Card?.verified) && isGenderV(v5Card.gender) && tab === 'feed' && !sheet && !goPlayer
+        {live && signedIn && !!v5Card && photoIntro && !ctaQuiet && !!(meProfile?.verified || v5Card?.verified) && isGenderV(v5Card.gender) && tab === 'feed' && !sheet && !goPlayer
           && !installAsking && !pushOptOpen && !buildOpen && !photoOpen && !ivMode && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
           <PhotoIntroSheet lang={lang} onClose={() => setPhotoIntro(false)} onGo={() => { setPhotoIntro(false); openPhotoSheet(); }} />
         )}
         {live && signedIn && !!v5Card && (
           <PushOptInHost lang={lang} toast={showToast} onOpenChange={setPushOptOpen}
-            blocked={!!sheet || !!goPlayer || installAsking || buildOpen || photoOpen || !isGenderV(v5Card.gender) || (photoIntro && !!(meProfile?.verified || v5Card?.verified) && tab === 'feed') || ['preparing', 'uploading', 'saving'].includes(reelStage)} />
+            blocked={ctaQuiet || !!sheet || !!goPlayer || installAsking || buildOpen || photoOpen || !isGenderV(v5Card.gender) || (photoIntro && !!(meProfile?.verified || v5Card?.verified) && tab === 'feed') || ['preparing', 'uploading', 'saving'].includes(reelStage)} />
         )}
         {live && signedIn && !!v5Card && isGenderV(v5Card.gender) && !sheet && !goPlayer && !installAsking && !pushOptOpen && (
-          <PushAskCard L={L} lang={lang} toast={showToast} onInstallHelp={openInstallSheet} blocked={['preparing', 'uploading', 'saving'].includes(reelStage)} />
+          <PushAskCard L={L} lang={lang} toast={showToast} onInstallHelp={openInstallSheet} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage)} />
         )}
         {updateReady ? <button type="button" className="kr-upd" id="appUpdate" onClick={() => location.reload()}>{L('New update · tap to refresh')}</button> : null}
         {sheet === 'standhow' && standHowDeal && (

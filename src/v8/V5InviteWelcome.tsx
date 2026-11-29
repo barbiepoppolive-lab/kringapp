@@ -10,7 +10,15 @@ import './inviteWelcome.css';
 import { useJoinGo } from './JoinPrompt';
 import { v5LogClient } from './v5Live';
 
-export type Inviter = { name: string; photo: string | null };
+export type Inviter = { name: string; photo: string | null; /** m270: friends who joined through this link (face-verified, first name + photo) */ friends?: { name: string; photo: string | null }[]; friendsN?: number };
+/** 12 C: "Meaw, Ari and 2 more friends joined through Nut"; 1 friend: "Meaw joined through Nut"; none: '' (the card shows just the inviter) */
+export function joinedLine(lang: 'th' | 'en', inv: Inviter): string {
+  const fr = (inv.friends || []).map((f) => inviterShort(f.name)).filter(Boolean).slice(0, 2);
+  if (!fr.length) return '';
+  const n = Math.max(inv.friendsN || 0, fr.length), more = n - fr.length, who = inviterShort(inv.name);
+  if (lang === 'th') return `${fr.join(', ')}${more > 0 ? ` และเพื่อนอีก ${more} คน` : ''} สมัครผ่าน ${who} แล้ว`;
+  return `${fr.join(fr.length === 2 && more <= 0 ? ' and ' : ', ')}${more > 0 ? ` and ${more} more ${more === 1 ? 'friend' : 'friends'}` : ''} joined through ${who}.`;
+}
 type Tx = { k: (n: string) => string; h: string; s: string; ok: string; line: string; google: string; look: string; fine: string; bar: string; close: string; pill: (n: string) => string };
 const TX: Record<string, Tx> = {
   en: { k: (n) => `An invitation from ${n}`, h: 'Come be friends on Kring!', s: 'The app for new friends in Bangkok. Watch Reels from real Bangkok people and say hi to people who like the same spots.',
@@ -79,6 +87,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
           {p.faces[1] ? <img className="iw2-side" src={p.faces[1]} alt="" /> : null}
         </div>
         <h2 className="iw2-h" id="iwH">{v ? v.h(name) : tx.k(name)}</h2>
+        {lk && joinedLine(lk, p.inviter) ? <p className="iw2-j" id="iwJoined">{joinedLine(lk, p.inviter)}</p> : null}
         <p className="iw2-s">{v ? v.s : tx.s}</p>
         {lineOn ? (
           <button type="button" className="iw2-line" id="iwLine" disabled={busy} onClick={() => void go('line')}>{v ? v.line : tx.line}</button>

@@ -31,7 +31,8 @@ export const kxCardExtras = (user?: string | null) => rpc<KxCardExtras>('kr8_car
 export const kxSetTiktok = (h: string) => rpc<string | null>('kr8_set_tiktok_handle', { p_handle: h });
 export const kxRefName = (code: string) => rpc<string | null>('kr8_ref_name', { p_code: code });
 /** 27 Nov (m238): the inviter's first name + card photo for the invite welcome card (verified, visible adults only; else null). */
-export const kxRefCard = (code: string) => rpc<{ name: string; photo: string | null } | null>('kr8_ref_card', { p_code: code });
+/** m270 (screen 12 C): + up to 2 face-verified friends who joined through the link (first name + photo) and how many there are */
+export const kxRefCard = (code: string) => rpc<{ name: string; photo: string | null; friends?: { name: string; photo: string | null }[]; friends_n?: number } | null>('kr8_ref_card', { p_code: code });
 
 // ───────────── the next step (pinned row) ─────────────
 export interface KxGap { state: GapState; rank: number | null; rings: number; floor: number; prize_now: number;
