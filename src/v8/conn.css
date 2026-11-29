@@ -136,3 +136,6 @@
 .v8-app-root .rs-state { margin: 8px 22px 6px; text-align: center; font: 700 0.86rem/1.35 var(--kx-j); color: rgba(255,255,255,.85); }
 .v8-app-root .rs-state.full { color: #FFD36B; }
 .v8-app-root .kx-pz.rs-pz { white-space: nowrap; font-size: 0.86rem; }
+/* 30 Nov: the three pills may be wider than the title column between the back and (i) buttons: centre them on the screen instead */
+.v8-app-root .cn-tabs.three { position: relative; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 12px); }
+@media (max-width: 374px) { .v8-app-root .cn-tabs.three button { padding: 0 6px; font-size: 0.72rem; letter-spacing: -0.2px; } }
