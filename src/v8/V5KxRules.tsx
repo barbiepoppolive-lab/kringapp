@@ -149,7 +149,8 @@ export function WinSheet({ v, lang, r, onClose, glass, extra, more }: SheetProps
       { n: 3, art: '🏅', th: 'รางวัล ถาม BKK ทุก 2 ทุ่ม', en: 'Ask BKK awards at 8pm',
         chips: [{ th: 'มีประโยชน์ที่สุด +5', en: 'Most helpful +5' }, { th: 'ฮาที่สุด +5', en: 'Funniest +5' }] },
       { n: 4, art: '👯', th: 'ชวนเพื่อนมาเล่น', en: 'Bring friends',
-        chips: [{ th: `เพื่อนยืนยันใบหน้าแล้ว +${r.invite ?? 10}`, en: `Friend passes the face check +${r.invite ?? 10}` }] },
+        chips: [{ th: `เพื่อนสแกนหน้าผ่าน +${r.invite ?? 10}`, en: `Friend passes the face check +${r.invite ?? 10}` }, { th: 'โพสต์แรกของเพื่อน +10', en: 'Friend’s first post +10' },
+          { th: 'สัปดาห์ละไม่เกิน 5 คน', en: 'Up to 5 friends a week' }, { th: '🤝 บอร์ดนักชวนเพื่อน', en: '🤝 Connectors board' }] },
       { n: 5, art: '🏆', th: `ติด ${r.prizes.length} อันดับแรก รับรางวัลทุกสัปดาห์`, en: `Make the top ${r.prizes.length}, win every week`,
         chips: [{ th: `อันดับ 1 ${B(r.prizes[0])}`, en: `#1 ${B(r.prizes[0])}` }, { th: `ขั้นต่ำ ${r.floor} ริง`, en: `${r.floor} Rings to qualify` }] },
     ];

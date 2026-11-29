@@ -279,7 +279,9 @@ describe('Ranking screen', () => {
     expect(document.querySelector('#kxCountdown')!.textContent).toMatch(/^(\d+d \d\d:\d\d:\d\d|\d\d:\d\d:\d\d|\d\d:\d\d)$/);
     expect(document.querySelector('#kxRanking')!.textContent).not.toMatch(/\+5,000|\+500/);
     // look A (17 Nov): the All Bangkok · My area · Friends tabs are gone; the board is always All Bangkok
-    expect(document.querySelector('[role="tablist"], #kxRank-area, #kxRank-friends, #kxHowBtn')).toBeNull();
+    expect(document.querySelector('#kxRank-area, #kxRank-friends, #kxHowBtn')).toBeNull();
+    // rules v3 (29 Nov): the only switch is Weekly | Connectors
+    expect([...document.querySelectorAll('[role="tablist"]')].map((e) => e.id)).toEqual(['kxBoardTabs']);
     expect(kxMock.kxRanking).toHaveBeenCalledWith('all');
     expect(document.querySelector('#kxMeNextTh')).toBeNull();   // round 2: English page, no Thai line
   });
@@ -353,8 +355,11 @@ describe('Rewards screen (simplified)', () => {
     expect(document.querySelector('#kxWeekN')!.textContent).toBe('107');
     expect(document.querySelector('#kxWeekRank')!.textContent).toContain('#9');
     expect(document.querySelector('#kxWeekNext')!.textContent).toBe('12 Rings to pass #8 · ฿100');
-    expect([...document.querySelectorAll('#kxLadder [data-rank]')].map((e) => e.getAttribute('data-amount'))).toEqual(['1500', '900', '600', '500', '400', '250', '150', '100', '0', '0']);
-    expect(screen.getByText('Top 8 share ฿4,400 every week')).toBeTruthy();
+    expect([...document.querySelectorAll('#kxLadder [data-rank]')].map((e) => e.getAttribute('data-amount'))).toEqual(['1500', '900', '600', '500', '400', '250', '150', '100']);
+    // rules v3 (29 Nov): Prizes = Weekly top 8 | Connectors top 4, Weekly 50 card, total of all three boards
+    expect(document.querySelector('#cnPrizeTabs')).toBeTruthy();
+    expect(document.querySelector('#cnW50')).toBeTruthy();
+    expect(document.querySelector('#kxComingSoon')).toBeTruthy();
     expect(document.querySelector('[data-claim-prize="pz1"]')!.textContent).toBe('Claim');
     expect(document.querySelector('#kxStreak')!.textContent).toContain('3 days in a row');
     expect(document.querySelector('#kxToday')).toBeNull();

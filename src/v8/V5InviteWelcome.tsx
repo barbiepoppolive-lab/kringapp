@@ -39,6 +39,10 @@ export function inviterShort(name: string): string {
   const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').trim().split(/\s+/)[0] || '';
   return [...t].slice(0, 18).join('');
 }
+const CREDIT: Record<'th' | 'en', (n: string) => string> = {
+  en: (n) => `Do the 5-second face scan, then daily tasks on 3 days, and ${n} gets credit for bringing you.`,
+  th: (n) => `สแกนหน้า 5 วินาที แล้วทำภารกิจรายวันครบ 3 วัน ${n} จะได้เครดิตที่ชวนคุณมา`,
+};
 const SEEN = (code: string) => `kr8_iw_seen:${code}`;
 export function inviteSeen(code: string): boolean { try { return localStorage.getItem(SEEN(code)) === '1'; } catch { return false; } }
 export function markInviteSeen(code: string): void { try { localStorage.setItem(SEEN(code), '1'); } catch { /* ignore */ } }
@@ -81,6 +85,8 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         {goog && <button type="button" className="iw-g" id="iwGoogle" disabled={busy} onClick={() => void go('google')}>{tx.google}</button>}
         <button type="button" className="iw-look" id="iwLook" onClick={look}>{tx.look}</button>
         <p className="iw-fine">{tx.fine}</p>
+        {/* rules v3 (29 Nov, screen 12 C): what makes the inviter's friend count */}
+        {CREDIT[p.lang === 'th' ? 'th' : 'en'] ? <p className="iw-fine iw-credit" id="iwCredit">{CREDIT[p.lang === 'th' ? 'th' : 'en'](name)}</p> : null}
       </div>
     </div>
   );
