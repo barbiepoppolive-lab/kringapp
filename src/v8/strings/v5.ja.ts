@@ -905,5 +905,9 @@ const T: Record<string, string> = {
     "Nearby": "近く",
     "Language": "言語",
     "New": "NEW",
+    "Change": "変更",
+    "Photo or vertical video · 5–60 seconds": "写真または縦動画 · 5〜60秒",
+    "Turning your photo into a Reel…": "写真をReelにしています…",
+    "＋ Add a photo or Reel": "＋ 写真かReelを追加",
 };
 export default T;

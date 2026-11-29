@@ -5148,7 +5148,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 </div>
               </div>
               {(pplSearchOpen || searchQuery) ? (
-                <div className="kot-sug" id="pplIntSug">
+                <div className="kot-sug" id="pplIntSug" key="sug">
                   {pplIntSug.map(([k, n]) => (
                     <button type="button" key={k} data-int={k} className={filterInt === k ? 'on' : ''}
                       onClick={() => { setFilterInt(k); setSearchQuery(''); setPplSearchOpen(false); setPplPanel(''); }}>
@@ -5157,7 +5157,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   ))}
                 </div>
               ) : (
-              <div className="rv-fchips" id="pplChips">
+              <div className="rv-fchips" id="pplChips" key="chips">
                 <button type="button" data-chip="online" className={filterOnline ? 'on' : ''} aria-pressed={filterOnline} onClick={() => setFilterOnline((v) => !v)}>
                   <em aria-hidden="true">🟢</em>{L('Online now')}
                 </button>
@@ -8579,7 +8579,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {pplAsk && live && !!v5Card && !!v5Uid && !buildOpen && (
           <PeopleAskSheet L={L} uid={v5Uid} card={v5Card} toast={showToast}
             onClose={() => setPplAsk(false)}
-            onSaved={(r) => { setPplAsk(false); setV5Card((c) => (c ? { ...c, ...r } : c)); showToast(L('Saved')); }} />
+            onSaved={(r) => {
+              // updated in place on purpose: a new card object would reload the whole Feed + People (loadLiveData depends on v5Card)
+              Object.assign(v5Card, r); setPplAsk(false); showToast(L('Saved'));
+            }} />
         )}
         {/* Toast Notification (only mounted when active) */}
         {toastMsg && (

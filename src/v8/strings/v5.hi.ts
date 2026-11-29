@@ -905,5 +905,9 @@ const T: Record<string, string> = {
     "Nearby": "पास में",
     "Language": "भाषा",
     "New": "नया",
+    "Change": "बदलें",
+    "Photo or vertical video · 5–60 seconds": "फ़ोटो या वर्टिकल वीडियो · 5–60 सेकंड",
+    "Turning your photo into a Reel…": "आपकी फ़ोटो को Reel बना रहे हैं…",
+    "＋ Add a photo or Reel": "＋ फ़ोटो या Reel जोड़ें",
 };
 export default T;

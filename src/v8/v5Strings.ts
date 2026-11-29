@@ -894,7 +894,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     "Has clips": "มีคลิป",
     "Clear all": "ล้างทั้งหมด",
     "Search name or interest": "ค้นหาชื่อหรือความสนใจ",
-    "Help the right people find you": "ให้คนที่ใช่เจอคุณง่ายขึ้น",
+    "Help the right people find you": "ให้คนที่ใช่เห็นคุณง่ายขึ้น",
     "Two quick taps. Change it any time in Me.": "แตะแค่ 2 ครั้ง เปลี่ยนได้ทุกเมื่อในหน้า ฉัน",
     "Woman": "ผู้หญิง",
     "Man": "ผู้ชาย",
@@ -910,6 +910,10 @@ export const V5_L: Record<string, Record<string, string>> = {
     "Nobody’s online right now": "ตอนนี้ยังไม่มีใครออนไลน์",
     "People drop in all day. Check back in a little while.": "มีคนแวะเข้ามาทั้งวัน ลองกลับมาดูอีกสักพักนะ",
     "Show everyone": "ดูทุกคน",
+    "Online now": "ออนไลน์อยู่",
+    "Nearby": "ใกล้ ๆ",
+    "New": "ใหม่",
+    "Language": "ภาษา",
   },
   // zh, hi, ja, ko: separate files, downloaded only when that language is chosen (loadV5Lang below)
 };
@@ -995,6 +999,7 @@ export function v5ErrText(code: string, name = ''): [string, string?] {
  */
 export const KX_L: Record<string, Record<string, string>> = {
   th: {
+    'Open to': 'เปิดรับ',   // People tab Variant B (Edit card)
     // m212 (25 Nov): Feed retention — "New in Bangkok" row + Ask BKK vote cards (feedRet.tsx)
     'New in Bangkok 👋': 'มาใหม่ในกรุงเทพฯ 👋',
     'First Reel': 'รีลแรก',

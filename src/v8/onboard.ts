@@ -74,5 +74,14 @@ function alikeBump() { alikeGen += 1; alikeSubs.forEach((f) => f()); }
 export function useAlikeGen(): number {
   return useSyncExternalStore((f) => { alikeSubs.add(f); return () => alikeSubs.delete(f); }, () => alikeGen, () => 0);
 }
-export const onbAlike = (kind: 'any' | 'vote' | 'ask', ref?: string | null, limit = 12) =>
-  call<Alike>('kr8_onb_alike', { p_kind: kind, p_ref: ref || null, p_limit: limit });
+// People tab Variant B (29 Nov): the row remounts every time the filters clear; reuse the answer for 2 minutes (a new vote/answer re-reads)
+const alikeCache = new Map<string, { at: number; gen: number; p: Promise<Alike> }>();
+export const onbAlike = (kind: 'any' | 'vote' | 'ask', ref?: string | null, limit = 12): Promise<Alike> => {
+  const k = `${kind}|${ref || ''}|${limit}`;
+  const c = alikeCache.get(k);
+  if (c && c.gen === alikeGen && Date.now() - c.at < 120000) return c.p;
+  const p = call<Alike>('kr8_onb_alike', { p_kind: kind, p_ref: ref || null, p_limit: limit });
+  alikeCache.set(k, { at: Date.now(), gen: alikeGen, p });
+  p.catch(() => alikeCache.delete(k));
+  return p;
+};

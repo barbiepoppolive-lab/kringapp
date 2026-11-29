@@ -19,6 +19,7 @@ import { rvArea, rvLangs } from './rvLabels';
 import { rvHeroIn } from './rvMotion';
 import { RingGlyph, SocialPills } from './V5KxCard';
 import { GenderChip } from './V5Gender';
+import { OPEN_TO_LABEL, cleanOpenTo } from './V5OpenTo';
 import { AskText, useAskTr } from './askTr';
 import { ProfileBadges } from './badges';
 import { FriendVerifyNote, fvMarkShown, fvShownToday } from './V5Unverified';
@@ -433,6 +434,8 @@ function ProfileHead(props: { L: Tx; lang: string; p: V5Profile; stats: React.Re
       {/* 0183: the bio sits right under the name, in the reader's language ("Translated · See original") */}
       {p.bio ? <div className="rv4-biow" id="profileBio"><AskText L={L} kind="b" id={p.user_id} text={p.bio} skip={p.mine} as="p" className="rv4-pbio" toggle /></div> : null}
       <p className="rv4-psub">{[where, langs].filter(Boolean).join(' · ')}</p>
+      {/* People tab Variant B: what this member is open to (New friends · Chatting · Open to something more) */}
+      {cleanOpenTo(p.open_to).length ? <div className="rv4-ptags kot-ptags" id="profileOpenTo">{cleanOpenTo(p.open_to).map((k) => <span key={k} data-open={k} className={k === 'more' ? 'kot-more' : ''}>{OPEN_TO_LABEL[k][0]} {L(OPEN_TO_LABEL[k][1])}</span>)}</div> : null}
       {tags.length ? <div className="rv4-ptags">{tags.map((k) => <span key={k}>{L(INTEREST[k][1])}</span>)}</div> : null}
       {props.extra}
     </section>
