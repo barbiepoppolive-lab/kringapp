@@ -1,4 +1,5 @@
 import { ConnMathCard, useConn } from './V5Conn';
+import { RISING_NAME } from './risingName';
 import { useAskTr } from './askTr';
 /**
  * Retention 10 (26 Nov 2026) — the screens. Founder-approved mock canvas, built light: dark glass like the tasks sheet and the
@@ -915,7 +916,7 @@ const HTW = {
     ask1: 'Answer today’s Ask BKK question with a real tip', ask2: 'At 8pm the most helpful and the funniest answers win +{0} each', ask3: 'Up to {0} awards a week', askGo: 'Answer today’s question',
     invT: 'Bring a friend', invS: '+{0} at the face check · +{1} at their first post · up to {2} friends a week',
     inv1: 'Tap Invite a friend to share your personal link', inv2: 'Your friend signs up and does the 5-second face check: +{0}. Their first post: +{1} more', inv3: 'Up to {0} friends a week count on the weekly board. Active friends also count on Connectors', invGo: 'Invite a friend', invFine: 'Second accounts, look-alike faces and paid campaign links don’t count',
-    w50T: 'Rising 50', w50S: 'First {0} to {1} Rings this week get a ฿{2} Grab code', w501: 'Reach {0} Rings this week (all Rings count)', w502: 'The first {0} members to get there each win a ฿{1} Grab code', w503: 'Your prize shows in Rewards within about 5 minutes', w50Go: 'See the race',
+    w50T: RISING_NAME.en, w50S: 'First {0} to {1} Rings this week get a ฿{2} Grab code', w501: 'Reach {0} Rings this week (all Rings count)', w502: 'The first {0} members to get there each win a ฿{1} Grab code', w503: 'Your prize shows in Rewards within about 5 minutes', w50Go: 'See the race',
     tabW: 'Weekly board', tabC: 'Connectors',
     shT: 'Share your post', shS: 'Each person who opens your link +{0} · likes +{1} · saves +{2} · travellers ×{3}',
     sh1: 'Tap Share and send your link to friends, your IG story or LINE', sh2: 'Each person who opens it gives +{0}, up to {1} a day', sh3: 'Likes +{0} and saves +{1}. Verified travellers count ×{2}',
@@ -934,7 +935,7 @@ const HTW = {
     ask1: 'ตอบคำถาม ถาม BKK ของวันนี้ด้วยทริคที่ใช้ได้จริง', ask2: 'ตอน 2 ทุ่ม คำตอบที่มีประโยชน์ที่สุดและฮาที่สุดได้ +{0}', ask3: 'ได้สูงสุด {0} รางวัลต่อสัปดาห์', askGo: 'ตอบคำถามวันนี้',
     invT: 'ชวนเพื่อนมาเล่น', invS: '+{0} ตอนสแกนหน้าผ่าน · +{1} ตอนโพสต์แรก · สูงสุด {2} คนต่อสัปดาห์',
     inv1: 'กด ชวนเพื่อน เพื่อแชร์ลิงก์ส่วนตัวของคุณ', inv2: 'เพื่อนสมัครและสแกนใบหน้า 5 วินาที ได้ +{0} โพสต์แรกของเพื่อนได้อีก +{1}', inv3: 'บอร์ดรายสัปดาห์นับได้สูงสุด {0} คนต่อสัปดาห์ เพื่อนที่ใช้งานจริงนับบนบอร์ดคอนเนคเตอร์ด้วย', invGo: 'ชวนเพื่อน', invFine: 'บัญชีที่สอง หน้าที่คล้ายกัน และลิงก์จากแคมเปญที่จ้างไม่นับ',
-    w50T: 'ดาวรุ่ง 50', w50S: '{0} คนแรกที่ถึง {1} ริงในสัปดาห์นี้ รับโค้ด Grab ฿{2}', w501: 'เก็บให้ถึง {0} ริงในสัปดาห์นี้ (ริงทุกแบบนับหมด)', w502: '{0} คนแรกที่ถึง ได้โค้ด Grab ฿{1} คนละ 1 โค้ด', w503: 'รางวัลขึ้นในหน้ารางวัลภายในประมาณ 5 นาที', w50Go: 'ดูการแข่ง',
+    w50T: RISING_NAME.th, w50S: '{0} คนแรกที่ถึง {1} ริงในสัปดาห์นี้ รับโค้ด Grab ฿{2}', w501: 'เก็บให้ถึง {0} ริงในสัปดาห์นี้ (ริงทุกแบบนับหมด)', w502: '{0} คนแรกที่ถึง ได้โค้ด Grab ฿{1} คนละ 1 โค้ด', w503: 'รางวัลขึ้นในหน้ารางวัลภายในประมาณ 5 นาที', w50Go: 'ดูการแข่ง',
     tabW: 'บอร์ดรายสัปดาห์', tabC: 'คอนเนคเตอร์',
     shT: 'แชร์โพสต์ของคุณ', shS: 'คนเปิดลิงก์ของคุณ คนละ +{0} · ไลก์ +{1} · เซฟ +{2} · นักท่องเที่ยว ×{3}',
     sh1: 'กดแชร์ แล้วส่งลิงก์ให้เพื่อน ลงสตอรี่ IG หรือ LINE', sh2: 'ทุกคนที่เปิดลิงก์ได้ +{0} สูงสุดวันละ {1} คน', sh3: 'ไลก์ +{0} เซฟ +{1} นักท่องเที่ยวที่ยืนยันแล้วนับ ×{2}',
@@ -964,7 +965,8 @@ export function HowToWinSheet(props: { lang: string; uid: string | null; latestR
   const c = (k: string, d: number) => (typeof cfg[k] === 'number' ? cfg[k] : d);
   const perDay = tasks?.max || (c('task_post', 5) + c('task_photo_day', 2) + c('task_ask', 3) + c('task_vote', 1) + c('task_watch', 1) + c('task_bonus', 2));   // m233: 14
   const open = c('open', 5), cap = c('v2_opens_day_cap', 10);
-  const h = htwHero(perDay, seats?.seats || [], open);
+  // 30 Nov (re-audit): last week's Rings per seat, but this week's prize for that seat (rules v3 ladder), never last week's amounts
+  const h = htwHero(perDay, (seats?.seats || []).map((x) => ({ ...x, amount: c(`prize_${x.rank}`, x.amount) })), open);
   const paid = Array.from({ length: 10 }, (_, i) => c(`prize_${i + 1}`, 0)).filter((p) => p > 0);
   let line = '';
   if (h.won && h.won.rank === 1) line = fmt(t.heroTop, perDay, thb(h.won.amount));

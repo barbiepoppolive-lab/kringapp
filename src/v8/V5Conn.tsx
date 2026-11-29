@@ -10,11 +10,11 @@ import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos'
 import { fmtN } from './kxLogic';
 import { Crown, Medal, PlusIcon, type Tone } from './BoardArt';
 import { LineLogo } from './V5Sheets';
+import { RISING_NAME } from './risingName';
 
 const baht = (n: number) => `฿${fmtN(n)}`;
 /** The third board's name in ONE place (the founder may rename it). */
-export const RISING_NAME = { th: 'ดาวรุ่ง 50', en: 'Rising 50' } as const;
-export const risingName = (lang: string) => (lang === 'th' ? RISING_NAME.th : RISING_NAME.en);
+export { RISING_NAME, risingName } from './risingName';
 const isTh = (lang: string) => lang === 'th';
 
 /** All rules v3 copy, Thai and English (founder-picked screens 01-13). */
@@ -44,7 +44,7 @@ export function connTx(lang: string) {
       `เพื่อนช่วยเพิ่มริงด้วย: +${f} ตอนสแกนหน้าผ่าน +${p} ตอนโพสต์แรก นับได้สูงสุด ${mx} คนต่อสัปดาห์`,
       'คะแนนเท่ากัน? ใครถึงก่อนชนะ ลิงก์จากแคมเปญที่จ้างไม่นับ'],
     prizesTop4: 'รางวัลคอนเนคเตอร์ · 4 อันดับแรก',
-    w50: 'ล่า 50 ริง', w50Line: (n: number, a: number, t: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ รับโค้ด Grab ${baht(a)}`,
+    w50: RISING_NAME.th, w50Line: (n: number, a: number, t: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ รับโค้ด Grab ${baht(a)}`,
     gotIt: 'เข้าใจแล้ว',
     invTitle: 'ชวนเพื่อนมาเล่น', invClose: 'บอร์ดปิดวันอาทิตย์ 23:59 น.',
     invStat: (n: number, rk: number | null) => `เพื่อนที่ใช้งานจริง ${fmtN(n)} คน${rk ? ` · คอนเนคเตอร์อันดับ ${rk}` : ''}`,
@@ -54,13 +54,13 @@ export function connTx(lang: string) {
     prizes: 'รางวัล', total: (t: number, w: number) => `รวม ${baht(t)} · ${w} รางวัล`, weeklyTop: (n: number) => `รายสัปดาห์ · ${n} อันดับ`, connTop: 'คอนเนคเตอร์ · 4 อันดับ',
     weeklyNote: (f: number) => `ที่นั่งรางวัลต้องมี ${f} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
     connNote: (d: number, a: number, r: number) => `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน ต้องมี ${a} คน + ริงของตัวเอง ${r} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
-    w50Card: (a: number) => `ล่า 50 ริง · โค้ด Grab ${baht(a)}`, w50Sub: (n: number, t: number, left: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ · เหลือ ${left} จาก ${n}`,
+    w50Card: (a: number) => `${RISING_NAME.th} · โค้ด Grab ${baht(a)}`, w50Sub: (n: number, t: number, left: number) => `${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ · เหลือ ${left} จาก ${n}`,
     w50Got: 'คุณได้แล้ว! กดรับโค้ดด้านบน',
     soon: 'เร็วๆ นี้', cafeT: 'Kring Cafés', cafeS: 'ถ่ายรูปกับสติกเกอร์กริ๊ง รับริงเพิ่ม', nightT: 'Kring Night for Two', nightS: 'ค่ำคืนพิเศษสำหรับสองคน ให้ผู้ชนะอันดับต้นๆ',
     lwTitle: 'ผู้ชนะสัปดาห์ที่แล้ว', lwWeek: (w: string) => `สัปดาห์ ${w}`, both: 'ทั้งสองบอร์ด', lwFoot: 'ผู้ชนะทุกคนสแกนหน้าผ่านแล้ว รางวัลอยู่ในแอปที่หน้ารางวัล',
     lwNone: 'ยังไม่มีผู้ชนะในบอร์ดนี้', ringsN: (n: number) => `${fmtN(n)} ริง`,
     brought: (n: number) => `ชวนเพื่อนมากริ๊ง! ${fmtN(n)} คน`, won: (n: number) => `ชนะคอนเนคเตอร์ ${n} สัปดาห์`, superTag: 'Super Connector',
-    sheetConn: (rk: number | null) => rk ? `คอนเนคเตอร์ · อันดับ ${rk}` : 'คอนเนคเตอร์', sheetW50: 'ล่า 50 ริง',
+    sheetConn: (rk: number | null) => rk ? `คอนเนคเตอร์ · อันดับ ${rk}` : 'คอนเนคเตอร์', sheetW50: RISING_NAME.th,
     sheetW50Got: (a: number, left: number) => `คุณได้โค้ด Grab ${baht(a)} · เหลือ ${left} จาก 10 สิทธิ์`,
     sheetW50Go: (t: number, left: number) => `10 คนแรกที่ถึง ${t} ริงได้รางวัล · เหลือ ${left}`, prizesGo: 'รางวัล',
     more: (m: number, to: number) => `อีก ${m} ถึงอันดับ ${to}`,
@@ -90,7 +90,7 @@ export function connTx(lang: string) {
       `Friends add Rings too: +${f} at the face check, +${p} at their first post. Up to ${mx} friends a week.`,
       'Tie? First to get there wins. Paid campaign links don’t count.'],
     prizesTop4: 'Connectors prizes · top 4',
-    w50: 'Weekly 50', w50Line: (n: number, a: number, t: number) => `the first ${n} to reach ${t} Rings get a ${baht(a)} Grab code`,
+    w50: RISING_NAME.en, w50Line: (n: number, a: number, t: number) => `the first ${n} to reach ${t} Rings get a ${baht(a)} Grab code`,
     gotIt: 'Got it',
     invTitle: 'Bring your friends', invClose: 'Boards close Sunday 23:59',
     invStat: (n: number, rk: number | null) => `${n === 1 ? '1 active friend' : `${fmtN(n)} active friends`}${rk ? ` · #${rk} Connector` : ''}`,
@@ -100,13 +100,13 @@ export function connTx(lang: string) {
     prizes: 'Prizes', total: (t: number, w: number) => `Total ${baht(t)} · ${w} winners`, weeklyTop: (n: number) => `Weekly · top ${n}`, connTop: 'Connectors · top 4',
     weeklyNote: (f: number) => `A prize seat needs ${f} Rings. Ties: first to reach wins.`,
     connNote: (d: number, a: number, r: number) => `Active friend = joined via your link + passed face scan + did daily tasks on ${d} days. Need ${a} + ${r} Rings of your own. Ties: first to reach wins.`,
-    w50Card: (a: number) => `Weekly 50 · ${baht(a)} Grab code`, w50Sub: (n: number, t: number, left: number) => `First ${n} members to reach ${t} Rings this week · ${left} of ${n} left`,
+    w50Card: (a: number) => `${RISING_NAME.en} · ${baht(a)} Grab code`, w50Sub: (n: number, t: number, left: number) => `First ${n} members to reach ${t} Rings this week · ${left} of ${n} left`,
     w50Got: 'You got it! Claim your code above',
     soon: 'Coming soon', cafeT: 'Kring Cafés', cafeS: 'Photo + Kring sticker = extra Rings', nightT: 'Kring Night for Two', nightS: 'A treat for two, for top winners',
     lwTitle: 'Last week’s winners', lwWeek: (w: string) => `Week of ${w}`, both: 'Both boards', lwFoot: 'All winners passed the face check. Prizes are in the app under Rewards.',
     lwNone: 'No winners on this board yet', ringsN: (n: number) => `${fmtN(n)} Rings`,
     brought: (n: number) => `Brought ${fmtN(n)} ${n === 1 ? 'friend' : 'friends'} to Kring`, won: (n: number) => `Won Connectors ${n} ${n === 1 ? 'week' : 'weeks'}`, superTag: 'Super Connector',
-    sheetConn: (rk: number | null) => rk ? `Kring Connectors · #${rk}` : 'Kring Connectors', sheetW50: 'Weekly 50',
+    sheetConn: (rk: number | null) => rk ? `Kring Connectors · #${rk}` : 'Kring Connectors', sheetW50: RISING_NAME.en,
     sheetW50Got: (a: number, left: number) => `You got a ${baht(a)} Grab code · ${left} of 10 left`,
     sheetW50Go: (t: number, left: number) => `First to ${t} Rings win · ${left} of 10 left`, prizesGo: 'Prizes',
     more: (m: number, to: number) => `${m} more to #${to}`,

@@ -4,6 +4,7 @@
  * each FAQ has Thai keywords (substring, spaces ignored) and English keywords (word-start match; "!" = whole word only).
  * Best score ≥ MATCH_MIN wins; otherwise "not sure" + Talk to the team.
  */
+import { RISING_NAME } from './risingName';
 import { RINGS, fmtBaht, ringsRules, sumBaht, weeklyLadder, type RingsRules } from './rewardsConfig';
 
 export type HelpCat = 'start' | 'rings' | 'codes' | 'safe' | 'acct';
@@ -60,10 +61,10 @@ export const HELP_FAQS: HelpFaq[] = [
     aTh: 'บอร์ดที่สองของทุกสัปดาห์ จัดอันดับตามจำนวนเพื่อนที่ใช้งานจริงที่คุณชวนมา เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์ส่วนตัวของคุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ 3 วัน (ภายใน 7 วันแรก) ต้องมีเพื่อนที่ใช้งานจริงอย่างน้อย 3 คน และริงของตัวเอง 25 ริงในสัปดาห์นั้น 4 อันดับแรกได้รางวัล ดูได้ในแอปที่ บอร์ด → คอนเนคเตอร์ ชนะได้ทั้งสองบอร์ดครับ',
     aEn: 'The second board every week, ranked by the active friends you bring. Active friend = joined via your personal link + passed the face check + did daily tasks on 3 days (within their first 7 days). You need at least 3 active friends and 25 of your own Rings that week. The top 4 win prizes, shown in the app under board → Connectors. You can win both boards.',
     th: [['คอนเนคเตอร์', 3], ['เพื่อนที่ใช้งานจริง', 3], ['บอร์ดชวนเพื่อน', 3]], en: [['connector', 3], ['connectors', 3], ['active friend', 3]] },
-  { id: 'rising50', cat: 'rings', qTh: 'ดาวรุ่ง 50 / ล่า 50 ริง คืออะไร?', qEn: 'What is Rising 50 (Weekly 50)?', chipTh: 'ดาวรุ่ง 50', chipEn: 'Rising 50',
-    aTh: '10 คนแรกที่เก็บได้ 50 ริงในสัปดาห์ ได้โค้ด Grab คนละ 1 โค้ด (ต้องสแกนหน้าผ่าน) รางวัลขึ้นในหน้ารางวัลภายในประมาณ 5 นาทีหลังถึง 50 ริง ดูการแข่งได้ที่ บอร์ด → ดาวรุ่ง 50 ครับ',
-    aEn: 'The first 10 members to reach 50 Rings in a week each get a Grab code (face check needed). The prize shows in Rewards within about 5 minutes of reaching 50. See the race under board → Rising 50.',
-    th: [['ดาวรุ่ง 50', 4], ['50 ริง', 3], ['ล่า 50', 3], ['grab', 2]], en: [['50 rings', 3], ['rising 50', 3], ['weekly 50', 3], ['grab', 2]] },
+  { id: 'rising50', cat: 'rings', qTh: `${RISING_NAME.th} คืออะไร?`, qEn: `What is ${RISING_NAME.en}?`, chipTh: RISING_NAME.th, chipEn: RISING_NAME.en,
+    aTh: `10 คนแรกที่เก็บได้ 50 ริงในสัปดาห์ ได้โค้ด Grab คนละ 1 โค้ด (ต้องสแกนหน้าผ่าน) รางวัลขึ้นในหน้ารางวัลภายในประมาณ 5 นาทีหลังถึง 50 ริง ดูการแข่งได้ที่ บอร์ด → ${RISING_NAME.th} ครับ`,
+    aEn: `The first 10 members to reach 50 Rings in a week each get a Grab code (face check needed). The prize shows in Rewards within about 5 minutes of reaching 50. See the race under board → ${RISING_NAME.en}.`,
+    th: [['ล่า 50', 4], ['50 ริง', 3], ['grab', 2]], en: [['50 rings', 3], ['rising 50', 3], ['weekly 50', 3], ['grab', 2]] },
   { id: 'photo_task', cat: 'rings', qTh: 'รูปประจำวันคืออะไร?', qEn: 'What is today’s photo?', chipTh: 'รูปประจำวัน', chipEn: 'Today’s photo',
     aTh: 'วันละ 1 รูปจากสถานที่จริงในกรุงเทพฯ ได้สูงสุด +5 ริง (+3 จากภารกิจโพสต์ ถ้าวันนั้นยังไม่ได้โพสต์รีล และ +2 จากรูปประจำวัน) ได้อัตโนมัติ ไม่ต้องเห็นหน้าก็ได้ ถ่ายด้านหลัง ด้านข้าง หรือลุคของคุณ (ไม่รับภาพแคปจอ รูปอาหารล้วน หรือรูปจากเน็ต) รูปขึ้นบนโปรไฟล์ทันที และรูปที่สวยอาจได้ขึ้นฟีดหลักครับ',
     aEn: 'One photo a day at a real Bangkok spot gives up to +5 Rings, added automatically: +3 for the post task if you haven’t posted a Reel that day, and +2 for photo of the day. Your face is optional: your back, your side or your outfit (no screenshots, food-only or internet photos). It shows on your profile at once, and the best ones go on the main feed.',

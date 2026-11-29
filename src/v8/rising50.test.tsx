@@ -13,7 +13,7 @@ const conn = (rows: KxConnMe['rows']): KxConnMe => ({ on: true, week_start: '', 
   friends: [], brought: 0, w50: { target: 50, slots: 10, amount: 50, left: 10, mine: false } });
 
 describe('Rising 50 board (30 Nov)', () => {
-  it('one name constant, Thai and English', () => { expect(RISING_NAME).toEqual({ th: 'ดาวรุ่ง 50', en: 'Rising 50' }); });
+  it('one name constant, Thai and English', () => { expect(RISING_NAME).toEqual({ th: 'ล่า 50 ริง', en: 'Rising 50' }); });
   it('3 winners: 3 seats taken in crossing order, 7 open "Your spot?" seats with ฿50 Grab, racers below by Rings', () => {
     const { container } = render(<Rising50Board lang="en" d={rise(3)} onPerson={() => undefined} onPost={() => undefined} />);
     expect(container.querySelectorAll('[data-seat="won"]').length).toBe(3);

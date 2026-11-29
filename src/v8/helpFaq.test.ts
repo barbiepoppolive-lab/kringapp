@@ -31,7 +31,7 @@ const PHRASINGS: Record<string, [string, string]> = {
   orb: ['ลีดเดอร์บอร์ดอยู่ไหน', 'where is the leaderboard'],
   friend_rings: ['ลิงก์ชวนเพื่อนได้อะไร', 'what do I get when I invite a friend'],
   connectors: ['บอร์ดคอนเนคเตอร์คืออะไร', 'what is the connectors board'],
-  rising50: ['ดาวรุ่ง 50 ได้อะไร', 'what do I get for 50 rings'],
+  rising50: ['ล่า 50 ริงได้อะไร', 'what do I get for 50 rings'],
 };
 
 describe('Kring Helper FAQ matcher', () => {
