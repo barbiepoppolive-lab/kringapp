@@ -8,8 +8,8 @@
 @keyframes kfa-tick { from { opacity: 0; transform: scale(1.35); } 30% { opacity: .95; transform: scale(1); } to { opacity: 0; transform: scale(.9); } }
 
 /* 29 Nov (B): turn hint = an animated head above bigger arrows, beside the oval (never covers the face) */
-.v8-app-root .kfa .kfv2-arrow { flex-direction: column; align-items: center; gap: 8px; }
-.v8-app-root .kfa .kfa-chev { display: flex; gap: 2px; }
+.v8-app-root .kfa .kfv2-arrow.left, .v8-app-root .kfa .kfv2-arrow.right { flex-direction: column; align-items: center; gap: 8px; }
+.v8-app-root .kfa .kfv2-arrow .kfa-chev { display: flex; gap: 2px; }
 .v8-app-root .kfa .kfv2-arrow.left .kfa-chev { flex-direction: row-reverse; }
 .v8-app-root .kfa .kfv2-arrow i { width: 16px; height: 16px; border-top-width: 4px; border-right-width: 4px; opacity: .3; }
 .v8-app-root .kfa-head { display: block; overflow: visible; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .45)); }

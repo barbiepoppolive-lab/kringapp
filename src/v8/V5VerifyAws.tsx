@@ -393,7 +393,7 @@ function PrivacyLink({ L }: { L: Tx }) {
   return <a className="kfv2-privacy" id="verifyPrivacy" href={FACE_PRIVACY_URL} target="_blank" rel="noopener noreferrer">{L('How we protect your face')}</a>;
 }
 
-function Panel(props: { L: Tx; onClose: () => void; icon: 'photo' | 'intro' | 'fail'; lead?: string; title: string; text: string; id?: string; children?: React.ReactNode }) {
+function Panel(props: { L: Tx; onClose: () => void; icon: 'photo' | 'intro' | 'fail' | 'block'; lead?: string; title: string; text: string; id?: string; children?: React.ReactNode }) {
   return (
     <div className={`kfv2-panel i-${props.icon}`} id={props.id}>
       <button type="button" className="kfv2-x" aria-label={props.L('Close')} onClick={props.onClose}>✕</button>
@@ -416,7 +416,7 @@ export function RefusedPanel({ L, onClose, send = v5AccountCheckRequest }: { L: 
     catch { setState('error'); }
   };
   return (
-    <Panel L={L} onClose={onClose} icon="fail" id="verifyRefused" title={L('This face already has a Kring account')} text={L('One person, one account.')}>
+    <Panel L={L} onClose={onClose} icon="block" id="verifyRefused" title={L('This face already has a Kring account')} text={L('One person, one account.')}>
       {state === 'sent' ? (
         <p className="kfv2-small" id="verifyAppealSent" role="status">{L('Sent ✓ Our team will check your account and reply in your Kring messages.')}</p>
       ) : (
