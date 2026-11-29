@@ -4209,11 +4209,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const goOpenRef = useRef<HtwAct | null>((() => { try { const g = new URLSearchParams(location.search).get('go') || ''; return (['reel', 'photo', 'ask', 'vote', 'tasks', 'invite', 'feed', 'weekly', 'conn', 'rising'] as const).includes(g as never) ? g as HtwAct : null; } catch { return null; } })());
   useEffect(() => {
     if (!goOpenRef.current || !live || !signedIn || !v5Uid || !v5Card || adminViewActive()) return;
+    if (goOpenRef.current === 'rising' && !connMe) return;   // new members → the race, others → invite: wait for the answer
     const g = goOpenRef.current;
     goOpenRef.current = null;
     try { const u = new URL(location.href); u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* ignore */ }
     window.setTimeout(() => htwAct(g), 700);
-  }, [live, signedIn, v5Uid, !!v5Card]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [live, signedIn, v5Uid, !!v5Card, !!connMe]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (live && signedIn && v5Uid) void pushResync(v5Uid).catch(() => undefined); }, [live, signedIn, v5Uid]);
   // came here from an in-app browser after tapping Turn on dings (?dings=1): ask again here, one tap
   useEffect(() => {
