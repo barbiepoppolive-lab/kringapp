@@ -1506,6 +1506,15 @@ async function signSelfies(fs: FaceCheck[]): Promise<Record<string, string>> {
     return Object.fromEntries((data || []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
   } catch { return {}; }
 }
+/** 29 Nov (founder): a selfie removed well before the 30-day clean-up was deleted by the member (kr8_forget_my_face). */
+export function selfieGoneWords(at: string | null | undefined, gone: string): string {
+  const g = Date.parse(gone), t = at ? Date.parse(at) : NaN;
+  if (Number.isFinite(g) && (!Number.isFinite(t) || g - t < 29 * 864e5)) {
+    const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(g);
+    return `Member deleted their face data (${when} IST)`;
+  }
+  return 'Deleted after 30 days';
+}
 function facePair(f: FaceCheck, photo: string | null, selfies: Record<string, string>, big = true): HTMLElement {
   const pic = (src: string | null | undefined, cap: string, empty: string) => el('figure', { class: 'v2fpic' },
     src ? el('img', { src, alt: '' }) : el('div', { class: 'none' }, empty), el('figcaption', {}, cap));
@@ -1513,7 +1522,7 @@ function facePair(f: FaceCheck, photo: string | null, selfies: Record<string, st
   const tone = f.status === 'approved' ? 'g' : f.status === 'pending' ? 'a' : 'r';
   return el('div', { class: `v2face1 ${big ? '' : 'small'}`, 'data-face': f.id },
     el('div', { class: 'v2fpair' }, pic(photo, 'Card photo', 'No photo'),
-      pic(selfie, 'Live selfie', f.selfie_deleted_at ? 'Deleted after 30 days' : f.selfie_path ? 'Could not load' : 'No selfie')),
+      pic(selfie, 'Live selfie', f.selfie_deleted_at ? selfieGoneWords(f.at, f.selfie_deleted_at) : f.selfie_path ? 'Could not load' : 'No selfie')),
     el('div', { class: 'v2flags' }, chip(faceStatusWords(f), tone), chip(f.auto ? 'auto' : f.status === 'pending' ? 'waiting' : 'manual', 'k'),
       f.live?.model === 'aws-rekognition' ? (() => { const w = selfieWords(f.live.match, false, true); return el('span', { class: `v2chip ${w.tone}` }, w.text, w.faint ? el('small', { class: 'v2faint' }, ` · ${w.faint}`) : null); })() : null),
     el('small', { class: 'v2sub' }, `${both(f.at, true)}${f.reviewed_at ? ` · decided ${clock(f.reviewed_at)} IST` : ''}`),

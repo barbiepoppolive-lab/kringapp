@@ -54,7 +54,7 @@ export function connTx(lang: string) {
     brought: (n: number) => `ชวนเพื่อนมา Kring ${fmtN(n)} คน`, won: (n: number) => `ชนะนักชวนเพื่อน ${n} สัปดาห์`, superTag: 'Super Connector',
     sheetConn: (rk: number | null) => rk ? `นักชวนเพื่อน · อันดับ ${rk}` : 'นักชวนเพื่อน', sheetW50: 'ล่า 50 ริง',
     sheetW50Got: (a: number, left: number) => `คุณได้โค้ด Grab ${baht(a)} · เหลือ ${left} จาก 10`,
-    sheetW50Go: (t: number, left: number) => `${left} คนแรกที่ถึง ${t} ริงได้รางวัล`, prizesGo: 'รางวัล',
+    sheetW50Go: (t: number, left: number) => `10 คนแรกที่ถึง ${t} ริงได้รางวัล · เหลือ ${left}`, prizesGo: 'รางวัล',
     more: (m: number, to: number) => `อีก ${m} คนถึงอันดับ ${to}`,
     joinedLine: (n: number) => `เพื่อน ${fmtN(n)} คนสมัครผ่านคุณ`, joinedSub: 'เพื่อนแอคทีฟนับบนบอร์ดนักชวนเพื่อนด้วย',
     friendsMath: (n: number, f: number, p: number) => `เพื่อน ${n} คน × (สแกนหน้า ${f} + โพสต์แรก ${p})`, friendsLbl: 'เพื่อน',
