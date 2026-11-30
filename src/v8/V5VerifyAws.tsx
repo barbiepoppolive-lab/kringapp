@@ -164,7 +164,8 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       const name = (e as { name?: string })?.name || (e as Error)?.message || 'UNKNOWN';
       stop();
       v5LogClient('verify_aws_cam_fail', name, inApp || '');
-      if (name === 'NotFoundError' || name === 'OverconstrainedError') { setErr(L('No front camera found on this device.')); setStage('error'); return; }
+      // 30 Nov (funnel test): inside an in-app browser "no camera" is the app hiding it — same fix as blocked: open in the browser
+      if ((name === 'NotFoundError' || name === 'OverconstrainedError') && !inApp) { setErr(L('No front camera found on this device.')); setStage('error'); return; }
       setCamWhy(name); setStage('error');
       return;
     }

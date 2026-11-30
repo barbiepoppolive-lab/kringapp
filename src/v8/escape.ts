@@ -12,13 +12,17 @@
 export type InApp = 'line' | 'messenger' | 'instagram' | 'facebook' | 'tiktok' | 'webview';
 export type Os = 'android' | 'ios' | 'other';
 
+const iosStandalone = (): boolean => { try { return typeof navigator !== 'undefined' && (navigator as unknown as { standalone?: boolean }).standalone === true; } catch { return false; } };
 export function inAppOf(ua: string): InApp | null {
   if (/\bLine\//i.test(ua)) return 'line';
   if (/FBAN\/Messenger|FB_IAB\/MESSENGER|MessengerLite|Orca-Android|FBAN\/MessengerForiOS/i.test(ua)) return 'messenger';
   if (/Instagram/i.test(ua)) return 'instagram';
   if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return 'facebook';
-  if (/musical_ly|BytedanceWebview|TikTok|trill_|ByteLocale/i.test(ua)) return 'tiktok';
+  if (/musical_ly|BytedanceWebview|TikTok|trill_|ByteLocale|Lemon8|lemon8_/i.test(ua)) return 'tiktok';   // 30 Nov: Lemon8 (ByteDance) too
   if (/Android/i.test(ua) && /; wv\)/.test(ua)) return 'webview';
+  // 30 Nov (funnel test): an iPhone app's built-in browser often sends a plain UA without "Safari/" (Lemon8 iOS). Real Safari and
+  // Chrome / Firefox / Edge on iOS all carry Safari/; an installed home-screen app is excluded (navigator.standalone).
+  if (/iPhone|iPad|iPod/i.test(ua) && /AppleWebKit/i.test(ua) && /Mobile\//.test(ua) && !/Safari\//.test(ua) && !iosStandalone()) return 'webview';
   return null;
 }
 export function osOf(ua: string): Os {

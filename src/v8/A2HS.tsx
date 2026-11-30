@@ -8,7 +8,7 @@
  *  Inside LINE / Instagram / Facebook / TikTok browsers: "Open in browser" first. */
 import { useEffect, useRef, useState } from 'react';
 import './a2hs.css';
-import { openEscape } from './escape';
+import { inAppOf, openEscape } from './escape';
 
 type Tx = (en: string) => string;
 const KEY = 'kr8_a2hs';
@@ -33,7 +33,8 @@ export const bkkDay = (t: number) => new Date(t + 7 * 3600_000).toISOString().sl
 /** In-app browsers that cannot install a web app. */
 export function inAppBrowser(ua: string): 'line' | 'other' | null {
   if (/\bLine\//i.test(ua)) return 'line';
-  if (/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview|Twitter|; wv\)/i.test(ua)) return 'other';
+  if (/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview|Lemon8|Twitter|; wv\)/i.test(ua)) return 'other';
+  if (inAppOf(ua)) return 'other';   // 30 Nov: same list as the escape screen (Lemon8 iOS, plain iOS webviews)
   return null;
 }
 export type A2hsVariant = 'android' | 'ios' | 'inapp-line' | 'inapp-other' | 'menu';

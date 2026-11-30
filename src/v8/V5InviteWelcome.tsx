@@ -64,7 +64,7 @@ function Face(p: { inviter: Inviter; cls: string }) {
     : <span className={`${p.cls} iw-ph`} aria-hidden="true">{[...p.inviter.name][0] || '•'}</span>;
 }
 
-export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void }) {
+export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void; onEmail?: () => void }) {
   const tx = inviteTx(p.lang);
   const name = inviterShort(p.inviter.name);
   const { busy, go, lineOn, goog } = useJoinGo('invite_welcome', 'card', p.onFallback);
@@ -94,6 +94,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         ) : (
           <button type="button" className="iw2-line" id="iwMore" disabled={busy} onClick={p.onFallback}>{v ? v.line : tx.line}</button>
         )}
+        {p.onEmail ? <button type="button" className="iw2-email" id="iwEmail" onClick={() => { v5LogClient('invite_welcome', 'email', 'card'); p.onEmail?.(); }}>{p.lang === 'th' ? 'ใช้อีเมลแทน' : 'Use email instead'}</button> : null}
         {goog && <button type="button" className="iw-g" id="iwGoogle" disabled={busy} onClick={() => void go('google')}>{tx.google}</button>}
         {lk ? <p className="iw2-credit" id="iwCredit">{CREDIT[lk](name).split(name).map((x, i, arr) => <span key={i}>{x}{i < arr.length - 1 ? <b>{name}</b> : null}</span>)}</p> : <p className="iw2-credit">{tx.fine}</p>}
         <button type="button" className="iw2-look" id="iwLook" onClick={look}>{v ? v.look : tx.look}</button>

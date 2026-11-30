@@ -65,13 +65,14 @@ export function LineLogo() {
   );
 }
 /** "pich" → "Pich" for the invite line. */
-const refName = (r: string) => r.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 24);
 
-export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; initialNotice?: string; invitedBy?: string }) {
+export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; initialNotice?: string; invitedBy?: string;
+  /** 30 Nov: where they came from — 'sticker' shows the sticker line; anything else that is not a member's name shows nothing */ refKind?: 'sticker' | null;
+  /** 30 Nov: "Use email instead" on the invite page opens the email box straight away */ startEmail?: boolean }) {
   const { L, Lf } = props;
   const errText = useErr(L, Lf);
   const [step, setStep] = useState<'email' | 'code'>('email');
-  const [emailOpen, setEmailOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(!!props.startEmail);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -83,7 +84,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [step]);
-  const wait = Math.max(0, 30 - Math.floor((now - sentAt) / 1000));   // A-20: a new code after 30 s
+  const wait = Math.max(0, 60 - Math.floor((now - sentAt) / 1000));   // 30 Nov: a new code after 60 s (the mail server's own limit)
   const busyRef = useRef(false); // double-tap guard
   const run = async (fn: () => Promise<void>) => {
     if (busyRef.current) return;
@@ -122,7 +123,10 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
         setNotice(L('Enter a valid email first'));
         return;
       }
-      await v5SendCode(clean);
+      try { await v5SendCode(clean); } catch (e) {
+        if (v5ErrCode(e) === 'RATE') { setNotice(Lf('Wait {0} seconds and try again.', String(Math.max(5, sentAt ? 60 - Math.floor((Date.now() - sentAt) / 1000) : 60)))); return; }
+        throw e;
+      }
       setStep('code');
       setCode('');
       setSentAt(Date.now());
@@ -144,11 +148,14 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
         <h3>{L('Join the community now')}</h3>
         <button type="button" className="xbtn" aria-label="Close" onClick={props.onClose}>✕</button>
       </div>
-      {props.invitedBy && step === 'email' && (
+      {/* 30 Nov (funnel test): "X invited you" only with a real member's name; a sticker gets its own line; any other code shows nothing */}
+      {props.invitedBy && step === 'email' ? (
         <p id="v5Invite" style={{ ...noteStyle, background: 'rgba(6,199,85,0.16)' }}>
-          {Lf('{0} invited you to Kring. Join free, post short clips of your Bangkok and get seen.', refName(props.invitedBy))}
+          {Lf('{0} invited you to Kring. Join free, post short clips of your Bangkok and get seen.', props.invitedBy)}
         </p>
-      )}
+      ) : props.refKind === 'sticker' && step === 'email' ? (
+        <p id="v5Invite" data-kind="sticker" style={{ ...noteStyle, background: 'rgba(6,199,85,0.16)' }}>{L('You scanned a Kring sticker 👋')}</p>
+      ) : null}
       <p className="v5-tagline" style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 800 }}>{L('Explore Bangkok, make new friends')}</p>
       <p className="v5-free" style={{ margin: '0 0 14px', fontSize: 12.5, fontWeight: 600, color: 'rgba(255,247,236,0.72)' }}>{L('Free · No download')}</p>
       {step === 'email' ? (

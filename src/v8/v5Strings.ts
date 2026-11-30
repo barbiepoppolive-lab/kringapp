@@ -1363,6 +1363,8 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Report': 'รายงาน',
     'Post Reels of your Bangkok spots': 'โพสต์รีลจากที่โปรดในกรุงเทพฯ',
     'Say hi to locals and travellers': 'ทักทายคนท้องถิ่นและนักท่องเที่ยว',
+    'You scanned a Kring sticker 👋': 'คุณสแกนสติกเกอร์กริ๊ง 👋',
+    'Wait {0} seconds and try again.': 'รออีก {0} วินาทีแล้วลองใหม่นะ',
     '{0} people on Kring': '{0} คนในกริ๊ง',
     'Not face-checked yet': 'ยังไม่ได้สแกนหน้า',
     'Face-check to move up': 'สแกนหน้าเพื่อขึ้นไปอยู่ด้านบน',

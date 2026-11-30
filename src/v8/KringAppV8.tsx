@@ -2869,6 +2869,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [postPlaces, setPostPlaces] = useState<PickedPlace[]>([]);
   const [placeSearchOpen, setPlaceSearchOpen] = useState(false);
   const [kxInviter, setKxInviter] = useState<string>('');
+  const [signInEmail, setSignInEmail] = useState(false);   // 30 Nov: "Use email instead" opens the sign-in sheet on the email box
   const kxLoadRewards = async () => {
     // 16 Nov fix: one quiet retry before the error toast (the card shows the last known number, never a stuck '…')
     try { const r = await kxMyRewards().catch(() => new Promise<void>((ok) => setTimeout(ok, 1500)).then(() => kxMyRewards())); setKxRewards(r); setKxMe((m) => (m ? { ...m, week: r.week, week_rank: r.rank, lifetime: r.lifetime, level: r.level, prizes: r.prizes.filter((x) => x.status === 'won').length } : m)); return r; } catch (e) { showToast(v5Msg(e)); return null; }
@@ -4968,7 +4969,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
             <InviteWelcome lang={lang} inviter={ivInviter} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
-              onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSheet('signin'); }} />
+              onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
+              onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
           ) : tab === 'feed' ? (
             <InviteBar lang={lang} inviter={ivInviter} onFallback={() => { setSignInNotice(''); setSheet('signin'); }} />
           ) : null)}
@@ -6341,7 +6343,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             L={L}
             Lf={Lf}
             initialNotice={v5SignInNotice}
-            invitedBy={kxInviter || v5StoredRef()}
+            invitedBy={kxInviter || undefined}
+            refKind={/^stk/i.test(v5StoredRef() || '') ? 'sticker' : null}
+            startEmail={signInEmail}
             onClose={() => {
               setSheet(null);
               v5JoinRef.current = false;

@@ -37,3 +37,4 @@
 .iw2-credit b { color: #FFD36B; }
 .iw2-look { border: 0; background: none; color: rgba(255,255,255,.6); font: 600 0.84rem var(--kx-j, system-ui); text-decoration: underline; cursor: pointer; padding: 6px; }
 .iw2-j { margin: -4px auto 8px; max-width: 330px; color: #FFD27A; font: 700 .9375rem/1.4 var(--kx-j, system-ui); }
+.iw2-email { display: block; margin: 10px auto 0; padding: 6px 12px; border: 0; background: none; color: rgba(255,255,255,.85); font: 600 .9375rem var(--kx-j, system-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

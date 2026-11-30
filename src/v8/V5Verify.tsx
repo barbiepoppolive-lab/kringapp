@@ -172,7 +172,7 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
       if (run !== runRef.current) return;
       const name = (e as { name?: string })?.name || '';
       // the camera itself refused or never answered (not "no camera"): Camera blocked + Open in Chrome
-      if (name !== 'NotFoundError' && name !== 'OverconstrainedError') { blocked(name || (e as Error)?.message || 'UNKNOWN'); return; }
+      if ((name !== 'NotFoundError' && name !== 'OverconstrainedError') || inApp) { blocked(name || (e as Error)?.message || 'UNKNOWN'); return; }   // 30 Nov: in-app = open in browser
       stop();
       v5LogClient('verify_cam_fail', name);
       setErr(L('No front camera found on this device.'));
