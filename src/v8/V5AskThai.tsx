@@ -350,6 +350,14 @@ const Thread: React.FC<{
       </div>
       <div className="at-scroll">
         {err && <button type="button" className="at-retry" onClick={load}>{L('Try again')}</button>}
+        {/* 30 Nov (live audit): a quiet skeleton while the thread loads, never a blank page */}
+        {!q && !err ? (
+          <div className="at-q at-load" aria-busy="true" id="atThreadLoading">
+            {[100, 92, 70].map((w, i) => <i key={i} style={{ display: 'block', height: i === 0 ? 22 : 14, width: `${w}%`, margin: i === 0 ? '18px 0 12px' : '0 0 10px', borderRadius: 8, background: 'rgba(255,255,255,.1)' }} />)}
+            {[0, 1, 2].map((k) => <div key={k} style={{ display: 'flex', gap: 10, margin: '22px 0 0' }}><i style={{ flex: 'none', width: 28, height: 28, borderRadius: '50%', background: 'rgba(255,255,255,.1)' }} />
+              <span style={{ flex: 1 }}><i style={{ display: 'block', height: 12, width: '40%', borderRadius: 6, background: 'rgba(255,255,255,.1)', marginBottom: 8 }} /><i style={{ display: 'block', height: 12, width: '88%', borderRadius: 6, background: 'rgba(255,255,255,.08)' }} /></span></div>)}
+          </div>
+        ) : null}
         {q && (
           <div className="at-q">
             <div className="rva-who">
