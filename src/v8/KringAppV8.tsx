@@ -5530,6 +5530,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   className="pcard rv-pc"
                   data-who={p.who}
                   data-verified={p.verified ? '1' : '0'}
+                  data-id={p.id}
                   onClick={(e) => {
                     if (live && /^[0-9a-f-]{36}$/.test(p.id)) {
                       rvHeroFrom((e.currentTarget as HTMLElement).querySelector('.img'), p.img);
