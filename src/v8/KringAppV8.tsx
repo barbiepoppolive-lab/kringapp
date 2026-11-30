@@ -1530,7 +1530,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // Ask BKK (16 Nov, founder-approved Screen 2): Feed top switch. Reels stays the default.
   // 0185: /q/<short> "Join Kring to answer" → /app/?ask=<question id> opens that Ask BKK thread
   const askLink = (() => { try { const v = new URLSearchParams(location.search).get('ask'); return v && /^[0-9a-f-]{36}$/.test(v) ? v : null; } catch { return null; } })();
-  const [feedMode, setFeedMode] = useState<'reels' | 'ask'>(() => (typeof location !== 'undefined' && (/[?&]feed=ask\b/.test(location.search) || !!askLink) ? 'ask' : 'reels'));
+  const [feedMode, setFeedMode] = useState<'reels' | 'ask'>(() => (typeof location !== 'undefined' && (/[?&]feed=ask\b/.test(location.search) || /[?&]go=(ask|vote)\b/.test(location.search) || !!askLink) ? 'ask' : 'reels'));   // 30 Nov: /rules → Ask opens on Ask, no Reels flash
   // 0171 daily tasks: the Ask BKK question to open from the task sheet, and the sheet opened from Me
   const [askOpenThread, setAskOpenThread] = useState<string | null>(askLink);
   const [askAnswerFor, setAskAnswerFor] = useState<string | null>(null);   // r13: How to win → today's question opens with the answer box
@@ -4607,7 +4607,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const inboxSig = live ? threads.map((th) => `${th.id}:${th.lastPreview.length}`).join('|') : '';
   useEffect(() => { if (!inboxSig) return; let dead = false; void v5InboxLastTr(readerLang(lang)).then((m) => { if (!dead) setInboxTr(m); }); return () => { dead = true; }; }, [inboxSig, lang]);
   const listPreview = (th: { id: string; lastPreview: string; lastMine?: boolean; official?: boolean }): string => {
-    if (th.lastMine || th.official || !th.lastPreview) return th.lastPreview;
+    if (th.lastMine || !th.lastPreview) return th.lastPreview;
     if (inboxTr[th.id]) return inboxTr[th.id];
     const src = detectLang(th.lastPreview);
     return src && src !== readerLang(lang) ? (lang === 'th' ? 'ข้อความใหม่ · แตะเพื่ออ่าน' : 'New message · tap to read') : th.lastPreview;
