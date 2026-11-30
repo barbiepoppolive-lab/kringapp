@@ -60,6 +60,7 @@ import {
   v5OnAuth,
   v5People,
   v5PeopleFind,
+  v5PeopleIds,
   v5Report,
   v5SendMessage,
   v5LinkTry,
@@ -2168,7 +2169,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const pplFindKey = live && pplSeen
     ? JSON.stringify([showMe, filterOnline, fMore, fNew, fClips, pplNear && !!myArea, filterLang, filterInt, searchQuery.trim().toLowerCase(), filterWho])
     : '';
-  const [pplRemote, setPplRemote] = useState<{ key: string; list: V8Person[]; total: number } | null>(null);
+  const [pplRemote, setPplRemote] = useState<{ key: string; list: V8Person[]; total: number; ids?: string[]; at?: number } | null>(null);
   const [pplMoreBusy, setPplMoreBusy] = useState(false);
   const pplFindArgs = () => {
     const q = searchQuery.trim().toLowerCase();
@@ -2180,7 +2181,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (!pplFindKey) return;
     let on = true;
     const t = setTimeout(() => {
-      void v5PeopleFind(pplFindArgs()).then((r) => { if (on) setPplRemote({ key: pplFindKey, ...r }); }).catch(() => undefined);
+      // m277: freeze the order (whole id list), then the first page of it; older server → paging by offset as before
+      void (async () => {
+        const a = pplFindArgs();
+        const ids = await v5PeopleIds(a);
+        const r = ids ? await v5PeopleFind(a, 0, 60, ids.slice(0, 60)) : await v5PeopleFind(a);
+        if (on) setPplRemote({ key: pplFindKey, list: r.list, total: ids ? ids.length : r.total, ...(ids ? { ids, at: 60 } : {}) });
+      })().catch(() => undefined);
     }, searchQuery ? 220 : 0);
     return () => { on = false; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2193,7 +2200,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     const key = (p: V8Person) => (p.verified ? 0 : 4) + (p.img === NEUTRAL_IMG ? 2 : 0) + (p.who === 'traveller' ? 1 : 0);   // m276: face-checked first (same order as the server)
     return list.map((p, i) => [p, i] as const).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
   }, [pplRemoteNow, localFiltered, blockedIds]);
-  const pplMoreLeft = pplRemoteNow ? Math.max(0, pplRemoteNow.total - pplRemoteNow.list.length) : 0;
+  const pplMoreLeft = pplRemoteNow ? Math.max(0, pplRemoteNow.ids ? pplRemoteNow.ids.length - (pplRemoteNow.at ?? 0) : pplRemoteNow.total - pplRemoteNow.list.length) : 0;
   // 30 Nov: "196 people on Kring" = everyone listed for this viewer (no filters) + the viewer themself when they are a member
   const [pplAllN, setPplAllN] = useState<number | null>(null);
   useEffect(() => {
@@ -2207,8 +2214,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const pplLoadMore = () => {
     if (!pplRemoteNow || pplMoreBusy) return;
     const k = pplRemoteNow.key; setPplMoreBusy(true);
-    void v5PeopleFind(pplFindArgs(), pplRemoteNow.list.length)
-      .then((r) => setPplRemote((cur) => (cur && cur.key === k ? { key: k, total: r.total || cur.total, list: [...cur.list, ...r.list.filter((x) => !cur.list.some((y) => y.id === x.id))] } : cur)))
+    const ids = pplRemoteNow.ids, at = pplRemoteNow.at ?? 0, n = pplRemoteNow.list.length;
+    void (ids ? v5PeopleFind(pplFindArgs(), 0, 60, ids.slice(at, at + 60)) : v5PeopleFind(pplFindArgs(), n))
+      .then((r) => setPplRemote((cur) => (cur && cur.key === k ? { ...cur, ...(cur.ids ? { at: (cur.at ?? 0) + 60 } : {}), total: cur.ids ? cur.ids.length : r.total || cur.total, list: [...cur.list, ...r.list.filter((x) => !cur.list.some((y) => y.id === x.id))] } : cur)))
       .catch(() => undefined).finally(() => setPplMoreBusy(false));
   };
   // 30 Nov: infinite scroll — the next page loads when the end of the grid comes near (the "Show more" button stays as a fallback)

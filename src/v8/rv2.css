@@ -235,3 +235,7 @@ html[lang="th"] .v8-app-root #s-me .rv-found .rv-fk { letter-spacing: 0; text-tr
 .v8-app-root #s-people .pcard[data-verified="0"] .rv-ph { opacity: .72; filter: saturate(.8); }
 .v8-app-root #s-people .pcard[data-verified="0"] .info { opacity: .8; }
 .v8-app-root #s-people .ppl-end { grid-column: 1 / -1; height: 1px; }
+/* 30 Nov (check minor 2): the not-yet-face-checked cards read clearly faded, also on dark photos */
+.v8-app-root #s-people .pcard[data-verified="0"] .rv-ph { opacity: .6; filter: saturate(.45) brightness(.9); }
+.v8-app-root #s-people .pcard[data-verified="0"] .info { opacity: .7; }
+.v8-app-root #s-people .pcard[data-verified="0"] .hibtn { opacity: .85; }
