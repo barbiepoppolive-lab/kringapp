@@ -13,7 +13,6 @@ const T: Record<string, string> = {
     '{0} Rings': '{0} Rings',
     '1 Ring': '1 Ring',
     'From likes, Reels and tasks': 'लाइक, Reels और टास्क से',
-    'Weekly prizes for the top 8 members by Rings': 'हर हफ़्ते Rings में टॉप 8 सदस्यों को इनाम',
     'From likes, Reels, tasks and friends': 'लाइक, Reels, टास्क और दोस्तों से',
     '{0} of {1} today': 'आज {1} में से {0}',
     'Leaderboard': 'रैंकिंग',

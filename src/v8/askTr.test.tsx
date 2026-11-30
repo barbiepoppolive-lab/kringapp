@@ -15,10 +15,11 @@ describe('Ask BKK in one language (20 Nov)', () => {
     expect(inTarget('ขอคิดดูก่อนนะคะ', 'th')).toBe(true);
     expect(inTarget('Bring fruit', 'th')).toBe(false);
   });
-  it('shows the original first, then the translation with "Translated · See original"', async () => {
+  it('a skeleton (never the other language) while the translation comes, then the translation with "Translated · See original"', async () => {
     localStorage.setItem('kr8_lang', 'en');
-    render(<AskText L={L} kind="a" id="00000000-0000-0000-0000-00000000000a" text="ขอคิดดูก่อนนะคะ" toggle />);
-    expect(screen.getByText('ขอคิดดูก่อนนะคะ')).toBeTruthy();   // never waits
+    const { container } = render(<AskText L={L} kind="a" id="00000000-0000-0000-0000-00000000000a" text="ขอคิดดูก่อนนะคะ" toggle />);
+    expect(container.querySelector('.at-skel')).toBeTruthy();   // 30 Nov live audit: no Thai flash in English mode
+    expect(screen.queryByText('ขอคิดดูก่อนนะคะ')).toBeNull();
     await act(async () => { await new Promise((r) => setTimeout(r, 80)); });
     expect(screen.getByText('Let me think about it first')).toBeTruthy();
     expect(invoke).toHaveBeenCalledWith('kr8-ask-translate', { body: { items: [{ kind: 'a', id: '00000000-0000-0000-0000-00000000000a' }], target: 'en' } });
