@@ -61,6 +61,13 @@ async function flush() {
 
 /** the translation of one text, or null (not needed / not ready / not possible) */
 export function useAskTr(kind: TrKind, id: string, text: string, skip = false): string | null {
+  return useAskTrState(kind, id, text, skip).tr;
+}
+/** 30 Nov (live audit): the original must not flash in the wrong language while the translation is on its way.
+ *  pending = asked, not answered yet, for at most PENDING_MAX ms (then the original shows, as before). */
+const PENDING_MAX = 9000;
+const since = new Map<string, number>();
+export function useAskTrState(kind: TrKind, id: string, text: string, skip = false): { tr: string | null; pending: boolean } {
   const target = askTarget();
   const k = key(kind, id, target);
   const [, tick] = useState(0);
@@ -76,7 +83,15 @@ export function useAskTr(kind: TrKind, id: string, text: string, skip = false): 
     }
     return () => { subs.delete(f); };
   }, [need, k, kind, id, target]);
-  return need ? cache.get(k)?.text ?? null : null;
+  const e = need ? cache.get(k) : undefined;
+  if (need && !since.has(k)) since.set(k, Date.now());
+  const waited = Date.now() - (since.get(k) || Date.now());
+  useEffect(() => {   // re-render once the wait is over, so the original shows if the translation never comes
+    if (!need || (e && e.done)) return undefined;
+    const t = window.setTimeout(() => tick((n) => n + 1), Math.max(50, PENDING_MAX - waited + 20));
+    return () => window.clearTimeout(t);
+  }, [need, k, e?.done]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return { tr: need ? e?.text ?? null : null, pending: need && !(e && e.done) && waited < PENDING_MAX };
 }
 
 /**
@@ -86,9 +101,13 @@ export function useAskTr(kind: TrKind, id: string, text: string, skip = false): 
 export function AskText(props: { L: (en: string) => string; kind: TrKind; id: string; text: string; skip?: boolean; toggle?: boolean;
   as?: 'div' | 'h1' | 'p'; className?: string; wrap?: (s: string) => string }) {
   const { L, text } = props;
-  const tr = useAskTr(props.kind, props.id, text, props.skip);
+  const { tr, pending } = useAskTrState(props.kind, props.id, text, props.skip);
   const [orig, setOrig] = useState(false);
   const Tag = props.as || 'div';
+  if (pending) {   // a quiet skeleton in place of the other-language original (live audit, 30 Nov)
+    const lines = Math.max(1, Math.min(3, Math.ceil(text.length / 42)));
+    return <Tag className={`${props.className || ''} at-skel`} aria-busy="true" data-skel={lines}>{Array.from({ length: lines }, (_, i) => <i key={i} style={{ display: 'block', height: '0.85em', margin: '0.32em 0', borderRadius: 6, background: 'rgba(255,255,255,.12)', width: i === lines - 1 && lines > 1 ? '62%' : '100%' }} />)}</Tag>;
+  }
   const shown = tr && !orig ? tr : text;
   return (
     <>

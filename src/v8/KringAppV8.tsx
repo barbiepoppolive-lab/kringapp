@@ -136,7 +136,7 @@ const OPEN_JOIN = true;
 /** 25 Nov (founder): the old unchecked members (#68 and below) follow the same rule as everyone (m210 sets face_gate_after_no = 0) */
 const FACE_GATE_AFTER_NO = OPEN_JOIN ? 0 : FACE_GATE_AFTER_NO_OLD;
 import { StayDo } from './V5StayDo';
-import { v5MarkThreadRead } from './v5Live';
+import { v5InboxLastTr, v5MarkThreadRead } from './v5Live';
 import { v5DeviceSeen, v5HandoffBoot, v5LogClient, v5MyVerification, V5_AREAS } from './v5Live';
 import { founderGhostBoot, mountFounderGhostScreen } from './founderGhost';
 import { v5AcceptTerms, v5PromoGet, v5SetPromo, V5_TERMS_VERSION, type V5Promo } from './v5Live';
@@ -153,7 +153,7 @@ const FACE_IDLE_MS = 12000;
 import { GoCoach, GoCompose, GoMeReels, GoProfilePage, GoReelPlayer, gridToGo, ReelCaption, savedToGo, type CoachSpot, type GoReel } from './V5Go';
 import { coachDue, coachMark, coachPick, coachReplay, coachSync, newCoachState, type CoachKey, type CoachState } from './goCoach';
 import { shownGender } from './V5Gender';
-import { useChatTranslate } from './v5Translate';
+import { detectLang, readerLang, useChatTranslate } from './v5Translate';
 import { ShareWinSheet, closesWhen, facebookShareUrl, shareWinHead, shareWinText } from './V5ShareWin';
 import { kxMyInvites, kxBreakdown, kxGenderShown, kxMemberReels, kxReelPeople, kxTagPeople, type KxGridReel, type KxMemberReels, type KxTagPerson } from './v5Kx';
 import { kxRules, kxSetWebReels, kxWebReelsGet, type KxWebReels } from './v5Kx';
@@ -4601,6 +4601,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   );
   // automatic chat translation (free on the device where the browser can; the server for everyone else)
   const chatTr = useChatTranslate(live && sheet === 'thread', activeThread?.id ?? null, activeThread?.messages ?? [], lang);
+  // 30 Nov (live audit): the chat list shows the other person's last message in the reader's language (stored translations),
+  // and never a line in the other language: if no translation is stored yet, a short "New message · tap to read" instead
+  const [inboxTr, setInboxTr] = useState<Record<string, string>>({});
+  const inboxSig = live ? threads.map((th) => `${th.id}:${th.lastPreview.length}`).join('|') : '';
+  useEffect(() => { if (!inboxSig) return; let dead = false; void v5InboxLastTr(readerLang(lang)).then((m) => { if (!dead) setInboxTr(m); }); return () => { dead = true; }; }, [inboxSig, lang]);
+  const listPreview = (th: { id: string; lastPreview: string; lastMine?: boolean; official?: boolean }): string => {
+    if (th.lastMine || th.official || !th.lastPreview) return th.lastPreview;
+    if (inboxTr[th.id]) return inboxTr[th.id];
+    const src = detectLang(th.lastPreview);
+    return src && src !== readerLang(lang) ? (lang === 'th' ? 'ข้อความใหม่ · แตะเพื่ออ่าน' : 'New message · tap to read') : th.lastPreview;
+  };
   const [trOrig, setTrOrig] = useState<Record<string, boolean>>({});      // messages the member tapped to see the original
 
   const activeRedeemDeal = useMemo(
@@ -5892,7 +5903,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <ul className="kp-gets" id="guestGets">
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.5-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>{L('Post Reels of your Bangkok spots')}</li>
               <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12.5V6.8a1.4 1.4 0 0 1 2.8 0v4.7M10.3 11V4.9a1.4 1.4 0 0 1 2.8 0V11M13.1 11V5.8a1.4 1.4 0 0 1 2.8 0v6.4M15.9 10.6V8.6a1.4 1.4 0 0 1 2.8 0v5.2c0 4.1-2.7 7.2-6.5 7.2-2.6 0-4.1-1.1-5.6-3.3l-2.3-3.6a1.45 1.45 0 0 1 2.3-1.75l1 1.25" /></svg>{L('Say hi to locals and travellers')}</li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4v3h-4z" /></svg>{L('Weekly rewards for the top 8 Reels')}</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4v3h-4z" /></svg>{L('Weekly prizes for the top 8 members by Rings')}</li>
             </ul>
           )}
           {!signedIn && (
@@ -7144,7 +7155,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                           <span style={{ color: '#6EE7A8', fontSize: 11 }}>✓</span>
                         )}
                       </div>
-                      <div className="last">{th.lastPreview}</div>
+                      <div className="last">{listPreview(th as V5Thread)}</div>
                     </div>
                     <div className="r">
                       <div className="tm">{th.timeLabel}</div>

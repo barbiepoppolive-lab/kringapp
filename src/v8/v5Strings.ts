@@ -1363,7 +1363,7 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Report': 'รายงาน',
     'Post Reels of your Bangkok spots': 'โพสต์รีลจากที่โปรดในกรุงเทพฯ',
     'Say hi to locals and travellers': 'ทักทายคนท้องถิ่นและนักท่องเที่ยว',
-    'Weekly rewards for the top 8 Reels': 'รางวัลทุกสัปดาห์สำหรับรีล 8 อันดับแรก',
+    'Weekly prizes for the top 8 members by Rings': 'รางวัลทุกสัปดาห์ สำหรับสมาชิก 8 อันดับแรกที่มีริงมากที่สุด',
     'Legal & privacy': 'ข้อกำหนดและความเป็นส่วนตัว',
     'Kring Locals': 'โลคอลกริ๊ง!',
     '1 hello · when they reply, chat opens · {0} left today': 'ทักได้ 1 ข้อความ · เมื่อเขาตอบ แชตจะเปิด · วันนี้เหลือ {0} ครั้ง',

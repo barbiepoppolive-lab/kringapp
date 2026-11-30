@@ -312,3 +312,6 @@
   font: 400 13.5px/1.35 var(--rv-f); color: var(--rv-mu); }
 .v8-app-root #s-me .rv4-me .me-status + * { margin-top: 14px; }
 .v8-app-root #s-me .rv4-me .me-status ~ .go-me { margin-top: 14px; }
+/* 30 Nov (live audit): stat columns size by their label, so "กำลังติดตาม" ("Following") fits at 360 px */
+.v8-app-root .rv4-pst > * { flex: 1 1 auto; }
+@media (max-width: 380px) { .v8-app-root .rv4-pst { gap: 2px; } .v8-app-root .rv4-pst span { font-size: 0.75rem; } }

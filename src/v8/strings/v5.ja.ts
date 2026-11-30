@@ -13,6 +13,7 @@ const T: Record<string, string> = {
     '{0} Rings': '{0} Ring',
     '1 Ring': '1 Ring',
     'From likes, Reels and tasks': 'いいね・Reels・タスクから',
+    'Weekly prizes for the top 8 members by Rings': '毎週、リング上位8人のメンバーに賞品',
     'From likes, Reels, tasks and friends': 'いいね・Reels・タスク・友だちから',
     '{0} of {1} today': '今日 {0}/{1}',
     'Leaderboard': 'ランキング',

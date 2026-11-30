@@ -690,7 +690,9 @@ export const v5LinkTry = () => rpc<null>('kr8_link_try', { p_place: 'chat' }).ca
 /** 0092: delete my face code and face-check photos (withdraw consent); the ✓ goes until a new check. */
 export const v5ForgetMyFace = () => rpc<{ forgotten: boolean; codes: number }>('kr8_forget_my_face');
 export const v5SetSocialsShown = (show: boolean) => rpc<{ show_socials: boolean; ig_handle: string | null; tiktok_handle: string | null }>('kr8_set_socials_shown', { p_show: show });
-export type V5Thread = V8ChatThread & { v5Status: 'pending' | 'open'; v5OpenedByMe: boolean; area?: string };
+export type V5Thread = V8ChatThread & { v5Status: 'pending' | 'open'; v5OpenedByMe: boolean; area?: string; /** m271: the last message is mine */ lastMine?: boolean };
+/** m271 (30 Nov): the other person's last message, already translated into the reader's language (stored translations only) */
+export const v5InboxLastTr = (target: string) => rpc<{ thread_id: string; text: string }[]>('kr8_inbox_last_tr', { p_target: target }).then((r) => Object.fromEntries((r || []).map((x) => [x.thread_id, x.text]))).catch(() => ({} as Record<string, string>));
 interface InboxRow { thread_id: string; status: 'pending' | 'open'; opened_by_me: boolean; other_id: string; other_name: string; other_photo: string | null; other_langs: string[];
   other_verified: boolean; other_area: string; last_body: string; last_sender_me: boolean; last_at: string; unread: number }
 /** 21 Nov: the one short post time (now · 5m · 3h · 2d · 21 Nov; Thai forms in Thai mode) */
@@ -734,7 +736,7 @@ export async function v5Inbox(): Promise<{ threads: V5Thread[]; requests: V8Hell
       requests.push({ id: r.thread_id, name: r.other_name, meta: `${r.other_area} · ${(r.other_langs || []).join(' · ')}`, img: r.other_photo || initialAvatar(r.other_name), msg: r.last_body || '', verified: r.other_verified === true, ...(official ? { meta: offLabel, official: true } : {}) });
     }
     threads.push({ id: r.thread_id, personId: r.other_id, name: r.other_name, avatar: r.other_photo || initialAvatar(r.other_name), langs: (r.other_langs || []).join(' · '), verified: r.other_verified === true,
-      lastPreview: r.last_body || '', timeLabel: v5TimeLabel(r.last_at), unread: r.unread > 0, unreadN: r.unread, messages: [], v5Status: r.status, v5OpenedByMe: r.opened_by_me, area: r.other_area, ...(official ? { official: true } : {}) });
+      lastPreview: r.last_body || '', lastMine: !!r.last_sender_me, timeLabel: v5TimeLabel(r.last_at), unread: r.unread > 0, unreadN: r.unread, messages: [], v5Status: r.status, v5OpenedByMe: r.opened_by_me, area: r.other_area, ...(official ? { official: true } : {}) });
   }
   return { threads, requests };
 }

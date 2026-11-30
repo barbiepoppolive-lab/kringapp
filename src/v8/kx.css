@@ -1407,3 +1407,7 @@
 .v8-app-root .kx-vtreat small { display: block; font: 700 0.72rem var(--kx-j); color: #ffc44d; }
 .v8-app-root .kx-vtreat b { display: block; font: 800 0.95rem var(--kx-j); color: #fff; line-height: 1.3; }
 .v8-app-root .kx-btn.kx-join { background: #ff4fa3; box-shadow: 0 10px 28px rgba(255,79,163,.3); }
+/* 30 Nov (live audit): in "Name claimed TrueMoney ฿100" a long name gives way, the prize never gets cut */
+.v8-app-root .kx-fr span, .v8-app-root .kx-livechip span { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.v8-app-root .kx-fr span b, .v8-app-root .kx-livechip span b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .kx-fr span i, .v8-app-root .kx-livechip span i { flex: none; }

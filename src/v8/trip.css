@@ -97,3 +97,5 @@
 .kf-thumb { width: 38px; height: 38px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 4px 10px rgba(0,0,0,.35); }
 .kf-thumb + .kf-thumb { margin-left: -8px; }
 @media (prefers-reduced-motion: reduce) { .ktrip-feat { animation: none; transition: none; } }
+/* 30 Nov (live audit): deal titles wrap to 2 lines instead of "Airport pickup, fi…" */
+.ktrip-name { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
