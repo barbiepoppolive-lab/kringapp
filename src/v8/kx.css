@@ -1411,3 +1411,13 @@
 .v8-app-root .kx-fr span, .v8-app-root .kx-livechip span { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
 .v8-app-root .kx-fr span b, .v8-app-root .kx-livechip span b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .v8-app-root .kx-fr span i, .v8-app-root .kx-livechip span i { flex: none; }
+/* 30 Nov (founder 08:37 IST): the board's ⓘ (How to win) glows soft pink like the rules page buttons — a gentle pulse every few seconds, not neon */
+.v8-app-root .bx .bx-i { color: #FFE3F3; background: radial-gradient(circle at 50% 45%, rgba(255,79,184,.30), rgba(255,79,184,.10) 62%, rgba(255,79,184,0) 72%);
+  box-shadow: 0 0 0 1px rgba(255,130,205,.55), 0 0 9px rgba(255,79,184,.30); animation: bxIPulse 4.5s ease-in-out infinite; }
+.v8-app-root .bx .bx-i svg { filter: drop-shadow(0 0 3px rgba(255,79,184,.55)); }
+@keyframes bxIPulse {
+  0%, 62%, 100% { box-shadow: 0 0 0 1px rgba(255,130,205,.55), 0 0 9px rgba(255,79,184,.30); }
+  78% { box-shadow: 0 0 0 1.5px rgba(255,150,215,.9), 0 0 18px rgba(255,79,184,.62), 0 0 0 6px rgba(255,79,184,.10); }
+}
+.v8-app-root .bx .bx-i:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .bx .bx-i { animation: none; } }

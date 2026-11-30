@@ -87,7 +87,8 @@ function parseOutput(raw: string): { translation_en?: string; suggested_reply?: 
   if (trTag && srTag) {
     const enTag = raw.match(/<suggested_reply_en>([\s\S]*?)<\/suggested_reply_en>/i);
     const sendTag = raw.match(/<send>\s*(auto|founder)\s*<\/send>/i);
-    return { translation_en: trTag[1].trim(), suggested_reply: srTag[1].trim(), suggested_reply_en: enTag ? enTag[1].trim() : undefined, send: sendTag ? sendTag[1].toLowerCase() : "founder" } as any;
+    const topicTag = raw.match(/<topic>\s*(rules|status|other)\s*<\/topic>/i);   // 30 Nov: rules = only the published rules / how-to, nothing about the member
+    return { translation_en: trTag[1].trim(), suggested_reply: srTag[1].trim(), suggested_reply_en: enTag ? enTag[1].trim() : undefined, send: sendTag ? sendTag[1].toLowerCase() : "founder", topic: topicTag ? topicTag[1].toLowerCase() : "other" } as any;
   }
   const trimmed = raw.trim();
   const unfenced = trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
@@ -190,7 +191,7 @@ async function processSingleMessage(
       assigned_at: c.assigned_at,
       used_at: c.used_at != null,
     })),
-    facts: facts ? { ...facts, do_not_autosend: undefined } : null,
+    facts: facts ? { ...facts, do_not_autosend: undefined, autosend_hold: undefined } : null,
     today_bangkok: new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10),
     kring_rules: kb,
     conversation_up_to_message: history,
@@ -199,11 +200,12 @@ async function processSingleMessage(
 
   const systemPrompt = [
     "You draft Help translations and reply suggestions for the founder of Kring (a social short-video & local Bangkok community app).",
-    "Return ONLY these three XML tags and nothing else:",
+    "Return ONLY these XML tags and nothing else:",
     "<translation_en>concise plain-English translation (1 short sentence, no parenthetical linguistics notes)</translation_en>",
     "<suggested_reply>warm, short reply in the member's language</suggested_reply>",
     "<suggested_reply_en>the exact same reply in plain English, for the founder who cannot read Thai</suggested_reply_en>",
     "<send>auto or founder</send>",
+    "<topic>rules, status or other</topic>",
     "Rules for translation_en:",
     "- Translate target_message.clean_text faithfully into 1 short, natural plain-English sentence (note: Thai ใก้ is a common phone typo for ให้ meaning 'for me'; if clean_text is 'Talk to the team', write 'Opened Help chat with Kring Team').",
     "Rules for suggested_reply:",
@@ -221,6 +223,7 @@ async function processSingleMessage(
     "- Thai replies are from a male team member: end politely with ครับ (never ค่ะ).",
     "- NEVER promise or predict a win, a rank, a prize, a payout, or any payout/approval date or time. You may explain the published rules (e.g. the results check of up to 24 hours) without promising when this member will be paid.",
     "- <send>: write 'auto' ONLY for safe answers: a greeting, how the app/rules work, how to do something, or the member's own status read from facts. Write 'founder' for anything about paying/refusing a prize, account problems, bans, duplicate accounts, complaints, anything you are not sure about, or anything that needs a human decision.",
+    "- <topic>: 'rules' ONLY when the reply just explains published Kring rules or how to do something in the app, taken from kring_rules, and says nothing about this member's own account, posts, prizes, checks or status; 'status' when it uses the member's own facts; 'other' for anything else.",
     "- STRICT SAFETY RULES: NEVER promise money, vouchers, prizes, rankings, or exact payout/approval dates. NEVER reveal internal system details (internal error codes, flags, ghost status, IP/device checks, or raw admin database fields). NEVER mention AI, bots, Claude, or automated drafting.",
   ].join("\n");
 
@@ -291,7 +294,11 @@ async function processSingleMessage(
     const cfg = await sbGet<{ value: number }[]>("kr8_rings_config?key=eq.help_ai_autosend&select=value&limit=1");
     const on = Number(cfg?.[0]?.value ?? 0) === 1;
     const newer = await sbGet<any[]>(`kr8_messages?thread_id=eq.${tid}&id=gt.${msgId}&select=id&limit=1`);   // someone already replied / wrote again
-    if (on && (parsed as any).send === "auto" && facts && !facts.do_not_autosend && suggestedReply && !(newer && newer.length)) {
+    // 30 Nov (Jaa #114 waited 3.5 h): an account under a same-phone / look-alike check still gets plain rules / how-to answers at once;
+    // anything about its own status, prizes or checks waits for the founder as before. A blocklisted account never gets an auto reply.
+    const held = !!(facts && facts.do_not_autosend);
+    const rulesOk = held && facts.autosend_hold === "account_link" && (parsed as any).topic === "rules";
+    if (on && (parsed as any).send === "auto" && facts && (!held || rulesOk) && suggestedReply && !(newer && newer.length)) {
       const r = await fetch(`${SB}/rest/v1/rpc/kr8_system_notice`, { method: "POST", headers: { ...SRH, "Content-Type": "application/json" },
         body: JSON.stringify({ p_member: uid, p_body: suggestedReply, p_body_en: suggestedReplyEn || suggestedReply }) });
       if (r.ok) autoSent = Number(await r.json().catch(() => 0)) || null;
