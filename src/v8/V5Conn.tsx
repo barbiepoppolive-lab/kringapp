@@ -372,7 +372,7 @@ export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose:
         <div className="cn-chips">{(d?.prizes || [400, 250, 150, 100]).map((p, i) => <span key={i}><b>#{i + 1}</b> {baht(p)}</span>)}</div></div>
       <p className="cn-w50l"><i aria-hidden="true">⚡</i><span><b>{T.w50}</b> · {T.w50Line(d?.w50.slots ?? 10, d?.w50.amount ?? 50, d?.w50.target ?? 50)}</span></p>
       <button type="button" className="htw-cta" data-go="rising" id="cnHowRising" onClick={() => { props.onClose(); htwGo('rising'); }}>
-        {d?.w50.new === false ? T.invite : props.lang === 'th' ? 'ดูการแข่ง' : 'See the race'}<i aria-hidden="true">›</i></button>
+        {props.lang === 'th' ? 'ดูการแข่ง' : 'See the race'}<i aria-hidden="true">›</i></button>
       <button type="button" className="cn-ok" id="cnHowOk" onClick={props.onClose}>{T.gotIt}</button>
     </Sheet>
   );
