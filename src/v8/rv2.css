@@ -227,3 +227,11 @@ html[lang="th"] .v8-app-root #s-me .rv-found .rv-fk { letter-spacing: 0; text-tr
 /* Me: the YOUR KRING row lines up with the other tabs */
 .v8-app-root #s-me .kme-top { padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
 .v8-app-root #s-me .kme > .rv-id, .v8-app-root #s-me .rv-id#meIdentity { margin-top: 8px; }
+/* 30 Nov (founder): People shows everyone — count under the title, a small heading before the not-yet-face-checked members, their cards a little faded */
+.v8-app-root #s-people .rv-ptop .ppl-title .ppl-count { display: block; margin-top: 2px; font: 600 .8125rem/1.2 var(--rv-f) !important; letter-spacing: 0; color: rgba(255,247,236,.62); }
+.v8-app-root #s-people .ppl-sec { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; margin: 14px 2px 2px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+.v8-app-root #s-people .ppl-sec b { font: 700 .875rem/1.2 var(--rv-f); color: rgba(255,247,236,.82); }
+.v8-app-root #s-people .ppl-sec small { font: 500 .75rem/1.3 var(--rv-f); color: rgba(255,247,236,.55); }
+.v8-app-root #s-people .pcard[data-verified="0"] .rv-ph { opacity: .72; filter: saturate(.8); }
+.v8-app-root #s-people .pcard[data-verified="0"] .info { opacity: .8; }
+.v8-app-root #s-people .ppl-end { grid-column: 1 / -1; height: 1px; }

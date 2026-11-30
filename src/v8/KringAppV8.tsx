@@ -2156,13 +2156,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       return matchQuery && matchLang && matchWho && matchOnline && matchNear && matchInt && matchShow && matchMore && matchNew && matchClips;
     });
     // revamp Phase 1: verified members first, then Kring Locals (Thai members lead), server order otherwise; no-photo cards stay last
-    const key = (p: V8Person) => (p.img === NEUTRAL_IMG ? 4 : 0) + (p.verified ? 0 : 2) + (p.who === 'traveller' ? 1 : 0);
+    const key = (p: V8Person) => (p.verified ? 0 : 4) + (p.img === NEUTRAL_IMG ? 2 : 0) + (p.who === 'traveller' ? 1 : 0);   // m276: face-checked first (same order as the server)
     return list.map((p, i) => [p, i] as const).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [people, blockedIds, searchQuery, filterLang, filterWho, filterOnline, pplNear, myArea, filterInt, live, adminView, showMe, fMore, fNew, fClips, lang]);
   // m257 (founder fix 2): with any filter on, the server answers over ALL members (60 a page). The phone's own result shows at once
   // (always a subset of the server's), then the full answer replaces it, usually within a few hundred ms.
-  const pplFindKey = live && !adminView && pplAny
+  // 30 Nov (founder): everyone is listed — the server pages through ALL members, with or without filters (60 a page, more on scroll)
+  const [pplSeen, setPplSeen] = useState(false);   // the full list is asked for once the People tab has been opened
+  useEffect(() => { if (tab === 'people' && !pplSeen) setPplSeen(true); }, [tab, pplSeen]);
+  const pplFindKey = live && pplSeen
     ? JSON.stringify([showMe, filterOnline, fMore, fNew, fClips, pplNear && !!myArea, filterLang, filterInt, searchQuery.trim().toLowerCase(), filterWho])
     : '';
   const [pplRemote, setPplRemote] = useState<{ key: string; list: V8Person[]; total: number } | null>(null);
@@ -2187,10 +2190,20 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const filteredPeople = useMemo(() => {
     if (!pplRemoteNow) return localFiltered;
     const list = pplRemoteNow.list.filter((p) => !blockedIds.includes(p.id) && !blockedIds.includes(p.name));
-    const key = (p: V8Person) => (p.img === NEUTRAL_IMG ? 4 : 0) + (p.verified ? 0 : 2) + (p.who === 'traveller' ? 1 : 0);
+    const key = (p: V8Person) => (p.verified ? 0 : 4) + (p.img === NEUTRAL_IMG ? 2 : 0) + (p.who === 'traveller' ? 1 : 0);   // m276: face-checked first (same order as the server)
     return list.map((p, i) => [p, i] as const).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
   }, [pplRemoteNow, localFiltered, blockedIds]);
   const pplMoreLeft = pplRemoteNow ? Math.max(0, pplRemoteNow.total - pplRemoteNow.list.length) : 0;
+  // 30 Nov: "196 people on Kring" = everyone listed for this viewer (no filters) + the viewer themself when they are a member
+  const [pplAllN, setPplAllN] = useState<number | null>(null);
+  useEffect(() => {
+    if (!live || tab !== 'people' || !(v5Card || adminView)) return;
+    let on = true;
+    void v5PeopleFind({}, 0, 1).then((r) => { if (on) setPplAllN(r.total + (v5Card ? 1 : 0)); }).catch(() => undefined);
+    return () => { on = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, tab, !!v5Card, adminView]);
+  const pplEndRef = useRef<HTMLDivElement | null>(null);
   const pplLoadMore = () => {
     if (!pplRemoteNow || pplMoreBusy) return;
     const k = pplRemoteNow.key; setPplMoreBusy(true);
@@ -2198,6 +2211,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       .then((r) => setPplRemote((cur) => (cur && cur.key === k ? { key: k, total: r.total || cur.total, list: [...cur.list, ...r.list.filter((x) => !cur.list.some((y) => y.id === x.id))] } : cur)))
       .catch(() => undefined).finally(() => setPplMoreBusy(false));
   };
+  // 30 Nov: infinite scroll — the next page loads when the end of the grid comes near (the "Show more" button stays as a fallback)
+  const pplMoreRef = useRef(pplLoadMore); pplMoreRef.current = pplLoadMore;
+  useEffect(() => {
+    const el = pplEndRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) pplMoreRef.current(); }, { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [pplMoreLeft > 0, pplRemoteNow?.key, pplRemoteNow?.list.length, tab]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Variant B: interest chips suggested while typing (counts from the people already loaded, no extra call)
   const pplIntSug = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -5212,7 +5234,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <div className="go-tabh rv-phead" style={{ padding: 0 }}>
               {/* revamp Phase 1 (ChatGPT): "People" + a search icon; segments; then Nearby / Language / Interests */}
               <div className="rv-ptop">
-                <h1 className="ppl-title" id="goPeopleTitle">{L('People')}</h1>
+                <h1 className="ppl-title" id="goPeopleTitle">{L('People')}{pplAllN ? <small className="ppl-count" id="pplCount">{Lf('{0} people on Kring', pplAllN.toLocaleString('en-US'))}</small> : null}</h1>
                 <button type="button" className={`rv-sic${pplSearchOpen || searchQuery ? ' on' : ''}`} id="pplSearchBtn" aria-label={L('Search')} aria-expanded={pplSearchOpen}
                   onClick={() => { setPplSearchOpen((o) => !o); if (pplSearchOpen) setSearchQuery(''); else setTimeout(() => document.getElementById('pplSearch')?.focus(), 30); }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -5485,7 +5507,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <div className="ppl-grid" id="pplGrid" data-total={pplRemoteNow ? pplRemoteNow.total : undefined} data-server={pplRemoteNow ? '1' : pplFindKey ? '0' : undefined}>
               {/* m214: "Answered like you" (after 2+ answers/votes), above the cards, only without filters */}
               {!pplAny ? alikeRow('any', null, 'people') : null}
-              {filteredPeople.map((p) => {
+              {filteredPeople.map((p, pi) => {
+                // 30 Nov: one small heading where the not-yet-face-checked members start
+                const unvHead = !p.verified && (pi === 0 || filteredPeople[pi - 1].verified) ? (
+                  <div className="ppl-sec" id="pplUnvHead" key="unv-head">
+                    <b>{L('Not face-checked yet')}</b>
+                    {unvRef.current ? <small id="pplUnvMove">{L('Face-check to move up')}</small> : null}
+                  </div>
+                ) : null;
                 // Variant B: the matching interest leads (search or Interests chip), shown in pink-white
                 const sq = searchQuery.trim().toLowerCase();
                 const hl = (k: string) => k === filterInt || (!!sq && (k.replace(/_/g, ' ').includes(sq) || INTEREST[k][1].toLowerCase().includes(sq) || L(INTEREST[k][1]).toLowerCase().includes(sq)));
@@ -5496,11 +5525,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   openSayHi(p.name, p.img, `${p.who === 'traveller' ? L('Traveller') : L('Thai local')} · ${Lf('Speaks {0}', p.langs)}`, p.id);
                 };
                 return (
+                <React.Fragment key={p.id}>{unvHead}
                 <div
                   className="pcard rv-pc"
                   data-who={p.who}
                   data-verified={p.verified ? '1' : '0'}
-                  key={p.id}
                   onClick={(e) => {
                     if (live && /^[0-9a-f-]{36}$/.test(p.id)) {
                       rvHeroFrom((e.currentTarget as HTMLElement).querySelector('.img'), p.img);
@@ -5539,8 +5568,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     <span className="rv-hi-t">{L('Say hi')}</span>
                   </button>
                 </div>
+                </React.Fragment>
                 );
               })}
+              {pplMoreLeft > 0 ? <div className="ppl-end" ref={pplEndRef} aria-hidden="true" /> : null}
               {pplMoreLeft > 0 ? (
                 <button type="button" className="kp-empty-btn kot-moreb" id="pplMore" disabled={pplMoreBusy} onClick={pplLoadMore}>
                   {pplMoreBusy ? L('Loading…') : L('Show more')}

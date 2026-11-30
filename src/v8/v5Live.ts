@@ -529,11 +529,13 @@ type FindRow = PersonRow & { interests: string[] | null; reels: number | null; b
   gender: string | null; open_to: string[] | null; is_new: boolean | null; active: boolean | null; total: number | null };
 export async function v5PeopleFind(f: PeopleFind, offset = 0, limit = 60): Promise<{ list: V8Person[]; total: number }> {
   const have = [...pplPhotos.keys()].slice(0, 400);
-  const rows = (await rpcRaw<FindRow[] | null>('kr8_people_find', {
+  // m276 (30 Nov): kr8_people_find2 = same filters, face-checked first, stable paging order; falls back to the old call
+  const args = {
     p_show: f.show || null, p_online: !!f.online, p_more: !!f.more, p_new: !!f.isNew, p_clips: !!f.clips, p_near: !!f.near,
     p_lang: f.lang || null, p_int: f.int || null, p_q: f.q || null, p_q_ints: f.qInts && f.qInts.length ? f.qInts : null, p_who: f.who || null,
     p_have: have, p_limit: limit, p_offset: offset,
-  })) || [];
+  };
+  const rows = (await rpcRaw<FindRow[] | null>('kr8_people_find2', args).catch(() => rpcRaw<FindRow[] | null>('kr8_people_find', args))) || [];
   for (const r of rows) if (r.photo) pplPhotos.set(r.user_id, r.photo);
   const list: V8Person[] = rows.map((r) => ({
     id: r.user_id, name: r.first_name, langs: (r.langs || []).join(' · '), langCodes: r.langs || [], who: r.who,
