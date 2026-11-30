@@ -172,7 +172,7 @@ import { V5ShareCard } from './V5ShareCard';
 import { FirstReelChip, ReelNudgeSheet, markReelNudgeSeen, setReelNudgeLater, showFirstReelChip } from './V5ReelNudge';
 import { V5ReelVideo, holdReels, reelsHeld, toggleReelSound } from './V5ReelVideo';
 import { TasksFeed, TasksFromMe, tasksClaimReady, tasksRefresh, ThisOrThatCard, useTasksSummary } from './V5Tasks';
-import { FaceIntroSheet, LockIc, UnvMeLine, UnvPeopleWall, openInviteLine, unvLikeShown, unvLikeTick, unvWhy, type UnvWhy } from './V5Unverified';
+import { FaceIntroSheet, LockIc, UnvMeLine, openInviteLine, unvLikeShown, unvLikeTick, unvWhy, type UnvWhy } from './V5Unverified';
 import { startOpenBeacon } from './openBeacon';
 import { restoredTab, rememberTab } from './tabMemory';
 import { AskSwitch } from './V5AskSwitch';
@@ -5430,9 +5430,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             )}
           </div>
 
-          {unvRef.current ? (
-            <UnvPeopleWall lang={lang} stills={people.map((p) => p.img).filter((u) => !!u && u !== NEUTRAL_IMG).concat(peopleStills).slice(0, 8)} onVerify={() => setFaceIntro('people')} />
-          ) : peopleLoading || (pplWaiting && filteredPeople.length === 0) ? (
+          {/* 30 Nov (founder): members who are not face-checked see the full list too; Say hi / chat still ask for the face check */}
+          {peopleLoading || (pplWaiting && filteredPeople.length === 0) ? (
             <div
               style={{
                 padding: '48px 24px',
