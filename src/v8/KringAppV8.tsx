@@ -2210,6 +2210,22 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => { on = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, tab, !!v5Card, adminView]);
+  // 2 Dec (founder): with any People filter on, the line under "People" shows how many match (the server's total for that filter),
+  // e.g. "122 women" for Show me = Women alone, "37 people match" when other filters are on; no filter = "{0} people on Kring" as before
+  const pplNearOn = pplNear && !!myArea;
+  const pplOtherOn = !!(filterOnline || fMore || fNew || fClips || pplNearOn || filterLang || filterInt || searchQuery.trim() || filterWho);
+  const pplFilterOn = !!showMe || pplOtherOn;
+  const pplCountLine = (() => {
+    if (!pplFilterOn) return pplAllN ? Lf('{0} people on Kring', pplAllN.toLocaleString('en-US')) : '';
+    if (!pplRemoteNow) return '';
+    const n = pplRemoteNow.total, s = n.toLocaleString('en-US'), one = n === 1;
+    if (showMe && !pplOtherOn) {
+      if (showMe === 'female') return Lf(one ? '{0} woman' : '{0} women', s);
+      if (showMe === 'male') return Lf(one ? '{0} man' : '{0} men', s);
+      return Lf('{0} kathoey', s);
+    }
+    return Lf(one ? '{0} person matches' : '{0} people match', s);
+  })();
   const pplEndRef = useRef<HTMLDivElement | null>(null);
   const pplLoadMore = () => {
     if (!pplRemoteNow || pplMoreBusy) return;
@@ -5244,7 +5260,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <div className="go-tabh rv-phead" style={{ padding: 0 }}>
               {/* revamp Phase 1 (ChatGPT): "People" + a search icon; segments; then Nearby / Language / Interests */}
               <div className="rv-ptop">
-                <h1 className="ppl-title" id="goPeopleTitle">{L('People')}{pplAllN ? <small className="ppl-count" id="pplCount">{Lf('{0} people on Kring', pplAllN.toLocaleString('en-US'))}</small> : null}</h1>
+                <h1 className="ppl-title" id="goPeopleTitle">{L('People')}{pplCountLine || pplFilterOn ? <small className="ppl-count" id="pplCount" data-filtered={pplFilterOn ? '1' : '0'} data-n={pplFilterOn ? (pplRemoteNow ? pplRemoteNow.total : '') : (pplAllN ?? '')}>{pplCountLine || '\u00a0'}</small> : null}</h1>
                 <button type="button" className={`rv-sic${pplSearchOpen || searchQuery ? ' on' : ''}`} id="pplSearchBtn" aria-label={L('Search')} aria-expanded={pplSearchOpen}
                   onClick={() => { setPplSearchOpen((o) => !o); if (pplSearchOpen) setSearchQuery(''); else setTimeout(() => document.getElementById('pplSearch')?.focus(), 30); }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
