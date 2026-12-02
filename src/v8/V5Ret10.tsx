@@ -510,10 +510,11 @@ function MathC(props: { d: FairPlay; lang: string; df: Intl.DateTimeFormat }) {
   const tx = r10Tx(props.lang);
   const th = props.lang === 'th';
   const rows: { k: string; label: string; v: number }[] = (d.reel_rows || []).map((r) => ({
-    k: `r-${r.post_id}`, v: r.score,
+    k: `r-${r.post_id}`, v: r.score - (r.comments || 0) * (d.comments?.each || 0),   // m284: comment Rings get their own line below
     label: (th ? r.place_th || r.place_en : r.place_en || r.place_th) || fmt(tx.mathReel, props.df.format(Date.parse(`${r.day}T12:00:00Z`))),
   }));
   const extra: [string, string, number][] = [
+    ['cmt', tx.fpCmt, d.comments?.rings || 0],
     ['tasks', tx.fpTasks, d.tasks + d.ask_opens], ['award', tx.fpAward, d.ask_awards || 0], ['dtop', tx.fpTop, d.daily_top || 0],
     ['dclimb', tx.fpClimb, d.daily_climb || 0], ['inv', tx.dInv, d.invites_shown ? d.invites : 0], ['lag', tx.fpLag, d.lag]];
   for (const [k, label, v] of extra) if (v !== 0 || k === 'tasks') rows.push({ k, label, v });
@@ -570,6 +571,7 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
               </section>
             ) : null}
             {d.saves.n > 0 ? <section className="r10-fpc" data-fp="saves"><div className="r10-fpt"><span><i className="c-saves" />{tx.fpSaves} · {d.saves.n} × {d.weights.save}</span><b>{d.saves.rings}</b></div></section> : null}
+            {(d.comments?.n || 0) > 0 && d.comments ? <section className="r10-fpc" data-fp="comments"><div className="r10-fpt"><span><i className="c-comments" />{d.is_me ? tx.fpCmt : tx.fpCmtO} · {d.comments.n} × {d.comments.each}</span><b>{d.comments.rings}</b></div></section> : null}
             {d.opens.n > 0 || Object.keys(d.opens.not_counted || {}).length ? (
               <section className="r10-fpc" data-fp="opens">
                 <div className="r10-fpt"><span><i className="c-opens" />{tx.fpOpens}</span><b>{d.opens.rings}</b></div>

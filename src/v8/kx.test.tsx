@@ -340,6 +340,52 @@ describe('Ranking screen', () => {
     expect(document.querySelectorAll('#fpDayList .r10-day').length).toBe(2);
     expect(document.querySelector('#fpShare')).toBeNull();                                   // someone else's score: no button
   });
+  it('m284: Reel comments are their own line ("Comments on your Reels" / "คอมเมนต์ในรีล"), one language at a time, and still add up', async () => {
+    const { FairPlaySheet } = await import('./V5Ret10');
+    const base = { user_id: 'u1', first_name: 'Ploy', as_of: '2026-12-02T05:00:00Z', on_board: true, rank: 1, reels_total: 76, reel_count: 2, more_reels: 0,
+      likes_verified: { n: 19, visitors: 3, rings: 22, who: [] }, likes_newer: { n: 0, rings: 0, day_cap: 2, who: [] }, saves: { n: 6, rings: 18 },
+      comments: { n: 3, rings: 6, each: 2 },
+      opens: { n: 6, rings: 30, by_app: { facebook: 6 }, over_cap: 0, not_counted: {}, day_cap: 10 },
+      rules_adjust: 0, tasks: 37, ask_opens: 0, invites: 0, invites_shown: true, lag: 0, weights: { like: 1, save: 3, open: 5, mult: 2, comment: 2 },
+      days: [], rings: 113 };
+    // someone else's score: the comments section, and every part adds up to the board number
+    fpMock.mockResolvedValue({ ...base, is_me: false });
+    render(<FairPlaySheet lang="en" user="u1" onClose={() => undefined} />);
+    await waitFor(() => expect(document.querySelector('[data-fp="comments"]')).toBeTruthy());
+    expect(document.querySelector('[data-fp="comments"]')!.textContent).toBe('Comments on their Reels · 3 × 26');
+    const nums = [...document.querySelectorAll('#kxFairPlay .r10-fpt b')].map((e) => Number(e.textContent));
+    expect(nums.reduce((x, y) => x + y, 0)).toBe(113);
+    cleanup();
+    // my own math (one list): Reel rows without the comment Rings, then "Comments on your Reels", total unchanged
+    const mine = { ...base, is_me: true, rings: 82, tasks: 0, reel_rows: [
+      { post_id: 'p1', day: '2026-12-01', score: 50, place_en: 'Lumpini Park', place_th: 'สวนลุมพินี', area: 'Bangkok', comments: 2 },
+      { post_id: 'p2', day: '2026-12-02', score: 32, place_en: 'Ari', place_th: 'อารีย์', area: 'Bangkok', comments: 1 }] };
+    fpMock.mockResolvedValue(mine);
+    render(<FairPlaySheet lang="en" user="u1" onClose={() => undefined} />);
+    await waitFor(() => expect(document.querySelector('#fpMathC')).toBeTruthy());
+    const rows = () => [...document.querySelectorAll('#fpMathC .r10-mcr')].map((e) => [e.querySelector('span')!.textContent, Number(e.querySelector('b')!.textContent)]);
+    expect(rows()).toEqual([['Lumpini Park', 46], ['Ari', 30], ['Comments on your Reels', 6], ['Daily tasks', 0]]);
+    expect(rows().reduce((x, r) => x + (r[1] as number), 0)).toBe(82);
+    expect(document.querySelector('#fpMathTotal b')!.textContent).toBe('82');
+    cleanup();
+    render(<FairPlaySheet lang="th" user="u1" onClose={() => undefined} />);
+    await waitFor(() => expect(document.querySelector('#fpMathC')).toBeTruthy());
+    const cmt = document.querySelector('#fpMathC [data-k="cmt"]')!.textContent!;
+    expect(cmt).toBe('คอมเมนต์ในรีล6');
+    expect(cmt).not.toMatch(/[A-Za-z]/);   // Thai mode: Thai only
+  });
+  it('m284: no counted comments → no comments line anywhere', async () => {
+    const { FairPlaySheet } = await import('./V5Ret10');
+    fpMock.mockResolvedValue({ user_id: 'u1', first_name: 'Ploy', is_me: true, as_of: '', on_board: true, rank: 1, reels_total: 9, reel_count: 1, more_reels: 0,
+      likes_verified: { n: 9, visitors: 0, rings: 9, who: [] }, likes_newer: { n: 0, rings: 0, day_cap: 2, who: [] }, saves: { n: 0, rings: 0 },
+      comments: { n: 0, rings: 0, each: 2 }, opens: { n: 0, rings: 0, by_app: {}, over_cap: 0, not_counted: {}, day_cap: 10 },
+      rules_adjust: 0, tasks: 0, ask_opens: 0, invites: 0, invites_shown: true, lag: 0, weights: { like: 1, save: 3, open: 5, mult: 2, comment: 2 }, days: [], rings: 9,
+      reel_rows: [{ post_id: 'p1', day: '2026-12-01', score: 9, place_en: 'Ari', place_th: null, area: null, comments: 0 }] });
+    render(<FairPlaySheet lang="en" user="u1" onClose={() => undefined} />);
+    await waitFor(() => expect(document.querySelector('#fpMathC')).toBeTruthy());
+    expect(document.querySelector('#fpMathC [data-k="cmt"]')).toBeNull();
+    expect(document.querySelector('[data-k="r-p1"] b')!.textContent).toBe('9');
+  });
   it('"How Rings work" is the exact founder copy, with Thai', () => {
     render(<HowSheet L={L} onClose={() => undefined} />);
     expect(document.querySelector('#kxHowText')!.textContent).toBe(HOW_RINGS);

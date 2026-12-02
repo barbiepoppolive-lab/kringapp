@@ -42,12 +42,14 @@ export interface FairPlay {
   likes_verified: { n: number; visitors: number; rings: number; who: { user_id: string | null; name: string | null; n: number; visitor: boolean }[] };
   likes_newer: { n: number; rings: number; day_cap: number; who: { user_id: string | null; name: string | null; n: number }[] };
   saves: { n: number; rings: number };
+  /** m284 (founder 2 Dec): counted comments on the board's Reels, +each Rings to the Reel's creator (anti-farm rules server-side) */
+  comments?: { n: number; rings: number; each: number };
   opens: { n: number; rings: number; by_app: Record<string, number>; over_cap: number; not_counted: Record<string, number>; day_cap: number };
   rules_adjust: number; tasks: number; ask_opens: number; ask_awards?: number; daily_top?: number; daily_climb?: number; invites: number; invites_shown: boolean; lag: number;
-  weights: { like: number; save: number; open: number; mult: number };
+  weights: { like: number; save: number; open: number; mult: number; comment?: number };
   days: { day: string; reels: number; tasks: number; bonus?: number; invites: number }[];
   /** m268 (screen 08 C): each counted Reel with its place and score */
-  reel_rows?: { post_id: string; day: string; score: number; place_en: string | null; place_th: string | null; area: string | null }[];
+  reel_rows?: { post_id: string; day: string; score: number; place_en: string | null; place_th: string | null; area: string | null; comments?: number }[];
 }
 export interface Newcomers {
   week_start: string; ends_at: string; mine_new: boolean; top: number;
@@ -211,7 +213,7 @@ const EN = {
   // 9
   fpTitle: 'How {0} got {1} Rings', fpTitleMe: 'How you got {0} Rings', fpRank: '#{0} this week · open to everyone', fpOpen: 'Open to everyone',
   fpLikes: 'Likes from members', fpVer: '{0} face-verified members', fpVis: 'visitors count double', fpNew: '{0} from newer members (max {1} a day)', fpWho: 'see who', fpHide: 'hide',
-  fpSaves: 'Saves', fpOpens: 'Link opens from outside', fpOther: 'Other apps', fpNot: 'Not counted: {0}', fpOver: 'over the {0} a day limit',
+  fpSaves: 'Saves', fpCmt: 'Comments on your Reels', fpCmtO: 'Comments on their Reels', fpOpens: 'Link opens from outside', fpOther: 'Other apps', fpNot: 'Not counted: {0}', fpOver: 'over the {0} a day limit',
   why_robot: 'link previews and robots', why_line: 'LINE’s own link preview', why_repeat: 'same person opened again', why_own: 'opened on their own phone',
   why_same_phone: 'same phone as the poster', why_pending: 'opened too briefly', why_other: 'other checks',
   fpTasks: 'Daily tasks', fpAsk: 'Ask BKK link opens', fpInv: 'Friends (face check + first post)', fpRules: 'Fair-play rules',
@@ -269,7 +271,7 @@ const TH: Tx = {
   bsWith: 'ซี้กับ {1} {0} วัน', bsCount: 'สตรีคเพื่อนซี้ {0} วัน', bsMe: 'สตรีคเพื่อนซี้ · {0} วัน', bsNew: 'ใหม่', bsNoRings: 'สตรีคไม่ได้ริง ได้ความภูมิใจล้วน ๆ',
   fpTitle: '{0} ได้ {1} ริงมาจากไหน', fpTitleMe: 'คุณได้ {0} ริงมาจากไหน', fpRank: 'อันดับ {0} สัปดาห์นี้ · ทุกคนดูได้', fpOpen: 'ทุกคนดูได้',
   fpLikes: 'ถูกใจจากสมาชิก', fpVer: 'สมาชิกที่ยืนยันหน้าแล้ว {0}', fpVis: 'นักท่องเที่ยวนับสองเท่า', fpNew: 'จากสมาชิกใหม่ {0} (นับได้วันละ {1})', fpWho: 'ดูว่าใคร', fpHide: 'ซ่อน',
-  fpSaves: 'บันทึก', fpOpens: 'เปิดลิงก์จากแอปอื่น', fpOther: 'แอปอื่น', fpNot: 'ไม่นับ: {0}', fpOver: 'เกินวันละ {0}',
+  fpSaves: 'บันทึก', fpCmt: 'คอมเมนต์ในรีล', fpCmtO: 'คอมเมนต์ในรีล', fpOpens: 'เปิดลิงก์จากแอปอื่น', fpOther: 'แอปอื่น', fpNot: 'ไม่นับ: {0}', fpOver: 'เกินวันละ {0}',
   why_robot: 'ตัวพรีวิวลิงก์และบอท', why_line: 'พรีวิวลิงก์ของ LINE', why_repeat: 'คนเดิมเปิดซ้ำ', why_own: 'เปิดจากมือถือของเจ้าของเอง',
   why_same_phone: 'มือถือเครื่องเดียวกับคนโพสต์', why_pending: 'เปิดแป๊บเดียว', why_other: 'การตรวจอื่น ๆ',
   fpTasks: 'ภารกิจรายวัน', fpAsk: 'เปิดลิงก์ ถาม BKK', fpInv: 'เพื่อน (สแกนหน้า + โพสต์แรก)', fpRules: 'กติกาแฟร์เพลย์',
@@ -337,6 +339,7 @@ export function fpParts(d: FairPlay): { key: string; rings: number }[] {
     { key: 'likes', rings: d.likes_verified.rings + d.likes_newer.rings },
     { key: 'opens', rings: d.opens.rings },
     { key: 'saves', rings: d.saves.rings },
+    { key: 'comments', rings: d.comments?.rings || 0 },
     { key: 'tasks', rings: d.tasks + d.ask_opens },
     { key: 'award', rings: d.ask_awards || 0 },
     { key: 'bonus', rings: (d.daily_top || 0) + (d.daily_climb || 0) },
@@ -345,7 +348,7 @@ export function fpParts(d: FairPlay): { key: string; rings: number }[] {
   return parts.filter((p) => p.rings > 0);
 }
 export const fpSum = (d: FairPlay) =>
-  d.likes_verified.rings + d.likes_newer.rings + d.saves.rings + d.opens.rings + d.rules_adjust + d.tasks + d.ask_opens + (d.ask_awards || 0) + (d.daily_top || 0) + (d.daily_climb || 0) + (d.invites_shown ? d.invites : 0) + d.lag;
+  d.likes_verified.rings + d.likes_newer.rings + d.saves.rings + (d.comments?.rings || 0) + d.opens.rings + d.rules_adjust + d.tasks + d.ask_opens + (d.ask_awards || 0) + (d.daily_top || 0) + (d.daily_climb || 0) + (d.invites_shown ? d.invites : 0) + d.lag;
 
 /** feature 8: the profile pill text */
 export function bestiePill(lang: string, b: BestieOf): string {

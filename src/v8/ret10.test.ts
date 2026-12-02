@@ -63,6 +63,11 @@ describe('feature 9: fair-play parts add up to the board number', () => {
     expect(fpSum(d())).toBe(46);
     expect(fpSum(d({ rings: 66, invites: 20 }))).toBe(66);
   });
+  it('m284: counted Reel comments are their own part and still add up', () => {
+    expect(fpSum(d({ rings: 52, comments: { n: 3, rings: 6, each: 2 } }))).toBe(52);
+    expect(fpParts(d({ comments: { n: 3, rings: 6, each: 2 } })).find((p) => p.key === 'comments')?.rings).toBe(6);
+    expect(fpParts(d()).some((p) => p.key === 'comments')).toBe(false);
+  });
   it('a paid recruiter has no invite part at all', () => {
     expect(fpParts(d({ invites: 0, invites_shown: false })).some((p) => p.key === 'invites')).toBe(false);
   });

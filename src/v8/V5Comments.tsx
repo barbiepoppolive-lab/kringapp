@@ -4,7 +4,8 @@
  *   · The server filters every comment (links, phone numbers, LINE / contacts, @handles, rude words, alcohol, 300 characters,
  *     20 a day, 10 s apart); a refused comment shows a friendly line here and the text stays in the box to edit.
  *   · The Reel's creator can delete any comment and turn comments off / on; authors delete their own; anyone signed in reports.
- *   · Comments earn no Rings. One language per screen: every visible string goes through L().
+ *   · m284 (founder 2 Dec): a comment can earn its Reel's creator +2 Rings; every anti-farm rule is server-side (kr8_reel_comment_counted).
+ *     One language per screen: every visible string goes through L().
  *   · 0191 replies (Instagram-style): "Reply" under every comment; replies sit indented under their top comment with the name they
  *     answer, folded into "View N replies" when there are more than 2; a reply to a reply joins the same top comment.
  */
