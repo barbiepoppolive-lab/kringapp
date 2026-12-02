@@ -93,22 +93,29 @@
 .tw-b1 { height: 48px; border: 0; border-radius: 99px; background: var(--tw-hi); color: #fff; font: 700 16px/1 var(--rv-f, system-ui); cursor: pointer; }
 .tw-b2 { height: 44px; border: 0; background: none; color: #e6e3f0; font: 700 15px/1 var(--rv-f, system-ui); cursor: pointer; }
 
-/* ── Aura card (Me) ── */
+/* ── Aura card (Me) — variant B (founder 2 Dec 22:53 IST): pink, one bar, folded to the next step ── */
 .tw-aura { padding: 10px 0 6px; color: #fff; }
-.tw-au { border-radius: 20px; background: var(--tw-gl); box-shadow: inset 0 0 0 1px var(--tw-ln); padding: 14px 14px 12px; }
-.tw-au-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tw-au { border-radius: 20px; background: rgba(28, 26, 44, .78); box-shadow: inset 0 0 0 1px var(--tw-ln); padding: 14px; }
+.tw-au-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; text-align: left; }
 .tw-au-top b { font: 800 17px/1.3 var(--rv-f, system-ui); }
-.tw-au-top span { font: 700 13px/1.3 var(--rv-f, system-ui); color: var(--tw-gd); white-space: nowrap; }
-.tw-segs { display: flex; gap: 5px; margin: 10px 0 9px; }
-.tw-segs i { flex: 1; height: 7px; border-radius: 9px; background: rgba(255, 255, 255, .1); }
-.tw-segs i.on { background: linear-gradient(90deg, var(--tw-gd), var(--tw-gd2)); }
-.tw-au p { margin: 0 0 10px; font: 400 13.5px/1.45 var(--rv-f, system-ui); color: var(--tw-mu); }
-.tw-steps { display: flex; flex-direction: column; gap: 8px; }
-.tw-donel { font: 600 13px/1.4 var(--rv-f, system-ui); color: #7ee2a8; margin: -2px 0 4px; }
-.tw-st { display: flex; align-items: center; gap: 10px; width: 100%; padding: 2px 0; border: 0; background: none; color: #fff; text-align: left;
+.tw-au-top:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 10px; }
+.tw-au-r { display: inline-flex; align-items: center; }
+.tw-lv { font: 700 13px/1.3 var(--rv-f, system-ui); white-space: nowrap; background: linear-gradient(90deg, var(--tw-pu), var(--tw-pk)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tw-chev { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .07); display: grid; place-items: center; margin-left: 8px; }
+.tw-bar { height: 6px; border-radius: 9px; background: rgba(255, 255, 255, .08); margin: 10px 0 8px; overflow: hidden; }
+.tw-bar b { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--tw-pu), var(--tw-pk)); transition: width .5s ease; }
+@media (prefers-reduced-motion: reduce) { .tw-bar b { transition: none; } }
+.tw-au p { margin: 0 0 9px; font: 400 13px/1.45 var(--rv-f, system-ui); color: var(--tw-mu); }
+.tw-steps { display: flex; flex-direction: column; gap: 2px; }
+.tw-donel { font: 600 13px/1.4 var(--rv-f, system-ui); color: #7ee2a8; margin: 0 0 6px; }
+.tw-st { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 0; border: 0; background: none; color: #fff; text-align: left;
   font: 600 14.5px/1.35 var(--rv-f, system-ui); cursor: pointer; }
-.tw-ck { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 22px; border: 1.6px dashed rgba(255, 211, 107, .55); }
-.tw-pl { margin-left: auto; font: 700 13px/1 var(--rv-f, system-ui); color: var(--tw-gd); }
+.v8-app-root .tw-aura .tw-st { padding: 7px 0; min-height: 36px; font: 600 14.5px/1.35 var(--rv-f, system-ui); }
+.v8-app-root .tw-aura:not(.open) .tw-st { padding: 4px 0 0; min-height: 28px; font-size: 13.5px; }
+.v8-app-root .tw-aura .tw-au-top { padding: 0; min-height: 26px; }
+.tw-dot { width: 20px; height: 20px; border-radius: 50%; flex: 0 0 20px; background: rgba(255, 79, 216, .14); display: grid; place-items: center; }
+.tw-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--tw-pk); }
+.tw-pl { margin-left: auto; font: 700 13px/1 var(--rv-f, system-ui); color: var(--tw-pk); }
 
 /* secret chat bubbles (v3 mock-up), only inside a vote-twin chat */
 .v8-app-root #sh-thread.tw-secret .bub.me { background: linear-gradient(135deg, #ff4fa3, #a04fe0); border-color: transparent; color: #fff; }

@@ -220,11 +220,23 @@ export function TwinReveal(props: { lang: string; tw: TwinThread; myPhoto: strin
 }
 
 // ───────── Aura (Me tab) ─────────
+// 2 Dec 22:53 IST (founder, variant B): pink Rings gradient, one continuous bar, solid dots; folded by default to the one
+// best next step (vote today, then bio, then Reel); the header opens the explainer, the done line and every to-do.
+// The open/closed choice is kept per member on this phone.
 type AuraKey = 'face' | 'photo' | 'bio' | 'vote' | 'reel';
-const AURA_KEYS: AuraKey[] = ['face', 'photo', 'bio', 'vote', 'reel'];
-export function AuraCard(props: { lang: string; onStep: (k: AuraKey) => void }) {
+const DONE_ORDER: AuraKey[] = ['face', 'photo', 'bio', 'vote', 'reel'];
+const TODO_ORDER: AuraKey[] = ['vote', 'bio', 'reel', 'face', 'photo'];
+const auraKey = (uid: string) => `kr8_aura_open:${uid || 'me'}`;
+const readOpen = (uid: string) => { try { return localStorage.getItem(auraKey(uid)) === '1'; } catch { return false; } };
+const Chev = ({ up }: { up: boolean }) => (
+  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d={up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+export function AuraCard(props: { lang: string; uid?: string; onStep: (k: AuraKey) => void }) {
   const tx = twinTx(props.lang);
+  const uid = props.uid || '';
   const [a, setA] = useState<MyAura | null>(null);
+  const [open, setOpen] = useState(() => readOpen(uid));
+  useEffect(() => { setOpen(readOpen(uid)); }, [uid]);
   useEffect(() => {
     let off = false;
     const load = () => { void v5MyAura().then((r) => { if (!off) setA(r); }).catch(() => undefined); };
@@ -239,22 +251,30 @@ export function AuraCard(props: { lang: string; onStep: (k: AuraKey) => void }) 
   const lvl = Math.max(0, Math.min(5, a.level || 0));
   const doneLab: Record<AuraKey, string> = { face: tx.face, photo: tx.photo, bio: tx.bioD, vote: tx.voteD, reel: tx.reelD };
   const todoLab: Record<AuraKey, string> = { face: tx.face, photo: tx.photo, bio: tx.bio, vote: tx.vote, reel: tx.reel };
-  const done = AURA_KEYS.filter((k) => a[k]);
-  const todo = AURA_KEYS.filter((k) => !a[k]);
+  const done = DONE_ORDER.filter((k) => a[k]);
+  const todo = TODO_ORDER.filter((k) => !a[k]);
+  const toggle = () => { const n = !open; setOpen(n); try { localStorage.setItem(auraKey(uid), n ? '1' : '0'); } catch { /* private mode: open for this visit only */ } };
+  const row = (k: AuraKey) => (
+    <button type="button" key={k} className="tw-st" data-aura={k} onClick={() => props.onStep(k)}>
+      <span className="tw-dot" aria-hidden="true"><i /></span>{todoLab[k]}<span className="tw-pl">+1</span>
+    </button>
+  );
+  const shown = open ? todo : todo.slice(0, 1);
   return (
-    <div className="tw-aura" id="auraCard" lang={props.lang}>
+    <div className={`tw-aura${open ? ' open' : ''}`} id="auraCard" lang={props.lang}>
       <div className="tw-au">
-        <div className="tw-au-top"><b>{tx.aura}</b><span>{fmt(tx.level, lvl)}</span></div>
-        <div className="tw-segs" role="img" aria-label={fmt(tx.level, lvl)}>{[0, 1, 2, 3, 4].map((i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</div>
-        <p>{tx.auraSub}</p>
-        <div className="tw-steps">
-          {done.length ? <div className="tw-donel">{done.map((k) => `✓ ${doneLab[k]}`).join(' · ')}</div> : null}
-          {todo.map((k) => (
-            <button type="button" key={k} className="tw-st" data-aura={k} onClick={() => props.onStep(k)}>
-              <span className="tw-ck" aria-hidden="true" />{todoLab[k]}<span className="tw-pl">+1</span>
-            </button>
-          ))}
-        </div>
+        <button type="button" className="tw-au-top" aria-expanded={open} aria-controls="auraMore" onClick={toggle}>
+          <b>{tx.aura}</b>
+          <span className="tw-au-r"><span className="tw-lv">{fmt(tx.level, lvl)}</span><span className="tw-chev"><Chev up={open} /></span></span>
+        </button>
+        <div className="tw-bar" role="img" aria-label={fmt(tx.level, lvl)}><b style={{ width: `${lvl * 20}%` }} /></div>
+        {open ? (
+          <div id="auraMore">
+            <p>{tx.auraSub}</p>
+            {done.length ? <div className="tw-donel">{done.map((k) => `✓ ${doneLab[k]}`).join(' · ')}</div> : null}
+          </div>
+        ) : null}
+        {shown.length ? <div className="tw-steps">{shown.map(row)}</div> : null}
       </div>
     </div>
   );

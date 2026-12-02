@@ -5926,7 +5926,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <>
                   {onbOn && onb ? <OnbMeLine lang={lang} st={onb} onGo={onbGo} extra={<Follow3Row lang={lang} onOpen={() => setF3Open(true)} />} /> : null}
                   {meProfile.verified && r10On ? <OpenQMeLine lang={lang} uid={v5Uid} /> : null}
-                  {live && v5Card && !adminView ? <AuraCard lang={lang} onStep={(k) => {   // m282: aura 0-5, server-side
+                  {live && v5Card && !adminView ? <AuraCard lang={lang} uid={v5Uid} onStep={(k) => {   // m282: aura 0-5, server-side
                     if (k === 'face') setSheet('verify');
                     else if (k === 'photo' || k === 'bio') setSheet('v5card');
                     else htwActRef.current(k === 'vote' ? 'vote' : 'reel');

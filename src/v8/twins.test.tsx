@@ -81,17 +81,28 @@ describe('m282 vote twins', () => {
   });
 });
 
-describe('m282 aura', () => {
-  it('done items fold into one green line, only to-dos are rows', async () => {
+describe('m282 aura (variant B)', () => {
+  it('folded by default: bar + only the best next step; opens to the explainer, done line and all to-dos, remembered per member', async () => {
+    try { localStorage.clear(); } catch { /* jsdom */ }
     const onStep = vi.fn();
-    render(<AuraCard lang="en" onStep={onStep} />);
+    const { unmount } = render(<AuraCard lang="en" uid="u1" onStep={onStep} />);
     await screen.findByText('Your aura ✨');
-    expect(screen.getAllByText('Level 2/5').length).toBeGreaterThan(0);
+    const head = document.querySelector('.tw-au-top') as HTMLButtonElement;
+    expect(head.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('Level 2/5')).toBeTruthy();
+    expect((document.querySelector('.tw-bar b') as HTMLElement).style.width).toBe('40%');
+    expect(Array.from(document.querySelectorAll('.tw-st')).map((b) => b.getAttribute('data-aura'))).toEqual(['vote']);
+    expect(document.querySelector('.tw-donel')).toBeNull();
+    fireEvent.click(head);
+    expect(head.getAttribute('aria-expanded')).toBe('true');
     expect(document.querySelector('.tw-donel')!.textContent).toBe('✓ Face check · ✓ Card photo');
-    const rows = Array.from(document.querySelectorAll('.tw-st')).map((b) => b.getAttribute('data-aura'));
-    expect(rows).toEqual(['bio', 'vote', 'reel']);
-    expect(document.querySelectorAll('.tw-segs i.on').length).toBe(2);
-    fireEvent.click(document.querySelector('[data-aura="vote"]')!);
-    expect(onStep).toHaveBeenCalledWith('vote');
+    expect(Array.from(document.querySelectorAll('.tw-st')).map((b) => b.getAttribute('data-aura'))).toEqual(['vote', 'bio', 'reel']);
+    fireEvent.click(document.querySelector('[data-aura="bio"]')!);
+    expect(onStep).toHaveBeenCalledWith('bio');
+    unmount();
+    render(<AuraCard lang="th" uid="u1" onStep={onStep} />);
+    await screen.findByText('ออร่าของคุณ ✨');
+    expect(document.querySelector('.tw-au-top')!.getAttribute('aria-expanded')).toBe('true');
+    expect(document.querySelector('.tw-donel')!.textContent).toBe('✓ สแกนหน้า · ✓ รูปการ์ด');
   });
 });
