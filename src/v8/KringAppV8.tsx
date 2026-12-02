@@ -4697,6 +4697,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     void v5TwinSeen(tid);
     setThreads((prev) => prev.map((x) => ((x as V5Thread).twin && x.id === tid ? ({ ...x, twin: { ...(x as V5Thread).twin, reveal_new: false } } as V8ChatThread) : x)));
   };
+  useEffect(() => { if (live && sheet === 'inbox') void v5RefreshInbox(); }, [sheet]);   // eslint-disable-line react-hooks/exhaustive-deps -- m282: secret hellos skip Realtime, so the list reads when it opens
   const handleBlockThread = (tid: string) => {
     void v5Once('block', async () => {
       try { await v5BlockThread(tid); } catch (e) { showToast(v5Msg(e)); return; }
@@ -7375,7 +7376,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         )}
 
         {sheet === 'thread' && activeThread && (
-          <div className="v8-sheet full" id="sh-thread">
+          <div className={`v8-sheet full${(activeThread as V5Thread).twin ? ' tw-secret' : ''}`} id="sh-thread">
             <div className="grab" />
             {(activeThread as V5Thread).twin?.reveal_new ? (
               <TwinReveal lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} myPhoto={v5Card?.photo || null}

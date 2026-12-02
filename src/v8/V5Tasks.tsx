@@ -468,13 +468,13 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   const myReason = rsn?.reasons?.find((r) => r.mine) || null;
   const after = shown ? (
     <>
+      {/* m282: today's vote twins right under the pair (v3 mock-up); was m214's named "answered like you" row */}
+      {props.alike && day ? props.alike(day) : null}
       {/* m216: reasons stay face-checked (words from an unchecked account never show), so the unchecked voter sees the result only */}
       {data?.gated ? null : <TotReasons th={L === 'th'} tx={tx} presets={(myPick && rsn?.presets?.[myPick]) || []} mineKey={myReason?.key ?? null}
         mineOwn={!!myReason?.own_words} onText={textReason} mine={myReason}
         top={rsn?.reasons?.[0] || null} busy={rBusy} upBusy={upBusy} onPick={(k) => void pickReason(k)} onUp={(id) => void upReason(id)} />}
       {stk ? <TotStreak tx={tx} s={stk} /> : null}
-      {/* m214: members who picked the same side today (only after 2+ answers/votes; the row hides itself otherwise) */}
-      {props.alike && day ? props.alike(day) : null}
     </>
   ) : null;
   // 20 Nov (founder): at the top of Ask BKK the pair question is a full-bleed hero that folds into a slim strip after the vote

@@ -109,3 +109,7 @@
   font: 600 14.5px/1.35 var(--rv-f, system-ui); cursor: pointer; }
 .tw-ck { width: 22px; height: 22px; border-radius: 50%; flex: 0 0 22px; border: 1.6px dashed rgba(255, 211, 107, .55); }
 .tw-pl { margin-left: auto; font: 700 13px/1 var(--rv-f, system-ui); color: var(--tw-gd); }
+
+/* secret chat bubbles (v3 mock-up), only inside a vote-twin chat */
+.v8-app-root #sh-thread.tw-secret .bub.me { background: linear-gradient(135deg, #ff4fa3, #a04fe0); border-color: transparent; color: #fff; }
+.v8-app-root #sh-thread.tw-secret .bub.them { background: #262333; border-color: transparent; }
