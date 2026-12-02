@@ -737,6 +737,8 @@ export interface FaceCheck {
   id: string; user_id: string; no: number | null; name: string | null; status: 'approved' | 'pending' | 'rejected'; at: string; reviewed_at: string | null;
   auto: boolean; live: { straight?: boolean; left?: boolean; right?: boolean; blink?: boolean; blink_fallback?: boolean; device?: string; match?: number | null; model?: string } | null;
   reason: string | null; selfie_path: string | null; selfie_deleted_at: string | null; verified: boolean; undo: boolean; paid: number;
+  /** m278: a face code is still kept for this member / this selfie went in the member's own "Delete my face data". */
+  has_face_code?: boolean; member_deleted?: boolean;
 }
 /** Card chip: "✓ face" / "face pending" / "face refused" / "no face check". */
 export function faceChip(p: Person): { text: string; tone: 'g' | 'a' | 'r' | '' } | null {

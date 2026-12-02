@@ -1506,14 +1506,15 @@ async function signSelfies(fs: FaceCheck[]): Promise<Record<string, string>> {
     return Object.fromEntries((data || []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
   } catch { return {}; }
 }
-/** 29 Nov (founder): a selfie removed well before the 30-day clean-up was deleted by the member (kr8_forget_my_face). */
-export function selfieGoneWords(at: string | null | undefined, gone: string): string {
-  const g = Date.parse(gone), t = at ? Date.parse(at) : NaN;
-  if (Number.isFinite(g) && (!Number.isFinite(t) || g - t < 29 * 864e5)) {
-    const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(g);
-    return `Member deleted their face data (${when} IST)`;
+/** 2 Dec (founder): who removed the selfie. The clean-up (kr8_verify_selfies_expire, now 30 days; was 30 hours) keeps the face code;
+ *  the member's own "Delete my face data" (kr8_forget_my_face) is member_deleted (server: face_forget log at the same moment). */
+export function selfieGoneWords(gone: string, memberDeleted: boolean | undefined, hasFaceCode: boolean | undefined): string {
+  const g = Date.parse(gone);
+  if (memberDeleted) {
+    const when = Number.isFinite(g) ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(g) : '';
+    return when ? `Member deleted their face data (${when} IST)` : 'Member deleted their face data';
   }
-  return 'Deleted after 30 days';
+  return hasFaceCode ? 'Selfie auto-deleted (privacy) · face code kept' : 'Selfie auto-deleted (privacy)';
 }
 function facePair(f: FaceCheck, photo: string | null, selfies: Record<string, string>, big = true): HTMLElement {
   const pic = (src: string | null | undefined, cap: string, empty: string) => el('figure', { class: 'v2fpic' },
@@ -1522,7 +1523,7 @@ function facePair(f: FaceCheck, photo: string | null, selfies: Record<string, st
   const tone = f.status === 'approved' ? 'g' : f.status === 'pending' ? 'a' : 'r';
   return el('div', { class: `v2face1 ${big ? '' : 'small'}`, 'data-face': f.id },
     el('div', { class: 'v2fpair' }, pic(photo, 'Card photo', 'No photo'),
-      pic(selfie, 'Live selfie', f.selfie_deleted_at ? selfieGoneWords(f.at, f.selfie_deleted_at) : f.selfie_path ? 'Could not load' : 'No selfie')),
+      pic(selfie, 'Live selfie', f.selfie_deleted_at ? selfieGoneWords(f.selfie_deleted_at, f.member_deleted, f.has_face_code) : f.selfie_path ? 'Could not load' : 'No selfie')),
     el('div', { class: 'v2flags' }, chip(faceStatusWords(f), tone), chip(f.auto ? 'auto' : f.status === 'pending' ? 'waiting' : 'manual', 'k'),
       f.live?.model === 'aws-rekognition' ? (() => { const w = selfieWords(f.live.match, false, true); return el('span', { class: `v2chip ${w.tone}` }, w.text, w.faint ? el('small', { class: 'v2faint' }, ` · ${w.faint}`) : null); })() : null),
     el('small', { class: 'v2sub' }, `${both(f.at, true)}${f.reviewed_at ? ` · decided ${clock(f.reviewed_at)} IST` : ''}`),
