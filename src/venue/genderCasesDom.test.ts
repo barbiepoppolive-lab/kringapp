@@ -39,6 +39,6 @@ describe('Pick gender for People search cards (m280)', () => {
     await tick(800);
     expect(box.querySelectorAll('.gc-card')).toHaveLength(1);
     expect(box.querySelector('#gcTitle')?.textContent).toBe('Pick gender for People search (1)');
-    expect(counts.at(-1)).toBe(1);
+    expect(counts[counts.length - 1]).toBe(1);
   });
 });
