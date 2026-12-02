@@ -483,7 +483,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
       <TotHero th={L === 'th'} q={L === 'th' ? v.q_th : v.q_en} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
         pick={(v.pick as 'a' | 'b' | null) || null} busy={(busy as 'a' | 'b' | null) || null} shown={shown} grow={grow} fresh={fresh}
         onPick={(k) => void pick(k)} summary={summary} counted={tx.counted} locked={tx.locked} cap={<><Rings s={13} />{tx.thisOrThat}</>}
-        nums={nums} countLine={countLine} who={shown ? <VoteWho rows={who} tx={tx} /> : null}
+        nums={nums} countLine={countLine} who={shown ? <VoteWho rows={who} tx={tx} /> : null} team={L === 'th' ? 'ทีมเรา' : 'Your team'}
         guessQ={tx.guessQ} picked={fmt(tx.youPicked, lab((v.pick || busy || 'a') as 'a' | 'b'))} after={after}
         ringChip={earned ? <span className="toth-chip ring"><Rings s={12} />{tx.ringPlus}</span> : null} />
     );

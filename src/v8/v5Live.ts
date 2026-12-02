@@ -705,7 +705,8 @@ export const v5LinkTry = () => rpc<null>('kr8_link_try', { p_place: 'chat' }).ca
 /** 0092: delete my face code and face-check photos (withdraw consent); the ✓ goes until a new check. */
 export const v5ForgetMyFace = () => rpc<{ forgotten: boolean; codes: number }>('kr8_forget_my_face');
 export const v5SetSocialsShown = (show: boolean) => rpc<{ show_socials: boolean; ig_handle: string | null; tiktok_handle: string | null }>('kr8_set_socials_shown', { p_show: show });
-export type V5Thread = V8ChatThread & { v5Status: 'pending' | 'open'; v5OpenedByMe: boolean; area?: string; /** m271: the last message is mine */ lastMine?: boolean };
+export type V5Thread = V8ChatThread & { v5Status: 'pending' | 'open'; v5OpenedByMe: boolean; area?: string; /** m271: the last message is mine */ lastMine?: boolean;
+  /** m282: a vote-twin secret chat (kr8_twin_threads); while !twin.revealed the person is never named */ twin?: TwinThread };
 /** m271 (30 Nov): the other person's last message, already translated into the reader's language (stored translations only) */
 export const v5InboxLastTr = (target: string) => rpc<{ thread_id: string; text: string }[]>('kr8_inbox_last_tr', { p_target: target }).then((r) => Object.fromEntries((r || []).map((x) => [x.thread_id, x.text]))).catch(() => ({} as Record<string, string>));
 interface InboxRow { thread_id: string; status: 'pending' | 'open'; opened_by_me: boolean; other_id: string; other_name: string; other_photo: string | null; other_langs: string[];
@@ -736,10 +737,12 @@ async function teamEnglish(): Promise<{ byMsg: Map<string, string>; lastByThread
 }
 export async function v5Inbox(): Promise<{ threads: V5Thread[]; requests: V8HelloRequest[] }> {
   const teamP = v5TeamIds();
+  const twinP = v5TwinThreads();   // m282
   const rows = await rpcLite<InboxRow>('kr8_inbox', {}, ['thread_id', 'status', 'opened_by_me', 'other_id', 'other_name', 'other_photo', 'other_langs', 'other_verified',
     'other_area', 'last_body', 'last_sender_me', 'last_at', 'unread'], [{ id: 'other_id', photo: 'other_photo' }]);
   const team = new Set(await teamP);
   const en = team.size ? await teamEnglish() : null;
+  const twins = new Map((await twinP).map((t) => [t.thread_id, t] as const));
   const threads: V5Thread[] = [];
   const requests: V8HelloRequest[] = [];
   for (const r0 of rows || []) {
@@ -747,11 +750,14 @@ export async function v5Inbox(): Promise<{ threads: V5Thread[]; requests: V8Hell
     const offLabel = readingThai() ? 'ทางการ' : 'Official';
     const lastEn = official && !r0.last_sender_me ? en?.lastByThread.get(r0.thread_id) : undefined;
     const r = official ? { ...r0, other_name: KRING_TEAM_NAME, other_photo: kringTeamLogo(), other_area: offLabel, other_langs: [] as string[], last_body: lastEn || r0.last_body } : r0;
-    if (r.status === 'pending' && !r.opened_by_me) {
+    const twin = twins.get(r.thread_id);
+    // m282: an unrevealed secret chat is never a "said hi" review card (that card is all photo + name)
+    if (r.status === 'pending' && !r.opened_by_me && !(twin && !twin.revealed)) {
       requests.push({ id: r.thread_id, name: r.other_name, meta: `${r.other_area} · ${(r.other_langs || []).join(' · ')}`, img: r.other_photo || initialAvatar(r.other_name), msg: r.last_body || '', verified: r.other_verified === true, ...(official ? { meta: offLabel, official: true } : {}) });
     }
     threads.push({ id: r.thread_id, personId: r.other_id, name: r.other_name, avatar: r.other_photo || initialAvatar(r.other_name), langs: (r.other_langs || []).join(' · '), verified: r.other_verified === true,
-      lastPreview: r.last_body || '', lastMine: !!r.last_sender_me, timeLabel: v5TimeLabel(r.last_at), unread: r.unread > 0, unreadN: r.unread, messages: [], v5Status: r.status, v5OpenedByMe: r.opened_by_me, area: r.other_area, ...(official ? { official: true } : {}) });
+      lastPreview: r.last_body || '', lastMine: !!r.last_sender_me, timeLabel: v5TimeLabel(r.last_at), unread: r.unread > 0, unreadN: r.unread, messages: [], v5Status: r.status, v5OpenedByMe: r.opened_by_me, area: r.other_area, ...(official ? { official: true } : {}),
+      ...(twin ? { twin, ...(twin.revealed ? {} : { personId: '', avatar: twin.thumb || '' }) } : {}) });
   }
   return { threads, requests };
 }
@@ -1256,3 +1262,21 @@ export interface V5Listing { id: string; kind: 'stay' | 'do'; name: string; name
 export const v5Listings = () => rpc<V5Listing[]>('kr8_listings_live');
 /** Logs one "Book direct" tap (the proof shown to partners). Fire and forget. */
 export const v5ListingTap = (id: string) => rpc<boolean>('kr8_listing_tap', { p_id: id });
+
+// ─────────────── m282 (2 Dec): vote twins + secret chat + aura ───────────────
+export type TwinGender = 'female' | 'male' | 'kathoey';
+/** one twin card: never a name, photo or member id — `k` is an opaque token, `thumb` a 12x16 px server-made blur */
+export interface VoteTwin { k: string; gender: TwinGender; area: string | null; who: string | null; interests: string[]; online: boolean; chat: boolean; thumb: string | null }
+export interface VoteTwins { ok: boolean; voted?: boolean; need_gender?: boolean; can_chat?: boolean; day?: string; pick?: string;
+  choice_en?: string | null; choice_th?: string | null; total?: number; twins?: VoteTwin[] }
+export const v5VoteTwins = (limit = 3) => rpcRaw<VoteTwins>('kr8_vote_twins', { p_limit: limit });
+/** body null = only look up an open secret chat with this twin (thread or null) */
+export const v5TwinHello = (token: string, body: string | null) => rpcRaw<{ thread: string | null }>('kr8_twin_hello', { p_token: token, p_body: body });
+export interface TwinThread { thread_id: string; revealed: boolean; reveal_new: boolean; day: string | null; opened_by_me: boolean; started: string;
+  choice_en: string | null; choice_th: string | null; gender: string | null; who: string | null; area: string | null; thumb: string | null;
+  mine: number; theirs: number; name: string | null; other_id: string | null; photo: string | null; my_photo: string | null }
+export const v5TwinThreads = () => rpcRaw<TwinThread[] | null>('kr8_twin_threads', {}).then((r) => (Array.isArray(r) ? r : [])).catch(() => [] as TwinThread[]);
+export const v5TwinSeen = (thread: string) => rpcRaw<void>('kr8_twin_seen', { p_thread: thread }).catch(() => undefined);
+export const v5BlockThread = (thread: string) => rpcRaw<void>('kr8_block_thread', { p_thread: thread });
+export interface MyAura { face: boolean; photo: boolean; bio: boolean; vote: boolean; reel: boolean; away: number; level: number }
+export const v5MyAura = () => rpcRaw<MyAura | null>('kr8_my_aura', {});

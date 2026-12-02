@@ -26,6 +26,8 @@ export interface TotHeroProps {
   /** 24 Nov: one-tap reasons (m204) + the guess streak (m205). Rendered under the pair and OUTSIDE `.toth-hero`, so they
    *  survive the fold into the slim strip — the reason chips stay tappable after the hero has closed. */
   after?: React.ReactNode;
+  /** m282: "Your team ✓" badge on the side I picked */
+  team?: string;
 }
 export const TOT_FOLD_MS = 2000;
 
@@ -67,6 +69,7 @@ export function TotHero(p: TotHeroProps) {
                 <span className="toth-bfade" aria-hidden="true" />
                 {mine ? null : <span className="toth-qm" aria-hidden="true">?</span>}
                 {me ? <span className="toth-check" aria-hidden="true">✓</span> : null}
+                {me && p.pick && p.team ? <span className="toth-team" data-team="1"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#19c463" /><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>{p.team}</span> : null}
                 <span className="toth-nm">{p.lab(k)}</span>
                 {p.shown ? <span className="toth-bar" aria-hidden="true"><i style={{ height: p.grow ? `${Math.max(6, p.pct(k))}%` : '0%' }} /></span> : null}
                 {p.shown && p.nums ? <b className="toth-pc">{p.pct(k)}%</b> : null}

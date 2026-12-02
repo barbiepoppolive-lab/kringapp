@@ -138,6 +138,8 @@ const OPEN_JOIN = true;
 const FACE_GATE_AFTER_NO = OPEN_JOIN ? 0 : FACE_GATE_AFTER_NO_OLD;
 import { StayDo } from './V5StayDo';
 import { v5InboxLastTr, v5MarkThreadRead } from './v5Live';
+import { v5BlockThread, v5TwinHello, v5TwinSeen, type TwinThread, type VoteTwin, type VoteTwins } from './v5Live';
+import { AuraCard, TwinAvatar, TwinChatHead, TwinProgress, TwinReveal, TwinSysLine, VoteTwinsRow, twinChoice, twinTx } from './VoteTwins';
 import { v5DeviceSeen, v5HandoffBoot, v5LogClient, v5MyVerification, V5_AREAS } from './v5Live';
 import { founderGhostBoot, mountFounderGhostScreen } from './founderGhost';
 import { v5AcceptTerms, v5PromoGet, v5SetPromo, V5_TERMS_VERSION, type V5Promo } from './v5Live';
@@ -1677,6 +1679,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
   };
   const v5LoadMessages = async (tid: string) => {
+    if (tid.startsWith('twin-new:')) return;   // m282: a twin chat not started yet has no messages on the server
     try {
       const msgs = await v5Messages(tid);
       void v5MarkThreadRead(tid);   // 0160: read on the server too, so the dot does not come back after a reload
@@ -1695,15 +1698,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const v5RefreshInbox = async () => {
     try {
       const { threads: th, requests: rq } = await v5Inbox();
-      setThreads((prev) =>
-        th
-          // a hello waiting for my answer lives in "requests" until I open it
-          .filter((t) => !(t.v5Status === 'pending' && !t.v5OpenedByMe) || t.id === activeThreadIdRef.current)
+      setThreads((prev) => [
+        // m282: the twin chat being written (not on the server yet) stays while it is open
+        ...prev.filter((o) => o.id.startsWith('twin-new:') && o.id === activeThreadIdRef.current),
+        ...th
+          // a hello waiting for my answer lives in "requests" until I open it (m282: a secret chat never does)
+          .filter((t) => !(t.v5Status === 'pending' && !t.v5OpenedByMe) || t.id === activeThreadIdRef.current || (!!t.twin && !t.twin.revealed))
           .map((t) => {
             const old = prev.find((o) => o.id === t.id);
             return old ? { ...t, messages: old.messages } : t;
-          })
-      );
+          }),
+      ]);
       setRequests(rq);
       if (sheetRef.current === 'thread' && activeThreadIdRef.current) await v5LoadMessages(activeThreadIdRef.current);
     } catch {
@@ -4462,6 +4467,22 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       const th = activeThread as V5Thread | null;
       const txt = (customText ?? chatInput).trim();
       if (!th || !txt) return;
+      if (th.id.startsWith('twin-new:')) {   // m282: the first message to a vote twin opens the secret chat
+        const tok = th.id.slice('twin-new:'.length);
+        void v5Once('msg', async () => {
+          let tid: string | null = null;
+          try { tid = (await v5TwinHello(tok, txt))?.thread || null; } catch (e) { showToast(v5Msg(e)); return; }
+          if (!tid) { showToast(v5Msg('UNKNOWN')); return; }
+          if (!customText) setChatInput('');
+          activeThreadIdRef.current = tid;
+          setThreads((prev) => prev.map((x) => (x.id === th.id ? { ...x, id: tid as string } : x)));
+          setActiveThreadId(tid);
+          await v5RefreshInbox();
+          await v5LoadMessages(tid);
+          try { window.dispatchEvent(new Event('kr8-twins-poke')); } catch { /* old browser */ }
+        });
+        return;
+      }
       if (th.v5Status === 'pending' && th.v5OpenedByMe && !th.messages.some((m) => m.sender === 'them')) {
         showToast(v5Msg('ONE_MESSAGE_RULE', th.name));
         return;
@@ -4481,7 +4502,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           return;
         }
         await v5LoadMessages(th.id);
-        v5RefreshInbox();
+        await v5RefreshInbox();
+        if (th.twin && !th.twin.revealed) { try { window.dispatchEvent(new Event('kr8-twins-poke')); } catch { /* old browser */ } }
       });
       return;
     }
@@ -4645,6 +4667,45 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     () => threads.find((th) => th.id === activeThreadId) || threads[0] || null,
     [threads, activeThreadId]
   );
+  // m282: vote twins. "Say hi" opens the secret chat (or the one already going); the first message creates it on the server.
+  const twinHi = async (t: VoteTwin, d: VoteTwins) => {
+    if (unvRef.current || d.can_chat === false) { setFaceIntro('hi'); return; }
+    try {
+      const r = await v5TwinHello(t.k, null);
+      if (r?.thread) { activeThreadIdRef.current = r.thread; setActiveThreadId(r.thread); await v5RefreshInbox(); setSheet('thread'); return; }
+    } catch (e) { showToast(v5Msg(e)); return; }
+    const id = `twin-new:${t.k}`;
+    const tw: TwinThread = { thread_id: id, revealed: false, reveal_new: false, day: d.day || null, opened_by_me: true, started: new Date().toISOString(),
+      choice_en: d.choice_en || null, choice_th: d.choice_th || null, gender: t.gender, who: t.who, area: t.area, thumb: t.thumb,
+      mine: 0, theirs: 0, name: null, other_id: null, photo: null, my_photo: null };
+    const th: V5Thread = { id, personId: '', name: twinTx(lang).twin, avatar: t.thumb || '', langs: '', verified: false, lastPreview: '', timeLabel: '',
+      unread: false, messages: [], v5Status: 'open', v5OpenedByMe: true, twin: tw };
+    activeThreadIdRef.current = id;
+    setThreads((prev) => [th, ...prev.filter((x) => x.id !== id)]);
+    setActiveThreadId(id);
+    setChatInput('');
+    setSheet('thread');
+  };
+  const twinOpen = live && sheet === 'thread' && !!(activeThread as V5Thread | null)?.twin && !(activeThread as V5Thread).twin?.revealed && !activeThread?.id.startsWith('twin-new:');
+  const twinAny = live && threads.some((x) => !!(x as V5Thread).twin && !(x as V5Thread).twin?.revealed && !x.id.startsWith('twin-new:'));
+  useEffect(() => {   // m282: secret chats skip Realtime (RLS), so an open one reads every 5 s and the list every 30 s
+    if (!twinOpen && !twinAny) return undefined;
+    const id = window.setInterval(() => { if (document.visibilityState === 'visible') void v5RefreshInbox(); }, twinOpen ? 5000 : 30000);
+    return () => window.clearInterval(id);
+  }, [twinOpen, twinAny]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const twinSeen = (tid: string) => {
+    void v5TwinSeen(tid);
+    setThreads((prev) => prev.map((x) => ((x as V5Thread).twin && x.id === tid ? ({ ...x, twin: { ...(x as V5Thread).twin, reveal_new: false } } as V8ChatThread) : x)));
+  };
+  const handleBlockThread = (tid: string) => {
+    void v5Once('block', async () => {
+      try { await v5BlockThread(tid); } catch (e) { showToast(v5Msg(e)); return; }
+      setThreads((prev) => prev.filter((th) => th.id !== tid));
+      setSheet(null);
+      showToast(qx('blockedToast'));
+      v5RefreshInbox();
+    });
+  };
   // automatic chat translation (free on the device where the browser can; the server for everyone else)
   const chatTr = useChatTranslate(live && sheet === 'thread', activeThread?.id ?? null, activeThread?.messages ?? [], lang);
   // 30 Nov (live audit): the chat list shows the other person's last message in the reader's language (stored translations),
@@ -4956,7 +5017,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <AskSwitch L={L} mode={feedMode} onMode={pickFeedMode} dot={!askSeen} />
           {feedMode === 'ask' && (
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
-              topSlot={live && signedIn && v5Card && !adminView ? <ThisOrThatCard lang={lang} inline alike={(d) => alikeRow('vote', d, 'result')} /> : null} me={askMeRef.current}
+              topSlot={live && signedIn && v5Card && !adminView ? <ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} /> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
               defaultArea={(live && v5Card?.area) || 'Bangkok'} need={requireSignInForAction} toast={showToast} refCode={getMyRef()}
               shareLink={(url, text) => void shareNow(url, text)}
@@ -5860,10 +5921,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               ) : null}
               prizesSlot={null /* rules v3 (founder pick 01 D): no extra My prizes line under the orb; the Rings chip badge + sheet lead to prizes */}
               ringsExtra={live && v5Uid ? <ConnSheetRows lang={lang} d={connMe} onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))} onPrizes={openMyPrizes} onRising={() => openBoard('rising50')} /> : null}
-              onbSlot={(onbOn && onb) || meProfile.verified ? (
+              onbSlot={(onbOn && onb) || meProfile.verified || (live && !!v5Card && !adminView) ? (
                 <>
                   {onbOn && onb ? <OnbMeLine lang={lang} st={onb} onGo={onbGo} extra={<Follow3Row lang={lang} onOpen={() => setF3Open(true)} />} /> : null}
                   {meProfile.verified && r10On ? <OpenQMeLine lang={lang} uid={v5Uid} /> : null}
+                  {live && v5Card && !adminView ? <AuraCard lang={lang} onStep={(k) => {   // m282: aura 0-5, server-side
+                    if (k === 'face') setSheet('verify');
+                    else if (k === 'photo' || k === 'bio') setSheet('v5card');
+                    else htwActRef.current(k === 'vote' ? 'vote' : 'reel');
+                  }} /> : null}
                   {meProfile.verified && r10On ? <BestieMeLine lang={lang} /> : null}
                 </>
               ) : null}
@@ -7204,10 +7270,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       setSheet('thread');
                     }}
                   >
-                    <img src={th.avatar} alt={th.name} className={th.official ? 'kt-logo' : undefined} />
+                    {(th as V5Thread).twin && !(th as V5Thread).twin?.revealed
+                      ? <TwinAvatar thumb={(th as V5Thread).twin?.thumb} size="sm" />
+                      : <img src={th.avatar} alt={th.name} className={th.official ? 'kt-logo' : undefined} />}
                     <div className="m">
                       <div className="nm">
-                        {th.name}{' '}
+                        {(th as V5Thread).twin && !(th as V5Thread).twin?.revealed ? `${twinTx(lang).twin} · ${twinChoice(lang, (th as V5Thread).twin as TwinThread)}` : th.name}{' '}
                         {th.official && <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : 'Official'}</span>}
                         {th.verified && !th.official && (
                           <span style={{ color: '#6EE7A8', fontSize: 11 }}>✓</span>
@@ -7309,6 +7377,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {sheet === 'thread' && activeThread && (
           <div className="v8-sheet full" id="sh-thread">
             <div className="grab" />
+            {(activeThread as V5Thread).twin?.reveal_new ? (
+              <TwinReveal lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} myPhoto={v5Card?.photo || null}
+                onCard={() => { const tw = (activeThread as V5Thread).twin; twinSeen(activeThread.id); if (tw?.other_id) void openProfile(tw.other_id); }}
+                onKeep={() => twinSeen(activeThread.id)} />
+            ) : null}
             <div className="th-head">
               <button
                 type="button"
@@ -7318,6 +7391,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               >
                 ‹
               </button>
+              {(activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed ? (
+                <TwinChatHead lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} area={(a) => kxArea(lang, a, L)} />
+              ) : (<>
               {/* 20 Nov (founder): the photo and the name open the profile (the Kring Team opens its official card) */}
               <button type="button" className="th-av" data-person={activeThread.personId} aria-label={activeThread.name}
                 onClick={() => (activeThread.official ? setSheet('official') : void openProfile(activeThread.personId))}>
@@ -7349,6 +7425,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   {activeThread.official ? L('Messages from the Kring team') : Lf('Speaks {0}', activeThread.langs)}
                 </div>
               </div>
+              </>)}
               <button
                 type="button"
                 className="shield"
@@ -7359,11 +7436,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </button>
             </div>
 
+            {(activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed ? <TwinProgress lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} /> : null}
             <div className="msgs" id="threadMsgs">
+              {(activeThread as V5Thread).twin ? (
+                <TwinSysLine lang={lang} tw={(activeThread as V5Thread).twin as TwinThread}
+                  when={`${dayLabel((activeThread as V5Thread).twin?.started || '')} ${bkkClock((activeThread as V5Thread).twin?.started || '')}`.trim()} />
+              ) : null}
               {activeThread.messages.map((m, mi) => {
                 // 21 Nov: a day line (Today / Yesterday / Sat 21 Nov) before the first message of each Bangkok day
                 const prevAt = mi > 0 ? activeThread.messages[mi - 1].at : undefined;
-                const dayLine = m.at && (!prevAt || bkkDay(Date.parse(prevAt)) !== bkkDay(Date.parse(m.at))) ? dayLabel(m.at) : '';
+                const dayLine = m.at && (!prevAt || bkkDay(Date.parse(prevAt)) !== bkkDay(Date.parse(m.at)))
+                  && !(mi === 0 && (activeThread as V5Thread).twin && bkkDay(Date.parse(m.at)) === bkkDay(Date.parse((activeThread as V5Thread).twin?.started || ''))) ? dayLabel(m.at) : '';   // m282: the twin line carries the day
                 // clean look (founder, 15 Nov): the bubble shows only the reader's language plus one tiny icon; a tap shows the original
                 const tr = live ? chatTr.map[m.id] : undefined;
                 const trText = tr?.s === 'ok' ? tr.text : (!live && m.sender === 'them' && m.translation ? m.translation : null);
@@ -7668,7 +7751,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 tabIndex={0}
                 onClick={() => {
                   const target = safetyFromChat ? activeThread?.personId : undefined;
-                  if (!target) {
+                  const twinTh = safetyFromChat && !!(activeThread as V5Thread | null)?.twin && !activeThread?.id.startsWith('twin-new:');   // m282: no id in a secret chat
+                  if (!target && !twinTh) {
                     showToast(qx('pickFirst'));
                     return;
                   }
@@ -7676,7 +7760,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     const threadId = activeThread?.id;
                     void v5Once('report', async () => {
                       try {
-                        await v5Report({ user: target, reason: 'safety-sheet', thread: threadId });
+                        await v5Report({ user: target || null, reason: 'safety-sheet', thread: threadId });
                       } catch (e) {
                         showToast(v5Msg(e));
                         return;
@@ -7704,9 +7788,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 className="srow"
                 role="button"
                 tabIndex={0}
-                onClick={() =>
-                  handleBlockTarget((safetyFromChat && activeThread?.personId) || 'user')
-                }
+                onClick={() => {
+                  // m282: a secret chat blocks through the thread (the app never knows who it is)
+                  if (live && safetyFromChat && activeThread && (activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed && !activeThread.id.startsWith('twin-new:')) { handleBlockThread(activeThread.id); return; }
+                  handleBlockTarget((safetyFromChat && activeThread?.personId) || 'user');
+                }}
                 style={{ color: '#FF5A6B' }}
               >
                 <span>{qx('block')}{safetyFromChat && activeThread?.name ? ` · ${activeThread.name}` : ''}</span>
