@@ -5,6 +5,7 @@
  * supabase-js is lazy-loaded, so the waitlist build never downloads it.
  */
 import type { V5LastWeek } from './badges';
+import { refAlias } from './refAlias';
 import { photoFirst } from './peopleSort';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { initialAvatar, NEUTRAL_IMG } from './v8Data';
@@ -441,7 +442,8 @@ export function v5CaptureAttribution(search: string) {
   try {
     const qs = new URLSearchParams(search);
     for (const a of ATTR) {
-      const v = qs.get(a.q);
+      const v0 = qs.get(a.q);
+      const v = a.q === 'ref' && v0 ? refAlias(v0) : v0;   // ?ref=oc -> otop_oc (refAlias.ts)
       if (v && a.re.test(v) && !localStorage.getItem(a.key)) localStorage.setItem(a.key, v.toLowerCase());
     }
   } catch { /* private mode */ }

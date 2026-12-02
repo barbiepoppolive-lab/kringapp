@@ -6,6 +6,7 @@
  * Logged as kr8_log_client 'invite_welcome' (shown / bar / line / google / look). One language at a time.
  */
 import { useEffect, useRef } from 'react';
+import { refAlias } from './refAlias';
 import './inviteWelcome.css';
 import { useJoinGo } from './JoinPrompt';
 import { v5LogClient } from './v5Live';
@@ -55,7 +56,7 @@ export function inviteSeen(code: string): boolean { try { return localStorage.ge
 export function markInviteSeen(code: string): void { try { localStorage.setItem(SEEN(code), '1'); } catch { /* ignore */ } }
 /** Arrived on an invite link this visit: ?ref= in the address at boot (read once, before the app tidies the address). */
 export function cameFromInvite(search = typeof location === 'undefined' ? '' : location.search): string {
-  try { const r = (new URLSearchParams(search).get('ref') || '').trim().toLowerCase(); return /^(k[0-9]{5,7}|[a-z]{2,12}[0-9]{0,4})$/.test(r) ? r : ''; } catch { return ''; }
+  try { const r = refAlias(new URLSearchParams(search).get('ref') || '').trim().toLowerCase(); return /^(k[0-9]{5,7}|[a-z]{2,12}[0-9]{0,4})$/.test(r) ? r : ''; } catch { return ''; }
 }
 
 function Face(p: { inviter: Inviter; cls: string }) {

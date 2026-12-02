@@ -8,6 +8,7 @@
  * anything in a LIFF context, so an empty VITE_LIFF_ID build behaves exactly as before. @line/liff is lazy-loaded.
  */
 import { appBase, liffId, liffOn } from './lineEnv';
+import { refAlias } from './refAlias';
 import { LINE_PREFILL_KEY, V5Error, v5CaptureAttribution, v5Client, v5Session, v5StoredRef } from './v5Live';
 
 const RETRY_KEY = 'kr8_liff_retry';
@@ -28,7 +29,7 @@ export function liffStateQuery(search: string): string {
 export function liffRefFromUrl(search: string): string {
   for (const s of [search, liffStateQuery(search)]) {
     try {
-      const r = (new URLSearchParams(s).get('ref') || '').toLowerCase();
+      const r = refAlias(new URLSearchParams(s).get('ref') || '').toLowerCase();
       if (REF_RE.test(r)) return r;
     } catch { /* ignore */ }
   }
