@@ -16,6 +16,7 @@
 //   { action: 'sweep' }   remove faces of deleted / no longer verified members from the collection (PDPA)
 //   { action: 'reel_copy_scan', limit? }   (0148, robot) new waiting Reels: poster + 2 scan frames → DetectText → copied watermark?
 //                          recorded in kr8_reel_copy_checks (+ amber alert). Never hides a Reel.
+//   { action: 'gender_scan', limit? }   (m280, robot) members with no gender: DetectFaces on the card photo → People search filter only
 //   { action: 'traveller_scan', limit? }   (0187, robot) traveller-tag requests not checked yet: OCR the passport page (Textract,
 //                          Rekognition DetectText fallback) → MRZ? nationality? + CompareFaces with the member's selfie / card photo
 //                          + name vs card → kr8_traveller_check_record (suggestion only; the founder decides). Once per request.
@@ -512,7 +513,7 @@ export async function travellerScan(limit: number): Promise<{ checked: number; r
 // ───────── admin actions ─────────
 async function admin(jwt: string, body: Record<string, unknown>, robot = false): Promise<Response> {
   // 19 Nov fix2: the canary (service key) runs backfill every hour, so faces the team approves by hand get into AWS too
-  const ok = robot ? (body.action === 'backfill' || body.action === 'sweep' || body.action === 'reel_copy_scan' || body.action === 'quality_scan' || body.action === 'device_links' || body.action === 'traveller_scan') : await rpc<boolean>('kr8_is_admin', {}, jwt).catch(() => false);
+  const ok = robot ? (body.action === 'backfill' || body.action === 'sweep' || body.action === 'reel_copy_scan' || body.action === 'quality_scan' || body.action === 'device_links' || body.action === 'traveller_scan' || body.action === 'gender_scan') : await rpc<boolean>('kr8_is_admin', {}, jwt).catch(() => false);
   if (ok !== true) return json({ error: 'ADMIN_ONLY' }, 403);
   if (body.action === 'index') {
     const info = await rpc<{ user_id: string; selfie_path: string | null; status: string; aws: boolean } | null>('kr8_face_aws_index_info', { p_id: body.id });
@@ -540,11 +541,42 @@ async function admin(jwt: string, body: Record<string, unknown>, robot = false):
     const n = await rpc<number>('kr8_face_aws_forgot', { p_face_ids: stale });
     return json({ removed: n });
   }
+  if (body.action === 'gender_scan') return json(await genderScan(Math.min(Number(body.limit) || 20, 25)));
   if (body.action === 'traveller_scan') return json(await travellerScan(Math.min(Number(body.limit) || 5, 10)));
   if (body.action === 'device_links') return json(await deviceLinks(Math.min(Number(body.limit) || 10, 25)));
   if (body.action === 'reel_copy_scan') return json(await reelCopyScan(Math.min(Number(body.limit) || 10, 20)));
   if (body.action === 'quality_scan') return json(await qualityScan(Math.min(Number(body.reels) || 6, 12), Math.min(Number(body.people) || 8, 20), body.post ? String(body.post) : null));
   return json({ error: 'BAD_ACTION' }, 400);
+}
+
+// ───────── m280 (2 Dec): gender for People search only ─────────
+// Members with no gender: one DetectFaces (ALL attributes) on the current card photo. Used ONLY for the Women/Men filter, never
+// shown, never written to the member's own gender. Exactly 1 face + Gender confidence >= 95 → kept; else → admin one-tap card.
+// Kathoey is never guessed. kr8_gender_photo_todo caps the day (kr8_robot gender_photo daily_cap).
+type GFace = { Gender?: { Value?: string; Confidence?: number } };
+async function genderScan(limit: number): Promise<Record<string, unknown>> {
+  const todo = await rpc<{ user_id: string; photo: string | null; md5: string }[]>('kr8_gender_photo_todo', { p_limit: limit });
+  const results: Record<string, number> = {};
+  for (const t of todo || []) {
+    let faces = 0, guess: string | null = null, conf: number | null = null, error: string | null = null;
+    try {
+      const b64 = await photoB64(t.photo);
+      if (!b64) error = 'photo_unreadable';
+      else {
+        const r = await rk<{ FaceDetails?: GFace[] }>('DetectFaces', { Image: img(b64), Attributes: ['ALL'] });
+        const fs = r.FaceDetails || [];
+        faces = fs.length;
+        const g = fs[0]?.Gender;
+        if (g && typeof g.Confidence === 'number') { guess = String(g.Value || '').toLowerCase(); conf = Math.round(g.Confidence * 100) / 100; }
+      }
+    } catch (e) { error = String(e).slice(0, 120); log({ gender_scan_error: error }); }
+    try {
+      const res = await rpc<string>('kr8_gender_photo_record', { p_user: t.user_id, p_md5: t.md5, p_faces: faces, p_guess: guess, p_conf: conf, p_error: error });
+      results[res] = (results[res] || 0) + 1;
+    } catch (e) { results.record_error = (results.record_error || 0) + 1; log({ gender_record_error: String(e).slice(0, 200) }); }
+  }
+  log({ gender_scan: (todo || []).length, results });
+  return { checked: (todo || []).length, results };
 }
 
 // ───────── 0148: copied-Reel check ─────────
