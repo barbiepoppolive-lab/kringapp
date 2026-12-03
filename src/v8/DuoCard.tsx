@@ -12,8 +12,8 @@ import { kxRefCard } from './v5Kx';
 const testHost = (): boolean => { try { return !/(^|\.)kringapp\.com$/.test(location.hostname); } catch { return false; } };
 const demoMode = (): string => { try { return testHost() ? new URLSearchParams(location.search).get('kd') || '' : ''; } catch { return ''; } };
 const T = {
-  en: { line: 'Do today’s task to keep your duo streak', done: 'Today is done. Come back tomorrow.', today: 'Today', tom: 'Tomorrow', after: 'Day after', with: (n: string) => `You + ${n}`, close: 'Duo streak' },
-  th: { line: 'ทำภารกิจวันนี้เพื่อรักษาสตรีคคู่ของคุณ', done: 'วันนี้ครบแล้ว พรุ่งนี้มาต่อนะ', today: 'วันนี้', tom: 'พรุ่งนี้', after: 'มะรืน', with: (n: string) => `คุณ + ${n}`, close: 'สตรีคคู่' },
+  en: { line: 'Do today’s task to keep your duo streak', done: 'Today is done. Come back tomorrow.', today: 'Today', tom: 'Tomorrow', after: 'Day after', with: (n: string) => `You + ${n}`, dayOf: (n: number) => `day ${n} of 3`, close: 'Duo streak' },
+  th: { line: 'ทำภารกิจวันนี้เพื่อรักษาสตรีคคู่ของคุณ', done: 'วันนี้ครบแล้ว พรุ่งนี้มาต่อนะ', today: 'วันนี้', tom: 'พรุ่งนี้', after: 'มะรืน', with: (n: string) => `คุณ + ${n}`, dayOf: (n: number) => `วันที่ ${n} จาก 3`, close: 'สตรีคคู่' },
 } as const;
 const first = (n: string) => (String(n || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '').slice(0, 18);
 
@@ -22,6 +22,7 @@ export function DuoCard(props: { lang: string; signedIn: boolean; myName?: strin
   const demo = demoMode();
   const [d, setD] = useState<V5Duo | null>(null);
   const [open, setOpen] = useState(false);
+  const [exp, setExp] = useState(false);
   const { data } = useTasks();
   const last = useRef('');
   useEffect(() => {
@@ -44,16 +45,25 @@ export function DuoCard(props: { lang: string; signedIn: boolean; myName?: strin
   if (!d || !d.open || d.done) return null;
   const name = first(d.inviter_name);
   const dots = [tx.today, tx.tom, tx.after];
+  const dayN = Math.max(1, Math.min(3, d.days + (d.today_done ? 0 : 1)));
   return (
     <>
-      <button type="button" className="duo" id="duoCard" lang={props.lang} onClick={() => setOpen(true)} aria-label={`${tx.close}: ${tx.with(name)}`}>
-        <span className="duo-f" aria-hidden="true">
-          {props.myPhoto ? <img src={props.myPhoto} alt="" /> : <i>{(first(props.myName || '') || 'K').slice(0, 1).toUpperCase()}</i>}
-          {d.inviter_photo ? <img src={d.inviter_photo} alt="" /> : <i>{name.slice(0, 1).toUpperCase()}</i>}
-        </span>
-        <span className="duo-t"><b>{tx.with(name)}</b><small>{d.today_done ? tx.done : tx.line}</small></span>
-        <span className="duo-d" aria-hidden="true">{dots.map((l, i) => <em key={l} className={i < d.days ? 'on' : i === d.days && !d.today_done ? 'now' : ''}><i />{l}</em>)}</span>
-      </button>
+      <div className={`duo${exp ? ' exp' : ''}`} id="duoCard" lang={props.lang}>
+        <button type="button" className="duo-p" aria-expanded={exp} onClick={() => setExp(!exp)}>
+          <span className="duo-pt">{tx.with(name)} · {tx.dayOf(dayN)}</span>
+          <span className="duo-pd" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i < d.days ? 'on' : i === d.days && !d.today_done ? 'now' : ''} />)}</span>
+        </button>
+        {exp ? (
+          <button type="button" className="duo-x" onClick={() => setOpen(true)}>
+            <span className="duo-f" aria-hidden="true">
+              {props.myPhoto ? <img src={props.myPhoto} alt="" /> : <i>{(first(props.myName || '') || 'K').slice(0, 1).toUpperCase()}</i>}
+              {d.inviter_photo ? <img src={d.inviter_photo} alt="" /> : <i>{name.slice(0, 1).toUpperCase()}</i>}
+            </span>
+            <span className="duo-t"><small>{d.today_done ? tx.done : tx.line}</small>
+              <span className="duo-d" aria-hidden="true">{dots.map((l, i) => <em key={l} className={i < d.days ? 'on' : i === d.days && !d.today_done ? 'now' : ''}><i />{l}</em>)}</span></span>
+          </button>
+        ) : null}
+      </div>
       {open ? <TasksSheet lang={props.lang} onClose={() => setOpen(false)} onAsk={(q) => { setOpen(false); props.onAsk(q); }} onFace={() => { setOpen(false); props.onVerify(); }} /> : null}
     </>
   );
