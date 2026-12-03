@@ -55,7 +55,7 @@ export const card = (id: string): KitCard | undefined => KIT.find((c) => c.id ==
 
 export const CATS: { id: Cat; title: Lt }[] = [
   { id: 'arrive', title: { en: 'Arrive smart', th: 'ถึงไทยแบบสบาย ๆ' } },
-  { id: 'see', title: { en: 'Do & see', th: 'เที่ยวและชม' } },
+  { id: 'see', title: { en: 'Do, eat & relax', th: 'เที่ยว กิน และพักผ่อน' } },
   { id: 'eat', title: { en: 'Eat & relax', th: 'กินและพักผ่อน' } },
   { id: 'around', title: { en: 'Get around', th: 'เดินทางในเมือง' } },
   { id: 'leave', title: { en: 'Before you leave', th: 'ก่อนกลับ' } },
@@ -71,9 +71,9 @@ export const TILES: Tile[] = [
   { id: 'pass', cat: 'see', photo: T + 'tagthai-hero.webp', chip: { en: 'from ฿2,590', th: 'เริ่ม ฿2,590' } },
   { id: 'todo', cat: 'see', photo: T + 'deal-todo.webp', chip: { en: 'Boat ฿18', th: 'เรือ ฿18' } },
   { id: 'kkday', cat: 'see', photo: T + 'deal-kkday.webp', chip: { en: 'Tours & tickets', th: 'ทัวร์และตั๋ว' } },
-  { id: 'buffet', cat: 'eat', photo: T + 'deal-buffet.webp', chip: { en: '2 for 1', th: '2 จ่าย 1' } },
-  { id: 'spa', cat: 'eat', photo: T + 'deal-spa.webp', chip: { en: '฿2,250', th: '฿2,250' } },
-  { id: 'nakhon', cat: 'eat', photo: T + 'deal-nakhon.webp', chip: { en: 'Weekday code', th: 'โค้ดวันธรรมดา' } },
+  { id: 'buffet', cat: 'see', photo: T + 'deal-buffet.webp', chip: { en: '2 for 1', th: '2 จ่าย 1' } },
+  { id: 'spa', cat: 'see', photo: T + 'deal-spa.webp', chip: { en: '฿2,250', th: '฿2,250' } },
+  { id: 'nakhon', cat: 'see', photo: T + 'deal-nakhon.webp', chip: { en: 'Weekday code', th: 'โค้ดวันธรรมดา' } },
   { id: 'mrt', cat: 'around', photo: T + 'mrt.webp', chip: { en: 'Tap and go', th: 'แตะแล้วไป' }, title: { en: 'Bank card on the MRT', th: 'แตะบัตรขึ้น MRT' } },
   { id: 'grab', cat: 'around', photo: T + 'deal-grab.webp', chip: { en: 'Up to ฿45 off', th: 'ลดสูงสุด ฿45' } },
   { id: 'bolt', cat: 'around', photo: T + 'deal-bolt.webp', chip: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' } },
@@ -139,4 +139,13 @@ export const PHOTO_CREDITS: { id: string; who: string; lic: string; url: string 
   { id: 'ev-countdown', who: "Nik Cyclist from Bangkok, Thailand", lic: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok_New_Year_2013_(8333497020).jpg" },
   { id: 'bkk-night', who: "Benh LIEU SONG", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok_Night_Wikimedia_Commons.jpg" },
   { id: 'ride', who: "Khaosaming", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Suvarnabhumi_Airport_Terminal_Building_Departures_Level.jpg" },
+];
+
+/** v2 (3 Dec, founder: "full bleed, less text, attention where travellers click"): the four money cards that lead the tab.
+ *  The gold pill goes straight to the partner (affiliate links keep sub_id); the eSIM pill opens the 3-option sheet; the spa pill opens its sheet. */
+export const MONEY: { id: string; photo: string; title: Lt; chip: Lt; cta: Lt; direct: boolean }[] = [
+  { id: 'esim', photo: T + 'airalo.webp', title: { en: 'Thailand eSIM', th: 'eSIM สำหรับไทย' }, chip: { en: 'from US$2.99', th: 'เริ่ม US$2.99' }, cta: { en: 'Get eSIM', th: 'รับ eSIM' }, direct: false },
+  { id: 'pickup', photo: T + 'welcomepickups.webp', title: { en: 'Airport pickup', th: 'รถรับที่สนามบิน' }, chip: { en: 'Fixed price', th: 'ราคาคงที่' }, cta: { en: 'Book pickup', th: 'จองรถรับ' }, direct: true },
+  { id: 'pass', photo: T + 'tagthai-hero.webp', title: { en: 'Bangkok Pass', th: 'Bangkok Pass' }, chip: { en: 'from ฿2,590', th: 'เริ่ม ฿2,590' }, cta: { en: 'See pass', th: 'ดูพาส' }, direct: true },
+  { id: 'spa', photo: T + 'deal-spa.webp', title: { en: 'Facial + foot massage', th: 'ทรีตเมนต์หน้า + นวดเท้า' }, chip: { en: '฿2,250 + free ampoule', th: '฿2,250 แถมแอมพูล' }, cta: { en: 'See deal', th: 'ดูดีล' }, direct: false },
 ];

@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './dealsHome.css';
 import { TripKit, type TripKitProps } from './TripKit';
 import { KIT, demoDates, demoHasDates, kitDemo, testHost, validDates, type KitCard, type Lt } from './tripKit';
-import { CATS, ESIM_OPTS, HEROES, INDOOR_RE, PHOTO_CREDITS, PICK_FOR, SAMPLE_INDOOR, TILES, card, cleanCaption, cleanName, type Pick } from './dealsHome';
+import { CATS, ESIM_OPTS, HEROES, INDOOR_RE, MONEY, PHOTO_CREDITS, PICK_FOR, SAMPLE_INDOOR, TILES, card, cleanName, type Pick } from './dealsHome';
 import {
   ARRIVAL_QS, NUDGE_FROM, QUOTE_KINDS, SAMPLE_CHECKS, SAMPLE_GOING, SAMPLE_ONLINE, SAMPLE_SCAMS, STAY_DAYS, agoTxt, airBad, airBand, arrivalWindow,
   drinksNow, eventsAhead, fetchAir, liveScams, scamFade, stayInfo, verdict, type Air, type Going, type PriceCheck, type QuoteKind, type ScamReport,
@@ -47,10 +47,12 @@ const U = {
   arrT: { en: 'Just landed? Ask a local now', th: 'เพิ่งถึง? ถามคนท้องถิ่นได้เลย' },
   arrS: { en: 'Verified Bangkok members online', th: 'สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้ว ออนไลน์อยู่' },
   indoor: { en: 'Hazy today: indoor picks', th: 'ฝุ่นเยอะวันนี้: ที่เที่ยวในร่ม' },
+  top: { en: 'Bangkok, for less', th: 'เที่ยวกรุงเทพฯ ให้คุ้ม' },
+  askLocal: { en: 'Ask a local', th: 'ถามคนท้องถิ่น' }, fairChip: { en: 'Fair price?', th: 'ราคาแฟร์ไหม?' },
+  recent: { en: 'Recent checks', th: 'เช็กล่าสุด' },
 } satisfies Record<string, Lt>;
 
 export interface DealsHomeProps extends TripKitProps { onOpenPost: (id: string) => void }
-const fmtD = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z').toLocaleDateString(th ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch { return s; } };
 const lsGet = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 const baht = (n: number) => `฿${n.toLocaleString('en-US')}`;
@@ -129,6 +131,7 @@ export function DealsHome(props: DealsHomeProps) {
   const arriving = arrivalWindow(dates, now);
   const hazy = airBad(air?.pm ?? null);
   const evs = eventsAhead(now);
+  const live = liveScams(scams, now.getTime());
 
   const codeOf = (c: KitCard): string => { const k = (c.codes || [])[0]; if (!k?.code) return ''; return coupons.some((r) => r.provider === k.provider && r.service_key === k.service_key && r.code === k.code) ? k.code : ''; };
   const flash = (m: string) => { setToast(m); if (tt.current) clearTimeout(tt.current); tt.current = setTimeout(() => setToast(''), 2000); };
@@ -299,6 +302,15 @@ export function DealsHome(props: DealsHomeProps) {
         <div className="dh-thb"><span>฿</span><input className="dh-in" inputMode="numeric" value={qThb} maxLength={7} onChange={(e) => setQThb(e.target.value)} placeholder={th ? 'ราคาที่เขาบอก' : 'Price they asked'} aria-label={th ? 'ราคา' : 'Price in baht'} /></div>
         <button type="button" className="dh-go" disabled={!ok} onClick={send}>{th ? 'ถามคนกรุงเทพฯ' : 'Ask Bangkok locals'}</button>
         <p className="dh-fine">{th ? 'อย่าใส่เบอร์โทรหรือชื่อร้านในรูป' : 'Leave phone numbers and faces out of the photo.'}</p>
+        {checks.length ? <div className="dh-list"><p className="dh-when">{tx(U.recent)} <Sample /></p>{checks.slice(0, 4).map((c) => {
+          const v = verdict(c); const n = v === 'fair' ? c.fair : c.high;
+          return (
+            <div key={c.id} className="dh-crow">
+              <span className="dh-crw"><b>{tx(c.what)}</b><span>{baht(c.thb)} · {agoTxt(c.at, th, now.getTime())}</span></span>
+              <span className={`dh-v ${v}`}>{v === 'wait' ? (th ? 'รอคนตอบ' : 'Waiting') : v === 'fair' ? (th ? `แฟร์ · ${n} คน` : `Fair · ${n} locals`) : (th ? `แพงไป · ${n} คน` : `Too high · ${n} locals`)}</span>
+            </div>
+          );
+        })}</div> : null}
       </div>
     );
   };
@@ -313,7 +325,15 @@ export function DealsHome(props: DealsHomeProps) {
     };
     return (
       <div className="dh-spb pad" lang={L}>
-        <h3>{tx(U.report)}</h3>
+        <h3>{tx(U.scam)} <Sample /></h3>
+        <p className="dh-l dh-l2">{tx(U.scamSub)}</p>
+        <div className="dh-list">{live.length ? live.slice(0, 5).map((r) => (
+          <div key={r.id} className="dh-crow scam" style={{ opacity: 0.45 + 0.55 * scamFade(r.at, now.getTime()) }}>
+            <span className="dh-crw"><b>{tx(r.what)}</b><span>{tx(r.where)} · {agoTxt(r.at, th, now.getTime())}{r.confirms ? ` · ${th ? `คนท้องถิ่นยืนยัน ${r.confirms + (seen.includes(r.id) ? 1 : 0)} คน` : `${r.confirms + (seen.includes(r.id) ? 1 : 0)} locals confirm`}` : ''}</span></span>
+            {(props.isLocal || demo === 'local') && !seen.includes(r.id) ? <button type="button" className="dh-saw" onClick={() => setSeen((x) => [...x, r.id])}>{tx(U.sawToo)}</button> : null}
+          </div>
+        )) : <p className="dh-l dh-l2">{tx(U.none48)}</p>}</div>
+        <p className="dh-when dh-gap">{tx(U.report)}</p>
         <p className="dh-l dh-l2">{th ? 'บอกสั้น ๆ ว่าเกิดอะไรขึ้นและที่ไหน รายงานจะหายไปเองใน 48 ชั่วโมง' : 'Say what happened and where. Reports disappear after 48 hours.'}</p>
         <textarea className="dh-in" rows={3} maxLength={160} value={sWhat} onChange={(e) => setSWhat(e.target.value)} placeholder={th ? 'เช่น มีคนบอกว่าวังปิดวันนี้ แล้วชวนขึ้นตุ๊กตุ๊ก' : 'e.g. A man said the palace is closed and waved over a tuk-tuk'} aria-label={th ? 'เกิดอะไรขึ้น' : 'What happened'} />
         <input className="dh-in" maxLength={80} value={sWhere} onChange={(e) => setSWhere(e.target.value)} placeholder={th ? 'ที่ไหน เช่น ท่าช้าง' : 'Where? e.g. Tha Chang pier'} aria-label={th ? 'ที่ไหน' : 'Where'} />
@@ -325,7 +345,7 @@ export function DealsHome(props: DealsHomeProps) {
 
   const localSheet = () => (
     <div className="dh-spb pad" lang={L}>
-      <h3>{tx(U.arrT)}</h3>
+      <h3>{arriving ? tx(U.arrT) : tx(U.askLocal)}</h3>
       <p className="dh-who"><Faces names={SAMPLE_ONLINE} ring /><span>{th ? `ออนไลน์ ${SAMPLE_ONLINE.length} คน` : `${SAMPLE_ONLINE.length} online`}</span><Sample /></p>
       <p className="dh-l dh-l2">{th ? 'ถามคำถามสั้น ๆ สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้วจะตอบในแชต' : 'Ask a quick question. A verified Bangkok member answers in chat.'}</p>
       <div className="dh-qs">{ARRIVAL_QS.map((q, i) => <button key={i} type="button" className="dh-kind" onClick={() => setAsk(tx(q))}>{tx(q)}</button>)}</div>
@@ -334,7 +354,7 @@ export function DealsHome(props: DealsHomeProps) {
     </div>
   );
 
-  /* ---------- page pieces ---------- */
+  /* ---------- page pieces (v2: full bleed, text on the picture, one line + one chip) ---------- */
   const indoorPicks = picks.filter((p) => INDOOR_RE.test(p.place_en));
   const indoorRow = (inSheet = false) => {
     const real = indoorPicks.slice(0, 4);
@@ -344,12 +364,11 @@ export function DealsHome(props: DealsHomeProps) {
         <h3 lang={L}>{tx(U.indoor)} {real.length ? null : <Sample />}</h3>
         <div className="dh-row">
           {real.length ? real.map((p) => (
-            <button key={p.post_id} type="button" className="dh-tile" onClick={() => props.onOpenPost(p.post_id)}>
-              <span className="dh-tph" style={{ backgroundImage: p.poster_path && avatar[p.poster_path] ? `url('${avatar[p.poster_path]}')` : undefined }} />
-              <span className="dh-tt">{p.place_en}</span><span className="dh-tm">{th ? `รีลของ ${cleanName(p.first_name)}` : `${cleanName(p.first_name)}’s Reel`}</span>
+            <button key={p.post_id} type="button" className="dh-tile" style={{ backgroundImage: p.poster_path && avatar[p.poster_path] ? `url('${avatar[p.poster_path]}')` : undefined }} onClick={() => props.onOpenPost(p.post_id)}>
+              <span className="dh-tt">{p.place_en}</span>
             </button>
           )) : SAMPLE_INDOOR.map((p) => (
-            <div key={p.id} className="dh-tile"><span className="dh-tph" style={{ backgroundImage: `url('${img(p.photo)}')` }} /><span className="dh-tt" lang={L}>{tx(p.name)}</span></div>
+            <div key={p.id} className="dh-tile" style={{ backgroundImage: `url('${img(p.photo)}')` }}><span className="dh-tt" lang={L}>{tx(p.name)}</span></div>
           ))}
         </div>
       </section>
@@ -358,11 +377,14 @@ export function DealsHome(props: DealsHomeProps) {
 
   const pick = picks.find((p) => PICK_FOR.some((m) => m.re.test(p.place_en)));
   const pickTile = pick ? PICK_FOR.find((m) => m.re.test(pick.place_en))?.tile || '' : '';
-  const pickCard = pickTile ? card(pickTile) : undefined;
-  const nowTxt = (() => { try { const o = { timeZone: 'Asia/Bangkok' } as const; return `${now.toLocaleDateString(th ? 'th-TH' : 'en-GB', { ...o, weekday: 'long', day: 'numeric', month: 'long' })} · ${now.toLocaleTimeString('en-GB', { ...o, hour: '2-digit', minute: '2-digit', hour12: false })}`; } catch { return ''; } })();
   const band = air ? airBand(air.pm) : null;
-  const airTxt: Record<string, Lt> = { good: { en: 'Clear', th: 'อากาศดี' }, moderate: { en: 'Okay', th: 'พอใช้' }, high: { en: 'Hazy, go indoors', th: 'ฝุ่นสูง อยู่ในร่ม' }, veryhigh: { en: 'Very hazy', th: 'ฝุ่นสูงมาก' } };
-  const live = liveScams(scams, now.getTime());
+  const moneyIds = MONEY.map((m) => m.id);
+  const goMoney = (id: string) => {
+    const m = MONEY.find((x) => x.id === id); const k = card(id);
+    if (m?.direct && k?.cta) { try { window.open(k.cta.affiliate ? withSubId(k.cta.url, sub) : k.cta.url, '_blank', 'noopener'); } catch { setSel(id); } return; }
+    setSel(id);
+  };
+  const scamN = live.length;
 
   const sheetBody = sel === 'kit' ? <div className="dh-kitin"><TripKit {...props} sheet /></div>
     : sel.startsWith('ev:') ? evSheet(sel.slice(3))
@@ -370,147 +392,93 @@ export function DealsHome(props: DealsHomeProps) {
     : sel === 'price' ? priceSheet() : sel === 'scam' ? scamSheet() : sel === 'local' ? localSheet()
     : dealSheet();
 
+  const chip = (key: string, icon: JSX.Element | null, label: string, cls = '') => (
+    <button key={key} type="button" data-k={key} className={`dh-chip ${cls}`} onClick={() => setSel(key)} lang={L}>{icon}{label}</button>
+  );
+
   return (
     <div className="dh" id="dealsHome">
       <div className="dh-sky" aria-hidden="true" style={{ backgroundImage: `url('${img('media/trip/bkk-night.webp')}')` }} />
-      <header className="dh-head" lang={L}>
-        <p className="dh-now">{nowTxt}</p>
-        <h2 className="dh-serif">{tx(U.week)}</h2>
-      </header>
+      <h2 className="dh-top dh-serif" lang={L}>{tx(U.top)}</h2>
 
-      <div className="dh-ev" role="list" aria-label={tx(U.week)}>
-        {evs.map((e) => {
-          const isMine = mine.includes(e.id); const g = goingOf(e.id);
+      <div className="dh-hero" role="list" aria-label={tx(U.top)}>
+        {MONEY.map((m, i) => {
+          const k = card(m.id); if (!k) return null;
           return (
-            <div key={e.id} role="listitem" className="dh-ec" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,10,18,0) 34%, rgba(11,10,18,.55) 62%, rgba(11,10,18,.94) 100%), url('${img(e.photo)}')` }}>
-              <button type="button" className="dh-open" aria-label={tx(e.title)} onClick={() => setSel('ev:' + e.id)} />
-              <span className="dh-when" lang={L}>{e.on ? `${tx(U.onNow)} · ` : ''}{tx(e.when)}</span>
-              <span className="dh-et dh-serif" lang={L}>{tx(e.title)}</span>
-              <span className="dh-ew" lang={L}>{tx(e.where)}</span>
-              {toolsOn ? (
-                <span className="dh-ef">
-                  <span className="dh-who" lang={L}>{g ? <Faces names={g.names} /> : null}<span>{whoTxt(e.id)}</span></span>
-                  <button type="button" className={`dh-gb${isMine ? ' on' : ''}`} aria-pressed={isMine} onClick={() => toggleGoing(e.id)} lang={L}>{isMine ? <>{tx(U.goingOn)} <Ico d={I.check} /></> : tx(U.going)}</button>
-                </span>
-              ) : null}
+            <div key={m.id} role="listitem" className={`dh-hc${i === 0 ? ' first' : ''}`}>
+              <span className="dh-hph" style={{ backgroundImage: `url('${img(m.photo)}')` }} aria-hidden="true" />
+              <button type="button" className="dh-open" aria-label={tx(k.title)} onClick={() => setSel(m.id)} />
+              <span className="dh-pill" lang={L}>{tx(m.chip)}</span>
+              <span className="dh-hrow">
+                <span className="dh-ht" lang={L}>{tx(m.title)}</span>
+                <button type="button" className="dh-cta" onClick={() => goMoney(m.id)} lang={L}>{tx(m.cta)}</button>
+              </span>
             </div>
           );
         })}
       </div>
 
-      {arriving ? (
-        <button type="button" className="dh-arr" onClick={() => setSel('local')} lang={L}>
-          <Faces names={SAMPLE_ONLINE} ring />
-          <span className="dh-arrt"><b>{tx(U.arrT)}</b><span>{tx(U.arrS)} · {SAMPLE_ONLINE.length}</span></span>
-          <span className="dh-chev"><Ico d={I.chev} /></span>
-        </button>
-      ) : null}
-
-      <div className="dh-today" lang={L}>
-        <button type="button" className="dh-tc" onClick={() => setSel('air')}>
-          <span className="dh-tl">{tx(U.airL)}</span>
-          {air ? <><b><i className={`dh-dot ${band}`} />PM2.5 {air.pm}</b><span className="dh-ts">{tx(airTxt[band!])}</span></>
-            : <><b>{air === undefined ? '…' : (th ? 'เช็กก่อนออก' : 'Check first')}</b><span className="dh-ts">{th ? 'ช่วงฝุ่น PM2.5' : 'Haze season'}</span></>}
-        </button>
-        <button type="button" className="dh-tc" onClick={() => setSel('drinks')}>
-          <span className="dh-tl">{tx(U.drinkL)}</span>
-          <b><i className={`dh-dot ${drinks.ok ? 'good' : 'moderate'}`} />{drinks.ok ? (th ? 'ดื่มได้' : 'OK now') : (th ? `ตั้งแต่ ${drinks.from}` : `From ${drinks.from}`)}</b>
-          <span className="dh-ts">{drinks.ok ? (th ? `ถึง ${drinks.until === '00:00' ? 'เที่ยงคืน' : drinks.until}` : `until ${drinks.until === '00:00' ? 'midnight' : drinks.until}`) : (th ? 'ตามกฎหมาย' : 'by Thai law')}</span>
-        </button>
-        <button type="button" className="dh-tc" onClick={() => setSel(stay.kind === 'none' || stay.kind === 'past' ? 'kit' : 'stay')}>
-          <span className="dh-tl">{tx(U.stayL)}</span>
-          {stay.kind === 'in' ? <><b className="gold">{th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day} of ${STAY_DAYS}`}</b><span className="dh-ts">{th ? 'ฟรีวีซ่า 30 วัน' : 'visa-free days'}</span></>
-            : stay.kind === 'before' ? <><b>{th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`}</b><span className="dh-ts">{dates ? `${fmtD(dates.arrive, th)} – ${fmtD(dates.depart, th)}` : ''}</span></>
-            : <><b>{th ? 'ใส่วันที่' : 'Add dates'}</b><span className="dh-ts">{th ? 'นับวันพักให้' : 'we count the days'}</span></>}
-        </button>
+      <div className="dh-chips" role="list">
+        {arriving ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}
+        {chip('air', <i className={`dh-dot ${band || 'moderate'}`} />, air ? `PM2.5 ${air.pm}` : (th ? 'ฝุ่นวันนี้' : 'Air today'))}
+        {chip('drinks', <i className={`dh-dot ${drinks.ok ? 'good' : 'moderate'}`} />, drinks.ok ? (th ? 'ดื่มได้ตอนนี้' : 'Drinks OK') : (th ? `ดื่มได้ ${drinks.from}` : `Drinks ${drinks.from}`))}
+        {chip(stay.kind === 'none' || stay.kind === 'past' ? 'kit' : 'stay', null,
+          stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day}/${STAY_DAYS}`) : stay.kind === 'before' ? (th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`) : (th ? 'ใส่วันเดินทาง' : 'Add dates'),
+          stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '')}
+        {chip('kit', null, th ? `ชุดทริป ${nDone}/${actionable.length}` : `Trip kit ${nDone}/${actionable.length}`)}
+        {toolsOn ? chip('price', <Ico d={I.cam} />, tx(U.fairChip)) : null}
+        {toolsOn ? chip('scam', <Ico d={I.radar} />, scamN ? `${tx(U.scam)} · ${scamN}` : tx(U.scam)) : null}
+        {!arriving ? chip('local', <Ico d={I.chat} />, tx(U.askLocal)) : null}
       </div>
 
-      {stay.kind === 'in' && stay.day >= NUDGE_FROM ? (
-        <button type="button" className="dh-nudge" onClick={() => setSel('stay')} lang={L}>
-          <b>{th ? 'อยากอยู่ต่อ?' : 'Want more time?'}</b> {th ? 'ขอขยายอีก 30 วันได้หนึ่งครั้งที่ตรวจคนเข้าเมือง · ฿1,900 · แบบฟอร์ม ตม.7 พาสปอร์ต รูปถ่าย 1 ใบ' : 'One 30-day extension at immigration · ฿1,900 · form TM.7, passport, 1 photo'}
-          <small>{th ? 'สำหรับผู้มาเยือนส่วนใหญ่ เช็กกฎของพาสปอร์ตคุณ' : 'For most visitors. Check the rules for your passport.'}</small>
-        </button>
-      ) : null}
-
-      <button type="button" className="dh-kit" onClick={() => setSel('kit')} lang={L}>
-        <span className="dh-kt"><b>{tx(U.kit)}</b><span>{nDone} {tx(U.of)} {actionable.length} {tx(U.ready)}{dates ? ` · ${fmtD(dates.arrive, th)} – ${fmtD(dates.depart, th)}` : ''}</span></span>
-        <span className="dh-chev"><Ico d={I.chev} /></span>
-        <i className="dh-kbar" aria-hidden="true"><u style={{ width: `${Math.round((nDone / actionable.length) * 100)}%` }} /></i>
-      </button>
+      <section className="dh-sec" aria-label={tx(U.week)}>
+        <h3 lang={L}>{tx(U.week)}</h3>
+        <div className="dh-row ev">
+          {evs.map((e) => {
+            const isMine = mine.includes(e.id);
+            return (
+              <div key={e.id} className="dh-tile ev" style={{ backgroundImage: `url('${img(e.photo)}')` }}>
+                <button type="button" className="dh-open" aria-label={tx(e.title)} onClick={() => setSel('ev:' + e.id)} />
+                <span className="dh-pill" lang={L}>{e.on ? tx(U.onNow) : tx(e.when)}</span>
+                <span className="dh-tt" lang={L}>{tx(e.title)}</span>
+                {toolsOn ? <button type="button" className={`dh-gb${isMine ? ' on' : ''}`} aria-pressed={isMine} onClick={() => toggleGoing(e.id)} lang={L}>{isMine ? <>{tx(U.goingOn)} <Ico d={I.check} /></> : tx(U.going)}</button> : null}
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {hazy ? indoorRow() : null}
 
-      {pick && pickCard ? (
-        <section className="dh-pick" aria-label={tx(U.picks)}>
-          <h3 lang={L}>{tx(U.picks)}</h3>
-          <div className="dh-pk" lang={L}>
-            <button type="button" className="dh-av" aria-label={tx(U.reel)} onClick={() => props.onOpenPost(pick.post_id)}>
-              {pick.poster_path && avatar[pick.poster_path] && !badAv ? <img src={avatar[pick.poster_path]} alt="" onError={() => setBadAv(true)} /> : <span>{(cleanName(pick.first_name) || 'K').slice(0, 1).toUpperCase()}</span>}
-            </button>
-            <button type="button" className="dh-pt" onClick={() => setSel(pickCard.id)}>
-              <b>{tx(pickCard.title)}</b>
-              <span>{th ? (cleanCaption(pick.caption) || `เห็นในรีลของ ${cleanName(pick.first_name)}`) : `Seen in ${cleanName(pick.first_name)}’s Reel at ${pick.place_en}`}</span>
-            </button>
-          </div>
-        </section>
-      ) : null}
-
-      {CATS.map((c) => (
-        <section key={c.id} className="dh-cat" data-cat={c.id}>
-          <h3 lang={L}>{tx(c.title)}</h3>
-          <div className="dh-row">
-            {TILES.filter((t) => t.cat === c.id).map((t) => {
-              const k = card(t.id); if (!k) return null; const code = codeOf(k); const h = heroOf(t.id);
-              return (
-                <div key={t.id} className="dh-tile">
-                  <button type="button" className="dh-open" aria-label={tx(k.title)} onClick={() => setSel(t.id)} />
-                  <span className="dh-tph" style={{ backgroundImage: `url('${img(t.photo)}')` }} />
-                  <span className="dh-tt" lang={L}>{tx(t.title || k.title)}</span>
-                  <span className="dh-tm" lang={L}>{h?.old ? <><b>{tx(h.now)}</b> <s>{tx(h.old)}</s></> : tx(t.chip)}</span>
-                  {code ? <button type="button" className="dh-tcode" onClick={() => copy(code)} aria-label={`${tx(U.copy)} ${code}`}>{tx(U.code)} {code}</button> : null}
+      {CATS.map((c) => {
+        const tiles = TILES.filter((t) => t.cat === c.id && !moneyIds.includes(t.id));
+        if (!tiles.length) return null;
+        return (
+          <section key={c.id} className="dh-sec dh-cat" data-cat={c.id}>
+            <h3 lang={L}>{tx(c.title)}</h3>
+            <div className={`dh-row${tiles.length <= 2 ? ' few' : ''}`}>
+              {c.id === 'see' && pick && pickTile && pick.poster_path && avatar[pick.poster_path] && !badAv ? (
+                <div className="dh-tile" style={{ backgroundImage: `url('${avatar[pick.poster_path]}')` }}>
+                  <button type="button" className="dh-open" aria-label={tx(U.reel)} onClick={() => props.onOpenPost(pick.post_id)} />
+                  <img src={avatar[pick.poster_path]} alt="" hidden onError={() => setBadAv(true)} />
+                  <span className="dh-pill gold" lang={L}>{tx(U.picks)}</span>
+                  <span className="dh-tt" lang={L}>{th ? `รีลของ ${cleanName(pick.first_name)}` : `${cleanName(pick.first_name)}’s Reel`}</span>
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-
-      {toolsOn ? (
-        <section className="dh-tools" aria-label={tx(U.tools)}>
-          <h3 lang={L}>{tx(U.tools)}</h3>
-          <div className="dh-card" lang={L}>
-            <button type="button" className="dh-ch" onClick={() => setSel('price')}>
-              <span className="dh-ic"><Ico d={I.cam} /></span>
-              <span className="dh-cht"><b>{tx(U.fair)}</b><span>{tx(U.fairSub)}</span></span>
-              <span className="dh-chev"><Ico d={I.chev} /></span>
-            </button>
-            {checks.slice(0, 3).map((c) => {
-              const v = verdict(c); const n = v === 'fair' ? c.fair : c.high;
-              return (
-                <div key={c.id} className="dh-crow">
-                  <span className="dh-crw"><b>{tx(c.what)}</b><span>{baht(c.thb)} · {agoTxt(c.at, th, now.getTime())}</span></span>
-                  <span className={`dh-v ${v}`}>{v === 'wait' ? (th ? 'รอคนตอบ' : 'Waiting') : v === 'fair' ? (th ? `แฟร์ · ${n} คน` : `Fair · ${n} locals`) : (th ? `แพงไป · ${n} คน` : `Too high · ${n} locals`)}</span>
-                </div>
-              );
-            })}
-            {checks.length ? <p className="dh-cfoot"><Sample /></p> : null}
-          </div>
-
-          <div className="dh-card" lang={L}>
-            <div className="dh-ch static">
-              <span className="dh-ic"><Ico d={I.radar} /></span>
-              <span className="dh-cht"><b>{tx(U.scam)}</b><span>{tx(U.scamSub)}</span></span>
+              ) : null}
+              {tiles.map((t) => {
+                const k = card(t.id); if (!k) return null; const h = heroOf(t.id);
+                return (
+                  <div key={t.id} className="dh-tile" style={{ backgroundImage: `url('${img(t.photo)}')` }}>
+                    <button type="button" className="dh-open" aria-label={tx(k.title)} onClick={() => setSel(t.id)} />
+                    <span className="dh-pill" lang={L}>{h?.old ? tx(h.now) : tx(t.chip)}</span>
+                    <span className="dh-tt" lang={L}>{tx(t.title || k.title)}</span>
+                  </div>
+                );
+              })}
             </div>
-            {live.length ? live.slice(0, 4).map((r) => (
-              <div key={r.id} className="dh-crow scam" style={{ opacity: 0.45 + 0.55 * scamFade(r.at, now.getTime()) }}>
-                <span className="dh-crw"><b>{tx(r.what)}</b><span>{tx(r.where)} · {agoTxt(r.at, th, now.getTime())}{r.confirms ? ` · ${th ? `คนท้องถิ่นยืนยัน ${r.confirms + (seen.includes(r.id) ? 1 : 0)} คน` : `${r.confirms + (seen.includes(r.id) ? 1 : 0)} locals confirm`}` : ''}</span></span>
-                {(props.isLocal || demo === 'local') && !seen.includes(r.id) ? <button type="button" className="dh-saw" onClick={() => setSeen((s) => [...s, r.id])}>{tx(U.sawToo)}</button> : null}
-              </div>
-            )) : <p className="dh-l dh-l2 dh-empty">{tx(U.none48)}</p>}
-            <p className="dh-cfoot"><button type="button" className="dh-ask inline" onClick={() => setSel('scam')}>{tx(U.report)}</button><Sample /></p>
-          </div>
-        </section>
-      ) : null}
+          </section>
+        );
+      })}
 
       <p className="dh-foot" lang={L}>
         <span className="dh-sos"><a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a></span>
