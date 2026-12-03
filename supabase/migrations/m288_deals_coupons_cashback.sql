@@ -1,6 +1,6 @@
 -- m288 (3 Dec): Deals for travellers. FILE ONLY, NOT APPLIED. Apply after the founder says go.
 --  1) kr8_coupons: current free codes per service (read by everyone; written only by kr8_coupons_upsert, service role).
---  2) kr8_cashback: Kring credits the traveller 50% of the commission it earns on each booking (rows are imported later; no payouts yet).
+--  2) kr8_cashback: split C (decision 146, see m294): one third of the commission to the traveller, one third to the inviter, one third kept by Kring (rows are imported later; no payouts yet).
 begin;
 
 -- ---------- coupons ----------
@@ -79,7 +79,7 @@ create table if not exists public.kr8_cashback (
   provider text not null,
   booking_ref text not null,
   commission_thb numeric(12, 2) not null check (commission_thb >= 0),    -- what Kring earned on the booking
-  cashback_thb numeric(12, 2) generated always as (round(commission_thb * 0.5, 2)) stored,   -- the traveller's half
+  cashback_thb numeric(12, 2) generated always as (round(commission_thb * 0.5, 2)) stored,   -- m294 replaces this with the traveller's third
   status text not null default 'pending' check (status in ('pending', 'confirmed', 'paid')),
   created_at timestamptz not null default now(),
   confirmed_at timestamptz,

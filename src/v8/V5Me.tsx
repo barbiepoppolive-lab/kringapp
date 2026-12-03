@@ -21,6 +21,7 @@ import { fvMarkShown, fvText } from './V5Unverified';
 import { postAgo } from './postTime';
 import './meChip.css';
 import { ProfileBadges } from './badges';
+import { v5MyCashback } from './v5Live';
 
 // ── pre-season (D-11NOV-G): the board ranks from day one; rewards start on kr8_settings.reward_start_at ──
 const LOCALE: Record<string, string> = { th: 'th-TH', zh: 'zh-CN', hi: 'hi-IN', ja: 'ja-JP', ko: 'ko-KR' };
@@ -500,6 +501,18 @@ export type MeViewProps = {
  * (followers · following · likes · friends joined) and the Reels. Share card, Ask Kring Helper, Install app and Replay intro are one tap
  * away in the ⋯ menu. "Climb this week's board" is not shown (the week line says it); action steps (post a Reel, claim, face check) still show.
  */
+/** Split C (decision 146): the inviter's third of a friend's confirmed trip booking. Shows ฿0 until a partner confirms one. */
+function FriendsTrips(props: { lang: string }) {
+  const th = props.lang === 'th';
+  const [n, setN] = useState(0);
+  useEffect(() => { let on = true; void v5MyCashback().then((r) => { if (on && r) setN(r.friends_pending_thb || 0); }); return () => { on = false; }; }, []);
+  return (
+    <p className="me-ft" id="meFriendsTrips" lang={th ? 'th' : undefined}>
+      {th ? 'รายได้จากทริปของเพื่อน' : 'Earned from friends’ trips'}: ฿{Math.round(n).toLocaleString('en-US')} {th ? 'รอยืนยัน' : 'pending'}
+    </p>
+  );
+}
+
 export function MeView(props: MeViewProps) {
   const { L, Lf, p } = props;
   const [menu, setMenu] = useState(false);
@@ -555,6 +568,7 @@ export function MeView(props: MeViewProps) {
           <button type="button" id="statFollowing" onClick={() => props.onList('following')}><b>{fmtCount(p.following)}</b><span>{L('Following')}</span></button>
         </div>
       )} />
+      <FriendsTrips lang={props.lang || 'en'} />
       {/* 25 Nov (founder): ONE compact block under the bio, no card / border / icon square / paragraph.
           Line 1 (only before the face check): "🔒 No ✓ yet" + "Verify · 5 sec" pill. Line 2 (only while the profile is unfinished):
           "✦ 1 step left on your profile ›", which opens the builder. */}

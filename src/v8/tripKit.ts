@@ -1,7 +1,8 @@
 /**
  * Trip Kit (Deals tab, 3 Dec 2026): a four-stage timeline for a Bangkok trip. Every number below comes from
  * bus/drop/deals_3dec/data/RESEARCH.md or coupons.json (3 Dec 2026). Nothing is invented; where a price is not verified the card says nothing about it.
- * Cashback chips: only where CASHBACK_RULES.md allows it (Kiwitaxi). Kring has no Kiwitaxi link yet, so no card carries `cashback` today.
+ * Cashback chips (split C, decision 146: one third to the traveller, one third to the inviter, one third to Kring, paid only after the partner confirms):
+ * only where CASHBACK_RULES.md allows it. Today that is Kiwitaxi (the Airport pickup card). Welcome Pickups, Radical Storage, Saily, 12Go: no chip.
  */
 export type Stage = 'before' | 'landing' | 'city' | 'last';
 export type Lt = { en: string; th: string };
@@ -34,9 +35,9 @@ export const KIT: KitCard[] = [
     cta: { label: { en: 'Open the official site', th: 'เปิดเว็บทางการ' }, url: T, affiliate: false } },
   { id: 'pickup', stage: 'before', icon: 'car', photo: 'welcomepickups',
     title: { en: 'Airport pickup', th: 'รถรับที่สนามบิน' }, chip: { en: 'Fixed price', th: 'ราคาคงที่' },
-    what: { en: 'A driver waits at arrivals. Book on the website.', th: 'คนขับรอที่ขาเข้า จองผ่านเว็บ' },
+    what: { en: 'A Kiwitaxi driver waits at arrivals. Book on the website.', th: 'คนขับ Kiwitaxi รอที่ขาเข้า จองผ่านเว็บ' },
     price: { en: 'Touts in arrivals charge 200 to 600 baht more.', th: 'พ่อค้าในโถงขาเข้าแพงกว่า 200 ถึง 600 บาท' },
-    cta: { label: { en: 'Book a pickup', th: 'จองรถรับ' }, url: 'https://tpk.mx/BnsZgC2u', affiliate: true } },
+    cta: { label: { en: 'Book a pickup', th: 'จองรถรับ' }, url: 'https://kiwitaxi.tpk.mx/qu5KO4vP', affiliate: true }, cashback: true },
   { id: 'touts', stage: 'landing', icon: 'shield',
     title: { en: 'Skip the airport touts', th: 'เลี่ยงพ่อค้าในสนามบิน' }, chip: { en: '฿50 surcharge', th: 'ค่าสนามบิน ฿50' },
     what: { en: 'Official taxi queue, level 1. Grab / Bolt pickup, level 1, near Gates 3 and 4.', th: 'คิวแท็กซี่ทางการ ชั้น 1 จุดรับ Grab / Bolt ชั้น 1 ใกล้ประตู 3 และ 4' },
@@ -97,7 +98,7 @@ export const KIT: KitCard[] = [
 /** "Bangkok deals" for members who live here: only coupon rows from coupons.json that a local can use (Grab, Hungry Hub, Eatigo, Trip.com attractions). */
 export const LOCAL_DEALS: { service_key: string; provider: string }[] = [
   { service_key: 'ride_hailing', provider: 'Grab Thailand' }, { service_key: 'food', provider: 'Grab Thailand' },
-  { service_key: 'food', provider: 'Hungry Hub' }, { service_key: 'food', provider: 'Eatigo' }, { service_key: 'attractions', provider: 'Trip.com' }, { service_key: 'spa', provider: 'Let\'s Relax Spa' },
+  { service_key: 'food', provider: 'Hungry Hub' }, { service_key: 'food', provider: 'Eatigo' }, { service_key: 'attractions', provider: 'Trip.com' }, { service_key: 'spa', provider: 'Let\'s Relax Spa' }, { service_key: 'spa', provider: 'Nakhon Spa Bangkok' },
 ];
 
 export interface TripDates { arrive: string; depart: string }   // YYYY-MM-DD

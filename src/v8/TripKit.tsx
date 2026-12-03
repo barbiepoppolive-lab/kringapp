@@ -15,7 +15,7 @@ const U = {
   arrive: { en: 'Arrive', th: 'มาถึง' }, leave: { en: 'Leave', th: 'กลับ' },
   save: { en: 'Save', th: 'บันทึก' }, skip: { en: 'Skip', th: 'ข้าม' }, change: { en: 'Change', th: 'เปลี่ยน' },
   kit: { en: 'Trip kit', th: 'ชุดทริป' }, ready: { en: 'ready', th: 'พร้อมแล้ว' }, of: { en: 'of', th: 'จาก' },
-  cashback: { en: 'Your cashback', th: 'เงินคืนของคุณ' }, pending: { en: 'pending', th: 'รอยืนยัน' },
+  cashback: { en: 'Your cashback', th: 'เงินคืนของคุณ' }, cbChip: { en: 'Cashback ⅓ of our commission', th: 'เงินคืน ⅓ ของค่าคอมของเรา' }, pending: { en: 'pending', th: 'รอยืนยัน' },
   paid: { en: 'Paid out once confirmed', th: 'จ่ายให้เมื่อยืนยันแล้ว' },
   copy: { en: 'Copy', th: 'คัดลอก' }, copied: { en: 'Copied', th: 'คัดลอกแล้ว' }, free: { en: 'Free codes', th: 'โค้ดฟรี' },
   gotit: { en: 'Got it', th: 'รับทราบ' }, soon: { en: 'Coming soon', th: 'เร็ว ๆ นี้' }, done: { en: 'Done', th: 'เสร็จแล้ว' },
@@ -122,7 +122,7 @@ export function TripKit(props: TripKitProps) {
             {c.price ? <p className="tk-p" lang={th ? 'th' : undefined}>{tx(c.price)}</p> : null}
             {c.note ? <p className="tk-n" lang={th ? 'th' : undefined}>{tx(c.note)}</p> : null}
             {codes.length ? <div className="tk-codes">{codes.map(chip)}</div> : null}
-            {c.cashback ? <span className="tk-cb">{tx(U.cashback)}</span> : null}
+            {c.cashback ? <span className="tk-cb">{tx(U.cbChip)}</span> : null}
             <div className="tk-act">
               {c.ask ? <button type="button" className="tk-ask" onClick={() => props.onAsk(tx(c.ask!))}>{tx(U.ask)} ›</button> : <span />}
               {c.soon ? <span className="tk-soon">{tx(U.soon)}</span>

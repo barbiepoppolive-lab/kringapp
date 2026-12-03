@@ -25,6 +25,8 @@ const U = {
   was: { en: 'was', th: 'ปกติ' },
   disc: { en: 'Kring may earn a commission. It never changes your price.', th: 'กริ๊ง! อาจได้ค่าคอมมิชชัน ราคาของคุณไม่เปลี่ยน' },
   reel: { en: 'Open the Reel', th: 'เปิดรีล' },
+  cb: { en: 'Cashback ⅓ of our commission', th: 'เงินคืน ⅓ ของค่าคอมของเรา' },
+  cbNote: { en: 'Paid only after the partner confirms your booking.', th: 'จ่ายเมื่อพาร์ทเนอร์ยืนยันการจองของคุณแล้วเท่านั้น' },
 } satisfies Record<string, Lt>;
 
 export interface DealsHomeProps extends TripKitProps { onOpenPost: (id: string) => void }
@@ -109,6 +111,7 @@ export function DealsHome(props: DealsHomeProps) {
             {h ? <p className="dh-price">{h.old ? <s>{tx(h.old)}</s> : null}<b>{tx(h.now)}</b></p> : null}
             <p className="dh-l">{tx(cur.what)}</p>
             {(cur.id === 'spa' ? cur.note : cur.price) ? <p className="dh-l dh-l2">{tx((cur.id === 'spa' ? cur.note : cur.price)!)}</p> : null}
+            {cur.cashback ? <p className="dh-l dh-cbn"><span className="dh-cb">{tx(U.cb)}</span> {tx(U.cbNote)}</p> : null}
             {code ? <button type="button" className="dh-code" onClick={() => copy(code)}><b>{code}</b><span>{tx(U.copy)}</span></button> : null}
             <div className="dh-ctas">
               {cur.soon ? <span className="dh-soon">{tx(U.soon)}</span>
@@ -176,6 +179,7 @@ export function DealsHome(props: DealsHomeProps) {
                 <div key={t.id} className="dh-tile" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,8,16,.0) 45%, rgba(8,8,16,.85) 100%), url('${img(t.photo)}')` }}>
                   <button type="button" className="dh-open" aria-label={tx(k.title)} onClick={() => setSel(t.id)} />
                   <span className="dh-chip" lang={th ? 'th' : undefined}>{tx(t.chip)}</span>
+                  {k.cashback ? <span className="dh-cb on" lang={th ? 'th' : undefined}>{tx(U.cb)}</span> : null}
                   <span className="dh-tt" lang={th ? 'th' : undefined}>{tx(t.title || k.title)}</span>
                   {code ? <button type="button" className="dh-pill" onClick={() => copy(code)} aria-label={`${tx(U.copy)} ${code}`}>{code} · {tx(U.copy)}</button> : null}
                 </div>
