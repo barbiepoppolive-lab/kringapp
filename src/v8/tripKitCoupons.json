@@ -128,5 +128,19 @@
     "source_url": "https://www.trip.com/blog/latest-trip-com-promo-codes/",
     "verified_at": "2026-12-03",
     "expires_on": "2026-12-31"
+  },
+  {
+    "service_key": "spa",
+    "provider": "Let's Relax Spa",
+    "code": null,
+    "deal_en": "Radiance Escape Package: Dr.Spiller 10-step facial soothing massage plus 60-minute foot massage for 2,250 THB (normally 2,475), with a free Dr.Spiller ampoule worth 440 THB (while stocks last).",
+    "deal_th": "Radiance Escape Package พิเศษ 2,250 บาท (จากปกติ 2,475 บาท) รับฟรี Dr. Spiller Ampoule 1 ชิ้น",
+    "saving_text_en": "Save 225 THB plus a free 440 THB ampoule",
+    "conditions_en": "Posted by @letsrelaxspa.official on 2 Dec 2026. All branches. Listed price 'today to 31 Jan 2027' (read from the post image). Selected services only; cannot combine with other offers; free ampoule shown by barcode at the bill, while stocks last. Book ahead (LINE @letsrelaxspa). No Thai ID or Thai card needed.",
+    "tourist_ok": true,
+    "source_url": "https://www.instagram.com/p/DgbkxJUjx8o/",
+    "verified_at": "2026-12-03",
+    "expires_on": "2027-01-31",
+    "source": "instagram"
   }
 ]

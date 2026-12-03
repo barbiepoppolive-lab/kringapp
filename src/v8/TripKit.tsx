@@ -36,6 +36,7 @@ const IC: Record<string, JSX.Element> = {
   baht: <><circle cx="12" cy="12" r="8.5" /><path d="M10 7.5v9M10 8.5h3a1.8 1.8 0 0 1 0 3.5h-3 3.3a1.9 1.9 0 0 1 0 3.8H10" /></>,
   ticket: <><path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h14a1.5 1.5 0 0 1 1.5 1.5v1.8a2 2 0 0 0 0 3.400v1.8A1.5 1.5 0 0 1 19 17H5a1.5 1.5 0 0 1-1.5-1.5v-1.8a2 2 0 0 0 0-3.400Z" /><path d="M14.500 7.5v1.5M14.500 11.25v1.5M14.500 15v1.5" /></>,
   fork: <><path d="M7 4v6a2 2 0 0 0 2 2v8M9 4v5M5 4v5M16 20V4c-2 1.5-3 4-3 7h3" /></>,
+  spa: <><path d="M12 20c-4 0-7-3-7-7 4 0 7 3 7 7Zm0 0c4 0 7-3 7-7-4 0-7 3-7 7Zm0-3c-2.5-1.5-3-5-0-10 3 5 2.5 8.5 0 10Z" /></>,
   bag: <><rect x="5" y="7.5" width="14" height="12" rx="2.500" /><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.500 4h3A1.5 1.5 0 0 1 15 5.5v2M9 11v5M15 11v5" /></>,
 };
 const fmtD = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z').toLocaleDateString(th ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch { return s; } };
@@ -51,16 +52,18 @@ export function TripKit(props: TripKitProps) {
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
   const sub = subIdFor(props.memberNo);
   const [dates, setDates] = useState<TripDates | null>(() => {
-    if (demo === 'dates') return { arrive: '2026-12-12', depart: '2026-12-19' };
+    if (demo === 'dates' || demo === 'open') return { arrive: '2026-12-12', depart: '2026-12-19' };
     if (demo) return null;
     try { const d = JSON.parse(lsGet('kr8_trip_dates') || 'null'); return validDates(d) ? d : null; } catch { return null; }
   });
   const [askDates, setAskDates] = useState<boolean>(() => !demo || demo === 'nodates' ? lsGet('kr8_trip_dates_skip') !== '1' : false);
   const [a, setA] = useState(''); const [z, setZ] = useState('');
-  const [done, setDone] = useState<string[]>(() => { try { const d = JSON.parse(lsGet('kr8_kit_done') || '[]'); return Array.isArray(d) && !demo ? d.filter((x) => typeof x === 'string') : demo === 'dates' ? ['esim', 'tdac', 'sim'] : []; } catch { return []; } });
+  const [done, setDone] = useState<string[]>(() => { try { const d = JSON.parse(lsGet('kr8_kit_done') || '[]'); return Array.isArray(d) && !demo ? d.filter((x) => typeof x === 'string') : demo === 'dates' || demo === 'open' ? ['esim', 'tdac'] : []; } catch { return []; } });
   const [coupons, setCoupons] = useState<V5Coupon[]>([]);
   const [pend, setPend] = useState(0);
   const [copied, setCopied] = useState('');
+  const [exp, setExp] = useState<string>(demo === 'open' ? 'esim' : '');
+  const [open, setOpen] = useState<Partial<Record<Stage | 'local', boolean>>>({});
   useEffect(() => {
     let on = true;
     void v5Coupons().then((r) => { if (on) setCoupons(r.length || !testHost() ? r : (demoCoupons as unknown as Partial<V5Coupon>[]).map((c, i) => ({ id: 'd' + i, source_url: null, verified_at: null, expires_on: null, conditions_en: '', ...c }) as V5Coupon)); });
@@ -92,32 +95,43 @@ export function TripKit(props: TripKitProps) {
     </button>
   ) : null;
 
-  const card = (c: KitCard) => {
+  const stageDone = (st: Stage) => { const cs = KIT.filter((c) => c.stage === st && !c.soon); return { n: cs.filter((c) => done.includes(c.id)).length, of: cs.length }; };
+  const curStage: Stage = (cur && cur !== 'past' ? cur : cur === 'past' ? 'last' : STAGES.find((s) => { const d = stageDone(s.id); return d.n < d.of; })?.id) || 'before';
+  const isOpen = (st: Stage) => open[st] ?? st === curStage;
+  const toggleDone = (id: string) => setDone((d) => { const n = d.includes(id) ? d.filter((x) => x !== id) : [...d, id]; if (!demo) lsSet('kr8_kit_done', JSON.stringify(n)); return n; });
+
+  const row = (c: KitCard) => {
     const isDone = done.includes(c.id);
+    const isExp = exp === c.id;
     const link = c.cta ? (c.cta.affiliate ? withSubId(c.cta.url, sub) : c.cta.url) : '';
     const codes = (c.codes || []).flatMap((k) => rowsFor(k).filter((r) => !k.code || r.code === k.code)).filter((r) => r.code);
     return (
-      <article key={c.id} className={`tk-card${isDone ? ' done' : ''}`} data-kit={c.id}>
-        <div className="tk-top">
-          {c.photo ? <span className="tk-ph" aria-hidden="true" style={{ backgroundImage: `url('${base}media/trip/${c.photo}.webp')` }} />
-            : <span className="tk-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{IC[c.icon]}</svg></span>}
-          <div className="tk-tx">
-            <b className="tk-t" lang={th ? 'th' : undefined}>{tx(c.title)}</b>
-            <span className="tk-w" lang={th ? 'th' : undefined}>{tx(c.what)}</span>
+      <div key={c.id} className={`tk-row${isDone ? ' done' : ''}${isExp ? ' open' : ''}`} data-kit={c.id}>
+        <div className="tk-rh">
+          <button type="button" className="tk-rm" aria-expanded={isExp} onClick={() => setExp(isExp ? '' : c.id)}>
+            {c.photo ? <span className="tk-ph" aria-hidden="true" style={{ backgroundImage: `url('${base}media/trip/${c.photo}.webp')` }} />
+              : <span className="tk-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{IC[c.icon]}</svg></span>}
+            <span className="tk-t" lang={th ? 'th' : undefined}>{tx(c.title)}</span>
+            <span className="tk-chipv" lang={th ? 'th' : undefined}>{tx(c.chip)}</span>
+          </button>
+          <button type="button" className={`tk-tk${isDone ? ' on' : ''}`} aria-pressed={isDone} aria-label={tx(U.done)} disabled={!!c.soon} onClick={() => toggleDone(c.id)}>{isDone ? '✓' : ''}</button>
+        </div>
+        {isExp ? (
+          <div className="tk-dt">
+            <p className="tk-w" lang={th ? 'th' : undefined}>{tx(c.what)}</p>
+            {c.price ? <p className="tk-p" lang={th ? 'th' : undefined}>{tx(c.price)}</p> : null}
+            {c.note ? <p className="tk-n" lang={th ? 'th' : undefined}>{tx(c.note)}</p> : null}
+            {codes.length ? <div className="tk-codes">{codes.map(chip)}</div> : null}
+            {c.cashback ? <span className="tk-cb">{tx(U.cashback)}</span> : null}
+            <div className="tk-act">
+              {c.ask ? <button type="button" className="tk-ask" onClick={() => props.onAsk(tx(c.ask!))}>{tx(U.ask)} ›</button> : <span />}
+              {c.soon ? <span className="tk-soon">{tx(U.soon)}</span>
+                : c.cta ? <a className="tk-go" href={link} target="_blank" rel={c.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'} onClick={() => markDone(c.id)}>{tx(c.cta.label)} ↗</a>
+                : <button type="button" className="tk-go ghost" onClick={() => markDone(c.id)} disabled={isDone}>{isDone ? tx(U.done) : tx(U.gotit)}</button>}
+            </div>
           </div>
-          {isDone ? <span className="tk-tick" aria-label={tx(U.done)}>✓</span> : null}
-        </div>
-        {c.price ? <p className="tk-p" lang={th ? 'th' : undefined}>{tx(c.price)}</p> : null}
-        {c.note ? <p className="tk-n" lang={th ? 'th' : undefined}>{tx(c.note)}</p> : null}
-        {codes.length ? <div className="tk-codes">{codes.map(chip)}</div> : null}
-        {c.cashback ? <span className="tk-cb">{tx(U.cashback)}</span> : null}
-        <div className="tk-act">
-          {c.ask ? <button type="button" className="tk-ask" onClick={() => props.onAsk(tx(c.ask!))}>{tx(U.ask)} ›</button> : <span />}
-          {c.soon ? <span className="tk-soon">{tx(U.soon)}</span>
-            : c.cta ? <a className="tk-go" href={link} target="_blank" rel={c.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'} onClick={() => markDone(c.id)}>{tx(c.cta.label)} ↗</a>
-            : <button type="button" className="tk-go ghost" onClick={() => markDone(c.id)} disabled={isDone}>{isDone ? tx(U.done) : tx(U.gotit)}</button>}
-        </div>
-      </article>
+        ) : null}
+      </div>
     );
   };
 
@@ -126,27 +140,14 @@ export function TripKit(props: TripKitProps) {
   return (
     <section className="tk" id="tripKit" aria-label={tx(U.title)}>
       <div className="tk-strip">
-        <span className="tk-prog"><b>{tx(U.kit)} {nDone} {tx(U.of)} {actionable.length}</b> {tx(U.ready)}</span>
-        <span className="tk-cash">{tx(U.cashback)} <b>฿{Math.round(pend).toLocaleString('en-US')}</b> {tx(U.pending)}</span>
+        <span className="tk-prog">{tx(U.kit)} <b>{nDone} {tx(U.of)} {actionable.length}</b> {tx(U.ready)}</span>
+        <span className="tk-cash">{tx(U.cashback)} ฿{Math.round(pend).toLocaleString('en-US')} {tx(U.pending)}</span>
       </div>
       <div className="tk-bar" aria-hidden="true"><i style={{ width: `${Math.round((nDone / actionable.length) * 100)}%` }} /></div>
 
-      {local ? (
-        <div className="tk-local">
-          <h3 className="tk-h" lang={th ? 'th' : undefined}>{tx(U.bkk)}</h3>
-          {localRows.map((r) => (
-            <div key={r.id} className="tk-lrow">
-              <span className="tk-lp">{r.provider}</span>
-              <span className="tk-ld" lang={th ? 'th' : undefined}>{th ? r.deal_th : r.deal_en}</span>
-              {r.code ? <div className="tk-codes">{chip(r)}</div> : null}
-            </div>
-          ))}
-        </div>
-      ) : null}
-
       {askDates ? (
         <div className="tk-dates">
-          <b lang={th ? 'th' : undefined}>{tx(U.when)}</b>
+          <span className="tk-dq" lang={th ? 'th' : undefined}>{tx(U.when)}</span>
           <div className="tk-drow">
             <label><span>{tx(U.arrive)}</span><input type="date" value={a} onChange={(e) => setA(e.target.value)} /></label>
             <label><span>{tx(U.leave)}</span><input type="date" value={z} min={a || undefined} onChange={(e) => setZ(e.target.value)} /></label>
@@ -157,25 +158,41 @@ export function TripKit(props: TripKitProps) {
           </div>
         </div>
       ) : dates ? (
-        <p className="tk-dline"><b>{fmtD(dates.arrive, th)} → {fmtD(dates.depart, th)}</b>
+        <p className="tk-dline"><span>{fmtD(dates.arrive, th)} → {fmtD(dates.depart, th)}{daysTo > 0 ? ` · ${th ? `อีก ${daysTo} วัน` : `in ${daysTo} days`}` : ''}</span>
           <button type="button" className="tk-skip" onClick={change}>{tx(U.change)}</button></p>
+      ) : null}
+
+      {local ? (
+        <div className="tk-local">
+          <button type="button" className="tk-sh" aria-expanded={open.local ?? true} onClick={() => setOpen((o) => ({ ...o, local: !(o.local ?? true) }))}>
+            <i className="tk-dot" /><span className="tk-sn" lang={th ? 'th' : undefined}>{tx(U.bkk)}</span><span className="tk-sc">{(open.local ?? true) ? '⌃' : '⌄'}</span>
+          </button>
+          {(open.local ?? true) ? localRows.map((r) => (
+            <div key={r.id} className="tk-lrow">
+              <span className="tk-lp">{r.provider}</span>
+              {r.code ? <div className="tk-codes">{chip(r)}</div> : <span className="tk-ld" lang={th ? 'th' : undefined}>{th ? r.deal_th : r.deal_en}</span>}
+            </div>
+          )) : null}
+        </div>
       ) : null}
 
       <div className="tk-tl">
         {STAGES.map((s) => {
-          const cards = KIT.filter((c) => c.stage === (s.id as Stage));
+          const d = stageDone(s.id); const o = isOpen(s.id);
           return (
             <div key={s.id} className={`tk-stage${cur === s.id ? ' now' : ''}`}>
-              <h3 className="tk-h" lang={th ? 'th' : undefined}>{tx(s.title)}{cur === s.id ? <em>{tx(U.now)}</em> : null}
-                {dates && s.id === 'before' && daysTo > 0 ? <em className="soft">{th ? `อีก ${daysTo} วัน` : `in ${daysTo} days`}</em> : null}</h3>
-              {cards.map(card)}
+              <button type="button" className="tk-sh" aria-expanded={o} onClick={() => setOpen((x) => ({ ...x, [s.id]: !o }))}>
+                <i className="tk-dot" /><span className="tk-sn" lang={th ? 'th' : undefined}>{tx(s.title)}</span>
+                <span className="tk-sc2" lang={th ? 'th' : undefined}>{d.n} {tx(U.of)} {d.of} {tx(U.ready)}</span><span className="tk-sc">{o ? '⌃' : '⌄'}</span>
+              </button>
+              {o ? KIT.filter((c) => c.stage === s.id).map(row) : null}
             </div>
           );
         })}
       </div>
 
       <button type="button" className="tk-share" onClick={props.onShare}>{tx(U.share)}</button>
-      <p className="tk-sos" lang={th ? 'th' : undefined}>
+      <p className="tk-foot" lang={th ? 'th' : undefined}>
         <a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a>
       </p>
       <p className="tk-disc" id="tripDisclosure" lang={th ? 'th' : undefined}>{tx(U.disc)}</p>
