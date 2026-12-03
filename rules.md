@@ -14,6 +14,7 @@ Post your own vertical Reel of a real place in Thailand; a place pin is optional
 - An Ask BKK answer: +3 · vote: +1 · watch 3 Reels: +1 · all done: +2
 - Friends: +10 at the face check, +10 at their first post, up to 5 friends a week (your personal link only)
 - Your Reels: like +1 · save +3 · each open of your shared link +5 (up to 10 a day; opens from LINE don't count) · a verified traveller counts double
+- Chats and comments: a real comment on your Reel (3+ words, once per person per Reel) +2 · say hi to a vote twin and when they reply +2 each, then +3 each when faces show · reply to a Reel and when its poster answers +2 each · max 3 rewarded chats a day, once per pair
 - Bonuses: the day's top 3 get +10 / +6 / +3 at 23:59 · biggest climber +5 · the most helpful or funniest Ask BKK answer +5 at 8pm (up to 2 a week)
 
 Your own likes, saves and opens never count; likes from accounts without a face check count only a little. If two people tie, whoever got there first is ahead. Tap any score in the app to see how it adds up.
