@@ -14,7 +14,7 @@ import { appBase, lineChannel } from './lineEnv';
 import { adminViewActive, adminViewBlocks, guardClient, mirrorActive } from './adminView';
 import { sharedRead } from './rpcShare';
 import { deviceSeenDue, kr8DeviceId } from './deviceId';
-import type { V8ChatMessage, V8ChatThread, V8Deal, V8FeedItem, V8HelloRequest, V8Person } from './v8Data';
+import type { ReelRef, V8ChatMessage, V8ChatThread, V8Deal, V8FeedItem, V8HelloRequest, V8Person } from './v8Data';
 import type { TravellerState } from './travellerLogic';
 import { postAgo } from './postTime';
 
@@ -693,6 +693,20 @@ export const v5Answer = (postId: string, body: string) => rpc<string>('kr8_answe
 
 // ─────────────── hellos + chat ───────────────
 export const v5Hello = (to: string, body: string) => rpc<string>('kr8_send_hello', { p_to: to, p_body: body });
+// ── 3 Dec (m285, founder variant C): "Reply to this Reel" ──
+export interface ReelReplyInfoRow { ok: boolean; reason?: string; replies_on?: boolean; left?: number; limit?: number; thread?: string | null; thread_mine?: boolean | null }
+/** before the sheet opens: replies on/off, new chats left today, an existing chat with the poster */
+export const v5ReelReplyInfo = (post: string) => rpc<ReelReplyInfoRow>('kr8_reel_reply_info', { p_post: post });
+/** send: one sticker code (+ an optional line); every hello rule is the server's */
+export const v5ReelHello = (post: string, sticker: string, line: string) => rpc<string>('kr8_reel_hello', { p_post: post, p_sticker: sticker, p_body: line.trim() || null });
+interface ReelReplyRow { thread_id: string; post_id: string; sticker: string | null; poster_path: string | null; caption: string | null; post_at: string; mine_reel: boolean; place_en: string | null; place_th: string | null }
+/** my chats that started from a Reel (both sides); [] before m285 is on the server */
+export const v5ReelReplies = (): Promise<Map<string, ReelRef>> => rpc<ReelReplyRow[]>('kr8_reel_replies').then((rows) => new Map((rows || []).map((r) => [r.thread_id, {
+  postId: r.post_id, sticker: r.sticker, posterPath: r.poster_path, caption: r.caption || '', postAt: r.post_at, mine: !!r.mine_reel, placeEn: r.place_en, placeTh: r.place_th } as ReelRef] as const)))
+  .catch(() => new Map<string, ReelRef>());
+/** the "Replies on my Reels" setting (server enforced); null = unknown (before m285) */
+export const v5ReelRepliesOn = () => rpc<boolean>('kr8_reel_replies_on').then((v) => v !== false).catch(() => null);
+export const v5SetReelReplies = (on: boolean) => rpc<boolean>('kr8_set_reel_replies', { p_on: on });
 export const v5SendMessage = (thread: string, body: string) => rpc<number>('kr8_send_message', { p_thread: thread, p_body: body });
 /** 0097 Kring Helper: open (or reopen) my chat with the Kring Team; the first message is "[Help] <question>". Works before the face check. */
 export const v5HelpOpen = (question: string) => rpc<string>('kr8_help_open', { p_question: (question || '').slice(0, 480) });
@@ -705,7 +719,7 @@ export const v5LinkTry = () => rpc<null>('kr8_link_try', { p_place: 'chat' }).ca
 /** 0092: delete my face code and face-check photos (withdraw consent); the ✓ goes until a new check. */
 export const v5ForgetMyFace = () => rpc<{ forgotten: boolean; codes: number }>('kr8_forget_my_face');
 export const v5SetSocialsShown = (show: boolean) => rpc<{ show_socials: boolean; ig_handle: string | null; tiktok_handle: string | null }>('kr8_set_socials_shown', { p_show: show });
-export type V5Thread = V8ChatThread & { v5Status: 'pending' | 'open'; v5OpenedByMe: boolean; area?: string; /** m271: the last message is mine */ lastMine?: boolean;
+export type V5Thread = V8ChatThread & { v5Status: 'pending' | 'open'; v5OpenedByMe: boolean; area?: string; /** m271: the last message is mine */ lastMine?: boolean; /** m285 */ reel?: ReelRef;
   /** m282: a vote-twin secret chat (kr8_twin_threads); while !twin.revealed the person is never named */ twin?: TwinThread };
 /** m271 (30 Nov): the other person's last message, already translated into the reader's language (stored translations only) */
 export const v5InboxLastTr = (target: string) => rpc<{ thread_id: string; text: string }[]>('kr8_inbox_last_tr', { p_target: target }).then((r) => Object.fromEntries((r || []).map((x) => [x.thread_id, x.text]))).catch(() => ({} as Record<string, string>));
@@ -738,11 +752,13 @@ async function teamEnglish(): Promise<{ byMsg: Map<string, string>; lastByThread
 export async function v5Inbox(): Promise<{ threads: V5Thread[]; requests: V8HelloRequest[] }> {
   const teamP = v5TeamIds();
   const twinP = v5TwinThreads();   // m282
+  const reelP = v5ReelReplies();   // m285
   const rows = await rpcLite<InboxRow>('kr8_inbox', {}, ['thread_id', 'status', 'opened_by_me', 'other_id', 'other_name', 'other_photo', 'other_langs', 'other_verified',
     'other_area', 'last_body', 'last_sender_me', 'last_at', 'unread'], [{ id: 'other_id', photo: 'other_photo' }]);
   const team = new Set(await teamP);
   const en = team.size ? await teamEnglish() : null;
   const twins = new Map((await twinP).map((t) => [t.thread_id, t] as const));
+  const reels = await reelP;
   const threads: V5Thread[] = [];
   const requests: V8HelloRequest[] = [];
   for (const r0 of rows || []) {
@@ -753,10 +769,10 @@ export async function v5Inbox(): Promise<{ threads: V5Thread[]; requests: V8Hell
     const twin = twins.get(r.thread_id);
     // m282: an unrevealed secret chat is never a "said hi" review card (that card is all photo + name)
     if (r.status === 'pending' && !r.opened_by_me && !(twin && !twin.revealed)) {
-      requests.push({ id: r.thread_id, name: r.other_name, meta: `${r.other_area} · ${(r.other_langs || []).join(' · ')}`, img: r.other_photo || initialAvatar(r.other_name), msg: r.last_body || '', verified: r.other_verified === true, ...(official ? { meta: offLabel, official: true } : {}) });
+      requests.push({ id: r.thread_id, name: r.other_name, meta: `${r.other_area} · ${(r.other_langs || []).join(' · ')}`, img: r.other_photo || initialAvatar(r.other_name), msg: r.last_body || '', verified: r.other_verified === true, personId: r.other_id, area: r.other_area, langCodes: r.other_langs || [], ...(reels.has(r.thread_id) ? { reel: reels.get(r.thread_id) } : {}), ...(official ? { meta: offLabel, official: true } : {}) });
     }
     threads.push({ id: r.thread_id, personId: r.other_id, name: r.other_name, avatar: r.other_photo || initialAvatar(r.other_name), langs: (r.other_langs || []).join(' · '), verified: r.other_verified === true,
-      lastPreview: r.last_body || '', lastMine: !!r.last_sender_me, timeLabel: v5TimeLabel(r.last_at), unread: r.unread > 0, unreadN: r.unread, messages: [], v5Status: r.status, v5OpenedByMe: r.opened_by_me, area: r.other_area, ...(official ? { official: true } : {}),
+      lastPreview: r.last_body || '', lastMine: !!r.last_sender_me, timeLabel: v5TimeLabel(r.last_at), unread: r.unread > 0, unreadN: r.unread, messages: [], v5Status: r.status, v5OpenedByMe: r.opened_by_me, area: r.other_area, ...(official ? { official: true } : {}), ...(reels.has(r.thread_id) ? { reel: reels.get(r.thread_id) } : {}),
       ...(twin ? { twin, ...(twin.revealed ? {} : { personId: '', avatar: twin.thumb || '' }) } : {}) });
   }
   return { threads, requests };

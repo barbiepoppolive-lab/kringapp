@@ -1,0 +1,90 @@
+/* "Reply to this Reel" (founder 3 Dec, variant C) — sheet over the Feed and the full-screen Reel viewer, plus the poster's review card */
+.v8-app-root .rr-wrap { position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center; background: rgba(4, 3, 10, .28); animation: rr-fade .18s ease-out; }
+.v8-app-root .rr-sheet { width: 100%; max-width: 520px; box-sizing: border-box; padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0;
+  background: #17151f; box-shadow: 0 -10px 40px rgba(0,0,0,.45); color: #fff; font-family: var(--rv-f, inherit); animation: rr-up .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes rr-up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rr-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .rr-wrap, .v8-app-root .rr-sheet { animation: none; } }
+.v8-app-root .rr-grab { display: block; width: 38px; height: 4px; margin: 0 auto 10px; border-radius: 2px; background: rgba(255,255,255,.22); }
+.v8-app-root .rr-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.v8-app-root .rr-hd h3 { margin: 0; font: 700 1.0625rem/1.3 var(--rv-f, inherit); color: #fff; }
+.v8-app-root .rr-x { width: 32px; height: 32px; margin-right: -6px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: rgba(255,255,255,.75); cursor: pointer; }
+.v8-app-root .rr-x svg { width: 18px; height: 18px; }
+.v8-app-root .rr-card { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border-radius: 14px; background: #24222e; }
+.v8-app-root .rr-thumb { position: relative; flex: none; width: 46px; height: 54px; border-radius: 8px; background: #33303f center/cover no-repeat; overflow: hidden; }
+.v8-app-root .rr-thumb i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -6px 0 0 -3px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent rgba(255,255,255,.92); filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.v8-app-root .rr-ct { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.v8-app-root .rr-ct b { font: 700 0.875rem/1.3 var(--rv-f, inherit); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .rr-ct small { font: 500 0.75rem/1.3 var(--rv-f, inherit); color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .rr-face { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #3a3646 center/cover no-repeat; box-shadow: 0 0 0 2px #F054BF; }
+.v8-app-root .rr-sub { margin: 12px 2px 10px; font: 500 0.78rem/1.35 var(--rv-f, inherit); color: rgba(255,255,255,.62); }
+.v8-app-root .rr-stk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.v8-app-root .rr-st { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-height: 84px; padding: 12px 4px 10px; border: 0; border-radius: 14px;
+  background: #24222e; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .14s ease, background .14s ease; }
+.v8-app-root .rr-st .e { font-size: 1.95rem; line-height: 1; }
+.v8-app-root .rr-st .l { font: 600 0.72rem/1.2 var(--rv-f, inherit); text-align: center; }
+.v8-app-root .rr-st:active:not(:disabled) { transform: scale(.94); background: #2f2b3c; }
+.v8-app-root .rr-st.busy { background: #3a2140; box-shadow: inset 0 0 0 1.5px #F054BF; }
+.v8-app-root .rr-st:disabled { cursor: default; }
+.v8-app-root .rr-stk.dim .rr-st { opacity: .38; }
+.v8-app-root .rr-in { position: relative; display: flex; align-items: center; margin-top: 12px; }
+.v8-app-root .rr-in input { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 52px 0 16px; border-radius: 22px; border: 1px solid rgba(255,255,255,.16);
+  background: #1f1d28; color: #fff; font: 500 0.9rem var(--rv-f, inherit); outline: none; }
+.v8-app-root .rr-in input::placeholder { color: rgba(255,255,255,.45); }
+.v8-app-root .rr-in input:focus { border-color: rgba(240,84,191,.7); }
+.v8-app-root .rr-go { position: absolute; right: 6px; top: 6px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: linear-gradient(180deg, #F054BF, #DB3AA6); color: #fff; cursor: pointer; }
+.v8-app-root .rr-go svg { width: 16px; height: 16px; }
+.v8-app-root .rr-go:disabled { opacity: .5; cursor: default; }
+.v8-app-root .rr-rule { margin: 10px 0 0; text-align: center; font: 500 0.72rem/1.4 var(--rv-f, inherit); color: rgba(255,255,255,.55); }
+.v8-app-root .rr-rule b { font-weight: 700; color: rgba(255,255,255,.85); }
+.v8-app-root .rr-err { margin: 8px 4px 0; font: 600 0.75rem/1.35 var(--rv-f, inherit); color: #ff9db8; }
+.v8-app-root .rr-note { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: rgba(120, 40, 120, .18); box-shadow: inset 0 0 0 1px rgba(240,84,191,.45); }
+.v8-app-root .rr-note .ic { font-size: 1.35rem; line-height: 1; }
+.v8-app-root .rr-note .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.v8-app-root .rr-note b { font: 700 0.875rem/1.3 var(--rv-f, inherit); }
+.v8-app-root .rr-note small { font: 500 0.75rem/1.35 var(--rv-f, inherit); color: rgba(255,255,255,.7); }
+.v8-app-root .rr-note.off { flex-wrap: wrap; }
+.v8-app-root .rr-alt { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: linear-gradient(180deg, #F054BF, #DB3AA6); color: #fff; font: 600 0.8rem var(--rv-f, inherit); cursor: pointer; }
+.v8-app-root .rr-wrap[lang="th"] .rr-st .l, .v8-app-root .rr-sheet[lang="th"] .rr-st .l { font-size: 0.7rem; }
+
+/* the Say hi pill in the full-screen Reel viewer (same pill as the Feed) */
+.v8-app-root .go-who .rv4-hi.go-hi { margin-left: 2px; }
+.v8-app-root .go-who .go-whob { flex: 0 1 auto; min-width: 0; }
+.v8-app-root .go-who .go-nm { min-width: 0; }
+.v8-app-root .go-who .go-nm b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the poster's side: review card of a Reel reply */
+.v8-app-root .rr-rev { display: flex; flex-direction: column; gap: 0; border-radius: 18px; background: #1d1b26; overflow: hidden; margin: 4px 0 0; }
+.v8-app-root .rr-rev .rr-card { border-radius: 0; background: #22202c; padding: 12px; }
+.v8-app-root .rr-rev .rr-thumb { width: 58px; height: 70px; border-radius: 10px; }
+.v8-app-root .rr-rev .rr-ct small { order: -1; margin-bottom: 2px; }
+.v8-app-root .rr-rev .rr-ct b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.v8-app-root .rr-who { display: flex; align-items: center; gap: 10px; padding: 12px 14px 4px; }
+.v8-app-root .rr-who .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #3a3646 center/cover no-repeat; }
+.v8-app-root .rr-who .nm { display: flex; flex-direction: column; min-width: 0; }
+.v8-app-root .rr-who .nm b { font: 700 0.9375rem/1.25 var(--rv-f, inherit); }
+.v8-app-root .rr-who .nm .v { font: 600 0.72rem/1.3 var(--rv-f, inherit); color: #6EE7A8; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.v8-app-root .rr-who .nm small { font: 500 0.75rem/1.3 var(--rv-f, inherit); color: rgba(255,255,255,.6); }
+.v8-app-root .rr-big { display: flex; align-items: center; gap: 14px; margin: 10px 14px 0; padding: 16px; border-radius: 14px; background: #2a2735; }
+.v8-app-root .rr-big .e { font-size: 2.1rem; line-height: 1; }
+.v8-app-root .rr-big .t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.v8-app-root .rr-big b { font: 700 1rem/1.3 var(--rv-f, inherit); }
+.v8-app-root .rr-big small { font: 500 0.82rem/1.35 var(--rv-f, inherit); color: rgba(255,255,255,.8); overflow-wrap: anywhere; }
+.v8-app-root .rr-rev .qchips { padding: 12px 14px 0; }
+.v8-app-root .rr-rev .rev-actions { padding: 12px 14px 14px; }
+.v8-app-root .rr-safe { display: flex; justify-content: center; gap: 22px; margin: 12px 0 4px; }
+.v8-app-root .rr-safe button { border: 0; background: none; padding: 6px 2px; color: rgba(255,255,255,.72); font: 600 0.8rem var(--rv-f, inherit); cursor: pointer; }
+.v8-app-root .rr-tog { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #1d1b26;
+  font: 500 0.85rem var(--rv-f, inherit); color: rgba(255,255,255,.85); }
+.v8-app-root .rr-sw { position: relative; flex: none; width: 42px; height: 24px; border: 0; border-radius: 12px; background: rgba(255,255,255,.22); cursor: pointer; transition: background .15s ease; }
+.v8-app-root .rr-sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
+.v8-app-root .rr-sw[aria-checked="true"] { background: #F054BF; }
+.v8-app-root .rr-sw[aria-checked="true"]::after { transform: translateX(18px); }
+.v8-app-root .rr-sw:disabled { opacity: .55; }
+/* the Chats banner when the one request is a Reel reply */
+.v8-app-root .req-banner .rr-bthumb { position: relative; flex: none; width: 46px; height: 46px; border-radius: 10px; background: #33303f center/cover no-repeat; }
+.v8-app-root .req-banner .rr-bthumb img { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #17151f; object-fit: cover; }
+/* chat thread: the Reel this chat started from */
+.v8-app-root .rr-thr { margin: 8px 12px 4px; }
+.v8-app-root .rr-thr .rr-card { background: rgba(255,255,255,.06); }

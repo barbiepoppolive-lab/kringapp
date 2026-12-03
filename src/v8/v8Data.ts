@@ -115,7 +115,15 @@ export interface V8HelloRequest {
   verified: boolean;
   /** 0073: sent by the Kring Team account (official, sender only) */
   official?: boolean;
+  /** 3 Dec (m285): the sender's member id (Block / Report on the accept card) + raw area / language codes (shown in the reader's language) */
+  personId?: string;
+  area?: string;
+  langCodes?: string[];
+  /** 3 Dec (m285): the hello is a reply to one of my Reels */
+  reel?: ReelRef;
 }
+/** 3 Dec (m285): the Reel a chat started from, with the sticker code (read in each side's own language) */
+export interface ReelRef { postId: string; sticker: string | null; posterPath: string | null; caption: string; postAt: string; mine: boolean; placeEn: string | null; placeTh: string | null }
 
 export interface V8ChatMessage {
   id: string;

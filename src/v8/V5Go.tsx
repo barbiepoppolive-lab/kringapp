@@ -158,6 +158,14 @@ function GoVideo(props: { src?: string; poster?: string; active: boolean; label:
   );
 }
 
+/** 3 Dec: the place chip in the member's language. A place without a Thai name ("Bangkok") uses the app's own Thai word for it. */
+export function goPlaceName(lang: string, L: Tx, en: string, th: string | null | undefined): string {
+  if (lang !== 'th') return en;
+  if (th) return th;
+  const t = L(en);
+  return t !== en ? t : rvArea(en);
+}
+
 export function GoReelPlayer(props: {
   L: Tx; Lf: Txf; lang: string; reels: GoReel[]; start?: number; title?: string;
   /** shown when the player was opened from the ranking: one tap to that member's profile */
@@ -171,6 +179,8 @@ export function GoReelPlayer(props: {
   onStats?: (id: string) => Promise<GoReelStats | null>;
   /** 20 Nov: own "Not yet" Reel → "Post a new one" */
   onPostNew?: () => void;
+  /** 3 Dec (founder variant C): the pink Say hi pill on someone else's Reel → the "Reply to this Reel" sheet */
+  onHi?: (reel: GoReel, poster: string | null) => void;
 }) {
   const { L } = props;
   const [stats, setStats] = useState<{ id: string; s: GoReelStats | null; busy: boolean } | null>(null);
@@ -272,6 +282,10 @@ export function GoReelPlayer(props: {
                     : r.rings !== null && r.rings !== undefined && a?.id ? (
                       <button type="button" className="go-score" data-go="score" aria-label={L('See the math')} onClick={() => props.onMath?.(a.id)}><RingGlyph /><b>{fmtN(r.rings)}</b></button>
                     ) : null}
+                  {props.onHi && !r.mine && a && !pending && r.status !== 'hidden' ? (
+                    <button type="button" className="rv4-hi go-hi" data-go="hi" aria-label={L('Say hi')} onClick={() => props.onHi?.(r, urls[r.poster_path] || null)}>
+                      <span className="rv-hi-rings" aria-hidden="true"><i /><i /></span>{L('Say hi')}</button>
+                  ) : null}
                 </div>
                 {r.status === 'hidden' && isNotYetNote(r.note) ? (
                   <div className="go-notyet" data-go="notyet-box">
@@ -280,7 +294,7 @@ export function GoReelPlayer(props: {
                   </div>
                 ) : null}
                 {r.place ? (
-                  <button type="button" className="go-place" data-go="place" onClick={() => props.onPlace?.(r.place!.id)}><IcPin /><span>{props.lang === 'th' && r.place.name_th ? r.place.name_th : r.place.name_en}</span></button>
+                  <button type="button" className="go-place" data-go="place" onClick={() => props.onPlace?.(r.place!.id)}><IcPin /><span>{goPlaceName(props.lang, L, r.place.name_en, r.place.name_th)}</span></button>
                 ) : null}
                 {r.body ? <ReelCaption text={r.body} L={L} id={r.id} /> : null}
                 {r.people && r.people.length ? (
