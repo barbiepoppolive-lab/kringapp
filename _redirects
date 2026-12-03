@@ -2,7 +2,6 @@
 /app/assets                 /app/                301
 /app/assets/                /app/                301
 /rest/v1/link_visits        /                    301
-/cdn-cgi/l/email-protection /contact             301
 /community-guidelines.html  /safety.html         301
 /community-guidelines       /safety.html         301
 /cookies.html               /privacy.html        301

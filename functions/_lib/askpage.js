@@ -162,7 +162,10 @@ function renderQuestion(d, lang) {
   // from people in Bangkok), all within ~60 characters; brand only if it still fits. Description within ~155 characters.
   const title = askTitle(q.text, d.n || ans.length, lang);
   // the description starts with the question itself, then the first answer's words (never the member's name first)
-  const desc = cut(`${noEmoji(q.text)}${top ? ` ${noEmoji(top.v.text)}` : ''}`, 155);
+  // (3 Dec) when the first answer is very short ("รอด", "Grab"), the next answers follow, so the snippet shows real answers
+  let desc = noEmoji(q.text);
+  for (const a of ans.slice(0, 4)) { const t = noEmoji(a.v.text); if (!t) continue; desc += desc === noEmoji(q.text) ? ` ${t}` : ` · ${t}`; if (len(desc) >= 155) break; }
+  desc = len(desc) <= 155 ? desc : atSpace(desc, 155);
   const day = (s) => String(s || '').slice(0, 10);
   const A = (a) => ({ '@type': 'Answer', text: a.v.text, inLanguage: lang, dateCreated: a.at, upvoteCount: a.score || 0, url: `${canon}#a${a.i}`, author: { '@type': 'Person', name: a.who } });
   const ld = { '@context': 'https://schema.org', '@type': 'QAPage', url: canon, inLanguage: lang,
