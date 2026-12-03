@@ -25,6 +25,9 @@ export function stickerBody(lang: string, code: string | null | undefined, body:
   return { label: stickerLabel(lang, code), emoji: e, line: body.slice(e.length).trim() };
 }
 
+/** the name on the sheet and the toast: the first two words ("Happy Linn Linn แฮปปี้หลินหลิน" → "Happy Linn") */
+export const rrShortName = (name: string) => (name || '').trim().split(/\s+/).slice(0, 2).join(' ') || name;
+
 /** all copy, one language */
 export function rrTx(lang: string) {
   const T = th(lang);

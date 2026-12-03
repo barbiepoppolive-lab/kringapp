@@ -141,7 +141,7 @@ import { v5InboxLastTr, v5MarkThreadRead } from './v5Live';
 import { v5BlockThread, v5TwinHello, v5TwinSeen, type TwinThread, type VoteTwin, type VoteTwins } from './v5Live';
 import { v5ReelHello, v5ReelReplyInfo, v5ReelRepliesOn, v5SetReelReplies } from './v5Live';
 import { ReelReplySheet, RrReelCard, type ReelReplyInfo, type ReelReplyTarget } from './V5ReelReply';
-import { rrError, rrTx, stickerBody, stickerEmoji, stickerLabel, type StickerCode } from './reelReply';
+import { rrError, rrShortName, rrTx, stickerBody, stickerEmoji, stickerLabel, type StickerCode } from './reelReply';
 import { AuraCard, TwinAvatar, TwinChatHead, TwinProgress, TwinReveal, TwinSysLine, VoteTwinsRow, twinChoice, twinTx } from './VoteTwins';
 import { v5DeviceSeen, v5HandoffBoot, v5LogClient, v5MyVerification, V5_AREAS } from './v5Live';
 import { founderGhostBoot, mountFounderGhostScreen } from './founderGhost';
@@ -2389,7 +2389,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     a2hsFirstValue('hello');
     setLastHelloTargetName(o.t.name);
     setRrOpen(null);
-    showToast(rrT.sent(o.t.name));   // no Rings for sending or receiving (founder 3 Dec)
+    showToast(rrT.sent(rrShortName(o.t.name)));   // no Rings for sending or receiving (founder 3 Dec)
     v5RefreshInbox();
     return null;
   };

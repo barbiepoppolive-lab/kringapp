@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import './reelReply.css';
-import { rrTx, stickerLabel, STICKERS, type StickerCode } from './reelReply';
+import { rrShortName, rrTx, stickerLabel, STICKERS, type StickerCode } from './reelReply';
 
 export interface ReelReplyTarget { postId: string; name: string; photo: string | null; poster: string | null; caption: string; place: string | null }
 export interface ReelReplyInfo { left: number; limit: number; repliesOn: boolean }
@@ -32,7 +32,8 @@ export function ReelReplySheet(props: {
   /** replies off: say hi from the profile instead */
   onProfileHi?: () => void;
 }) {
-  const { lang, target, info } = props;
+  const { lang, info } = props;
+  const target = { ...props.target, name: rrShortName(props.target.name) };
   const T = rrTx(lang);
   const [line, setLine] = useState('');
   const [busy, setBusy] = useState<StickerCode | null>(null);
