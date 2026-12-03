@@ -33,6 +33,8 @@
 .iw2-s { margin: 0 auto 18px; max-width: 330px; color: rgba(255,255,255,.82); font: 500 1rem/1.45 var(--kx-j, system-ui); }
 .iw2-line { width: 100%; max-width: 360px; height: 54px; border: 0; border-radius: 999px; background: #06C755; color: #fff; font: 800 1.1rem/1 var(--kx-j, system-ui); cursor: pointer; }
 .iw2-line:disabled { opacity: .7; }
+.iw2-line { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.iw2-lg { flex: none; display: block; }
 .iw2-credit { margin: 14px auto 6px; max-width: 340px; color: rgba(255,255,255,.65); font: 500 0.86rem/1.45 var(--kx-j, system-ui); }
 .iw2-credit b { color: #FFD36B; }
 .iw2-look { border: 0; background: none; color: rgba(255,255,255,.6); font: 600 0.84rem var(--kx-j, system-ui); text-decoration: underline; cursor: pointer; padding: 6px; }

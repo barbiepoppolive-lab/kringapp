@@ -64,6 +64,15 @@ function Face(p: { inviter: Inviter; cls: string }) {
 
 /** host: a visitor with no ?ref= was given a host of the week (or the poster of the Reel they opened): their Reel plays muted behind the card. */
 export type HostBg = { video: string | null; poster: string | null };
+function LineLogo() {
+  return (
+    <svg className="iw2-lg" viewBox="0 0 40 40" width="26" height="26" aria-hidden="true" focusable="false">
+      <path fill="#fff" d="M20 3C10.1 3 2 9.6 2 17.7c0 7.2 6.4 13.3 15 14.4.6.1 1.4.4 1.6.9.2.5.1 1.2.1 1.7l-.3 1.6c-.1.5-.4 1.8 1.6 1 2-.8 10.7-6.3 14.6-10.8 2.7-2.9 4-5.900 4-8.8C38 9.6 29.900 3 20 3z" />
+      <g fill="#06C755"><path d="M10.5 13.2h1.7v7.1h3.6v1.5h-5.3zM17.3 13.200H19v8.6h-1.7zM20.5 13.2h1.6l3.200 4.500v-4.500H27v8.6h-1.600l-3.200-4.500v4.500h-1.700zM28.500 13.200h5v1.500h-3.300v1.400h3.300v1.500h-3.300v1.400h3.300v1.500h-5z" /></g>
+    </svg>
+  )
+}
+
 export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void; onEmail?: () => void; host?: HostBg | null; meet?: { photo: string; online: boolean }[] }) {
   const tx = inviteTx(p.lang);
   const name = inviterShort(p.inviter.name);
@@ -106,9 +115,9 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         ) : null}
         {lk ? <p className="iw3-prize" id="iwPrize">{PRIZE[lk]}</p> : null}
         {lineOn ? (
-          <button type="button" className="iw2-line" id="iwLine" disabled={busy} onClick={() => void go('line')}>{v ? v.line : tx.line}</button>
+          <button type="button" className="iw2-line" id="iwLine" disabled={busy} onClick={() => void go('line')}><LineLogo />{v ? v.line : tx.line}</button>
         ) : (
-          <button type="button" className="iw2-line" id="iwMore" disabled={busy} onClick={p.onFallback}>{v ? v.line : tx.line}</button>
+          <button type="button" className="iw2-line" id="iwMore" disabled={busy} onClick={p.onFallback}><LineLogo />{v ? v.line : tx.line}</button>
         )}
         <div className="iw3-alt">
           {goog ? <button type="button" id="iwGoogle" disabled={busy} onClick={() => void go('google')}>Google</button> : null}

@@ -5,7 +5,7 @@
 begin;
 alter table public.kr8_rings_ledger drop constraint if exists kr8_rings_ledger_reason_check;
 alter table public.kr8_rings_ledger add constraint kr8_rings_ledger_reason_check check (reason = any (array['reel_place','likes_50','friend_join','friend_welcome','checkin','streak','react3','weekly_top','reel_removed','claim','invite','invite_welcome','task','ask_open','ask_award','daily_top','daily_climb','invite_post','twin_reveal','hello_reply','duo']));
-insert into public.kr8_rings_config (key, value, note) values ('duo_rings', 10, 'PENDING FOUNDER CONFIRMATION (3 Dec): Rings each for a finished 3-day duo streak')
+insert into public.kr8_rings_config (key, value, note) values ('duo_rings', 10, 'confirmed by the founder 3 Dec: Rings each for a finished 3-day duo streak')
   on conflict (key) do nothing;
 insert into public.kr8_rings_config (key, value, note) values ('duo_inviter_week_max', 10, 'a member who already got duo rewards for more than this many invitees this week gets no more (anti-farm)')
   on conflict (key) do nothing;
@@ -73,7 +73,7 @@ begin
     if why is not null then
       update public.kr8_duo_streaks set blocked = why where invitee = uid returning * into s;
     else
-      rings := public.kr8_rcfg('duo_rings', 10);   -- PENDING FOUNDER CONFIRMATION
+      rings := public.kr8_rcfg('duo_rings', 10);   -- confirmed by the founder 3 Dec
       insert into public.kr8_rings_ledger (member_id, delta, reason, ref_id) values (uid, rings, 'duo', uid::text), (s.inviter, rings, 'duo', uid::text)
         on conflict (member_id, reason, ref_id) do nothing;
       update public.kr8_duo_streaks set rewarded_at = now() where invitee = uid returning * into s;
