@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './dealsHome.css';
 import { TripKit, type TripKitProps } from './TripKit';
 import { KIT, kitDemo, testHost, validDates, type KitCard, type Lt } from './tripKit';
-import { CATS, ESIM_OPTS, HEROES, PICK_FOR, TILES, card, cleanCaption, cleanName, type Pick } from './dealsHome';
+import { CATS, ESIM_OPTS, HEROES, PHOTO_CREDITS, PICK_FOR, TILES, card, cleanCaption, cleanName, type Pick } from './dealsHome';
 import { FIXTURE_PICKS } from './dealsHomeFixture';
 import { subIdFor, withSubId } from './affiliateSubId';
 import { v5Coupons, v5LocalsPicks, type V5Coupon } from './v5Live';
@@ -196,6 +196,9 @@ export function DealsHome(props: DealsHomeProps) {
         <a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a>
         <span id="tripDisclosure">{tx(U.disc)}</span>
       </p>
+      <details className="dh-credits"><summary>{th ? 'เครดิตภาพ' : 'Photo credits'}</summary>
+        {PHOTO_CREDITS.map((c) => <a key={c.id} href={c.url} target="_blank" rel="noopener noreferrer">{c.who} · {c.lic}</a>)}
+      </details>
 
       {sheet()}
       {kitOpen ? (

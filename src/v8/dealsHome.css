@@ -59,3 +59,5 @@
 .dh-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); }
 .dh-opt span { display: flex; flex-direction: column; min-width: 0; } .dh-opt b { font-size: 0.9375rem; } .dh-opt small { font-size: 0.75rem; opacity: .75; }
 .dh-opt .dh-go { flex: none; width: auto; padding: 8px 14px; font-size: 0.8125rem; }
+
+.dh-credits { margin: 4px 0 0; text-align: center; font-size: 0.625rem; color: rgba(255,247,236,.4); } .dh-credits summary { cursor: pointer; } .dh-credits a { display: block; margin-top: 2px; text-decoration: none; }
