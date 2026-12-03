@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './dealsHome.css';
 import { TripKit, type TripKitProps } from './TripKit';
 import { KIT, kitDemo, testHost, validDates, type KitCard, type Lt } from './tripKit';
-import { CATS, HEROES, PICK_FOR, TILES, card, cleanCaption, cleanName, type Pick } from './dealsHome';
+import { CATS, ESIM_OPTS, HEROES, PICK_FOR, TILES, card, cleanCaption, cleanName, type Pick } from './dealsHome';
 import { FIXTURE_PICKS } from './dealsHomeFixture';
 import { subIdFor, withSubId } from './affiliateSubId';
 import { v5Coupons, v5LocalsPicks, v5MyCashback, type V5Coupon } from './v5Live';
@@ -113,8 +113,19 @@ export function DealsHome(props: DealsHomeProps) {
             {(cur.id === 'spa' ? cur.note : cur.price) ? <p className="dh-l dh-l2">{tx((cur.id === 'spa' ? cur.note : cur.price)!)}</p> : null}
             {cur.cashback ? <p className="dh-l dh-cbn"><span className="dh-cb">{tx(U.cb)}</span> {tx(U.cbNote)}</p> : null}
             {code ? <button type="button" className="dh-code" onClick={() => copy(code)}><b>{code}</b><span>{tx(U.copy)}</span></button> : null}
+            {cur.id === 'esim' ? (
+              <div className="dh-opts">
+                {ESIM_OPTS.map((o) => (
+                  <div key={o.name} className="dh-opt">
+                    <span><b>{o.name}</b><small>{tx(o.sub)}</small></span>
+                    <a className="dh-go" href={withSubId(o.url, sub)} target="_blank" rel="noopener noreferrer sponsored">{tx(o.label)}</a>
+                  </div>
+                ))}
+              </div>
+            ) : null}
             <div className="dh-ctas">
               {cur.soon ? <span className="dh-soon">{tx(U.soon)}</span>
+                : cur.id === 'esim' ? null
                 : cur.cta ? <a className="dh-go" href={link} target="_blank" rel={cur.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}>{tx(cur.cta.label)}</a>
                 : <button type="button" className="dh-go ghost" onClick={closeSheet}>{tx(U.gotit)}</button>}
               {cur.ask ? <button type="button" className="dh-ask" onClick={() => { closeSheet(); props.onAsk(tx(cur.ask!)); }}>{tx(U.ask)}</button> : null}

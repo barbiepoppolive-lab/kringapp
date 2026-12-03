@@ -57,8 +57,6 @@ export const CATS: { id: Cat; title: Lt }[] = [
 const E = 'photos/experiences/', P = 'media/places/', T = 'media/trip/', F = 'media/forplaces/';
 export const TILES: Tile[] = [
   { id: 'esim', cat: 'arrive', photo: T + 'airalo.webp', chip: { en: 'from US$2.99', th: 'เริ่ม US$2.99' } },
-  { id: 'saily', cat: 'arrive', photo: T + 'airalo.webp', chip: { en: 'from US$2.99', th: 'เริ่ม US$2.99' } },
-  { id: 'yesim', cat: 'arrive', photo: T + 'airalo.webp', chip: { en: 'eSIM', th: 'eSIM' } },
   { id: 'pickup', cat: 'arrive', photo: T + 'welcomepickups.webp', chip: { en: 'Fixed price', th: 'ราคาคงที่' } },
   { id: 'wpick', cat: 'arrive', photo: T + 'welcomepickups.webp', chip: { en: 'Fixed price', th: 'ราคาคงที่' } },
   { id: 'tdac', cat: 'arrive', photo: E + 'pretrip-map.jpg', chip: { en: 'Free', th: 'ฟรี' } },
@@ -97,3 +95,10 @@ export const PICK_FOR: { re: RegExp; tile: string }[] = [{ re: /arun|chao ?phray
 export interface Pick { post_id: string; first_name: string; caption: string; place_en: string; poster_path: string | null }
 export const cleanName = (s: string): string => (s || '').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/)[0] || '';
 export const cleanCaption = (s: string): string => (s || '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim();
+
+/** The one "Thailand eSIM" tile opens a sheet with these three options, each with its own button. */
+export const ESIM_OPTS: { name: string; sub: Lt; label: Lt; url: string }[] = [
+  { name: 'Saily', sub: { en: 'from US$2.99 · 1 GB, 7 days', th: 'เริ่ม US$2.99 · 1 GB 7 วัน' }, label: { en: 'See Saily', th: 'ดู Saily' }, url: 'https://saily.tpk.mx/G1or8izA' },
+  { name: 'Airalo', sub: { en: 'unlimited 7 days US$20', th: 'เน็ตไม่อั้น 7 วัน US$20' }, label: { en: 'See Airalo', th: 'ดู Airalo' }, url: 'https://airalo.tpk.mx/nlhtRbJg' },
+  { name: 'Yesim', sub: { en: 'compare the plans', th: 'เทียบแพ็กเกจ' }, label: { en: 'See Yesim', th: 'ดู Yesim' }, url: 'https://yesim.tpk.mx/LH3SOLQR' },
+];

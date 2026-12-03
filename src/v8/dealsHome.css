@@ -55,3 +55,7 @@
 .dh-cb { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.625rem; font-weight: 700; line-height: 1.2; border: 1px solid rgba(120,160,255,.7); color: #CFE0FF; background: rgba(20,40,110,.55); }
 .dh-cb.on { position: absolute; top: 36px; left: 10px; max-width: calc(100% - 20px); white-space: normal; }
 .dh-cbn { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dh-opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+.dh-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); }
+.dh-opt span { display: flex; flex-direction: column; min-width: 0; } .dh-opt b { font-size: 0.9375rem; } .dh-opt small { font-size: 0.75rem; opacity: .75; }
+.dh-opt .dh-go { flex: none; width: auto; padding: 8px 14px; font-size: 0.8125rem; }
