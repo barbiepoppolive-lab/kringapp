@@ -2402,6 +2402,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setReelRepliesOn(next); setReelRepliesBusy(true);
     void v5SetReelReplies(next).then((v) => setReelRepliesOn(v !== false)).catch((e) => { setReelRepliesOn(!next); showToast(v5Msg(e)); }).finally(() => setReelRepliesBusy(false));
   };
+  // the first message of a Reel reply is "<sticker emoji> <line>": it reads as the sticker in the reader's language + the line
+  const rrThreadMsgs = (th: V5Thread) => {
+    const rf = th.reel;
+    if (!rf) return th.messages;
+    return th.messages.map((m, i) => { if (i !== 0) return m; const sb = stickerBody(lang, rf.sticker, m.text); return sb ? { ...m, text: `${sb.emoji} ${sb.label}${sb.line ? ` · ${sb.line}` : ''}` } : m; });
+  };
   // signed Reel thumbnails for the review card, the Chats banner and the chat header
   const [rrPosters, setRrPosters] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -7584,7 +7590,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <TwinSysLine lang={lang} tw={(activeThread as V5Thread).twin as TwinThread}
                   when={`${dayLabel((activeThread as V5Thread).twin?.started || '')} ${bkkClock((activeThread as V5Thread).twin?.started || '')}`.trim()} />
               ) : null}
-              {activeThread.messages.map((m, mi) => {
+              {rrThreadMsgs(activeThread as V5Thread).map((m, mi) => {
                 // 21 Nov: a day line (Today / Yesterday / Sat 21 Nov) before the first message of each Bangkok day
                 const prevAt = mi > 0 ? activeThread.messages[mi - 1].at : undefined;
                 const dayLine = m.at && (!prevAt || bkkDay(Date.parse(prevAt)) !== bkkDay(Date.parse(m.at)))
@@ -7593,10 +7599,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 const tr = live ? chatTr.map[m.id] : undefined;
                 const trText = tr?.s === 'ok' ? tr.text : (!live && m.sender === 'them' && m.translation ? m.translation : null);
                 const orig = !!trText && !!trOrig[m.id];
-                // 3 Dec (m285): the first message of a Reel reply is "<sticker emoji> <line>"; the sticker reads in the reader's language
-                const sbx = mi === 0 && (activeThread as V5Thread).reel ? stickerBody(lang, (activeThread as V5Thread).reel?.sticker, m.text) : null;
-                const sbLine = sbx ? (trText && !orig ? trText.replace(sbx.emoji, '').trim() : sbx.line) : '';
-                const shown = sbx ? `${sbx.emoji} ${sbx.label}${sbLine ? ` · ${sbLine}` : ''}` : trText && !orig ? trText : m.text;
+                const shown = trText && !orig ? trText : m.text;
                 return (
                 <React.Fragment key={m.id}>
                 {dayLine ? <div className="kr-day" data-day-line="1"><span>{dayLine}</span></div> : null}
