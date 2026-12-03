@@ -41,7 +41,7 @@ export const KIT: KitCard[] = [
     title: { en: 'Skip the airport touts', th: 'เลี่ยงพ่อค้าในสนามบิน' }, chip: { en: '฿50 surcharge', th: 'ค่าสนามบิน ฿50' },
     what: { en: 'Official taxi queue, level 1. Grab / Bolt pickup, level 1, near Gates 3 and 4.', th: 'คิวแท็กซี่ทางการ ชั้น 1 จุดรับ Grab / Bolt ชั้น 1 ใกล้ประตู 3 และ 4' },
     price: { en: 'Meter taxi: 50 baht surcharge plus tolls. Flat rates cost 200 to 600 baht more.', th: 'แท็กซี่มิเตอร์: ค่าสนามบิน 50 บาทและค่าทางด่วน ราคาเหมาแพงกว่า 200 ถึง 600 บาท' },
-    note: { en: 'Bolt: new account 60% off the first ride, up to 75 baht (see Promotions in the app).', th: 'Bolt: บัญชีใหม่ลด 60% เที่ยวแรก สูงสุด 75 บาท (ดู Promotions ในแอป)' },
+    note: { en: 'Bolt: a new account gets up to 75 baht off the first ride (see Promotions in the app).', th: 'Bolt: บัญชีใหม่ลดสูงสุด 75 บาทในเที่ยวแรก (ดู Promotions ในแอป)' },
     codes: [{ service_key: 'ride_hailing', provider: 'Grab Thailand', code: 'HELLO' }],
     ask: { en: 'Hi! Is a 50 baht airport surcharge normal for a taxi from the airport?', th: 'สวัสดี แท็กซี่จากสนามบินบวกค่าสนามบิน 50 บาท ปกติใช่ไหม' } },
   { id: 'sim', stage: 'landing', icon: 'sim',
@@ -62,13 +62,13 @@ export const KIT: KitCard[] = [
   { id: 'todo', stage: 'city', icon: 'ticket', photo: 'klook',
     title: { en: 'Things to do', th: 'สิ่งที่ควรทำ' }, chip: { en: 'Boat ฿18', th: 'เรือ ฿18' },
     what: { en: 'Tickets, passes and boats.', th: 'ตั๋ว พาส และเรือ' },
-    price: { en: 'Chao Phraya orange-flag boat: flat 18 baht. New to Trip.com: 5% off tours.', th: 'เรือด่วนเจ้าพระยาธงส้ม: เหมา 18 บาท ผู้ใช้ Trip.com ใหม่ ลดทัวร์ 5%' },
+    price: { en: 'Chao Phraya orange-flag boat: flat 18 baht. New to Trip.com: a first-booking discount on tours.', th: 'เรือด่วนเจ้าพระยาธงส้ม: เหมา 18 บาท ผู้ใช้ Trip.com ใหม่ได้ส่วนลดทัวร์ครั้งแรก' },
     cta: { label: { en: 'See ideas', th: 'ดูไอเดีย' }, url: 'https://klook.tpk.mx/w8u5zsYQ', affiliate: true },
     ask: { en: 'Hi! Is 18 baht the right fare for the Chao Phraya orange-flag boat?', th: 'สวัสดี เรือด่วนเจ้าพระยาธงส้ม 18 บาท ราคานี้ถูกต้องไหม' } },
   { id: 'buffet', stage: 'city', icon: 'fork',
     title: { en: 'Hotel buffets', th: 'บุฟเฟ่ต์โรงแรม' }, chip: { en: '2 for 1', th: '2 จ่าย 1' },
     what: { en: 'Hungry Hub and Eatigo deals in Bangkok.', th: 'ดีล Hungry Hub และ Eatigo ในกรุงเทพฯ' },
-    price: { en: 'Landmark breakfast buffet: about ฿850 each for two, not ฿1,700. Eatigo: 10% to 50% off.', th: 'บุฟเฟ่ต์เช้า Landmark: ประมาณ ฿850 ต่อคนเมื่อจอง 2 ท่าน แทน ฿1,700 Eatigo: ลด 10% ถึง 50%' },
+    price: { en: 'Landmark breakfast buffet: about ฿850 each for two, not ฿1,700. Eatigo: cheaper off-peak time slots.', th: 'บุฟเฟ่ต์เช้า Landmark: ประมาณ ฿850 ต่อคนเมื่อจอง 2 ท่าน แทน ฿1,700 Eatigo: ช่วงเวลานอกพีคราคาถูกลง' },
     cta: { label: { en: 'See the deals', th: 'ดูดีล' }, url: 'https://web.hungryhub.com/en/bangkok/web', affiliate: false },
     ask: { en: 'Hi! Is a hotel breakfast buffet at 850 baht each a fair price?', th: 'สวัสดี บุฟเฟ่ต์เช้าโรงแรมคนละ 850 บาท โอเคไหม' } },
   { id: 'spa', stage: 'city', icon: 'spa',
@@ -127,3 +127,13 @@ export function kitDue(d: TripDates, done: string[], now = new Date()): string[]
 /** Is the build on the test site (never on kringapp.com)? Test-only switches ?kd=dates | nodates | local. */
 export const testHost = (): boolean => { try { return !/(^|\.)kringapp\.com$/.test(location.hostname); } catch { return false; } };
 export const kitDemo = (): string => { try { return testHost() ? new URLSearchParams(location.search).get('kd') || '' : ''; } catch { return ''; } };
+/** Test-site trip dates per switch: dates = 12–19 Dec (before the trip) · landed = arriving today (arrival-day local) · day24 = day 24 of 30 (extension nudge). */
+export function demoDates(demo: string, now = new Date()): TripDates | null {
+  const t = Math.floor((now.getTime() + 7 * 3600e3) / 864e5);   // Bangkok date
+  const iso = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10);
+  if (demo === 'dates' || demo === 'open') return { arrive: '2026-12-12', depart: '2026-12-19' };
+  if (demo === 'landed') return { arrive: iso(t), depart: iso(t + 9) };
+  if (demo === 'day24') return { arrive: iso(t - 23), depart: iso(t + 5) };
+  return null;
+}
+export const demoHasDates = (demo: string) => demo === 'dates' || demo === 'open' || demo === 'landed' || demo === 'day24';

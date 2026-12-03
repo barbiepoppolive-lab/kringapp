@@ -1,4 +1,4 @@
-/* Trip Kit (Deals), light version: no filled boxes, hairline rows, one accent (Kring blue). Pink only on code chips and "now". */
+/* Trip Kit (Deals), light version: no filled boxes, hairline rows, one accent (Kring blue). Gold only on code chips, the stay day and "now" (no pink, 3 Dec). */
 .tk { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 8px; color: #fff; font-family: 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; }
 .tk-strip { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.75rem; color: rgba(255,247,236,.62); }
 .tk-strip b { color: #fff; font-weight: 700; }
@@ -17,7 +17,8 @@
 .tk-stage, .tk-local { border-bottom: 1px solid rgba(255,255,255,.08); }
 .tk-sh { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0; background: none; border: 0; color: #fff; cursor: pointer; text-align: left; font-family: inherit; }
 .tk-dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: #3C6EFF; }
-.tk-stage.now .tk-dot { background: #FF4FA3; }
+.tk-stage.now .tk-dot { background: #F5C451; }
+.tk-stay { font-weight: 600; color: #F5C451; }
 .tk-sn { flex: 1; font-size: 0.9688rem; font-weight: 700; letter-spacing: -.01em; }
 .tk-sc2 { font-size: 0.6875rem; color: rgba(255,247,236,.55); }
 .tk-sc { width: 14px; text-align: center; font-size: 0.875rem; color: rgba(255,247,236,.55); }
@@ -38,7 +39,7 @@
 .tk-p { color: rgba(255,247,236,.9); }
 .tk-n { font-size: 0.75rem; color: rgba(255,247,236,.55); }
 .tk-codes { display: flex; flex-wrap: wrap; gap: 6px; }
-.tk-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 100%; padding: 5px 9px; border-radius: 9px; cursor: pointer; text-align: left; background: transparent; border: 1px dashed rgba(255,79,163,.6); color: #fff; font-family: inherit; }
+.tk-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 100%; padding: 5px 9px; border-radius: 9px; cursor: pointer; text-align: left; background: transparent; border: 1px dashed rgba(245,196,81,.6); color: #fff; font-family: inherit; }
 .tk-chip b { font: 700 0.75rem/1.1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .05em; }
 .tk-chip span { font-size: 0.6875rem; line-height: 1.25; color: rgba(255,247,236,.65); font-family: inherit; }
 .tk-cb { align-self: flex-start; padding: 2px 8px; border-radius: 99px; font-size: 0.625rem; font-weight: 600; border: 1px solid rgba(60,110,255,.5); color: #BBD0FF; }

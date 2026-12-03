@@ -11,15 +11,15 @@ export interface Hero { id: string; photo: string; badge: Lt; title: Lt; old?: L
 /** Two cards that are not in the checklist: both from coupons.json (Grab HELLO, Bolt first ride). */
 const EXTRA: KitCard[] = [
   { id: 'grab', stage: 'city', icon: 'car',
-    title: { en: 'Grab, first ride', th: 'Grab เที่ยวแรก' }, chip: { en: '40% off', th: 'ลด 40%' },
-    what: { en: 'New Grab users: 40% off, up to ฿45 a ride.', th: 'ผู้ใช้ Grab ใหม่ ลด 40% สูงสุด ฿45 ต่อเที่ยว' },
+    title: { en: 'Grab, first ride', th: 'Grab เที่ยวแรก' }, chip: { en: 'Up to ฿45 off', th: 'ลดสูงสุด ฿45' },
+    what: { en: 'New Grab users: up to ฿45 off a ride with the code.', th: 'ผู้ใช้ Grab ใหม่ ใช้โค้ดลดได้สูงสุด ฿45 ต่อเที่ยว' },
     price: { en: 'Minimum fare ฿110. Pickup and drop-off both inside Bangkok.', th: 'ค่าโดยสารขั้นต่ำ ฿110 รับและส่งในกรุงเทพฯ ทั้งคู่' },
     codes: [{ service_key: 'ride_hailing', provider: 'Grab Thailand', code: 'HELLO' }],
     cta: { label: { en: 'See the offer', th: 'ดูโปรโมชัน' }, url: 'https://www.grab.com/th/en/campaign/grab-promo-codes/', affiliate: false },
     ask: { en: 'Hi! Is a 110 baht minimum fare normal for a Grab ride in Bangkok?', th: 'สวัสดี Grab ในกรุงเทพฯ ค่าโดยสารขั้นต่ำ 110 บาท ปกติใช่ไหม' } },
   { id: 'bolt', stage: 'city', icon: 'car',
-    title: { en: 'Bolt, first ride', th: 'Bolt เที่ยวแรก' }, chip: { en: '60% off', th: 'ลด 60%' },
-    what: { en: 'New Bolt account: 60% off your first ride, up to ฿75.', th: 'บัญชี Bolt ใหม่ ลด 60% เที่ยวแรก สูงสุด ฿75' },
+    title: { en: 'Bolt, first ride', th: 'Bolt เที่ยวแรก' }, chip: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' },
+    what: { en: 'New Bolt account: up to ฿75 off your first ride.', th: 'บัญชี Bolt ใหม่ ลดสูงสุด ฿75 ในเที่ยวแรก' },
     price: { en: 'Look for it under Promotions in the Bolt app.', th: 'ดูได้ที่ Promotions ในแอป Bolt' },
     ask: { en: 'Hi! Is Bolt usually cheaper than Grab in Bangkok?', th: 'สวัสดี ในกรุงเทพฯ Bolt ถูกกว่า Grab ไหม' } },
   { id: 'saily', stage: 'before', icon: 'esim',
@@ -39,9 +39,15 @@ const EXTRA: KitCard[] = [
     title: { en: 'KKday tours and tickets', th: 'ทัวร์และตั๋ว KKday' }, chip: { en: 'Tours & tickets', th: 'ทัวร์และตั๋ว' },
     what: { en: 'Day trips, tickets and activities in Bangkok and beyond.', th: 'ทริปเช้าไปเย็นกลับ ตั๋ว และกิจกรรมในกรุงเทพฯ และที่อื่น' },
     cta: { label: { en: 'See ideas', th: 'ดูไอเดีย' }, url: 'https://kkday.tpk.mx/kuFCf55p', affiliate: true } },
+  // MRT bank-card fares, verified 3 Dec 2026: https://www.nationthailand.com/news/policy/40063062 (BTS NOT verified: never claim it)
+  { id: 'mrt', stage: 'city', icon: 'ticket',
+    title: { en: 'Your own bank card works on the MRT', th: 'แตะบัตรธนาคารของคุณขึ้น MRT ได้เลย' }, chip: { en: 'Tap and go', th: 'แตะแล้วไป' },
+    what: { en: 'MRT Blue, Purple, Yellow and Pink lines: tap a Visa, Mastercard or UnionPay card with the contactless symbol at the gate. No ticket, no new card.', th: 'MRT สายสีน้ำเงิน ม่วง เหลือง และชมพู แตะบัตร Visa, Mastercard หรือ UnionPay ที่มีสัญลักษณ์คอนแทกต์เลสที่ประตูได้เลย ไม่ต้องซื้อตั๋ว ไม่ต้องทำบัตรใหม่' },
+    price: { en: 'Old MRT stored-value cards stopped working on the Blue and Purple lines on 1 June 2026. Your bank may add its foreign-card fee.', th: 'บัตรเติมเงิน MRT แบบเก่าใช้กับสายสีน้ำเงินและม่วงไม่ได้แล้วตั้งแต่ 1 มิ.ย. 2026 ธนาคารของคุณอาจคิดค่าธรรมเนียมบัตรต่างประเทศ' },
+    note: { en: 'This is the MRT only. On other lines, check the gate before you tap.', th: 'ใช้กับ MRT เท่านั้น สายอื่นให้ดูที่ประตูก่อนแตะ' } },
   { id: 'nakhon', stage: 'city', icon: 'spa',
-    title: { en: 'Nakhon Spa weekday code', th: 'โค้ดวันธรรมดา Nakhon Spa' }, chip: { en: '10% off', th: 'ลด 10%' },
-    what: { en: '10% off all treatments, Monday to Thursday, 10:00 to 14:00.', th: 'ลด 10% ทุกทรีตเมนต์ จันทร์ถึงพฤหัสบดี 10:00 ถึง 14:00' },
+    title: { en: 'Nakhon Spa weekday code', th: 'โค้ดวันธรรมดา Nakhon Spa' }, chip: { en: 'Weekday code', th: 'โค้ดวันธรรมดา' },
+    what: { en: 'A weekday discount on all treatments, Monday to Thursday, 10:00 to 14:00.', th: 'ส่วนลดวันธรรมดาทุกทรีตเมนต์ จันทร์ถึงพฤหัสบดี 10:00 ถึง 14:00' },
     price: { en: 'Code from the spa’s own ad. Confirm the dates with the spa. EmSphere, 8th floor.', th: 'โค้ดจากโฆษณาของสปาเอง ถามสปาเรื่องวันที่ใช้ได้ EmSphere ชั้น 8' },
     codes: [{ service_key: 'spa', provider: 'Nakhon Spa Bangkok', code: 'LOVESPAWEEKDAY1115' }] },
 ];
@@ -67,9 +73,10 @@ export const TILES: Tile[] = [
   { id: 'kkday', cat: 'see', photo: T + 'deal-kkday.webp', chip: { en: 'Tours & tickets', th: 'ทัวร์และตั๋ว' } },
   { id: 'buffet', cat: 'eat', photo: T + 'deal-buffet.webp', chip: { en: '2 for 1', th: '2 จ่าย 1' } },
   { id: 'spa', cat: 'eat', photo: T + 'deal-spa.webp', chip: { en: '฿2,250', th: '฿2,250' } },
-  { id: 'nakhon', cat: 'eat', photo: T + 'deal-nakhon.webp', chip: { en: '10% off', th: 'ลด 10%' } },
-  { id: 'grab', cat: 'around', photo: T + 'deal-grab.webp', chip: { en: '40% off', th: 'ลด 40%' } },
-  { id: 'bolt', cat: 'around', photo: T + 'deal-bolt.webp', chip: { en: '60% off', th: 'ลด 60%' } },
+  { id: 'nakhon', cat: 'eat', photo: T + 'deal-nakhon.webp', chip: { en: 'Weekday code', th: 'โค้ดวันธรรมดา' } },
+  { id: 'mrt', cat: 'around', photo: T + 'mrt.webp', chip: { en: 'Tap and go', th: 'แตะแล้วไป' }, title: { en: 'Bank card on the MRT', th: 'แตะบัตรขึ้น MRT' } },
+  { id: 'grab', cat: 'around', photo: T + 'deal-grab.webp', chip: { en: 'Up to ฿45 off', th: 'ลดสูงสุด ฿45' } },
+  { id: 'bolt', cat: 'around', photo: T + 'deal-bolt.webp', chip: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' } },
   { id: 'pattaya', cat: 'around', photo: T + 'deal-pattaya.webp', chip: { en: 'from ฿1,000', th: 'เริ่ม ฿1,000' } },
   { id: 'bags', cat: 'leave', photo: T + 'radicalstorage.webp', chip: { en: 'Short stay', th: 'ฝากสั้น' } },
   { id: 'ride', cat: 'leave', photo: T + 'deal-ride.webp', chip: { en: 'Fixed price', th: 'ราคาคงที่' } },
@@ -84,13 +91,21 @@ export const HEROES: Hero[] = [
   { id: 'pass', photo: T + 'tagthai-hero.webp', badge: { en: '5 spots in 3 days', th: '5 ที่ใน 3 วัน' },
     title: { en: 'Bangkok Pass', th: 'Bangkok Pass' }, now: { en: 'from ฿2,590', th: 'เริ่ม ฿2,590' },
     src: { en: 'TAGTHAi', th: 'TAGTHAi' } },
-  { id: 'bolt', photo: T + 'deal-bolt.webp', badge: { en: '60% off', th: 'ลด 60%' },
+  { id: 'bolt', photo: T + 'deal-bolt.webp', badge: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' },
     title: { en: 'Your first Bolt ride', th: 'เที่ยวแรกกับ Bolt' }, now: { en: 'up to ฿75 off', th: 'ลดสูงสุด ฿75' },
     src: { en: 'Bolt · new accounts', th: 'Bolt · บัญชีใหม่' } },
 ];
 
 /** Locals' pick: which deal a real Reel's place belongs with. Only places that truly fit; any other Reel is not shown. */
 export const PICK_FOR: { re: RegExp; tile: string }[] = [{ re: /arun|chao ?phraya|riverside/i, tile: 'todo' }];
+/** Hazy-day "Indoor picks": members' Reels at indoor places (malls, galleries, museums, cafés). */
+export const INDOOR_RE = /mall|museum|gallery|bacc|art ?cent|caf[eé]|iconsiam|paragon|emquartier|emporium|centralworld|central ?world|terminal ?21|river ?city|samyan|one ?bangkok|gaysorn/i;
+/** TEST SITE ONLY sample indoor picks (the app's own place photos), shown only when testHost() and no real Reel fits. */
+export const SAMPLE_INDOOR: { id: string; photo: string; name: Lt }[] = [
+  { id: 'bacc', photo: 'media/places/bacc.jpg', name: { en: 'BACC art centre', th: 'หอศิลป์ BACC' } },
+  { id: 'river-city', photo: 'media/places/river-city-bangkok.jpg', name: { en: 'River City Bangkok', th: 'ริเวอร์ซิตี้ แบงค็อก' } },
+  { id: 'emquartier', photo: 'media/places/emquartier.jpg', name: { en: 'EmQuartier', th: 'เอ็มควอเทียร์' } },
+];
 export interface Pick { post_id: string; first_name: string; caption: string; place_en: string; poster_path: string | null }
 export const cleanName = (s: string): string => (s || '').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/)[0] || '';
 export const cleanCaption = (s: string): string => (s || '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim();
@@ -116,5 +131,12 @@ export const PHOTO_CREDITS: { id: string; who: string; lic: string; url: string 
   { id: 'grab', who: "Chainwit.", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Grab_Delivery_Driver_on_Bangkok_Road.jpg" },
   { id: 'bolt', who: "Андрей Романенко", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Bolt_taxi_in_Riga.jpg" },
   { id: 'pattaya', who: "Vyacheslav Argenberg", lic: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Pattaya_Beach,_Trees,_Thailand.jpg" },
+  { id: 'mrt', who: "Phornlert.gp", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:MRT_BLUE_LINE_EMU-BLE.jpg" },
+  { id: 'ev-gaysorn', who: "Wpcpey", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Gaysorn_Atrium_Gallery_201801.jpg" },
+  { id: 'ev-onebkk', who: "Magnamonkun", lic: "CC0", url: "https://commons.wikimedia.org/wiki/File:Parade_at_One_Bangkok-2024-11-23.jpg" },
+  { id: 'ev-tree', who: "Jianhui67", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Christmas_Tree_outside_CentralWorld.jpg" },
+  { id: 'ev-pubs', who: "Ninara from Helsinki, Finland", lic: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:4Y1A0046_Bangkok_(32818284245).jpg" },
+  { id: 'ev-countdown', who: "Nik Cyclist from Bangkok, Thailand", lic: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok_New_Year_2013_(8333497020).jpg" },
+  { id: 'bkk-night', who: "Benh LIEU SONG", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok_Night_Wikimedia_Commons.jpg" },
   { id: 'ride', who: "Khaosaming", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Suvarnabhumi_Airport_Terminal_Building_Departures_Level.jpg" },
 ];

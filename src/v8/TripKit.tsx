@@ -5,7 +5,8 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import './tripKit.css';
-import { KIT, LOCAL_DEALS, STAGES, kitDemo, stageNow, testHost, validDates, type KitCard, type Lt, type Stage, type TripDates } from './tripKit';
+import { KIT, LOCAL_DEALS, STAGES, demoDates, demoHasDates, kitDemo, stageNow, testHost, validDates, type KitCard, type Lt, type Stage, type TripDates } from './tripKit';
+import { STAY_DAYS, stayInfo } from './dealsLocals';
 import { subIdFor, withSubId } from './affiliateSubId';
 import { v5Coupons, v5TripDatesClear, v5TripDatesGet, v5TripDatesSet, type V5Coupon } from './v5Live';
 import demoCoupons from './tripKitCoupons.json';
@@ -51,13 +52,12 @@ export function TripKit(props: TripKitProps) {
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
   const sub = subIdFor(props.memberNo);
   const [dates, setDates] = useState<TripDates | null>(() => {
-    if (demo === 'dates' || demo === 'open') return { arrive: '2026-12-12', depart: '2026-12-19' };
-    if (demo) return null;
+    if (demo) return demoDates(demo);
     try { const d = JSON.parse(lsGet('kr8_trip_dates') || 'null'); return validDates(d) ? d : null; } catch { return null; }
   });
   const [askDates, setAskDates] = useState<boolean>(() => !demo || demo === 'nodates' ? lsGet('kr8_trip_dates_skip') !== '1' : false);
   const [a, setA] = useState(''); const [z, setZ] = useState('');
-  const [done, setDone] = useState<string[]>(() => { try { const d = JSON.parse(lsGet('kr8_kit_done') || '[]'); return Array.isArray(d) && !demo ? d.filter((x) => typeof x === 'string') : demo === 'dates' || demo === 'open' ? ['esim', 'tdac'] : []; } catch { return []; } });
+  const [done, setDone] = useState<string[]>(() => { try { const d = JSON.parse(lsGet('kr8_kit_done') || '[]'); return Array.isArray(d) && !demo ? d.filter((x) => typeof x === 'string') : demoHasDates(demo) ? ['esim', 'tdac'] : []; } catch { return []; } });
   const [coupons, setCoupons] = useState<V5Coupon[]>([]);
   const [copied, setCopied] = useState('');
   const [exp, setExp] = useState<string>(demo === 'open' ? 'esim' : '');
@@ -132,6 +132,7 @@ export function TripKit(props: TripKitProps) {
   };
 
   const localRows = LOCAL_DEALS.flatMap(rowsFor);
+  const stay = stayInfo(dates);
   const daysTo = dates ? Math.round((Date.parse(dates.arrive + 'T00:00:00Z') - Date.now()) / 864e5) : 0;
   return (
     <section className="tk" id="tripKit" aria-label={tx(U.title)}>
@@ -153,7 +154,7 @@ export function TripKit(props: TripKitProps) {
           </div>
         </div>
       ) : dates ? (
-        <p className="tk-dline"><span>{fmtD(dates.arrive, th)} → {fmtD(dates.depart, th)}{daysTo > 0 ? ` · ${th ? `อีก ${daysTo} วัน` : `in ${daysTo} days`}` : ''}</span>
+        <p className="tk-dline"><span>{fmtD(dates.arrive, th)} → {fmtD(dates.depart, th)}{daysTo > 0 ? ` · ${th ? `อีก ${daysTo} วัน` : `in ${daysTo} days`}` : ''}{stay.kind === 'in' ? <b className="tk-stay"> · {th ? `วันที่ ${stay.day} จาก ${STAY_DAYS}` : `Day ${stay.day} of ${STAY_DAYS}`}</b> : null}</span>
           <button type="button" className="tk-skip" onClick={change}>{tx(U.change)}</button></p>
       ) : null}
 

@@ -1,63 +1,160 @@
-/* Deals tab, "want" version. Photos carry the page; text sits on the picture; one pink accent (the saving), Kring blue for actions. */
-.dh { display: flex; flex-direction: column; gap: 18px; padding: 4px 0 24px; color: #fff; font-family: 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; }
-.dh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.dh-head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-.dh-cash { padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); font-size: 0.6875rem; color: rgba(255,247,236,.75); white-space: nowrap; }
-.dh-hero, .dh-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; }
-.dh-hero::-webkit-scrollbar, .dh-row::-webkit-scrollbar { display: none; }
-.dh-hc { flex: 0 0 72%; height: 330px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 16px; border: 0; border-radius: 22px; background-size: cover; background-position: center; text-align: left; color: #fff; font-family: inherit; cursor: pointer; }
-.dh-badge { position: absolute; top: 14px; left: 14px; padding: 6px 11px; border-radius: 99px; background: #FF4FA3; color: #fff; font-weight: 800; font-size: 0.8125rem; line-height: 1; letter-spacing: -.005em; }
-.dh-ht { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-.dh-price { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 0.9375rem; }
-.dh-price s { color: rgba(255,255,255,.62); font-weight: 400; font-size: 0.8125rem; }
-.dh-price b { font-weight: 800; font-size: 1.0625rem; }
-.dh-src { font-size: 0.6875rem; color: rgba(255,255,255,.7); }
-.dh-kit { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 7px; width: 100%; padding: 11px 2px 10px; border: 0; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.1); background: none; color: #fff; text-align: left; font-family: inherit; cursor: pointer; }
-.dh-kt { font-size: 0.8125rem; color: rgba(255,247,236,.7); } .dh-kt b { color: #fff; font-weight: 700; }
-.dh-kc { font-size: 1.125rem; color: rgba(255,247,236,.6); }
-.dh-kbar { grid-column: 1 / -1; display: block; height: 2px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; } .dh-kbar u { display: block; height: 100%; background: #3C6EFF; text-decoration: none; }
-.dh-pick h3, .dh-cat h3 { margin: 0 0 9px; font-size: 1.0625rem; font-weight: 800; letter-spacing: -.015em; }
+/* Deals tab, premium pass (3 Dec 2026). One hero ("This week in Bangkok"), a calm Today strip, Airbnb-style tiles with the words under the photo.
+   Palette: night ink #0B0A12 · cream #FFF7EC · Kring ring blue #3C6EFF (actions) · gold #F5C451 (time, savings, "you're going"). No pink, no glow. */
+.dh { --ink: #0B0A12; --cream: #FFF7EC; --mute: rgba(255,247,236,.64); --faint: rgba(255,247,236,.5); --line: rgba(255,255,255,.08);
+  --glass: rgba(255,255,255,.045); --blue: #3C6EFF; --blue2: #A9BEFF; --gold: #F5C451; --warm: #FF9A62; --ok: #8FD8B0;
+  position: relative; display: flex; flex-direction: column; gap: 22px; padding: 0 0 28px; color: var(--cream);
+  font-family: 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; }
+.dh > * { position: relative; z-index: 1; }
+.dh :focus-visible { outline: 2px solid var(--blue2); outline-offset: 2px; }
+.dh-serif { font-family: 'Instrument Serif', var(--kr-thai-body), 'Anuphan', serif; font-weight: 400; letter-spacing: -.005em; }
+.dh-serif:lang(th), .dh [lang="th"].dh-serif, .dh [lang="th"] .dh-serif { font-family: var(--kr-thai-body), 'Anuphan', sans-serif; font-weight: 700; letter-spacing: 0; }
+
+/* header over a Bangkok night skyline that melts into the app background */
+.dh-sky { position: absolute !important; z-index: 0 !important; top: -14px; left: -16px; right: -16px; height: 250px; background-size: cover; background-position: center 40%; opacity: .55;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 55%, transparent 100%); }
+.dh-head { padding: 6px 0 0; }
+.dh-now { margin: 0 0 4px; font-size: 0.75rem; font-weight: 600; color: var(--gold); letter-spacing: .01em; }
+.dh-head h2 { margin: 0; font-size: 2.125rem; line-height: 1.02; }
+.dh-head h2:lang(th) { font-size: 1.625rem; line-height: 1.2; }
+
+/* the hero: this week's events */
+.dh-ev, .dh-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
+.dh-ev::-webkit-scrollbar, .dh-row::-webkit-scrollbar { display: none; }
+.dh-ev { margin-top: -8px; }
+.dh-ec { flex: 0 0 86%; height: 360px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 18px; border-radius: 22px; overflow: hidden; background-size: cover; background-position: center; background-color: #191626; }
+.dh-ec > :not(.dh-open) { position: relative; pointer-events: none; }
+.dh-ec .dh-ef, .dh-ec .dh-gb { pointer-events: auto; }
+.dh-when { margin: 0; font-size: 0.75rem; font-weight: 600; color: var(--gold); }
+.dh-et { font-size: 1.875rem; line-height: 1.02; color: #fff; }
+.dh-et:lang(th) { font-size: 1.375rem; line-height: 1.25; }
+.dh-ew { font-size: 0.8125rem; color: var(--mute); }
+.dh-ef { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); }
+.dh-who { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.75rem; color: var(--mute); min-width: 0; }
+.dh-faces { display: inline-flex; flex: none; }
+.dh-faces i { width: 22px; height: 22px; margin-left: -6px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.625rem; line-height: 1; font-family: inherit; font-style: normal; color: #fff;
+  background: linear-gradient(140deg, #3C6EFF, #23356f); border: 1.5px solid var(--ink); }
+.dh-faces i:first-child { margin-left: 0; } .dh-faces i:nth-child(2) { background: linear-gradient(140deg, #C9A24A, #6c5420); } .dh-faces i:nth-child(3) { background: linear-gradient(140deg, #5d6b8c, #2b3044); }
+.dh-faces.ring i { width: 28px; height: 28px; font-size: 0.6875rem; }
+.dh-gb { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 99px; border: 0; cursor: pointer; font-weight: 700; font-size: 0.8125rem; line-height: 1; font-family: inherit;
+  color: #fff; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.dh-gb.on { background: var(--gold); color: #1d1606; }
+.dh svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* arrival-day "ask a local now" */
+.dh-arr { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 18px; border: 1px solid rgba(245,196,81,.32); background: var(--glass); color: var(--cream); text-align: left; font-family: inherit; cursor: pointer; }
+.dh-arrt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .dh-arrt b { font-size: 0.9375rem; } .dh-arrt span { font-size: 0.75rem; color: var(--mute); }
+.dh-chev { flex: none; color: var(--faint); display: grid; place-items: center; }
+
+/* Today strip: three live facts in one calm bar */
+.dh-today { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 18px; background: var(--glass); overflow: hidden; }
+.dh-tc { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 12px 12px 13px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--cream); text-align: left; font-family: inherit; cursor: pointer; }
+.dh-tc:first-child { border-left: 0; }
+.dh-tl { font-size: 0.6875rem; color: var(--faint); }
+.dh-tc b { display: flex; align-items: center; gap: 6px; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.dh-tc b.gold { color: var(--gold); }
+.dh-ts { font-size: 0.6875rem; color: var(--mute); line-height: 1.3; }
+.dh-dot { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.dh-dot.moderate { background: var(--gold); } .dh-dot.high, .dh-dot.veryhigh { background: var(--warm); }
+.dh-nudge { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: -10px; padding: 12px 14px; border: 0; border-left: 2px solid var(--gold); border-radius: 4px 14px 14px 4px; background: var(--glass);
+  color: var(--mute); text-align: left; font-weight: 400; font-size: 0.8125rem; line-height: 1.45; font-family: inherit; cursor: pointer; }
+.dh-nudge b { color: var(--cream); font-weight: 700; } .dh-nudge small { font-size: 0.6875rem; color: var(--faint); }
+
+/* trip kit line */
+.dh-kit { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 9px; width: 100%; padding: 2px 0 0; border: 0; background: none; color: var(--cream); text-align: left; font-family: inherit; cursor: pointer; }
+.dh-kt { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .dh-kt b { font-size: 1rem; font-weight: 700; } .dh-kt span { font-size: 0.75rem; color: var(--mute); }
+.dh-kbar { grid-column: 1 / -1; display: block; height: 2px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; } .dh-kbar u { display: block; height: 100%; background: var(--blue); text-decoration: none; }
+
+/* section heads */
+.dh-pick h3, .dh-cat h3, .dh-tools h3, .dh-indoor h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 11px; font-size: 1.125rem; font-weight: 700; letter-spacing: -.015em; }
 .dh-pk { display: flex; align-items: center; gap: 12px; }
-.dh-av { flex: 0 0 46px; width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 2px solid #FF4FA3; overflow: hidden; background: #2a2540; color: #fff; font-weight: 800; font-size: 1.125rem; cursor: pointer; display: grid; place-items: center; }
+.dh-av { flex: 0 0 46px; width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 1.5px solid var(--gold); overflow: hidden; background: #241f36; color: #fff; font-weight: 800; font-size: 1.125rem; cursor: pointer; display: grid; place-items: center; }
 .dh-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.dh-pt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; background: none; color: #fff; text-align: left; font-family: inherit; cursor: pointer; }
-.dh-pt b { font-size: 0.9375rem; font-weight: 700; } .dh-pt span { font-size: 0.8125rem; color: rgba(255,247,236,.7); line-height: 1.3; }
-.dh-tile { flex: 0 0 148px; height: 196px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; border-radius: 18px; background-size: cover; background-position: center; background-color: #1d1a2b; overflow: hidden; }
-.dh-open { position: absolute; inset: 0; border: 0; background: none; cursor: pointer; padding: 0; }
-.dh-chip { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 99px; background: rgba(12,12,22,.72); color: #fff; font-weight: 700; font-size: 0.6875rem; line-height: 1; max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dh-tt { position: relative; pointer-events: none; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
-.dh-pill { position: relative; align-self: flex-start; margin-top: 6px; padding: 5px 9px; border-radius: 99px; border: 1px dashed rgba(255,255,255,.75); background: rgba(12,12,22,.6); color: #fff; font: 700 0.6875rem/1 'JetBrains Mono', ui-monospace, monospace; cursor: pointer; }
-.dh-foot { margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; font-size: 0.6875rem; color: rgba(255,247,236,.6); }
-.dh-foot a { color: inherit; text-decoration: underline; } .dh-foot span { font-size: 0.625rem; color: rgba(255,247,236,.4); }
-.dh-bg { position: fixed; inset: 0; z-index: 9500; background: rgba(6,6,14,.62); display: flex; align-items: flex-end; justify-content: center; animation: dh-fade .18s ease-out; }
-.dh-sheet { position: relative; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; border-radius: 24px 24px 0 0; background: #14121f; color: #fff; animation: dh-up .24s cubic-bezier(.2,.8,.2,1); }
-.dh-sph { position: relative; height: 230px; background-size: cover; background-position: center; border-radius: 24px 24px 0 0; }
-.dh-sph .dh-badge { top: auto; bottom: 14px; }
-.dh-x { position: absolute; top: 12px; right: 12px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(12,12,22,.7); color: #fff; font-size: 1.375rem; line-height: 1; cursor: pointer; }
-.dh-x.dark { background: rgba(255,255,255,.12); }
-.dh-spb { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px calc(22px + env(safe-area-inset-bottom)); }
-.dh-spb h3 { margin: 0; font-size: 1.375rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-.dh-spb .dh-price b { font-size: 1.25rem; }
-.dh-l { margin: 0; font-size: 0.9375rem; line-height: 1.4; color: rgba(255,247,236,.88); } .dh-l2 { color: rgba(255,247,236,.62); font-size: 0.875rem; }
-.dh-code { align-self: flex-start; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; border: 1px dashed #FF4FA3; background: transparent; color: #fff; cursor: pointer; font-family: inherit; }
-.dh-code b { font: 700 0.9375rem/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .06em; } .dh-code span { font-size: 0.75rem; color: rgba(255,247,236,.7); }
+.dh-pt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; background: none; color: var(--cream); text-align: left; font-family: inherit; cursor: pointer; }
+.dh-pt b { font-size: 0.9375rem; font-weight: 700; } .dh-pt span { font-size: 0.8125rem; color: var(--mute); line-height: 1.3; }
+
+/* tiles: photo, then words under it (no stickers on the picture) */
+.dh-tile { flex: 0 0 146px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; background: none; color: var(--cream); text-align: left; font-family: inherit; }
+button.dh-tile { cursor: pointer; }
+.dh-open { position: absolute; inset: 0; z-index: 1; border: 0; background: none; cursor: pointer; padding: 0; border-radius: 16px; }
+.dh-tph { display: block; width: 100%; height: 172px; margin-bottom: 6px; border-radius: 16px; background-size: cover; background-position: center; background-color: #1b1829; }
+.dh-tt { font-size: 0.875rem; font-weight: 650; line-height: 1.25; letter-spacing: -.005em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dh-tm { font-size: 0.75rem; color: var(--mute); } .dh-tm b { color: var(--gold); font-weight: 700; } .dh-tm s { color: var(--faint); }
+.dh-tcode { position: relative; z-index: 2; align-self: flex-start; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; padding: 4px 8px; border-radius: 8px; border: 1px dashed rgba(245,196,81,.55); background: none; color: var(--cream); font-weight: 600; font-size: 0.6875rem; line-height: 1; font-family: inherit; letter-spacing: .02em; cursor: pointer; }
+
+/* locals' tools */
+.dh-tools { display: flex; flex-direction: column; gap: 12px; }
+.dh-tools h3 { margin-bottom: 0; }
+.dh-card { border-radius: 18px; background: var(--glass); padding: 4px 14px 6px; }
+.dh-ch { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--cream); text-align: left; font-family: inherit; cursor: pointer; }
+.dh-ch.static { cursor: default; }
+.dh-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--gold); border: 1px solid rgba(245,196,81,.35); }
+.dh-ic svg { width: 19px; height: 19px; }
+.dh-cht { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .dh-cht b { font-size: 0.9688rem; } .dh-cht span { font-size: 0.75rem; line-height: 1.35; color: var(--mute); }
+.dh-crow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.dh-crw { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .dh-crw b { font-size: 0.8125rem; font-weight: 600; line-height: 1.3; } .dh-crw span { font-size: 0.6875rem; color: var(--faint); }
+.dh-v { flex: none; font-size: 0.75rem; font-weight: 700; } .dh-v.fair { color: var(--ok); } .dh-v.high { color: var(--warm); } .dh-v.wait { color: var(--faint); font-weight: 500; }
+.dh-saw { flex: none; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--blue2); font-weight: 600; font-size: 0.6875rem; line-height: 1; font-family: inherit; cursor: pointer; }
+.dh-cfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 0 8px; border-top: 1px solid var(--line); min-height: 20px; }
+.dh-empty { padding: 10px 0; border-top: 1px solid var(--line); }
+.dh-sample { display: inline-block; padding: 2px 7px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); font-size: 0.625rem; font-weight: 600; color: var(--faint); letter-spacing: .01em; }
+.dh-cfoot .dh-sample { margin-left: auto; }
+
+/* indoor picks on hazy days */
+.dh-indoor.in { margin-top: 8px; } .dh-indoor.in .dh-row { margin: 0 -18px; padding: 0 18px; }
+
+/* footer */
+.dh-foot { margin: 4px 0 0; display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; font-size: 0.6875rem; color: var(--mute); }
+.dh-foot a { color: inherit; text-decoration: underline; } .dh-foot span { font-size: 0.625rem; color: var(--faint); }
+.dh-credits { margin: -14px 0 0; text-align: center; font-size: 0.625rem; color: var(--faint); } .dh-credits summary { cursor: pointer; } .dh-credits a { display: block; margin-top: 2px; color: inherit; text-decoration: none; }
+
+/* sheets: light glass, no borders */
+.dh-bg { position: fixed; inset: 0; z-index: 9500; background: rgba(6,4,14,.42); display: flex; align-items: flex-end; justify-content: center; animation: dh-fade .18s ease-out; }
+.dh-sheet { position: relative; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; border-radius: 24px 24px 0 0; background: rgba(22,19,34,.86); -webkit-backdrop-filter: blur(26px) saturate(160%); backdrop-filter: blur(26px) saturate(160%);
+  color: #FFF7EC; box-shadow: 0 -10px 40px rgba(0,0,0,.3); animation: dh-up .24s cubic-bezier(.2,.8,.2,1); font-family: 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif;
+  --cream: #FFF7EC; --mute: rgba(255,247,236,.66); --faint: rgba(255,247,236,.5); --line: rgba(255,255,255,.09); --blue: #3C6EFF; --blue2: #A9BEFF; --gold: #F5C451; --warm: #FF9A62; --ok: #8FD8B0; --ink: #0B0A12; }
+.dh-grab { position: absolute; z-index: 3; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 4px; background: rgba(255,255,255,.35); }
+.dh-sph { position: relative; height: 220px; background-size: cover; background-position: center; border-radius: 24px 24px 0 0; }
+.dh-sph.tall { height: 260px; }
+.dh-x { position: absolute; top: 12px; right: 12px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(12,12,22,.55); color: #fff; font-size: 1.375rem; line-height: 1; cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.dh-spb { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px calc(22px + env(safe-area-inset-bottom)); }
+.dh-spb.pad { padding-top: 28px; }
+.dh-spb h3 { margin: 0; padding-right: 36px; font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.dh-spb h3.dh-serif { font-size: 2rem; font-weight: 400; line-height: 1.05; }
+.dh-spb h3.dh-serif:lang(th) { font-size: 1.5rem; font-weight: 700; }
+.dh-big { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 1.625rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.dh-big.dh-serif { font-size: 2.25rem; font-weight: 400; } .dh-big.dh-serif:lang(th) { font-size: 1.625rem; font-weight: 700; }
+.dh-big small { font-size: 0.875rem; font-weight: 500; color: var(--mute); }
+.dh-big .dh-dot { width: 10px; height: 10px; }
+.dh-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0; }
+.dh-price s { color: var(--faint); font-size: 0.875rem; } .dh-price b { font-size: 1.25rem; font-weight: 800; color: var(--gold); } .dh-price em { font-style: normal; font-size: 0.8125rem; color: var(--gold); }
+.dh-l { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: rgba(255,247,236,.88); } .dh-l2 { color: var(--mute); font-size: 0.875rem; }
+.dh-src { align-self: flex-start; font-size: 0.6875rem; color: var(--faint); text-decoration: underline; }
+.dh-fine { margin: 0; text-align: center; font-size: 0.6875rem; color: var(--faint); }
+.dh-code { align-self: flex-start; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; border: 1px dashed rgba(245,196,81,.7); background: transparent; color: #fff; cursor: pointer; font-family: inherit; }
+.dh-code b { font: 700 0.9375rem/1 'Bricolage Grotesque', sans-serif; letter-spacing: .08em; } .dh-code span { font-size: 0.75rem; color: var(--mute); }
 .dh-ctas { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-.dh-go { display: block; text-align: center; padding: 14px; border-radius: 99px; border: 0; background: #3C6EFF; color: #fff; font-weight: 800; font-size: 0.9375rem; font-family: inherit; text-decoration: none; cursor: pointer; }
-.dh-go.ghost { background: rgba(255,255,255,.12); }
-.dh-soon { text-align: center; padding: 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); color: rgba(255,247,236,.7); font-size: 0.875rem; }
-.dh-ask { padding: 11px; border: 0; background: none; color: #9DB4FF; font-weight: 600; font-size: 0.8125rem; font-family: inherit; cursor: pointer; }
-.dh-kitsheet { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); } .dh-kitsheet .dh-x { top: 10px; }
-.dh-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9700; padding: 9px 16px; border-radius: 99px; background: #fff; color: #14121f; font-weight: 700; font-size: 0.8125rem; box-shadow: 0 6px 24px rgba(0,0,0,.35); animation: dh-fade .15s ease-out; }
+.dh-go { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 14px; border-radius: 99px; border: 0; background: var(--blue); color: #fff; font-weight: 800; font-size: 0.9375rem; font-family: inherit; text-decoration: none; cursor: pointer; }
+.dh-go.ghost { background: rgba(255,255,255,.1); font-weight: 700; } .dh-go.gold { background: var(--gold); color: #1d1606; } .dh-go:disabled { opacity: .4; cursor: default; }
+.dh-go.sm { flex: none; padding: 8px 14px; font-size: 0.8125rem; }
+.dh-soon { text-align: center; padding: 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); color: var(--mute); font-size: 0.875rem; }
+.dh-ask { padding: 11px; border: 0; background: none; color: var(--blue2); font-weight: 600; font-size: 0.8125rem; font-family: inherit; cursor: pointer; text-align: center; text-decoration: none; }
+.dh-ask.inline { padding: 4px 0; text-align: left; }
+.dh-opts { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 2px; }
+.dh-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 4px 9px 12px; border-radius: 14px; background: rgba(255,255,255,.05); }
+.dh-opt span { display: flex; flex-direction: column; min-width: 0; } .dh-opt b { font-size: 0.9375rem; } .dh-opt small { font-size: 0.75rem; color: var(--mute); }
+.dh-kitsheet { padding: 22px 16px calc(20px + env(safe-area-inset-bottom)); }
+.dh-kinds, .dh-qs { display: flex; flex-wrap: wrap; gap: 6px; }
+.dh-kind { padding: 8px 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,.16); background: none; color: var(--cream); font-weight: 600; font-size: 0.8125rem; line-height: 1.2; font-family: inherit; cursor: pointer; text-align: left; }
+.dh-kind.on { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+.dh-in { width: 100%; box-sizing: border-box; padding: 12px 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: var(--cream); font-weight: 400; font-size: 1rem; line-height: 1.35; font-family: inherit; resize: none; }
+.dh-in::placeholder { color: var(--faint); }
+.dh-thb { display: flex; align-items: center; gap: 8px; } .dh-thb span { font-size: 1.125rem; font-weight: 700; color: var(--gold); }
+.dh-photo { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px dashed rgba(255,255,255,.2); cursor: pointer; font-size: 0.875rem; color: var(--mute); }
+.dh-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dh-photo img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.dh-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9700; padding: 9px 16px; border-radius: 99px; background: #FFF7EC; color: #14121f; font-weight: 700; font-size: 0.8125rem; box-shadow: 0 6px 24px rgba(0,0,0,.35); animation: dh-fade .15s ease-out; white-space: nowrap; }
 @keyframes dh-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dh-up { from { transform: translateY(36px); opacity: .6; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dh-bg, .dh-sheet, .dh-toast { animation: none; } }
-/* split C chip (decision 146): only where CASHBACK_RULES allows it */
-.dh-cb { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.625rem; font-weight: 700; line-height: 1.2; border: 1px solid rgba(120,160,255,.7); color: #CFE0FF; background: rgba(20,40,110,.55); }
-.dh-cb.on { position: absolute; top: 36px; left: 10px; max-width: calc(100% - 20px); white-space: normal; }
-.dh-cbn { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.dh-opts { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
-.dh-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); }
-.dh-opt span { display: flex; flex-direction: column; min-width: 0; } .dh-opt b { font-size: 0.9375rem; } .dh-opt small { font-size: 0.75rem; opacity: .75; }
-.dh-opt .dh-go { flex: none; width: auto; padding: 8px 14px; font-size: 0.8125rem; }
 
-.dh-credits { margin: 4px 0 0; text-align: center; font-size: 0.625rem; color: rgba(255,247,236,.4); } .dh-credits summary { cursor: pointer; } .dh-credits a { display: block; margin-top: 2px; text-decoration: none; }
+.dh-foot .dh-sos { font-size: 0.6875rem; color: var(--mute); }

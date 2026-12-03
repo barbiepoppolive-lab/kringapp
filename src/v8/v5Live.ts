@@ -1318,3 +1318,29 @@ export async function v5LocalsPicks(): Promise<V5Pick[]> {
 export async function v5TripRings(): Promise<number> {
   try { const r = await rpc<number>('kr8_my_trip_rings'); return Number(r) || 0; } catch { return 0; }
 }
+
+/* ---- Deals traveller tools (m295, FILE ONLY until the founder says go). All fail soft: no rows until m295 is applied. ---- */
+export interface V5Going { event_id: string; n: number; names: string[]; me: boolean }
+export async function v5EventGoing(ids: string[]): Promise<V5Going[]> {
+  try { const r = await rpc<V5Going[]>('kr8_event_going_list', { p_ids: ids }); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+export async function v5EventGoingSet(id: string, on: boolean): Promise<boolean> {
+  try { await rpcRaw('kr8_event_going_set', { p_event: id, p_on: on }); return true; } catch { return false; }
+}
+export interface V5PriceCheck { id: string; kind: string; what: string; thb: number; fair: number; high: number; created_at: string }
+export async function v5PriceChecks(): Promise<V5PriceCheck[]> {
+  try { const r = await rpc<V5PriceCheck[]>('kr8_price_checks_recent'); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+export async function v5PriceCheckAsk(kind: string, what: string, thb: number, photoPath: string | null): Promise<string | null> {
+  try { return await rpcRaw<string>('kr8_price_check_ask', { p_kind: kind, p_what: what, p_thb: thb, p_photo: photoPath }); } catch { return null; }
+}
+export interface V5Scam { id: string; what: string; place: string; created_at: string; confirms: number }
+export async function v5ScamReports(): Promise<V5Scam[]> {
+  try { const r = await rpc<V5Scam[]>('kr8_scam_reports_live'); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+export async function v5ScamReport(what: string, place: string): Promise<boolean> {
+  try { await rpcRaw('kr8_scam_report', { p_what: what, p_place: place }); return true; } catch { return false; }
+}
+export async function v5ScamConfirm(id: string): Promise<boolean> {
+  try { await rpcRaw('kr8_scam_confirm', { p_id: id }); return true; } catch { return false; }
+}
