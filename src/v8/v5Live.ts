@@ -679,6 +679,15 @@ export async function v5Treats(): Promise<V8Deal[]> {
     mapsUrl: r.maps_url && /^https:\/\//.test(r.maps_url) ? r.maps_url : undefined, photos: r.photos || undefined, venueTh: r.venue_th || undefined,
     expiresAt: r.mine_expires_at || undefined }));
 }
+/** Deals for travellers (m288): current free codes per service, and the member's cashback totals. Both fail soft (empty) until m288 is applied. */
+export interface V5Coupon { id: string; service_key: string; provider: string; code: string | null; deal_en: string; deal_th: string; saving_text_en: string; conditions_en: string; source_url: string | null; verified_at: string | null; expires_on: string | null }
+export async function v5Coupons(): Promise<V5Coupon[]> {
+  try { const r = await rpc<V5Coupon[]>('kr8_coupons_active'); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+export interface V5Cashback { pending_thb: number; confirmed_thb: number; paid_thb: number; bookings: number }
+export async function v5MyCashback(): Promise<V5Cashback | null> {
+  try { const r = await rpc<V5Cashback>('kr8_my_cashback'); return r && typeof r === 'object' ? { pending_thb: +r.pending_thb || 0, confirmed_thb: +r.confirmed_thb || 0, paid_thb: +r.paid_thb || 0, bookings: +r.bookings || 0 } : null; } catch { return null; }
+}
 /** The QR a guest shows: opens the venue counter page with the code filled in (staff still enter their PIN). */
 export function v5StaffUrl(code: string): string {
   const base = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.BASE_URL || '/').replace(/\/?$/, '/');
