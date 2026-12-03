@@ -50,6 +50,11 @@
 .v8-app-root #s-feed .slide.has-reel .reel-meta .who > div { min-width: 0; }
 .v8-app-root #s-feed .slide.has-reel .reel-meta .nm { display: flex; align-items: center; gap: 6px; font: 700 1.0625rem var(--rv-f) !important; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.5); white-space: nowrap; }
 .v8-app-root #s-feed .slide.has-reel .reel-meta .nm .reel-author { overflow: hidden; text-overflow: ellipsis; max-width: 9.5em; }
+/* 3 Dec (founder): a long name ends in "…" before the time and the Say hi pill, which stays whole and tappable */
+.v8-app-root #s-feed .slide.has-reel .reel-meta .who > div { flex: 0 1 auto; min-width: 0; }
+.v8-app-root #s-feed .slide.has-reel .reel-meta .nm { min-width: 0; }
+.v8-app-root #s-feed .slide.has-reel .reel-meta .nm .reel-author { display: block; flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+.v8-app-root #s-feed .slide.has-reel .reel-meta .nm :is(.v, .kr-pt) { flex: none; }
 .v8-app-root #s-feed .slide.has-reel .reel-meta .nm .v { width: 17px; height: 17px; flex: none; border-radius: 50% !important; background: var(--rv-bl) !important; color: #fff !important; font: 700 0.625rem/17px var(--rv-f) !important; text-align: center; text-shadow: none; }
 .v8-app-root .rv4-hi { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px 0 11px; border: 0; border-radius: 16px; cursor: pointer;
   background: linear-gradient(180deg, #F054BF, #DB3AA6); color: #fff; font: 600 0.875rem var(--rv-f); box-shadow: 0 6px 18px -6px rgba(236,70,182,.75); transition: transform .16s var(--rv-ez); }

@@ -5227,7 +5227,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                             {live && (p as V5FeedItem).authorId ? (
                               <button type="button" className="reel-author" data-act="author" onClick={() => void openProfile((p as V5FeedItem).authorId)}
                                 style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>{p.name}</button>
-                            ) : p.name}{' '}
+                            ) : <span className="reel-author">{p.name}</span>}{' '}
                             {(p as { verified?: boolean }).verified === true && (
                             <button
                               type="button"
