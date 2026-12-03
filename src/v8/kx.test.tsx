@@ -275,7 +275,8 @@ describe('Ranking screen', () => {
     expect([...document.querySelectorAll('.kx-row .kx-tl')].map((e) => e.textContent).filter(Boolean)).toEqual([]);
     expect(document.querySelectorAll('.kx-row .rv5-prog').length).toBeGreaterThanOrEqual(2);
     expect(document.querySelectorAll('[data-rank]').length).toBe(10);
-    expect(document.querySelector('#kxMeNext')!.textContent).toBe('You’re #9 · 107 Rings · 12 to #8');   // 30 Nov sheet 02 wording   // board-1 v3: one line
+    expect(document.querySelector('#kxMeNext')!.textContent).toBe('You’re #9 · 107 Rings');   // 3 Dec card B: line 1 + the gap line
+    expect(document.querySelector('#kxMeGap')!.textContent).toBe('12 Rings to #8 · ฿100');
     expect(document.querySelector('.bx-tt h1')!.textContent).toBe('Weekly Ranking');
     // board-1 v3: a live countdown pill ("3d 08:14:22", last 24 h "08:14:22", last hour "14:22")
     expect(document.querySelector('#kxCountdown')!.textContent).toMatch(/^(\d+d \d\d:\d\d:\d\d|\d\d:\d\d:\d\d|\d\d:\d\d)$/);
@@ -298,7 +299,7 @@ describe('Ranking screen', () => {
     expect(document.querySelector('[data-rank="5"]')!.textContent).not.toContain('more Rings to be eligible');
     expect(document.querySelector('[data-rank="5"] .kx-pz')!.className).not.toContain('off');   // 30 Nov sheet 02: clean prize amounts
     expect(document.querySelector('[data-rank="5"]')!.className).toContain('low');
-    expect(document.querySelector('#kxMeRow')!.textContent).toContain('Seat #6 is open · ฿250');
+    expect(document.querySelector('#kxMeRow')!.textContent).toContain('Not on the board yetYour first Reel gets you in');   // 3 Dec card B, state (c)
   });
   it('board V2: only 2 on the board → #3 is "Your spot?" with its ฿, 4–8 open seats, no prize line without a floor note', async () => {
     kxMock.kxRanking.mockResolvedValue(ranking([row(1, 72), row(2, 49)], { floor: 0, open_seats: 6 }));

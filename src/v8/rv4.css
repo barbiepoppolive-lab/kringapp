@@ -19,9 +19,13 @@
 .v8-app-root #s-feed .spill.kp-wx { left: 16px !important; right: auto !important; top: calc(env(safe-area-inset-top, 0px) + 14px) !important; height: 30px !important; padding: 0 !important;
   background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
   font: 600 0.9375rem var(--rv-f) !important; color: #fff !important; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
-.v8-app-root #s-feed:not(.at-on) .at-sw button { font: 600 1.0625rem var(--rv-f) !important; color: rgba(255,255,255,.72) !important; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
-.v8-app-root #s-feed:not(.at-on) .at-sw button.on { color: #fff !important; }
-.v8-app-root #s-feed:not(.at-on) .at-sw button.on::after { background: #fff !important; box-shadow: none !important; height: 2px !important; border-radius: 2px; }
+/* 3 Dec (founder, feed top F3): a soft dark fade behind the bar (no box), "Ask BKK" brighter (92% white), "Reels" bold with a
+   purple→pink underline, a tight dark text edge instead of the glow. Same sizes and positions. */
+.v8-app-root #s-feed:not(.at-on)::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + 120px); z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.38) 0, rgba(0,0,0,.26) calc(env(safe-area-inset-top, 0px) + 40px), rgba(0,0,0,.12) calc(env(safe-area-inset-top, 0px) + 80px), rgba(0,0,0,0) 100%); }
+.v8-app-root #s-feed:not(.at-on) .at-sw button { font: 600 1.0625rem var(--rv-f) !important; color: rgba(255,255,255,.92) !important; text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 0 1px rgba(0,0,0,.5); }
+.v8-app-root #s-feed:not(.at-on) .at-sw button.on { color: #fff !important; font-weight: 800 !important; }
+.v8-app-root #s-feed:not(.at-on) .at-sw button.on::after { left: 17%; right: 17%; background: linear-gradient(90deg, #A855F7, #EC4899) !important; box-shadow: none !important; height: 3px !important; border-radius: 2px; }
 .v8-app-root .chat-fab { background: none !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .v8-app-root .chat-fab svg { width: 22px !important; height: 22px !important; filter: drop-shadow(0 1px 4px rgba(0,0,0,.45)); }
 .v8-app-root #s-feed.at-on ~ .chat-fab, .v8-app-root .chat-fab.at-solid { filter: none; }

@@ -128,8 +128,11 @@ describe('board-1: Share my rank (story card)', () => {
   it('pinned row: one line, the bar only while chasing; rows show the ring + number only (the word stays in the pinned row)', async () => {
     page('en');
     await waitFor(() => expect(document.querySelector('#kxMeNext')).toBeTruthy());
-    expect(document.querySelector('#kxMeNext')!.textContent).toBe('You’re #1 · 54 Rings ahead');
-    expect(document.querySelector('#kxMeBar')).toBeNull();                            // #1: nothing to chase
+    // 3 Dec card B: "You’re #1 · ฿1,500 spot" + the lead over #2 under it, a full gold bar, gold coin on the photo
+    expect(document.querySelector('#kxMeNext')!.textContent).toBe('You’re #1 · ฿1,500 spot');
+    expect(document.querySelector('#kxMeGap')!.textContent).toBe('54 Rings ahead of #2');
+    expect(document.querySelector('#kxMeBar')!.className).toContain('full');
+    expect(document.querySelector('#kxMeRow .rb-coin')!.className).toContain('gold');
     expect([...document.querySelectorAll('.bx-row .bx-sc')].map((e) => e.textContent)).toEqual(['19', '14', '9', '6', '5', '3', '2']);
     // the only Rings word in the rows is the founder's greyed "25 Rings to unlock" prize note (rv5)
     const list = document.querySelector('#kxRankList')!.cloneNode(true) as HTMLElement;

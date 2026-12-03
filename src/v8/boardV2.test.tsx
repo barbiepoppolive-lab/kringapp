@@ -82,21 +82,26 @@ describe('Board V2: the line under the title', () => {
 });
 
 describe('Board V2: pinned row + progress to 25 Rings', () => {
-  it('below the floor: "#14 · You · 12 Rings · 13 more Rings for a prize seat", bar 48%', async () => {
+  it('below the prize spots (3 Dec card B): "You’re #14 · 12 Rings" + "14 Rings to #8 · ฿100" in gold, bar 46%, purple coin', async () => {
     page();
     await waitFor(() => expect(document.querySelector('#kxMeRow')).toBeTruthy());
     const me = document.querySelector('#kxMeRow')!;
     // board-1 v3: ONE line; the bar shows while chasing (here: the 25-Ring prize seat)
-    expect(me.querySelector('#kxMeNext')!.textContent).toBe('You’re #14 · 12 Rings · 13 to qualify');   // 30 Nov sheet 02 wording
+    expect(me.querySelector('#kxMeNext')!.textContent).toBe('You’re #14 · 12 Rings');
+    expect(me.querySelector('#kxMeGap')!.textContent).toBe('14 Rings to #8 · ฿100');
+    expect(me.querySelector('#kxMeGap .rb-pz')!.textContent).toBe('฿100');
+    expect(me.querySelector('.rb-coin')!.textContent).toBe('14');
+    expect(me.querySelector('.rb-coin')!.className).toContain('mid');
     const bar = me.querySelector('#kxMeBar')!;
-    expect(bar.getAttribute('data-pct')).toBe('48');
+    expect(bar.getAttribute('data-pct')).toBe('46');
   });
   it('qualified: full bar and the next step (Rings to the next rank and its ฿)', async () => {
     kx.kxRanking.mockResolvedValue(board(TOP8, { gap: gap({ state: 'board', rank: 9, rings: 30, target: { rank: 8, need: 3, prize: 100, open: false } }) }));
     page();
     await waitFor(() => expect(document.querySelector('#kxMeBar')).toBeTruthy());
     expect(document.querySelector('#kxMeBar')!.getAttribute('data-pct')).toBe('91');
-    expect(document.querySelector('#kxMeNext')!.textContent).toBe('You’re #9 · 30 Rings · 3 to #8');
+    expect(document.querySelector('#kxMeNext')!.textContent).toBe('You’re #9 · 30 Rings');
+    expect(document.querySelector('#kxMeGap')!.textContent).toBe('3 Rings to #8 · ฿100');
   });
   it('floorProgress / latestApproved', () => {
     expect(floorProgress(12, 25)).toEqual({ pct: 48, below: true, need: 13 });
@@ -170,7 +175,8 @@ describe('Board V2: one language at a time', () => {
     const text = document.querySelector('#kxRanking')!.textContent!;
     expect(text).toContain('อันดับประจำสัปดาห์');
     expect(document.querySelector('#kxSeatsLeft')).toBeNull();   // board-1 v3: seats left moved into the ⓘ sheet
-    expect(text).toContain('ขาดอีก 13 ริง');
+    expect(text).toContain('คุณอยู่อันดับ 14 · 12 ริง');
+    expect(text).toContain('อีก 14 ริงถึงอันดับ 8 · ฿100');
     expect(text).not.toMatch(/[A-Za-z]{2,}/);
     expect(document.querySelectorAll('#kxRanking [lang="en"]').length).toBe(0);
   });

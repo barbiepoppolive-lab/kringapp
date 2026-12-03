@@ -1,0 +1,26 @@
+/* "Your rank" card B (founder 3 Dec, mock rank_strip_mock/recommended_B_*): same card, same place.
+   Rank coin on my photo (podium colours), line 1 "You're #N · score", the gap line under it with the prize in gold, a thin bar. */
+.v8-app-root .bx-pin .bx-you .rka-meph { overflow: visible; }
+.v8-app-root .rb-coin { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); z-index: 2; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; display: grid; place-items: center; font: 800 0.6875rem/1 var(--kx-j); font-style: normal; color: #fff; letter-spacing: -.02em;
+  box-shadow: 0 0 0 2px #120d24, 0 2px 5px rgba(0,0,0,.4); pointer-events: none; }
+.v8-app-root .rb-coin.gold { color: #5A3A00; background: radial-gradient(circle at 35% 30%, #FFF3B8, #F2B92F 50%, #B57A0E); }
+.v8-app-root .rb-coin.blue { background: radial-gradient(circle at 35% 30%, #B9CCFF, #6F8DFF 50%, #4A63E6); }
+.v8-app-root .rb-coin.rose { color: #5A1C10; background: radial-gradient(circle at 35% 30%, #FFE2D4, #F59A74 50%, #C2583D); }
+.v8-app-root .rb-coin.mid { background: linear-gradient(135deg, #E25FD6, #A35BF5); }
+/* the verify nudge sits under the photo, so the coin moves to the top corner */
+.v8-app-root .rb-coin.vf { left: auto; right: -6px; bottom: auto; top: -6px; transform: none; }
+.v8-app-root .bx-you .rb-t { justify-content: center; }
+.v8-app-root .bx-you .rb-t .l1 { white-space: nowrap; overflow: hidden; display: flex; }
+.v8-app-root .bx-you .rb-l1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .bx-you .rb-l2 { display: block; margin-top: 1px; font: 600 0.75rem/1.3 var(--kx-j); color: rgba(255,255,255,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .bx.lth .bx-you .rb-l2 { font-family: var(--kx-j), var(--bx-th); }
+.v8-app-root .bx-you .rb-pz { font-weight: 800; color: #FFE491; }
+.v8-app-root .bx-pin .bx-bar.rb-bar { height: 3px; margin-top: 6px; }
+.v8-app-root .bx-pin .bx-bar.rb-bar i { background: linear-gradient(90deg, #9B6BFF, #FF4FC0); box-shadow: none; }
+.v8-app-root .bx-pin .bx-bar.rb-bar.full i { background: linear-gradient(90deg, #F5C451, #FFE491); }
+/* the old long Connectors / Rising 50 lines wrapped; the new lines are short and stay on one line each */
+.v8-app-root #cnMeRow .rb-t .l1, .v8-app-root #rsMeRow[data-old="1"] .rb-t .l1 { white-space: nowrap; display: flex; line-height: 1.25; font-size: 0.9375rem; }
+
+/* Prize line pill (all 3 boards): the dotted rule stops at the pill's edges instead of running through its text */
+.v8-app-root .bx .bx-line span { isolation: isolate; z-index: 0; }

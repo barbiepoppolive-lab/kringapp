@@ -21,7 +21,9 @@ import { FairPlaySheet, NewcomersLeague } from './V5Ret10';
 import { dailyStore, openHowItWorks, r10Tx } from './ret10';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { lineOut, refCode } from './invite';
-import { ConnBoard, ConnHowSheet, connPin, connTx, riseOld, risePin, risingName, Rising50Board, useConn, useRising50 } from './V5Conn';
+import { ConnBoard, ConnHowSheet, connTx, riseOld, risingName, Rising50Board, useConn, useRising50 } from './V5Conn';
+import { connLine, partsText, riseLine, weeklyLine, type RankLine, type RankPart } from './rankLine';
+import './rankB.css';
 import { boardMoment, displayCode, cardBlob, cardCaption, cardLink, linkCopiedToast, shareCard, storyButtonLabel, storyFileName, type ShareCard } from './rankStory';
 
 type Tx = (en: string) => string;
@@ -30,6 +32,23 @@ type Txf = (en: string, a: string, b?: string) => string;
 const Av = ({ photo, name, size }: { photo: string | null; name: string; size: number }) => (
   <i className="kx-av" style={{ width: size, height: size, ...(photo ? { backgroundImage: `url('${photo}')` } : {}) }} aria-hidden="true">{photo ? '' : (name || '?').charAt(0).toUpperCase()}</i>
 );
+/** "Your rank" card B (3 Dec): line parts, prize amounts always gold */
+const RankParts = ({ p }: { p: RankPart[] }) => <>{p.map((x, i) => (typeof x === 'string' ? <React.Fragment key={i}>{x}</React.Fragment> : <b key={i} className="rb-pz">{x.pz}</b>))}</>;
+/** the rank coin on my own photo, in the podium colours (#1 gold · #2 blue · #3 rose · others purple) */
+const RankCoin = ({ line, low }: { line: RankLine | null; low?: boolean }) => (line && line.coin ? <i className={`rb-coin ${line.tone}${low ? ' vf' : ''}`} aria-hidden="true" data-coin={line.coin}>{line.coin}</i> : null);
+/** line 1 + the gap line + the thin bar; ids per board (kxMe… / cnMe… / rsMe…) */
+function RankText(props: { line: RankLine | null; id: string; chip?: React.ReactNode }) {
+  const { line, id } = props;
+  if (!line) return <span className="t"><span className="l1" id={`${id}Next`} /></span>;
+  return (
+    <span className="t rb-t" data-rank-state={line.state} data-key={line.key}>
+      <span className="l1" id={`${id}Next`}><span className="rb-l1"><RankParts p={line.l1} /></span>{props.chip || null}</span>
+      {line.l2.length ? <small className="rb-l2" id={`${id}Gap`}><RankParts p={line.l2} /></small> : null}
+      {line.pct !== null ? <span className={`bx-bar rb-bar${line.gold ? ' full' : ''}`} id={`${id}Bar`} data-pct={line.pct} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={line.pct}
+        aria-label={partsText(line.l2)}><i style={{ width: `${line.pct}%` }} /></span> : null}
+    </span>
+  );
+}
 /** a story frame with a small star: "make a story picture" */
 const StoryIcon = () => (
   <svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="2.8" width="12" height="18.4" rx="3.2" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -380,8 +399,6 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   const at = (rank: number) => rows.find((r) => r.rank === rank);
   const own = ownRow(L, Lf, data?.gap, data?.mine);
   const wr = winRules(cfg, data);
-  const floor = data?.floor ?? wr?.floor ?? 25;
-  const prog = floorProgress(data?.gap?.rings ?? 0, floor);
   const floorNote = !!data && data.floor > 0 && (data.open_seats > 0 || rows.some((r) => r.needs));
   const postLabel = lang === 'th' ? 'โพสต์คลิป' : L('Post a Reel');   // founder copy for this button (the app says โพสต์รีล elsewhere)
   const share = latest !== null;
@@ -464,16 +481,10 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
         copy: copyLink, toast: flash, copied: linkCopiedToast(lang) });
     } finally { setStoryBusy(false); }
   };
-  // board-1 v3: the pinned row is ONE line ("You’re #1 · 54 Rings ahead" / "#4 · 6 Rings to #3"); the bar only while chasing the next rank
-  const pin = ((): { text: React.ReactNode; chase: boolean; pct: number } => {
-    const gp = data?.gap;
-    if (!gp || !gp.rank) return { text: own.key === 'review' ? <>{own.l1} · {own.l2}</> : C.unranked(gp?.target?.open && gp.target.prize > 0 ? gp.target.rank : null, gp?.target?.prize ?? 0), chase: false, pct: 0 };
-    if (gp.state === 'top') return { text: C.top(gp.behind?.diff ?? null), chase: false, pct: 100 };
-    if (gp.state === 'floor' || (prog.below && gp.rings > 0)) return { text: C.floor(gp.rank, gp.rings, prog.need), chase: true, pct: prog.pct };
-    const t = gp.target;
-    if (t && t.need > 0) return { text: C.chase2(gp.rank, gp.rings, t.need, t.rank), chase: true, pct: Math.max(6, Math.min(96, Math.round((gp.rings * 100) / (gp.rings + t.need)))) };
-    return { text: C.rankOnly(gp.rank), chase: false, pct: 0 };
-  })();
+  // 3 Dec (founder, card B): "You’re #N · <score>" + the gap line + a thin bar + a rank coin on my photo, on all 3 boards
+  const meLine = weeklyLine(lang, data?.gap, data?.mine);
+  const connMeLine = connLine(lang, conn);
+  const riseMeLine = riseLine(lang, rise);
   const delta = props.myId && data?.gap?.rank ? rankDelta(seenRankAtStart(props.myId), data.week_start, data.gap.rank) : null;
   const TONE: Record<number, Tone> = { 1: 'gold', 2: 'blue', 3: 'rose' };
   return (
@@ -550,9 +561,8 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
           <>
             {props.myId ? (
               <div className="bx-you" id="rsMeRow" data-rings={rise?.me.rings ?? ''} data-old={riseOld(rise) ? '1' : '0'}>
-                <span className="rka-meph bx-ra me"><Av photo={props.myPhoto} name={props.myName} size={42} /></span>
-                <span className="t"><span className="l1" id="rsMeNext">{risePin(lang, rise)}</span>
-                  {rise && !rise.me.won && !riseOld(rise) ? <span className="bx-bar" id="rsMeBar" data-pct={Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target)))}><i style={{ width: `${Math.max(4, Math.min(100, Math.round((rise.me.rings * 100) / Math.max(1, rise.target))))}%` }} /></span> : null}</span>
+                <span className="rka-meph bx-ra me"><Av photo={props.myPhoto} name={props.myName} size={42} /><RankCoin line={riseMeLine} /></span>
+                <RankText line={riseMeLine} id="rsMe" />
               </div>
             ) : null}
             {riseOld(rise) ? (
@@ -569,8 +579,8 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
           <>
             {props.myId ? (
               <div className="bx-you" id="cnMeRow" data-conn-rank={conn?.me.rank ?? ''}>
-                <span className="rka-meph bx-ra me"><Av photo={props.myPhoto} name={props.myName} size={42} /></span>
-                <span className="t"><span className="l1" id="cnMeNext">{connPin(lang, conn)}</span></span>
+                <span className="rka-meph bx-ra me"><Av photo={props.myPhoto} name={props.myName} size={42} /><RankCoin line={conn ? connMeLine : null} /></span>
+                <RankText line={conn ? connMeLine : null} id="cnMe" />
               </div>
             ) : null}
             <button type="button" className="bx-cta share" id="cnInviteCta" onClick={() => props.onInviteFriend?.()}>
@@ -586,6 +596,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
             onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && own.btn !== 'post') setMath(props.myId); }}>
             <span className="rka-meph bx-ra me">
               <Av photo={props.myPhoto} name={props.myName} size={42} />
+              <RankCoin line={meLine} low={!!(props.needsVerify && props.onVerify)} />
               {props.needsVerify && props.onVerify ? (
                 <button type="button" className="rka-vfy" id="kxVerifyNudge" onClick={(e) => { e.stopPropagation(); props.onVerify?.(); }}
                   aria-label={lang === 'th' ? 'ยืนยันใบหน้าสั้น ๆ ให้พร้อมรับรางวัล' : 'Quick face check, so you’re ready to claim prizes'}
@@ -594,10 +605,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
                 </button>
               ) : null}
             </span>
-            <span className="t">
-              <span className="l1" id="kxMeNext">{pin.text}{delta ? <i className={`bx-up${delta > 0 ? '' : ' dn'}`} id="kxRankMove">{C.up(delta)}</i> : null}</span>
-              {pin.chase ? <span className="bx-bar" id="kxMeBar" data-pct={pin.pct} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pin.pct}><i style={{ width: `${pin.pct}%` }} /></span> : null}
-            </span>
+            <RankText line={meLine} id="kxMe" chip={delta ? <i className={`bx-up${delta > 0 ? '' : ' dn'}`} id="kxRankMove">{C.up(delta)}</i> : null} />
           </div>
         ) : props.myId && !err ? (
           // K-006 (18 Nov): keeps my row's place while the board loads, so the button does not jump up when it arrives (CLS)
