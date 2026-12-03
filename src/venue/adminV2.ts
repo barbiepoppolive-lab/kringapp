@@ -105,7 +105,9 @@ export async function loadSnapshot(force = false): Promise<Snapshot | null> {
   // 0099 M2: Morning Brief + unified Alert Centre (falls back to client synthesis before 0099 is applied)
   const mb = rpc<unknown>('kr8_admin_morning_brief', { p_include_test: includeTest }).catch(() => null);
   // 0138: passport checks for the traveller tag (empty before 0138)
-  const trav = rpc<TravellerCase[]>('kr8_admin_traveller_requests', { p_status: 'pending' }).catch(() => [] as TravellerCase[])
+  // m296: TDAC screenshots too (…_requests2 adds kind + departure date); before m296 the 0138 list
+  const trav = rpc<TravellerCase[]>('kr8_admin_traveller_requests2', { p_status: 'pending' }).catch(() => null)
+    .then((r) => (Array.isArray(r) ? r : rpc<TravellerCase[]>('kr8_admin_traveller_requests', { p_status: 'pending' }))).catch(() => [] as TravellerCase[])
     // 0187: the robot's pre-check of each request rides along (none before 0187 / while it runs)
     .then(async (list) => {
       if (!Array.isArray(list) || !list.length) return list;
@@ -1056,6 +1058,14 @@ export function passportPhotos(i: InboxItem, sign: (p: string | null | undefined
   void (async () => {
     if (p) await loadPhotos([p.user_id]);
     const pass = await sign(t?.passport_path);
+    if (t?.kind === 'tdac') {   // m296: the TDAC screenshot and the card photo side by side, three plain checks
+      box.replaceChildren(
+        el('div', { class: 'v2pp-row v2pp-tdac' }, ph(pass, 'TDAC screenshot · tap to zoom', 'v2pp-pass', true),
+          ph((p && photos.get(p.user_id)) || null, `${p?.name || t.first_name || 'Member'} #${p?.no ?? t.member_no ?? '–'} · card`, 'v2pp-card')),
+        el('ul', { class: 'v2pp-chk' }, el('li', {}, `Name on the TDAC = “${p?.name || t.first_name || ''}”`), el('li', {}, `Departure date = ${t.depart_on || '?'} (change it below if the TDAC says another day)`), el('li', {}, 'It is a real TDAC confirmation (not a Thai ID)')),
+        el('small', { class: 'v2sub v2pp-note' }, 'All yes → Approve: traveller tag (likes and saves ×2) until the departure date, then it ends by itself. Otherwise → Refuse and pick why. The screenshot is deleted as soon as you decide.'));
+      return;
+    }
     // the passport full width (big, readable), the card photo right under it next to the three checks
     box.replaceChildren(
       ...(head ? [head] : []),
@@ -1071,22 +1081,26 @@ export function passportPhotos(i: InboxItem, sign: (p: string | null | undefined
   return box;
 }
 /** 0138: Refuse… opens the reasons; "Other" needs a short note (the member sees it as written). */
-function travellerRefuse(i: InboxItem, t: TravellerCase): HTMLElement {
+const TDAC_REFUSE: { code: string; label: string }[] = [
+  { code: 'unclear', label: 'Screenshot not clear' }, { code: 'not_tdac', label: 'Not a TDAC confirmation' }, { code: 'name', label: 'Name does not match the card' },
+  { code: 'departed', label: 'Departure date has passed' }, { code: 'other', label: 'Other (write a short note)' },
+];
+function travellerRefuse(i: InboxItem, t: TravellerCase, reasons: { code: string; label: string }[] = REFUSE_REASONS, fn = 'kr8_admin_traveller_decide'): HTMLElement {
   const wrap = el('div', { class: 'v2pp-ref', id: 'v2TravRefuse-' + t.id, hidden: true });
   let code = '';
   const note = el('input', { type: 'text', maxlength: '200', placeholder: 'Short note (English-mode members see it; others get a standard line in their language)', class: 'v2pp-note-in', id: 'v2TravNote-' + t.id, hidden: true }) as HTMLInputElement;
   const go = el('button', { type: 'button', class: 'v2btn bad solid', id: 'v2TravRefuseGo-' + t.id, disabled: true }, 'Refuse') as HTMLButtonElement;
   const sync = () => { note.hidden = code !== 'other'; go.disabled = !code || (code === 'other' && !note.value.trim()); };
   note.oninput = sync;
-  const opts = el('div', { class: 'v2pp-opts', role: 'radiogroup' }, ...REFUSE_REASONS.map((r) => {
+  const opts = el('div', { class: 'v2pp-opts', role: 'radiogroup' }, ...reasons.map((r) => {
     const b = el('button', { type: 'button', class: 'v2chip', role: 'radio', 'aria-checked': 'false', 'data-code': r.code }, r.label);
     b.onclick = () => { code = r.code; opts.querySelectorAll('[data-code]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); opts.querySelectorAll('.v2chip').forEach((x) => x.classList.toggle('r', x === b)); sync(); if (code === 'other') note.focus(); };
     return b;
   }));
   go.onclick = () => {
     if (go.disabled) return;
-    const label = REFUSE_REASONS.find((r) => r.code === code)?.label || code;
-    later(i.key, `Traveller tag refused: ${label}`, () => rpc('kr8_admin_traveller_decide', { p_id: t.id, p_approve: false, p_reason_code: code, p_note: code === 'other' ? note.value.trim() : null }));
+    const label = reasons.find((r) => r.code === code)?.label || code;
+    later(i.key, `Traveller tag refused: ${label}`, () => rpc(fn, { p_id: t.id, p_approve: false, p_reason_code: code, p_note: code === 'other' ? note.value.trim() : null }));
   };
   wrap.append(el('b', {}, 'Why? (the member sees this)'), opts, note, el('div', { class: 'v2acts' }, go));
   // 0187: the reason matching the robot's REFUSE suggestion is picked already (the founder can change it)
@@ -1119,6 +1133,15 @@ function actions(i: InboxItem): HTMLElement {
   } else if (i.kind === 'traveller' && i.traveller) {
     const t = i.traveller;
     const ref = travellerRefuse(i, t);
+    if (t.kind === 'tdac') {   // m296: approve until the departure date (editable); refuse with TDAC reasons
+      const dep = el('input', { type: 'date', class: 'v2pp-date', id: 'v2TravDate-' + t.id, value: t.depart_on || '' }) as HTMLInputElement;
+      const okT = act('Approve', 'ok', 'v2TravOk-' + t.id, () => later(i.key, `${who(i.people[0])} is a traveller until ${dep.value}`, () => rpc('kr8_admin_traveller_decide2', { p_id: t.id, p_approve: true, p_depart: dep.value || null })));
+      if (!t.passport_path) okT.disabled = true;
+      const refT = travellerRefuse(i, t, TDAC_REFUSE, 'kr8_admin_traveller_decide2');
+      const noT = act('Refuse…', 'bad', 'v2TravNo-' + t.id, () => { refT.hidden = !refT.hidden; noT.setAttribute('aria-expanded', String(!refT.hidden)); });
+      box.append(el('label', { class: 'v2pp-datel' }, 'Until ', dep), okT, noT);
+      return el('div', {}, box, refT);
+    }
     const ok = act('Approve', 'ok', 'v2TravOk-' + t.id, () => later(i.key, `${who(i.people[0])} is now a traveller`, () => rpc('kr8_admin_traveller_decide', { p_id: t.id, p_approve: true })));
     if (!t.passport_path) ok.disabled = true;
     // 0187: when the robot suggests REFUSE, Refuse is the solid button (same as held claims); Approve stays one tap away

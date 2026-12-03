@@ -7,6 +7,8 @@ import type { V5Card, V5Me } from './v5Live';
 import { v5ErrText } from './v5Strings';
 import { inAppBrowser } from './A2HS';
 import { liffUrl } from './lineEnv';
+import { onbV2 } from './onbV2';
+import { inviteTx } from './V5InviteWelcome';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -68,8 +70,10 @@ export function LineLogo() {
 
 export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; initialNotice?: string; invitedBy?: string;
   /** 30 Nov: where they came from — 'sticker' shows the sticker line; anything else that is not a member's name shows nothing */ refKind?: 'sticker' | null;
-  /** 30 Nov: "Use email instead" on the invite page opens the email box straight away */ startEmail?: boolean }) {
+  /** 30 Nov: "Use email instead" on the invite page opens the email box straight away */ startEmail?: boolean;
+  /** onboarding v2: the UI language (prize + trust lines, one language at a time) */ lang?: string }) {
   const { L, Lf } = props;
+  const ob = onbV2(props.lang || 'en');
   const errText = useErr(L, Lf);
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [emailOpen, setEmailOpen] = useState(!!props.startEmail);
@@ -145,19 +149,19 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
     <div className="v8-sheet" id="sh-signin" data-v5="signin">
       <div className="grab" />
       <div className="sh-head">
-        <h3>{L('Join the community now')}</h3>
+        <h3>{ob.signinH}</h3>
         <button type="button" className="xbtn" aria-label="Close" onClick={props.onClose}>✕</button>
       </div>
       {/* 30 Nov (funnel test): "X invited you" only with a real member's name; a sticker gets its own line; any other code shows nothing */}
       {props.invitedBy && step === 'email' ? (
         <p id="v5Invite" style={{ ...noteStyle, background: 'rgba(6,199,85,0.16)' }}>
-          {Lf('{0} invited you to Kring. Join free, post short clips of your Bangkok and get seen.', props.invitedBy)}
+          {inviteTx(props.lang || 'en').pill(props.invitedBy)}
         </p>
       ) : props.refKind === 'sticker' && step === 'email' ? (
         <p id="v5Invite" data-kind="sticker" style={{ ...noteStyle, background: 'rgba(6,199,85,0.16)' }}>{L('You scanned a Kring sticker 👋')}</p>
       ) : null}
-      <p className="v5-tagline" style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 800 }}>{L('Explore Bangkok, make new friends')}</p>
-      <p className="v5-free" style={{ margin: '0 0 14px', fontSize: 12.5, fontWeight: 600, color: 'rgba(255,247,236,0.72)' }}>{L('Free · No download')}</p>
+      {/* onboarding v2 (fix 4): the prize on every screen before the account exists, sign-in sheet and code entry included */}
+      <p className="ob-prize" id="v5Prize">{ob.signinS}</p>
       {step === 'email' ? (
         <>
           <div className="go-si" id="goSignIn">
@@ -203,7 +207,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
             value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setNotice(''); }}
             onKeyDown={(e) => { if (e.key === 'Enter') verify(); }} placeholder={L('6-digit code')} />
           <button type="button" className="primary-cta" id="v5Verify" disabled={busy} onClick={verify} style={{ marginBottom: 8 }}>
-            {L('Sign in · กริ๊ง!')}
+            {props.lang === 'th' ? 'เข้าสู่ระบบ · กริ๊ง!' : L('Sign in')}
           </button>
           <button type="button" className="ghost-cta" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}
             style={{ width: '100%', background: 'none', border: '1px solid rgba(255,247,236,0.25)', borderRadius: 999, color: wait > 0 ? 'rgba(255,247,236,0.5)' : '#FFF7EC', fontWeight: 800, padding: 10, marginBottom: 6 }}>
@@ -217,7 +221,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
         </>
       )}
       {notice && <p id="signinNotice" role="status" aria-live="polite" style={noteStyle}>{notice}</p>}
-      <p style={{ ...smallStyle, marginBottom: 0 }}>{L('No password needed. We never post anything for you.')}</p>
+      <p className="ob-trust" id="v5Trust" style={{ marginBottom: 0 }}>{ob.trust}</p>
     </div>
   );
 }

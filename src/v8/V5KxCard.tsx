@@ -17,7 +17,9 @@ import type { V5Card, V5Me } from './v5Live';
 import { v5ErrText } from './v5Strings';
 import { CardConsentText } from './V5Sheets';
 import { TravellerPage, TravellerRow } from './V5Traveller';
-import { whoToSave, type TravellerState } from './travellerLogic';
+import { bcbpFirstName, whoToSave, type TravellerState2 } from './travellerLogic';
+import { onbV2 } from './onbV2';
+import { peekTravellerProof } from './V5Traveller';
 import { BIO_MAX, BIO_MSG, bioProblem } from './bioRules';
 
 type Tx = (en: string) => string;
@@ -178,7 +180,9 @@ export function V5MintSheet(props: {
   /** 0138: open the traveller page at once (a ding: /app/?tab=me&open=traveller) */
   openTraveller?: boolean;
   /** 0138: tests / harness only — replaces the server read of the traveller state */
-  loadTraveller?: () => Promise<TravellerState | null>;
+  loadTraveller?: () => Promise<TravellerState2 | null>;
+  /** onboarding v2: a new member has someone to say hi to right after the card (inviter / this week's host) */
+  greet?: boolean;
   /** 0183 batch: interests on the edit screen (chips + "Edit" opens the interests sheet on top) */
   interests?: string[];
   interestLabel?: (k: string) => string;
@@ -189,7 +193,10 @@ export function V5MintSheet(props: {
   const { L, Lf, card } = props;
   const isNew = !card;
   const defaultLang = ({ th: 'TH', zh: 'ZH', hi: 'HI', ja: 'JA', ko: 'KO' } as Record<string, string>)[props.uiLang] || 'EN';
-  const [name, setName] = useState(card?.first_name || '');
+  const ob = onbV2(props.uiLang);
+  /** onboarding v2: a boarding pass / TDAC read before sign-in waits on this phone; the pass also pre-fills the first name */
+  const [travProof] = useState(() => (isNew ? peekTravellerProof() : null));
+  const [name, setName] = useState(card?.first_name || (travProof?.kind === 'bcbp' ? bcbpFirstName(travProof.raw) : ''));
   const [langs, setLangs] = useState<string[]>(card?.langs?.length ? card.langs : [defaultLang]);
   const [bio, setBio] = useState(card?.bio || '');
   const [bioErr, setBioErr] = useState('');
@@ -209,7 +216,7 @@ export function V5MintSheet(props: {
   // 0138 (19 Nov, founder): members can no longer pick "traveller" themselves; the card keeps what it is and the traveller
   // tag is asked for with a passport photo (TravellerPage). The server guard keeps who as it was anyway.
   const who = whoToSave(card?.who);
-  const [trav, setTrav] = useState<TravellerState | null>(null);
+  const [trav, setTrav] = useState<TravellerState2 | null>(null);
   const [travOpen, setTravOpen] = useState(!isNew && !!props.openTraveller);
   useEffect(() => {
     if (isNew) return;
@@ -454,7 +461,7 @@ export function V5MintSheet(props: {
           </label>
           <div className="kx-ef kx-ef-plain"><GenderRow L={L} value={gender} show={showGender} disabled={busy} onChange={(g, sh) => { setGender(g); setShowGender(sh); }} /></div>
           <div className="kx-ef kx-ef-plain" id="kxOpenTo"><OpenToRow L={L} value={openTo} onChange={setOpenTo} disabled={busy} label={L('Open to')} /></div>
-          <div className="kx-ef kx-ef-plain"><TravellerRow L={L} state={trav} cardWho={card?.who} onOpen={() => setTravOpen(true)} /></div>
+          <div className="kx-ef kx-ef-plain"><TravellerRow L={L} lang={props.uiLang} state={trav} cardWho={card?.who} onOpen={() => setTravOpen(true)} /></div>
           {notice && err(notice)}
         </div>
         <div className="kx-cta">
@@ -463,16 +470,16 @@ export function V5MintSheet(props: {
           </button>
         </div>
         {link && <LinkSheet L={L} kind={link} value={link === 'ig' ? ig : tt} onSave={(h) => saveHandle(link, h)} onClose={() => setLink(null)} />}
-        {travOpen ? <TravellerPage L={L} state={trav} cardWho={card?.who} onClose={() => setTravOpen(false)} onSent={(s) => setTrav(s)} /> : null}
+        {travOpen ? <TravellerPage L={L} lang={props.uiLang} cardName={name} state={trav} cardWho={card?.who} onClose={() => setTravOpen(false)} onSent={(s) => setTrav(s)} /> : null}
       </div>
     );
   }
   return (
-    <div className="kx-page kx-mint" id="sh-v5card" data-v5="card">
+    <div className={`kx-page kx-mint${isNew ? ' ob-new' : ''}`} id="sh-v5card" data-v5="card">
       <div className="kx-hd">
         <button type="button" className="kx-x" aria-label={L('Close')} onClick={closeNew}>✕</button>
         <h1>{isNew ? L('Make your card') : L('Your Kring card')}</h1>
-        <span className="kx-st">{isNew ? '2/3' : ''}</span>
+        <span className="kx-st" />
       </div>
       <div className="kx-mint-card">
         <NeonCard L={L} photo={shownPhoto || null} name={name.trim()} level={lv} no={card0?.member_no ?? null} ig={ig} tt={tt} size="mint"
@@ -558,8 +565,8 @@ export function V5MintSheet(props: {
             <select id="v5Area" className="kx-txt" value={area} onChange={(e) => setArea(e.target.value)}>
               {V5_AREAS.map((a) => <option key={a} value={a}>{a === 'Bangkok' ? L('All Bangkok') : L(a)}</option>)}
             </select>
-            {isNew ? <p className="kx-gnote kt-hint" id="kxTravHint">{L('Visiting Bangkok? Once your card is made, ask for the traveller tag from your card.')}</p>
-              : <TravellerRow L={L} state={trav} cardWho={card0?.who} onOpen={() => setTravOpen(true)} />}
+            {isNew ? null
+              : <TravellerRow L={L} lang={props.uiLang} state={trav} cardWho={card0?.who} onOpen={() => setTravOpen(true)} />}
           </div>
         )}
         {/* makecard-1: the two ticks (18+ and Terms) are one short line now. Still unticked by default, still required; the server
@@ -570,16 +577,18 @@ export function V5MintSheet(props: {
             <span id="v5CardTerms"><CardConsentText L={L} /></span>
           </label>
         )}
+        {isNew && travProof ? <p className="ob-cardprize" id="obTravReady">{travProof.kind === 'bcbp' ? ob.travProof : ob.travTd}</p> : null}
         {notice && <p id="v5CardNotice" className="kx-err" role="status" aria-live="polite">{notice}</p>}
       </div>
       <div className="kx-cta">
+        {isNew ? <p className="ob-cardprize" id="obCardPrize">{ob.cardPrize}</p> : null}
         {/* audit P2-4: while the photo is being checked the button is greyed and says so (a tap used to be silently ignored) */}
         <button type="button" className="kx-btn" id="v5SaveCard" disabled={busy || checking} aria-busy={checking || busy} onClick={() => void save()}>
-          {busy ? L('Saving…') : checking ? L('Checking photo…') : isNew ? L('Mint my card') : L('Save my card')}
+          {busy ? L('Saving…') : checking ? L('Checking photo…') : isNew ? (props.greet ? ob.createHi : ob.create) : L('Save my card')}
         </button>
       </div>
       {link && <LinkSheet L={L} kind={link} value={link === 'ig' ? ig : tt} onSave={(h) => saveHandle(link, h)} onClose={() => setLink(null)} />}
-      {travOpen && !isNew ? <TravellerPage L={L} state={trav} cardWho={card0?.who} onClose={() => setTravOpen(false)} onSent={(s) => setTrav(s)} /> : null}
+      {travOpen && !isNew ? <TravellerPage L={L} lang={props.uiLang} cardName={name} state={trav} cardWho={card0?.who} onClose={() => setTravOpen(false)} onSent={(s) => setTrav(s)} /> : null}
     </div>
   );
 }

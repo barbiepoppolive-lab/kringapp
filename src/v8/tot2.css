@@ -1,0 +1,76 @@
+/* This or That v2: Kring blue + gold, no pink; the photos stay the hero, the twin hook sits under them */
+.t2 { margin: 0 12px; padding: 14px 14px 12px; border-radius: 22px; background: rgba(10,14,34,.82); box-shadow: inset 0 0 0 1px rgba(140,165,255,.18); color: #F3F5FF; font-family: var(--kx-j, system-ui); backdrop-filter: blur(10px); }
+.t2.compact { margin: 0 0 14px; padding: 12px; width: 100%; box-sizing: border-box; }
+.t2-cap { margin: 0; color: #9db6ff; font: 800 .75rem var(--kx-j, system-ui); }
+.t2-q { margin: 4px 0 10px; font: 800 1.125rem/1.25 var(--kx-j, system-ui); text-wrap: balance; }
+.t2.compact .t2-q { font-size: 1rem; margin-bottom: 8px; }
+.t2-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.t2-side { position: relative; height: 168px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer; background: #121a3c; }
+.t2.compact .t2-side { height: 118px; }
+.t2-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t2-side.mine { box-shadow: inset 0 0 0 3px #FFD27A; }
+.t2-side:focus-visible { outline: 2px solid #FFD27A; outline-offset: 2px; }
+.t2-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(4,6,18,.86)); }
+.t2-lab { position: absolute; left: 10px; right: 10px; bottom: 38px; color: #fff; font: 800 .9375rem/1.15 var(--kx-j, system-ui); text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.t2.compact .t2-lab { bottom: 34px; font-size: .875rem; }
+.t2-row { position: absolute; left: 10px; bottom: 9px; display: flex; }
+.t2-row i { position: relative; width: 24px; height: 24px; margin-right: -6px; border-radius: 50%; background: #2a3570 center/cover; filter: saturate(.9); box-shadow: 0 0 0 2px rgba(10,14,34,.95); display: grid; place-items: center; overflow: hidden; }
+.t2-row i::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(2px); background: rgba(20,28,70,.25); }
+.t2-row i svg { position: relative; opacity: .9; }
+.t2-row i.ph.p0 { background: radial-gradient(circle at 40% 35%, #c9a27a, #5a4a6e 70%); }
+.t2-row i.ph.p1 { background: radial-gradient(circle at 55% 40%, #8a6f5a, #2f3c74 70%); }
+.t2-row i.ph.p2 { background: radial-gradient(circle at 45% 30%, #e0bb94, #46407a 70%); }
+.t2-row i.ph { filter: blur(.4px); }
+.t2-row.lg { position: static; margin-left: auto; }
+.t2-row.lg i { width: 30px; height: 30px; }
+.t2-row.one { position: static; }
+.t2-row.one i { width: 40px; height: 40px; margin: 0; }
+.t2-or { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: #0a0e22; color: #F3F5FF; font: 800 .8125rem var(--kx-j, system-ui); box-shadow: 0 0 0 2px rgba(255,255,255,.85); pointer-events: none; }
+.t2-tease { margin: 10px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.t2-tease b { font: 800 1rem/1.25 var(--kx-j, system-ui); color: #FFD27A; }
+.t2-tease span { color: #AEB6D8; font: 600 .8125rem/1.35 var(--kx-j, system-ui); }
+.t2.compact .t2-tease b { font-size: .9375rem; }
+.t2-meta { margin: 8px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #AEB6D8; font: 700 .75rem var(--kx-j, system-ui); }
+.t2-meta small { margin-left: auto; font: 600 .6875rem var(--kx-j, system-ui); color: #8d94b8; }
+.t2-live { width: 7px; height: 7px; border-radius: 50%; background: #35d07f; box-shadow: 0 0 0 3px rgba(53,208,127,.2); }
+.t2-scrim { position: fixed; inset: 0; z-index: 72; background: rgba(4,6,18,.55); display: flex; align-items: flex-end; justify-content: center; }
+.t2-sheet { width: 100%; max-width: 480px; padding: 10px 22px max(18px, env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: linear-gradient(180deg, #121a3c, #0a0d1f 70%);
+  color: #F3F5FF; font-family: var(--kx-j, system-ui); display: flex; flex-direction: column; gap: 10px; }
+.t2-grab { align-self: center; width: 42px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.22); }
+.t2-pickrow { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 8px; border-radius: 16px; background: rgba(255,255,255,.05); }
+.t2-thumb { width: 46px; height: 46px; border-radius: 12px; background: center/cover; flex: none; box-shadow: inset 0 0 0 2px #FFD27A; }
+.t2-mine { display: flex; flex-direction: column; min-width: 0; }
+.t2-mine small { color: #AEB6D8; font: 700 .75rem var(--kx-j, system-ui); }
+.t2-mine b { font: 800 .9375rem var(--kx-j, system-ui); }
+.t2-sheet h2 { margin: 4px 0 0; font: 800 1.375rem/1.2 var(--kx-j, system-ui); }
+.t2-p { margin: 0; color: #AEB6D8; font: 600 .9375rem/1.45 var(--kx-j, system-ui); }
+.t2-prize { margin: 0; color: #FFD27A; font: 800 .875rem var(--kx-j, system-ui); }
+.t2-btn { min-height: 54px; border: 0; border-radius: 27px; background: #3C6EFF; color: #fff; font: 800 1.0625rem var(--kx-j, system-ui); cursor: pointer; box-shadow: 0 10px 26px rgba(60,110,255,.35); width: 100%; }
+.t2-btn.line { background: #06C755; box-shadow: 0 10px 26px rgba(6,199,85,.3); }
+.t2-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.t2-alt.one { grid-template-columns: 1fr; }
+.t2-alt button { min-height: 44px; border: 0; border-radius: 22px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); color: #F3F5FF; font: 700 .9375rem var(--kx-j, system-ui); cursor: pointer; }
+.t2-trust { margin: 0; text-align: center; color: rgba(243,245,255,.6); font: 600 .8125rem var(--kx-j, system-ui); }
+.t2-promise { margin: 10px 12px 0; padding: 12px; border-radius: 18px; background: rgba(60,110,255,.14); box-shadow: inset 0 0 0 1px rgba(60,110,255,.35); display: flex; flex-direction: column; gap: 10px; font-family: var(--kx-j, system-ui); }
+.t2-promise p { margin: 0; color: #F3F5FF; font: 800 .9375rem/1.35 var(--kx-j, system-ui); }
+.t2-in { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 0 12px; min-height: 52px; padding: 6px 14px 6px 6px; border: 0; border-radius: 26px; text-align: left; cursor: pointer;
+  background: rgba(16,23,51,.9); box-shadow: inset 0 0 0 1.5px rgba(255,210,122,.6); color: #F3F5FF; font-family: var(--kx-j, system-ui); backdrop-filter: blur(8px); }
+.t2-in span { display: flex; flex-direction: column; min-width: 0; }
+.t2-in b { font: 800 .9375rem var(--kx-j, system-ui); }
+.t2-in small { color: #FFD27A; font: 700 .8125rem var(--kx-j, system-ui); }
+.t2-under { display: flex; align-items: center; gap: 10px; margin: 8px 12px 0; padding: 10px 12px; border-radius: 16px; background: rgba(10,14,34,.78); box-shadow: inset 0 0 0 1px rgba(255,210,122,.3); font-family: var(--kx-j, system-ui); }
+.t2-under p { margin: 0; flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.t2-under b { color: #FFD27A; font: 800 .875rem/1.25 var(--kx-j, system-ui); }
+.t2-under span { color: #AEB6D8; font: 600 .75rem/1.3 var(--kx-j, system-ui); }
+.t2-row.st { position: static; }
+.t2-row.st i { width: 22px; height: 22px; }
+/* the award line stays, quieter */
+.v8-app-root .r10-awl { font-size: .75rem !important; opacity: .85; }
+/* the receiving-twin line sits where the first-visit strip sits (under the top bar) */
+.v8-app-root .t2-in { position: absolute; z-index: 41; top: calc(env(safe-area-inset-top) + 54px); left: 0; right: 0; }
+.t2-under { flex-direction: column; align-items: stretch; gap: 6px; }
+.t2-under-r { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.t2-under-r span { flex: 1; text-align: center; color: #AEB6D8; font: 600 .75rem/1.3 var(--kx-j, system-ui); }
+/* no pink: the twin cards' Say hi in Kring blue */
+.v8-app-root .tw-hi { background: #3C6EFF !important; box-shadow: 0 6px 16px rgba(60,110,255,.35) !important; }

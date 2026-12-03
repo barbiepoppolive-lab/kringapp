@@ -72,6 +72,8 @@ export interface TravellerCase {
   id: string; user_id: string; member_no: number | null; first_name: string | null; who: string | null; verified: boolean;
   passport_path: string | null; status: 'pending' | 'approved' | 'refused' | 'replaced' | 'expired'; reason_code: string | null; reason_note: string | null;
   created_at: string; decided_at: string | null; file_deleted_at: string | null;
+  /** m296: 'tdac' = a TDAC screenshot + the departure date the member gave (boarding passes are decided automatically) */
+  kind?: 'passport' | 'bcbp' | 'tdac'; depart_on?: string | null;
   /** 0187 kr8_admin_traveller_checks: the robot's pre-check (missing while it runs or before 0187) */
   check?: TravellerCheck | null;
 }
@@ -459,8 +461,9 @@ export function buildInbox(s: Snapshot): { items: InboxItem[]; handled: Handled[
     const p = byId.get(t.user_id) || travellerPerson(t);
     const facts = [p.verified ? 'face-verified' : 'not face-verified yet', p.kind !== 'real' ? `${p.kind} account` : ''].filter(Boolean);
     push({ key: 't:' + t.id, kind: 'traveller', tone: 'a', rank: 65, at: t.created_at, people: [p], traveller: t,
-      question: `Make ${nameNo({ name: p.name || t.first_name, no: p.no ?? t.member_no })} a traveller?`,
-      what: [!t.passport_path ? 'The passport photo is gone (deleted). Refuse and ask for a new one.'
+      question: t.kind === 'tdac' ? `TDAC check: make ${nameNo({ name: p.name || t.first_name, no: p.no ?? t.member_no })} a traveller until ${t.depart_on || '?'}?` : `Make ${nameNo({ name: p.name || t.first_name, no: p.no ?? t.member_no })} a traveller?`,
+      what: [t.kind === 'tdac' ? (t.passport_path ? 'TDAC screenshot sent. Check: same name as the card, a real TDAC, the departure date.' : 'The screenshot is gone (deleted). Refuse and ask for a new one.')
+        : !t.passport_path ? 'The passport photo is gone (deleted). Refuse and ask for a new one.'
         : t.check?.state === 'done' ? 'Passport photo sent. The robot checked it (below); you decide.'
         : 'Passport photo sent. Check: same name, same face, not a Thai passport.',
         `Asked ${ago(t.created_at)} · ${facts.join(' · ')}`] });

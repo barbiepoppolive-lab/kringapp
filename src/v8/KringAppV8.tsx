@@ -113,7 +113,7 @@ import { PUSH_ASK_LINE, PushAskCard } from './V5Push';
 import { PushOptInHost, pushOptInAsk } from './V5PushOptIn';
 import { GenderAskSheet } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
-import { InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
+import { inviterShort, InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
 import { loadHostLanding, loadMeetFaces } from './hostLanding';
 import { DuoActivityRows, DuoCard } from './DuoCard';
 import { isGender as isGenderV } from './V5Gender';
@@ -234,7 +234,14 @@ import { AdminViewMe, AdminViewPill } from './V5AdminView';
 import { HELP_UI, HelpSheet } from './V5Help';
 import { v5HelpEvent, v5HelpOpen } from './v5Live';
 import { bkkClock, bkkDay, dayLabel, postAgo } from './postTime';
-import { JoinPrompt, cameFromSharedReel, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
+import { FirstHelloBar, FirstHelloSheet, dropHello, endFirstRun, f1, firstRunOn, markFirstRun, onbV2, peekHello, queueHello } from './onbV2';
+import { TravellerJoin, submitTravellerProof } from './V5Traveller';
+import { tcTx } from './travStrings';
+import { takeTotPick, stashTotPick, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
+import { tasksSet } from './V5Tasks';
+import { taskVote } from './v5Tasks';
+import { v5FirstHelloTarget, v5TotPublic } from './v5Live';
+import { JoinPrompt, useJoinGo, cameFromSharedReel, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
 import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as r10Err, extraStore, openHtw, poStore, r10Tx, reelOpeners, type R10Reel } from './ret10';
@@ -2429,7 +2436,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const openSayHi = (name: string, img: string, context: string, id?: string, fromReel = false, place?: string) => {
     if (adminViewRef.current) { adminNoRef.current(); return; }
     if (unvRef.current) { setFaceIntro('hi'); return; }   // 20 Nov: Say hi needs the face check
-    if (askBuild('hi')) return;   // 25 Nov: one soft "finish your profile" ask per session; Not now lets the hello go on next tap
+    if (!firstRunOn() && askBuild('hi')) return;   // 25 Nov: one soft "finish your profile" ask per session; Not now lets the hello go on next tap
     // 25 Nov open join: an unchecked member is visible (no ✓) but cannot be messaged yet (the server refuses); say so kindly
     if (OPEN_JOIN && live && id && ((otherProfile?.user_id === id && otherProfile.verified === false) || people.some((p) => p.id === id && p.verified === false))) {
       showToast(L('They don’t have their ✓ yet. You can say hi once they do.')); return;
@@ -2907,6 +2914,59 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const buildLeft = buildDone ? missingSteps(buildDone).length : 0;
   const markBuildStep = (key: string) => setCoachDone((p) => (p && p.includes(key) ? p : [...(p || []), key]));
   const startBuild = () => { setCoachDone((p) => p || []); setTimeout(() => setBuildOpen(true), 120); };
+  // ── onboarding v2 (3 Dec, funnel audit): from the new card to the first hello with nothing else in the way. The builder, the
+  //    coach bubble, the photo-of-the-day and "open to" sheets wait until the first hello went out (or 3 days passed). ──
+  const [firstRun, setFirstRun] = useState<boolean>(() => firstRunOn());
+  const [fhT, setFhT] = useState<{ id: string; name: string; photo: string | null } | null>(null);
+  const [fhOpen, setFhOpen] = useState(false);
+  const [fhBusy, setFhBusy] = useState(false);
+  const [fhAws, setFhAws] = useState(true);
+  const fhBody = (n: string) => Lf('Hi {0}! 👋 Hi from Kring.', inviterShort(n));
+  /** the queued first hello goes out (the server still refuses it before the face check: then it simply waits) */
+  const flushHello = async (quiet = false) => {
+    const h = peekHello();
+    if (!h) return;
+    try { await v5Hello(h.id, h.body); } catch (e) {
+      if (v5ErrCode(e) === 'VERIFY_FIRST') return;
+      dropHello(); endFirstRun(); setFirstRun(false);
+      if (!quiet) showToast(v5Msg(e, inviterShort(h.name)));
+      return;
+    }
+    dropHello(); endFirstRun(); setFirstRun(false); setFhT(null);
+    setDailyHelloCount((n) => n + 1);
+    setSentHelloRecipients((prev) => ({ ...prev, [h.name]: true }));
+    a2hsFirstValue('hello'); triggerRingBurst(); setLastHelloTargetName(h.name);
+    showToast(f1(onbV2(lang).sent, inviterShort(h.name)));
+    v5RefreshInbox();
+  };
+  const startFirstRun = async () => {
+    markFirstRun(); setFirstRun(true);
+    const tr = await submitTravellerProof();
+    if (tr) {
+      const ob = onbV2(lang);
+      const rs = tr.request?.reason_code;
+      showToast(tr.who === 'traveller' ? ob.travOk : tr.request?.status === 'pending' ? ob.travPend : (rs && (tcTx(lang) as Record<string, string>)[rs]) || tcTx(lang).noH);
+    }
+    const t = await v5FirstHelloTarget().catch(() => null);
+    setFhAws(await import('./V5VerifyPick').then((m) => m.faceAwsFlag()).catch(() => true));
+    // This or That v2: a pick made before sign-in is cast now and the twin row opens (the hello to the inviter waits in the bar)
+    const tp = takeTotPick();
+    if (tp) {
+      try { tasksSet(await taskVote(tp.k)); } catch { void tasksRefresh(); }
+      pickFeedMode('ask');
+      if (t && t.id && t.id !== (v5LastUid.current || v5Uid)) setFhT(t);
+      return;
+    }
+    if (t && t.id && t.id !== (v5LastUid.current || v5Uid)) { setFhT(t); setFhOpen(true); }
+  };
+  const goFirstHello = () => {
+    const t = fhT;
+    if (!t) return;
+    queueHello({ id: t.id, name: t.name, photo: t.photo, body: fhBody(t.name) });
+    setFhOpen(false);
+    if (!unvRef.current) { setFhBusy(true); void flushHello().finally(() => setFhBusy(false)); return; }
+    setVerifyMode('me'); setSheet('verify');
+  };
   /** Re-prompt at the moment it matters (opening People, tapping to message someone), never on a timer. Once per app session. */
   // People tab Variant B (29 Nov): the one-time "Help the right people find you" prompt (gender + Open to) REPLACES the old
   // "People see you better with a full card" sheet. Once per phone per member (Save or Later), only while something is missing.
@@ -3487,7 +3547,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     } catch { void openProfile(id); }
   };
   const coachTry = (due: CoachKey[], find: (k: CoachKey) => { el: Element | null | undefined; text: string }) => {
-    if (!live || coachSpot || ctaQuiet) return;
+    if (!live || coachSpot || ctaQuiet || firstRunOn()) return;   // onboarding v2: no coach bubble before the first hello
     const st = coachRef.current;
     const key = coachPick(st, due.filter((k) => coachDue(st, k, { sheetOpen: false, onScreen: false })));
     if (!key) return;
@@ -3719,7 +3779,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [onbTick, setOnbTick] = useState(0);
   void onbTick;
   const onbOn = live && signedIn && !!v5Card && !adminView && onbActive(onb, v5Uid);
-  const onbFeed = onbOn && !!onb && feedMode !== 'ask' && tab === 'feed' && !sheet && !buildOpen && !faceIntro && !postedShare;
+  const onbFeed = onbOn && !!onb && feedMode !== 'ask' && tab === 'feed' && !sheet && !buildOpen && !faceIntro && !postedShare && !firstRun;
   const onbPrev = useRef<{ uid: string; n: number; done: boolean } | null>(null);
   useEffect(() => {
     if (!onb || !onb.on || !v5Uid) return;
@@ -3955,6 +4015,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => { dead = true; };
   }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (signedIn) setIvMode(null); }, [signedIn]);
+  // onboarding v2: someone to greet after the card (the landing showed an inviter or this week's host)
+  useEffect(() => { if (ivInviter) { try { localStorage.setItem('kr8_greet', '1'); } catch { /* private */ } } }, [ivInviter]);
+  useEffect(() => { if (live && signedIn && v5Card?.verified && peekHello()) void flushHello(true); }, [live, signedIn, v5Card?.verified]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [travJoin, setTravJoin] = useState(false);
+  const [totPub, setTotPub] = useState<TotPublic | null>(null);
+  const [twinJoin, setTwinJoin] = useState<'a' | 'b' | null>(null);
+  useEffect(() => { if (live && v5AuthReady && !signedIn && !totPub) void v5TotPublic().then(setTotPub); }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k); v5LogClient('tot_public', 'pick', k); setTimeout(() => setTwinJoin(k), 260); };
+  const travGo = useJoinGo('traveller_join', 'pre', () => { setTravJoin(false); setSignInNotice(''); setSheet('signin'); });
   // T301-019: the ?person=<member id> deep link, once we know whether this is the live app and who is signed in
   useEffect(() => {
     if (!deepPersonId || (live && !v5AuthReady)) return;
@@ -4768,6 +4837,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setSheet('thread');
   };
   const twinOpen = live && sheet === 'thread' && !!(activeThread as V5Thread | null)?.twin && !(activeThread as V5Thread).twin?.revealed && !activeThread?.id.startsWith('twin-new:');
+  /** This or That v2: a twin said hi first and this member has not answered yet */
+  const twinIn = live && signedIn ? (threads as V5Thread[]).find((x) => !!x.twin && !x.twin.revealed && !x.twin.opened_by_me && x.twin.mine === 0 && !x.id.startsWith('twin-new:')) : undefined;
   const twinAny = live && threads.some((x) => !!(x as V5Thread).twin && !(x as V5Thread).twin?.revealed && !x.id.startsWith('twin-new:'));
   useEffect(() => {   // m282: secret chats skip Realtime (RLS), so an open one reads every 5 s and the list every 30 s
     if (!twinOpen && !twinAny) return undefined;
@@ -5001,6 +5072,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
 
         {/* Chat Bubble Top-Right on Feed & People ONLY (HIDDEN on Deals & Me). T-301 (T301-004): hidden whenever ANY sheet or the
             Reel player is open (a member's card 'persondetail', a profile, …), so their ⋯ Report/Block and close buttons are never covered */}
+        {twinJoin && totPub && !signedIn ? (
+          <TwinJoinSheet lang={lang} d={totPub} k={twinJoin} lineOn={travGo.lineOn} googleOn={travGo.goog} prize={onbV2(lang).prize} trust={onbV2(lang).trust}
+            line={tcTx(lang).line} google={onbV2(lang).google} email={onbV2(lang).email} onClose={() => setTwinJoin(null)}
+            onJoin={(via) => { if (via === 'email') { setTwinJoin(null); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
+        ) : null}
+        {travJoin && !signedIn ? (
+          <TravellerJoin lang={lang} lineOn={travGo.lineOn} googleOn={travGo.goog} onClose={() => setTravJoin(false)}
+            onJoin={(via) => { if (via === 'email') { setTravJoin(false); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
+        ) : null}
+        {fhOpen && fhT ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(fhT.name)} photo={fhT.photo} body={fhBody(fhT.name)} verified={!unvRef.current} aws={fhAws} busy={fhBusy} onGo={goFirstHello} onLater={() => setFhOpen(false)} /> : null}
         {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
         {(tab === 'feed' || tab === 'people') && !sheet && !goPlayer && (
           <button
@@ -5100,7 +5181,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <AskSwitch L={L} mode={feedMode} onMode={pickFeedMode} dot={!askSeen} />
           {feedMode === 'ask' && (
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
-              topSlot={live && signedIn && v5Card && !adminView ? <ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} /> : null} me={askMeRef.current}
+              topSlot={live && !signedIn && totPub ? <TotTeaser lang={lang} d={totPub} onPick={totPick} /> : live && signedIn && v5Card && !adminView ? <ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} /> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
               defaultArea={(live && v5Card?.area) || 'Bangkok'} need={requireSignInForAction} toast={showToast} refCode={getMyRef()}
               shareLink={(url, text) => void shareNow(url, text)}
@@ -5109,6 +5190,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {/* rv4 (founder pick Feed A): no floating "next step" pill over the Reel (e.g. "We're checking your Reel"); that status lives on Me */}
           {postedShare && tab === 'feed' ? null /* audit 18 Nov: the post-success share takes this spot (it overlapped the pill) */ : RV4_FEED_PILL && feedMode !== 'ask' && nextStep ? (
             <NextStepCard step={nextStep} variant="pill" lang={lang} L={L} Lf={Lf} onGo={() => nextGo('feed')} onHide={nextHide} />
+          ) : twinIn && tab === 'feed' && feedMode !== 'ask' && !sheet ? (
+            <TwinInBar lang={lang} thumb={twinIn.twin?.thumb || null} onOpen={() => { activeThreadIdRef.current = twinIn.id; setActiveThreadId(twinIn.id); setSheet('thread'); }} />
+          ) : firstRun && fhT && !fhOpen && tab === 'feed' && feedMode !== 'ask' && !sheet ? (
+            <FirstHelloBar lang={lang} name={inviterShort(fhT.name)} photo={fhT.photo} onOpen={() => setFhOpen(true)} />
           ) : onbFeed && onb ? (
             /* m214: the first-visit steps take the ticker's place for the first 3 days (never together with a sheet).
                Retention 10 attention order: first-visit steps > today's task reminder > 5pm banner > prize ticker — one at a time. */
@@ -5128,7 +5213,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
+            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet} isHost={!!ivHost} tot={ivHost ? totPub : null} onTotPick={totPick} onTravel={() => setTravJoin(true)} onEscape={() => openEscape('signin')} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
           ) : tab === 'feed' ? (
@@ -6515,6 +6600,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             L={L}
             Lf={Lf}
             initialNotice={v5SignInNotice}
+            lang={lang}
             invitedBy={kxInviter || undefined}
             refKind={/^stk/i.test(v5StoredRef() || '') ? 'sticker' : null}
             startEmail={signInEmail}
@@ -6548,6 +6634,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             level={kxLevelFor(kxMe?.lifetime ?? 0).n}
             photoFix={photoFix}
             openTraveller={travDeep}
+            greet={!!kxInviter || (() => { try { return !!localStorage.getItem('kr8_greet'); } catch { return false; } })()}
             toast={showToast}
             onClose={() => { setTravDeep(false); setSheet(null); }}
             onSaved={(me) => {
@@ -6559,19 +6646,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onAfter={(what, no) => {
               if (what === 'share') { void kxShareInvite(no); return; }
               const wasNew = !!no && !v5CardWasRef.current;
-              if (wasNew) pushMoment('minted');   // 16 Nov dings: ask right after the card is minted
+              // onboarding v2: the dings ask waits until after the first hello (it already shows then), so nothing stands before the hello
               setSheet(null);
               // 0111: the check still comes right after the card photo, with a clear "Do it later" (nothing below waits for it)
               // 25 Nov open onboarding: a new card lands straight in the Feed; the face check waits until they reach for something social
               // 25 Nov: then the six-step profile builder (all skippable); closing it goes to the Feed (joinBuildRef)
-              if (what === 'verify' && OPEN_JOIN) { if (wasNew) { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('feed'); joinBuildRef.current = true; startBuild(); } return; }
+              if (what === 'verify' && OPEN_JOIN) { if (wasNew) { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('feed'); void startFirstRun(); } return; }   // onboarding v2: Feed + "Say hi", builder later
               if (what === 'verify') { afterVerifyRef.current = wasNew; setVerifyMode(wasNew ? 'signup' : 'me'); setTimeout(() => setSheet('verify'), 60); return; }
               if (what === 'reel') { markReelNudgeSeen(v5LastUid.current || v5Uid); pendingActionRef.current = null; kxPostAt(); return; }
               const next = pendingActionRef.current;
               pendingActionRef.current = null;
               if (next) setTimeout(() => next(), 60);
               else if (standRef.current) setTimeout(() => { setStandOpen(standRef.current); setSheet('ticket'); }, 60);   // the stand ticket comes first
-              else if (wasNew) { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('me'); startBuild(); }   // the minted screen already offered the first Reel; 25 Nov: then the six-step builder (all skippable)
+              else if (wasNew) { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('feed'); void startFirstRun(); }   // onboarding v2 (was: Me + builder); the minted screen already offered the first Reel; 25 Nov: then the six-step builder (all skippable)
             }}
           />
         )}
@@ -8424,7 +8511,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <GenderAskSheet L={L} toast={showToast}
             onSaved={(g, sh) => setV5Card((c) => (c ? { ...c, gender: g, show_gender: sh } : c))} />
         )}
-        {live && signedIn && !!v5Card && photoIntro && !ctaQuiet && !!(meProfile?.verified || v5Card?.verified) && isGenderV(v5Card.gender) && tab === 'feed' && !sheet && !goPlayer
+        {live && signedIn && !!v5Card && photoIntro && !ctaQuiet && !firstRun && !!(meProfile?.verified || v5Card?.verified) && isGenderV(v5Card.gender) && tab === 'feed' && !sheet && !goPlayer
           && !installAsking && !pushOptOpen && !buildOpen && !photoOpen && !ivMode && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
           <PhotoIntroSheet lang={lang} onClose={() => setPhotoIntro(false)} onGo={() => { setPhotoIntro(false); openPhotoSheet(); }} />
         )}
@@ -8456,7 +8543,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('me'); startBuild(); }   // 25 Nov: then the six-step builder
             }}
             onSent={() => setVerifyPending(true)}
-            onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); }}
+            onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); }}
             onFeed={() => { setSheet(null); setVerifyMode('me'); void loadMe(); if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); } setTab('feed'); }}
             onAddPhoto={() => setSheet('v5card')} />
         )}
@@ -8566,7 +8653,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <V5VerifySheet L={L} photo={v5Card.photo} errText={(e) => v5Msg(e)} mode="claim"
             onClose={() => { setClaimVerify(false); void loadMe(); }}
             onSent={() => setVerifyPending(true)}
-            onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); }}
+            onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); }}
             onAddPhoto={() => { setClaimVerify(false); setSheet('v5card'); }} />
         )}
         {sheet === 'claimed' && live && (
