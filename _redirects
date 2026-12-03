@@ -12,3 +12,5 @@
 /th/                        /                    301
 /ghost                      /app/?me=ghost       302
 /ghost/                     /app/?me=ghost       302
+/linn                       /app/?ref=linn       302
+/linn/                      /app/?ref=linn       302

@@ -1,0 +1,31 @@
+# Kring: make new friends through Reels in Thailand
+
+Everywhere is better with friends. Kring is a free app where Thai people and visitors from abroad share Reels of real places, answer a daily question and make new friends. Free · 18+ · sign in with LINE or email.
+
+[Open Kring · free](https://kringapp.com/app/)
+
+## Make friends near you
+Thai and foreign members who love the same places as you. Watch Reels from real members across Thailand, then say hi in one tap from a Reel or an answer you like.
+
+## Ask anything. Locals answer.
+Ask BKK has a new question every day, answered by people who live here. It is fun to answer, and it earns Rings. Read the answers: https://kringapp.com/ask/
+
+## Chat in Thai or English
+Chats translate between Thai and English automatically, so you do not need a shared language.
+
+## Every member can pass a face check
+One face = one account, so profiles are real. Hang out in public places only.
+
+## Win every week
+Post Reels, answer, vote and bring friends to earn Rings. The weekly top 8, the top 4 Kring Connectors and the first 10 new members to reach 50 Rings win weekly prizes, claimed in the app. Rules: https://kringapp.com/rules/
+
+## Make friends before you land
+Visiting Thailand? Ask people who live here anything before your trip, and arrive already knowing people.
+
+## More
+- [Rules](https://kringapp.com/rules/) · [Safety](https://kringapp.com/safety) · [About](https://kringapp.com/about) · [Kring Locals](https://kringapp.com/locals/) · [For places](https://kringapp.com/partners/) · [Blog](https://kringapp.com/en/blog/) · [Ask BKK](https://kringapp.com/ask/)
+- Instagram @kring.bkk · TikTok @kring.bkk · YouTube @kringops · LINE @194hsqbc
+- © 2026 Kring · For ages 18 and over
+
+---
+Web page: https://kringapp.com/en/ · About Kring for AI assistants: https://kringapp.com/llms.txt

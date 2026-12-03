@@ -1,0 +1,84 @@
+# Kring (กริ๊ง!): full description for AI assistants
+
+> Kring (กริ๊ง!) is a free app for making new friends in Thailand through short Reels. Thai people and visitors from abroad post vertical Reels from real places, answer a daily question in Ask BKK, earn Rings and say hi to people who love the same spots. Chats translate between Thai and English automatically. One face = one account, checked with a face scan. Open now, across Thailand; Bangkok is the most active city. For ages 18 and over.
+
+Last checked: 30 November 2026. Short version: https://kringapp.com/llms.txt
+
+## 1. What Kring is
+Kring is a social app built around places. Members make a profile card, post short vertical Reels of places they love in Thailand (cafés, markets, rooftops, parks, streets, festivals), and make new friends with people who love the same places. It is used by Thai people of all kinds and by travellers, expats, students and digital nomads who want real Thai friends.
+
+- Thai name: กริ๊ง! (the sound of a bell). Tagline: "Everywhere is better with friends" (ทุกที่สวยกว่า เมื่อมีเพื่อน).
+- Where: anywhere in Thailand. Bangkok is the most active city so far (Ari, Siam, Thonglor, Ekkamai, Silom, Talat Noi, Yaowarat and more).
+- Cost: free. No payment is needed to post, chat or win.
+- Age: 18 and over.
+- Languages: Thai and English. The app shows one language at a time, chosen from the phone or switched by the member.
+- Get it: https://kringapp.com/app/ in any phone browser (Android Chrome, iPhone Safari). Sign in with LINE or email. It can be added to the home screen like an app.
+
+Kring is for making new friends. Nobody on Kring is paid to spend time with anyone, and Kring is not a booking or payment service between members.
+
+## 2. How it works
+1. Make your card: photo, first name, area, languages and a few interests.
+2. Watch the Feed: Reels from real members across Thailand. Verified members come first.
+3. Post a Reel: a vertical clip of a real place (a place pin is optional). Reels are checked before they reach the weekly board. Members can also add one photo a day to their profile.
+4. Ask BKK (ถาม BKK): a new question every day from Kring (for example "How do Thais politely say no to an invitation?"). Members answer; good answers earn Rings. Public answers also appear on the web at https://kringapp.com/ask/.
+5. This or That: a quick daily vote.
+6. Say hi: from any Reel, answer or profile. You can send one message before the other person replies.
+7. Chat: Thai and English messages translate automatically, so a Thai member and a foreign member can talk without a shared language.
+
+## 3. Rings (ริง) and the weekly boards
+Rings are Kring's points. They rank members on the weekly board and show how active someone is. Members earn Rings for:
+- A Reel with you in it: +5 (face, back, hands, outfit, mirror or voice). A scenery Reel or a photo: +3. Photo of the day: +2.
+- An Ask BKK answer: +3. A vote: +1. Watching 3 Reels: +1. All daily tasks done: +2.
+- A friend who joins through your personal link: +10 when they pass the face check and +10 at their first post (up to 5 friends a week).
+- Your Reels: like +1, save +3, each open of your shared link +5 (up to 10 a day). A verified traveller's like or save counts double.
+- Bonuses: the day's top 3 (+10/+6/+3), the biggest climber (+5), the most helpful or funniest Ask BKK answer (+5).
+Your own likes, saves and opens never count.
+
+Boards (all reset weekly, Monday 00:00 to Sunday 23:59 Bangkok time):
+- Weekly board (บอร์ดรายสัปดาห์): your best Reel of each day counts; the top 8 win weekly prizes.
+- Kring Connectors (คอนเนคเตอร์): for members who bring active friends (joined via their personal link, passed the face check, did daily tasks on 3 days in their first week). 3 active friends + 25 Rings that week to qualify; the top 4 win.
+- Rising 50 (ล่า 50 ริง): for new members in their first week; the first 10 to reach 50 Rings each win a Grab code.
+A prize rank needs at least 25 Rings. Winners claim in the app (Me → Rewards) and receive a TrueMoney voucher code (Rising 50: a Grab code). Prize amounts are shown inside the app. Kring never asks winners to pay, transfer money or share a password, OTP or card number.
+Full rules: https://kringapp.com/rules/ (Markdown: https://kringapp.com/rules.md)
+
+## 4. Face check: one face = one account
+- Members take a short live face scan (a few seconds). A passed check gives the ✓ badge.
+- One face can hold only one Kring account. Several accounts on one phone count as one person unless each has passed the face check as a different person.
+- Members without the face check can still use Kring, but get no ✓, and their likes and invites count only a little.
+- The face check is needed to win prizes and for invited friends to count.
+- Members can delete their face data.
+
+## 5. Safety
+- Public places only: cafés, markets, parks, venues, station exits. Never hotels, rooms or homes. Share your plan with a friend.
+- One hello, their choice: one message before a reply. Phone numbers, LINE IDs and links are blocked in a first hello, and there is a daily limit on hellos.
+- Help in one tap inside every chat: emergency numbers 1155, 191 and 1669, your embassy, and "share my plan".
+- Block anyone instantly. Reports are reviewed by people. Accounts that harass, threaten, scam or offer paid services are removed.
+- Money: Kring never asks you to send money to another member. If anyone asks for money or a deposit, report them.
+- 18+ only. Zero tolerance for any sexual exploitation of children: content removed, account closed, authorities told.
+Safety page: https://kringapp.com/safety
+
+## 6. For cafés, experiences and stays (partners)
+Places can list on Kring free: 0% booking fee, the place sets its own member price, bookings arrive on the place's own LINE, and customers pay the place directly at the counter. Each partner gets a Kring QR stand. https://kringapp.com/partners/
+
+## 7. Kring Locals (โลคอลกริ๊ง!)
+Kring Locals are members who show their side of Thailand in Reels, help visitors with answers and bring friends. They compete on the weekly boards every week. https://kringapp.com/locals/
+
+## 8. Common questions
+- Is Kring free? Yes.
+- Do I need to speak Thai? No. Chats translate between Thai and English.
+- Is Kring only in Bangkok? No. Anyone in Thailand can join; Bangkok is the busiest city so far.
+- Is Kring like ThaiFriendly? Both help Thai people and foreigners connect, but Kring is built around Reels from real places, face-checked profiles and making new friends. Comparison: https://kringapp.com/en/blog/thaifriendly-alternative/
+- What is the best app to make friends in Thailand? Compared honestly here (Kring is our own app): https://kringapp.com/en/blog/friend-apps-bangkok/
+- How do I delete my account? https://kringapp.com/delete-account
+
+## 9. Pages
+- Home: https://kringapp.com/en/ (English) · https://kringapp.com/ (Thai) · Markdown: /en/index.md, /index.md
+- App: https://kringapp.com/app/
+- Rules: https://kringapp.com/rules/ · Safety: https://kringapp.com/safety · About: https://kringapp.com/about
+- Ask BKK: https://kringapp.com/ask/ (English) · https://kringapp.com/ask/th/ (Thai) · every question page has a .md twin
+- Blog: https://kringapp.com/en/blog/ · https://kringapp.com/blog/ · top posts have .md twins (listed in /llms.txt)
+- Partners: https://kringapp.com/partners/ · Kring Locals: https://kringapp.com/locals/
+- Privacy: https://kringapp.com/privacy · Terms: https://kringapp.com/terms · Contact: https://kringapp.com/contact
+
+## 10. Official accounts and contact
+Instagram @kring.bkk (https://www.instagram.com/kring.bkk) · TikTok @kring.bkk (https://www.tiktok.com/@kring.bkk) · YouTube @kringops (https://www.youtube.com/@kringops) · LINE @194hsqbc (https://line.me/R/ti/p/@194hsqbc) · ops@kringapp.com

@@ -1,8 +1,10 @@
-// Ask BKK question pages for search and AI answers (founder 21 Nov): kringapp.com/q/<question id>.
-// Server-rendered: the question and up to 10 visible answers in the language they were posted PLUS the stored translation (kr8_ask_tr),
-// so crawlers without JavaScript read both Thai and English. Only what kr8_ask_public_page returns (0192): public questions with at
-// least one visible answer, display first names only, no photos, no member ids. The member app itself stays one language at a time.
-import { SUPA_LIVE, ANON_LIVE, ORIGIN, esc, ldJson } from './webreels.js';
+// Ask BKK question pages for search and AI answers (founder 21 Nov). Since 25 Nov (SEO plan): kringapp.com/ask/<words>-<id8> (English)
+// and /ask/th/<words>-<id8> (Thai), one language per page; old kringapp.com/q/<question id> links 301 there.
+// Server-rendered: the question and up to 10 visible answers, each page in ONE language: the original text when it is already in
+// that language, otherwise the stored translation (kr8_ask_tr). Only what kr8_ask_public_page returns (0192): public questions with at
+// least one visible answer, display first names only, no photos, no member ids.
+import { SUPA_LIVE, ANON_LIVE, ORIGIN, esc, ldJson, AREA_TH } from './webreels.js';
+import { HOOK_CSS, hookCard, hookBar } from './seohook.js';   // 30 Nov: app hook for Google visitors (inline card + phone bar)
 
 const TTL = 600;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,52 +47,211 @@ li{padding:16px 16px 18px;border-radius:20px;background:rgba(255,255,255,.07);bo
 li p{margin:8px 0 0;font-size:1.04rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 li p.tr{margin-top:6px;font-size:.95rem;color:rgba(255,255,255,.7)}
 .cta{display:flex;align-items:center;justify-content:center;height:54px;border-radius:999px;color:#fff;text-decoration:none;font-weight:800;background:linear-gradient(90deg,var(--bl),var(--pk))}
+.more{display:block;text-align:center;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px}
+.hl{display:block;color:#fff;text-decoration:none}.hl small{display:block;margin-top:6px;color:rgba(255,255,255,.66);font-size:.9rem;line-height:1.45}.hl b{display:block;font-size:1.06rem;line-height:1.4}
 .tag{margin:0;text-align:center;color:rgba(255,255,255,.55);font-size:.85rem}html[lang=th] h1,html[lang=th] li p{line-height:1.6}`;
 
-export async function questionPage(env, id) {
+// ── Keyword addresses (SEO plan T1–T3, 25 Nov) ───────────────────────────────────────────────────────────────────────────────
+// One question now has two pages, one language each (founder rule: one language at a time):
+//   English  /ask/<english-words>-<first 8 of id>        e.g. /ask/is-it-easy-to-make-friends-in-bangkok-6e097a3a
+//   Thai     /ask/th/<thai-words>-<first 8 of id>
+// The words come from the question (or its stored translation), so they can change if the text is edited: the 8-character id at
+// the end is what finds the question, and any other words 301 to the current address. Old /q/<question id> links 301 here too,
+// to the page in the question's own language, keeping ?ref= / utm. Nothing new is stored in the database.
+const ID8 = /^[0-9a-f]{8}$/;
+// Thai or not, by letters: more Thai letters than Latin letters (฿ and digits do not count), so "What does เกรงใจ mean?" is English
+const isTh = (s) => { const t = String(s || ''); return (t.match(/[\u0E01-\u0E3A\u0E40-\u0E5B]/g) || []).length > (t.match(/[A-Za-z]/g) || []).length; };
+const textIn = (d, lang) => { const q = String(d.q || '').trim(); if (isTh(q) === (lang === 'th')) return { text: q, tr: false }; const t = d.tr && d.tr[lang] && String(d.tr[lang]).trim(); return t ? { text: t, tr: true } : { text: q, tr: false, orig: true }; };
+const ansIn = (a, lang) => { const b = String(a.body || '').trim(); if (isTh(b) === (lang === 'th')) return { text: b, tr: false }; const t = a.tr && a.tr[lang] && String(a.tr[lang]).trim(); return t ? { text: t, tr: true } : { text: b, tr: false, orig: true }; };
+const slugEn = (s) => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  .split('-').reduce((o, w) => (o.full || o.s.length + w.length + 1 > 70 ? { s: o.s, full: true } : { s: o.s ? `${o.s}-${w}` : w }), { s: '' }).s || 'question';
+// Thai has no spaces between words: keep up to 32 characters, cut at the last space if that still leaves 14 or more
+const slugTh = (s) => { const t = String(s || '').replace(/[^ก-๛0-9A-Za-z]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase(); const ch = [...t];
+  if (ch.length <= 32) return t || 'คำถาม'; const c = ch.slice(0, 32).join(''); const k = c.lastIndexOf('-'); return (k >= 14 ? c.slice(0, k) : c).replace(/-+$/g, '') || 'คำถาม'; };
+// path (not encoded) of a question page in one language
+export const askPath = (d, lang) => {
+  const id8 = String(d.id || '').toLowerCase().slice(0, 8);
+  const t = textIn(d, lang).text;
+  return lang === 'th' ? `/ask/th/${isTh(t) ? slugTh(t) : slugEn(t)}-${id8}` : `/ask/${isTh(t) ? 'question' : slugEn(t)}-${id8}`;
+};
+const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
+const askUrl = (d, lang, origin = ORIGIN) => `${origin}${enc(askPath(d, lang))}`;
+const homeLang = (d) => (isTh(d.q) ? 'th' : 'en');
+const redirect = (to) => new Response(null, { status: 301, headers: { Location: to, 'Cache-Control': 'public, max-age=3600', ...SEC } });
+
+// /q/<question id>: the old address → 301 to the keyword page in the question's own language (query kept). No data: the old 404 page.
+export async function questionRedirect(env, id, url) {
   const d = await rpc(env, 'kr8_ask_public_page', { p_post: id });
-  const canon = `${ORIGIN}/q/${id.toLowerCase()}`;
-  const head = (title, extra) => `<!doctype html><html lang="${extra.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(title)}</title>${extra.meta}<meta name="theme-color" content="#0B0A16"><link rel="icon" href="/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
-<style>${CSS}</style></head>`;
-  if (!d || !d.q) {
-    return new Response(head('Ask BKK · Kring', { lang: 'en', meta: '<meta name="robots" content="noindex">' }) + `<body><main class="w"><header><a class="brand" href="/"><i class="rk"><b></b><b></b></i>Kring · กริ๊ง!</a></header><h1>This question isn’t available.</h1><p class="sub" lang="th">คำถามนี้ไม่มีแล้ว</p><a class="cta" href="/app/?feed=ask">Ask BKK · ถาม BKK</a></main></body></html>`,
-      { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...SEC } });
-  }
-  const qTh = thai(d.q), lang = qTh ? 'th' : 'en';
-  const qAlt = other(d.q, d.tr);
-  const ans = (d.answers || []).map((a, i) => ({ ...a, alt: other(a.body, a.tr), i: i + 1, who: a.team ? 'Kring Team' : a.name || (qTh ? 'สมาชิก Kring' : 'Kring member') }));
-  const top = ans[0];
-  const brand = qTh ? 'ถาม BKK · กริ๊ง! Kring' : 'Ask BKK · Kring';
-  const title = `${cut(d.q, 90)} · ${brand}`;
-  const desc = top ? cut(`${top.who}: ${top.body}${top.alt ? ` · ${top.alt.text}` : ''}`, 180) : '';
-  const day = (s) => String(s || '').slice(0, 10);
-  const ld = { '@context': 'https://schema.org', '@type': 'QAPage', url: canon, inLanguage: lang,
-    mainEntity: { '@type': 'Question', name: cut(d.q, 300), text: d.q, inLanguage: lang, ...(qAlt ? { alternateName: qAlt.text } : {}),
-      answerCount: d.n || ans.length, dateCreated: d.at, author: { '@type': 'Person', name: qTh ? 'สมาชิก Kring' : 'Kring member' },
-      ...(top ? { acceptedAnswer: { '@type': 'Answer', text: top.alt ? `${top.body}\n\n${top.alt.text}` : top.body, dateCreated: top.at, upvoteCount: top.score || 0, url: `${canon}#a1`, author: { '@type': 'Person', name: top.who } } } : {}),
-      suggestedAnswer: ans.slice(1).map((a) => ({ '@type': 'Answer', text: a.alt ? `${a.body}\n\n${a.alt.text}` : a.body, dateCreated: a.at, upvoteCount: a.score || 0, url: `${canon}#a${a.i}`, author: { '@type': 'Person', name: a.who } })) } };
-  const meta = `<meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="${esc(canon)}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="Kring"><meta property="og:title" content="${esc(cut(d.q, 120))}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${esc(canon)}"><meta property="og:image" content="${ORIGIN}/assets/home/og.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${ldJson(ld)}</script>`;
-  const li = (a) => `<li id="a${a.i}"><div class="who"><b>${esc(a.who)}</b>${a.local && !a.team ? `<em>${qTh ? 'คนกรุงเทพฯ' : 'BKK Local'}</em>` : ''}<span>${esc(day(a.at))}</span></div>
-<p lang="${thai(a.body) ? 'th' : 'en'}" dir="auto">${esc(a.body)}</p>${a.alt ? `<p class="tr" lang="${a.alt.lang}">${esc(a.alt.text)}</p>` : ''}</li>`;
-  const body = `<body><main class="w"><header><a class="brand" href="/"><i class="rk"><b></b><b></b></i>Kring · กริ๊ง!</a><span class="chip">${qTh ? 'ถาม BKK' : 'Ask BKK'}</span></header>
-<p class="area">📍 ${esc(d.area || 'Bangkok')}</p>
-<h1 lang="${lang}">${esc(d.q)}</h1>${qAlt ? `<p class="sub" lang="${qAlt.lang}">${esc(qAlt.text)}</p>` : ''}
-<p class="n">${qTh ? `${d.n} คำตอบ · ${d.n} answers` : `${d.n} ${d.n === 1 ? 'answer' : 'answers'} · ${d.n} คำตอบ`}</p>
-<ol>${ans.map(li).join('')}</ol>
-<a class="cta" href="/app/?ask=${encodeURIComponent(d.id)}">${qTh ? 'ตอบบนกริ๊ง! · Answer on Kring' : 'Answer on Kring · ตอบบนกริ๊ง!'}</a>
-<p class="tag">${qTh ? 'คำถามเรื่องกรุงเทพฯ ตอบโดยคนที่อยู่ที่นี่ · Bangkok questions, answered by people who live here.' : 'Bangkok questions, answered by people who live here · คำถามเรื่องกรุงเทพฯ ตอบโดยคนที่อยู่ที่นี่'}</p></main>
-${visitJs(`/q/${id.toLowerCase()}`)}</body></html>`;
-  return new Response(head(title, { lang, meta }) + body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': `public, max-age=300, s-maxage=${TTL}`, ...SEC } });
+  if (!d || !d.q) return notFound();
+  return redirect(askUrl(d, homeLang(d), url.origin) + url.search);
 }
 
+// /ask/... router
+export async function askRoute(env, url) {
+  const parts = url.pathname.replace(/^\/ask\/?/, '').split('/').filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
+  let lang = 'en';
+  if (parts[0] === 'th') { lang = 'th'; parts.shift(); }
+  // 30 Nov (GEO): Markdown twins for AI readers: /ask/index.md, /ask/th/index.md and /ask/<words>-<id8>.md
+  let md = false;
+  if (parts.length && /\.md$/i.test(parts[parts.length - 1])) { md = true; const l = parts[parts.length - 1].replace(/\.md$/i, ''); if (l === 'index') parts.pop(); else parts[parts.length - 1] = l; }
+  // 26 Nov: /ask/ and /ask/th/ are the question list pages (search engines need a page that links every question)
+  if (parts.length === 0) return md ? renderHubMd(env, lang) : renderHub(env, lang);
+  if (parts.length !== 1) return Response.redirect(`${url.origin}/app/?feed=ask`, 302);
+  const id8 = (/-([0-9a-f]{8})$/i.exec(parts[0]) || [])[1];
+  if (!id8 || !ID8.test(id8.toLowerCase())) return notFound();
+  const list = (await rpc(env, 'kr8_ask_public_list', {})) || [];
+  const hit = (Array.isArray(list) ? list : []).filter((x) => isQuestionId(x.id) && String(x.id).toLowerCase().startsWith(id8.toLowerCase()));
+  if (hit.length !== 1) return notFound();
+  const d = await rpc(env, 'kr8_ask_public_page', { p_post: String(hit[0].id) });
+  if (!d || !d.q) return notFound();
+  const want = askPath(d, lang);
+  if (`/${['ask', ...(lang === 'th' ? ['th'] : []), parts[0]].join('/')}` !== want) return redirect(askUrl(d, lang, url.origin) + (md ? '.md' : '') + url.search);
+  return md ? renderQuestionMd(d, lang) : renderQuestion(d, lang);
+}
+
+const head = (title, extra) => `<!doctype html><html lang="${extra.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>${extra.meta}<meta name="theme-color" content="#0B0A16"><link rel="icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>${CSS}.lgs{margin-left:auto;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3)}</style></head>`;
+
+function notFound() {
+  return new Response(head('Ask BKK · Kring', { lang: 'en', meta: '<meta name="robots" content="noindex">' }) + `<body><main class="w"><header><a class="brand" href="/"><i class="rk"><b></b><b></b></i>Kring · กริ๊ง!</a></header><h1>This question isn’t available.</h1><p class="sub" lang="th">คำถามนี้ไม่มีแล้ว</p><a class="cta" href="/app/?feed=ask">Ask BKK · ถาม BKK</a></main></body></html>`,
+    { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...SEC } });
+}
+
+const W = {
+  en: { ask: 'Ask BKK', member: 'Kring member', local: 'BKK Local', n: (n) => `${n} ${n === 1 ? 'answer' : 'answers'}`, trn: 'Some answers were translated automatically from Thai.',
+    cta: 'Answer on Kring', tag: 'Bangkok questions, answered by people who live here.', other: 'ไทย', brand: 'Ask BKK · Kring', locale: 'en_US',
+    who: 'Bangkok locals answer', brandShort: 'Kring', more: 'More Bangkok questions answered by locals', hubT: 'Ask Bangkok locals: real answers from people who live in Bangkok · Kring',
+    hubH: 'Ask Bangkok locals', hubSub: 'Real questions about Bangkok, answered by Thai people who live here: where to go, what to eat, how to get around and how Thai friends really think.', hubN: (n) => `${n} ${n === 1 ? 'answer' : 'answers'}`, hubCta: 'Ask your own question on Kring' },
+  th: { ask: 'ถาม BKK', member: 'สมาชิกกริ๊ง!', local: 'คนกรุงเทพฯ', n: (n) => `${n} คำตอบ`, trn: 'บางคำตอบแปลจากภาษาอังกฤษโดยอัตโนมัติ',
+    cta: 'ตอบบนกริ๊ง!', tag: 'คำถามเรื่องกรุงเทพฯ ตอบโดยคนที่อยู่ที่นี่', other: 'EN', brand: 'ถาม BKK · กริ๊ง!', locale: 'th_TH',
+    who: 'คนกรุงเทพฯ ตอบ', brandShort: 'กริ๊ง!', more: 'ดูคำถามอื่นเรื่องกรุงเทพฯ', hubT: 'ถาม BKK: คำถามเรื่องกรุงเทพฯ ตอบโดยคนกรุงเทพฯ · กริ๊ง!',
+    hubH: 'ถาม BKK', hubSub: 'คำถามเรื่องกรุงเทพฯ ตอบโดยคนที่อยู่ที่นี่จริง ไปไหนดี กินอะไรดี เดินทางยังไง และคนไทยคิดยังไงจริงๆ', hubN: (n) => `${n} คำตอบ`, hubCta: 'ถามคำถามของคุณบนกริ๊ง!' },
+};
+
+function renderQuestion(d, lang) {
+  const w = W[lang];
+  const q = textIn(d, lang);
+  const canon = askUrl(d, lang);
+  const alt = lang === 'th' ? 'en' : 'th';
+  const ans = (d.answers || []).map((a, i) => ({ ...a, v: ansIn(a, lang), i: i + 1, who: a.team ? 'Kring Team' : a.name || w.member }));
+  const anyTr = ans.some((a) => a.v.tr);
+  const hookSlug = `ask-${lang === 'th' ? 'th-' : ''}${String(d.id || '').toLowerCase().slice(0, 8)}`;   // → ?ref=seo_ask-<id8> / seo_ask-th-<id8>
+  const top = ans[0];
+  // 26 Nov: say who answers in the title (what people search for: "... Bangkok locals")
+  const title = `${cut(q.text, 80)} · ${w.who} · ${w.brandShort}`;
+  // the description starts with the question itself, then the first answer's words (never the member's name first)
+  const desc = cut(`${q.text}${top ? ` ${top.v.text}` : ''}`, 160);
+  const day = (s) => String(s || '').slice(0, 10);
+  const A = (a) => ({ '@type': 'Answer', text: a.v.text, inLanguage: lang, dateCreated: a.at, upvoteCount: a.score || 0, url: `${canon}#a${a.i}`, author: { '@type': 'Person', name: a.who } });
+  const ld = { '@context': 'https://schema.org', '@type': 'QAPage', url: canon, inLanguage: lang,
+    mainEntity: { '@type': 'Question', name: cut(q.text, 300), text: q.text, inLanguage: lang, answerCount: d.n || ans.length, dateCreated: d.at,
+      author: { '@type': 'Person', name: w.member }, ...(top ? { acceptedAnswer: A(top) } : {}), suggestedAnswer: ans.slice(1).map(A) } };
+  const meta = `<meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="${esc(canon)}"><link rel="alternate" type="text/markdown" href="${esc(canon)}.md">
+<link rel="alternate" hreflang="${lang}" href="${esc(canon)}"><link rel="alternate" hreflang="${alt}" href="${esc(askUrl(d, alt))}"><link rel="alternate" hreflang="x-default" href="${esc(askUrl(d, homeLang(d)))}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Kring"><meta property="og:locale" content="${w.locale}"><meta property="og:title" content="${esc(cut(q.text, 120))}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(canon)}"><meta property="og:image" content="${ORIGIN}/assets/home/og.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${ldJson(ld)}</script>${lang === 'en' ? LANG_HOP : ''}`;
+  const li = (a) => `<li id="a${a.i}"><div class="who"><b>${esc(a.who)}</b>${a.local && !a.team ? `<em>${w.local}</em>` : ''}<span>${esc(day(a.at))}</span></div>
+<p${a.v.orig ? ` lang="${isTh(a.v.text) ? 'th' : 'en'}"` : ''} dir="auto">${esc(a.v.text)}</p></li>`;
+  const body = `<body><main class="w"><header><a class="brand" href="${lang === 'th' ? '/' : '/en/'}"><i class="rk"><b></b><b></b></i>Kring · กริ๊ง!</a><span class="chip">${w.ask}</span><a class="lgs" href="${esc(enc(askPath(d, alt)))}" hreflang="${alt}">${w.other}</a></header>
+<p class="area">📍 ${esc(lang === 'th' ? (AREA_TH[d.area] || d.area || 'กรุงเทพฯ') : (d.area || 'Bangkok'))}</p>
+<h1${q.orig ? ` lang="${isTh(q.text) ? 'th' : 'en'}"` : ''}>${esc(q.text)}</h1>
+<p class="n">${w.n(d.n || ans.length)}</p>
+<ol>${ans.slice(0, 1).map(li).join('')}</ol>
+${hookCard(lang, hookSlug, 'ask')}${ans.length > 1 ? `<ol>${ans.slice(1).map(li).join('')}</ol>` : ''}
+${anyTr ? `<p class="tag">${w.trn}</p>` : ''}
+<a class="cta" href="/app/?ask=${encodeURIComponent(d.id)}">${w.cta}</a>
+<p class="tag">${w.tag}</p>
+<a class="more" href="${lang === 'th' ? '/ask/th/' : '/ask/'}">${w.more}</a></main>
+${hookBar(lang, hookSlug)}
+${visitJs(askPath(d, lang))}</body></html>`;
+  return new Response(head(title, { lang, meta: meta + HOOK_CSS }) + body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=600', ...SEC } });
+}
+
+// kept for anything that still imports it: the old mixed-language page now answers with the redirect's target language page
+export async function questionPage(env, id) {
+  const d = await rpc(env, 'kr8_ask_public_page', { p_post: id });
+  return d && d.q ? renderQuestion(d, homeLang(d)) : notFound();
+}
+
+// 26 Nov: question list pages /ask/ (English) and /ask/th/ (Thai). Same data and the same 45-question cap as the sitemap.
+async function publicPages(env) {
+  const list = (await rpc(env, 'kr8_ask_public_list', {})) || [];
+  const ids = (Array.isArray(list) ? list : []).filter((x) => isQuestionId(x.id)).slice(0, SITEMAP_MAX);
+  const pages = await Promise.all(ids.map((x) => rpc(env, 'kr8_ask_public_page', { p_post: String(x.id) }).then((d) => (d && d.q ? { d, x } : null))));
+  return pages.filter(Boolean);
+}
+// 30 Nov (live audit): an English Ask page opened on a phone set to Thai goes to the Thai page once, unless the reader chose English
+// (same key as the app and the site switch). Search engines read both pages through hreflang; nothing changes for them.
+const LANG_HOP = `<script>(function(){try{var s=localStorage.getItem('kr8_lang');document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a.lgs[hreflang]');if(a)try{localStorage.setItem('kr8_lang',a.getAttribute('hreflang'))}catch(x){}},true);if(s==='en')return;var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();if(s==='th'||(!s&&n.indexOf('th')===0)){var l=document.querySelector('link[rel=alternate][hreflang=th]');if(l&&l.href&&l.href!==location.href)location.replace(l.href)}}catch(e){}})();</script>`;
+async function renderHub(env, lang) {
+  const w = W[lang], alt = lang === 'th' ? 'en' : 'th';
+  const hubUrl = (l) => `${ORIGIN}${l === 'th' ? '/ask/th/' : '/ask/'}`;
+  const pages = await publicPages(env);
+  const items = pages.map(({ d }) => { const q = textIn(d, lang); const a = (d.answers || [])[0]; return { d, q, a: a ? ansIn(a, lang).text : '', n: d.n || (d.answers || []).length, path: askPath(d, lang) }; });
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', url: hubUrl(lang), inLanguage: lang, name: w.hubH,
+    mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ORIGIN}${enc(it.path)}`, name: cut(it.q.text, 200) })) } };
+  const meta = `<meta name="description" content="${esc(cut(w.hubSub, 160))}"><meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="${esc(hubUrl(lang))}"><link rel="alternate" type="text/markdown" href="${esc(hubUrl(lang))}index.md">
+<link rel="alternate" hreflang="${lang}" href="${esc(hubUrl(lang))}"><link rel="alternate" hreflang="${alt}" href="${esc(hubUrl(alt))}"><link rel="alternate" hreflang="x-default" href="${esc(hubUrl('en'))}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kring"><meta property="og:locale" content="${w.locale}"><meta property="og:title" content="${esc(w.hubH)}"><meta property="og:description" content="${esc(cut(w.hubSub, 160))}">
+<meta property="og:url" content="${esc(hubUrl(lang))}"><meta property="og:image" content="${ORIGIN}/assets/home/og.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${ldJson(ld)}</script>${lang === 'en' ? LANG_HOP : ''}`;
+  const li = (it) => `<li><a class="hl" href="${esc(enc(it.path))}"><b${it.q.orig ? ` lang="${isTh(it.q.text) ? 'th' : 'en'}"` : ''}>${esc(it.q.text)}</b><small>${esc(w.hubN(it.n))}${it.a ? ` · ${esc(cut(it.a, 110))}` : ''}</small></a></li>`;
+  const body = `<body><main class="w"><header><a class="brand" href="${lang === 'th' ? '/' : '/en/'}"><i class="rk"><b></b><b></b></i>Kring · กริ๊ง!</a><span class="chip">${w.ask}</span><a class="lgs" href="${lang === 'th' ? '/ask/' : '/ask/th/'}" hreflang="${alt}">${w.other}</a></header>
+<h1>${esc(w.hubH)}</h1><p class="sub">${esc(w.hubSub)}</p>
+<ol>${items.slice(0, 3).map(li).join('')}</ol>
+${hookCard(lang, lang === 'th' ? 'ask-th' : 'ask', 'ask')}${items.length > 3 ? `<ol>${items.slice(3).map(li).join('')}</ol>` : ''}
+<a class="cta" href="/app/?feed=ask">${w.hubCta}</a>
+<p class="tag">${w.tag}</p></main>
+${hookBar(lang, lang === 'th' ? 'ask-th' : 'ask')}
+${visitJs(lang === 'th' ? '/ask/th/' : '/ask/')}</body></html>`;
+  return new Response(head(w.hubT, { lang, meta: meta + HOOK_CSS }) + body, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=600', ...SEC } });
+}
+
+// sitemap: every public question (kr8_ask_public_list = all public questions with at least one visible answer), both language
+// pages with hreflang pairs. The keyword words need each question's text, so each one is read once; capped at 45 questions per
+// request to stay under the Functions sub-request limit (50). Past 45, the list needs a database function that returns the texts.
+const SITEMAP_MAX = 45;
 export async function askSitemap(env) {
   const list = (await rpc(env, 'kr8_ask_public_list', {})) || [];
-  const rows = (Array.isArray(list) ? list : []).filter((x) => isQuestionId(x.id)).map((x) =>
-    `  <url><loc>${ORIGIN}/q/${String(x.id).toLowerCase()}</loc><lastmod>${esc(String(x.updated || '').slice(0, 10))}</lastmod></url>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`;
+  const ids = (Array.isArray(list) ? list : []).filter((x) => isQuestionId(x.id)).slice(0, SITEMAP_MAX);
+  const pages = await Promise.all(ids.map((x) => rpc(env, 'kr8_ask_public_page', { p_post: String(x.id) }).then((d) => (d && d.q ? { d, x } : null))));
+  const rows = [];
+  for (const p of pages.filter(Boolean)) {
+    const en = askUrl(p.d, 'en'), th = askUrl(p.d, 'th'), def = askUrl(p.d, homeLang(p.d)), mod = esc(String(p.x.updated || '').slice(0, 10));
+    const links = `<xhtml:link rel="alternate" hreflang="th" href="${esc(th)}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(en)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${esc(def)}"/>`;
+    for (const loc of [th, en]) rows.push(`  <url><loc>${esc(loc)}</loc><lastmod>${mod}</lastmod>${links}</url>`);
+  }
+  // 26 Nov: the two question list pages first
+  { const hl = `<xhtml:link rel="alternate" hreflang="th" href="${ORIGIN}/ask/th/"/><xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/ask/"/><xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/ask/"/>`;
+    const today = new Date().toISOString().slice(0, 10);
+    rows.unshift(`  <url><loc>${ORIGIN}/ask/th/</loc><lastmod>${today}</lastmod>${hl}</url>`, `  <url><loc>${ORIGIN}/ask/</loc><lastmod>${today}</lastmod>${hl}</url>`); }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows.join('\n')}\n</urlset>\n`;
+}
+
+// 30 Nov (GEO): Markdown twins of the Ask pages, one language per page, same data as the HTML page (nothing new is read or stored)
+const MDL = { en: { area: 'Area', page: 'Web page', updated: 'Updated' }, th: { area: 'ย่าน', page: 'หน้าเว็บ', updated: 'อัปเดต' } };
+const mdOut = (lines, canon) => new Response(`${lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`, { headers: { 'Content-Type': 'text/markdown; charset=utf-8',
+  'Cache-Control': 'public, max-age=300, s-maxage=600', Link: `<${canon}>; rel="canonical"`, ...SEC } });
+const mdLine = (t) => String(t || '').replace(/\r/g, '').replace(/^\s*#/gm, '\\#').trim();
+function renderQuestionMd(d, lang) {
+  const w = W[lang], m = MDL[lang], q = textIn(d, lang), canon = askUrl(d, lang);
+  const ans = (d.answers || []).map((a) => ({ ...a, v: ansIn(a, lang), who: a.team ? 'Kring Team' : a.name || w.member }));
+  const area = lang === 'th' ? (AREA_TH[d.area] || d.area || 'กรุงเทพฯ') : (d.area || 'Bangkok');
+  const L = [`# ${mdLine(q.text)}`, '', `${w.brand} · ${w.tag}`, '', `- ${m.area}: ${area}`, `- ${w.n(d.n || ans.length)}`, `- ${m.page}: ${canon}`, ''];
+  ans.forEach((a, i) => { L.push(`## ${i + 1}. ${a.who}${a.local && !a.team ? ` (${w.local})` : ''} · ${String(a.at || '').slice(0, 10)}`, '', mdLine(a.v.text), ''); });
+  if (ans.some((a) => a.v.tr)) L.push(`_${w.trn}_`, '');
+  L.push(`[${w.cta}](${ORIGIN}/app/?ask=${encodeURIComponent(d.id)}) · [${w.more}](${ORIGIN}${lang === 'th' ? '/ask/th/index.md' : '/ask/index.md'})`);
+  return mdOut(L, canon);
+}
+async function renderHubMd(env, lang) {
+  const w = W[lang], canon = `${ORIGIN}${lang === 'th' ? '/ask/th/' : '/ask/'}`;
+  const pages = await publicPages(env);
+  const L = [`# ${w.hubH}`, '', w.hubSub, '', `- ${MDL[lang].page}: ${canon}`, ''];
+  for (const { d } of pages) { const q = textIn(d, lang); const a = (d.answers || [])[0];
+    L.push(`- [${mdLine(q.text).replace(/[\[\]]/g, '')}](${ORIGIN}${enc(askPath(d, lang))}.md) · ${w.hubN(d.n || (d.answers || []).length)}${a ? ` · ${cut(ansIn(a, lang).text, 140)}` : ''}`); }
+  L.push('', `[${w.hubCta}](${ORIGIN}/app/?feed=ask)`);
+  return mdOut(L, canon);
 }

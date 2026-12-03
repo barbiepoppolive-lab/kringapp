@@ -2,14 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://kringapp.com/blog/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <xhtml:link rel="alternate" hreflang="th" href="https://kringapp.com/blog/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kringapp.com/en/blog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kringapp.com/blog/"/>
   </url>
   <url>
     <loc>https://kringapp.com/en/blog/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <xhtml:link rel="alternate" hreflang="th" href="https://kringapp.com/blog/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kringapp.com/en/blog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kringapp.com/blog/"/>
@@ -41,6 +41,20 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://kringapp.com/blog/friend-apps-bangkok/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://kringapp.com/en/blog/friend-apps-bangkok/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kringapp.com/blog/friend-apps-bangkok/"/>
+  </url>
+  <url>
+    <loc>https://kringapp.com/blog/thaifriendly-alternative/</loc>
+    <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="th" href="https://kringapp.com/blog/thaifriendly-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kringapp.com/en/blog/thaifriendly-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kringapp.com/blog/thaifriendly-alternative/"/>
+  </url>
+  <url>
+    <loc>https://kringapp.com/en/blog/thaifriendly-alternative/</loc>
+    <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="th" href="https://kringapp.com/blog/thaifriendly-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kringapp.com/en/blog/thaifriendly-alternative/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kringapp.com/blog/thaifriendly-alternative/"/>
   </url>
   <url>
     <loc>https://kringapp.com/blog/solo-travel-bangkok/</loc>

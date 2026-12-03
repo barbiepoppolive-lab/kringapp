@@ -1,25 +1,59 @@
-# Kring (กริ๊ง!) Bangkok
+# Kring (กริ๊ง!)
 
-> Kring (กริ๊ง!) is Bangkok's people app, opening 1 December 2026. People who live in Bangkok and people visiting make a card, post short Reels tagged at real Bangkok places, talk to each other and make new friends. Travellers can ask people who live here for itinerary ideas and insider places. Thai or English, with built-in chat translation. Free to use.
+> Kring (กริ๊ง!) is a free app for making new friends in Thailand through short Reels. Thai people and visitors from abroad post vertical Reels from real places, answer a daily question in Ask BKK, earn Rings and say hi to people who love the same spots. Chats translate between Thai and English automatically. Every member can pass a face check (one face = one account), so profiles are real. Open now, across Thailand; Bangkok is the most active city. For ages 18 and over.
 
-- Website: https://kringapp.com/ (English: https://kringapp.com/en/ · Thai: https://kringapp.com/)
-- App (web, Android and iPhone browsers): https://kringapp.com/app/
-- Areas: all of Bangkok, most active in Ari, Siam, Thonglor, Ekkamai and Silom.
-- Kring Locals: people who post Reels of their Bangkok; the top 8 of each week's ranking win prizes (rules: https://kringapp.com/rules/).
-- Cafés, experiences and stays can list free: https://kringapp.com/partners/
-- Safety: people always meet in public places, never private addresses.
+Last checked: 30 November 2026. Full version with every rule: https://kringapp.com/llms-full.txt
+
+## Quick facts
+- Name: Kring, written กริ๊ง! in Thai (say "kring", like a bell). Website: https://kringapp.com/ (Thai) and https://kringapp.com/en/ (English).
+- App: https://kringapp.com/app/ runs in any phone browser (Android and iPhone). Sign in with LINE or email. Free. 18+.
+- Who it is for: Thai people who want new friends, and travellers, expats and students in Thailand who want Thai friends.
+- What you do: post Reels (รีล) of places you love, answer Ask BKK (ถาม BKK), vote in This or That, say hi, chat.
+- Rings (ริง): points for Reels, answers, votes, daily tasks and inviting friends. Rings rank the weekly board (บอร์ดรายสัปดาห์); the weekly top 8 win prizes, plus the top 4 Kring Connectors (คอนเนคเตอร์) and Rising 50 (ล่า 50 ริง) for new members. Weekly prizes are claimed in the app.
+- Trust: face check, one account per person, public places only, first hello cannot carry phone numbers or links, block and report in one tap.
+- Language: Thai or English; chat translation is built in, so no shared language is needed.
 
 ## Key pages
-- [About Kring](https://kringapp.com/about)
+- [Home (English)](https://kringapp.com/en/): [Markdown](https://kringapp.com/en/index.md)
+- [หน้าแรก (Thai home)](https://kringapp.com/): [Markdown](https://kringapp.com/index.md)
+- [Rules: Rings, weekly board, Connectors, Rising 50, fair play](https://kringapp.com/rules/): [Markdown](https://kringapp.com/rules.md)
 - [Safety](https://kringapp.com/safety)
-- [Terms](https://kringapp.com/terms)
-- [Privacy](https://kringapp.com/privacy)
-- [Partner terms (cafés and venues)](https://kringapp.com/partner-terms)
-- [Contact](https://kringapp.com/contact)
-- [Blog (English): making friends and things to do in Bangkok](https://kringapp.com/en/blog/)
-- [บล็อก (Thai)](https://kringapp.com/blog/)
+- [About Kring](https://kringapp.com/about)
+- [Kring Locals (โลคอลกริ๊ง!): post Reels, win every week](https://kringapp.com/locals/)
+- [Partners: cafés, experiences and stays list free](https://kringapp.com/partners/)
+- [Ask BKK: questions answered by people who live in Thailand](https://kringapp.com/ask/): [Markdown](https://kringapp.com/ask/index.md) · [ถาม BKK (Thai)](https://kringapp.com/ask/th/)
+- [Blog (English)](https://kringapp.com/en/blog/) · [บล็อก (Thai)](https://kringapp.com/blog/)
+- [Privacy](https://kringapp.com/privacy) · [Terms](https://kringapp.com/terms) · [Delete account](https://kringapp.com/delete-account) · [Contact](https://kringapp.com/contact)
 
-## Social
-- Instagram: https://www.instagram.com/kring.bkk/
+## Blog (Markdown twins, English)
+- [Kring vs ThaiFriendly: an app for friends](https://kringapp.com/en/blog/thaifriendly-alternative.md)
+- [Best apps to make friends in Bangkok, compared honestly](https://kringapp.com/en/blog/friend-apps-bangkok.md)
+- [How to make friends in Bangkok as a working adult](https://kringapp.com/en/blog/make-friends-bangkok.md)
+- [Making Thai friends: etiquette that helps](https://kringapp.com/en/blog/thai-friends-etiquette.md)
+- [Solo travel in Bangkok](https://kringapp.com/en/blog/solo-travel-bangkok.md)
+- [Things to do alone in Bangkok](https://kringapp.com/en/blog/things-to-do-alone-bangkok.md)
+- [An expat's first month in Bangkok](https://kringapp.com/en/blog/expat-first-month-bangkok.md)
+- [Weekend activities with friends](https://kringapp.com/en/blog/weekend-activities-friends.md)
+- [Free Bangkok with friends](https://kringapp.com/en/blog/free-bangkok-with-friends.md)
+- [Song Wat, Bangkok's coolest street](https://kringapp.com/en/blog/song-wat-coolest-street-2026.md)
+- Thai versions: same names under https://kringapp.com/blog/<name>.md
+
+## Ask BKK (Markdown twins, English)
+- [Why do Thai people have nicknames?](https://kringapp.com/ask/whats-the-story-behind-your-nickname-why-do-thai-people-give-nicknames-5b555b88.md)
+- [How do Thais politely say no to an invitation?](https://kringapp.com/ask/how-do-thais-politely-say-no-to-an-invitation-without-actually-saying-fd5fb8d9.md)
+- [First visit to a Thai friend's family home: what to bring](https://kringapp.com/ask/first-time-going-to-a-thai-friends-home-and-their-family-will-be-there-f7a23088.md)
+- [What does kreng jai (เกรงใจ) look like in everyday life?](https://kringapp.com/ask/what-does-kreng-jai-look-like-in-everyday-life-a-real-example-from-f9fc40e1.md)
+- [A full day in Bangkok on 500 baht](https://kringapp.com/ask/with-a-500-baht-budget-you-can-explore-bangkok-all-day-if-you-know-91b289d5.md)
+- [Which Thai word sounds cutest from a foreigner?](https://kringapp.com/ask/which-thai-word-sounds-the-cutest-when-a-foreigner-says-it-and-why-5f8e1672.md)
+- [What do foreigners do in Thailand that is actually rude?](https://kringapp.com/ask/what-is-one-thing-foreigners-do-in-thailand-all-the-time-that-is-6e097a3a.md)
+- [Best spot to watch Vijit Chao Phraya fireworks](https://kringapp.com/ask/where-is-the-best-spot-to-watch-vijit-chao-phraya-and-get-the-clearest-16158b11.md)
+- [Motorbike taxi or GrabBike?](https://kringapp.com/ask/between-a-motorbike-taxi-and-grabbike-which-one-would-you-call-c4528ffb.md)
+- [Living alone in Bangkok on 20,000 baht a month](https://kringapp.com/ask/20-000-a-month-living-alone-in-bangkok-can-you-survive-41aeef4f.md)
+- Every Ask page has a twin: add .md to its address.
+
+## Official accounts
+- Instagram: https://www.instagram.com/kring.bkk
 - TikTok: https://www.tiktok.com/@kring.bkk
+- YouTube: https://www.youtube.com/@kringops
 - LINE: https://line.me/R/ti/p/@194hsqbc
+- Email: ops@kringapp.com

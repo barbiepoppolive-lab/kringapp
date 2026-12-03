@@ -91,3 +91,8 @@
   Content-Type: application/octet-stream
   Content-Disposition: inline
   Cache-Control: public, max-age=2592000
+
+# Social post images: read by our own tooling from other origins (24 Nov)
+/app/media/social/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400

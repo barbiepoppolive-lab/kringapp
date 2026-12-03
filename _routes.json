@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": ["/app/assets/*", "/app/fonts/*", "/app/media/*", "/assets/*", "/fonts/*", "/icon-192.png", "/icon-48.png", "/icon-512.png", "/icon-maskable-512.png", "/kring-icon.svg", "/manifest.json"]
+}

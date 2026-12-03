@@ -4,11 +4,11 @@
 <meta charset="utf-8"/>
 <script>/* Kring language: ?lang= > saved choice > phone language (th* = Thai) > English. Same key as the app. Thai lives at /, English at /en/. */(function(){try{var P='en',S=location.search,q=(new URLSearchParams(S).get('lang')||'').toLowerCase(),l=null;if(q==='th'||q==='en'){l=q;try{localStorage.setItem('kr8_lang',q)}catch(e){}}else{try{l=localStorage.getItem('kr8_lang')}catch(e){}if(P==='en')l='en'}if(l!=='th'&&l!=='en'){if(navigator.webdriver||/bot|crawl|spider|facebookexternalhit|line-poker|preview|lighthouse|slurp/i.test(navigator.userAgent))return;var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];l=String(n[0]||'').toLowerCase().indexOf('th')===0?'th':'en'}if(l!==P)location.replace((l==='en'?'/en/':'/')+S+location.hash)}catch(e){}})();</script>
 <script>/* js flag early; if the main script never arrives, drop it after 4 s so nothing stays hidden */document.documentElement.classList.add('js','hl');setTimeout(function(){if(!window.__krOK)document.documentElement.classList.remove('js')},4000);</script>
-<script>/* opening rings (founder 21 Nov): every fresh load of the home page, rings clink and lock at ~1.1 s, tap anywhere skips, the page loads underneath. Not replayed when coming back to home from inside the site (or by Back) within 60 s. Never with reduced motion. ?noop=1 skips */(function(){var H=document.documentElement;try{window.__opT0=performance.now();if(/[?&]noop=/.test(location.search))return;if(!/^\/(en\/)?(index\.html)?$/.test(location.pathname))return;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}var t=0;try{t=+sessionStorage.getItem('kr_op_t')||0}catch(e){}var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],ty=n&&n.type,inn=document.referrer&&document.referrer.indexOf(location.origin)===0;if(ty!=='reload'&&(inn||ty==='back_forward')&&Date.now()-t<60000)return;H.classList.add('opon')}catch(e){H.classList.add('opon')}})();</script>
+
 <meta content="notranslate" name="google"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>Kring · Make new friends in Bangkok | Bangkok's people app</title>
-<meta content="Kring is the app for making new friends in Bangkok, for locals, expats and travellers. Post Reels at real places and talk to people who live here." name="description"/>
+<title>Kring · Make new friends through Reels in Thailand</title>
+<meta content="Make new friends in Thailand on Kring. Watch Reels from real people, say hi and chat in Thai or English with built-in translation. Free, 18+." name="description"/>
 <link href="https://kringapp.com/en/" rel="canonical"/>
 <link href="https://kringapp.com/" hreflang="th" rel="alternate"/>
 <link href="https://kringapp.com/en/" hreflang="en" rel="alternate"/>
@@ -17,192 +17,93 @@
 <meta content="website" property="og:type"/><meta content="Kring" property="og:site_name"/>
 <meta content="en_US" property="og:locale"/>
 <meta content="https://kringapp.com/en/" property="og:url"/>
-<meta content="Kring · Bangkok is more beautiful with friends" property="og:title"/>
-<meta content="Make a card. Post a Reel. Make new friends. Free · 18+." property="og:description"/>
-<meta content="https://kringapp.com/assets/neon/og-en.jpg" property="og:image"/>
+<meta content="Kring · Make new friends through Reels" property="og:title"/>
+<meta content="Watch Reels from real people. Say hi. Make new friends. Free · 18+." property="og:description"/>
+<meta content="https://kringapp.com/assets/home/og3-en.jpg" property="og:image"/>
 <meta content="image/jpeg" property="og:image:type"/>
 <meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/>
-<meta content="https://kringapp.com/assets/neon/og-en-sq.jpg" property="og:image"/>
+<meta content="https://kringapp.com/assets/home/og3-en-sq.jpg" property="og:image"/>
 <meta content="600" property="og:image:width"/>
 <meta content="600" property="og:image:height"/>
-<meta content="Friends watching fireworks at Rama VIII Bridge, Bangkok" property="og:image:alt"/>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kringapp.com/#org","name":"Kring","alternateName":["กริ๊ง!","Kring Bangkok"],"url":"https://kringapp.com/","logo":"https://kringapp.com/icon-512.png","slogan":"Bangkok is more beautiful with friends.","areaServed":{"@type":"City","name":"Bangkok"},"knowsLanguage":["th","en"],"sameAs":["https://www.instagram.com/kring.bkk/","https://www.tiktok.com/@kring.bkk","https://www.youtube.com/@kringops","https://line.me/R/ti/p/@194hsqbc"],"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://kringapp.com/contact","availableLanguage":["th","en"]}},{"@type":"WebSite","@id":"https://kringapp.com/#web","url":"https://kringapp.com/","name":"Kring","alternateName":"กริ๊ง!","inLanguage":["th","en"],"publisher":{"@id":"https://kringapp.com/#org"}},{"@type":"MobileApplication","@id":"https://kringapp.com/#app","name":"Kring (กริ๊ง!)","alternateName":["Kring","กริ๊ง!","Kring Bangkok"],"url":"https://kringapp.com/app/","image":"https://kringapp.com/icon-512.png","browserRequirements":"Requires JavaScript. Works in Android and iPhone browsers; can be added to the home screen.","description":"Bangkok's people app: make your card, post Reels tagged at real places and make new friends. Thai and English.","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Android, iOS, Web","inLanguage":["th","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"THB"},"publisher":{"@id":"https://kringapp.com/#org"}}]}</script>
+<meta content="Four friends laughing on the Chao Phraya riverside in Bangkok at dusk" property="og:image:alt"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kringapp.com/#org","name":"Kring","alternateName":["กริ๊ง!","Kring Bangkok"],"url":"https://kringapp.com/","logo":"https://kringapp.com/icon-512.png","slogan":"Bangkok is more beautiful with friends.","areaServed":[{"@type":"Country","name":"Thailand"},{"@type":"City","name":"Bangkok"}],"knowsLanguage":["th","en"],"sameAs":["https://www.instagram.com/kring.bkk/","https://www.tiktok.com/@kring.bkk","https://www.youtube.com/@kringops","https://line.me/R/ti/p/@194hsqbc"],"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://kringapp.com/contact","availableLanguage":["th","en"]}},{"@type":"WebSite","@id":"https://kringapp.com/#web","url":"https://kringapp.com/","name":"Kring","alternateName":"กริ๊ง!","inLanguage":["th","en"],"publisher":{"@id":"https://kringapp.com/#org"}},{"@type":"MobileApplication","@id":"https://kringapp.com/#app","name":"Kring (กริ๊ง!)","alternateName":["Kring","กริ๊ง!","Kring Bangkok"],"url":"https://kringapp.com/app/","image":"https://kringapp.com/icon-512.png","browserRequirements":"Requires JavaScript. Works in Android and iPhone browsers; can be added to the home screen.","description":"A make-new-friends app for Thailand: watch short Reels from real people, say hi and chat in Thai or English with built-in translation. Free, 18+.","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Android, iOS, Web","inLanguage":["th","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"THB"},"publisher":{"@id":"https://kringapp.com/#org"}}]}</script>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Kring · Bangkok is more beautiful with friends" name="twitter:title"/>
-<meta content="Make a card. Post a Reel. Make new friends. Free · 18+." name="twitter:description"/>
-<meta content="https://kringapp.com/assets/neon/og-en.jpg" name="twitter:image"/>
+<meta content="Kring · Make new friends through Reels" name="twitter:title"/>
+<meta content="Watch Reels from real people. Say hi. Make new friends. Free · 18+." name="twitter:description"/>
+<meta content="https://kringapp.com/assets/home/og3-en.jpg" name="twitter:image"/>
 <link href="/icon-192.png" rel="icon" sizes="192x192" type="image/png"/>
 <link href="/app/apple-touch-icon.png" rel="apple-touch-icon"/>
-<link as="image" fetchpriority="high" href="/assets/neon/hero-m.webp" media="(max-width:799px)" rel="preload" type="image/webp"/>
-<link as="image" fetchpriority="high" href="/assets/neon/hero-d.webp" media="(min-width:800px)" rel="preload" type="image/webp"/>
-<link as="font" crossorigin="" href="/fonts/unbounded-latin-800-normal.woff2" rel="preload" type="font/woff2"/>
+
+
+
+
 <style>
-@font-face{font-family:Unbounded;font-weight:700;font-display:swap;src:url(/fonts/unbounded-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(/fonts/unbounded-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Noto Sans Thai";font-weight:500;font-display:swap;src:url(/fonts/noto-sans-thai-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
-@font-face{font-family:"Noto Sans Thai";font-weight:700;font-display:swap;src:url(/fonts/noto-sans-thai-thai-700-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
-@font-face{font-family:"Noto Sans Thai";font-weight:800;font-display:swap;src:url(/fonts/noto-sans-thai-thai-800-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
-@font-face{font-family:"Unb Fallback";src:local("Arial Black"),local("Arial Bold"),local("Roboto Black"),local("Roboto Bold"),local("Arial");size-adjust:108%;ascent-override:88%;descent-override:22%;line-gap-override:0%}
-@font-face{font-family:"PJ Fallback";src:local("Roboto"),local("Helvetica Neue"),local("Arial");size-adjust:102%;ascent-override:95%;descent-override:22%;line-gap-override:0%}
-:root{--bg:#07060d;--pk:#ff4fd8;--cy:#3ff0ff;--pu:#7b5cff;--gd:#ffd36b;--mu:#cfcbe2;
---fu:Unbounded,"Noto Sans Thai","Unb Fallback",system-ui,sans-serif;--fj:"Plus Jakarta Sans","Noto Sans Thai","PJ Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;
---sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--gx:20px;--ez:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:#fff;font-family:var(--fj);font-weight:500;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img,svg{display:block}a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--cy);outline-offset:3px;border-radius:8px}
-.sk{position:absolute;left:-999px;top:0;z-index:99;background:#fff;color:#000;padding:10px 14px;border-radius:0 0 10px 0}.sk:focus{left:0}
-h1,h2{font-family:var(--fu);font-weight:800;letter-spacing:-.02em;line-height:1.12;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.55)}
-html[lang=th] h1,html[lang=th] h2{line-height:1.28;letter-spacing:0}
-h1{font-size:clamp(31px,8.7vw,78px)}
-h2{font-size:clamp(27px,7.4vw,60px)}
-em{font-style:normal;color:var(--pk);text-shadow:0 0 26px rgba(255,79,216,.55),0 2px 18px rgba(0,0,0,.5)}
-.cy{color:var(--cy);text-shadow:0 0 22px rgba(63,240,255,.45),0 2px 18px rgba(0,0,0,.5)}
-.ld{font-size:clamp(16px,4.3vw,21px);font-weight:500;margin-top:12px;max-width:34em;text-shadow:0 1px 14px rgba(0,0,0,.7);text-wrap:pretty}
-.eb{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 var(--fj);letter-spacing:.14em;text-transform:uppercase;padding:9px 13px;border-radius:999px;background:rgba(7,6,13,.62);border:1px solid rgba(63,240,255,.55);color:var(--cy);margin-bottom:14px}
-html[lang=th] .eb{letter-spacing:.04em;font-size:13px}
-.eb i{width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 38px;border-radius:999px;background:linear-gradient(90deg,#f23cc9,#7350ff);color:#fff;font:700 18px/1 var(--fj);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 10px 40px rgba(255,79,216,.45);text-shadow:0 1px 2px rgba(60,0,60,.5);transition:transform .25s var(--ez),box-shadow .25s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 14px 54px rgba(255,79,216,.65)}
-.btn svg{width:18px;height:18px}
-.nt{font-size:13.5px;color:#fff;opacity:.92;margin-top:12px;text-shadow:0 1px 10px rgba(0,0,0,.8)}
-/* top bar */
-.top{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;align-items:center;gap:2px;padding:calc(8px + var(--st)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));transition:background .3s,transform .35s var(--ez)}
-.top.bgd{background:rgba(7,6,13,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.top.off{transform:translateY(-110%)}
-.logo{font:800 20px/1 var(--fu);letter-spacing:-.03em;text-shadow:0 0 18px rgba(255,79,216,.75),0 2px 10px rgba(0,0,0,.5);padding:12px 2px 12px 0;margin-right:auto}
-.logo b{color:var(--pk);font-weight:800}
-.ctas{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn.ghost{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.4);box-shadow:none;padding:0 26px;backdrop-filter:blur(8px)}
-/* Install button (16 Nov): app icon + two-line Thai/English label, glowing pink→violet edge, a shine every few seconds, a soft pulse */
-.inst{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:14px;flex:1 1 100%;max-width:420px;min-height:66px;padding:9px 18px 9px 9px;border-radius:22px;color:#fff;text-decoration:none;text-align:left;
- background:linear-gradient(rgba(14,10,30,.78),rgba(14,10,30,.78)) padding-box,linear-gradient(100deg,#ff4fd8,#a35bff 55%,#5b8cff) border-box;border:2px solid transparent;
- box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 8px 34px rgba(255,79,216,.38),0 0 22px rgba(115,80,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s var(--ez)}
-.inst:active{transform:scale(.98)}
-.inst .ai{flex:0 0 48px;width:48px;height:48px;border-radius:13px;background:#0a0b1e url(/icon-192.png) center/112% no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.45)}
-.inst .il{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
-.inst .il b{font:800 17px/1.15 var(--fj);letter-spacing:.005em}
-.inst .il small{font:600 12.5px/1.2 var(--fj);color:rgba(255,255,255,.78)}
-.inst .ig{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff4fd8,#7350ff);box-shadow:0 4px 14px rgba(255,79,216,.5)}
-.inst .ig svg{width:18px;height:18px}
-.inst::after{content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 46%,rgba(255,255,255,.05) 54%,transparent 70%);transform:translateX(-120%)}
-@media (prefers-reduced-motion:no-preference){.inst::after{animation:instShine 3.6s 1.2s var(--ez) infinite}.inst{animation:instPulse 2.8s ease-in-out infinite}}
-@keyframes instShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
-@keyframes instPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 8px 34px rgba(255,79,216,.34),0 0 18px rgba(115,80,255,.3)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.1) inset,0 10px 44px rgba(255,79,216,.6),0 0 30px rgba(115,80,255,.55)}}
-.nv a.nvi{color:#fff;background:linear-gradient(100deg,#ff4fd8,#7350ff);box-shadow:0 4px 16px rgba(255,79,216,.45);text-shadow:none}
-@media (max-width:419px){.nv a:nth-child(4){display:none}.ctas .btn{flex:1 1 100%}}
-.nv{display:flex;gap:0}
-.nv a:nth-child(3){display:none}
-.nv a{font:700 12.5px/1 var(--fj);white-space:nowrap;padding:15px 7px;border-radius:999px;text-shadow:0 1px 10px rgba(0,0,0,.7)}
-.nv a:hover{background:rgba(255,255,255,.1)}
-.lsw{display:inline-flex;padding:3px;border-radius:999px;background:rgba(7,6,13,.6);border:1px solid rgba(255,255,255,.2)}
-.lsw a{min-width:38px;min-height:38px;display:grid;place-items:center;padding:0 9px;border-radius:999px;font:700 13.5px/1 var(--fj);color:#fff}
-.lsw a[aria-current=true]{background:#fff;color:#07060d}
-/* panels: the picture is the page */
-.pn{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
-.pn:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 100vh}
-.bg{position:absolute;inset:0;z-index:-2}
-.bg img{width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 50%)}
-.pn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,0) 12%,rgba(7,6,13,0) 56%,rgba(7,6,13,.62) 74%,var(--bg) 100%)}
-.tx{width:100%;max-width:1240px;margin:0 auto;padding:0 var(--gx) calc(96px + var(--sb))}
-.hero .tx{padding-bottom:calc(26px + var(--sb))}
-.hero .bg img{--op:50% 50%}
-.hero .bg,.op .cam,.pn .bg{background-color:#14101c;background-size:cover;background-repeat:no-repeat;background-position:50% 50%}
-.hero .bg,.op .cam{background-image:url(data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAABwBQCdASoWACcAPw1urlAsJiQitVgIAYAhiWMAw3APLMv9E90WR/07kp6nk5PK2ZagX5uAAP7qInN6hIqBvQ2eXT8XiyFqQShu6yubhJh9+PFHpPIRkKX/CJ0R6twN0vKDeNe82Idl+imuFEoDCWGq5lAluWwHg53Ew7DRnG4s75WiaPwhmCszoaAAAA==)}.cardp .bg{background-image:url(data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAADwBQCdASoWACcAPwVsqlArpiOitVv4AXAgiUAXJAQuHdMJ4h9yM/dEZdQtr6y5ChmkowUEqX7mAAD+wgq0B6ZsmwE03Z3xJQZ+uru4JKdHAQia7OqICM+GoY6SO+pUDEEiJQ9GYKGfpWPzZjT+JPeoewje4rmcZvE3ila0isxTcodSQl5Fvj5KSA66pHSg05OSrW4j9uifFbInj4HqgSHSgAA=)}.fr .bg{background-image:url(data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAADwBQCdASoWACcAPxFys1MsJiSiqrgMAYAiCWgAxNgL5E0EGucH7CqEt0cQIncizKypHUJ/quB7UAD970CdSAJkPwjJZdn56wjfo4crA/llTILfJBfWusYT6xDBC14xalCj87uz9cLuaqPob6rHMjX06F/Hcym7NyYw/8Z8qTZ0z/SmfwsyWZWgP8yWZY8xLhPt8WNbMXE5Bsej44aPBLphQQeXxJOvL1BCLYWECR9V+QYrnlORLyzH5+3jsoAA)}.tk .bg{background-image:url(data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAADQBQCdASoWACcAPxFyslEsJqSiqrgN+YAiCWMAyFwgpeXPJeXMQ5at5j35gYO5XX4z2GxkiRBAAP1D/56sHmNElaR5bwgwlm15mI+xp8xMjZEq0H39xY6aDK2ig+EiYsW8ABJGmhdPzV0vv8NcDRNvhZuSr2WtkiSDAWUd9cbow6PEWNwvFGIJv4JFcKutz9ORqAAA)}.rk .bg{background-image:url(data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAAAQBQCdASoWACcAPxF+tlUsJ6SjJWsxgCIJQBkagW6cPVflvMSum4ZDmmQX1N5b98eIAPx0AFCyc1bfJ3LeAc/C+C0CuBwEBgGJ+5FItpekV6dg84xaa/YMq2kp0Tf/1+xK2UaDWn8h+Ouyg8J0WKpuhTO+Zqm+eMaZcl5v20fjxlxzstsD7q9ga9NzVUiAA9IwlvUvt9sXQAAA)}.vn .bg{background-image:url(data:image/webp;base64,UklGRvQAAABXRUJQVlA4IOgAAAAwBgCdASoWACcAPxF+sFOsKCQiqrgMAYAiCWIAyLlDwNbHYD44gYHtAeDmriP6HgQLiJC1yB5u1eRAAPY2thEWBeizQ8IMApYMbgQ1gENtu9FwhZbmgHae8/0CvZjxaLn3uWijf6DWbJNb49f6hiNls6IGDmppxvFOl6+dr354kuPQcxAjQZ+XCgdk+xukmMRV0v+M/jvL87th8qzxXoIvuYBRJTXdYqnYZyQi4RxOnm+NUN+FcRX7uJJcuxWYBBUW+JcJ1A2kjInLLhmq5Gwj4RtpJlgxPF0xOBS5UTUMQ7k0AwppiAAA)}.tv .bg{background-image:url(data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAADwBQCdASoWACcAPxF2s1MsJqSiqrgMAYAiCWUAxkALDoiELgfpvWX1v/k38BKntcJ4rCe/IMRQAAD+106T0J5ZTsf3jqyDZfZEn63EA0lSInSlVqYCl/dQWzUUOth7LcrGvh9FMNZAJ6g8puh4AwvQdME+M8K6fiCiYnoSwyuaj9lGhRAtb5pBHh8cWdi3TUI9/CJ3WJvrlkAA)}.en2 .bg{background-image:url(data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAADQBACdASoWACcAPw1srlAsJaQitVgIAYAhiUAYmwLLS2lw35YJNe9ZYSjqCwBAkAD+uVrExp77i9IiRF0T9Su/rytNz8+uwWl15TBr7NcMEmm4bnDFNCyW8QIuffwQ9iltm2R+pilZ/pNiF2kf7/VdXnjynOqRAe/CDleilsEAAAAA)}
-.hl .hero .bg img{transition:opacity .45s}.hl .hero .bg img:not(.isld){opacity:0}
-.hero::after{background:linear-gradient(180deg,rgba(7,6,13,.4) 0,rgba(7,6,13,0) 13%,rgba(7,6,13,0) 58%,rgba(7,6,13,.7) 72%,var(--bg) 100%)}
-/* card panel */
-.cardp{justify-content:flex-start;padding-top:calc(86px + var(--st))}
-.cardp::after{background:linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,.1) 12%,rgba(7,6,13,.1) 40%,rgba(7,6,13,.7) 56%,var(--bg) 100%)}
-.cardp .tx{padding-top:26px;padding-bottom:22px}
-.kcw{perspective:900px;display:grid;place-items:center}
-.kc{position:relative;width:min(62vw,280px);aspect-ratio:3/4;border-radius:26px;padding:4px;background:linear-gradient(140deg,#ff4fd8,#ff7ae3 40%,#7b5cff);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 0 44px rgba(255,79,216,.75),0 0 120px rgba(255,79,216,.4),0 30px 60px rgba(0,0,0,.5);transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-9deg));transition:transform .5s var(--ez);will-change:transform}
-.kc-in{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;background:#14111f}
-.kc-in img{width:100%;height:100%;object-fit:cover}
-.kc-in::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,6,13,.2) 0,rgba(7,6,13,0) 28%,rgba(7,6,13,0) 56%,rgba(7,6,13,.9) 100%)}
-.kc .lv{position:absolute;z-index:3;left:12px;top:12px;display:inline-flex;align-items:center;gap:5px;font:800 10.5px/1 var(--fu);letter-spacing:.02em;color:var(--cy);padding:7px 10px;border-radius:999px;background:rgba(7,6,13,.72);border:1.5px solid var(--cy);box-shadow:0 0 14px rgba(63,240,255,.5)}
-.kc .lv svg{width:10px;height:10px}
-.kc .no{position:absolute;z-index:3;right:12px;top:12px;font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;padding:8px 9px;border-radius:9px;background:rgba(7,6,13,.66)}
-.kc .nm{position:absolute;z-index:3;left:16px;right:16px;bottom:16px}
-.kc .nm b{display:block;font:800 30px/1.1 var(--fu);letter-spacing:-.02em;text-shadow:0 0 18px rgba(255,79,216,.7)}
-.kc .nm span{font-size:13.5px;opacity:.95}
-.sheen{position:absolute;top:0;bottom:0;left:-150%;width:300%;z-index:2;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;background:linear-gradient(115deg,transparent 38%,rgba(63,240,255,.55) 44%,rgba(255,79,216,.6) 49%,rgba(255,211,107,.5) 53%,rgba(123,92,255,.55) 57%,transparent 63%);transform:translateX(-8%);will-change:transform}
-@keyframes sheen{0%{transform:translateX(-34%)}55%,100%{transform:translateX(34%)}}
-@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -8px}}
-@media (prefers-reduced-motion:no-preference){.live .sheen{animation:sheen 4.2s var(--ez) infinite}.live .kc{animation:floaty 6s ease-in-out infinite}}
-/* Reels strip */
-.rl{position:relative;overflow:hidden;padding:4px 0 calc(92px + var(--sb));-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.rl ul{display:flex;gap:10px;width:max-content;list-style:none;padding:0 var(--gx)}
-.rl li{position:relative;width:clamp(120px,33vw,190px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;flex:none;background:#14111f;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset}
+@font-face{font-family:KB;src:url(/fonts/bricolage-7.woff2) format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:KT;src:url(/fonts/anuphan-2.woff2) format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:KT;src:url(/fonts/anuphan-1.woff2) format("woff2");font-weight:400 500;font-display:swap}
+:root{--ink:#0B0A16;--tx:#F4F1FA;--mu:rgba(244,241,250,.7);--mu2:rgba(244,241,250,.5);--bl:#5B8CFF;--pk:#FF4FD8;--d:KB,KT,system-ui,sans-serif;--grad:linear-gradient(90deg,#5B8CFF,#B266F0 55%,#FF4FD8)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--ink);color:var(--tx);font-family:var(--d);-webkit-font-smoothing:antialiased}
+a{color:inherit}img{display:block}
+.in{max-width:1080px;margin:0 auto;padding:0 20px}
+.ring{position:relative;display:inline-block;width:30px;height:19px;flex:none}.ring b{position:absolute;top:0;width:19px;height:19px;border-radius:50%;border:3px solid var(--bl)}.ring b+b{left:11px;border-color:var(--pk)}
+#top{position:fixed;inset:0 0 auto 0;z-index:20;transition:background .25s,transform .25s}
+#top.bgd{background:rgba(11,10,22,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#top.off{transform:translateY(-100%)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font:700 1.1rem var(--d);text-decoration:none}
+.lang{font:600 .85rem var(--d);color:var(--mu);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 34px;border-radius:99px;font:700 1.02rem var(--d);text-decoration:none;background:var(--grad);color:#fff;box-shadow:0 12px 34px rgba(178,102,240,.35)}
+.fine{margin:12px 0 0;font-size:.82rem;color:var(--mu2)}
+/* hero: the photo is the page */
+.hero{position:relative;min-height:88svh;display:flex;align-items:flex-end;overflow:hidden}
+.hero picture,.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,22,.5) 0%,rgba(11,10,22,0) 20%,rgba(11,10,22,0) 42%,rgba(11,10,22,.75) 70%,#0B0A16 100%)}
+.hero .in{position:relative;z-index:2;width:100%;padding-bottom:18px}
+h1{margin:0 0 14px;font:800 clamp(2.6rem,9vw,4.6rem)/1.02 var(--d);letter-spacing:-.025em}
+.hero p.sub{margin:0 0 26px;max-width:30ch;color:var(--mu);font-size:1.08rem;line-height:1.5}
+.hero .btn{width:100%;max-width:380px}
+h2{margin:0;font:800 clamp(1.6rem,5vw,2.4rem)/1.1 var(--d);letter-spacing:-.015em}
+/* reels: edge to edge */
+.reels-s{padding:22px 0 0}.reels-s h2{margin-bottom:14px}
+.reels{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px;scrollbar-width:none}.reels::-webkit-scrollbar{display:none}
+.rl{position:relative;flex:none;width:44vw;max-width:220px;aspect-ratio:9/16;border-radius:16px;overflow:hidden;scroll-snap-align:start;background:#1a1828;text-decoration:none}
 .rl img{width:100%;height:100%;object-fit:cover}
-.rl li::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(180deg,transparent,rgba(7,6,13,.85))}
-.rl span{position:absolute;z-index:1;left:8px;right:8px;bottom:9px;display:flex;align-items:center;gap:5px;font:700 12px/1.2 var(--fj)}
-.rl span svg{width:12px;height:12px;flex:none;color:var(--pk)}
-@keyframes mq{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:no-preference){.live .rl ul{animation:mq 46s linear infinite;will-change:transform}.rl:hover ul{animation-play-state:paused}}
-@media (prefers-reduced-motion:reduce){.rl{overflow-x:auto}}
-/* friends */
-.fr .bg img{--op:55% 50%}
-/* ranking: one calm panel */
-.rk{justify-content:flex-start;padding-top:calc(100vw * .82)}
-.rk .bg{bottom:auto;height:calc(100vw * 1.79)}
-.rk::after{background:linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,0) 8%,rgba(7,6,13,0) calc(100vw * .62),rgba(7,6,13,.72) calc(100vw * .86),var(--bg) calc(100vw * 1.5))}
-.rk .tx{display:grid;gap:22px}
-.bd{list-style:none;counter-reset:r}
-.bd li{counter-increment:r;display:grid;grid-template-columns:26px 38px 1fr auto 76px;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.14)}
-.bd li::before{content:counter(r);font:800 15px/1 var(--fu);color:#fff;text-align:center}
-.bd li:nth-child(1)::before{color:var(--gd);text-shadow:0 0 14px rgba(255,211,107,.7)}
-.bd li:nth-child(2)::before{color:var(--pk)}.bd li:nth-child(3)::before{color:var(--cy)}
-.bd img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
-.bd li:nth-child(1) img{box-shadow:0 0 0 2px var(--gd),0 0 16px rgba(255,211,107,.6)}
-.bd .n{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bd .s{font:700 13.5px/1 var(--fj);color:var(--cy);white-space:nowrap}
-.bd .p{font:800 14.5px/1 var(--fu);color:var(--gd);text-align:right;white-space:nowrap}
-.bd .p.z{font:500 12.5px/1.2 var(--fj);color:var(--mu)}
-.cap{font-size:12.5px;color:var(--mu);margin-top:10px}
-.mth{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-top:14px}
-.mth li{font-size:13.5px;font-weight:700;padding:9px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(7,6,13,.5)}
-.mth b{color:var(--cy);font-weight:700;margin-left:4px}
-.fl{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:15.5px;font-weight:700;text-wrap:pretty}
-.fl b{flex:none;font:800 20px/1 var(--fu);color:#07060d;background:var(--gd);padding:10px 12px;border-radius:14px;box-shadow:0 0 22px rgba(255,211,107,.5)}
-.sub{font-size:clamp(15px,4vw,18px);margin-top:10px;max-width:32em;text-shadow:0 1px 12px rgba(0,0,0,.7)}
-/* travellers */
-.tv .bg img{--op:50% 50%}
-.tv .th2{display:block;font:500 15px/1.5 var(--fj);letter-spacing:0;opacity:.95;margin-top:10px;text-shadow:0 1px 12px rgba(0,0,0,.8)}
-.tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-top:16px}
-.tags li{font-size:13.5px;font-weight:700;padding:9px 13px;border-radius:999px;background:rgba(7,6,13,.6);border:1px solid rgba(255,255,255,.28)}
-/* end */
-.en2{min-height:80vh;min-height:80svh}
-.en2 .tx{text-align:center;padding-bottom:calc(44px + var(--sb))}
-.en2 .ld{margin-left:auto;margin-right:auto}
-.dd{display:inline-flex;align-items:baseline;gap:10px;font:800 18px/1 var(--fu);color:var(--cy);margin-bottom:14px;text-shadow:0 0 18px rgba(63,240,255,.5),0 2px 10px rgba(0,0,0,.7)}
-.dd b{font-size:56px;font-weight:800;color:#fff;text-shadow:0 0 30px rgba(63,240,255,.7),0 2px 14px rgba(0,0,0,.6)}
-.en2 .btn{margin-top:20px}
-.ft{padding:26px var(--gx) calc(96px + var(--sb));max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2px 4px;font-size:14px}
-.ft a{padding:13px 10px;color:var(--mu);min-height:44px}
-.ft a:hover{color:#fff}
-.ft p{flex:1 0 100%;padding:14px 10px 0;color:var(--mu);font-size:13px}
-/* floating action (phone) */
-.fab{position:fixed;z-index:19;left:0;right:0;bottom:0;padding:10px var(--gx) calc(12px + var(--sb));display:flex;justify-content:center;pointer-events:none;transform:translateY(120%);transition:transform .4s var(--ez);background:linear-gradient(180deg,transparent,rgba(7,6,13,.85) 55%)}
-.fab.on{transform:none}
-.fab .btn{pointer-events:auto;min-height:54px;width:100%;max-width:420px}
-/* in-app browser sheet (kept from the current site) */
-.iab{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;background:rgba(0,0,0,.6)}
-.iab.on{display:flex}
-.iab .sheet{width:100%;background:#14111f;border-radius:22px 22px 0 0;padding:22px var(--gx) calc(22px + var(--sb))}
-.iab h4{font:800 17px/1.3 var(--fu);margin-bottom:14px}
-.iab ol{list-style:none;display:grid;gap:10px;margin-bottom:16px}
-.iab li{display:flex;gap:10px;align-items:center}
-.iab li i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pk);color:#07060d;font-weight:700;flex:none}
-.iab .row2{display:flex;gap:10px}
-.iab .sec,.iab .pri{flex:1;min-height:50px;border-radius:999px;display:grid;place-items:center;font-weight:700;border:1px solid rgba(255,255,255,.3)}
-.iab .pri{background:#fff;color:#07060d;border:0}
-.iab .ok{display:none;color:var(--cy);margin-top:10px;font-size:14px}.iab .ok.on{display:block}
-.iab .goon{display:grid;place-items:center;min-height:52px;margin-top:12px;border-radius:999px;font-weight:700;color:#fff;background:linear-gradient(90deg,#f23cc9,#7350ff)}
-.iab .arrow{position:absolute;right:14px;top:10px;font-size:40px;color:var(--pk)}
+.rl:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(11,10,22,.85))}
+.rl span{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;font:700 .85rem/1.25 var(--d)}.rl span small{display:block;font-weight:600;color:var(--mu);font-size:.75rem}
+/* the app in hand */
+.app{padding:30px 0 0}.app .in{display:grid;gap:22px;align-items:center}
+.phone{width:min(300px,78vw);margin:0 auto;border-radius:38px;padding:9px;background:linear-gradient(160deg,#2a2640,#121019);box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06)}
+.phone img{width:100%;border-radius:30px}
+.pts{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:18px}
+.pts li{display:flex;gap:14px;align-items:flex-start}.pts i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--grad);display:grid;place-items:center}
+.pts i svg{width:18px;height:18px;color:#fff}.pts b{display:block;font-size:1.05rem}.pts span{display:block;color:var(--mu);font-size:.95rem;line-height:1.45;margin-top:2px}
+/* one picture card */
+.pic{padding:28px 0 0}
+.card{position:relative;display:block;overflow:hidden;border-radius:24px;min-height:420px;text-decoration:none;color:#fff}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,22,0) 30%,rgba(11,10,22,.85) 75%,rgba(11,10,22,.95))}
+.card div{position:absolute;left:24px;right:24px;bottom:24px;z-index:2}.card h3{margin:0 0 8px;font:800 clamp(1.5rem,5vw,2.2rem)/1.12 var(--d)}
+.card p{margin:0 0 14px;color:rgba(255,255,255,.85);line-height:1.5;max-width:46ch}.card u{font-weight:700;text-decoration-color:var(--pk);text-decoration-thickness:2px;text-underline-offset:5px}
+/* closing photo */
+.end{position:relative;margin-top:12px;min-height:50svh;display:flex;align-items:flex-end;overflow:hidden;text-align:center}
+.end img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.end:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0B0A16 0%,rgba(11,10,22,.1) 12%,rgba(11,10,22,.55) 65%,#0B0A16 100%)}
+.end .in{position:relative;z-index:2;width:100%;padding-bottom:56px}.end h2{margin-bottom:22px}
+.ft{max-width:1080px;margin:0 auto;padding:28px 20px 44px;color:var(--mu2);font-size:.8rem;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px}
+.ft a{text-decoration:none;color:var(--mu)}.ft p{width:100%;margin:10px 0 0}
+#fab{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;transform:translateY(140%);transition:transform .3s;text-align:center}#fab.on{transform:none}#fab .btn{width:100%;max-width:420px}
+.iab{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end}.iab.on{display:flex}
+.iab .arrow{position:absolute;top:10px;right:18px;font-size:2rem;color:#fff}
+.iab .sheet{width:100%;background:#14121F;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.iab h4{margin:0 0 12px;font-size:1.1rem}.iab ol{margin:0 0 16px;padding:0;list-style:none}.iab li{display:flex;gap:10px;margin:8px 0;color:var(--mu)}
+.iab li i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none}
+.iab .row2{display:flex;gap:8px;flex-wrap:wrap}.iab .row2>*{flex:1;height:46px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:700 .9rem var(--d);text-decoration:none;border:0}
+.iab .sec{background:rgba(255,255,255,.08);color:#fff;padding:0}.iab .pri{background:#fff;color:#0B0A16}
+.iab .ok{display:none;color:#FF8BE6;font-size:.85rem}.iab .ok.on{display:block}.iab .goon{display:block;text-align:center;margin-top:14px;color:var(--mu);font-size:.85rem}
+@media (min-width:900px){
+ .hero{min-height:100svh}.hero .in{padding-bottom:72px}.reels-s{padding-top:56px}.app{padding-top:72px}.pic{padding-top:72px}.reels{padding:0 max(20px,calc((100vw - 1040px)/2))}
+ .app .in{grid-template-columns:1fr 1fr;gap:64px}.phone{width:320px}
+ .card{min-height:520px}#fab{display:none}}
+.op{--fu:Unbounded,"Noto Sans Thai",system-ui,sans-serif;--gx:20px;--st:env(safe-area-inset-top,0px);--ez:cubic-bezier(.2,.8,.2,1)}
 /* opening: the Kring rings (brought back unchanged from the previous home; plays on every fresh load) */
 .op{display:none;--th:var(--fu);--g:var(--gx);--ctah:40px}
 html.opon .op{display:block;animation:opsafe .01s 2.6s forwards}   /* 21 Nov: safety net, the opening never covers the page past ~2.6 s, even if the script never runs */
@@ -261,94 +162,22 @@ html.opon .hero .rv{animation:opshow .18s 2.6s forwards}
 .op .opt{text-shadow:0 2px 24px rgba(0,0,0,.6)}
 html[lang=th] .op .opt{line-height:1.3}
 @media (min-width:800px){.op .opt{font-size:48px;top:11vh}.orb{width:260px}}
-/* panels whose picture is pinned to the top of the panel (phone) */
-.tp{justify-content:flex-start}
-.tp .bg{bottom:auto;height:100vh;height:100svh}
-.tp::after{background:linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,0) 10vh,rgba(7,6,13,0) 58vh,rgba(7,6,13,.75) 72vh,var(--bg) 100vh)}
-.vn .tx{padding-top:67vh;padding-top:67svh}
-/* talk */
-.tk .tx{padding-top:66vh;padding-top:66svh}
-.tk .ld{font-weight:700}
-.tr{position:absolute;z-index:1;left:var(--gx);right:var(--gx);top:calc(84px + var(--st));display:grid;gap:14px;perspective:700px}
-.bb{display:grid;justify-self:start;max-width:86%;padding:15px 20px 16px;border-radius:26px 26px 26px 8px;font:700 21px/1.3 var(--fj);letter-spacing:-.01em;background:rgba(46,10,52,.5);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 0 0 1.5px rgba(255,79,216,.85) inset,0 0 34px rgba(255,79,216,.4),0 14px 40px rgba(0,0,0,.35);text-shadow:0 1px 10px rgba(0,0,0,.5)}
-.bb.b2{justify-self:end;border-radius:26px 26px 8px 26px;background:rgba(6,30,46,.5);box-shadow:0 0 0 1.5px rgba(63,240,255,.85) inset,0 0 34px rgba(63,240,255,.35),0 14px 40px rgba(0,0,0,.35)}
-.bb span{grid-area:1/1;align-self:center;backface-visibility:hidden}
-.bb.b2 span{text-align:right}
-.bb .b{opacity:0}
-.tic{justify-self:center;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 13px;border-radius:999px;font:800 15px/1 var(--fu);color:#07060d;background:linear-gradient(90deg,var(--pk),var(--cy));box-shadow:0 0 22px rgba(255,79,216,.55),0 0 22px rgba(63,240,255,.45);margin:-4px 0}
-.tic b{font-weight:800}.tic b[lang=th]{font:800 17px/1 "Noto Sans Thai",sans-serif}
-.tic svg{width:16px;height:16px}
-@keyframes trA{0%,36%{opacity:1;transform:none}44%,86%{opacity:0;transform:translateY(-70%) rotateX(80deg)}94%,100%{opacity:1;transform:none}}
-@keyframes trB{0%,36%{opacity:0;transform:translateY(70%) rotateX(-80deg)}44%,86%{opacity:1;transform:none}94%,100%{opacity:0;transform:translateY(70%) rotateX(-80deg)}}
-@keyframes tic{0%,34%,48%,84%,98%,100%{transform:none;filter:none}40%,90%{transform:scale(1.2);filter:brightness(1.35)}}
-@keyframes ticr{0%,34%{transform:none}46%,84%{transform:rotate(180deg)}96%,100%{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:no-preference){.bb .a{animation:trA 7s var(--ez) infinite}.bb .b{animation:trB 7s var(--ez) infinite}.bb.b2 .a,.bb.b2 .b{animation-delay:.55s}.tic{animation:tic 7s ease-in-out infinite}.tic svg{animation:ticr 7s var(--ez) infinite}}
-/* venues */
-.vn .bg img{--op:50% 50%}
-.btn.b2{background:rgba(7,6,13,.55);box-shadow:0 0 0 2px var(--cy) inset,0 0 26px rgba(63,240,255,.35);text-shadow:none}
-.btn.b2:hover{box-shadow:0 0 0 2px var(--cy) inset,0 0 40px rgba(63,240,255,.6)}
-/* reveal */
-.js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ez),transform .8s var(--ez);transition-delay:var(--d,0s)}
-.js .in .rv,.js .rv.in{opacity:1;transform:none}
-.js:not(.opon) .hero .rv{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}.btn,.top,.fab,.kc{transition:none}}
-@media (max-width:379px){.logo{font-size:18px}.nv a{font-size:12px;padding:15px 5px}.lsw a{min-width:34px;padding:0 7px;font-size:12.5px}}
-@media (min-width:800px){
-:root{--gx:56px}
-.top{padding-left:var(--gx);padding-right:var(--gx);gap:8px}.lsw a{min-width:44px;padding:0 12px}
-.nv{gap:4px}.nv a{font-size:14px;padding:14px}.nv a:nth-child(3){display:block}.logo{font-size:26px}
-.tx{padding-bottom:72px}
-.hero .tx{padding-bottom:48px}
-.hero h1{font-size:clamp(40px,4.3vw,66px)}
-.hero .bg img{--op:50% 30%}
-.hero .bg,.op .cam{background-image:url(data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAADwBQCdASokABQAPw1wslAsJiSisBVdUYAhiUAADxL2a1XZktHClpc6iESMpATSvCoHZi2OYJeWAAD+9DLHXiMhwQwT/CjTMr8PcD2D2sYU0oMpEgkmlGGdZsv0/0Go6FPdonzvfEoxp/kLJUTmmDHkcvPrxWsBZ1tv17ZaNa2ilFJ5dpL/bMb7RQQyDn8OVGsrhb4aNdsUzmb/U6gAAAAA)}.cardp .bg{background-image:url(data:image/webp;base64,UklGRtoAAABXRUJQVlA4IM4AAAAwBgCdASokABQAPxF+s1SsKCQjJWzJgCIJQBWGaFi2C3eoI3CwKuMFt+GKb1ctwuYS9qGM27l5fjqAAP7qCXRcm36C+dSkkONplcGcDJmRvH+6QLTAgPTZbmxvxTbmsRRROq3YIXu1UuYTUkRNgDLG7NMcoVtEXjN+NrisZsKq9NqHGB0I8NRk6AQtnqSLJodoEk2SSWl5tPubA9U1Ui72UMXvrXUSnWql6qezUTvsJ7BY8eOdwQSxNXZit83L+gMXzyHBEshyehoOzkWwAA==)}.fr .bg{background-image:url(data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAwBgCdASokABQAPxF4sFKsJyQiqqoBgCIJYgC1G9YBNpK+SaPyyl0wWmSNWsBOXToRiTl7Ztl/jQogAP6rrV+ysXVM10R1M9j8Be+s0Kxl7r0znRZOfFpAmBTQgOIL/5K3aBLXvM4FtcDqQL2LKV4W8qRzSDKTHXU3qQoMDPY10EeOZoiqWXgaNblNEeFHcPnN2eVGjo+RAv5gAAA=)}.tk .bg{background-image:url(data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAAAwBgCdASokABQAPxGAs1YsJ6QjpWsxgCIJQBerBdCXmd+3Bb5yDBkANX+1iyjeeQlSDHB6Z8ATllnAAPi/1GAmNMevIYRG4URaCrsFahVqb76uFrV7ZXU5mqn9uxXx0neiLO6CdZt8hd4g/ThF5MYiaKGv/pMonva3wBuu9U2sDE+SNNLy6Li9o4cEKvovu/nqSJmykN1n1AxqbXtoAAAA)}.rk .bg{background-image:url(data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwBACdASokABQAPxFyslGsJqSisBqoAYAiCWMAyFwVcw027wNAGe1d6x9hupMje4AA/rsLlE4TtV4bA9/oa6dYGNEgZ8Canqwmy25ay9v02qY6YatsvLn6u5G0lbvxxHsAmdcsAjYBTdPpvFld/3jCxNLgca6xP14zAAAA)}.vn .bg{background-image:url(data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAADQBQCdASokABQAPxF0rVEsJqQiqq35gCIJZQC2yBZIWIOyOousz9RtqXwASbY0TTOSykj2SYwAAP7aqOaClTaF+6FqjQ7aBsOouLShNv3xUOZvm2xkf0uYg+LYAycbxz8EBlmCVihmN8jsr2YrX3HjUOvauUoro+NuflV+gZizgV4dPHJMB2B15l69hqM74FoFWbKrHM7QJP2XDe6uxcMU201VcMrcSKi7gAAA)}.tv .bg{background-image:url(data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAAAQBgCdASokABQAPxF+sFMsKKQkKrgMAYAiCWMAvzghmnvaN58suG2r9+/UnAhS/Eq579u5/p36NIAAzZkKw5OF7TzhKbZHqcTQoprDFHsMSyKU3YZ4y/KPhj88foDNpVlgNik8QsMX/oBGowAWjKQVU6IniB8IuJzwGsiFnKDLTdMD9+z4HmW+gWYE8AHE7f1qkNq21ORGsoqZFieGdp3ZzHrAn0yztaQ1fzxDP3UnI0hYaHqfQgB8kgAAAA==)}.en2 .bg{background-image:url(data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwBACdASokABQAPxF2r1GsJyQiqqwBgCIJYgDI1BDzvv89EIyejpV6m+0Osr4AAP653WREnSeNOmoxTKQ4f1oav+6by2kCyqu+fXusj+DsnXI+yZeoHc6QTp+rYjzbkGExbWdarW+eoAuo0+AAAAAA)}
-.hero::after{background:linear-gradient(180deg,rgba(7,6,13,.5) 0,rgba(7,6,13,0) 18%,rgba(7,6,13,0) 40%,rgba(7,6,13,.78) 78%,var(--bg) 100%),linear-gradient(90deg,rgba(7,6,13,.55),rgba(7,6,13,0) 55%)}
-.pn h1,.pn h2{max-width:13.5em}
-.cardp{display:grid;grid-template-columns:1.1fr .9fr;grid-template-rows:1fr auto;align-items:center;padding:110px var(--gx) 0;column-gap:40px;max-width:none}
-.cardp::after{background:linear-gradient(90deg,rgba(7,6,13,.6) 0,rgba(7,6,13,.3) 45%,rgba(7,6,13,.1) 100%),linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,0) 16%,rgba(7,6,13,0) 60%,var(--bg) 100%)}
-.cardp .kcw{grid-column:2;grid-row:1}
-.cardp .tx{grid-column:1;grid-row:1;padding:0;margin:0}
-.cardp .rl{grid-column:1/-1;grid-row:2;margin:40px calc(var(--gx)*-1) 0;padding-bottom:56px}
-.rk .tx{padding-bottom:72px}
-.kc{width:min(26vw,340px)}
-.kc .nm b{font-size:38px}.kc .lv{font-size:12px}
-.rl li{width:190px}
-.fr .bg img{--op:50% 40%}
-.tp{justify-content:flex-end}.tp .bg{bottom:0;height:auto}
-.tp::after{background:linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,0) 16%,rgba(7,6,13,0) 46%,rgba(7,6,13,.72) 80%,var(--bg) 100%),linear-gradient(90deg,rgba(7,6,13,.55),rgba(7,6,13,0) 55%)}
-.vn .tx,.tk .tx{padding-top:0}
-.pn.tk h2,.pn.vn h2{max-width:10.5em}
-.rk{padding-top:34vh}
-.tr{left:var(--gx);right:auto;width:min(38vw,500px);top:16vh;gap:18px}.bb{font-size:27px;padding:18px 26px 20px}.tic{height:46px;font-size:17px}
-.rk .bg{bottom:0;height:auto}
-.rk::after{background:linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,.2) 12%,rgba(7,6,13,.55) 40%,rgba(7,6,13,.86) 70%,var(--bg) 100%)}
-.fr::after,.tv::after{background:linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,0) 16%,rgba(7,6,13,0) 46%,rgba(7,6,13,.72) 80%,var(--bg) 100%),linear-gradient(90deg,rgba(7,6,13,.55),rgba(7,6,13,0) 55%)}
-.rk{padding-top:30vh;justify-content:center}
-.rk .tx{grid-template-columns:1fr 1fr;gap:64px;align-items:center}
-.bd li{padding:9px 0;grid-template-columns:30px 42px 1fr auto 96px}
-.bd img{width:42px;height:42px}.bd .n{font-size:17px}.bd .p{font-size:17px}
-.tv .bg img{--op:50% 40%}
-.en2::after{background:linear-gradient(180deg,var(--bg) 0,rgba(7,6,13,.1) 18%,rgba(7,6,13,.25) 45%,rgba(7,6,13,.86) 82%,var(--bg) 100%)}
-.dd b{font-size:84px}
-.en2{min-height:100vh}
-.fab{display:none}
-.ft{padding-bottom:40px}
-}
-/* W-001 (17 Nov): one primary button. The hero Install card is the primary; "Open Kring" is the secondary (outline);
-   the top-bar Install pill is an outline too, and below 430px it steps aside (the hero has Install) so EN | ไทย fits at 360px. */
-#hero .ctas .btn{background:rgba(7,6,13,.42);border:1.5px solid rgba(255,255,255,.5);box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.nv a.nvi{background:rgba(7,6,13,.35);box-shadow:0 0 0 1.5px rgba(255,255,255,.5) inset}
-@media (max-width:429px){.nv a.nvi{display:none}}
-/* W-003 (17 Nov): the hero words fade in fast once the quick opening clears */
-html.opdone .hero .rv{transition-duration:.2s;transition-delay:0s}
+.hero p.sub{color:rgba(244,241,250,.9);text-shadow:0 1px 14px rgba(0,0,0,.75)}.hero h1{text-shadow:0 2px 24px rgba(0,0,0,.35)}
+/* 27 Nov r19: headline sits in the sky, button at the bottom, faces stay clear */
+.hero{align-items:stretch}.hero .in{display:flex;flex-direction:column;padding-top:calc(92px + env(safe-area-inset-top,0px))}.hero .in .btn{margin-top:auto}
+.hero:after{background:linear-gradient(180deg,rgba(11,10,22,.66) 0%,rgba(11,10,22,.38) 34%,rgba(11,10,22,0) 47%,rgba(11,10,22,0) 64%,rgba(11,10,22,.8) 86%,#0B0A16 100%)}
+@media (min-width:900px){.hero .in{padding-top:120px}.hero picture img{object-position:50% 62%}}
 </style>
+<script>/* opening rings (founder 21 Nov): every fresh load of the home page, rings clink and lock at ~1.1 s, tap anywhere skips, the page loads underneath. Not replayed when coming back to home from inside the site (or by Back) within 60 s. Never with reduced motion. ?noop=1 skips */(function(){var H=document.documentElement;try{window.__opT0=performance.now();if(/[?&]noop=/.test(location.search))return;if(!/^\/(en\/)?(index\.html)?$/.test(location.pathname))return;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}var t=0;try{t=+sessionStorage.getItem('kr_op_t')||0}catch(e){}var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],ty=n&&n.type,inn=document.referrer&&document.referrer.indexOf(location.origin)===0;if(ty!=='reload'&&(inn||ty==='back_forward')&&Date.now()-t<60000)return;H.classList.add('opon')}catch(e){H.classList.add('opon')}})();</script>
+<link rel="preload" as="image" href="/assets/home/hero3-m.webp" media="(max-width:899px)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/home/hero3-d.webp" media="(min-width:900px)" fetchpriority="high">
+<link rel="alternate" type="text/markdown" href="https://kringapp.com/en/index.md" title="Markdown">
 </head>
 <body>
-<a class="sk" href="#main">Skip to content</a>
 <div aria-label="Tap to ring" class="op pre" id="op" role="button" tabindex="0">
 <svg aria-hidden="true" height="0" style="position:absolute" width="0"><filter height="180%" id="oBl" width="180%" x="-40%" y="-40%"><fegaussianblur stddeviation="26"></fegaussianblur></filter></svg>
-<div class="cam"><picture><source media="(min-width:800px)" srcset="/assets/neon/hero-d.webp" type="image/webp"/><img alt="" class="obg" onload="this.classList.add('isld')" src="/assets/neon/hero-m.webp"/></picture><i class="dk"></i>
-<p class="opt">Bangkok is more beautiful <em>with friends</em></p>
+<div class="cam"><picture><source media="(min-width:800px)" srcset="/assets/home/hero3-d.webp" type="image/webp"/><img alt="" class="obg" onload="this.classList.add('isld')" src="/assets/home/hero3-m.webp"/></picture><i class="dk"></i>
+<p class="opt">Everywhere is better<br/>with <em>friends</em></p>
 <div aria-hidden="true" class="orb"><div class="br"><span class="hl"></span><span class="pulse"></span><span class="ptc"></span><div class="rg b e"><svg class="gl" viewbox="0 0 1024 1024"><circle cx="392" cy="512" fill="none" filter="url(#oBl)" r="225" stroke="#8D9BFF" stroke-width="84"></circle></svg></div><div class="rg b e"><svg class="gl" viewbox="0 0 1024 1024"><circle cx="392" cy="512" fill="none" filter="url(#oBl)" r="225" stroke="#8D9BFF" stroke-width="84"></circle></svg></div><div class="rg b e"><svg class="gl" viewbox="0 0 1024 1024"><circle cx="392" cy="512" fill="none" filter="url(#oBl)" r="225" stroke="#8D9BFF" stroke-width="84"></circle></svg></div><div class="rg p e"><svg class="gl" viewbox="0 0 1024 1024"><circle cx="632" cy="512" fill="none" filter="url(#oBl)" r="225" stroke="#FF7CC2" stroke-width="84"></circle></svg></div><div class="rg p e"><svg class="gl" viewbox="0 0 1024 1024"><circle cx="632" cy="512" fill="none" filter="url(#oBl)" r="225" stroke="#FF7CC2" stroke-width="84"></circle></svg></div><div class="rg p e"><svg class="gl" viewbox="0 0 1024 1024"><circle cx="632" cy="512" fill="none" filter="url(#oBl)" r="225" stroke="#FF7CC2" stroke-width="84"></circle></svg></div>
 <div class="rg b m"><svg class="gl" viewbox="0 0 1024 1024"><circle cx="392" cy="512" fill="none" filter="url(#oBl)" r="225" stroke="#8D9BFF" stroke-width="84"></circle></svg><svg class="sh" viewbox="0 0 1024 1024"><g class="rb"><circle cx="392" cy="512" fill="none" r="225" stroke="#5B6CFF" stroke-width="54"></circle></g></svg></div>
 <div class="rg p m"><svg class="gl" viewbox="0 0 1024 1024"><circle cx="632" cy="512" fill="none" filter="url(#oBl)" r="225" stroke="#FF7CC2" stroke-width="84"></circle></svg><svg class="sh" viewbox="0 0 1024 1024"><g class="rp"><circle cx="632" cy="512" fill="none" r="225" stroke="#FF4FA3" stroke-width="54"></circle></g></svg></div>
@@ -429,122 +258,33 @@ op.addEventListener('click',function(){start(true)});op.addEventListener('keydow
 auto=setTimeout(function(){start(false)},(lk?lk+420:300));   // 21 Nov: hold a beat after the rings lock (~1.55 s from the start), then the page; gone by ~2.3 s
 ['pointerdown','touchstart','keydown','wheel'].forEach(function(ev){addEventListener(ev,function(){start(true)},{once:true,passive:true,capture:true})});
 })();</script>
-<header class="top" id="top">
-<a aria-label="Kring home" class="logo" data-page="" href="/en/">Kring<b>!</b></a>
-<nav aria-label="Main" class="nv"><a data-page="" href="/locals/">Kring Locals</a><a data-page="" href="/partners/">For venues</a><a href="/en/bangkok/">Bangkok neighbourhoods</a><a href="/about">About</a><a class="nvi" data-install="" href="/app/?install=1">Install app</a></nav>
-<div aria-label="Language" class="lsw" role="group"><a aria-current="true" data-setlang="en" href="/en/?lang=en" lang="en">EN</a><a aria-current="false" data-setlang="th" href="/?lang=th" lang="th">ไทย</a></div>
-</header>
-<main id="main">
-
-<section class="pn hero" id="hero">
-<picture class="bg"><source media="(min-width:800px)" srcset="/assets/neon/hero-d.webp" type="image/webp"/><img alt="Five friends on a riverside deck watching fireworks at Rama VIII Bridge" fetchpriority="high" height="1254" id="heroimg" onerror="this.classList.add('isld')" onload="this.classList.add('isld')" src="/assets/neon/hero-m.webp" width="700"/></picture>
-<div class="tx">
-<p class="eb rv"><i></i>Now open · Bangkok</p>
-<h1 class="rv" style="--d:.08s">Bangkok is more beautiful <em>with friends</em></h1>
-<p class="ld rv" style="--d:.16s">Make a card. Post a Reel. Make new friends.</p>
-<p class="rv ctas" style="--d:.24s;margin-top:18px"><a class="inst" data-install="" href="/app/?install=1" id="heroInstall"><span aria-hidden="true" class="ai"></span><span class="il"><b>Install the Kring app</b><small>Free · opens fast like an app</small></span><span aria-hidden="true" class="ig"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></span></a><a class="btn" data-app="" data-join="" href="/app/?join=1">Open Kring<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-<p class="nt rv" style="--d:.3s">Join with LINE or email · Free · 18+</p>
-</div>
-</section>
-
-<section aria-labelledby="h-card" class="pn cardp">
-<picture class="bg"><source media="(min-width:800px)" srcset="/assets/neon/card-d.webp" type="image/webp"/><img alt="A Charoen Krung soi at night with pink and cyan neon and people strolling" decoding="async" height="1376" loading="lazy" src="/assets/neon/card-m.webp" width="768"/></picture>
-<div class="kcw rv"><div aria-label="Example Kring card: Ploy" class="kc" id="kc" role="img"><div class="kc-in">
-<img alt="" decoding="async" height="863" loading="lazy" src="/assets/neon/cardface.webp" width="640"/>
-<span class="lv"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>LV 1 NEWCOMER</span><span class="no">#00030</span>
-<div class="nm"><b>Ploy</b><span>Bangkok · Thai · English</span></div>
-<i class="sheen"></i></div></div></div>
-<div class="tx">
-<h2 class="rv" id="h-card">Your Bangkok,<br/>on <em>one card</em></h2>
-<p class="ld rv" style="--d:.1s">Your neon card, with Reels tagged at real places.</p>
-</div>
-<div aria-label="Example Reels tagged at Bangkok places" class="rl" role="group"><ul><li><img alt="Rama VIII Bridge, Bangkok" decoding="async" height="640" loading="lazy" src="/assets/neon/r-rama8.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Rama VIII Bridge</span></li><li><img alt="Talat Noi, Bangkok" decoding="async" height="640" loading="lazy" src="/assets/neon/r-talatnoi.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Talat Noi</span></li><li><img alt="Chao Phraya Sky Park, Bangkok" decoding="async" height="640" loading="lazy" src="/assets/neon/r-skypark.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Chao Phraya Sky Park</span></li><li><img alt="Yaowarat, Bangkok" decoding="async" height="640" loading="lazy" src="/assets/neon/r-yaowarat.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Yaowarat</span></li><li><img alt="Mahanakhon SkyWalk, Bangkok" decoding="async" height="640" loading="lazy" src="/assets/neon/r-skywalk.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Mahanakhon SkyWalk</span></li><li><img alt="Bang Pu, Bangkok" decoding="async" height="640" loading="lazy" src="/assets/neon/r-bangpu.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Bang Pu</span></li><li><img alt="So Heng Tai, Talat Noi, Bangkok" decoding="async" height="640" loading="lazy" src="/assets/neon/r-sohengtai.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>So Heng Tai, Talat Noi</span></li><li aria-hidden="true"><img alt="" decoding="async" height="640" loading="lazy" src="/assets/neon/r-rama8.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Rama VIII Bridge</span></li><li aria-hidden="true"><img alt="" decoding="async" height="640" loading="lazy" src="/assets/neon/r-talatnoi.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Talat Noi</span></li><li aria-hidden="true"><img alt="" decoding="async" height="640" loading="lazy" src="/assets/neon/r-skypark.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Chao Phraya Sky Park</span></li><li aria-hidden="true"><img alt="" decoding="async" height="640" loading="lazy" src="/assets/neon/r-yaowarat.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Yaowarat</span></li><li aria-hidden="true"><img alt="" decoding="async" height="640" loading="lazy" src="/assets/neon/r-skywalk.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Mahanakhon SkyWalk</span></li><li aria-hidden="true"><img alt="" decoding="async" height="640" loading="lazy" src="/assets/neon/r-bangpu.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Bang Pu</span></li><li aria-hidden="true"><img alt="" decoding="async" height="640" loading="lazy" src="/assets/neon/r-sohengtai.webp" width="360"/><span><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>So Heng Tai, Talat Noi</span></li></ul></div>
-</section>
-
-<section aria-labelledby="h-fr" class="pn fr">
-<picture class="bg"><source media="(min-width:800px)" srcset="/assets/neon/friends-d.webp" type="image/webp"/><img alt="Three friends laughing under red lanterns in Talat Noi" decoding="async" height="1376" loading="lazy" src="/assets/neon/friends-m.webp" width="768"/></picture>
-<div class="tx">
-<h2 class="rv" id="h-fr">Make <em>new friends</em> who love the same places</h2>
-<p class="ld rv" style="--d:.1s">Bangkok people and travellers, in one feed.</p>
-</div>
-</section>
-
-<section aria-labelledby="h-tk" class="pn tp tk" id="talk">
-<picture class="bg"><source media="(min-width:800px)" srcset="/assets/neon/talk-d.webp" type="image/webp"/><img alt="A group of Thai locals and travellers looking at a phone together on a riverside rooftop at dusk" decoding="async" height="1376" loading="lazy" src="/assets/neon/talk-m.webp" width="768"/></picture>
-<div aria-label="Example chat: “Where to tonight?” “Talat Noi, at sunset”, translated automatically" class="tr rv" role="img">
-<p class="bb b1"><span class="a" lang="en">Where to tonight?</span><span class="b" lang="th">คืนนี้ไปไหนดี</span></p>
-<span aria-hidden="true" class="tic"><b>A</b><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewBox="0 0 24 24"><path d="M4 9h15M15 5l4 4M20 15H5M9 19l-4-4"/></svg><b lang="th">ก</b></span>
-<p class="bb b2"><span class="a" lang="th">ตลาดน้อย ตอนพระอาทิตย์ตก</span><span class="b" lang="en">Talat Noi, at sunset</span></p>
-</div>
-<div class="tx">
-<p class="eb rv"><i></i>Talk to locals</p>
-<h2 class="rv" id="h-tk" style="--d:.08s">Talk to people who <em>live here</em></h2>
-<p class="ld rv" style="--d:.14s">Best places, new friends, your day planned. Chats translate themselves.</p>
-<p class="rv" style="--d:.2s;margin-top:20px"><a class="btn" data-app="" data-join="" href="/app/?join=1">Open Kring<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-</div>
-</section>
-
-<section aria-labelledby="h-rk" class="pn rk" id="ranking">
-<picture class="bg"><source media="(min-width:800px)" srcset="/assets/neon/rank-d.webp" type="image/webp"/><img alt="Four friends looking at a phone together on a rooftop at sunset" decoding="async" height="1376" loading="lazy" src="/assets/neon/rank-m.webp" width="768"/></picture>
-<div class="tx">
-<div>
-<h2 class="rv" id="h-rk">The <span class="cy">weekly</span> ranking</h2>
-<p class="sub rv" style="--d:.08s">The week's top 8 take a prize. Rings are counted in the open, and anyone can tap to see the math.</p>
-<ul class="mth rv" style="--d:.14s"><li>Like<b>+1</b></li><li>Save<b>+3</b></li><li>Instagram / TikTok share-open<b>+5</b></li><li>A traveller's like or save<b>×2</b></li><li>Only your best Reel of the week counts</li></ul>
-<p class="fl rv" style="--d:.2s"><b>฿1,500</b><span>Weekly #1 · be Bangkok’s face of the week</span></p>
-</div>
-<div class="rv" style="--d:.1s">
-<ol aria-label="Example board: top 10" class="bd"><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-mint.webp" width="96"/><span class="n">Mint</span><span class="s"><span data-n="412">412</span> Rings</span><span class="p">฿1,500</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-ton.webp" width="96"/><span class="n">Ton</span><span class="s"><span data-n="367">367</span> Rings</span><span class="p">฿900</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-ploy.webp" width="96"/><span class="n">Ploy</span><span class="s"><span data-n="301">301</span> Rings</span><span class="p">฿600</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-nat.webp" width="96"/><span class="n">Nat</span><span class="s"><span data-n="255">255</span> Rings</span><span class="p">฿500</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-aom.webp" width="96"/><span class="n">Aom</span><span class="s"><span data-n="214">214</span> Rings</span><span class="p">฿400</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-yui.webp" width="96"/><span class="n">Yui</span><span class="s"><span data-n="180">180</span> Rings</span><span class="p">฿250</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-minjun.webp" width="96"/><span class="n">Minjun</span><span class="s"><span data-n="139">139</span> Rings</span><span class="p">฿150</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-lena.webp" width="96"/><span class="n">Lena</span><span class="s"><span data-n="96">96</span> Rings</span><span class="p">฿100</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-marcus.webp" width="96"/><span class="n">Marcus</span><span class="s"><span data-n="71">71</span> Rings</span><span class="p z">On the board</span></li><li><img alt="" decoding="async" height="96" loading="lazy" src="/assets/neon/a-arjun.webp" width="96"/><span class="n">Arjun</span><span class="s"><span data-n="58">58</span> Rings</span><span class="p z">On the board</span></li></ol>
-<p class="cap">Example · the real board closes every week</p>
-</div>
-</div>
-</section>
-
-<section aria-labelledby="h-tv" class="pn tv" lang="en">
-<picture class="bg"><source media="(min-width:800px)" srcset="/assets/neon/trav-d.webp" type="image/webp"/><img alt="A group of Thai locals and travellers laughing on a Chao Phraya pier at sunset" decoding="async" height="1376" loading="lazy" src="/assets/neon/trav-m.webp" width="768"/></picture>
-<div class="tx">
-<p class="eb rv"><i></i>For travellers</p>
-<h2 class="rv" id="h-tv" style="--d:.08s">See Bangkok through the people who <em>live here</em></h2>
-<p class="ld rv" style="--d:.14s">Get your itinerary and insider places from Kring Locals.</p>
-<ul class="tags rv" style="--d:.2s"><li>Talk to locals</li><li>New friends, in groups</li><li>Public places</li></ul>
-</div>
-</section>
-
-<section aria-labelledby="h-vn" class="pn tp vn" id="venues">
-<picture class="bg"><source media="(min-width:800px)" srcset="/assets/neon/venue-d.webp" type="image/webp"/><img alt="A group of friends chatting in a beautiful old-shophouse cafe in Bangkok" decoding="async" height="1376" loading="lazy" src="/assets/neon/venue-m.webp" width="768"/></picture>
-<div class="tx">
-<p class="eb rv"><i></i>For cafés, stays, experiences</p>
-<h2 class="rv" id="h-vn" style="--d:.08s">Get <span class="cy">new customers</span>. List free</h2>
-<p class="ld rv" style="--d:.14s">Members tag your place in their Reels and come as a group.</p>
-<ul class="tags rv" style="--d:.2s"><li>Your own member price</li><li>Booked on your LINE</li><li>Booking fee 0%</li><li>Kring QR stand</li></ul>
-<p class="rv" style="--d:.26s;margin-top:20px"><a class="btn b2" data-page="" href="/partners/">List your place free<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-</div>
-</section>
-
-<section aria-labelledby="h-end" class="pn en2">
-<picture class="bg"><source media="(min-width:800px)" srcset="/assets/neon/end-d.webp" type="image/webp"/><img alt="Bangkok skyline and the Chao Phraya river at blue hour" decoding="async" height="1376" loading="lazy" src="/assets/neon/end-m.webp" width="768"/></picture>
-<div class="tx">
-<p class="dd rv"><span>Now open</span></p>
-<h2 class="rv" id="h-end" style="--d:.08s">Make your card early. Be one of the <em>first 50</em></h2>
-<p class="rv" style="--d:.16s"><a class="btn" data-app="" data-join="" href="/app/?join=1">Open Kring<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-<p class="nt rv" style="--d:.22s">Now open · Free · 18+</p>
-</div>
-</section>
+<div id="top"><div class="in nav"><a class="logo" href="/en/"><i class="ring"><b></b><b></b></i>Kring</a><a class="lang" data-setlang="th" href="/">ไทย</a></div></div>
+<header class="hero" id="hero"><picture><source media="(min-width:900px)" srcset="/assets/home/hero3-d.webp"><img src="/assets/home/hero3-m.webp" alt="Four friends laughing on the Chao Phraya riverside in Bangkok at dusk" fetchpriority="high"></picture>
+<div class="in"><h1>Make friends<br>near you</h1><p class="sub">Thai and foreign. People who love the same places as you.</p><a class="btn" data-app href="/app/">Open Kring · free</a><p class="fine">Free · 18+ · Sign in with LINE or email</p></div></header>
+<main>
+<section class="reels-s"><div class="in"><h2>Real life, through members’ eyes</h2></div><div class="reels" id="rs"><a class="rl" data-app href="/app/"><img loading="lazy" alt="" src="/assets/neon/r-talatnoi.webp"><span>Talat Noi<small>Kring</small></span></a><a class="rl" data-app href="/app/"><img loading="lazy" alt="" src="/assets/neon/r-rama8.webp"><span>Rama VIII Bridge<small>Kring</small></span></a><a class="rl" data-app href="/app/"><img loading="lazy" alt="" src="/assets/neon/r-yaowarat.webp"><span>Yaowarat<small>Kring</small></span></a><a class="rl" data-app href="/app/"><img loading="lazy" alt="" src="/assets/neon/r-skypark.webp"><span>Sky Park<small>Kring</small></span></a><a class="rl" data-app href="/app/"><img loading="lazy" alt="" src="/assets/neon/r-lantern.webp"><span>Lanterns<small>Kring</small></span></a><a class="rl" data-app href="/app/"><img loading="lazy" alt="" src="/assets/neon/r-sohengtai.webp"><span>So Heng Tai<small>Kring</small></span></a><a class="rl" data-app href="/app/"><img loading="lazy" alt="" src="/assets/neon/r-skywalk.webp"><span>Skywalk<small>Kring</small></span></a><a class="rl" data-app href="/app/"><img loading="lazy" alt="" src="/assets/neon/r-fireworks.webp"><span>Fireworks<small>Kring</small></span></a></div></section>
+<section class="app"><div class="in"><div class="phone"><img loading="lazy" src="/assets/home/app_ask_live_en.jpg" alt="Ask BKK in the Kring app"></div>
+<div><h2>Ask anything.<br>Locals answer.</h2><ul class="pts"><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14v10H9l-4 4z"/></svg></i><span><b>Answers from people who live here</b><span>A new question every day. Fun to answer, and it earns Rings.</span></span></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></i><span><b>Say hi to people who love the same spots</b><span>One tap from a Reel or an answer you like.</span></span></li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>Every member is face-verified</b><span>No fake profiles. Public places only.</span></span></li></ul></div></div></section>
+<section class="pic"><div class="in"><a class="card" data-page href="/ask/"><img loading="lazy" src="/assets/home/cafe2.jpg" alt="" style="object-position:50% 60%"><div><h3>Make friends before you land</h3><p>Ask Bangkok locals anything before your trip, and arrive already knowing people.</p><u>Ask a local</u></div></a></div></section>
 </main>
-
+<section class="end en2"><img loading="lazy" src="/assets/home/twilight.jpg" alt=""><div class="in"><h2>Everywhere is better<br>with friends</h2><a class="btn" data-app href="/app/">Open Kring · free</a><p class="fine">Free · 18+ · Sign in with LINE or email</p></div></section>
+<div id="fab"><a class="btn" data-app href="/app/" tabindex="-1">Open Kring · free</a></div>
 <footer class="ft">
-<a data-page="" href="/locals/">Kring Locals</a><a data-page="" href="/partners/">For venues</a><a href="/about">About</a><a href="/rules/">Rules</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete-account">Delete account</a><a href="/contact">Contact</a><a href="/en/blog/">Blog</a>
+<a data-page="" href="/locals/">Kring Locals</a><a data-page="" href="/partners/">For venues</a><a href="/about">About</a><a href="/rules/">Rules</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete-account">Delete account</a><a href="/contact">Contact</a><a href="/en/blog/">Blog</a><a href="/ask/">Ask Bangkok locals</a>
 <a href="https://www.instagram.com/kring.bkk" rel="noopener">Instagram @kring.bkk</a><a href="https://www.tiktok.com/@kring.bkk" rel="noopener">TikTok @kring.bkk</a><a href="https://www.youtube.com/@kringops" rel="noopener">YouTube @kringops</a><a href="https://line.me/R/ti/p/@194hsqbc" rel="noopener">LINE @194hsqbc</a>
-<p>© 2026 Kring Bangkok · For ages 18 and over</p>
+<p>© 2026 Kring · For ages 18 and over</p>
 </footer>
-
-<div class="fab" id="fab"><a class="btn" data-app="" data-join="" href="/app/?join=1" tabindex="-1">Open Kring</a></div>
 <div aria-label="Open in your browser" aria-modal="true" class="iab" id="iab" role="dialog"><span aria-hidden="true" class="arrow">↗</span><div class="sheet">
 <h4>Open in your browser for an easy sign-in</h4>
 <ol><li><i>1</i><span>Tap ⋯ at the top right</span></li><li><i>2</i><span data-ios="Choose &quot;Open in Safari&quot; or &quot;Open in browser&quot;">Choose "Open in browser"</span></li></ol>
 <div class="row2"><button class="sec" data-copy="" type="button">Copy link</button><a class="pri" data-chrome="" href="#">Open in Chrome</a><a class="pri" data-safari="" href="#">Open in Safari</a></div>
 <p class="ok">Copied. Paste it in your browser.</p>
 <a class="goon" href="#">Continue here</a></div></div>
-<script defer="" src="/assets/neon/home.js?v=16nov-install"></script>
+<script>/* live member Reels: newest approved Reels from /feed0, tap opens that Reel in the app; the static strip stays if the feed is slow */
+(function(){var S=document.getElementById('rs');if(!S)return;var c=new AbortController();setTimeout(function(){c.abort()},4000);
+fetch('/feed0',{signal:c.signal}).then(function(r){return r.json()}).then(function(d){var g=d.signed||{},out=[];(d.rows||[]).forEach(function(r){if(r.kind==='reel'&&r.poster_path&&g[r.poster_path]&&out.length<10)out.push(r)});if(out.length<4)return;
+var e=function(s){return String(s||'').replace(/[&<>"]/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})};
+S.innerHTML=out.map(function(r){return '<a class="rl" data-app href="/app/?reel='+encodeURIComponent(r.id)+'"><img loading="lazy" alt="'+e((r.author_name||'Kring')+' · '+(r.area||'Kring'))+'" src="'+e(g[r.poster_path])+'"><span>'+e(r.author_name||'Kring')+'<small>'+e(r.area||'Kring')+'</small></span></a>'}).join('')}).catch(function(){})})();</script>
+<script defer src="/assets/neon/home.js?v=27nov-r18b"></script>
 </body>
 </html>

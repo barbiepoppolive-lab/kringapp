@@ -236,7 +236,7 @@ function pickLang(){
 function setLang(l, save){
   lang = W[l] ? l : 'en';
   root.lang = HTML_LANG[lang];
-  document.title = lang === 'th' ? 'Kring (กริ๊ง!) — กิจกรรม 90 นาที สำหรับทุกคน' : 'Kring (กริ๊ง!) — 90-minute activities for everyone';
+  document.title = lang === 'th' ? 'กริ๊ง! (Kring) · หาเพื่อนใหม่ผ่านรีลสั้น แอปฟรีในไทย' : 'Kring · Make new friends through Reels in Thailand';
   if (save) store.set('kring-lang', lang);
   $$('[data-i]').forEach(el => {
     const v = t(el.dataset.i);
