@@ -64,7 +64,7 @@ function Face(p: { inviter: Inviter; cls: string }) {
 
 /** host: a visitor with no ?ref= was given a host of the week (or the poster of the Reel they opened): their Reel plays muted behind the card. */
 export type HostBg = { video: string | null; poster: string | null };
-export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void; onEmail?: () => void; host?: HostBg | null }) {
+export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void; onEmail?: () => void; host?: HostBg | null; meet?: { photo: string; online: boolean }[] }) {
   const tx = inviteTx(p.lang);
   const name = inviterShort(p.inviter.name);
   const { busy, go, lineOn, goog } = useJoinGo('invite_welcome', 'card', p.onFallback);
@@ -73,8 +73,8 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const look = () => { v5LogClient('invite_welcome', 'look', 'card'); p.onLook(); };
   // 30 Nov (founder sheet 12 C): full-screen Bangkok skyline, the inviter's face, "Join <name> on Kring", one green LINE button, the credit line
   const lk = p.lang === 'th' ? 'th' : p.lang === 'en' ? 'en' : null;
-  const V3 = { en: { h: (n: string) => `${n} invited you to Kring`, s: 'Meet new people in Bangkok · chat in Thai or English, auto-translated', line: 'Join with LINE · free', look: 'Watch Reels first' },
-               th: { h: (n: string) => `${n} ชวนคุณมาเล่นกริ๊ง!`, s: 'เจอเพื่อนใหม่ในกรุงเทพฯ แชทได้ทั้งไทยและอังกฤษ แปลให้อัตโนมัติ', line: 'เข้าร่วมด้วย LINE · ฟรี', look: 'ดูรีลก่อน' } };
+  const V3 = { en: { h: (n: string) => `${n} invited you to Kring`, s: 'Make new friends · chat in Thai or English', line: 'Join & say hi · free', look: 'Watch Reels first' },
+               th: { h: (n: string) => `${n} ชวนคุณมาเล่นกริ๊ง!`, s: 'เจอเพื่อนใหม่ · แชทไทยหรืออังกฤษก็ได้ แปลให้อัตโนมัติ', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', look: 'ดูรีลก่อน' } };
   const v = lk ? V3[lk] : null;
   const when = new Date().toLocaleDateString(p.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short' });
   const fr = (p.inviter.friends || []).filter((f) => f.photo).slice(0, 4);
@@ -94,6 +94,16 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
           {fr.length ? <span className="iw3-fr" id="iwJoined"><span className="iw3-faces">{fr.map((f, i) => <img key={i} src={f.photo as string} alt="" />)}</span><b>{t2.joined}</b></span> : null}
         </div>
         <h2 className="iw3-h" id="iwH">{v ? v.h(name) : tx.k(name)}</h2>
+        <p className="iw3-s" id="iwSub">{v ? v.s : tx.s}</p>
+        {p.meet && p.meet.length >= 3 ? (
+          <div className="iw3-meet" id="iwMeet">
+            <span className="iw3-mf">{p.meet.slice(0, 5).map((m, i) => (
+              <button key={i} type="button" className="iw3-m" aria-label={p.lang === 'th' ? 'เข้าร่วม' : 'Join'} onClick={() => (lineOn ? void go('line') : p.onFallback())}>
+                <img src={m.photo} alt="" />{m.online ? <i className="iw3-on" /> : null}
+              </button>))}</span>
+            <span className="iw3-mt">{p.lang === 'th' ? 'ทักทายเพื่อนใหม่ในกรุงเทพฯ' : 'Say hi to new people in Bangkok'}</span>
+          </div>
+        ) : null}
         {lk ? <p className="iw3-prize" id="iwPrize">{PRIZE[lk]}</p> : null}
         {lineOn ? (
           <button type="button" className="iw2-line" id="iwLine" disabled={busy} onClick={() => void go('line')}>{v ? v.line : tx.line}</button>

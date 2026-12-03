@@ -114,7 +114,7 @@ import { PushOptInHost, pushOptInAsk } from './V5PushOptIn';
 import { GenderAskSheet } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
-import { loadHostLanding } from './hostLanding';
+import { loadHostLanding, loadMeetFaces } from './hostLanding';
 import { DuoActivityRows, DuoCard } from './DuoCard';
 import { isGender as isGenderV } from './V5Gender';
 import { EscapeScreen } from './V5Escape';
@@ -3922,7 +3922,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const ivCodeRef = useRef<string>(cameFromInvite());
   const [ivInviter, setIvInviter] = useState<Inviter | null>(null);
   const [ivMode, setIvMode] = useState<'card' | 'bar' | null>(null);
-  const [ivHost, setIvHost] = useState<HostBg | null>(null);   // 3 Dec: a visitor with no ?ref= gets a host of the week (or the poster of the Reel they opened)
+  const [ivHost, setIvHost] = useState<HostBg | null>(null);
+  const [ivMeet, setIvMeet] = useState<{ photo: string; online: boolean }[]>([]);
+  useEffect(() => { if (ivMode === 'card' && !signedIn) void loadMeetFaces().then(setIvMeet); }, [ivMode, signedIn]);   // 3 Dec: a visitor with no ?ref= gets a host of the week (or the poster of the Reel they opened)
   useEffect(() => {
     const code = ivCodeRef.current;
     const sp = new URLSearchParams(location.search);
@@ -5126,7 +5128,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
+            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
           ) : tab === 'feed' ? (

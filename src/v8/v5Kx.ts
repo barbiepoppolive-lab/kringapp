@@ -35,6 +35,9 @@ export const kxRefName = (code: string) => rpc<string | null>('kr8_ref_name', { 
 export interface KxHost { member_no: number; name: string; photo: string | null; ref: string; post_id: string; poster_path: string; video_path: string; friends?: { name: string; photo: string | null }[]; friends_n?: number }
 /** m292 (not applied yet): the "host of the week" for a visitor with no ?ref= (the poster of the Reel they opened, if p_post). null = nobody qualifies. */
 export const kxHostCard = (seed: number, post?: string | null) => rpc<KxHost | null>('kr8_host_of_week', { p_seed: seed | 0, p_post: post || null });
+export interface KxMeet { photo: string; online: boolean }
+/** m293 (not applied yet): 5 real faces (women and men, recently active first) for the invite landing. Photo + online only. */
+export const kxMeetFaces = (seed: number) => rpc<KxMeet[]>('kr8_meet_faces', { p_seed: seed | 0 });
 export const kxRefCard = (code: string) => rpc<{ name: string; photo: string | null; friends?: { name: string; photo: string | null }[]; friends_n?: number } | null>('kr8_ref_card', { p_code: code });
 
 // ───────────── the next step (pinned row) ─────────────

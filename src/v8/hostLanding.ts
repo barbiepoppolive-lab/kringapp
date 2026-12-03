@@ -4,7 +4,7 @@
  * Sign-ups from this landing carry ref=host-<member_no>. TEST SITE ONLY: until m292 is applied, the test build falls back to one real member (fixture below).
  */
 import type { Inviter, HostBg } from './V5InviteWelcome';
-import { kxHostCard, kxRefCard, type KxHost } from './v5Kx';
+import { kxHostCard, kxMeetFaces, kxRefCard, type KxHost, type KxMeet } from './v5Kx';
 import { signReelPaths } from './v5Reel';
 import { v5Client } from './v5Live';
 /** The test site is any host that is not kringapp.com. */
@@ -39,4 +39,14 @@ export async function loadHostLanding(reelId: string | null, seed = hostSeed()):
   const urls = await sign([h.video_path, h.poster_path].filter(Boolean));
   return { inviter: { name: h.name, photo: h.photo || null, friends: (h.friends || []).filter((f) => f && f.name && f.photo).slice(0, 2), friendsN: h.friends_n || 0 },
     bg: { video: urls[h.video_path] || null, poster: urls[h.poster_path] || null }, ref: h.ref || `host-${h.member_no}`, postId: h.post_id || null };
+}
+
+/** "People you could meet" faces. m293 not applied yet: the test site builds the row from five live member cards (kr8_ref_card, face + first name only), never marked online. */
+export async function loadMeetFaces(seed = hostSeed()): Promise<KxMeet[]> {
+  let r: KxMeet[] = [];
+  try { r = await kxMeetFaces(seed); } catch { r = []; }
+  if (r.length >= 3) return r.slice(0, 5);
+  if (!testHost()) return [];
+  const cards = await Promise.all(['k00019', 'k00114', 'k00822', 'k00783', 'k00135'].map((c) => kxRefCard(c).catch(() => null)));
+  return cards.filter((c) => c && c.photo).map((c) => ({ photo: c!.photo as string, online: false }));
 }

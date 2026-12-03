@@ -49,8 +49,8 @@
 .iw.iw3 { justify-content: flex-start; padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(18px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(8,7,16,.86) 0%, rgba(8,7,16,.9) 55%, #0b0a14 100%), #0b0a14 url('/media/board/skyline.jpg') center top / cover no-repeat; }
 .iw3 .iw2-logo { opacity: .55; }
-.iw3 .iw2-body { display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: center; }
-.iw3-card { position: relative; width: 62%; max-width: 250px; aspect-ratio: 3 / 3.8; transform: rotate(-3deg); margin: 0 0 22px; }
+.iw3 .iw2-body { display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: space-evenly; }
+.iw3-card { position: relative; width: 62%; max-width: 250px; aspect-ratio: 3 / 3.8; transform: rotate(-3deg); margin: 0 0 6px; }
 .iw3-rings { position: absolute; left: -22%; top: -10%; width: 144%; height: 124%; pointer-events: none; }
 .iw3-photo { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 26px; box-shadow: 0 14px 34px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.92); }
 .iw3-ph { display: grid; place-items: center; background: #2b2740; font: 800 3.5rem/1 var(--kx-j, system-ui); color: #fff; }
@@ -59,7 +59,7 @@
 .iw3-faces { display: flex; } .iw3-faces img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px #14111f; margin-left: -6px; } .iw3-faces img:first-child { margin-left: 0; }
 .iw3-fr b { color: #fff; font: 700 .6875rem/1 var(--kx-j, system-ui); }
 .iw3-h { margin: 0 8px; font: 800 1.75rem/1.15 var(--kx-j, system-ui); text-align: center; text-wrap: balance; }
-.iw3-prize { margin: 8px 0 24px; color: #FFD27A; font: 800 1.0625rem/1.2 var(--kx-j, system-ui); text-align: center; }
+.iw3-prize { margin: 12px 0 24px; color: #FFD27A; font: 800 .9375rem/1.2 var(--kx-j, system-ui); text-align: center; }
 .iw3 .iw2-line { position: relative; overflow: hidden; height: 58px; max-width: none; width: 100%; font-size: 1.1875rem; box-shadow: 0 10px 28px rgba(6,199,85,.35); }
 .iw3 .iw2-line::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); opacity: 0; }
 .iw3-alt { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: rgba(255,255,255,.4); }
@@ -69,3 +69,9 @@
   .iw3-card { animation: iw3in .5s cubic-bezier(.2,.8,.2,1); } @keyframes iw3in { from { opacity: 0; transform: rotate(-8deg) translateY(18px); } to { opacity: 1; transform: rotate(-3deg); } }
   .iw3 .iw2-line::after { animation: iw3shine 4.2s ease-in-out 1.2s infinite; } @keyframes iw3shine { 0% { left: -40%; opacity: 0; } 8% { opacity: 1; } 28% { left: 120%; opacity: 1; } 29%, 100% { left: 120%; opacity: 0; } }
 }
+.iw3-s { margin: 6px 12px 0; color: rgba(255,255,255,.82); font: 500 .875rem/1.35 var(--kx-j, system-ui); text-align: center; }
+.iw3-meet { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.iw3-mf { display: flex; } .iw3-m { position: relative; width: 36px; height: 36px; padding: 0; margin-left: -8px; border: 0; border-radius: 50%; background: none; cursor: pointer; } .iw3-m:first-child { margin-left: 0; }
+.iw3-m img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 0 0 2px #14111f; }
+.iw3-on { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #34D17A; box-shadow: 0 0 0 2px #14111f; }
+.iw3-mt { max-width: 150px; color: rgba(255,255,255,.78); font: 600 .75rem/1.3 var(--kx-j, system-ui); text-align: left; }
