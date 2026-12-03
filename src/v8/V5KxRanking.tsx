@@ -482,7 +482,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
     } finally { setStoryBusy(false); }
   };
   // 3 Dec (founder, card B): "You’re #N · <score>" + the gap line + a thin bar + a rank coin on my photo, on all 3 boards
-  const meLine = weeklyLine(lang, data?.gap, data?.mine);
+  const meLine = weeklyLine(lang, data?.gap, data?.mine, (data?.prizes || [])[0]);   // top prize from the live settings (kr8_prize_for)
   const connMeLine = connLine(lang, conn);
   const riseMeLine = riseLine(lang, rise);
   const delta = props.myId && data?.gap?.rank ? rankDelta(seenRankAtStart(props.myId), data.week_start, data.gap.rank) : null;

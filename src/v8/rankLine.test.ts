@@ -43,12 +43,14 @@ describe('Weekly rank line', () => {
     expect(txt(weeklyLine('en', gap({ rings: 1, target: { rank: 8, need: 1, prize: 100, open: false } }), mine))).toEqual(['You’re #9 · 1 Ring', '1 Ring to #8 · ฿100']);
   });
   it('(c) not on the board: Reel / first Ring / in review, no coin, no bar', () => {
-    const c = weeklyLine('en', gap({ state: 'off', rank: null, rings: 0 }), mine);
-    expect(txt(c)).toEqual(['Not on the board yet', 'Your first Reel gets you in']);
+    const c = weeklyLine('en', gap({ state: 'off', rank: null, rings: 0 }), mine, 1200);
+    expect(txt(c)).toEqual(['Not on the board yet', 'Your first Reel gets you in · up to ฿1,200']);
+    expect(gold(c)).toEqual(['฿1,200']);   // founder rule: the prize always shows, from the live settings
+    expect(txt(weeklyLine('en', null, mine))).toEqual(['Not on the board yet', 'Your first Reel gets you in']);   // no prize known → no amount
     expect(c.coin).toBeNull(); expect(c.pct).toBeNull(); expect(c.state).toBe('c');
-    expect(txt(weeklyLine('en', null, { ...mine, live: 1 }))).toEqual(['Not on the board yet', 'Your first Ring gets you in']);
+    expect(txt(weeklyLine('en', null, { ...mine, live: 1 }, 1500))).toEqual(['Not on the board yet', 'Your first Ring gets you in · up to ฿1,500']);
     expect(weeklyLine('en', null, { ...mine, pending: 1 }).key).toBe('review');
-    expect(txt(weeklyLine('th', null, mine))).toEqual(['ยังไม่ติดบอร์ด', 'โพสต์คลิปแรกก็ติดบอร์ดแล้ว']);
+    expect(txt(weeklyLine('th', null, mine, 1200))).toEqual(['ยังไม่ติดบอร์ด', 'โพสต์คลิปแรกก็ติดบอร์ดแล้ว · ลุ้นสูงสุด ฿1,200']);
   });
 });
 
@@ -79,9 +81,10 @@ describe('Connectors rank line', () => {
   });
   it('(c) not on the board: "1 active friend gets you in"', () => {
     const l = connLine('en', conn({}));
-    expect(txt(l)).toEqual(['Not on the board yet', '1 active friend gets you in']);
+    expect(txt(l)).toEqual(['Not on the board yet', '1 active friend gets you in · up to ฿400']);
+    expect(gold(l)).toEqual(['฿400']);
     expect(l.coin).toBeNull();
-    expect(txt(connLine('th', conn({})))).toEqual(['ยังไม่ติดบอร์ด', 'เพื่อนใช้งานจริง 1 คนก็ติดบอร์ดแล้ว']);
+    expect(txt(connLine('th', conn({})))).toEqual(['ยังไม่ติดบอร์ด', 'เพื่อนใช้งานจริง 1 คนก็ติดบอร์ดแล้ว · ลุ้นสูงสุด ฿400']);
     expect(txt(connLine('en', null))).toEqual(['Not on the board yet', '1 active friend gets you in']);
   });
 });
@@ -111,10 +114,11 @@ describe('Rising 50 rank line', () => {
     expect(txt(riseLine('en', rise({}, { full: true })))).toEqual(['You’re #2 racing · 18/50 Rings', 'All seats taken this week']);
   });
   it('(c) not racing: first Reel, or not a new member', () => {
-    expect(txt(riseLine('en', rise({ rings: 0 }, { racers: [] })))).toEqual(['Not racing yet', 'Your first Reel gets you in']);
-    expect(txt(riseLine('th', rise({ rings: 0 }, { racers: [] })))).toEqual(['ยังไม่ได้เริ่มล่า', 'โพสต์คลิปแรกก็เริ่มได้เลย']);
-    expect(txt(riseLine('en', rise({ is_new: false, rings: 6 })))).toEqual(['Not racing yet', 'New members only · invite a friend to race']);
-    expect(txt(riseLine('th', rise({ is_new: false, rings: 6 })))).toEqual(['ยังไม่ได้เริ่มล่า', 'สำหรับสมาชิกใหม่ · ชวนเพื่อนมาร่วมล่า']);
+    expect(txt(riseLine('en', rise({ rings: 0 }, { racers: [] })))).toEqual(['Not racing yet', 'Your first Reel gets you in · ฿50 Grab code']);
+    expect(txt(riseLine('th', rise({ rings: 0 }, { racers: [] })))).toEqual(['ยังไม่ได้เริ่มล่า', 'โพสต์คลิปแรกก็เริ่มได้เลย · โค้ด Grab ฿50']);
+    expect(txt(riseLine('en', rise({ is_new: false, rings: 6 })))).toEqual(['Not racing yet', 'New members only · ฿50 Grab code']);
+    expect(txt(riseLine('th', rise({ is_new: false, rings: 6 })))).toEqual(['ยังไม่ได้เริ่มล่า', 'สำหรับสมาชิกใหม่ · โค้ด Grab ฿50']);
+    expect(gold(riseLine('en', rise({ is_new: false, rings: 6, amount: 80 } as never, { amount: 80 })))).toEqual(['฿80 Grab']);   // amount from kr8_rising50, not hard-coded
     expect(riseLine('en', null)).toBeNull();
   });
 });

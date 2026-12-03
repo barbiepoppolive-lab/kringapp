@@ -37,17 +37,19 @@ export const partsText = (p: RankPart[]): string => p.map((x) => (typeof x === '
 const youAre = (lang: string, rank: number, rest: RankPart[]): RankPart[] => [th(lang) ? `คุณอยู่อันดับ ${rank} · ` : `You’re #${rank} · `, ...rest];
 const spot = (lang: string, prize: number): RankPart[] => (th(lang) ? ['ที่นั่ง ', { pz: baht(prize) }] : [{ pz: baht(prize) }, ' spot']);
 const notOnBoard = (lang: string) => [th(lang) ? 'ยังไม่ติดบอร์ด' : 'Not on the board yet'];
+/** founder rule: the prize always shows. State (c) ends with the board's top prize from the live settings, in gold. */
+const upTo = (lang: string, top: number | null | undefined): RankPart[] => (top && top > 0 ? [th(lang) ? ' · ลุ้นสูงสุด ' : ' · up to ', { pz: baht(top) }] : []);
 
 // ───────────── Weekly ─────────────
 /** Weekly board, from the server's gap (kr8_rank_gap: top / paid / floor / board / far / off). */
-export function weeklyLine(lang: string, gap: KxGap | null | undefined, mine: KxRanking['mine'] | null | undefined): RankLine {
+export function weeklyLine(lang: string, gap: KxGap | null | undefined, mine: KxRanking['mine'] | null | undefined, top?: number | null): RankLine {
   const T = th(lang);
   const g = gap;
   if (!g || !g.rank) {
     const l2 = mine && mine.pending > 0 ? (T ? 'กำลังตรวจ · ปกติ < 2 ชม.' : 'In review · usually < 2 h')
       : mine && mine.live > 0 ? (T ? 'ได้ริงแรกก็ติดบอร์ดแล้ว' : 'Your first Ring gets you in')
         : (T ? 'โพสต์คลิปแรกก็ติดบอร์ดแล้ว' : 'Your first Reel gets you in');
-    return { state: 'c', key: mine && mine.pending > 0 ? 'review' : 'none', coin: null, tone: 'mid', l1: notOnBoard(lang), l2: [l2], pct: null };
+    return { state: 'c', key: mine && mine.pending > 0 ? 'review' : 'none', coin: null, tone: 'mid', l1: notOnBoard(lang), l2: [l2, ...upTo(lang, top)], pct: null };
   }
   const rk = g.rank, t = g.target, tone = coinTone(rk);
   const toRank = (need: number, to: number, prize: number): RankPart[] => [T ? `อีก ${fmtN(need)} ริงถึงอันดับ ${to}` : `${rings(lang, need)} to #${to}`, ...(prize > 0 ? [' · ', { pz: baht(prize) }] : [])];
@@ -77,7 +79,7 @@ const friendsMore = (lang: string, n: number, active: boolean) => (th(lang) ? `�
 /** Connectors board (kr8_rules_v3_me): prizes for the top 4 who qualify (3 active friends + 25 own Rings). */
 export function connLine(lang: string, d: KxConnMe | null | undefined): RankLine {
   const T = th(lang);
-  const none: RankLine = { state: 'c', key: 'none', coin: null, tone: 'mid', l1: notOnBoard(lang), l2: [T ? 'เพื่อนใช้งานจริง 1 คนก็ติดบอร์ดแล้ว' : '1 active friend gets you in'], pct: null };
+  const none: RankLine = { state: 'c', key: 'none', coin: null, tone: 'mid', l1: notOnBoard(lang), l2: [T ? 'เพื่อนใช้งานจริง 1 คนก็ติดบอร์ดแล้ว' : '1 active friend gets you in', ...upTo(lang, d?.prizes?.[0])], pct: null };
   if (!d || !d.me || !d.me.n || !d.me.rank) return none;
   const me = d.me, rk = me.rank as number, prize = (r: number) => d.prizes[r - 1] || 0;
   const seats = d.rows.filter((r) => r.qualified && r.rank <= d.prizes.length).sort((a, b) => a.rank - b.rank);
@@ -127,9 +129,9 @@ export function riseLine(lang: string, d: KxRising50 | null | undefined): RankLi
   }
   const notYet = T ? 'ยังไม่ได้เริ่มล่า' : 'Not racing yet';
   // m267: only members who joined this board week race; everyone else gets a friendly line (and the Invite button)
-  if (d.new_only && d.me.is_new === false) return { state: 'c', key: 'old', coin: null, tone: 'mid', l1: [notYet], l2: [T ? 'สำหรับสมาชิกใหม่ · ชวนเพื่อนมาร่วมล่า' : 'New members only · invite a friend to race'], pct: null };
+  if (d.new_only && d.me.is_new === false) return { state: 'c', key: 'old', coin: null, tone: 'mid', l1: [notYet], l2: [T ? 'สำหรับสมาชิกใหม่ · ' : 'New members only · ', grab, ...(T ? [] : [' code'])], pct: null };
   const r = Math.max(0, d.me.rings | 0);
-  if (r <= 0) return { state: 'c', key: 'none', coin: null, tone: 'mid', l1: [notYet], l2: [T ? 'โพสต์คลิปแรกก็เริ่มได้เลย' : 'Your first Reel gets you in'], pct: null };
+  if (r <= 0) return { state: 'c', key: 'none', coin: null, tone: 'mid', l1: [notYet], l2: [T ? 'โพสต์คลิปแรกก็เริ่มได้เลย · ' : 'Your first Reel gets you in · ', grab, ...(T ? [] : [' code'])], pct: null };
   const i = d.racers.findIndex((x) => x.is_me);
   const rank = i >= 0 ? i + 1 : null;
   const shown = Math.min(r, d.target);

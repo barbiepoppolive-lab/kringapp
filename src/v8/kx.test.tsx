@@ -299,7 +299,8 @@ describe('Ranking screen', () => {
     expect(document.querySelector('[data-rank="5"]')!.textContent).not.toContain('more Rings to be eligible');
     expect(document.querySelector('[data-rank="5"] .kx-pz')!.className).not.toContain('off');   // 30 Nov sheet 02: clean prize amounts
     expect(document.querySelector('[data-rank="5"]')!.className).toContain('low');
-    expect(document.querySelector('#kxMeRow')!.textContent).toContain('Not on the board yetYour first Reel gets you in');   // 3 Dec card B, state (c)
+    expect(document.querySelector('#kxMeRow')!.textContent).toMatch(/Not on the board yetYour first Reel gets you in · up to ฿[\d,]+$/);   // 3 Dec card B, state (c) + top prize
+    expect(document.querySelector('#kxMeGap .rb-pz')!.textContent).toBe(document.querySelector('#kxPodium .p1 [data-prize]')!.textContent);   // the top prize = the #1 podium prize
   });
   it('board V2: only 2 on the board → #3 is "Your spot?" with its ฿, 4–8 open seats, no prize line without a floor note', async () => {
     kxMock.kxRanking.mockResolvedValue(ranking([row(1, 72), row(2, 49)], { floor: 0, open_seats: 6 }));
