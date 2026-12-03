@@ -39,7 +39,7 @@ describe('0079 new card: explicit agree checkbox', () => {
     expect(box.checked).toBe(false);
     expect(document.getElementById('v5Age')).toBeNull();
     const line = document.getElementById('v5CardTerms')!;
-    expect(line.textContent).toBe('I’m 18+ and agree to the Terms and Privacy Policy (Kring may feature my posts).');
+    expect(line.textContent).toBe('I’m 18+ and agree to the Terms and Privacy Policy, including that my public posts may appear in Kring promotions.');
     expect([...line.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/terms.html', '/privacy.html']);
   });
   it('cannot mint without agreeing; nothing is saved', async () => {
@@ -92,9 +92,11 @@ describe('0079 app wiring', () => {
     expect(app).toMatch(/id="termsLater"[^\n]*onClick=\{termsLater\}/);
     expect(app).toContain('3 * 86400_000');
   });
-  it('Settings switch: off-and-not-agreed opens the dialog instead of switching on quietly', () => {
-    expect(app).toContain('id="setPromo"');
-    expect(app).toContain("if (promo?.on !== true && !termsAgreed) { setSheet(null); setTermsDlg(true); return; }");
+  it('3 Dec (founder): no promotion switch in Settings any more; the Terms cover it, Help chat keeps a post out', () => {
+    expect(app).not.toContain('id="setPromo"');
+    expect(app).not.toContain('togglePromo');
+    expect(app).toContain("Don’t want a post used? Ask us in Help chat and we’ll keep it out of future promotion.");
+    expect(app).toContain('id="setWebReels"');   // "Show my Reels on the web" stays
   });
   it('the new member-facing words avoid the banned list', () => {
     const keys = Object.keys(V5_L.th).filter((k) => /promot|Terms|Privacy Policy|feature|surname|take down|all set|^Agree$/.test(k));

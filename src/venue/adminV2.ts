@@ -1289,6 +1289,19 @@ export async function memberView(uid: string) {
   const sec = (title: string, n: number | string, ...kids: Kid[]) => fold(undefined, foldHead(title, String(n)), kids, 'v2m');
   const kv = (k: string, v: Kid) => el('div', { class: 'v2kv' }, el('span', {}, k), el('b', {}, v ?? '–'));
   const yes = (b: boolean | null | undefined) => (b ? 'Yes' : b === false ? 'No' : '–');
+  // 3 Dec (founder): no member switch any more; promotion use is in the Terms. Support flips this when someone asks in Help
+  // (kr8_admin_set_no_promo). Excluded = promo_ok false (also everyone who switched off before 3 Dec).
+  const promoSwitch = () => {
+    const off = m.consents.promo_ok === false;
+    const b = el('button', { type: 'button', class: `v2btn ${off ? 'bad' : ''}`, id: 'v2NoPromo', role: 'switch', 'aria-checked': String(off), style: 'flex:0 0 auto;min-height:34px' },
+      off ? 'Excluded · tap to include' : 'Not excluded · tap to exclude');
+    b.onclick = async () => {
+      b.setAttribute('disabled', '');
+      try { await rpc('kr8_admin_set_no_promo', { p_user: uid, p_no: !off }); m.consents.promo_ok = off; toast(off ? 'Included in promotion again' : 'Excluded from promotion'); rerender?.(); }
+      catch (e) { b.removeAttribute('disabled'); toast(`Could not save: ${String((e as Error)?.message || e)}`); }
+    };
+    return el('div', { class: 'v2kv', id: 'v2NoPromoRow' }, el('span', {}, 'Exclude from promo'), b);
+  };
   // 18 Nov tap-all: a member claim as a snapshot Claim (so the claim sheet works here too)
   const asClaim = (x: M360['claims'][number]): Claim => snap?.claims.find((y) => y.id === x.id) || ({ ...x, user_id: uid, no: c?.no ?? null, name: c?.name ?? null, is_test: false,
     face_dist: null, joined_at: c?.joined_at ?? null, hold_others: null, prize: null } as Claim);
@@ -1369,7 +1382,7 @@ export async function memberView(uid: string) {
       sec('Timeline', timeline.length, ...timeline.slice(0, 40).map((t) => tap(el('div', { class: 'v2li tl' }, el('i', {}), el('div', { class: 'grow' }, el('b', {}, t.t), el('small', {}, `${ago(t.at)} · ${both(t.at, true)}`))), t.go))),
       sec('Account & consents', m.consents.terms_version || '–', el('div', { class: 'v2kvs' },
         kv('Terms', m.consents.terms_version ? `${m.consents.terms_version} · ${clock(m.consents.terms_at)}` : 'Not accepted'),
-        kv('Promo use of content', yes(m.consents.promo_ok)), kv('Reels on the website', yes(m.consents.web_reels)), kv('18+ confirmed', c?.age_ok_at ? clock(c.age_ok_at) : '–'),
+        promoSwitch(), kv('Reels on the website', yes(m.consents.web_reels)), kv('18+ confirmed', c?.age_ok_at ? clock(c.age_ok_at) : '–'),
         kv('Joined', both(c?.joined_at || m.signed_up_at, true)), kv('Brought in', String(m.referrals.length)),
         kv('Sign-in', `${m.email_hint || '–'} · LINE ${m.line ? 'linked' : 'no'} · last ${ago(m.last_sign_in_at)}`)))));
 }

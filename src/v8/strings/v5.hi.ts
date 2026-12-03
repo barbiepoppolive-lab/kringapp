@@ -637,6 +637,7 @@ const T: Record<string, string> = {
     'Kring may feature your posts and Reels on its own Instagram, TikTok, YouTube, LINE, website and ads, with your first name and area.': 'Kring आपकी पोस्ट और Reels को अपने Instagram, TikTok, YouTube, LINE, वेबसाइट और विज्ञापनों पर आपके पहले नाम और इलाके के साथ दिखा सकता है।',
     'Never your surname, contact details or exact location.': 'आपका उपनाम, संपर्क जानकारी या सटीक लोकेशन कभी नहीं।',
     'Turn it off any time in Settings, or ask us to take down one post at ops@kringapp.com.': 'सेटिंग्स में कभी भी बंद करें, या किसी एक पोस्ट को हटाने के लिए ops@kringapp.com पर लिखें।',
+    'Don’t want a post used? Ask us in Help chat and we’ll keep it out of future promotion.': 'कोई पोस्ट इस्तेमाल न हो, ऐसा चाहते हैं? हेल्प चैट में बताइए, आगे के प्रचार में उसका इस्तेमाल नहीं होगा।',
     'Agree': 'सहमत हूँ',
     'Could not save. Try again.': 'सेव नहीं हो सका। फिर से कोशिश करें।',
     'Each approved Reel gets its own page on kringapp.com. First name and area only. Change it any time in Settings.': 'हर स्वीकृत Reel को kringapp.com पर अपना पेज मिलता है। सिर्फ़ पहला नाम और इलाका। Settings में कभी भी बदलें।',

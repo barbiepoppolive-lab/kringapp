@@ -637,6 +637,7 @@ const T: Record<string, string> = {
     'Kring may feature your posts and Reels on its own Instagram, TikTok, YouTube, LINE, website and ads, with your first name and area.': 'Kring は、あなたの投稿や Reels を Kring 公式の Instagram、TikTok、YouTube、LINE、ウェブサイト、広告で、名前（名）とエリアとともに紹介することがあります。',
     'Never your surname, contact details or exact location.': '名字、連絡先、正確な位置は使いません。',
     'Turn it off any time in Settings, or ask us to take down one post at ops@kringapp.com.': '設定からいつでもオフにできます。特定の投稿の削除は ops@kringapp.com までご連絡ください。',
+    'Don’t want a post used? Ask us in Help chat and we’ll keep it out of future promotion.': '使ってほしくない投稿がある場合は、ヘルプチャットでお知らせください。今後の宣伝には使いません。',
     'Agree': '同意する',
     'Could not save. Try again.': '保存できませんでした。もう一度お試しください。',
     'Each approved Reel gets its own page on kringapp.com. First name and area only. Change it any time in Settings.': '承認された各Reelにkringapp.comの専用ページができます。表示は名前とエリアのみ。設定でいつでも変更できます。',

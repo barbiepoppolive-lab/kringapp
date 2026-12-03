@@ -41,9 +41,9 @@ export function TermsAgreeText(props: { L: Tx; text?: string }) {
     : x === '{1}' ? <React.Fragment key={i}>{link('/privacy.html', L('Privacy Policy'))}</React.Fragment> : <React.Fragment key={i}>{x}</React.Fragment>))}</>);
 }
 
-/** makecard-1 (18 Nov): the new-card line: 18+ and Terms in one tick, promotion use still named, Terms / Privacy Policy linked. */
+/** makecard-1 (18 Nov): the new-card line: 18+ and Terms in one tick, Terms / Privacy Policy linked. 3 Dec: promotion use spelled out (no separate switch). */
 export function CardConsentText(props: { L: Tx }) {
-  return <TermsAgreeText L={props.L} text={props.L('I’m 18+ and agree to the {0} and {1} (Kring may feature my posts).')} />;
+  return <TermsAgreeText L={props.L} text={props.L('I’m 18+ and agree to the {0} and {1}, including that my public posts may appear in Kring promotions.')} />;
 }
 
 function useErr(L: Tx, Lf: Txf) {
