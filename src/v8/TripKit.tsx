@@ -1,13 +1,13 @@
 /**
  * Deals → Trip Kit (3 Dec 2026). A four-stage timeline (before you fly · landing day · in the city · last day) with real prices only,
  * "Copy code" chips from kr8_coupons, tick-when-opened progress, "Ask a local" (opens People filtered to Thai locals with the question ready),
- * trip dates (optional), cashback strip, safety strip, share. One language at a time: every visible string is picked by `lang`.
+ * trip dates (optional), safety strip, share. One language at a time: every visible string is picked by `lang`.
  */
 import { useEffect, useMemo, useState } from 'react';
 import './tripKit.css';
 import { KIT, LOCAL_DEALS, STAGES, kitDemo, stageNow, testHost, validDates, type KitCard, type Lt, type Stage, type TripDates } from './tripKit';
 import { subIdFor, withSubId } from './affiliateSubId';
-import { v5Coupons, v5MyCashback, v5TripDatesClear, v5TripDatesGet, v5TripDatesSet, type V5Coupon } from './v5Live';
+import { v5Coupons, v5TripDatesClear, v5TripDatesGet, v5TripDatesSet, type V5Coupon } from './v5Live';
 import demoCoupons from './tripKitCoupons.json';
 
 const U = {
@@ -15,7 +15,6 @@ const U = {
   arrive: { en: 'Arrive', th: 'มาถึง' }, leave: { en: 'Leave', th: 'กลับ' },
   save: { en: 'Save', th: 'บันทึก' }, skip: { en: 'Skip', th: 'ข้าม' }, change: { en: 'Change', th: 'เปลี่ยน' },
   kit: { en: 'Trip kit', th: 'ชุดทริป' }, ready: { en: 'ready', th: 'พร้อมแล้ว' }, of: { en: 'of', th: 'จาก' },
-  cashback: { en: 'Your cashback', th: 'เงินคืนของคุณ' }, cbChip: { en: 'Cashback ⅓ of our commission', th: 'เงินคืน ⅓ ของค่าคอมของเรา' }, pending: { en: 'pending', th: 'รอยืนยัน' },
   paid: { en: 'Paid out once confirmed', th: 'จ่ายให้เมื่อยืนยันแล้ว' },
   copy: { en: 'Copy', th: 'คัดลอก' }, copied: { en: 'Copied', th: 'คัดลอกแล้ว' }, free: { en: 'Free codes', th: 'โค้ดฟรี' },
   gotit: { en: 'Got it', th: 'รับทราบ' }, soon: { en: 'Coming soon', th: 'เร็ว ๆ นี้' }, done: { en: 'Done', th: 'เสร็จแล้ว' },
@@ -60,7 +59,6 @@ export function TripKit(props: TripKitProps) {
   const [a, setA] = useState(''); const [z, setZ] = useState('');
   const [done, setDone] = useState<string[]>(() => { try { const d = JSON.parse(lsGet('kr8_kit_done') || '[]'); return Array.isArray(d) && !demo ? d.filter((x) => typeof x === 'string') : demo === 'dates' || demo === 'open' ? ['esim', 'tdac'] : []; } catch { return []; } });
   const [coupons, setCoupons] = useState<V5Coupon[]>([]);
-  const [pend, setPend] = useState(0);
   const [copied, setCopied] = useState('');
   const [exp, setExp] = useState<string>(demo === 'open' ? 'esim' : '');
   const [open, setOpen] = useState<Partial<Record<Stage | 'local', boolean>>>({});
@@ -68,7 +66,6 @@ export function TripKit(props: TripKitProps) {
     let on = true;
     void v5Coupons().then((r) => { if (on) setCoupons(r.length || !testHost() ? r : (demoCoupons as unknown as Partial<V5Coupon>[]).map((c, i) => ({ id: 'd' + i, source_url: null, verified_at: null, expires_on: null, conditions_en: '', ...c }) as V5Coupon)); });
     if (props.signedIn && !demo) {
-      void v5MyCashback().then((r) => { if (on && r) setPend(r.pending_thb); });
       void v5TripDatesGet().then((r) => { if (on && validDates(r)) { setDates(r); lsSet('kr8_trip_dates', JSON.stringify(r)); } });
     }
     return () => { on = false; };
@@ -122,7 +119,6 @@ export function TripKit(props: TripKitProps) {
             {c.price ? <p className="tk-p" lang={th ? 'th' : undefined}>{tx(c.price)}</p> : null}
             {c.note ? <p className="tk-n" lang={th ? 'th' : undefined}>{tx(c.note)}</p> : null}
             {codes.length ? <div className="tk-codes">{codes.map(chip)}</div> : null}
-            {c.cashback ? <span className="tk-cb">{tx(U.cbChip)}</span> : null}
             <div className="tk-act">
               {c.ask ? <button type="button" className="tk-ask" onClick={() => props.onAsk(tx(c.ask!))}>{tx(U.ask)} ›</button> : <span />}
               {c.soon ? <span className="tk-soon">{tx(U.soon)}</span>
@@ -141,7 +137,6 @@ export function TripKit(props: TripKitProps) {
     <section className="tk" id="tripKit" aria-label={tx(U.title)}>
       <div className="tk-strip">
         <span className="tk-prog">{tx(U.kit)} <b>{nDone} {tx(U.of)} {actionable.length}</b> {tx(U.ready)}</span>
-        <span className="tk-cash">{tx(U.cashback)} ฿{Math.round(pend).toLocaleString('en-US')} {tx(U.pending)}</span>
       </div>
       <div className="tk-bar" aria-hidden="true"><i style={{ width: `${Math.round((nDone / actionable.length) * 100)}%` }} /></div>
 

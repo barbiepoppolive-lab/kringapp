@@ -679,14 +679,10 @@ export async function v5Treats(): Promise<V8Deal[]> {
     mapsUrl: r.maps_url && /^https:\/\//.test(r.maps_url) ? r.maps_url : undefined, photos: r.photos || undefined, venueTh: r.venue_th || undefined,
     expiresAt: r.mine_expires_at || undefined }));
 }
-/** Deals for travellers (m288): current free codes per service, and the member's cashback totals. Both fail soft (empty) until m288 is applied. */
+/** Deals for travellers (m288): current free codes per service. Fails soft (empty) until m288 is applied. */
 export interface V5Coupon { id: string; service_key: string; provider: string; code: string | null; deal_en: string; deal_th: string; saving_text_en: string; conditions_en: string; source_url: string | null; verified_at: string | null; expires_on: string | null }
 export async function v5Coupons(): Promise<V5Coupon[]> {
   try { const r = await rpc<V5Coupon[]>('kr8_coupons_active'); return Array.isArray(r) ? r : []; } catch { return []; }
-}
-export interface V5Cashback { pending_thb: number; confirmed_thb: number; paid_thb: number; bookings: number; friends_pending_thb?: number }
-export async function v5MyCashback(): Promise<V5Cashback | null> {
-  try { const r = await rpc<V5Cashback>('kr8_my_cashback'); return r && typeof r === 'object' ? { pending_thb: +r.pending_thb || 0, confirmed_thb: +r.confirmed_thb || 0, paid_thb: +r.paid_thb || 0, bookings: +r.bookings || 0, friends_pending_thb: Number(r.friends_pending_thb) || 0 } : null; } catch { return null; }
 }
 export async function v5TripDatesGet(): Promise<{ arrive: string; depart: string } | null> {
   try { const r = await rpc<{ arrive?: string; depart?: string } | null>('kr8_trip_dates_get'); return r && r.arrive && r.depart ? { arrive: r.arrive, depart: r.depart } : null; } catch { return null; }
@@ -1316,4 +1312,9 @@ export interface V5Pick { post_id: string; first_name: string; caption: string; 
 /** Deals tab "Locals' pick" (m290, not applied yet): real approved Reels with a place. Empty until the migration is applied or when signed out. */
 export async function v5LocalsPicks(): Promise<V5Pick[]> {
   try { const r = await rpc<V5Pick[]>('kr8_locals_picks'); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+
+/** Rings the member earned from friends' confirmed Trip Kit bookings (m294, decision 148). Fails soft to 0 until m294 is applied. */
+export async function v5TripRings(): Promise<number> {
+  try { const r = await rpc<number>('kr8_my_trip_rings'); return Number(r) || 0; } catch { return 0; }
 }

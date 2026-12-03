@@ -1,8 +1,7 @@
 /**
  * Trip Kit (Deals tab, 3 Dec 2026): a four-stage timeline for a Bangkok trip. Every number below comes from
  * bus/drop/deals_3dec/data/RESEARCH.md or coupons.json (3 Dec 2026). Nothing is invented; where a price is not verified the card says nothing about it.
- * Cashback chips (split C, decision 146: one third to the traveller, one third to the inviter, one third to Kring, paid only after the partner confirms):
- * only where CASHBACK_RULES.md allows it. Today that is Kiwitaxi (the Airport pickup card). Welcome Pickups, Radical Storage, Saily, 12Go: no chip.
+ * No cashback and no member payouts (founder decision 148): Kring keeps the commission; the inviter gets Rings per confirmed booking (m294).
  */
 export type Stage = 'before' | 'landing' | 'city' | 'last';
 export type Lt = { en: string; th: string };
@@ -10,7 +9,7 @@ export interface KitCard {
   id: string; stage: Stage; icon: string; photo?: string;
   title: Lt; chip: Lt; what: Lt; price?: Lt; note?: Lt;
   cta?: { label: Lt; url: string; affiliate: boolean } | null;   // null + soon = "coming soon"; undefined = a tip only ("Got it")
-  soon?: boolean; cashback?: boolean;
+  soon?: boolean;
   codes?: { service_key: string; provider: string; code?: string }[];            // coupon rows to show as "Copy code" chips
   ask?: Lt;                                                       // the prefilled hello to a Thai local
 }
@@ -37,7 +36,7 @@ export const KIT: KitCard[] = [
     title: { en: 'Airport pickup', th: 'รถรับที่สนามบิน' }, chip: { en: 'Fixed price', th: 'ราคาคงที่' },
     what: { en: 'A Kiwitaxi driver waits at arrivals. Book on the website.', th: 'คนขับ Kiwitaxi รอที่ขาเข้า จองผ่านเว็บ' },
     price: { en: 'Touts in arrivals charge 200 to 600 baht more.', th: 'พ่อค้าในโถงขาเข้าแพงกว่า 200 ถึง 600 บาท' },
-    cta: { label: { en: 'Book a pickup', th: 'จองรถรับ' }, url: 'https://kiwitaxi.tpk.mx/qu5KO4vP', affiliate: true }, cashback: true },
+    cta: { label: { en: 'Book a pickup', th: 'จองรถรับ' }, url: 'https://kiwitaxi.tpk.mx/qu5KO4vP', affiliate: true } },
   { id: 'touts', stage: 'landing', icon: 'shield',
     title: { en: 'Skip the airport touts', th: 'เลี่ยงพ่อค้าในสนามบิน' }, chip: { en: '฿50 surcharge', th: 'ค่าสนามบิน ฿50' },
     what: { en: 'Official taxi queue, level 1. Grab / Bolt pickup, level 1, near Gates 3 and 4.', th: 'คิวแท็กซี่ทางการ ชั้น 1 จุดรับ Grab / Bolt ชั้น 1 ใกล้ประตู 3 และ 4' },

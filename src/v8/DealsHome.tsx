@@ -10,13 +10,12 @@ import { KIT, kitDemo, testHost, validDates, type KitCard, type Lt } from './tri
 import { CATS, ESIM_OPTS, HEROES, PICK_FOR, TILES, card, cleanCaption, cleanName, type Pick } from './dealsHome';
 import { FIXTURE_PICKS } from './dealsHomeFixture';
 import { subIdFor, withSubId } from './affiliateSubId';
-import { v5Coupons, v5LocalsPicks, v5MyCashback, type V5Coupon } from './v5Live';
+import { v5Coupons, v5LocalsPicks, type V5Coupon } from './v5Live';
 import { signReelPaths } from './v5Reel';
 import demoCoupons from './tripKitCoupons.json';
 
 const U = {
   week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ' },
-  cash: { en: 'Cashback', th: 'เงินคืน' }, pending: { en: 'pending', th: 'รอยืนยัน' },
   kit: { en: 'Your trip kit', th: 'ชุดทริปของคุณ' }, ready: { en: 'ready', th: 'พร้อมแล้ว' }, of: { en: 'of', th: 'จาก' },
   picks: { en: 'Locals’ pick', th: 'คนท้องถิ่นแนะนำ' },
   copy: { en: 'Copy code', th: 'คัดลอกโค้ด' }, copied: { en: 'Code copied', th: 'คัดลอกโค้ดแล้ว' },
@@ -25,8 +24,6 @@ const U = {
   was: { en: 'was', th: 'ปกติ' },
   disc: { en: 'Kring may earn a commission. It never changes your price.', th: 'กริ๊ง! อาจได้ค่าคอมมิชชัน ราคาของคุณไม่เปลี่ยน' },
   reel: { en: 'Open the Reel', th: 'เปิดรีล' },
-  cb: { en: 'Cashback ⅓ of our commission', th: 'เงินคืน ⅓ ของค่าคอมของเรา' },
-  cbNote: { en: 'Paid only after the partner confirms your booking.', th: 'จ่ายเมื่อพาร์ทเนอร์ยืนยันการจองของคุณแล้วเท่านั้น' },
 } satisfies Record<string, Lt>;
 
 export interface DealsHomeProps extends TripKitProps { onOpenPost: (id: string) => void }
@@ -41,7 +38,6 @@ export function DealsHome(props: DealsHomeProps) {
   const img = (p: string) => `${base}${p}`;
   const sub = subIdFor(props.memberNo);
   const [coupons, setCoupons] = useState<V5Coupon[]>([]);
-  const [pend, setPend] = useState(0);
   const [picks, setPicks] = useState<Pick[]>([]);
   const [avatar, setAvatar] = useState<Record<string, string>>({});
   const [sel, setSel] = useState('');
@@ -54,7 +50,6 @@ export function DealsHome(props: DealsHomeProps) {
   useEffect(() => {
     let on = true;
     void v5Coupons().then((r) => { if (on) setCoupons(r.length || !testHost() ? r : (demoCoupons as unknown as Partial<V5Coupon>[]).map((c, i) => ({ id: 'd' + i, source_url: null, verified_at: null, expires_on: null, conditions_en: '', ...c }) as V5Coupon)); });
-    if (props.signedIn && !demo) void v5MyCashback().then((r) => { if (on && r) setPend(r.pending_thb); });
     void (props.signedIn ? v5LocalsPicks() : Promise.resolve([] as Pick[])).then(async (r) => {
       const rows = (r.length ? r : testHost() ? FIXTURE_PICKS : []).filter((p) => PICK_FOR.some((m) => m.re.test(p.place_en)));
       if (!on) return; setPicks(rows);
@@ -111,7 +106,6 @@ export function DealsHome(props: DealsHomeProps) {
             {h ? <p className="dh-price">{h.old ? <s>{tx(h.old)}</s> : null}<b>{tx(h.now)}</b></p> : null}
             <p className="dh-l">{tx(cur.what)}</p>
             {(cur.id === 'spa' ? cur.note : cur.price) ? <p className="dh-l dh-l2">{tx((cur.id === 'spa' ? cur.note : cur.price)!)}</p> : null}
-            {cur.cashback ? <p className="dh-l dh-cbn"><span className="dh-cb">{tx(U.cb)}</span> {tx(U.cbNote)}</p> : null}
             {code ? <button type="button" className="dh-code" onClick={() => copy(code)}><b>{code}</b><span>{tx(U.copy)}</span></button> : null}
             {cur.id === 'esim' ? (
               <div className="dh-opts">
@@ -146,7 +140,6 @@ export function DealsHome(props: DealsHomeProps) {
     <div className="dh" id="dealsHome">
       <div className="dh-head">
         <h2 lang={th ? 'th' : undefined}>{tx(U.week)}</h2>
-        <span className="dh-cash">{tx(U.cash)} ฿{Math.round(pend).toLocaleString('en-US')}</span>
       </div>
       <div className="dh-hero" role="list">
         {HEROES.map((h) => (
@@ -190,7 +183,6 @@ export function DealsHome(props: DealsHomeProps) {
                 <div key={t.id} className="dh-tile" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,8,16,.0) 45%, rgba(8,8,16,.85) 100%), url('${img(t.photo)}')` }}>
                   <button type="button" className="dh-open" aria-label={tx(k.title)} onClick={() => setSel(t.id)} />
                   <span className="dh-chip" lang={th ? 'th' : undefined}>{tx(t.chip)}</span>
-                  {k.cashback ? <span className="dh-cb on" lang={th ? 'th' : undefined}>{tx(U.cb)}</span> : null}
                   <span className="dh-tt" lang={th ? 'th' : undefined}>{tx(t.title || k.title)}</span>
                   {code ? <button type="button" className="dh-pill" onClick={() => copy(code)} aria-label={`${tx(U.copy)} ${code}`}>{code} · {tx(U.copy)}</button> : null}
                 </div>

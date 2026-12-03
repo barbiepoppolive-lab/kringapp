@@ -21,7 +21,7 @@ import { fvMarkShown, fvText } from './V5Unverified';
 import { postAgo } from './postTime';
 import './meChip.css';
 import { ProfileBadges } from './badges';
-import { v5MyCashback } from './v5Live';
+import { v5TripRings } from './v5Live';
 
 // ── pre-season (D-11NOV-G): the board ranks from day one; rewards start on kr8_settings.reward_start_at ──
 const LOCALE: Record<string, string> = { th: 'th-TH', zh: 'zh-CN', hi: 'hi-IN', ja: 'ja-JP', ko: 'ko-KR' };
@@ -501,14 +501,14 @@ export type MeViewProps = {
  * (followers · following · likes · friends joined) and the Reels. Share card, Ask Kring Helper, Install app and Replay intro are one tap
  * away in the ⋯ menu. "Climb this week's board" is not shown (the week line says it); action steps (post a Reel, claim, face check) still show.
  */
-/** Split C (decision 146): the inviter's third of a friend's confirmed trip booking. Shows ฿0 until a partner confirms one. */
+/** Decision 148: +10 Rings per confirmed Trip Kit booking of a friend you invited. Shows 0 until a partner confirms one. */
 function FriendsTrips(props: { lang: string }) {
   const th = props.lang === 'th';
   const [n, setN] = useState(0);
-  useEffect(() => { let on = true; void v5MyCashback().then((r) => { if (on && r) setN(r.friends_pending_thb || 0); }); return () => { on = false; }; }, []);
+  useEffect(() => { let on = true; void v5TripRings().then((r) => { if (on) setN(r); }); return () => { on = false; }; }, []);
   return (
     <p className="me-ft" id="meFriendsTrips" lang={th ? 'th' : undefined}>
-      {th ? 'รายได้จากทริปของเพื่อน' : 'Earned from friends’ trips'}: ฿{Math.round(n).toLocaleString('en-US')} {th ? 'รอยืนยัน' : 'pending'}
+      {th ? 'Rings จากทริปของเพื่อน' : 'Rings from friends’ trips'}: {Math.round(n).toLocaleString('en-US')}
     </p>
   );
 }
