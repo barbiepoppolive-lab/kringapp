@@ -516,7 +516,7 @@ function MathC(props: { d: FairPlay; lang: string; df: Intl.DateTimeFormat }) {
   const extra: [string, string, number][] = [
     ['cmt', tx.fpCmt, d.comments?.rings || 0],
     ['tasks', tx.fpTasks, d.tasks + d.ask_opens], ['award', tx.fpAward, d.ask_awards || 0], ['dtop', tx.fpTop, d.daily_top || 0],
-    ['dclimb', tx.fpClimb, d.daily_climb || 0], ['inv', tx.dInv, d.invites_shown ? d.invites : 0], ['lag', tx.fpLag, d.lag]];
+    ['dclimb', tx.fpClimb, d.daily_climb || 0], ['rpl', tx.fpRpl, d.replies?.rings || 0], ['inv', tx.dInv, d.invites_shown ? d.invites : 0], ['lag', tx.fpLag, d.lag]];
   for (const [k, label, v] of extra) if (v !== 0 || k === 'tasks') rows.push({ k, label, v });
   return (
     <div className="r10-mc" id="fpMathC">
@@ -589,6 +589,7 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
             {(d.daily_top || 0) > 0 ? <section className="r10-fpc" data-fp="dtop"><div className="r10-fpt"><span><i className="c-bonus" />{tx.fpTop}</span><b>{d.daily_top}</b></div></section> : null}
             {(d.daily_climb || 0) > 0 ? <section className="r10-fpc" data-fp="dclimb"><div className="r10-fpt"><span><i className="c-bonus" />{tx.fpClimb}</span><b>{d.daily_climb}</b></div></section> : null}
             {d.ask_opens > 0 ? <section className="r10-fpc" data-fp="ask"><div className="r10-fpt"><span><i className="c-tasks" />{tx.fpAsk}</span><b>{d.ask_opens}</b></div></section> : null}
+            {(d.replies?.rings || 0) > 0 && d.replies ? <section className="r10-fpc" data-fp="replies"><div className="r10-fpt"><span><i className="c-replies" />{tx.fpRpl} · {d.replies.n} × {d.replies.each}</span><b>{d.replies.rings}</b></div></section> : null}
             {d.invites_shown && d.invites > 0 ? <section className="r10-fpc" data-fp="invites"><div className="r10-fpt"><span><i className="c-invites" />{tx.fpInv}</span><b>{d.invites}</b></div></section> : null}
             {d.lag !== 0 ? <section className="r10-fpc" data-fp="lag"><div className="r10-fpt"><span>{tx.fpLag}</span><b>{d.lag > 0 ? `+${d.lag}` : d.lag}</b></div></section> : null}
           </div>}
@@ -598,8 +599,8 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
             <div className="r10-days" id="fpDayList">
               {d.days.map((x) => (
                 <div className="r10-day" key={x.day}><span>{df.format(Date.parse(`${x.day}T12:00:00Z`))}</span>
-                  <small>{[x.reels ? `${tx.dReels} ${x.reels}` : '', x.tasks ? `${tx.dTasks} ${x.tasks}` : '', x.bonus ? `${tx.dBonus} ${x.bonus}` : '', d.invites_shown && x.invites ? `${tx.dInv} ${x.invites}` : ''].filter(Boolean).join(' · ') || '–'}</small>
-                  <b>{x.reels + x.tasks + (x.bonus || 0) + (d.invites_shown ? x.invites : 0)}</b></div>
+                  <small>{[x.reels ? `${tx.dReels} ${x.reels}` : '', x.tasks ? `${tx.dTasks} ${x.tasks}` : '', x.bonus ? `${tx.dBonus} ${x.bonus}` : '', x.replies ? `${tx.dRpl} ${x.replies}` : '', d.invites_shown && x.invites ? `${tx.dInv} ${x.invites}` : ''].filter(Boolean).join(' · ') || '–'}</small>
+                  <b>{x.reels + x.tasks + (x.bonus || 0) + (x.replies || 0) + (d.invites_shown ? x.invites : 0)}</b></div>
               ))}
             </div>
           ) : null}

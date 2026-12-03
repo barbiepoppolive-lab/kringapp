@@ -11,9 +11,9 @@ import { RoastCard } from './V5Roast';
 import { B5TaskRow, openPhotoSheet, PhotoTaskRow, WelcomeCard } from './V5Ret10';
 import { extraStore } from './ret10';
 import {
-  claimedCount, doable, fmt, leftCount, readyCount, resetsIn, streakDays, taskClaim, TASK_ORDER, taskReason, taskReasonsToday, taskReasonText, taskReasonUp, taskState,
+  bonusIsNew, bonusToday, claimedCount, doable, fmt, leftCount, readyCount, resetsIn, streakDays, taskClaim, TASK_ORDER, taskReason, taskReasonsToday, taskReasonText, taskReasonUp, taskState,
   tasksToday, taskStreak, taskVote, taskVoteWho, taskWatch,
-  tLang, TX, VOTE_NUMS_MIN, type TaskId, type TaskRow, type TasksToday, type TaskTx, type VoteReasons, type VoteStreak, type VoteWho,
+  tLang, TX, VOTE_NUMS_MIN, type TaskId, type TaskRow, type TasksToday, type TaskTx, type BonusToday, type VoteReasons, type VoteStreak, type VoteWho,
 } from './v5Tasks';
 
 // ───────────── one shared store (the Feed orb, the sheet and the Me line read the same state) ─────────────
@@ -221,6 +221,58 @@ function burst() {
 }
 
 // ───────────── the sheet (header B: big ring) ─────────────
+// ───────────── m286 (founder pick B): "Bonus: chats & comments" under the tasks ─────────────
+const BxIc = {
+  cm: <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" /><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" strokeWidth="2.6" /></svg>,
+  tw: <svg viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="3" /><circle cx="15.5" cy="8.5" r="3" /><path d="M3.5 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6M10.5 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6" /></svg>,
+  rr: <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3" /><path d="M10.5 9.5v5l4-2.5z" /></svg>,
+};
+/** Bonus Rings, outside the 5 tasks and the /14 cap. Hidden until the server has kr8_bonus_today (m286) and for members without the face check. */
+export function BonusSection(props: { lang: string; tx: TaskTx; tasks: number; max: number; onTwins: () => void; onReels: () => void; onPost: () => void }) {
+  const { tx } = props;
+  const [b, setB] = useState<BonusToday | null>(null);
+  const [isNew] = useState(() => bonusIsNew());
+  useEffect(() => {
+    let dead = false;
+    const load = () => { bonusToday().then((d) => { if (!dead) setB(d && typeof d.chats === 'number' ? d : null); }).catch(() => { if (!dead) setB(null); }); };
+    load();
+    window.addEventListener('kr8:tasks-refresh', load);
+    return () => { dead = true; window.removeEventListener('kr8:tasks-refresh', load); };
+  }, []);
+  if (!b) return null;
+  const full = b.chats >= b.cap;
+  const right = (k: 'earned' | 'waiting' | 'none', go: () => void, id: string) =>
+    k === 'earned' ? <span className="dt-btn done"><Check />{tx.bxEarned}</span>
+      : k === 'waiting' ? <span className="dt-tag">{tx.bxWait}</span>
+      : full ? <span className="dt-tag">{tx.bxFull}</span>
+      : <button type="button" className="dt-btn" id={id} onClick={go}>{tx.go}</button>;
+  return (
+    <div className="dt-bx" id="dtBonus" data-chats={b.chats}>
+      <div className="dt-bxh"><b>{tx.bxHead}{isNew ? <span className="dt-new">{tx.bxNew}</span> : null}</b><span className="dt-tag" id="dtBonusCount">{fmt(tx.bxCount, b.chats, b.cap)}</span></div>
+      <div className="dt-row st-go" data-bonus="comments">
+        <span className="ic" aria-hidden="true">{BxIc.cm}</span>
+        <span className="tx"><b>{tx.bxCmT}</b><small>{tx.bxCmS}</small></span>
+        <span className="rw">{fmt(tx.ringsShort, b.comment_each)}</span>
+        {b.comment_rings_today > 0 ? <span className="dt-tag">{fmt(tx.bxToday, b.comment_rings_today)}</span>
+          : <button type="button" className="dt-btn" id="dtBonusPost" onClick={props.onPost}>{tx.go}</button>}
+      </div>
+      <div className={`dt-row st-${b.twin === 'earned' ? 'done' : 'go'}`} data-bonus="twin">
+        <span className="ic" aria-hidden="true">{BxIc.tw}</span>
+        <span className="tx"><b>{tx.bxTwT}</b><small>{fmt(tx.bxTwS, b.each, b.reveal)}</small></span>
+        <span className="rw">+{b.each} / +{b.reveal}</span>
+        {right(b.twin, props.onTwins, 'dtBonusTwin')}
+      </div>
+      <div className={`dt-row st-${b.reel === 'earned' ? 'done' : 'go'}`} data-bonus="reel">
+        <span className="ic" aria-hidden="true">{BxIc.rr}</span>
+        <span className="tx"><b>{tx.bxRrT}</b><small>{fmt(tx.bxRrS, b.each)}</small></span>
+        <span className="rw">{fmt(tx.ringsShort, b.each)}</span>
+        {right(b.reel, props.onReels, 'dtBonusReel')}
+      </div>
+      <p className="dt-bxn">{fmt(tx.bxNote, b.cap, props.tasks, props.max)}</p>
+    </div>
+  );
+}
+
 export function TasksSheet(props: { lang: string; onClose: () => void; onAsk: (q: string | null) => void; onFace: () => void }) {
   const L = tLang(props.lang);
   const tx = TX[L];
@@ -319,6 +371,8 @@ export function TasksSheet(props: { lang: string; onClose: () => void; onAsk: (q
           })}
           <B5TaskRow lang={props.lang} onFace={props.onFace} onClose={props.onClose} />
         </div>
+        {data.verified ? <BonusSection lang={props.lang} tx={tx} tasks={n} max={data.max ?? 14}
+          onTwins={() => props.onAsk(null)} onReels={props.onClose} onPost={() => { props.onClose(); window.dispatchEvent(new Event('kr8:post')); }} /> : null}
         {failMsg ? <p className="dt-msg err" role="alert">{failMsg}</p> : null}
         <div className="dt-week" aria-label={fmt(tx.streak, streak)}>
           {(data.streak || []).map((on, i, a) => (

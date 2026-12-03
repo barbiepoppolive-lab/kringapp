@@ -71,7 +71,9 @@ function earnRows(r: WinRules) {
     { k: 'trav', ic: '✈️', pts: `×${r.mult}`, th: `นักท่องเที่ยว (ยืนยันแล้ว) ไลก์/เซฟ = ${r.mult} เท่า`, en: `Verified traveller’s like or save ×${r.mult}` },
     // Retention 10: daily tasks (photo / Reel / Ask BKK) and the Ask BKK awards
     { k: 'tasks', ic: '📸', pts: '+3–7', th: 'ภารกิจรายวัน: รีลที่มีคุณ +5 · รีลวิวหรือรูป +3 · รูปประจำวัน +2 · ตอบ ถาม BKK +3', en: 'Daily tasks: a Reel with you in it +5 · a scenery Reel or a photo +3 · photo of the day +2 · an Ask BKK answer +3' },   // m259
-    { k: 'award', ic: '🏅', pts: '+5', th: 'คำตอบ ถาม BKK ที่มีประโยชน์ที่สุดและฮาที่สุดของวัน (2 ทุ่ม)', en: 'The day’s most helpful and funniest Ask BKK answers (8pm)' },
+    { k: 'award', ic: '🏅', pts: '+5', th: 'คำตอบ ถาม BKK ที่มีประโยชน์ที่สุดและฮาที่สุดของวัน (2 ทุ่ม)', en: 'The day’s most helpful and funniest Ask BKK answers (8pm)' },    // m286 (founder 3 Dec): Rings for replies, not sends · comments +2 (m284)
+    { k: 'comment', ic: '💬', pts: '+2', th: 'คอมเมนต์จริงในรีลของคุณ (3 คำขึ้นไป) · คนละครั้งต่อรีล', en: 'A real comment on your Reel (3+ words) · once per person per Reel' },
+    { k: 'chats', ic: '👯', pts: '+2', th: 'ทักแฝดโหวตหรือตอบรีล แล้วเขาตอบกลับ +2 ทั้งคู่ · แฝดโหวตเปิดหน้า +3 ทั้งคู่ · รับริงจากแชตได้วันละ 3 แชต', en: 'Say hi to a vote twin or reply to a Reel and they answer: +2 each · vote twins +3 each at face reveal · max 3 rewarded chats a day' },
   ];
 }
 function fineRows(r: WinRules) {
@@ -145,13 +147,17 @@ export function WinSheet({ v, lang, r, onClose, glass, extra, more }: SheetProps
           { th: '🗳️ โหวต +1', en: '🗳️ Vote +1' }, { th: '▶️ ดู 3 อัน +1', en: '▶️ Watch 3 +1' }, { th: '✅ ครบทุกอย่าง +2', en: '✅ All done +2' }] },
       { n: 2, art: <RingGlyph />, th: 'ให้คนชอบรีลของคุณ', en: 'Get likes, saves and link opens',
         chips: [{ th: '❤️ ไลก์ +1', en: '❤️ Like +1' }, { th: '🔖 เซฟ +3', en: '🔖 Save +3' }, { th: `🔗 เปิดลิงก์ +${r.open}`, en: `🔗 Link open +${r.open}` },
-          { th: `✈️ ×${r.mult}`, en: `✈️ ×${r.mult}` }] },
-      { n: 3, art: '🏅', th: 'รางวัล ถาม BKK ทุก 2 ทุ่ม', en: 'Ask BKK awards at 8pm',
+          { th: `✈️ ×${r.mult}`, en: `✈️ ×${r.mult}` }, { th: '💬 คอมเมนต์ +2', en: '💬 Comment +2' }] },
+      // m286 (founder 3 Dec): chats that get a reply (its own card; the cards below keep their colours via c)
+      { n: 3, c: 2, art: '👯', th: 'แชตที่เขาตอบกลับ', en: 'Chats that get a reply',
+        chips: [{ th: '👯 แฝดโหวตตอบ +2 ทั้งคู่', en: '👯 Vote twin replies +2 each' }, { th: '🙈 เปิดหน้า +3 ทั้งคู่', en: '🙈 Faces shown +3 each' },
+          { th: '🎬 ตอบรีลแล้วเขาตอบ +2 ทั้งคู่', en: '🎬 Reel reply answered +2 each' }, { th: 'วันละไม่เกิน 3 แชต', en: 'Max 3 chats a day' }] },
+      { n: 4, c: 3, art: '🏅', th: 'รางวัล ถาม BKK ทุก 2 ทุ่ม', en: 'Ask BKK awards at 8pm',
         chips: [{ th: 'มีประโยชน์ที่สุด +5', en: 'Most helpful +5' }, { th: 'ฮาที่สุด +5', en: 'Funniest +5' }] },
-      { n: 4, art: '👯', th: 'ชวนเพื่อนมาเล่น', en: 'Bring friends',
+      { n: 5, c: 4, art: '👯', th: 'ชวนเพื่อนมาเล่น', en: 'Bring friends',
         chips: [{ th: `เพื่อนสแกนหน้าผ่าน +${r.invite ?? 10}`, en: `Friend passes the face check +${r.invite ?? 10}` }, { th: 'โพสต์แรกของเพื่อน +10', en: 'Friend’s first post +10' },
           { th: 'สัปดาห์ละไม่เกิน 5 คน', en: 'Up to 5 friends a week' }, { th: '🤝 บอร์ดคอนเนคเตอร์', en: '🤝 Connectors board' }] },
-      { n: 5, art: '🏆', th: `ติด ${r.prizes.length} อันดับแรก รับรางวัลทุกสัปดาห์`, en: `Make the top ${r.prizes.length}, win every week`,
+      { n: 6, c: 5, art: '🏆', th: `ติด ${r.prizes.length} อันดับแรก รับรางวัลทุกสัปดาห์`, en: `Make the top ${r.prizes.length}, win every week`,
         chips: [{ th: `อันดับ 1 ${B(r.prizes[0])}`, en: `#1 ${B(r.prizes[0])}` }, { th: `ขั้นต่ำ ${r.floor} ริง`, en: `${r.floor} Rings to qualify` }] },
     ];
     body = (
@@ -159,7 +165,7 @@ export function WinSheet({ v, lang, r, onClose, glass, extra, more }: SheetProps
         {title}{sub}
         <div className="rw-steps">
           {steps.map((s) => (
-            <div key={s.n} className={`rw-card s${s.n}`} data-step={s.n}>
+            <div key={s.n} className={`rw-card s${'c' in s ? s.c : s.n}`} data-step={s.n}>
               <span className="num">{s.n}</span>
               <i className="art" aria-hidden="true">{s.art}</i>
               <div className="tx">
@@ -169,7 +175,7 @@ export function WinSheet({ v, lang, r, onClose, glass, extra, more }: SheetProps
             </div>
           ))}
         </div>
-        <p className="rw-legend"><Bi lang={lang} th={'✈️ นักท่องเที่ยวที่ยืนยันแล้วนับ 2 เท่า · นับรีลที่ดีที่สุดของแต่ละวัน · คอมเมนต์และอีโมจิไม่ได้ริง'} en={'✈️ a verified traveller counts double · your best Reel of each day counts · comments and reactions give no Rings'} /></p>
+        <p className="rw-legend"><Bi lang={lang} th={'✈️ นักท่องเที่ยวที่ยืนยันแล้วนับ 2 เท่า · นับรีลที่ดีที่สุดของแต่ละวัน · อีโมจิไม่ได้ริง'} en={'✈️ a verified traveller counts double · your best Reel of each day counts · reactions give no Rings'} /></p>
         <div className="rw-ladc">{r.prizes.map((p, i) => <span key={i} className={`r${i + 1}`}><small>#{i + 1}</small>{B(p)}</span>)}</div>
         <div className="rw-fine">
           {fineRows(r).filter((x) => x.k !== 'floor' && x.k !== 'best').map((x) => <div className="rw-frow" key={x.k} data-rule={x.k}><i>{x.ic}</i><Bi lang={lang} th={x.th} en={x.en} /></div>)}

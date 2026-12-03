@@ -44,10 +44,12 @@ export interface FairPlay {
   saves: { n: number; rings: number };
   /** m284 (founder 2 Dec): counted comments on the board's Reels, +each Rings to the Reel's creator (anti-farm rules server-side) */
   comments?: { n: number; rings: number; each: number };
+  /** m286 (founder 3 Dec): replies to my hellos (vote twins + Reel replies), +each to both people, max 3 rewarded chats a day */
+  replies?: { n: number; rings: number; each: number };
   opens: { n: number; rings: number; by_app: Record<string, number>; over_cap: number; not_counted: Record<string, number>; day_cap: number };
   rules_adjust: number; tasks: number; ask_opens: number; ask_awards?: number; daily_top?: number; daily_climb?: number; invites: number; invites_shown: boolean; lag: number;
   weights: { like: number; save: number; open: number; mult: number; comment?: number };
-  days: { day: string; reels: number; tasks: number; bonus?: number; invites: number }[];
+  days: { day: string; reels: number; tasks: number; bonus?: number; replies?: number; invites: number }[];
   /** m268 (screen 08 C): each counted Reel with its place and score */
   reel_rows?: { post_id: string; day: string; score: number; place_en: string | null; place_th: string | null; area: string | null; comments?: number }[];
 }
@@ -226,7 +228,7 @@ const EN = {
   ncTitle: 'Newcomers league', ncSub: 'Only members who joined this week · top 3 get the Rising Local tag', ncTo: '{0} Rings to #{1}', ncTop: 'You’re #1 of the newcomers',
   // m228 daily bonuses
   dtTitle: 'Today’s top 3', dtSub: 'bonus at 23:59', dtEmpty: 'Be today’s top 3: earn {0} Rings', dtWon: 'Won last night', dtWonSub: 'next bonus at 23:59',
-  dtYou: 'You', fpTop: 'Daily top 3 bonus', fpClimb: 'Biggest climber', dBonus: 'Bonus',
+  dtYou: 'You', fpTop: 'Daily top 3 bonus', fpClimb: 'Biggest climber', dBonus: 'Bonus', fpRpl: 'Replies to your hellos', dRpl: 'Replies',
   hwTitle: 'Daily bonuses', hwSub: 'Extra Rings for the weekly board, every night',
   hwTopT: 'Today’s top 3: +{0}, +{1}, +{2}', hwTopS: 'Most Rings earned today, counted at 23:59. Needs a face check and {3}+ Rings that day. If tied, whoever got there first wins.',
   hwClimbT: 'Biggest climber: +{0}', hwClimbS: 'Beat your own usual day by the most. Needs a face check and {1}+ Rings that day.',
@@ -283,7 +285,7 @@ const TH: Tx = {
   ncTitle: 'ลีกน้องใหม่', ncSub: 'เฉพาะคนที่เข้าร่วมสัปดาห์นี้ · 3 อันดับแรกได้ป้าย ดาวรุ่ง', ncTo: 'อีก {0} ริงถึงอันดับ {1}', ncTop: 'คุณคืออันดับ 1 ของน้องใหม่',
   // m228 daily bonuses
   dtTitle: 'ท็อป 3 วันนี้', dtSub: 'รับโบนัสตอน 23:59', dtEmpty: 'ติดท็อป 3 วันนี้: เก็บให้ได้ {0} ริง', dtWon: 'ผู้ชนะเมื่อคืน', dtWonSub: 'โบนัสรอบต่อไป 23:59',
-  dtYou: 'คุณ', fpTop: 'โบนัสท็อป 3 รายวัน', fpClimb: 'ไต่อันดับแรงสุด', dBonus: 'โบนัส',
+  dtYou: 'คุณ', fpTop: 'โบนัสท็อป 3 รายวัน', fpClimb: 'ไต่อันดับแรงสุด', dBonus: 'โบนัส', fpRpl: 'ตอบทักทายของคุณ', dRpl: 'ตอบทักทาย',
   hwTitle: 'โบนัสรายวัน', hwSub: 'ริงพิเศษเข้ากระดานประจำสัปดาห์ ทุกคืน',
   hwTopT: 'ท็อป 3 ของวัน: +{0}, +{1}, +{2}', hwTopS: 'ใครเก็บริงได้มากที่สุดในวันนั้น นับตอน 23:59 ต้องยืนยันใบหน้าแล้ว และเก็บได้ {3} ริงขึ้นไปในวันนั้น ถ้าเท่ากัน ใครถึงก่อนได้ก่อน',
   hwClimbT: 'ไต่อันดับแรงสุด: +{0}', hwClimbS: 'ทำได้ดีกว่าวันปกติของตัวเองมากที่สุด ต้องยืนยันใบหน้าแล้ว และเก็บได้ {1} ริงขึ้นไปในวันนั้น',
@@ -343,12 +345,13 @@ export function fpParts(d: FairPlay): { key: string; rings: number }[] {
     { key: 'tasks', rings: d.tasks + d.ask_opens },
     { key: 'award', rings: d.ask_awards || 0 },
     { key: 'bonus', rings: (d.daily_top || 0) + (d.daily_climb || 0) },
+    { key: 'replies', rings: d.replies?.rings || 0 },
     { key: 'invites', rings: d.invites_shown ? d.invites : 0 },
   ];
   return parts.filter((p) => p.rings > 0);
 }
 export const fpSum = (d: FairPlay) =>
-  d.likes_verified.rings + d.likes_newer.rings + d.saves.rings + (d.comments?.rings || 0) + d.opens.rings + d.rules_adjust + d.tasks + d.ask_opens + (d.ask_awards || 0) + (d.daily_top || 0) + (d.daily_climb || 0) + (d.invites_shown ? d.invites : 0) + d.lag;
+  d.likes_verified.rings + d.likes_newer.rings + d.saves.rings + (d.comments?.rings || 0) + d.opens.rings + d.rules_adjust + d.tasks + d.ask_opens + (d.ask_awards || 0) + (d.daily_top || 0) + (d.daily_climb || 0) + (d.replies?.rings || 0) + (d.invites_shown ? d.invites : 0) + d.lag;
 
 /** feature 8: the profile pill text */
 export function bestiePill(lang: string, b: BestieOf): string {

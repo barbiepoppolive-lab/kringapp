@@ -75,6 +75,28 @@ export const taskVote = (pick: 'a' | 'b' | 'c') => call<TasksToday>('kr8_task_vo
 export const taskWatch = (post: string, phase: 'start' | 'end') =>
   call<{ counted: boolean; progress: number; goal?: number }>('kr8_task_watch', { p_post: post, p_phase: phase });
 
+/**
+ * m286 (founder pick B, 3 Dec): the "Bonus: chats & comments" section under the tasks. Bonus Rings, outside the 5 tasks and the /14 cap:
+ * comments on my Reels (m284), and +each to both people when a vote twin or a Reel's poster answers my hello (max `cap` rewarded chats a day,
+ * once per pair ever, all checks on the server: kr8_hello_reply_check). The app only shows today's numbers.
+ */
+export type BonusKind = 'earned' | 'waiting' | 'none';
+export interface BonusToday {
+  chats: number; cap: number; each: number; reveal: number;
+  comment_each: number; comments_today: number; comment_rings_today: number; twin: BonusKind; reel: BonusKind;
+}
+export const bonusToday = () => call<BonusToday>('kr8_bonus_today');
+/** C's NEW / ใหม่ badge on the header, for the member's first week with the section (remembered on this phone). */
+export const BONUS_NEW_DAYS = 7;
+const BONUS_SEEN = 'kr8_bonus_seen';
+export function bonusIsNew(now = Date.now()): boolean {
+  try {
+    let v = Number(localStorage.getItem(BONUS_SEEN));
+    if (!v || !Number.isFinite(v)) { v = now; localStorage.setItem(BONUS_SEEN, String(v)); }
+    return now - v < BONUS_NEW_DAYS * 86400000;
+  } catch { return false; }
+}
+
 /** Order on the sheet: the main task first, the check-in last (it is always ready). */
 export const TASK_ORDER: TaskId[] = ['post', 'photo', 'ask', 'vote', 'watch', 'bonus'];   // rules v2 (30 Nov): open + say removed · m233: photo of the day
 
@@ -134,6 +156,12 @@ const EN = {
     pricePick: 'Results show after you pick', welcome: 'Good to see you, {0}', checkin: 'Day {0} · check-in +1 Ring', collect: 'Collect',
     watchBar: '{0}/{1} · +1', ringsShort: '+{0}', network: 'Couldn’t load your tasks. Try again.', claimFail: 'Couldn’t collect. Try again.',
     days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], todayShort: 'Today', close: 'Close',
+    bxHead: 'Bonus: chats & comments', bxNew: 'NEW', bxCount: '{0}/{1} today',
+    bxCmT: 'Comments on your Reels', bxCmS: 'Real comment (3+ words) · once per person per Reel', bxToday: '+{0} today',
+    bxTwT: 'Say hi to a vote twin', bxTwS: '+{0} each when they reply · +{1} each at face reveal',
+    bxRrT: 'Reply to a Reel', bxRrS: '+{0} each when they reply',
+    bxWait: 'Waiting for reply', bxEarned: 'Earned', bxFull: 'Back tomorrow',
+    bxNote: 'Max {0} rewarded chats a day · Bonus Rings · outside the {1} tasks and the /{2} cap',
 };
 export type TaskTx = typeof EN;
 const TH: TaskTx = {
@@ -155,6 +183,12 @@ const TH: TaskTx = {
     pricePick: 'ผลโหวตจะขึ้นหลังคุณเลือก', welcome: 'ยินดีต้อนรับ {0}', checkin: 'วันที่ {0} · เช็กอิน +1 ริง', collect: 'รับเลย',
     watchBar: '{0}/{1} · +1', ringsShort: '+{0}', network: 'โหลดภารกิจไม่ได้ ลองอีกครั้ง', claimFail: 'รับไม่สำเร็จ ลองอีกครั้ง',
     days: ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'], todayShort: 'วันนี้', close: 'ปิด',
+    bxHead: 'โบนัส: แชต & คอมเมนต์', bxNew: 'ใหม่', bxCount: 'วันนี้ {0}/{1}',
+    bxCmT: 'คอมเมนต์ในรีลของคุณ', bxCmS: 'คอมเมนต์จริง (3 คำขึ้นไป) · คนละครั้งต่อรีล', bxToday: 'วันนี้ +{0}',
+    bxTwT: 'ทักแฝดโหวต', bxTwS: '+{0} ทั้งคู่เมื่อเขาตอบ · +{1} ทั้งคู่ตอนเปิดหน้า',
+    bxRrT: 'ตอบรีล', bxRrS: '+{0} ทั้งคู่เมื่อเขาตอบกลับ',
+    bxWait: 'รอเขาตอบ', bxEarned: 'ได้แล้ว', bxFull: 'พรุ่งนี้ต่อ',
+    bxNote: 'รับริงจากแชตได้วันละ {0} แชต · ริงโบนัส · ไม่นับใน {1} ภารกิจ และไม่นับเพดาน /{2}',
 };
 export const TX: Record<TLang, TaskTx> = { en: EN, th: TH };
 
