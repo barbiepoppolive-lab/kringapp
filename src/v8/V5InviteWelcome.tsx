@@ -5,7 +5,7 @@
  * After "Watch Reels first" (or ✕) a quiet bar with the same LINE button stays at the bottom while they browse. Nothing else changes.
  * Logged as kr8_log_client 'invite_welcome' (shown / bar / line / google / look). One language at a time.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { refAlias } from './refAlias';
 import './inviteWelcome.css';
 import { useJoinGo } from './JoinPrompt';
@@ -74,7 +74,6 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const name = inviterShort(p.inviter.name);
   const { busy, go, lineOn, goog } = useJoinGo('invite_welcome', 'card', p.onFallback);
   const logged = useRef(false);
-  const [vidBad, setVidBad] = useState(false);
   useEffect(() => { if (!logged.current) { logged.current = true; v5LogClient('invite_welcome', 'shown', 'card'); } }, []);
   const look = () => { v5LogClient('invite_welcome', 'look', 'card'); p.onLook(); };
   // 30 Nov (founder sheet 12 C): full-screen Bangkok skyline, the inviter's face, "Join <name> on Kring", one green LINE button, the credit line
@@ -83,10 +82,8 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
                th: { h: (n: string) => (p.host ? `${n} ชวนคุณมาเล่นกริ๊ง!` : `มาเล่นกริ๊ง! กับ ${n}`), s: 'เจอเพื่อนใหม่ในกรุงเทพฯ แชทได้ทั้งไทยและอังกฤษ แปลให้อัตโนมัติ', line: 'เข้าสู่ระบบด้วย LINE', look: 'ดูรีลก่อน' } };
   const v = lk ? V3[lk] : null;
   return (
-    <div className={`iw iw2${p.host && p.host.video && !vidBad ? ' iw2-host' : ''}`} id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
+    <div className="iw iw2" id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-      {p.host?.video && !vidBad ? <video className="iw2-vid" src={p.host.video} muted loop autoPlay playsInline preload="auto" aria-hidden="true"
-        onLoadedMetadata={(e) => { const v = e.currentTarget; try { if (v.duration > 2) v.currentTime = v.duration * 0.35; } catch { /* keep frame 0 */ } }} onError={() => setVidBad(true)} /> : null}
       <p className="iw2-logo" aria-hidden="true">{p.lang === 'th' ? 'กริ๊ง!' : 'กริ๊ง! Kring'}</p>
       <div className="iw2-body">
         <div className="iw2-faces">
