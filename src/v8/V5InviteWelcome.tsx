@@ -47,12 +47,7 @@ export function inviterShort(name: string): string {
   const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '';
   return [...t].slice(0, 18).join('');
 }
-/** 3 Dec: the old "scan your face ... {name} gets invite points" favour line is gone. Duo streak instead (no face-scan talk on the landing). */
-const CREDIT: Record<'th' | 'en', (n: string) => string> = {
-  en: (n) => `You + ${n}: 3-day duo streak. Both of you earn Rings.`,
-  th: (n) => `คุณกับ ${n}: สตรีคคู่ 3 วัน ได้ Rings ทั้งคู่`,
-};
-const PRIZE: Record<'th' | 'en', string> = { en: 'Weekly prizes up to ฿1,200 · free', th: 'ลุ้นรางวัลทุกสัปดาห์ สูงสุด ฿1,200 · ฟรี' };
+const PRIZE: Record<'th' | 'en', string> = { en: 'Win up to ฿1,600 every week · free', th: 'ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี' };
 const SEEN = (code: string) => `kr8_iw_seen:${code}`;
 export function inviteSeen(code: string): boolean { try { return localStorage.getItem(SEEN(code)) === '1'; } catch { return false; } }
 export function markInviteSeen(code: string): void { try { localStorage.setItem(SEEN(code), '1'); } catch { /* ignore */ } }
@@ -78,32 +73,39 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const look = () => { v5LogClient('invite_welcome', 'look', 'card'); p.onLook(); };
   // 30 Nov (founder sheet 12 C): full-screen Bangkok skyline, the inviter's face, "Join <name> on Kring", one green LINE button, the credit line
   const lk = p.lang === 'th' ? 'th' : p.lang === 'en' ? 'en' : null;
-  const V3 = { en: { h: (n: string) => (p.host ? `${n} invites you to Kring` : `Join ${n} on Kring`), s: 'Meet new people in Bangkok · chat in Thai or English, auto-translated', line: 'Continue with LINE', look: 'Watch Reels first' },
-               th: { h: (n: string) => (p.host ? `${n} ชวนคุณมาเล่นกริ๊ง!` : `มาเล่นกริ๊ง! กับ ${n}`), s: 'เจอเพื่อนใหม่ในกรุงเทพฯ แชทได้ทั้งไทยและอังกฤษ แปลให้อัตโนมัติ', line: 'เข้าสู่ระบบด้วย LINE', look: 'ดูรีลก่อน' } };
+  const V3 = { en: { h: (n: string) => `${n} invited you to Kring`, s: 'Meet new people in Bangkok · chat in Thai or English, auto-translated', line: 'Join with LINE · free', look: 'Watch Reels first' },
+               th: { h: (n: string) => `${n} ชวนคุณมาเล่นกริ๊ง!`, s: 'เจอเพื่อนใหม่ในกรุงเทพฯ แชทได้ทั้งไทยและอังกฤษ แปลให้อัตโนมัติ', line: 'เข้าร่วมด้วย LINE · ฟรี', look: 'ดูรีลก่อน' } };
   const v = lk ? V3[lk] : null;
+  const when = new Date().toLocaleDateString(p.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short' });
+  const fr = (p.inviter.friends || []).filter((f) => f.photo).slice(0, 4);
+  const nJoined = Math.max(p.inviter.friendsN || 0, fr.length);
+  const T2 = { en: { by: `Invited by ${name} · ${when}`, joined: `+${nJoined} joined` }, th: { by: `ชวนโดย ${name} · ${when}`, joined: `+${nJoined} คนเข้าร่วมแล้ว` } };
+  const t2 = lk ? T2[lk] : { by: `${tx.k(name)} · ${when}`, joined: `+${nJoined}` };
   return (
-    <div className="iw iw2" id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
+    <div className="iw iw2 iw3" id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <p className="iw2-logo" aria-hidden="true">{p.lang === 'th' ? 'กริ๊ง!' : 'กริ๊ง! Kring'}</p>
       <div className="iw2-body">
-        <div className="iw2-faces">
-          {p.faces[0] ? <img className="iw2-side" src={p.faces[0]} alt="" /> : null}
-          <Face inviter={p.inviter} cls="iw2-face" />
-          {p.faces[1] ? <img className="iw2-side" src={p.faces[1]} alt="" /> : null}
+        <div className="iw3-card">
+          <svg className="iw3-rings" viewBox="0 0 300 380" aria-hidden="true"><defs><linearGradient id="iw3g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3C6EFF" /><stop offset="1" stopColor="#FF4FA3" /></linearGradient></defs>
+            <circle cx="104" cy="96" r="84" fill="none" stroke="url(#iw3g)" strokeWidth="2.5" opacity=".75" /><circle cx="204" cy="290" r="84" fill="none" stroke="url(#iw3g)" strokeWidth="2.5" opacity=".75" /></svg>
+          {p.inviter.photo ? <img className="iw3-photo" src={p.inviter.photo} alt="" /> : <span className="iw3-photo iw3-ph" aria-hidden="true">{[...name][0] || '•'}</span>}
+          <span className="iw3-stub" id="iwStub">{t2.by}</span>
+          {fr.length ? <span className="iw3-fr" id="iwJoined"><span className="iw3-faces">{fr.map((f, i) => <img key={i} src={f.photo as string} alt="" />)}</span><b>{t2.joined}</b></span> : null}
         </div>
-        <h2 className="iw2-h" id="iwH">{v ? v.h(name) : tx.k(name)}</h2>
-        {lk ? <p className="iw2-prize" id="iwPrize">{PRIZE[lk]}</p> : null}
-        {lk && joinedLine(lk, p.inviter) ? <p className="iw2-j" id="iwJoined">{joinedLine(lk, p.inviter)}</p> : null}
-        <p className="iw2-s">{v ? v.s : tx.s}</p>
+        <h2 className="iw3-h" id="iwH">{v ? v.h(name) : tx.k(name)}</h2>
+        {lk ? <p className="iw3-prize" id="iwPrize">{PRIZE[lk]}</p> : null}
         {lineOn ? (
           <button type="button" className="iw2-line" id="iwLine" disabled={busy} onClick={() => void go('line')}>{v ? v.line : tx.line}</button>
         ) : (
           <button type="button" className="iw2-line" id="iwMore" disabled={busy} onClick={p.onFallback}>{v ? v.line : tx.line}</button>
         )}
-        {p.onEmail ? <button type="button" className="iw2-email" id="iwEmail" onClick={() => { v5LogClient('invite_welcome', 'email', 'card'); p.onEmail?.(); }}>{p.lang === 'th' ? 'ใช้อีเมลแทน' : 'Use email instead'}</button> : null}
-        {goog && <button type="button" className="iw-g" id="iwGoogle" disabled={busy} onClick={() => void go('google')}>{tx.google}</button>}
-        {lk ? <p className="iw2-credit" id="iwCredit">{CREDIT[lk](name).split(name).map((x, i, arr) => <span key={i}>{x}{i < arr.length - 1 ? <b>{name}</b> : null}</span>)}</p> : <p className="iw2-credit">{tx.fine}</p>}
-        <button type="button" className="iw2-look" id="iwLook" onClick={look}>{v ? v.look : tx.look}</button>
+        <div className="iw3-alt">
+          {goog ? <button type="button" id="iwGoogle" disabled={busy} onClick={() => void go('google')}>Google</button> : null}
+          {goog && p.onEmail ? <i aria-hidden="true">·</i> : null}
+          {p.onEmail ? <button type="button" id="iwEmail" onClick={() => { v5LogClient('invite_welcome', 'email', 'card'); p.onEmail?.(); }}>{p.lang === 'th' ? 'อีเมล' : 'Email'}</button> : null}
+        </div>
+        <button type="button" className="iw3-look" id="iwLook" onClick={look}>{v ? v.look : tx.look}</button>
       </div>
     </div>
   );
