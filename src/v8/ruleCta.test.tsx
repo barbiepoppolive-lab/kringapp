@@ -6,14 +6,14 @@ import { FAQ_GO, FAQ_GO_LABEL, HELP_FAQS } from './helpFaq';
 
 // 30 Nov (founder): every rule line leads to its task
 describe('every Rings rule has a button to its task', () => {
-  const want: Record<string, string> = { reel: 'reel', photo: 'photo', askq: 'ask', vote: 'vote', tasks: 'tasks', likes: 'feed', conn: 'conn', top: 'weekly', friend: 'invite', w50: 'rising', ask: 'ask' };
+  const want: Record<string, string> = { reel: 'reel', photo: 'photo', askq: 'ask', vote: 'vote', tasks: 'tasks', likes: 'feed', chats: 'vote', conn: 'conn', top: 'weekly', friend: 'invite', w50: 'rising', ask: 'ask' };
   for (const lang of ['en', 'th']) {
     it(`How to win (${lang}): one CTA per rule, each opens the right place`, () => {
       const acts: string[] = [];
       const host = document.createElement('div'); host.className = 'v8-app-root'; document.body.appendChild(host);
       render(<HowToWinSheet lang={lang} uid={null} latestReel={null} onClose={() => undefined} onAct={(a) => { acts.push(a); }} />);
       const rows = [...document.querySelectorAll<HTMLElement>('[data-htw]')];
-      expect(rows.length).toBe(11);
+      expect(rows.length).toBe(12);
       for (const r of rows) {
         const b = r.querySelector<HTMLButtonElement>('.htw-cta');
         expect(b, r.dataset.htw).toBeTruthy();

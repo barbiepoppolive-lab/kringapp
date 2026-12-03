@@ -962,10 +962,17 @@ const RX = {
   en: { reelT: 'Your Reel of the day', reelS: 'You in it +{0} · scenery +{1} · one a day counts', photoT: 'Photos', photoS: 'Photo +{0} · photo of the day +{1}',
     askT: 'Answer Ask BKK', askS: 'Today’s question +{0} · best answer +{1} at 8pm', voteT: 'This or that', voteS: 'Vote once a day +{0}',
     tasksS: 'Watch 3 Reels +{0} · all done +{1} · up to {2} a day', likeT: 'Likes, saves and link opens', likeS: 'Like +{0} · save +{1} · each open of your link +{2} · visitors count ×{3}',
+    // m286 (founder 3 Dec): Rings for replies, not sends
+    chatT: 'Chats and comments', chatS: 'Comment on your Reel +{0} · vote twin or Reel reply answered +{1} each · faces shown +{2} · max {3} chats a day',
+    chat1: 'Vote in today’s This or That, then say hi to a vote twin', chat2: 'Or reply to a Reel you like with a sticker',
+    chat3: 'When they answer, you both get +{0} (once per person, up to {1} chats a day). Vote twins get +{2} each when faces show',
     connT: 'Kring Connectors', connS: 'Most active friends this week · top 4 win · {0} active friends + {1} Rings to qualify' },
   th: { reelT: 'รีลประจำวัน', reelS: 'มีคุณอยู่ในรีล +{0} · วิว +{1} · นับวันละ 1 รีล', photoT: 'รูป', photoS: 'รูป +{0} · รูปประจำวัน +{1}',
     askT: 'ตอบ ถาม BKK', askS: 'คำถามวันนี้ +{0} · คำตอบเด็ด +{1} ตอน 2 ทุ่ม', voteT: 'อันไหนดี', voteS: 'โหวตวันละครั้ง +{0}',
     tasksS: 'ดู 3 คลิป +{0} · ครบทุกอย่าง +{1} · สูงสุดวันละ {2}', likeT: 'ไลก์ เซฟ และคนเปิดลิงก์', likeS: 'ไลก์ +{0} · เซฟ +{1} · คนเปิดลิงก์ของคุณ +{2} · นักท่องเที่ยวนับ ×{3}',
+    chatT: 'แชตและคอมเมนต์', chatS: 'คอมเมนต์ในรีลของคุณ +{0} · แฝดโหวตหรือรีลที่คุณตอบ ตอบกลับมา +{1} ทั้งคู่ · เปิดหน้า +{2} · วันละไม่เกิน {3} แชต',
+    chat1: 'โหวต อันไหนดี วันนี้ แล้วทักแฝดโหวต', chat2: 'หรือตอบรีลที่ชอบด้วยสติกเกอร์',
+    chat3: 'พอเขาตอบกลับ ได้ +{0} ทั้งคู่ (คนละครั้ง วันละไม่เกิน {1} แชต) แฝดโหวตได้ +{2} ทั้งคู่ตอนเปิดหน้า',
     connT: 'คอนเนคเตอร์', connS: 'เพื่อนที่ใช้งานจริงมากสุดในสัปดาห์ · 4 อันดับแรกได้รางวัล · ต้องมีเพื่อน {0} คน + {1} ริง' },
 };
 const HTW = {
@@ -1054,6 +1061,8 @@ export function HowToWinSheet(props: { lang: string; uid: string | null; latestR
       steps: [t.tasks1, t.tasks2, fmt(t.tasks3, c('task_bonus', 2))], go: g.tasks, act: 'tasks' },
     { k: 'likes', ic: '❤️', tt: rx.likeT, s: fmt(rx.likeS, c('like', 1), c('save', 3), open, c('traveller_mult', 2)), v: `+${open * cap}`, u: t.dayMax,
       steps: [t.sh1, fmt(t.sh2, open, cap), fmt(t.sh3, c('like', 1), c('save', 3), c('traveller_mult', 2))], go: g.feed, act: 'feed' },
+    { k: 'chats', ic: '💬', tt: rx.chatT, s: fmt(rx.chatS, c('comment', 2), c('hello_reply', 2), c('twin_reveal', 3), c('hello_reply_day_cap', 3)), v: `+${c('hello_reply', 2)}`, u: t.each,
+      steps: [rx.chat1, rx.chat2, fmt(rx.chat3, c('hello_reply', 2), c('hello_reply_day_cap', 3), c('twin_reveal', 3))], go: g.vote, act: 'vote' },
     { k: 'conn', ic: '🤝', tt: rx.connT, s: fmt(rx.connS, c('conn_min_active', 3), c('conn_min_rings', 25)), v: '#1–4', u: t.perWeek, steps: [], go: g.conn, act: 'conn' },
     { k: 'top', ic: '🌙', tt: t.topT, s: fmt(t.topS, b[0], b[1], b[2], b[3]), v: `+${b[0]}`, u: t.perDay,
       steps: [t.top1, fmt(t.top2, b[0], b[1], b[2], b[3]), fmt(t.top3, c('daily_top_min', 10))], go: g.weekly, act: 'weekly' },

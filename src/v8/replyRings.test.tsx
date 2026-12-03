@@ -97,6 +97,9 @@ describe('rules text', () => {
     const r = src('V5KxRules.tsx');
     expect(r).toContain('Vote twin replies +2 each'); expect(r).toContain('Max 3 chats a day'); expect(r).toContain('💬 Comment +2');
     expect(r).not.toContain('comments and reactions give no Rings');
+    const h = src('V5Ret10.tsx');
+    expect(h).toContain("chatT: 'Chats and comments'"); expect(h).toContain("chatT: 'แชตและคอมเมนต์'");
+    expect(h).toContain("{ k: 'chats', ic: '💬', tt: rx.chatT");
   });
 });
 
