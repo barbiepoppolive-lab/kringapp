@@ -117,7 +117,7 @@ import { InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, t
 import { isGender as isGenderV } from './V5Gender';
 import { EscapeScreen } from './V5Escape';
 import { inAppOf, isLiffOpen, openEscape } from './escape';
-import { TripKit } from './TripKit';
+import { DealsHome } from './DealsHome';
 // founder 17 Nov: hide café treats / stays; Deals = trip partners + "more deals coming soon"
 const DEALS_TRIP_ONLY = true;
 // Kring Light (18 Nov): low-end Android phones get a plain dark tint on sheets instead of a costly blur.
@@ -5942,17 +5942,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             </>
           )}
           {!DEALS_TRIP_ONLY && live && goDealF !== 'perks' ? <StayDo L={L} Lf={Lf} thai={lang === 'th'} signedIn={signedIn} /> : null}
-          {DEALS_TRIP_ONLY || !live || goDealF !== 'perks' || deals.length === 0 ? <TripKit lang={lang} memberNo={kxMe?.member_no ?? (v5Card as { member_no?: number | null } | null)?.member_no ?? myMemberNo ?? null} signedIn={signedIn}
+          {DEALS_TRIP_ONLY || !live || goDealF !== 'perks' || deals.length === 0 ? <DealsHome lang={lang} memberNo={kxMe?.member_no ?? (v5Card as { member_no?: number | null } | null)?.member_no ?? myMemberNo ?? null} signedIn={signedIn}
             isLocal={!!live && v5Card?.who === 'local'}
             onAsk={(hello) => { kitHelloRef.current = { text: hello, t: Date.now() }; setFilterWho('local'); setTab('people'); showToast(L('Pick a Thai local and say hi. Your question is ready.')); }}
-            onShare={() => void shareNow(kxInviteLink(kxMe?.member_no), lang === 'th' ? 'ชุดทริปกรุงเทพฯ บนกริ๊ง!' : 'My Bangkok trip kit on Kring')} /> : null}
-          {DEALS_TRIP_ONLY ? (
-            <div className="kd-soon" id="dealsSoon">
-              <span className="kd-soon-rings" aria-hidden="true"><i /><i /></span>
-              <b>{L('More deals coming soon')}</b>
-              <span>{L('Partner cafés, studios and food spots join Kring soon.')}</span>
-            </div>
-          ) : null}
+            onShare={() => void shareNow(kxInviteLink(kxMe?.member_no), lang === 'th' ? 'ชุดทริปกรุงเทพฯ บนกริ๊ง!' : 'My Bangkok trip kit on Kring')}
+            onOpenPost={(id) => { try { window.location.assign(`${appBasePath()}?tab=feed&post=${encodeURIComponent(id)}`); } catch { setTab('feed'); } }} /> : null}
         </section>
 
         {/* ==================== 4. ME SCREEN (Calm Luxe #0B0A12) ==================== */}

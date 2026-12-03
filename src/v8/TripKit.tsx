@@ -43,7 +43,7 @@ const fmtD = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z
 const lsGet = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
-export interface TripKitProps { lang: string; memberNo?: number | null; signedIn: boolean; isLocal: boolean; onAsk: (hello: string) => void; onShare: () => void }
+export interface TripKitProps { lang: string; memberNo?: number | null; signedIn: boolean; isLocal: boolean; onAsk: (hello: string) => void; onShare: () => void; sheet?: boolean }
 
 export function TripKit(props: TripKitProps) {
   const th = props.lang === 'th';
@@ -192,10 +192,11 @@ export function TripKit(props: TripKitProps) {
       </div>
 
       <button type="button" className="tk-share" onClick={props.onShare}>{tx(U.share)}</button>
+      {props.sheet ? null : <>
       <p className="tk-foot" lang={th ? 'th' : undefined}>
         <a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a>
       </p>
-      <p className="tk-disc" id="tripDisclosure" lang={th ? 'th' : undefined}>{tx(U.disc)}</p>
+      <p className="tk-disc" id="tripDisclosure" lang={th ? 'th' : undefined}>{tx(U.disc)}</p></>}
     </section>
   );
 }

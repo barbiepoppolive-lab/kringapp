@@ -1312,3 +1312,8 @@ export const v5TwinSeen = (thread: string) => rpcRaw<void>('kr8_twin_seen', { p_
 export const v5BlockThread = (thread: string) => rpcRaw<void>('kr8_block_thread', { p_thread: thread });
 export interface MyAura { face: boolean; photo: boolean; bio: boolean; vote: boolean; reel: boolean; away: number; level: number }
 export const v5MyAura = () => rpcRaw<MyAura | null>('kr8_my_aura', {});
+export interface V5Pick { post_id: string; first_name: string; caption: string; place_en: string; poster_path: string | null }
+/** Deals tab "Locals' pick" (m290, not applied yet): real approved Reels with a place. Empty until the migration is applied or when signed out. */
+export async function v5LocalsPicks(): Promise<V5Pick[]> {
+  try { const r = await rpc<V5Pick[]>('kr8_locals_picks'); return Array.isArray(r) ? r : []; } catch { return []; }
+}
