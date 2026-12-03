@@ -47,7 +47,7 @@ const U = {
   arrT: { en: 'Just landed? Ask a local now', th: 'เพิ่งถึง? ถามคนท้องถิ่นได้เลย' },
   arrS: { en: 'Verified Bangkok members online', th: 'สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้ว ออนไลน์อยู่' },
   indoor: { en: 'Hazy today: indoor picks', th: 'ฝุ่นเยอะวันนี้: ที่เที่ยวในร่ม' },
-  top: { en: 'Bangkok, for less', th: 'เที่ยวกรุงเทพฯ ให้คุ้ม' },
+  top: { en: 'Deals', th: 'ดีล' },
   askLocal: { en: 'Ask a local', th: 'ถามคนท้องถิ่น' }, fairChip: { en: 'Fair price?', th: 'ราคาแฟร์ไหม?' },
   recent: { en: 'Recent checks', th: 'เช็กล่าสุด' },
 } satisfies Record<string, Lt>;
@@ -93,6 +93,9 @@ export function DealsHome(props: DealsHomeProps) {
   const [sWhat, setSWhat] = useState(''); const [sWhere, setSWhere] = useState('');
   const [ask, setAsk] = useState('');
   const tt = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [heroI, setHeroI] = useState(0); const [evI, setEvI] = useState(0);
+  const railIdx = (el: HTMLElement) => { const c = el.firstElementChild as HTMLElement | null; const w = c ? c.offsetWidth + 10 : el.clientWidth; return Math.max(0, Math.round(el.scrollLeft / Math.max(1, w))); };
+  const Dots = ({ n, i }: { n: number; i: number }) => <span className="dh-dots" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} className={k === Math.min(i, n - 1) ? 'on' : ''} />)}</span>;
   const toolsOn = test;   // until m295 is applied: price check, scam radar and who's-going are test-site only
 
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 60e3); return () => clearInterval(t); }, []);
@@ -362,7 +365,7 @@ export function DealsHome(props: DealsHomeProps) {
     return (
       <section className={`dh-indoor${inSheet ? ' in' : ''}`} aria-label={tx(U.indoor)}>
         <h3 lang={L}>{tx(U.indoor)} {real.length ? null : <Sample />}</h3>
-        <div className="dh-row">
+        <div className="dh-grid three">
           {real.length ? real.map((p) => (
             <button key={p.post_id} type="button" className="dh-tile" style={{ backgroundImage: p.poster_path && avatar[p.poster_path] ? `url('${avatar[p.poster_path]}')` : undefined }} onClick={() => props.onOpenPost(p.post_id)}>
               <span className="dh-tt">{p.place_en}</span>
@@ -399,9 +402,12 @@ export function DealsHome(props: DealsHomeProps) {
   return (
     <div className="dh" id="dealsHome">
       <div className="dh-sky" aria-hidden="true" style={{ backgroundImage: `url('${img('media/trip/bkk-night.webp')}')` }} />
-      <h2 className="dh-top dh-serif" lang={L}>{tx(U.top)}</h2>
+      <div className="dh-head">
+        <h2 className="dh-top" lang={L}>{tx(U.top)}</h2>
+        <button type="button" className="dh-sic" aria-label={tx(U.askLocal)} onClick={() => setSel('local')}><Ico d={I.chat} /></button>
+      </div>
 
-      <div className="dh-hero" role="list" aria-label={tx(U.top)}>
+      <div className="dh-hero" role="list" aria-label={tx(U.top)} onScroll={(e) => setHeroI(railIdx(e.currentTarget))}>
         {MONEY.map((m, i) => {
           const k = card(m.id); if (!k) return null;
           return (
@@ -418,6 +424,8 @@ export function DealsHome(props: DealsHomeProps) {
         })}
       </div>
 
+      <Dots n={MONEY.length} i={heroI} />
+
       <div className="dh-chips" role="list">
         {arriving ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}
         {chip('air', <i className={`dh-dot ${band || 'moderate'}`} />, air ? `PM2.5 ${air.pm}` : (th ? 'ฝุ่นวันนี้' : 'Air today'))}
@@ -428,24 +436,24 @@ export function DealsHome(props: DealsHomeProps) {
         {chip('kit', null, th ? `ชุดทริป ${nDone}/${actionable.length}` : `Trip kit ${nDone}/${actionable.length}`)}
         {toolsOn ? chip('price', <Ico d={I.cam} />, tx(U.fairChip)) : null}
         {toolsOn ? chip('scam', <Ico d={I.radar} />, scamN ? `${tx(U.scam)} · ${scamN}` : tx(U.scam)) : null}
-        {!arriving ? chip('local', <Ico d={I.chat} />, tx(U.askLocal)) : null}
       </div>
 
       <section className="dh-sec" aria-label={tx(U.week)}>
         <h3 lang={L}>{tx(U.week)}</h3>
-        <div className="dh-row ev">
+        <div className="dh-row ev" onScroll={(e) => setEvI(railIdx(e.currentTarget))}>
           {evs.map((e) => {
             const isMine = mine.includes(e.id);
             return (
               <div key={e.id} className="dh-tile ev" style={{ backgroundImage: `url('${img(e.photo)}')` }}>
                 <button type="button" className="dh-open" aria-label={tx(e.title)} onClick={() => setSel('ev:' + e.id)} />
                 <span className="dh-pill" lang={L}>{e.on ? tx(U.onNow) : tx(e.when)}</span>
-                <span className="dh-tt" lang={L}>{tx(e.title)}</span>
                 {toolsOn ? <button type="button" className={`dh-gb${isMine ? ' on' : ''}`} aria-pressed={isMine} onClick={() => toggleGoing(e.id)} lang={L}>{isMine ? <>{tx(U.goingOn)} <Ico d={I.check} /></> : tx(U.going)}</button> : null}
+                <span className="dh-tt" lang={L}>{tx(e.title)}</span>
               </div>
             );
           })}
         </div>
+        <Dots n={evs.length} i={evI} />
       </section>
 
       {hazy ? indoorRow() : null}
@@ -456,7 +464,7 @@ export function DealsHome(props: DealsHomeProps) {
         return (
           <section key={c.id} className="dh-sec dh-cat" data-cat={c.id}>
             <h3 lang={L}>{tx(c.title)}</h3>
-            <div className={`dh-row${tiles.length <= 2 ? ' few' : ''}`}>
+            <div className="dh-grid">
               {c.id === 'see' && pick && pickTile && pick.poster_path && avatar[pick.poster_path] && !badAv ? (
                 <div className="dh-tile" style={{ backgroundImage: `url('${avatar[pick.poster_path]}')` }}>
                   <button type="button" className="dh-open" aria-label={tx(U.reel)} onClick={() => props.onOpenPost(pick.post_id)} />
