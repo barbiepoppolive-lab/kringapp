@@ -561,6 +561,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'People load again when you’re back online.': 'พอกลับมาออนไลน์ รายชื่อคนจะโหลดใหม่เอง',
     'Something went wrong': 'มีบางอย่างผิดพลาด',
     'For your trip': 'สำหรับทริปของคุณ',
+    'Pick a Thai local and say hi. Your question is ready.': 'เลือกคนไทยแล้วทักทายได้เลย คำถามของคุณพร้อมแล้ว',
     'Trusted travel partners': 'พาร์ทเนอร์ท่องเที่ยวที่ไว้ใจได้',
     'Partner links: Kring may earn a small commission if you book, at zero extra cost to you': 'ลิงก์พาร์ทเนอร์: กริ๊ง! อาจได้ค่าคอมมิชชันเล็กน้อยเมื่อคุณจอง โดยคุณไม่ต้องจ่ายเพิ่ม',
     'Trains · vans · boats': 'รถไฟ · รถตู้ · เรือ',

@@ -117,7 +117,7 @@ import { InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, t
 import { isGender as isGenderV } from './V5Gender';
 import { EscapeScreen } from './V5Escape';
 import { inAppOf, isLiffOpen, openEscape } from './escape';
-import { TripPerks } from './V5Trip';
+import { TripKit } from './TripKit';
 // founder 17 Nov: hide café treats / stays; Deals = trip partners + "more deals coming soon"
 const DEALS_TRIP_ONLY = true;
 // Kring Light (18 Nov): low-end Android phones get a plain dark tint on sheets instead of a costly blur.
@@ -1435,6 +1435,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     context: '',
   });
   const [hiMessage, setHiMessage] = useState<string>('');
+  const kitHelloRef = useRef<{ text: string; t: number } | null>(null);
   const [hiError, setHiError] = useState<string>('');
   const [sentHelloRecipients, setSentHelloRecipients] = useState<Record<string, boolean>>(
     () => {
@@ -2441,6 +2442,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
     setHiTarget({ name, img, context, id, fromReel, place });
     setHiMessage(fromReel ? Lf('Hi {0}! Love this Reel! Where is it?', name) : Lf('Hi {0}! 👋 Hi from Kring.', name));
+    if (kitHelloRef.current && Date.now() - kitHelloRef.current.t < 30 * 60_000 && !fromReel) { setHiMessage(kitHelloRef.current.text); kitHelloRef.current = null; }   // Trip Kit: "Ask a local" question ready to send
     setHiError('');
     setSheet('hi');
   };
@@ -5940,7 +5942,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             </>
           )}
           {!DEALS_TRIP_ONLY && live && goDealF !== 'perks' ? <StayDo L={L} Lf={Lf} thai={lang === 'th'} signedIn={signedIn} /> : null}
-          {DEALS_TRIP_ONLY || !live || goDealF !== 'perks' || deals.length === 0 ? <TripPerks L={L} /> : null}
+          {DEALS_TRIP_ONLY || !live || goDealF !== 'perks' || deals.length === 0 ? <TripKit lang={lang} memberNo={kxMe?.member_no ?? (v5Card as { member_no?: number | null } | null)?.member_no ?? myMemberNo ?? null} signedIn={signedIn}
+            isLocal={!!live && v5Card?.who === 'local'}
+            onAsk={(hello) => { kitHelloRef.current = { text: hello, t: Date.now() }; setFilterWho('local'); setTab('people'); showToast(L('Pick a Thai local and say hi. Your question is ready.')); }}
+            onShare={() => void shareNow(kxInviteLink(kxMe?.member_no), lang === 'th' ? 'ชุดทริปกรุงเทพฯ บนกริ๊ง!' : 'My Bangkok trip kit on Kring')} /> : null}
           {DEALS_TRIP_ONLY ? (
             <div className="kd-soon" id="dealsSoon">
               <span className="kd-soon-rings" aria-hidden="true"><i /><i /></span>

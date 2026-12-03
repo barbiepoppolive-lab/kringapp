@@ -1,3 +1,6 @@
 supabase/.temp/
 node_modules/
 dist/
+dist-test/
+dist-test-public/
+.wrangler/

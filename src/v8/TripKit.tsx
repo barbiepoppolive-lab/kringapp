@@ -1,0 +1,185 @@
+/**
+ * Deals → Trip Kit (3 Dec 2026). A four-stage timeline (before you fly · landing day · in the city · last day) with real prices only,
+ * "Copy code" chips from kr8_coupons, tick-when-opened progress, "Ask a local" (opens People filtered to Thai locals with the question ready),
+ * trip dates (optional), cashback strip, safety strip, share. One language at a time: every visible string is picked by `lang`.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import './tripKit.css';
+import { KIT, LOCAL_DEALS, STAGES, kitDemo, stageNow, testHost, validDates, type KitCard, type Lt, type Stage, type TripDates } from './tripKit';
+import { subIdFor, withSubId } from './affiliateSubId';
+import { v5Coupons, v5MyCashback, v5TripDatesClear, v5TripDatesGet, v5TripDatesSet, type V5Coupon } from './v5Live';
+import demoCoupons from './tripKitCoupons.json';
+
+const U = {
+  when: { en: 'When are you in Bangkok?', th: 'คุณอยู่กรุงเทพฯ ช่วงไหน?' },
+  arrive: { en: 'Arrive', th: 'มาถึง' }, leave: { en: 'Leave', th: 'กลับ' },
+  save: { en: 'Save', th: 'บันทึก' }, skip: { en: 'Skip', th: 'ข้าม' }, change: { en: 'Change', th: 'เปลี่ยน' },
+  kit: { en: 'Trip kit', th: 'ชุดทริป' }, ready: { en: 'ready', th: 'พร้อมแล้ว' }, of: { en: 'of', th: 'จาก' },
+  cashback: { en: 'Your cashback', th: 'เงินคืนของคุณ' }, pending: { en: 'pending', th: 'รอยืนยัน' },
+  paid: { en: 'Paid out once confirmed', th: 'จ่ายให้เมื่อยืนยันแล้ว' },
+  copy: { en: 'Copy', th: 'คัดลอก' }, copied: { en: 'Copied', th: 'คัดลอกแล้ว' }, free: { en: 'Free codes', th: 'โค้ดฟรี' },
+  gotit: { en: 'Got it', th: 'รับทราบ' }, soon: { en: 'Coming soon', th: 'เร็ว ๆ นี้' }, done: { en: 'Done', th: 'เสร็จแล้ว' },
+  ask: { en: 'Is this a fair price? Ask a local', th: 'ราคานี้แฟร์ไหม? ถามคนไทย' },
+  now: { en: 'Now', th: 'ตอนนี้' }, bkk: { en: 'Bangkok deals', th: 'ดีลในกรุงเทพฯ' },
+  share: { en: 'Send this kit to your travel buddy', th: 'ส่งชุดนี้ให้เพื่อนร่วมทริป' },
+  disc: { en: 'Kring may earn a commission. It never changes your price.', th: 'กริ๊ง! อาจได้ค่าคอมมิชชัน ราคาของคุณไม่เปลี่ยน' },
+  sos: { en: 'Tourist police 1155 · Ambulance 1669', th: 'ตำรวจท่องเที่ยว 1155 · รถพยาบาล 1669' },
+  title: { en: 'Your Bangkok trip kit', th: 'ชุดทริปกรุงเทพฯ ของคุณ' },
+} satisfies Record<string, Lt>;
+
+const IC: Record<string, JSX.Element> = {
+  esim: <><path d="M8 3h6l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M9.5 17v-2.5M12 17v-4.5M14.5 17v-6.5" /></>,
+  form: <><rect x="5" y="3.5" width="14" height="17" rx="2" /><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" /></>,
+  car: <><path d="M5 16V12l1.6-4.2A2 2 0 0 1 8.5 6.5h7a2 2 0 0 1 1.9 1.3L19 12v4" /><path d="M4 16h16v2a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-9v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" /></>,
+  shield: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6Z" /><path d="M9 12l2 2 4-4" /></>,
+  sim: <><path d="M8 3h6l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><rect x="9" y="11" width="6" height="6" rx="1" /></>,
+  baht: <><circle cx="12" cy="12" r="8.5" /><path d="M10 7.5v9M10 8.5h3a1.8 1.8 0 0 1 0 3.5h-3 3.3a1.9 1.9 0 0 1 0 3.8H10" /></>,
+  ticket: <><path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h14a1.5 1.5 0 0 1 1.5 1.5v1.8a2 2 0 0 0 0 3.400v1.8A1.5 1.5 0 0 1 19 17H5a1.5 1.5 0 0 1-1.5-1.5v-1.8a2 2 0 0 0 0-3.400Z" /><path d="M14.500 7.5v1.5M14.500 11.25v1.5M14.500 15v1.5" /></>,
+  fork: <><path d="M7 4v6a2 2 0 0 0 2 2v8M9 4v5M5 4v5M16 20V4c-2 1.5-3 4-3 7h3" /></>,
+  bag: <><rect x="5" y="7.5" width="14" height="12" rx="2.500" /><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.500 4h3A1.5 1.5 0 0 1 15 5.5v2M9 11v5M15 11v5" /></>,
+};
+const fmtD = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z').toLocaleDateString(th ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch { return s; } };
+const lsGet = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+
+export interface TripKitProps { lang: string; memberNo?: number | null; signedIn: boolean; isLocal: boolean; onAsk: (hello: string) => void; onShare: () => void }
+
+export function TripKit(props: TripKitProps) {
+  const th = props.lang === 'th';
+  const tx = (x: Lt) => (th ? x.th : x.en);
+  const demo = kitDemo();
+  const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
+  const sub = subIdFor(props.memberNo);
+  const [dates, setDates] = useState<TripDates | null>(() => {
+    if (demo === 'dates') return { arrive: '2026-12-12', depart: '2026-12-19' };
+    if (demo) return null;
+    try { const d = JSON.parse(lsGet('kr8_trip_dates') || 'null'); return validDates(d) ? d : null; } catch { return null; }
+  });
+  const [askDates, setAskDates] = useState<boolean>(() => !demo || demo === 'nodates' ? lsGet('kr8_trip_dates_skip') !== '1' : false);
+  const [a, setA] = useState(''); const [z, setZ] = useState('');
+  const [done, setDone] = useState<string[]>(() => { try { const d = JSON.parse(lsGet('kr8_kit_done') || '[]'); return Array.isArray(d) && !demo ? d.filter((x) => typeof x === 'string') : demo === 'dates' ? ['esim', 'tdac', 'sim'] : []; } catch { return []; } });
+  const [coupons, setCoupons] = useState<V5Coupon[]>([]);
+  const [pend, setPend] = useState(0);
+  const [copied, setCopied] = useState('');
+  useEffect(() => {
+    let on = true;
+    void v5Coupons().then((r) => { if (on) setCoupons(r.length || !testHost() ? r : (demoCoupons as unknown as Partial<V5Coupon>[]).map((c, i) => ({ id: 'd' + i, source_url: null, verified_at: null, expires_on: null, conditions_en: '', ...c }) as V5Coupon)); });
+    if (props.signedIn && !demo) {
+      void v5MyCashback().then((r) => { if (on && r) setPend(r.pending_thb); });
+      void v5TripDatesGet().then((r) => { if (on && validDates(r)) { setDates(r); lsSet('kr8_trip_dates', JSON.stringify(r)); } });
+    }
+    return () => { on = false; };
+  }, [props.signedIn, demo]);
+
+  const local = props.isLocal || demo === 'local';
+  const actionable = useMemo(() => KIT.filter((c) => !c.soon), []);
+  const nDone = actionable.filter((c) => done.includes(c.id)).length;
+  const cur = dates ? stageNow(dates) : null;
+  const markDone = (id: string) => setDone((d) => { if (d.includes(id)) return d; const n = [...d, id]; if (!demo) lsSet('kr8_kit_done', JSON.stringify(n)); return n; });
+  const saveDates = () => {
+    const d = { arrive: a, depart: z };
+    if (!validDates(d)) return;
+    setDates(d); setAskDates(false);
+    if (!demo) { lsSet('kr8_trip_dates', JSON.stringify(d)); if (props.signedIn) void v5TripDatesSet(a, z); }
+  };
+  const skip = () => { setAskDates(false); lsSet('kr8_trip_dates_skip', '1'); };
+  const change = () => { setA(dates?.arrive || ''); setZ(dates?.depart || ''); setAskDates(true); if (!demo) { lsSet('kr8_trip_dates_skip', '0'); } };
+  const copy = (code: string) => { try { void navigator.clipboard?.writeText(code); } catch { /* shown on screen anyway */ } setCopied(code); setTimeout(() => setCopied((c) => (c === code ? '' : c)), 1600); };
+  const rowsFor = (k: { service_key: string; provider: string }) => coupons.filter((c) => c.service_key === k.service_key && c.provider === k.provider);
+  const chip = (r: V5Coupon) => r.code ? (
+    <button key={r.id} type="button" className="tk-chip" onClick={() => copy(r.code!)} aria-label={`${tx(U.copy)} ${r.code}`}>
+      <b>{r.code}</b><span lang={th ? 'th' : undefined}>{copied === r.code ? tx(U.copied) : (th ? r.deal_th : r.saving_text_en || r.deal_en)}</span>
+    </button>
+  ) : null;
+
+  const card = (c: KitCard) => {
+    const isDone = done.includes(c.id);
+    const link = c.cta ? (c.cta.affiliate ? withSubId(c.cta.url, sub) : c.cta.url) : '';
+    const codes = (c.codes || []).flatMap((k) => rowsFor(k).filter((r) => !k.code || r.code === k.code)).filter((r) => r.code);
+    return (
+      <article key={c.id} className={`tk-card${isDone ? ' done' : ''}`} data-kit={c.id}>
+        <div className="tk-top">
+          {c.photo ? <span className="tk-ph" aria-hidden="true" style={{ backgroundImage: `url('${base}media/trip/${c.photo}.webp')` }} />
+            : <span className="tk-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{IC[c.icon]}</svg></span>}
+          <div className="tk-tx">
+            <b className="tk-t" lang={th ? 'th' : undefined}>{tx(c.title)}</b>
+            <span className="tk-w" lang={th ? 'th' : undefined}>{tx(c.what)}</span>
+          </div>
+          {isDone ? <span className="tk-tick" aria-label={tx(U.done)}>✓</span> : null}
+        </div>
+        {c.price ? <p className="tk-p" lang={th ? 'th' : undefined}>{tx(c.price)}</p> : null}
+        {c.note ? <p className="tk-n" lang={th ? 'th' : undefined}>{tx(c.note)}</p> : null}
+        {codes.length ? <div className="tk-codes">{codes.map(chip)}</div> : null}
+        {c.cashback ? <span className="tk-cb">{tx(U.cashback)}</span> : null}
+        <div className="tk-act">
+          {c.ask ? <button type="button" className="tk-ask" onClick={() => props.onAsk(tx(c.ask!))}>{tx(U.ask)} ›</button> : <span />}
+          {c.soon ? <span className="tk-soon">{tx(U.soon)}</span>
+            : c.cta ? <a className="tk-go" href={link} target="_blank" rel={c.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'} onClick={() => markDone(c.id)}>{tx(c.cta.label)} ↗</a>
+            : <button type="button" className="tk-go ghost" onClick={() => markDone(c.id)} disabled={isDone}>{isDone ? tx(U.done) : tx(U.gotit)}</button>}
+        </div>
+      </article>
+    );
+  };
+
+  const localRows = LOCAL_DEALS.flatMap(rowsFor);
+  const daysTo = dates ? Math.round((Date.parse(dates.arrive + 'T00:00:00Z') - Date.now()) / 864e5) : 0;
+  return (
+    <section className="tk" id="tripKit" aria-label={tx(U.title)}>
+      <div className="tk-strip">
+        <span className="tk-prog"><b>{tx(U.kit)} {nDone} {tx(U.of)} {actionable.length}</b> {tx(U.ready)}</span>
+        <span className="tk-cash">{tx(U.cashback)} <b>฿{Math.round(pend).toLocaleString('en-US')}</b> {tx(U.pending)}</span>
+      </div>
+      <div className="tk-bar" aria-hidden="true"><i style={{ width: `${Math.round((nDone / actionable.length) * 100)}%` }} /></div>
+
+      {local ? (
+        <div className="tk-local">
+          <h3 className="tk-h" lang={th ? 'th' : undefined}>{tx(U.bkk)}</h3>
+          {localRows.map((r) => (
+            <div key={r.id} className="tk-lrow">
+              <span className="tk-lp">{r.provider}</span>
+              <span className="tk-ld" lang={th ? 'th' : undefined}>{th ? r.deal_th : r.deal_en}</span>
+              {r.code ? <div className="tk-codes">{chip(r)}</div> : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {askDates ? (
+        <div className="tk-dates">
+          <b lang={th ? 'th' : undefined}>{tx(U.when)}</b>
+          <div className="tk-drow">
+            <label><span>{tx(U.arrive)}</span><input type="date" value={a} onChange={(e) => setA(e.target.value)} /></label>
+            <label><span>{tx(U.leave)}</span><input type="date" value={z} min={a || undefined} onChange={(e) => setZ(e.target.value)} /></label>
+          </div>
+          <div className="tk-dbtn">
+            <button type="button" className="tk-go" disabled={!validDates({ arrive: a, depart: z })} onClick={saveDates}>{tx(U.save)}</button>
+            <button type="button" className="tk-skip" onClick={skip}>{tx(U.skip)}</button>
+          </div>
+        </div>
+      ) : dates ? (
+        <p className="tk-dline"><b>{fmtD(dates.arrive, th)} → {fmtD(dates.depart, th)}</b>
+          <button type="button" className="tk-skip" onClick={change}>{tx(U.change)}</button></p>
+      ) : null}
+
+      <div className="tk-tl">
+        {STAGES.map((s) => {
+          const cards = KIT.filter((c) => c.stage === (s.id as Stage));
+          return (
+            <div key={s.id} className={`tk-stage${cur === s.id ? ' now' : ''}`}>
+              <h3 className="tk-h" lang={th ? 'th' : undefined}>{tx(s.title)}{cur === s.id ? <em>{tx(U.now)}</em> : null}
+                {dates && s.id === 'before' && daysTo > 0 ? <em className="soft">{th ? `อีก ${daysTo} วัน` : `in ${daysTo} days`}</em> : null}</h3>
+              {cards.map(card)}
+            </div>
+          );
+        })}
+      </div>
+
+      <button type="button" className="tk-share" onClick={props.onShare}>{tx(U.share)}</button>
+      <p className="tk-sos" lang={th ? 'th' : undefined}>
+        <a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a>
+      </p>
+      <p className="tk-disc" id="tripDisclosure" lang={th ? 'th' : undefined}>{tx(U.disc)}</p>
+    </section>
+  );
+}
+export { v5TripDatesClear };

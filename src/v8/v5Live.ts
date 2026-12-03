@@ -688,6 +688,13 @@ export interface V5Cashback { pending_thb: number; confirmed_thb: number; paid_t
 export async function v5MyCashback(): Promise<V5Cashback | null> {
   try { const r = await rpc<V5Cashback>('kr8_my_cashback'); return r && typeof r === 'object' ? { pending_thb: +r.pending_thb || 0, confirmed_thb: +r.confirmed_thb || 0, paid_thb: +r.paid_thb || 0, bookings: +r.bookings || 0 } : null; } catch { return null; }
 }
+export async function v5TripDatesGet(): Promise<{ arrive: string; depart: string } | null> {
+  try { const r = await rpc<{ arrive?: string; depart?: string } | null>('kr8_trip_dates_get'); return r && r.arrive && r.depart ? { arrive: r.arrive, depart: r.depart } : null; } catch { return null; }
+}
+export async function v5TripDatesSet(arrive: string, depart: string): Promise<boolean> {
+  try { await rpc('kr8_trip_dates_set', { p_arrive: arrive, p_depart: depart }); return true; } catch { return false; }
+}
+export async function v5TripDatesClear(): Promise<void> { try { await rpc('kr8_trip_dates_clear'); } catch { /* not applied yet */ } }
 /** The QR a guest shows: opens the venue counter page with the code filled in (staff still enter their PIN). */
 export function v5StaffUrl(code: string): string {
   const base = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.BASE_URL || '/').replace(/\/?$/, '/');
