@@ -113,7 +113,9 @@ import { PUSH_ASK_LINE, PushAskCard } from './V5Push';
 import { PushOptInHost, pushOptInAsk } from './V5PushOptIn';
 import { GenderAskSheet } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
-import { InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter } from './V5InviteWelcome';
+import { InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
+import { loadHostLanding } from './hostLanding';
+import { DuoActivityRows, DuoCard } from './DuoCard';
 import { isGender as isGenderV } from './V5Gender';
 import { EscapeScreen } from './V5Escape';
 import { inAppOf, isLiffOpen, openEscape } from './escape';
@@ -3916,15 +3918,30 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { if (signedIn) { setJpWhy(null); joinPromptCameBack(); } }, [signedIn]);
   // ── invite welcome (27 Nov, founder): a signed-out visitor on a member's invite link (?ref=) gets the inviter's invitation card once
   // per invite, then a quiet LINE bar while browsing. Only when the inviter is a verified, visible adult (kr8_ref_card); else nothing new. ──
+  const duoDemo = (() => { try { return !/(^|\.)kringapp\.com$/.test(location.hostname) && new URLSearchParams(location.search).get('kd') === 'duo'; } catch { return false; } })();   // test site only
   const ivCodeRef = useRef<string>(cameFromInvite());
   const [ivInviter, setIvInviter] = useState<Inviter | null>(null);
   const [ivMode, setIvMode] = useState<'card' | 'bar' | null>(null);
+  const [ivHost, setIvHost] = useState<HostBg | null>(null);   // 3 Dec: a visitor with no ?ref= gets a host of the week (or the poster of the Reel they opened)
   useEffect(() => {
     const code = ivCodeRef.current;
-    if (!code || !live || !v5AuthReady || signedIn || v5Uid || adminWantedRef.current || mirrorActive()) return undefined;
-    // a shared Reel / place / person link keeps its own flow (the Reel first, then the join prompt)
-    if (['reel', 'post', 'u', 'place', 'v', 'so', 'person'].some((k) => new URLSearchParams(location.search).get(k))) return undefined;
+    const sp = new URLSearchParams(location.search);
+    // organic = no ?ref= at all and no place / person / venue deep link (a shared Reel is fine: its poster becomes the inviter)
+    const organic = !code && !sp.get('ref') && !['u', 'place', 'v', 'so', 'person'].some((k) => sp.get(k));
+    if (duoDemo || (!code && !organic) || !live || !v5AuthReady || signedIn || v5Uid || adminWantedRef.current || mirrorActive()) return undefined;
+    // a shared Reel / place / person link keeps its own flow for a friend's invite (the Reel first, then the join prompt)
+    if (code && ['reel', 'post', 'u', 'place', 'v', 'so', 'person'].some((k) => sp.get(k))) return undefined;
     let dead = false;
+    if (organic) {
+      void loadHostLanding(sp.get('reel') || sp.get('post')).then((h) => {
+        if (dead || !h) return;
+        ivCodeRef.current = h.ref;
+        try { if (!localStorage.getItem('kr8_ref')) localStorage.setItem('kr8_ref', h.ref); } catch { /* private mode */ }
+        setIvInviter(h.inviter); setIvHost(h.bg);
+        if (inviteSeen('host')) setIvMode('bar'); else { markInviteSeen('host'); setIvMode('card'); }
+      });
+      return () => { dead = true; };
+    }
     // no card for this code (unknown / not verified): the old join sheet, exactly as before (plain invite links only)
     const fallback = () => { if (!dead && !sheetRef.current && !installAskRef.current && !['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => new URLSearchParams(location.search).get(k))) setSheet('signin'); };
     kxRefCard(code).then((c) => {
@@ -5005,6 +5022,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           id="s-feed"
           aria-label={L('Feed')}
         >
+          {((live && signedIn) || duoDemo) && tab === 'feed' && feedMode !== 'ask' && !sheet ? <DuoCard lang={lang} signedIn={signedIn} myName={v5Card?.first_name || ''} myPhoto={meProfile?.photo || null} onAsk={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
           {newPillVisible && newRowsCount > 0 && feedItems.length > 0 && (
             <button
               type="button"
@@ -5108,7 +5126,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
+            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
           ) : tab === 'feed' ? (
@@ -8452,7 +8470,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onMarkRead={() => { setActivityUnread(false); try { localStorage.setItem('kr8_activity_seen', activityRows?.[0]?.at || new Date().toISOString()); } catch { /* ignore */ } }}
             onFollowBack={async (id) => { await toggleFollow(id, false); void loadMe(); }}
             onPerson={(id) => void openProfile(id)} onReel={openReelFromProfile} onComments={openComments}
-            topRow={(agoFn) => <ConnActivityRow lang={lang} d={connMe} onPerson={(id) => void openProfile(id)} ago={agoFn} />}
+            topRow={(agoFn) => <><DuoActivityRows lang={lang} onPerson={(id) => void openProfile(id)} /><ConnActivityRow lang={lang} d={connMe} onPerson={(id) => void openProfile(id)} ago={agoFn} /></>}
             onAsk={(q) => { setSheet(null); setTab('feed'); setAskOpenThread(q); pickFeedMode('ask'); }} />
         )}
         {sheet === 'v5card' && cardInterests && (

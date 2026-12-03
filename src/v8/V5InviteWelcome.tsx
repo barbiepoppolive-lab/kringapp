@@ -44,13 +44,15 @@ const TX: Record<string, Tx> = {
 export const inviteTx = (lang: string): Tx => TX[lang] || TX.en;
 /** "Pichy Review💗" → "Pichy": first word, no emoji, at most 18 characters. */
 export function inviterShort(name: string): string {
-  const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').trim().split(/\s+/)[0] || '';
+  const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '';
   return [...t].slice(0, 18).join('');
 }
+/** 3 Dec: the old "scan your face ... {name} gets invite points" favour line is gone. Duo streak instead (no face-scan talk on the landing). */
 const CREDIT: Record<'th' | 'en', (n: string) => string> = {
-  en: (n) => `Do the 5-second face scan, then daily tasks on 3 days, and ${n} gets credit for bringing you.`,
-  th: (n) => `สแกนหน้า 5 วินาที แล้วทำภารกิจรายวันให้ครบ 3 วัน ${n} จะได้แต้มชวนเพื่อน`,
+  en: (n) => `You + ${n}: 3-day duo streak. Both of you earn Rings.`,
+  th: (n) => `คุณกับ ${n}: สตรีคคู่ 3 วัน ได้ Rings ทั้งคู่`,
 };
+const PRIZE: Record<'th' | 'en', string> = { en: 'Weekly prizes up to ฿1,200 · free', th: 'ลุ้นรางวัลทุกสัปดาห์ สูงสุด ฿1,200 · ฟรี' };
 const SEEN = (code: string) => `kr8_iw_seen:${code}`;
 export function inviteSeen(code: string): boolean { try { return localStorage.getItem(SEEN(code)) === '1'; } catch { return false; } }
 export function markInviteSeen(code: string): void { try { localStorage.setItem(SEEN(code), '1'); } catch { /* ignore */ } }
@@ -65,7 +67,9 @@ function Face(p: { inviter: Inviter; cls: string }) {
     : <span className={`${p.cls} iw-ph`} aria-hidden="true">{[...p.inviter.name][0] || '•'}</span>;
 }
 
-export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void; onEmail?: () => void }) {
+/** host: a visitor with no ?ref= was given a host of the week (or the poster of the Reel they opened): their Reel plays muted behind the card. */
+export type HostBg = { video: string | null; poster: string | null };
+export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void; onEmail?: () => void; host?: HostBg | null }) {
   const tx = inviteTx(p.lang);
   const name = inviterShort(p.inviter.name);
   const { busy, go, lineOn, goog } = useJoinGo('invite_welcome', 'card', p.onFallback);
@@ -74,12 +78,13 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const look = () => { v5LogClient('invite_welcome', 'look', 'card'); p.onLook(); };
   // 30 Nov (founder sheet 12 C): full-screen Bangkok skyline, the inviter's face, "Join <name> on Kring", one green LINE button, the credit line
   const lk = p.lang === 'th' ? 'th' : p.lang === 'en' ? 'en' : null;
-  const V3 = { en: { h: (n: string) => `Join ${n} on Kring`, s: 'Join free, post short clips of your Bangkok and get seen.', line: 'Continue with LINE', look: 'Watch Reels first' },
-               th: { h: (n: string) => `มาเล่นกริ๊ง! กับ ${n}`, s: 'สมัครฟรี โพสต์คลิปสั้นๆ มุมกรุงเทพฯ ของคุณ ให้คนได้เห็น', line: 'เข้าสู่ระบบด้วย LINE', look: 'ดูรีลก่อน' } };
+  const V3 = { en: { h: (n: string) => (p.host ? `${n} invites you to Kring` : `Join ${n} on Kring`), s: 'Join free, post short clips of your Bangkok and get seen.', line: 'Continue with LINE', look: 'Watch Reels first' },
+               th: { h: (n: string) => (p.host ? `${n} ชวนคุณมาเล่นกริ๊ง!` : `มาเล่นกริ๊ง! กับ ${n}`), s: 'สมัครฟรี โพสต์คลิปสั้นๆ มุมกรุงเทพฯ ของคุณ ให้คนได้เห็น', line: 'เข้าสู่ระบบด้วย LINE', look: 'ดูรีลก่อน' } };
   const v = lk ? V3[lk] : null;
   return (
-    <div className="iw iw2" id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
+    <div className={`iw iw2${p.host ? ' iw2-host' : ''}`} id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+      {p.host?.video ? <video className="iw2-vid" src={p.host.video} poster={p.host.poster || undefined} muted loop autoPlay playsInline preload="auto" aria-hidden="true" /> : null}
       <p className="iw2-logo" aria-hidden="true">{p.lang === 'th' ? 'กริ๊ง!' : 'กริ๊ง! Kring'}</p>
       <div className="iw2-body">
         <div className="iw2-faces">
@@ -88,6 +93,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
           {p.faces[1] ? <img className="iw2-side" src={p.faces[1]} alt="" /> : null}
         </div>
         <h2 className="iw2-h" id="iwH">{v ? v.h(name) : tx.k(name)}</h2>
+        {lk ? <p className="iw2-prize" id="iwPrize">{PRIZE[lk]}</p> : null}
         {lk && joinedLine(lk, p.inviter) ? <p className="iw2-j" id="iwJoined">{joinedLine(lk, p.inviter)}</p> : null}
         <p className="iw2-s">{v ? v.s : tx.s}</p>
         {lineOn ? (

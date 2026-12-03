@@ -32,6 +32,9 @@ export const kxSetTiktok = (h: string) => rpc<string | null>('kr8_set_tiktok_han
 export const kxRefName = (code: string) => rpc<string | null>('kr8_ref_name', { p_code: code });
 /** 27 Nov (m238): the inviter's first name + card photo for the invite welcome card (verified, visible adults only; else null). */
 /** m270 (screen 12 C): + up to 2 face-verified friends who joined through the link (first name + photo) and how many there are */
+export interface KxHost { member_no: number; name: string; photo: string | null; ref: string; post_id: string; poster_path: string; video_path: string; friends?: { name: string; photo: string | null }[]; friends_n?: number }
+/** m292 (not applied yet): the "host of the week" for a visitor with no ?ref= (the poster of the Reel they opened, if p_post). null = nobody qualifies. */
+export const kxHostCard = (seed: number, post?: string | null) => rpc<KxHost | null>('kr8_host_of_week', { p_seed: seed | 0, p_post: post || null });
 export const kxRefCard = (code: string) => rpc<{ name: string; photo: string | null; friends?: { name: string; photo: string | null }[]; friends_n?: number } | null>('kr8_ref_card', { p_code: code });
 
 // ───────────── the next step (pinned row) ─────────────

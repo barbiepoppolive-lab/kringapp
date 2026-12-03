@@ -444,7 +444,7 @@ export function v5CaptureAttribution(search: string) {
     for (const a of ATTR) {
       const v0 = qs.get(a.q);
       const v = a.q === 'ref' && v0 ? refAlias(v0) : v0;   // ?ref=oc -> otop_oc (refAlias.ts)
-      if (v && a.re.test(v) && !localStorage.getItem(a.key)) localStorage.setItem(a.key, v.toLowerCase());
+      if (v && a.re.test(v) && (!localStorage.getItem(a.key) || (a.q === 'ref' && /^host-/.test(localStorage.getItem(a.key) || '') && !/^host-/.test(v)))) localStorage.setItem(a.key, v.toLowerCase());   // a real friend's link beats a host-of-the-week code
     }
   } catch { /* private mode */ }
 }
@@ -1296,3 +1296,10 @@ export const v5TwinSeen = (thread: string) => rpcRaw<void>('kr8_twin_seen', { p_
 export const v5BlockThread = (thread: string) => rpcRaw<void>('kr8_block_thread', { p_thread: thread });
 export interface MyAura { face: boolean; photo: boolean; bio: boolean; vote: boolean; reel: boolean; away: number; level: number }
 export const v5MyAura = () => rpcRaw<MyAura | null>('kr8_my_aura', {});
+
+/** Duo streak (m291, not applied yet). touch = start/count today; mine = my duo; asInviter = rows for the notifications list. All fail soft. */
+export interface V5Duo { inviter: string; inviter_name: string; inviter_photo: string | null; days: number; today_done: boolean; done: boolean; rings: number; open: boolean }
+export const v5DuoTouch = async (): Promise<V5Duo | null> => { try { return (await rpc<V5Duo | null>('kr8_duo_touch')) || null; } catch { return null; } };
+export const v5DuoMine = async (): Promise<V5Duo | null> => { try { return (await rpc<V5Duo | null>('kr8_duo_mine')) || null; } catch { return null; } };
+export interface V5DuoRow { name: string; user_id: string; days: number; done: boolean; at: string }
+export const v5DuoAsInviter = async (): Promise<V5DuoRow[]> => { try { const r = await rpc<V5DuoRow[]>('kr8_duo_as_inviter'); return Array.isArray(r) ? r : []; } catch { return []; } };
