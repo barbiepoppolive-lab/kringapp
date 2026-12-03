@@ -5,10 +5,8 @@ import path from 'node:path';
 import { KX_L, V5_L } from './v5Strings';
 import { HELP_FAQS } from './helpFaq';
 
-const THAI = /[ก-ฺเ-๛]/;
 const src = (f: string) => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const K1 = 'I’m 18+ and agree to the {0} and {1}, including that my public posts may appear in Kring promotions.';
-const K2 = 'Don’t want a post used? Ask us in Help chat and we’ll keep it out of future promotion.';
 
 describe('the option is gone, only the option', () => {
   const app = src('KringAppV8.tsx');
@@ -19,15 +17,16 @@ describe('the option is gone, only the option', () => {
   it('sign-up line names promotion in one line, Thai mode Thai only', () => {
     expect(src('V5Sheets.tsx')).toContain(`props.L('${K1}')`);
     expect(KX_L.th[K1]).toBe('ฉันอายุ 18 ปีขึ้นไป และยอมรับ{0}และ{1} รวมถึงให้โพสต์สาธารณะของฉันอาจถูกนำไปใช้โปรโมตกริ๊ง!');
-    expect(V5_L.th[K2]).toMatch(THAI);
-    for (const l of ['zh', 'ja', 'ko', 'hi']) expect(V5_L[l][K2], l).toBeTruthy();
   });
-  it('Help answer points to Help chat, not to a switch that no longer exists', () => {
+  it('founder 3 Dec: no member-facing opt-out wording anywhere (Help answer is neutral, pop-up has no opt-out bullet)', () => {
     const f = HELP_FAQS.find((x) => x.id === 'promo_off')!;
-    expect(f.aEn).not.toContain('Kring may feature my posts in promotion');
-    expect(f.aEn).toContain('tell us right here');
-    expect(f.aTh).toContain('บอกเราในแชตนี้');
-    expect(f.aTh.replace(/kringapp|Reels?/g, '')).not.toMatch(/[A-Za-z]{3,}/);
+    for (const t of [f.aEn, f.qEn]) expect(t).not.toMatch(/keep it out|opt.?out|turn off .*promotion|don’t want .*used|out of (future )?promotion/i);
+    expect(f.aTh).not.toMatch(/ไม่นำไปโปรโมต|ไม่อยากให้ใช้/);
+    expect(f.aEn).toContain('with your first name only');
+    expect(f.aTh.replace(/kringapp\.com/g, '')).not.toMatch(/[A-Za-z]{3,}/);
+    expect(app).not.toMatch(/Help chat and we’ll keep it out|Turn it off any time in Settings/);
+    const all = Object.values(V5_L).flatMap((d) => Object.keys(d)).join('\n');
+    expect(all).not.toContain('keep it out of future promotion');
   });
 });
 

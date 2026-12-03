@@ -637,7 +637,6 @@ const T: Record<string, string> = {
     'Kring may feature your posts and Reels on its own Instagram, TikTok, YouTube, LINE, website and ads, with your first name and area.': 'Kring 可能会在自己的 Instagram、TikTok、YouTube、LINE、网站和广告中展示你的帖子和 Reels，并附上你的名字和区域。',
     'Never your surname, contact details or exact location.': '绝不使用你的姓氏、联系方式或精确位置。',
     'Turn it off any time in Settings, or ask us to take down one post at ops@kringapp.com.': '随时可在设置中关闭，或发邮件到 ops@kringapp.com 请我们撤下某条帖子。',
-    'Don’t want a post used? Ask us in Help chat and we’ll keep it out of future promotion.': '不想某条帖子被使用？在帮助聊天里告诉我们，之后的推广就不会再用它。',
     'Agree': '同意',
     'Could not save. Try again.': '保存失败，请重试。',
     'Each approved Reel gets its own page on kringapp.com. First name and area only. Change it any time in Settings.': '每个通过审核的 Reel 都会在 kringapp.com 上有自己的页面，只显示名字和区域。可随时在设置中更改。',

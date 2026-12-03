@@ -4248,8 +4248,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   };
   // 0079 (17 Nov): Terms §4 now lets Kring feature members' posts in its own promotion (founder decision). Existing members see a
   // one-time "We updated our Terms" dialog (Agree / Not now; Not now asks again after 3 days, never locks anyone out). Agreeing is
-  // stored server-side (kr8_terms_log). 3 Dec (founder): no Settings switch any more; a member who doesn't want a post used asks in
-  // Help chat and support flips "Exclude from promo" in the admin (kr8_admin_set_no_promo). Members who switched off before stay out.
+  // stored server-side (kr8_terms_log). 3 Dec (founder): no Settings switch and no member-facing opt-out wording; internally the 4 members
+  // who switched off before stay out, and support can flip the admin-only "Exclude from promo" (kr8_admin_set_no_promo).
   const [promoBusy, setPromoBusy] = useState(false);   // the Agree button's busy state
   const [termsDlg, setTermsDlg] = useState(false);
   const termsAgreed = !!v5Card && v5Card.terms_version === V5_TERMS_VERSION;
@@ -7975,8 +7975,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <ul>
                 <li>{L('Kring may feature your posts and Reels on its own Instagram, TikTok, YouTube, LINE, website and ads, with your first name and area.')}</li>
                 <li>{L('Never your surname, contact details or exact location.')}</li>
-                <li>{L('Don’t want a post used? Ask us in Help chat and we’ll keep it out of future promotion.')}</li>
-              </ul>
+                </ul>
               <p className="kterms-agree"><TermsAgreeText L={L} /></p>
               <button type="button" className="kterms-yes" id="termsAgree" disabled={promoBusy} onClick={() => void agreeTerms('update')}>{promoBusy ? L('Saving…') : L('Agree')}</button>
               <button type="button" className="kterms-no" id="termsLater" disabled={promoBusy} onClick={termsLater}>{L('Not now')}</button>

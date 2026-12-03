@@ -95,7 +95,7 @@ describe('0079 app wiring', () => {
   it('3 Dec (founder): no promotion switch in Settings any more; the Terms cover it, Help chat keeps a post out', () => {
     expect(app).not.toContain('id="setPromo"');
     expect(app).not.toContain('togglePromo');
-    expect(app).toContain("Don’t want a post used? Ask us in Help chat and we’ll keep it out of future promotion.");
+    expect(app).not.toContain('Turn it off any time in Settings');
     expect(app).toContain('id="setWebReels"');   // "Show my Reels on the web" stays
   });
   it('the new member-facing words avoid the banned list', () => {

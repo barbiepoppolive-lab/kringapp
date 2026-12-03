@@ -162,11 +162,11 @@ export const HELP_FAQS: HelpFaq[] = [
     aEn: 'Tap the pencil on your card to change your photo, name and bio. Change language in Settings → App language (Thai, English, Chinese, Hindi, Japanese, Korean).',
     th: [['เปลี่ยนรูป', 3], ['เปลี่ยนชื่อ', 3], ['ภาษา', 3], ['แก้การ์ด', 2], ['แก้ไขการ์ด', 2], ['ไบโอ', 2], ['เปลี่ยน', 1]],
     en: [['change my photo', 3], ['change my name', 3], ['language', 3], ['edit my card', 2], ['edit', 1], ['bio', 2], ['profile picture', 2], ['rename', 2], ['change', 1], ['name', 1], ['photo', 1]] },
-  { id: 'promo_off', cat: 'acct', qTh: 'ไม่อยากให้รีลขึ้นบนเว็บหรือโปรโมต', qEn: 'I don’t want my Reels on the web or in promotion',
-    aTh: 'บนเว็บ: การตั้งค่า → ปิด “แสดงรีลของฉันบนเว็บ” ได้ทุกเมื่อ · โปรโมต: บอกเราในแชตนี้ได้เลยว่ารูปหรือรีลไหนที่ไม่อยากให้ใช้ (หรือ “ทุกโพสต์”) แล้วเราจะไม่นำไปโปรโมตอีก เราใช้แค่ชื่อต้นเท่านั้นครับ',
-    aEn: 'On the web: Settings → turn off “Show my Reels on the web” any time. Promotion: tell us right here which photo or Reel you don’t want used (or “all my posts”) and we’ll keep it out of future promotion. We only ever use your first name.',
-    th: [['โปรโมต', 3], ['บนเว็บ', 3], ['เว็บไซต์', 2], ['เว็บ', 2], ['ไม่อยากให้', 1], ['โฆษณา', 2]],
-    en: [['promot', 3], ['web', 2], ['website', 2], ['on the web', 3], ['opt out', 2], ['advert', 2], ['marketing', 2]] },
+  { id: 'promo_off', cat: 'acct', qTh: 'รีลและรูปของฉันไปขึ้นที่ไหนได้บ้าง?', qEn: 'Where can my Reels and photos appear?',
+    aTh: 'โพสต์สาธารณะของคุณแสดงในแอป รีลที่ผ่านการตรวจยังมีหน้าบน kringapp.com ได้ด้วย ถ้าเปิด การตั้งค่า → “แสดงรีลของฉันบนเว็บ” และกริ๊ง! อาจนำโพสต์สาธารณะไปใช้โปรโมตกริ๊ง! เอง โดยใช้แค่ชื่อต้นของคุณ ดูรายละเอียดในข้อกำหนดครับ',
+    aEn: 'Your public posts show in the app. Approved Reels can also get a page on kringapp.com when “Show my Reels on the web” is on in Settings. Kring may also feature public posts in its own promotion, with your first name only. Details are in the Terms.',
+    th: [['โปรโมต', 3], ['บนเว็บ', 3], ['เว็บไซต์', 2], ['เว็บ', 2], ['โฆษณา', 2]],
+    en: [['promot', 3], ['web', 2], ['website', 2], ['on the web', 3], ['advert', 2], ['marketing', 2]] },
 ];
 
 /** The six quick-reply chips under the greeting (design B). */

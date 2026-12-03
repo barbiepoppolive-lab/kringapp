@@ -433,7 +433,6 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Kring may feature your posts and Reels on its own Instagram, TikTok, YouTube, LINE, website and ads, with your first name and area.': 'กริ๊ง! อาจนำโพสต์และรีลของคุณไปลงบน Instagram, TikTok, YouTube, LINE เว็บไซต์ และโฆษณาของกริ๊ง! เอง พร้อมชื่อต้นและย่านของคุณ',
     'Never your surname, contact details or exact location.': 'ไม่ใช้นามสกุล ข้อมูลติดต่อ หรือตำแหน่งที่แน่นอนของคุณ',
     'Turn it off any time in Settings, or ask us to take down one post at ops@kringapp.com.': 'ปิดได้ทุกเมื่อในการตั้งค่า หรือขอให้เราลบโพสต์ใดโพสต์หนึ่งได้ที่ ops@kringapp.com',
-    'Don’t want a post used? Ask us in Help chat and we’ll keep it out of future promotion.': 'ไม่อยากให้ใช้โพสต์ไหน ทักเราในแชตช่วยเหลือ แล้วเราจะไม่นำไปโปรโมตอีก',
     'Agree': 'ยอมรับ',
     'Could not save. Try again.': 'บันทึกไม่ได้ ลองอีกครั้งนะ',
     'Questions or deletion: ops@kringapp.com': 'สอบถามหรือขอลบ: ops@kringapp.com',
