@@ -127,7 +127,7 @@ const noEmoji = (s) => String(s || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{
 // so they are not counted.
 const len = (t) => [...String(t).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '')].length;
 const atSpace = (t, n) => { let c = ''; for (const ch of t) { if (len(c + ch) > n - 1) break; c += ch; } const k = c.lastIndexOf(' ');
-  return `${(k >= c.length * 0.6 ? c.slice(0, k) : c).replace(/[\s,;:·-]+$/, '')}…`; };
+  return `${(k >= c.length * 0.6 ? c.slice(0, k) : c).replace(/[\s,;:·—–-]+$/, '')}…`; };
 export const askTitle = (text, n, lang) => {
   const q0 = noEmoji(text) || (lang === 'th' ? 'คำถามเรื่องกรุงเทพฯ' : 'A Bangkok question');
   const first = (/^(.{12,}?[?？])\s/.exec(`${q0} `) || [])[1] || q0;   // the first question in it (ends in ?)
