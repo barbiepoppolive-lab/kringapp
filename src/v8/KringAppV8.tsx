@@ -5336,7 +5336,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                               // 3 Dec (founder variant C): Say hi on a Reel = "Reply to this Reel" (the Reel card + one-tap stickers)
                               if (live && (p as V5FeedItem).authorId) {
                                 openReelReply({ postId: p.id, name: p.name || 'Member', photo: p.av || null, poster: p.poster || null, caption: rrCaption(p.cap),
-                                  place: pl ? (lang === 'th' ? pl.name_th || pl.name_en : pl.name_en) : kxArea(lang, p.area || 'Bangkok', L) }, (p as V5FeedItem).authorId);
+                                  place: pl ? goPlaceName(lang, L, pl.name_en, pl.name_th) : kxArea(lang, p.area || 'Bangkok', L) }, (p as V5FeedItem).authorId);
                                 return;
                               }
                               openSayHi(
@@ -7455,7 +7455,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       ✓ {t.verifiedLabel}
                     </button>
                     )}
-                    <div className="sub">{requests[reviewIdx].meta}</div>
+                    <div className="sub">{(lang === 'en' || lang === 'th') && requests[reviewIdx].langCodes
+                      ? [rvArea(requests[reviewIdx].area || ''), (requests[reviewIdx].langCodes || []).length ? `${lang === 'th' ? 'พูด' : 'Speaks'} ${rvLangs(requests[reviewIdx].langCodes, 3)}` : ''].filter(Boolean).join(' · ')
+                      : requests[reviewIdx].meta}</div>
                   </div>
                 </div>
                 <div className="body">
