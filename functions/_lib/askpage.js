@@ -119,10 +119,29 @@ function notFound() {
     { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...SEC } });
 }
 
+// 3 Dec (SEO title pass): titles about 60 characters or fewer, descriptions about 155 or fewer.
+const TITLE_MAX = 60;
+const noEmoji = (s) => String(s || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
+// "<question> · 18 local answers · Kring": drop the brand, then try the first sentence of a long question, then drop the promise;
+// a question that is still too long is shortened at a space, never mid-word. Thai vowel and tone marks take no width on screen,
+// so they are not counted.
+const len = (t) => [...String(t).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '')].length;
+const atSpace = (t, n) => { let c = ''; for (const ch of t) { if (len(c + ch) > n - 1) break; c += ch; } const k = c.lastIndexOf(' ');
+  return `${(k >= c.length * 0.6 ? c.slice(0, k) : c).replace(/[\s,;:·-]+$/, '')}…`; };
+export const askTitle = (text, n, lang) => {
+  const q0 = noEmoji(text) || (lang === 'th' ? 'คำถามเรื่องกรุงเทพฯ' : 'A Bangkok question');
+  const first = (/^(.{12,}?[?？])\s/.exec(`${q0} `) || [])[1] || q0;   // the first question in it (ends in ?)
+  const promise = lang === 'th' ? `คนกรุงเทพฯ ตอบ ${n} คำตอบ` : `${n} local ${n === 1 ? 'answer' : 'answers'}`;
+  const brand = lang === 'th' ? 'กริ๊ง!' : 'Kring';
+  const tries = [`${q0} · ${promise} · ${brand}`, `${q0} · ${promise}`, `${first} · ${promise}`, q0, first];
+  for (const t of tries) if (len(t) <= TITLE_MAX) return t;
+  return atSpace(first, TITLE_MAX);
+};
+
 const W = {
   en: { ask: 'Ask BKK', member: 'Kring member', local: 'BKK Local', n: (n) => `${n} ${n === 1 ? 'answer' : 'answers'}`, trn: 'Some answers were translated automatically from Thai.',
     cta: 'Answer on Kring', tag: 'Bangkok questions, answered by people who live here.', other: 'ไทย', brand: 'Ask BKK · Kring', locale: 'en_US',
-    who: 'Bangkok locals answer', brandShort: 'Kring', more: 'More Bangkok questions answered by locals', hubT: 'Ask Bangkok locals: real answers from people who live in Bangkok · Kring',
+    who: 'Bangkok locals answer', brandShort: 'Kring', more: 'More Bangkok questions answered by locals', hubT: 'Ask Bangkok Locals: Real Answers From People Who Live Here',
     hubH: 'Ask Bangkok locals', hubSub: 'Real questions about Bangkok, answered by Thai people who live here: where to go, what to eat, how to get around and how Thai friends really think.', hubN: (n) => `${n} ${n === 1 ? 'answer' : 'answers'}`, hubCta: 'Ask your own question on Kring' },
   th: { ask: 'ถาม BKK', member: 'สมาชิกกริ๊ง!', local: 'คนกรุงเทพฯ', n: (n) => `${n} คำตอบ`, trn: 'บางคำตอบแปลจากภาษาอังกฤษโดยอัตโนมัติ',
     cta: 'ตอบบนกริ๊ง!', tag: 'คำถามเรื่องกรุงเทพฯ ตอบโดยคนที่อยู่ที่นี่', other: 'EN', brand: 'ถาม BKK · กริ๊ง!', locale: 'th_TH',
@@ -139,10 +158,11 @@ function renderQuestion(d, lang) {
   const anyTr = ans.some((a) => a.v.tr);
   const hookSlug = `ask-${lang === 'th' ? 'th-' : ''}${String(d.id || '').toLowerCase().slice(0, 8)}`;   // → ?ref=seo_ask-<id8> / seo_ask-th-<id8>
   const top = ans[0];
-  // 26 Nov: say who answers in the title (what people search for: "... Bangkok locals")
-  const title = `${cut(q.text, 80)} · ${w.who} · ${w.brandShort}`;
+  // 3 Dec (SEO title pass): the searcher's words = the question itself, then ONE honest promise the page keeps (how many answers
+  // from people in Bangkok), all within ~60 characters; brand only if it still fits. Description within ~155 characters.
+  const title = askTitle(q.text, d.n || ans.length, lang);
   // the description starts with the question itself, then the first answer's words (never the member's name first)
-  const desc = cut(`${q.text}${top ? ` ${top.v.text}` : ''}`, 160);
+  const desc = cut(`${noEmoji(q.text)}${top ? ` ${noEmoji(top.v.text)}` : ''}`, 155);
   const day = (s) => String(s || '').slice(0, 10);
   const A = (a) => ({ '@type': 'Answer', text: a.v.text, inLanguage: lang, dateCreated: a.at, upvoteCount: a.score || 0, url: `${canon}#a${a.i}`, author: { '@type': 'Person', name: a.who } });
   const ld = { '@context': 'https://schema.org', '@type': 'QAPage', url: canon, inLanguage: lang,
@@ -193,9 +213,9 @@ async function renderHub(env, lang) {
   const items = pages.map(({ d }) => { const q = textIn(d, lang); const a = (d.answers || [])[0]; return { d, q, a: a ? ansIn(a, lang).text : '', n: d.n || (d.answers || []).length, path: askPath(d, lang) }; });
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', url: hubUrl(lang), inLanguage: lang, name: w.hubH,
     mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ORIGIN}${enc(it.path)}`, name: cut(it.q.text, 200) })) } };
-  const meta = `<meta name="description" content="${esc(cut(w.hubSub, 160))}"><meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="${esc(hubUrl(lang))}"><link rel="alternate" type="text/markdown" href="${esc(hubUrl(lang))}index.md">
+  const meta = `<meta name="description" content="${esc(cut(w.hubSub, 155))}"><meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="${esc(hubUrl(lang))}"><link rel="alternate" type="text/markdown" href="${esc(hubUrl(lang))}index.md">
 <link rel="alternate" hreflang="${lang}" href="${esc(hubUrl(lang))}"><link rel="alternate" hreflang="${alt}" href="${esc(hubUrl(alt))}"><link rel="alternate" hreflang="x-default" href="${esc(hubUrl('en'))}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Kring"><meta property="og:locale" content="${w.locale}"><meta property="og:title" content="${esc(w.hubH)}"><meta property="og:description" content="${esc(cut(w.hubSub, 160))}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kring"><meta property="og:locale" content="${w.locale}"><meta property="og:title" content="${esc(w.hubH)}"><meta property="og:description" content="${esc(cut(w.hubSub, 155))}">
 <meta property="og:url" content="${esc(hubUrl(lang))}"><meta property="og:image" content="${ORIGIN}/assets/home/og.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${ldJson(ld)}</script>${lang === 'en' ? LANG_HOP : ''}`;
   const li = (it) => `<li><a class="hl" href="${esc(enc(it.path))}"><b${it.q.orig ? ` lang="${isTh(it.q.text) ? 'th' : 'en'}"` : ''}>${esc(it.q.text)}</b><small>${esc(w.hubN(it.n))}${it.a ? ` · ${esc(cut(it.a, 110))}` : ''}</small></a></li>`;

@@ -19,7 +19,21 @@ const BOTS = [
 ];
 const botOf = (ua) => { for (const [n, re] of BOTS) if (re.test(ua)) return n; return /\b(ai|llm|gpt)[-_ ]?(bot|crawler|agent|fetcher)\b/i.test(ua) ? 'other-ai' : null; };
 
+// 3 Dec (Search Console "Duplicate without user-selected canonical": /safety.html?lang=en, /privacy.html?lang=en): an old
+// .html address of a legal page with ?lang= goes in ONE 301 straight to its canonical clean address (/safety, /privacy, ...).
+// The page itself still picks Thai or English from the reader's saved choice or phone language.
+const LEGAL_HTML = /^\/(safety|privacy|terms|refund|delivery|partner-terms|creator-terms|contact|about)\.html$/;
+
 export async function onRequest(ctx) {
+  try {
+    const u = new URL(ctx.request.url);
+    const m = LEGAL_HTML.exec(u.pathname);
+    if (m && u.searchParams.has('lang') && (ctx.request.method === 'GET' || ctx.request.method === 'HEAD')) {
+      u.searchParams.delete('lang');
+      const qs = u.searchParams.toString();
+      return new Response(null, { status: 301, headers: { Location: `${u.origin}/${m[1]}${qs ? `?${qs}` : ''}`, 'Cache-Control': 'public, max-age=3600' } });
+    }
+  } catch (e) { /* fall through to the page */ }
   const res = await ctx.next();
   try {
     const url = new URL(ctx.request.url);

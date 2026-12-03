@@ -200,6 +200,27 @@ export const endCta = (lang) => (lang === 'th'
   ? '<div class="end"><a class="btn" href="/app/?join=1">เปิดกริ๊ง! →</a><span class="sub">ฟรี · LINE หรืออีเมล · 18+</span></div>'
   : '<div class="end"><a class="btn" href="/app/?join=1">Open Kring →</a><span class="sub">Free · LINE or email · 18+</span></div>');
 
+// 3 Dec (SEO title pass) ─ titles about 60 characters or fewer (Thai vowel/tone marks take no width, so they are not counted),
+// descriptions about 155 or fewer
+const vlen = (t) => [...String(t).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '')].length;
+const vcut = (t, n) => { let c = ''; for (const ch of String(t)) { if (vlen(c + ch) > n - 1) break; c += ch; } return vlen(t) <= n ? String(t) : `${c.trimEnd()}…`; };
+const plain = (s) => String(s || '').replace(/(^|\s)#[^\s#]+/g, ' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u203C\u2049]/gu, ' ')
+  .replace(/\s+/g, ' ').replace(/^[\s·,:;-]+|[\s·,:;-]+$/g, '').trim();
+export const reelTitle = (place, th) => {
+  const tail = th ? ' · คลิปจริงจากคนที่ไปมาแล้ว · กริ๊ง!' : ': a real video from someone who went · Kring';
+  const short = th ? ' · คลิปจริงจากคนที่ไปมาแล้ว' : ': a real video from someone who went';
+  const p = plain(place) || place;
+  if (vlen(p + tail) <= 60) return p + tail;
+  if (vlen(p + short) <= 60) return p + short;
+  return vcut(p, 60);
+};
+export const reelDesc = (place, caption, fallback, th) => {
+  const p = plain(place) || place; const c = plain(caption);
+  const body = c ? (c.toLowerCase().startsWith(p.toLowerCase()) ? c : `${p}: ${c}`) : fallback;
+  const more = th ? ' · ดูรีลจริงจากสมาชิกกริ๊ง! แอปหาเพื่อนใหม่ในกรุงเทพฯ' : ' · Watch the real Reel from a Kring member, the Bangkok app for new friends.';
+  return c && vlen(body + more) <= 155 ? body + more : vcut(body, 155);
+};
+
 // ── one Reel ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export function reelPage(r, more, lang) {
   const th = lang === 'th';
@@ -209,10 +230,14 @@ export function reelPage(r, more, lang) {
   const url = `${ORIGIN}${reelPath(r.short, lang)}`;
   const poster = `${ORIGIN}${posterPath(r.short)}`;
   const caption = String(r.caption || '').trim();
-  const title = th ? `${place} · รีลโดย ${r.name} · กริ๊ง!` : `${place} · Reel by ${r.name} · Kring`;
+  // 3 Dec (SEO title pass): people search the place's name, so the title is the place + one honest promise (a real clip filmed
+  // there by a member), about 60 characters or fewer; the description leads with the place and the caption's words without
+  // hashtags or emoji, about 155 characters or fewer. The video's name in the structured data stays "<place> · Reel by <name>".
+  const title = reelTitle(place, th);
+  const videoName = th ? `${place} · รีลโดย ${r.name}` : `${place} · Reel by ${r.name}`;
   const fallback = th ? `รีลจาก${place} ย่าน${area} กรุงเทพฯ โดย ${r.name} สมาชิกกริ๊ง! แอปหาเพื่อนใหม่ในกรุงเทพฯ`
     : `A Reel from ${place}, ${area}, Bangkok, by ${r.name} on Kring, the Bangkok app for making new friends.`;
-  const desc = (caption ? `${caption.replace(/\s+/g, ' ').slice(0, 140)}${caption.length > 140 ? '…' : ''} · ${place}` : fallback).slice(0, 200);
+  const desc = reelDesc(place, caption, fallback, th);
   const date = fmtDate(r.at, lang);
   const bc = [
     { name: 'Kring', item: `${ORIGIN}${th ? '/' : '/en/'}` },
@@ -221,7 +246,7 @@ export function reelPage(r, more, lang) {
     { name: place, item: url },
   ];
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'VideoObject', '@id': `${url}#video`, name: title.replace(/ · (กริ๊ง!|Kring)$/, ''), description: desc,
+    { '@type': 'VideoObject', '@id': `${url}#video`, name: videoName, description: desc,
       thumbnailUrl: [poster], uploadDate: new Date(r.at).toISOString(), duration: isoDuration(r.dur),
       contentUrl: `${ORIGIN}${videoPath(r.short)}`, url, inLanguage: th ? 'th' : 'en', isFamilyFriendly: true,
       width: Number(r.w) || undefined, height: Number(r.h) || undefined,
@@ -290,7 +315,7 @@ export function areaPage(slug, reels, lang) {
   const url = `${ORIGIN}${areaPath(slug, lang)}`;
   const title = th ? `หาเพื่อนใหม่ย่าน${name} กรุงเทพฯ · กริ๊ง!` : `Make new friends in ${name}, Bangkok · Kring`;
   const intro = th ? a.introTh : a.introEn;
-  const desc = th ? `${intro} ดูรีลจากสมาชิกกริ๊ง! ในย่าน${name}` : `${intro} See Reels from Kring members in ${name}.`;
+  const desc = vcut(th ? `${intro} ดูรีลจากสมาชิกกริ๊ง! ในย่าน${name}` : `${intro} See Reels from Kring members in ${name}.`, 155);
   const hero = reels[0] ? posterPath(reels[0].short) : '/assets/hoods/bangkok.webp';
   const heroAbs = reels[0] ? `${ORIGIN}${hero}` : `${ORIGIN}/assets/hoods/og-bangkok.jpg`;
   const ld = { '@context': 'https://schema.org', '@graph': [

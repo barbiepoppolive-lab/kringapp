@@ -13,6 +13,13 @@ const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEncod
 const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cut = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
 
+const RETIRED = {
+  '060c314f-870a-4401-835f-60ca8476c148': '6e30d188-9498-44f9-bcee-950500603152', // "คุณว่าที่ไหนน่าเที่ยว" → a friend here for 1 day: where to take them
+  'f5d9eb1a-07c6-4dfd-b100-bbb20838c462': '9423d303-291b-408a-a64c-e5ac87fa1af9', // "อยู่ที่ไหนน่าเที่ยว" → Bangkok secret spots tourists don't know
+  'de34188c-0364-45e2-acf3-5dc15d0192e4': '354e06f3-f865-495e-a26c-d820bc68d9c7', // "ย่านไหนน่าเที่ยว" → which area for an evening walk
+  '3ac4a0ce-1532-4847-97a8-af547c14f988': '/ask/th/',                              // "ร้านไหนที่ต้องไปลอง" → Thai question list (no food question is live)
+  'ed702c05-d222-49dc-bcc3-cc6bef244d62': '/ask/th/',                              // "ร้านไหนน่าลอง" → Thai question list
+};
 const T = {
   en: { ask: 'Ask BKK', local: 'BKK Local', join: 'Join Kring to answer', open: 'Open in Kring', more: (n) => (n === 1 ? '1 answer' : `${n} answers`), tag: 'Bangkok questions, answered by people who live here.', gone: 'This answer isn’t available any more.' },
   th: { ask: 'ถาม BKK', local: 'คนกรุงเทพฯ', join: 'มาตอบบนกริ๊ง!', open: 'เปิดในกริ๊ง!', more: (n) => `${n} คำตอบ`, tag: 'คำถามเรื่องกรุงเทพฯ ตอบโดยคนที่อยู่ที่นี่', gone: 'คำตอบนี้ไม่มีแล้ว' },
@@ -23,6 +30,10 @@ export async function onRequestGet({ request, params, env }) {
   const short = String(params.id || '').toLowerCase();
   // 21 Nov: /q/<question id> = the public question page. 25 Nov (SEO plan T1): it now 301s to the keyword address
   // /ask/<words>-<id8> (or /ask/th/... for a Thai question), keeping ?ref= / utm, so every shared /q/<id> link keeps working.
+  // 3 Dec (Search Console 404s): five early Thai test questions were taken off the web (ask_public = false) and Google still
+  // asks for them. Each 301s to the closest live page: the live question nearest in meaning, or the Thai question list.
+  const retired = RETIRED[String(params.id || '').toLowerCase()];
+  if (retired) return retired.startsWith('/') ? Response.redirect(`${url.origin}${retired}`, 301) : questionRedirect(env, retired, url);
   if (isQuestionId(params.id)) return questionRedirect(env, String(params.id), url);
   const rawInv = (url.searchParams.get('ref') || '').trim();
   const inv = /^k[0-9]{5,7}$/i.test(rawInv) ? rawInv.toLowerCase() : /^[A-Za-z]{2,8}[0-9]{1,4}$/.test(rawInv) ? rawInv.toUpperCase() : '';
