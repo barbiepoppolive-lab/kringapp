@@ -67,12 +67,12 @@ export const TILES: Tile[] = [
   { id: 'kkday', cat: 'see', photo: E + 'cooking-class.jpg', chip: { en: 'Tours & tickets', th: 'ทัวร์และตั๋ว' } },
   { id: 'buffet', cat: 'eat', photo: F + 'cafe.webp', chip: { en: '2 for 1', th: '2 จ่าย 1' } },
   { id: 'spa', cat: 'eat', photo: E + 'salon-park.jpg', chip: { en: '฿2,250', th: '฿2,250' } },
-  { id: 'nakhon', cat: 'eat', photo: F + 'courtyard.webp', chip: { en: '10% off', th: 'ลด 10%' } },
+  { id: 'nakhon', cat: 'eat', photo: F + 'skyline.webp', chip: { en: '10% off', th: 'ลด 10%' } },
   { id: 'grab', cat: 'around', photo: P + 'rama-viii-bridge.jpg', chip: { en: '40% off', th: 'ลด 40%' } },
   { id: 'bolt', cat: 'around', photo: E + 'yaowarat-food.jpg', chip: { en: '60% off', th: 'ลด 60%' } },
   { id: 'pattaya', cat: 'around', photo: E + 'chao-phraya-sunset.jpg', chip: { en: 'from ฿1,000', th: 'เริ่ม ฿1,000' } },
   { id: 'bags', cat: 'leave', photo: T + 'radicalstorage.webp', chip: { en: 'Short stay', th: 'ฝากสั้น' } },
-  { id: 'ride', cat: 'leave', photo: T + 'welcomepickups.webp', chip: { en: 'Fixed price', th: 'ราคาคงที่' } },
+  { id: 'ride', cat: 'leave', photo: F + 'neon.webp', chip: { en: 'Fixed price', th: 'ราคาคงที่' } },
 ];
 export const HEROES: Hero[] = [
   { id: 'spa', photo: F + 'venue.webp', badge: { en: 'Free ฿440 ampoule', th: 'แถมแอมพูล ฿440' },
