@@ -6151,7 +6151,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               p={meProfile || ({ user_id: v5Uid, first_name: v5Card.first_name, photo: v5Card.photo || null, langs: v5Card.langs || [], bio: v5Card.bio || '', area: v5Card.area || 'Bangkok',
                 who: v5Card.who === 'traveller' ? 'traveller' : 'local', verified: !!v5Card.verified, ig_handle: null, interests: [], member_no: '', online: true, here: false, mine: true,
                 level: null, followers: 0, following: 0, likes: 0, gifts: 0, i_follow: false, follows_me: false, reels: [] } as unknown as V5Profile)}
-              kx={kxMe} week={kxWeek} reelCount={goMine ? goMine.length : undefined}
+              kx={kxMe} week={kxWeek} reelCount={goMine ? goMine.length : undefined} ghost={v5Ghost}
               joinedAt={(v5Card as unknown as { created_at?: string | null }).created_at || null}
               tasks={meChipTasks} examplePoster={feedItems.find((f) => f.poster)?.poster || null}
               unread={activityUnread}

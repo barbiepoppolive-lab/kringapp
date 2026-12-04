@@ -18,11 +18,13 @@ const T = {
   en: { since: 'since {0}', board: 'You’re #{0} this week', boardNo: 'Post a Reel to get on this week’s board', toPrize: '{0} Rings to a prize', prize: 'Win up to ฿1,600',
     rings: 'Rings this week', reels: 'Reels', friends: 'Friends', tasks: 'Today’s tasks', tasksN: '{0} of {1} done', tasksGo: 'Do them',
     first: 'Post your first Reel', firstP: 'A short clip of your Bangkok. Likes and saves become Rings.', firstBtn: 'Post a Reel', example: 'Like this one',
-    edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', settings: 'Settings', verified: 'Verified', saved: 'Saved' },
+    edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', settings: 'Settings', verified: 'Verified', saved: 'Saved',
+    ghost: 'Ghost mode · nobody can see you', ghostSee: 'See this week’s leaderboard' },
   th: { since: 'ตั้งแต่ {0}', board: 'คุณอยู่อันดับ {0} สัปดาห์นี้', boardNo: 'ลงรีลเพื่อขึ้นบอร์ดสัปดาห์นี้', toPrize: 'อีก {0} ริงได้รางวัล', prize: 'ลุ้นสูงสุด ฿1,600',
     rings: 'ริงสัปดาห์นี้', reels: 'รีล', friends: 'เพื่อน', tasks: 'ภารกิจวันนี้', tasksN: 'ทำแล้ว {0} จาก {1}', tasksGo: 'ไปทำเลย',
     first: 'ลงรีลแรกของคุณ', firstP: 'คลิปสั้นๆ จากกรุงเทพฯ ของคุณ ไลก์และเซฟกลายเป็นริง', firstBtn: 'ลงรีล', example: 'แบบนี้เลย',
-    edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้' },
+    edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้',
+    ghost: 'โหมดล่องหน · ไม่มีใครเห็นคุณ', ghostSee: 'ดูอันดับสัปดาห์นี้' },
 };
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), s);
 const Ic = {
@@ -38,6 +40,17 @@ export interface MeV2Props {
   reelsSlot: React.ReactNode; lockSlot?: React.ReactNode; moreSlot?: React.ReactNode; installSlot?: React.ReactNode; unread?: boolean;
   onPost: () => void; onRanking: () => void; onTasks: () => void; onEdit: () => void; onShare: () => void; onCode: () => void;
   onSettings: () => void; onActivity: () => void; onHelp: () => void; onTraveller: () => void; onQa?: () => void; onFriends: () => void; onSaved: () => void;
+  /** 0061 ghost account (the founder's #117 via kringapp.com/ghost): hidden from the board, can't post */
+  ghost?: boolean;
+}
+
+/**
+ * What the week-board line does. 4 Dec bugfix (founder: "I can't see the leaderboard via [the ghost link]"): a ghost account is never ON the
+ * board (kr8_week_board_fast leaves ghosts out, so week.me is null), and Me v2 sent every member who is not on the board to "Post a Reel",
+ * which ghost mode refuses. The leaderboard was unreachable. A ghost now always opens the leaderboard.
+ */
+export function meBoardAction(onBoard: boolean, ghost: boolean): 'ranking' | 'post' {
+  return onBoard || ghost ? 'ranking' : 'post';
 }
 
 export function MeV2(p: MeV2Props) {
@@ -72,8 +85,13 @@ export function MeV2(p: MeV2Props) {
         </div>
       </header>
       {p.lockSlot}
-      <button type="button" className={`m2-board${me ? '' : ' none'}`} id="meBoard" onClick={me ? p.onRanking : p.onPost}>
-        <span className="m2-bl"><b>{me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo}</b>{me && gap ? <small>{fmt(t.toPrize, gap)}</small> : null}</span>
+      <button type="button" className={`m2-board${me ? '' : ' none'}${p.ghost ? ' ghost' : ''}`} id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)}
+        onClick={meBoardAction(!!me, !!p.ghost) === 'ranking' ? p.onRanking : p.onPost}>
+        {p.ghost && !me ? (
+          <span className="m2-bl"><b><span aria-hidden="true">👻 </span>{t.ghost}</b><small>{t.ghostSee} ›</small></span>
+        ) : (
+          <span className="m2-bl"><b>{me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo}</b>{me && gap ? <small>{fmt(t.toPrize, gap)}</small> : null}</span>
+        )}
         <span className="m2-prize">{t.prize}</span>
       </button>
       <div className="m2-stats" role="list">
