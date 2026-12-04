@@ -4129,9 +4129,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         await v5ApplySession(s?.user?.id || null);
       } finally { busy = false; }
     };
+    const ts = [2500, 6000, 12000].map((ms) => window.setTimeout(() => void again(), ms));   // a short hiccup (busy server) clears fast
     const t = window.setInterval(() => void again(), 15000);
     window.addEventListener('online', again); document.addEventListener('visibilitychange', again);
-    return () => { window.clearInterval(t); window.removeEventListener('online', again); document.removeEventListener('visibilitychange', again); };
+    return () => { ts.forEach((x) => window.clearTimeout(x)); window.clearInterval(t); window.removeEventListener('online', again); document.removeEventListener('visibilitychange', again); };
   }, [meOffline, live]);   // eslint-disable-line react-hooks/exhaustive-deps
   // ── join prompt (25 Nov, test build): a signed-out visitor who opened a shared Reel sees one compact LINE / Google sheet after
   // ~3 s of watching, or on the first like / follow / swipe. Never blocks the Reel, ✕ closes it, at most once per visit. ──

@@ -114,7 +114,7 @@ describe('m296 member screens: boarding pass / TDAC, one language, every string 
     const BAD_EN = /\b(match|meet|guide|tour|dating|companion|girls)\b/i;
     for (const v of Object.values(TC.en)) expect(BAD_EN.test(v), v).toBe(false);
     for (const v of Object.values(TC.th)) for (const w of ['ไกด์', 'ทัวร์', 'เดท', 'หาคู่', 'หาเพื่อนเที่ยว', 'ค่ะ']) expect(v.includes(w), `${w} in ${v}`).toBe(false);
-    expect(TC.th.pendP).toMatch(/ครับ$/);
+    expect(TC.th.pendP).not.toMatch(/ครับ|ค่ะ/);   // 5 Dec: neutral app voice (no ครับ / ค่ะ)
     expect(JSON.stringify(TC)).not.toMatch(/SMS|phone code|passport/i);
   });
   it('choose screen: two ways, the ×2 and the prize, and the quiet "stay a local" way out (Thai mode: Thai only)', () => {

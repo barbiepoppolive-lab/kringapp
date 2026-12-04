@@ -182,7 +182,7 @@ describe('1A · 2B · 3C', () => {
     expect(document.querySelector('.kfg-h2')).toHaveTextContent('กำลังตรวจ…');
     expect(screen.getByText('ตรวจหน้า · ไม่ถึง 1 นาที')).toBeInTheDocument();
     expect(screen.getByText('ผ่านแล้วเราแจ้งเตือนให้')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('ใช้ Kring ต่อ'));
+    fireEvent.click(screen.getByText('ใช้กริ๊งต่อ'));
     expect(go).toHaveBeenCalled();
     rerender(<FaceDoneScreen L={TH} state="pending" selfie={null} sent onContinue={go} onClose={() => undefined} />);
     expect(screen.getByText('ทีมงานกำลังตรวจ')).toBeInTheDocument();
