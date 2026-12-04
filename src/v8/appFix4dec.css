@@ -64,10 +64,10 @@ html[lang="th"] .v8-app-root .bx-r .rka-elig { line-height: 1.35; margin-top: 3p
 /* B42 · Today's tasks: the grey second lines are a little larger and brighter (they were 11 px, hard to read) */
 .v8-app-root .dt-sheet .dt-row .tx small { font-size: 12px; line-height: 1.35; color: rgba(255, 255, 255, .72); }
 
-/* B43 · People cards: an interest chip that doesn't fit shrinks with "…" instead of being sliced by the card edge; on narrow phones
-   the name is one step smaller so more of it shows */
-.v8-app-root #pplGrid .rv-pc .rv-tags span { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.v8-app-root #pplGrid .rv-pc .rv-tags span:first-child { flex-shrink: 0; max-width: 70%; }
+/* B43 · People cards: interest chips that don't fit whole drop to a hidden second line (no chip sliced by the card edge, no
+   one-letter stubs); a single long chip ends in "…"; on narrow phones the name is one step smaller so more of it shows */
+.v8-app-root #pplGrid .rv-pc .rv-tags { flex-wrap: wrap; max-height: 30px; overflow: hidden; }
+.v8-app-root #pplGrid .rv-pc .rv-tags span { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-sizing: border-box; }
 @media (max-width: 374px) { .v8-app-root #pplGrid .rv-pc .nm { font-size: 1rem !important; } }
 
 /* N · Feed: the "+1" second-place pin was a 16 px tap target glued to the area name: a small spaced pill with a 44 px hit area */
@@ -78,3 +78,20 @@ html[lang="th"] .v8-app-root .bx-r .rka-elig { line-height: 1.35; margin-top: 3p
 .v8-app-root .rv4-pnm { text-wrap: balance; overflow-wrap: anywhere; }
 html[lang="th"] .v8-app-root .rv4-pnm { line-height: 1.3; }
 @media (max-width: 374px) { .v8-app-root .rv4-pnm { font-size: 1.3125rem; } }
+
+/* This or That "why" (founder 4 Dec): ONE swipeable line of small reason chips after the vote, never three stacked pills.
+   "Why?" muted label, 13-14 px chips 34 px tall with a 44 px hit area, long reasons end in "…" (the picked one shows in full),
+   a compact ✏️ chip last. No wrapping at 360 or 390, EN or TH. */
+.v8-app-root .tor-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v8-app-root .tor-row .tor-lab { flex: none; font: 600 12.5px var(--rv-f, system-ui); color: rgba(255, 255, 255, .5); }
+.v8-app-root .tor-row .tor-chips { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 5px 2px;
+  margin: -5px 0; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+.v8-app-root .tor-row .tor-chips::-webkit-scrollbar { display: none; }
+.v8-app-root .tor-row .tor-chip { position: relative; flex: none; height: 34px; padding: 0 12px; font-size: 13.5px; white-space: nowrap; max-width: 64%; scroll-snap-align: start; }
+.v8-app-root .toth[lang='th'] .tor-row .tor-chip { font-size: 13.5px; }
+.v8-app-root .tor-row .tor-chip .tor-ct { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .tor-row .tor-chip.on { max-width: 100%; }
+.v8-app-root .tor-row .tor-chip.own { width: 40px; padding: 0; justify-content: center; font-size: 15px; }
+.v8-app-root .tor-row .tor-chip.own.on, .v8-app-root .tor-row .tor-chip.own[aria-expanded='true'] { width: auto; padding: 0 12px; }
+.v8-app-root .tor-row .tor-chip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
