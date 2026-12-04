@@ -2054,9 +2054,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get('tab') as V8Tab | null;
+    // 4 Dec: the Deals tab is called Treasure now. ?tab=treasure, #treasure and the old ?tab=deals / #deals all open the same screen ('deals' inside the code).
+    const rawTab = (params.get('tab') || '').toLowerCase();
+    const tabParam = (rawTab === 'treasure' ? 'deals' : rawTab) as V8Tab | '';
     if (tabParam && ['feed', 'people', 'deals', 'me'].includes(tabParam)) {
       setTab(tabParam);
+    } else if (/^#(deals|treasure)$/i.test(window.location.hash)) {
+      setTab('deals');
+      try { history.replaceState(history.state, '', window.location.pathname + window.location.search); } catch { /* ignore */ }
     }
     // 17 Nov: ?tab= is used once, so a later refresh opens the tab the member moved to (not the link's tab again)
     if (params.has('tab')) {
@@ -5952,11 +5957,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         <section
           className={`v8-screen ${tab === 'deals' ? 'active' : ''}`}
           id="s-deals"
-          aria-label={L('Deals')}
+          aria-label={L('Treasure')}
         >
           {live ? (
             <div className="go-tabh" id="goDealsHead">
-              <h1>{L('Deals')}</h1>
+              <h1>{L('Treasure')}</h1>
               {/* audit P3-5: café perks are live, so the header only says "on the way" while there are none */}
               <p>{L('Travel essentials from trusted partners for now. Café perks for members are on the way.')}</p>
               {/* founder 17 Nov: Deals shows only the trip partners for now; café treats stay hidden until real partners join */}
@@ -6526,7 +6531,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     cursor: 'pointer',
                   }}
                 >
-                  {isDemo ? 'See today’s coffee treat →' : L('See deals →')}
+                  {isDemo ? 'See today’s coffee treat →' : L('See Treasure →')}
                 </button>
               </div>
               <div className="wx-tip">☂ {wxText.tip}</div>

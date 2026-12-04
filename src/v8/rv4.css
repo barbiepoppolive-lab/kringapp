@@ -12,7 +12,14 @@
 .v8-app-root .dock .dk-pill { display: grid; place-items: center; width: 54px; height: 32px; border-radius: 12px; transition: background .2s var(--rv-ez); }
 .v8-app-root .dock button.active .dk-pill { background: #2B2342 !important; box-shadow: none !important; }
 .v8-app-root .dock button.active .dk-ic * { fill: none !important; stroke: #fff !important; }
-.v8-app-root .dock button.active[data-tab="deals"] .dk-ic path:last-child { fill: #fff !important; }
+/* 4 Dec: Treasure (id 'deals') = the Kring rings. Inactive: grey lines like every tab; the small cut where the pink ring passes over the blue
+   one is drawn in the bar colour. Active: the real Kring blue and pink rings and a gold sparkle (the one tab icon in colour, no glow). */
+.v8-app-root .dock button[data-tab="deals"] .dk-ic .tr-cut { stroke: #0E0F19 !important; }
+.v8-app-root .dock button.active[data-tab="deals"] .dk-ic { filter: none; }
+.v8-app-root .dock button.active[data-tab="deals"] .dk-ic .tr-blue { stroke: #7B8BFF !important; }
+.v8-app-root .dock button.active[data-tab="deals"] .dk-ic .tr-pink { stroke: #FF4FA3 !important; }
+.v8-app-root .dock button.active[data-tab="deals"] .dk-ic .tr-cut { stroke: #2B2342 !important; }
+.v8-app-root .dock button.active[data-tab="deals"] .dk-ic .tr-spark { fill: #F2C66D !important; stroke: #F2C66D !important; }
 
 /* ---------- 1. Feed A — clean minimal ---------- */
 /* top: "☀ 34°" plain on the left, Reels · Ask BKK centred with a white underline, a plain chat icon on the right */

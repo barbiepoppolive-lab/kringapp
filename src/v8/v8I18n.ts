@@ -62,7 +62,7 @@ export const V8_STRINGS: Record<V8Lang, V8Strings> = {
   en: {
     feed: 'Feed',
     people: 'People',
-    deals: 'Deals',
+    deals: 'Treasure',
     me: 'Me',
     sayHi: 'Say hi',
     save: 'Save',
@@ -119,7 +119,7 @@ export const V8_STRINGS: Record<V8Lang, V8Strings> = {
   th: {
     feed: 'ฟีด',
     people: 'ผู้คน',
-    deals: 'ดีล',
+    deals: 'สมบัติ',
     me: 'ฉัน',
     sayHi: 'ทักทาย',
     save: 'บันทึก',
@@ -176,7 +176,7 @@ export const V8_STRINGS: Record<V8Lang, V8Strings> = {
   zh: {
     feed: '动态',
     people: '新朋友',
-    deals: '特惠',
+    deals: '宝藏',
     me: '我的',
     sayHi: '打招呼',
     save: '收藏',
@@ -233,7 +233,7 @@ export const V8_STRINGS: Record<V8Lang, V8Strings> = {
   hi: {
     feed: 'फ़ीड',
     people: 'लोग',
-    deals: 'डील्स',
+    deals: 'ख़ज़ाना',
     me: 'प्रोफ़ाइल',
     sayHi: 'नमस्ते कहें',
     save: 'सेव करें',
@@ -290,7 +290,7 @@ export const V8_STRINGS: Record<V8Lang, V8Strings> = {
   ja: {
     feed: 'フィード',
     people: 'ピープル',
-    deals: '特典',
+    deals: 'お宝',
     me: 'マイページ',
     sayHi: '挨拶する',
     save: '保存',
@@ -347,7 +347,7 @@ export const V8_STRINGS: Record<V8Lang, V8Strings> = {
   ko: {
     feed: '피드',
     people: '피플',
-    deals: '혜택',
+    deals: '보물',
     me: '마이',
     sayHi: '인사하기',
     save: '저장',

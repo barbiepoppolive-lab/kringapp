@@ -1,5 +1,5 @@
 /**
- * Bottom tab bar (Feed · People · Deals · Me).
+ * Bottom tab bar (Feed · People · Treasure · Me). Treasure keeps the id 'deals' in code, routes and storage.
  * Inactive: grey rounded line icons. Active: the icon fills with the Kring pink→violet gradient,
  * white inner glyph, soft glow pill, white label.
  * Each active icon carries its own gradient <defs> and uses it through SVG attributes (not CSS url()),
@@ -12,6 +12,9 @@ export const DOCK_TABS: DockTab[] = ['feed', 'people', 'deals', 'me'];
 
 const PINK = '#FF4FA3';
 const VIOLET = '#7A5CFF';
+const RING_BLUE = '#7B8BFF';   // the Kring app icon's rings (public/kring-icon.svg)
+const RING_PINK = '#FF4FA3';
+const GOLD = '#F2C66D';
 
 export const DockIcon: React.FC<{ id: DockTab; on: boolean }> = ({ id, on }) => {
   const gid = `kdg-${id}`;
@@ -43,9 +46,18 @@ export const DockIcon: React.FC<{ id: DockTab; on: boolean }> = ({ id, on }) => 
       )}
       {id === 'deals' && (
         <>
-          <path d="M2.5 8.25a3.25 3.25 0 0 1 3.25-3.25h12.5a3.25 3.25 0 0 1 3.25 3.25v1.3a2.45 2.45 0 0 0 0 4.9v1.3a3.25 3.25 0 0 1-3.25 3.25H5.75a3.25 3.25 0 0 1-3.25-3.25v-1.3a2.45 2.45 0 0 0 0-4.9Z" fill={body} stroke={line} />
-          {/* T301-014: a star in the ticket, not a percent sign (no % anywhere in Kring's look) */}
-          <path d="M12 8.4l1.06 2.15 2.37.34-1.72 1.67.41 2.36L12 13.8l-2.12 1.12.41-2.36-1.72-1.67 2.37-.34Z" fill={ink} stroke={ink} strokeWidth="0.6" strokeLinejoin="round" />
+          {/* 4 Dec: Treasure = the Kring rings (blue + pink, interlocked) with a small gold sparkle on the pink ring's shoulder.
+              Not the plain rings of Rings (points) and never a 💍. Inactive: grey line rings like the other icons.
+              Active: the real Kring colours. The pink arc at the bottom crossing passes over the blue ring (a thin cut in the
+              tab-bar colour behind it), so the two rings read as linked. */}
+          <circle className="tr-pink" cx="15.1" cy="13.6" r="6" fill="none" stroke={on ? RING_PINK : 'currentColor'} />
+          <circle className="tr-blue" cx="8.9" cy="13.6" r="6" fill="none" stroke={on ? RING_BLUE : 'currentColor'} />
+          <path className="tr-cut" d="M9.85 7.68A6 6 0 0 1 13.7 10" fill="none" stroke={on ? '#2B2342' : '#0E0F19'} strokeWidth="3.4" strokeLinecap="butt" />
+          <path className="tr-blue" d="M9.85 7.68A6 6 0 0 1 13.7 10" fill="none" stroke={on ? RING_BLUE : 'currentColor'} />
+          <path className="tr-cut" d="M14.15 19.52A6 6 0 0 1 10.3 17.2" fill="none" stroke={on ? '#2B2342' : '#0E0F19'} strokeWidth="3.4" strokeLinecap="butt" />
+          <path className="tr-pink" d="M14.15 19.52A6 6 0 0 1 10.3 17.2" fill="none" stroke={on ? RING_PINK : 'currentColor'} />
+          <path className="tr-spark" d="M19.9 1.8c.24 1.76.84 2.36 2.6 2.6-1.76.24-2.36.84-2.6 2.6-.24-1.76-.84-2.36-2.6-2.6 1.76-.24 2.36-.84 2.6-2.6Z"
+            fill={on ? GOLD : 'currentColor'} stroke={on ? GOLD : 'currentColor'} strokeWidth="0.8" strokeLinejoin="round" />
         </>
       )}
       {id === 'me' && (

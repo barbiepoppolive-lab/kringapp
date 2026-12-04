@@ -274,13 +274,31 @@ export function weatherText(w: V8Weather, L: (en: string) => string, Lf: (en: st
   };
 }
 
+/** fetch JSON at most once per maxAge per phone; on a failed call, a cached answer younger than staleOk is used (all storage access fails soft). */
+export async function cachedJson(key: string, url: string, maxAge: number, staleOk: number, signal?: AbortSignal): Promise<any | null> {
+  let old: { at: number; data: unknown } | null = null;
+  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); if (v && typeof v.at === 'number' && 'data' in v) old = v; } catch { /* private mode */ }
+  const age = old ? Date.now() - old.at : Infinity;
+  if (old && age >= 0 && age < maxAge) return old.data;
+  try {
+    const res = await fetch(url, { signal });
+    if (res.ok) {
+      const data = await res.json();
+      try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch { /* full or private */ }
+      return data;
+    }
+  } catch { /* offline */ }
+  return old && age < staleOk ? old.data : null;
+}
+
 export async function fetchBangkokWeather(): Promise<V8Weather> {
   try {
     const url =
       'https://api.open-meteo.com/v1/forecast?latitude=13.7563&longitude=100.5018&current=temperature_2m,apparent_temperature,precipitation,weather_code&hourly=precipitation_probability&timezone=Asia%2FBangkok&forecast_days=1';
-    const res = await fetch(url);
-    if (!res.ok) return DEFAULT_WEATHER;
-    const data = await res.json();
+    // 4 Dec (audit A23): Open-Meteo answered 429 on every load. One call per 30 minutes per phone (localStorage cache);
+    // if the call fails, a reading up to 6 hours old is used before the plain fallback.
+    const data = await cachedJson('kr8_wx_cache', url, 30 * 60e3, 6 * 3600e3);
+    if (!data) return DEFAULT_WEATHER;
     const tempC = Math.round(data?.current?.temperature_2m ?? NaN);
     if (!Number.isFinite(tempC)) return DEFAULT_WEATHER;
     const feelsLikeC = Math.round(data?.current?.apparent_temperature ?? NaN);

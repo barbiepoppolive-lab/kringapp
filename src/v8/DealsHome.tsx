@@ -1,5 +1,5 @@
 /**
- * Deals tab, premium pass (3 Dec 2026, TEST SITE first).
+ * Treasure tab (was "Deals"; renamed 4 Dec 2026, the id stays 'deals' in code). Premium pass (3 Dec 2026).
  * Order: Bangkok-night header → "This week in Bangkok" (the one hero) → arrival-day "Ask a local now" (first day only) → Today strip
  * (air · drinks clock · day X of 30) → extension nudge (day 23+) → trip kit → indoor picks (hazy days) → locals' pick → deal rows by trip
  * stage → Ask Bangkok locals (is this price fair? · scam radar) → footer. One language at a time; no pink; gold = time and savings, blue = actions.
@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './dealsHome.css';
 import { TripKit, type TripKitProps } from './TripKit';
 import { KIT, demoDates, demoHasDates, kitDemo, testHost, validDates, type KitCard, type Lt } from './tripKit';
-import { CATS, ESIM_OPTS, HEROES, INDOOR_RE, MONEY, PHOTO_CREDITS, PICK_FOR, SAMPLE_INDOOR, TILES, card, cleanName, type Pick } from './dealsHome';
+import { CATS, ESIM_OPTS, HEROES, INDOOR_PLACES, MONEY, PHOTO_CREDITS, PICK_FOR, TILES, card, cleanName, type Pick } from './dealsHome';
 import {
   ARRIVAL_QS, NUDGE_FROM, QUOTE_KINDS, SAMPLE_CHECKS, SAMPLE_GOING, SAMPLE_ONLINE, SAMPLE_SCAMS, STAY_DAYS, agoTxt, airBad, airBand, arrivalWindow,
   drinksNow, eventsAhead, fetchAir, liveScams, scamFade, stayInfo, verdict, type Air, type Going, type PriceCheck, type QuoteKind, type ScamReport,
@@ -34,7 +34,8 @@ const U = {
   sample: { en: 'Sample', th: 'ตัวอย่าง' },
   // this week
   onNow: { en: 'On now', th: 'กำลังจัด' }, going: { en: 'I’m going', th: 'ฉันจะไป' }, goingOn: { en: 'You’re going', th: 'คุณจะไป' },
-  details: { en: 'See the details', th: 'ดูรายละเอียด' },
+  details: { en: 'See the details', th: 'ดูรายละเอียด' }, cal: { en: 'Add to calendar', th: 'เพิ่มในปฏิทิน' },
+  maps: { en: 'Open in Maps', th: 'เปิดในแผนที่' },
   // today
   airL: { en: 'Air today', th: 'อากาศวันนี้' }, drinkL: { en: 'Drinks', th: 'เวลาดื่ม' }, stayL: { en: 'Your stay', th: 'วันพัก' },
   // tools
@@ -48,7 +49,7 @@ const U = {
   arrT: { en: 'Just landed? Ask a local now', th: 'เพิ่งถึง? ถามคนท้องถิ่นได้เลย' },
   arrS: { en: 'Verified Bangkok members online', th: 'สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้ว ออนไลน์อยู่' },
   indoor: { en: 'Hazy today: indoor picks', th: 'ฝุ่นเยอะวันนี้: ที่เที่ยวในร่ม' },
-  top: { en: 'Deals', th: 'ดีล' },
+  top: { en: 'Treasure', th: 'สมบัติ' },
   askLocal: { en: 'Ask a local', th: 'ถามคนท้องถิ่น' }, fairChip: { en: 'Fair price?', th: 'ราคาแฟร์ไหม?' },
   recent: { en: 'Recent checks', th: 'เช็กล่าสุด' },
 } satisfies Record<string, Lt>;
@@ -65,6 +66,15 @@ const I = {
   chat: <><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3v-3H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z" /></>,
   chev: <path d="M9.5 6l6 6-6 6" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+};
+
+/** Tips with no price to judge get a plain "Ask a local" (audit A9). */
+const NO_PRICE_ASK = ['touts', 'money', 'bolt'];
+/** Google Calendar "add event" link for a This-week event (all-day, Bangkok dates). */
+const calUrl = (e: { title: Lt; where: Lt; start: string; end: string; src: string }, tx: (x: Lt) => string) => {
+  const d = (s: string, add = 0) => { const t = new Date(s + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + add); return t.toISOString().slice(0, 10).replace(/-/g, ''); };
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: tx(e.title), dates: `${d(e.start)}/${d(e.end, 1)}`, location: tx(e.where), details: e.src });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
 };
 
 export function DealsHome(props: DealsHomeProps) {
@@ -113,9 +123,9 @@ export function DealsHome(props: DealsHomeProps) {
       const paths = rows.map((p) => p.poster_path || '').filter(Boolean);
       if (paths.length) { try { const s = await signReelPaths(paths); if (on) setAvatar(s); } catch { /* no face: the initial shows instead */ } }
     });
-    if (props.signedIn) void v5EventGoing(eventsAhead().map((e) => e.id)).then((r) => { if (on && r.length) { setGoing(r); setMine(r.filter((g) => g.me).map((g) => g.event_id)); } });
+    if (props.signedIn && toolsOn) void v5EventGoing(eventsAhead().map((e) => e.id)).then((r) => { if (on && r.length) { setGoing(r); setMine(r.filter((g) => g.me).map((g) => g.event_id)); } });
     return () => { on = false; ac?.abort(); };
-  }, [props.signedIn, demo, test]);
+  }, [props.signedIn, demo, test, toolsOn]);
 
   const done: string[] = useMemo(() => {
     void tick;
@@ -209,7 +219,7 @@ export function DealsHome(props: DealsHomeProps) {
               if (st?.s === 'limit') return <p className="dh-ask sent off" role="status">{tx(ASK_TX.limit)}</p>;
               const busy = st?.s === 'sending';
               return <button type="button" className="dh-ask" disabled={busy} aria-busy={busy}
-                onClick={() => { if (props.onAskDeal) askDeal(cur.id, tx(cur.ask!)); else { closeSheet(); props.onAsk(tx(cur.ask!)); } }}>{busy ? tx(ASK_TX.sending) : tx(U.ask)}</button>;
+                onClick={() => { if (props.onAskDeal) askDeal(cur.id, tx(cur.ask!)); else { closeSheet(); props.onAsk(tx(cur.ask!)); } }}>{busy ? tx(ASK_TX.sending) : tx(NO_PRICE_ASK.includes(cur.id) ? U.askLocal : U.ask)}</button>;
             })() : null}
           </div>
         </div>
@@ -225,12 +235,14 @@ export function DealsHome(props: DealsHomeProps) {
         <div className="dh-sph tall" style={{ backgroundImage: `url('${img(e.photo)}')` }} />
         <div className="dh-spb" lang={L}>
           <p className="dh-when">{e.on ? `${tx(U.onNow)} · ` : ''}{tx(e.when)}</p>
-          <h3 className="dh-serif">{tx(e.title)}</h3>
+          <h3>{tx(e.title)}</h3>
           <p className="dh-l dh-l2">{tx(e.where)}</p>
           {toolsOn && (g || isMine) ? <p className="dh-who"><Faces names={g?.names || []} ring /><span>{whoTxt(e.id)}</span><Sample /></p> : null}
           <div className="dh-ctas">
-            {toolsOn ? <button type="button" className={`dh-go${isMine ? ' gold' : ''}`} aria-pressed={isMine} onClick={() => toggleGoing(e.id)}>{isMine ? <>{tx(U.goingOn)} <Ico d={I.check} /></> : tx(U.going)}</button> : null}
-            <a className="dh-ask" href={e.src} target="_blank" rel="noopener noreferrer">{tx(U.details)}</a>
+            {toolsOn ? <button type="button" className={`dh-go${isMine ? ' gold' : ''}`} aria-pressed={isMine} onClick={() => toggleGoing(e.id)}>{isMine ? <>{tx(U.goingOn)} <Ico d={I.check} /></> : tx(U.going)}</button>
+              : <a className="dh-go" href={e.src} target="_blank" rel="noopener noreferrer">{tx(U.details)}</a>}
+            {toolsOn ? <a className="dh-ask" href={e.src} target="_blank" rel="noopener noreferrer">{tx(U.details)}</a>
+              : <a className="dh-ask" href={calUrl(e, tx)} target="_blank" rel="noopener noreferrer">{tx(U.cal)}</a>}
           </div>
         </div>
       </>
@@ -260,8 +272,7 @@ export function DealsHome(props: DealsHomeProps) {
           <p className="dh-l">{th ? 'ธันวาคมถึงมกราคมเป็นช่วงฝุ่น PM2.5 ในกรุงเทพฯ บางวันเกินค่ามาตรฐาน ดูค่าล่าสุดใน Air4Thai ก่อนเดินไกล' : 'December to January is haze season in Bangkok, and some days go over the safe limit. Check Air4Thai before a long walk.'}</p>
           <a className="dh-go ghost" href="https://air4thai.pcd.go.th/webV3/" target="_blank" rel="noopener noreferrer">{th ? 'เปิด Air4Thai' : 'Open Air4Thai'}</a>
         </>}
-        {hazy ? indoorRow(true) : null}
-        {src('https://www.nationthailand.com/news/general/40074128', 'Nation Thailand')}
+        {air?.src === 'model' ? src('https://open-meteo.com/en/docs/air-quality-api', 'Open-Meteo (CAMS)') : src('https://air4thai.pcd.go.th/webV3/', 'Air4Thai')}
       </div>
     );
   };
@@ -279,9 +290,9 @@ export function DealsHome(props: DealsHomeProps) {
   const staySheet = () => (
     <div className="dh-spb pad" lang={L}>
       <p className="dh-when">{tx(U.stayL)}</p>
-      {stay.kind === 'in' ? <p className="dh-big dh-serif">{th ? `วันที่ ${stay.day} จาก ${STAY_DAYS}` : `Day ${stay.day} of ${STAY_DAYS}`}</p>
-        : stay.kind === 'before' ? <p className="dh-big dh-serif">{th ? `อีก ${stay.days} วันถึงกรุงเทพฯ` : `Bangkok in ${stay.days} days`}</p>
-        : <p className="dh-big dh-serif">{th ? 'ใส่วันเดินทาง' : 'Add your dates'}</p>}
+      {stay.kind === 'in' ? <p className="dh-big">{th ? `วันที่ ${stay.day} จาก ${STAY_DAYS}` : `Day ${stay.day} of ${STAY_DAYS}`}</p>
+        : stay.kind === 'before' ? <p className="dh-big">{th ? `อีก ${stay.days} วันถึงกรุงเทพฯ` : `Bangkok in ${stay.days} days`}</p>
+        : <p className="dh-big">{th ? 'ใส่วันเดินทาง' : 'Add your dates'}</p>}
       <p className="dh-l">{th ? 'ตั้งแต่ 15 ก.ย. 2026 ผู้มาเยือนส่วนใหญ่อยู่ไทยได้ 30 วันโดยไม่ต้องใช้วีซ่า' : 'Since 15 Sep 2026 most visitors get 30 days in Thailand without a visa.'}</p>
       <p className="dh-l dh-l2">{th ? 'อยากอยู่ต่อ? ขอขยายได้อีก 30 วันหนึ่งครั้งที่ตรวจคนเข้าเมือง ค่าธรรมเนียม ฿1,900 ใช้แบบฟอร์ม ตม.7 พาสปอร์ต และรูปถ่าย 1 ใบ เช็กกฎของพาสปอร์ตคุณก่อน' : 'Want more time? One 30-day extension at immigration: ฿1,900, form TM.7, your passport and 1 photo. Check the rules for your passport first.'}</p>
       <button type="button" className="dh-go ghost" onClick={() => setSel('kit')}>{stay.kind === 'none' ? (th ? 'ใส่วันเดินทาง' : 'Add trip dates') : (th ? 'เปลี่ยนวันเดินทาง' : 'Change trip dates')}</button>
@@ -368,25 +379,20 @@ export function DealsHome(props: DealsHomeProps) {
   );
 
   /* ---------- page pieces (v2: full bleed, text on the picture, one line + one chip) ---------- */
-  const indoorPicks = picks.filter((p) => INDOOR_RE.test(p.place_en));
-  const indoorRow = (inSheet = false) => {
-    const real = indoorPicks.slice(0, 4);
-    if (!real.length && !test) return null;
-    return (
-      <section className={`dh-indoor${inSheet ? ' in' : ''}`} aria-label={tx(U.indoor)}>
-        <h3 lang={L}>{tx(U.indoor)} {real.length ? null : <Sample />}</h3>
-        <div className="dh-grid three">
-          {real.length ? real.map((p) => (
-            <button key={p.post_id} type="button" className="dh-tile" style={{ backgroundImage: p.poster_path && avatar[p.poster_path] ? `url('${avatar[p.poster_path]}')` : undefined }} onClick={() => props.onOpenPost(p.post_id)}>
-              <span className="dh-tt">{p.place_en}</span>
-            </button>
-          )) : SAMPLE_INDOOR.map((p) => (
-            <div key={p.id} className="dh-tile" style={{ backgroundImage: `url('${img(p.photo)}')` }}><span className="dh-tt" lang={L}>{tx(p.name)}</span></div>
-          ))}
-        </div>
-      </section>
-    );
-  };
+  /** hazy days: three real indoor places (the app's own place photos), a full row; each opens Maps. Never a member's Reel poster. */
+  const indoorRow = () => (
+    <section className="dh-indoor" aria-label={tx(U.indoor)}>
+      <h3 lang={L}>{tx(U.indoor)}</h3>
+      <div className="dh-grid three">
+        {INDOOR_PLACES.map((p) => (
+          <a key={p.id} className="dh-tile dh-itile" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.maps)}`} target="_blank" rel="noopener noreferrer"
+            aria-label={`${tx(p.name)} · ${tx(U.maps)}`} style={{ backgroundImage: `url('${img(p.photo)}')` }}>
+            <span className="dh-tt" lang={L}>{tx(p.name)}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
 
   const pick = picks.find((p) => PICK_FOR.some((m) => m.re.test(p.place_en)));
   const pickTile = pick ? PICK_FOR.find((m) => m.re.test(pick.place_en))?.tile || '' : '';
@@ -440,9 +446,10 @@ export function DealsHome(props: DealsHomeProps) {
         {arriving ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}
         {chip('air', <i className={`dh-dot ${band || 'moderate'}`} />, air ? `PM2.5 ${air.pm}` : (th ? 'ฝุ่นวันนี้' : 'Air today'))}
         {chip('drinks', <i className={`dh-dot ${drinks.ok ? 'good' : 'moderate'}`} />, drinks.ok ? (th ? 'ดื่มได้ตอนนี้' : 'Drinks OK') : (th ? `ดื่มได้ ${drinks.from}` : `Drinks ${drinks.from}`))}
-        {chip(stay.kind === 'none' || stay.kind === 'past' ? 'kit' : 'stay', null,
-          stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day}/${STAY_DAYS}`) : stay.kind === 'before' ? (th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`) : (th ? 'ใส่วันเดินทาง' : 'Add dates'),
-          stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '', 'dates')}
+        {/* 4 Dec: without dates, "Add dates" opened the same Trip kit sheet as the Trip kit chip next to it: one chip now, so the row fits on a phone */}
+        {stay.kind === 'in' || stay.kind === 'before' ? chip('stay', null,
+          stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day}/${STAY_DAYS}`) : (th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`),
+          stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '', 'dates') : null}
         {chip('kit', null, th ? `ชุดทริป ${nDone}/${actionable.length}` : `Trip kit ${nDone}/${actionable.length}`)}
         {toolsOn ? chip('price', <Ico d={I.cam} />, tx(U.fairChip)) : null}
         {toolsOn ? chip('scam', <Ico d={I.radar} />, scamN ? `${tx(U.scam)} · ${scamN}` : tx(U.scam)) : null}
@@ -486,7 +493,7 @@ export function DealsHome(props: DealsHomeProps) {
               {tiles.map((t) => {
                 const k = card(t.id); if (!k) return null; const h = heroOf(t.id);
                 return (
-                  <div key={t.id} className="dh-tile" style={{ backgroundImage: `url('${img(t.photo)}')` }}>
+                  <div key={t.id} className="dh-tile" style={{ backgroundImage: `url('${img(t.photo)}')`, ...(t.size ? { backgroundSize: t.size } : {}), ...(t.pos ? { backgroundPosition: t.pos } : {}) }}>
                     <button type="button" className="dh-open" aria-label={tx(k.title)} onClick={() => setSel(t.id)} />
                     <span className="dh-pill" lang={L}>{h?.old ? tx(h.now) : tx(t.chip)}</span>
                     <span className="dh-tt" lang={L}>{tx(t.title || k.title)}</span>

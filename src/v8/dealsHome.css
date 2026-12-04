@@ -22,21 +22,23 @@
 .dh-hero, .dh-row, .dh-chips { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
 .dh-hero::-webkit-scrollbar, .dh-row::-webkit-scrollbar, .dh-chips::-webkit-scrollbar { display: none; }
 .dh-hero { gap: 10px; } .dh-row { gap: 10px; }
-.dh-chips { gap: 8px; scroll-snap-type: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 40px; }
+/* 4 Dec (audit A15): the few chips wrap onto a second line instead of the last one sitting half-hidden under a fade */
+.dh-chips { gap: 8px; scroll-snap-type: none; flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 .dh-dots { display: flex; justify-content: center; gap: 6px; margin: -4px 0 0; height: 6px; }
 .dh-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); transition: width .25s var(--rv-ez, ease), background .25s; }
 .dh-dots i.on { width: 18px; background: var(--blue); }
 .dh-sec .dh-dots { margin-top: 8px; }
 
 /* money hero */
-.dh-hc { flex: 0 0 88%; height: min(58vh, 470px); min-height: 400px; scroll-snap-align: start; position: relative; overflow: hidden; border-radius: var(--r); background: var(--surf);
+/* 4 Dec (audit A14): the first card no longer fills more than half the screen; the next row peeks above the fold */
+.dh-hc { flex: 0 0 88%; height: min(46vh, 392px); min-height: 318px; scroll-snap-align: start; position: relative; overflow: hidden; border-radius: var(--r); background: var(--surf);
   display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; isolation: isolate; }
 .dh-hph { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center 30%; }
 .dh-hc::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11,10,18,.35) 0%, rgba(11,10,18,0) 20%, rgba(11,10,18,0) 50%, rgba(11,10,18,.92) 100%); }
 .dh-hc.first .dh-hph { animation: dh-kb 7s ease-out both; }
 @keyframes dh-kb { from { transform: scale(1.08); } to { transform: none; } }
 .dh-hrow { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; pointer-events: none; }
-.dh-ht { min-width: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.12; letter-spacing: -.02em; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.4); }
+.dh-ht { min-width: 0; text-wrap: balance; font-size: 1.5rem; font-weight: 700; line-height: 1.12; letter-spacing: -.02em; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.4); }
 .dh-cta { pointer-events: auto; flex: none; height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: linear-gradient(180deg, #858CFF, #5B6CFF); color: #fff;
   font-weight: 700; font-size: 0.9375rem; font-family: var(--f); cursor: pointer; box-shadow: 0 8px 22px -10px rgba(91,108,255,.9); }
 .dh-cta:active, .dh-tile:active, .dh-hc:active { transform: scale(.985); }
@@ -48,7 +50,7 @@
 .dh-open { position: absolute; inset: 0; z-index: 1; border: 0; background: none; cursor: pointer; padding: 0; border-radius: var(--r); }
 
 /* chips = People filter chips */
-.dh-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; border: 0; background: none; color: #E9E6F2;
+.dh-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 17px; border: 0; background: none; color: #E9E6F2;
   box-shadow: inset 0 0 0 1px var(--line2); font-weight: 500; font-size: 0.8125rem; font-family: var(--f); white-space: nowrap; cursor: pointer; }
 .dh-chip svg { width: 14px; height: 14px; }
 .dh-chip.hot { color: #fff; background: rgba(115,123,255,.16); box-shadow: inset 0 0 0 1px rgba(115,123,255,.55); }
@@ -102,7 +104,7 @@ button.dh-tile { cursor: pointer; }
 
 /* sheets: light glass, no borders */
 .dh-bg { position: fixed; inset: 0; z-index: 9500; background: rgba(6,4,14,.42); display: flex; align-items: flex-end; justify-content: center; animation: dh-fade .18s ease-out; }
-.dh-sheet { position: relative; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; border-radius: 20px 20px 0 0; background: rgba(20,21,34,.88); -webkit-backdrop-filter: blur(26px) saturate(160%); backdrop-filter: blur(26px) saturate(160%);
+.dh-sheet { position: relative; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; border-radius: 20px 20px 0 0; background: #141522;
   color: #fff; box-shadow: 0 -10px 40px rgba(0,0,0,.3); animation: dh-up .24s cubic-bezier(.2,.8,.2,1); font-family: var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif);
   --cream: #FFFFFF; --mute: #A6A4B5; --faint: rgba(233,230,242,.55); --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.14); --blue: #737BFF; --blue2: #A9AEFF; --gold: #D8B477; --warm: #FF9A62; --ok: #6EE7A8; --ink: #0B0A12; --f: var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
 .dh-grab { position: absolute; z-index: 3; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 4px; background: rgba(255,255,255,.35); }
@@ -112,10 +114,9 @@ button.dh-tile { cursor: pointer; }
 .dh-spb { display: flex; flex-direction: column; gap: 9px; padding: 16px 18px calc(22px + env(safe-area-inset-bottom)); }
 .dh-spb.pad { padding-top: 28px; }
 .dh-spb h3 { margin: 0; padding-right: 36px; font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-.dh-spb h3.dh-serif { font-size: 2rem; font-weight: 400; line-height: 1.05; }
-.dh-spb h3.dh-serif:lang(th) { font-size: 1.5rem; font-weight: 700; }
+.dh-spb h3.dh-serif { font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
 .dh-big { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 1.625rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-.dh-big.dh-serif { font-size: 2.25rem; font-weight: 400; } .dh-big.dh-serif:lang(th) { font-size: 1.625rem; font-weight: 700; }
+
 .dh-big small { font-size: 0.875rem; font-weight: 500; color: var(--mute); }
 .dh-big .dh-dot { width: 10px; height: 10px; }
 .dh-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0; }
@@ -155,3 +156,25 @@ button.dh-tile { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .dh-bg, .dh-sheet, .dh-toast, .dh-hc.first .dh-hph { animation: none; } }
 
 .dh-foot .dh-sos { font-size: 0.6875rem; color: var(--mute); }
+
+/* ===== 4 Dec: Treasure polish (visual audit A, founder: beautify, do not redesign) ===== */
+/* narrow phones (360): the title takes the full width and the button sits under it, so no title breaks to a lone word (A16) */
+@media (max-width: 379px) {
+  .dh-hrow { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .dh-ht { font-size: 1.375rem; }
+  .dh-cta { height: 44px; }
+}
+.dh-tt, .dh-spb h3, .dh-sec h3 { text-wrap: balance; }
+/* hazy-day indoor row: three real places, a full row, same look as the other tiles (A1, A2) */
+.dh-grid.three .dh-tile { height: 168px; }
+a.dh-tile { text-decoration: none; color: #fff; cursor: pointer; }
+/* sheets are solid now (A6): the tab bar never shows through, with room under the last button */
+.dh-bg { background: rgba(6,4,14,.6); }
+.dh-spb { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+a.dh-go { color: #fff; }
+.dh-ask { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+/* 44px tap areas for the small round buttons, look unchanged (A19) */
+.dh-sic, .dh-chip, .dh-code { position: relative; }
+.dh-x::after, .dh-sic::after { content: ''; position: absolute; inset: -5px; }
+.dh-chip::after { content: ''; position: absolute; inset: -5px -2px; }
+.dh-code { min-height: 40px; }

@@ -13,6 +13,7 @@
  * Who's going / price checks / scam reports need m295 (FILE ONLY, not applied). Until then the test site shows SAMPLE rows (clearly marked) and production shows none.
  */
 import type { Lt, TripDates } from './tripKit';
+import { cachedJson } from './v8Data';
 
 const DAY = 864e5;
 /** Bangkok wall clock (UTC+7, no DST). */
@@ -60,10 +61,10 @@ export interface Air { pm: number; src: 'air4thai' | 'model'; at: string }
  *  "check before you go" card. 'air4thai' stays a valid source for the day a proxy exists. */
 export async function fetchAir(signal?: AbortSignal): Promise<Air | null> {
   try {
-    const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.7466&longitude=100.5393&current=pm2_5&timezone=Asia%2FBangkok', { signal });
-    const j = await r.json() as { current?: { time?: string; pm2_5?: number } };
+    // 4 Dec: one call per 30 minutes per phone (Open-Meteo rate limit); a reading up to 3 hours old is used if a call fails
+    const j = await cachedJson('kr8_air_cache', 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.7466&longitude=100.5393&current=pm2_5&timezone=Asia%2FBangkok', 30 * 60e3, 3 * 3600e3, signal) as { current?: { time?: string; pm2_5?: number } } | null;
     const v = Number(j?.current?.pm2_5);
-    if (Number.isFinite(v) && v >= 0) return { pm: Math.round(v), src: 'model', at: j.current?.time || '' };
+    if (Number.isFinite(v) && v >= 0) return { pm: Math.round(v), src: 'model', at: j?.current?.time || '' };
   } catch { /* offline: static "check before you go" */ }
   return null;
 }
@@ -80,7 +81,7 @@ export const EVENTS: Ev[] = [
   { id: 'xmas-festival', start: '2026-12-10', end: '2026-12-13', photo: 'media/trip/ev-tree.webp',
     title: { en: 'Christmas Festival Bangkok', th: 'เทศกาลคริสต์มาสกรุงเทพฯ' }, where: { en: 'BITEC BURI · 11:00–22:00', th: 'ไบเทค บุรี · 11:00–22:00' },
     when: { en: '10–13 Dec', th: '10–13 ธ.ค.' }, src: 'https://bkmagazine.com/things-to-do/the-big-list-of-christmas-events-in-bangkok-for-2026/' },
-  { id: '12-pubs', start: '2026-12-12', end: '2026-12-12', photo: 'media/trip/ev-pubs.webp',
+  { id: '12-pubs', start: '2026-12-12', end: '2026-12-12', photo: 'media/trip/bkk-neon.webp',
     title: { en: '12 Pubs of Christmas', th: '12 ผับคริสต์มาส' }, where: { en: 'By Christmas tuk-tuk · noon to midnight', th: 'นั่งตุ๊กตุ๊กคริสต์มาส · เที่ยงถึงเที่ยงคืน' },
     when: { en: 'Sat 12 Dec', th: 'ส. 12 ธ.ค.' }, src: 'https://bkmagazine.com/things-to-do/the-big-list-of-christmas-events-in-bangkok-for-2026/' },
   { id: 'river-countdown', start: '2026-12-31', end: '2026-12-31', photo: 'media/trip/ev-countdown.webp',
