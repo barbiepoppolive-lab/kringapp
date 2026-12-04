@@ -3,7 +3,7 @@
  * photos edge to edge split down the middle (no card, no border, no side margins), the question in bold over a soft top fade,
  * a glowing "or / หรือ" on the seam, each half one big tap target, no numbers (the server still hides them).
  * On vote: the existing reveal (glow + ✓ on the pick, the other dims, bars rise from the bottom, "Vote counted ✓", haptic);
- * ~2 s later it folds into a slim glass strip ("You picked Rooftop bar · 62%") and the questions rise; a tap opens it again.
+ * ~2 s later it folds into a slim glass strip ("You picked Rooftop bar · with most of Bangkok": words, never %, founder 4 Dec) and the questions rise.
  * Already voted on a later visit → the strip; a new day's question → the full hero again.
  *
  * 24 Nov (founder): three upgrades. (1) No digits under 10 votes — the count is said in words instead ("7 voted so far ·
@@ -33,6 +33,16 @@ export interface TotHeroProps {
 }
 export const TOT_FOLD_MS = 2000;
 
+/** 4 Dec (founder): members never see percentages or vote counts. Words from the real split instead:
+ *  "with most of Bangkok" (my side clearly ahead), "a rare pick" (my side clearly behind), "Bangkok is split" (close). */
+export function totPickWord<T extends string>(th: boolean, mine: T, pct: (k: T) => number, keys: T[]): string {
+  const m = pct(mine), others = keys.filter((k) => k !== mine).map(pct);
+  const top = Math.max(0, ...others), low = Math.min(100, ...others);
+  const w = m >= top + 10 ? 'major' : m <= low - 10 || (others.length === 1 && m <= 40) ? 'minor' : 'split';
+  if (th) return w === 'major' ? 'เหมือนคนกรุงเทพฯ ส่วนใหญ่' : w === 'minor' ? 'เลือกไม่ซ้ำใคร' : 'คนกรุงเทพฯ เสียงแตก';
+  return w === 'major' ? 'with most of Bangkok' : w === 'minor' ? 'a rare pick' : 'Bangkok is split';
+}
+
 export function TotHero(p: TotHeroProps) {
   const [folded, setFolded] = useState(p.shown && !p.fresh);
   // voted in this view (set on tap, before the store update re-renders us) → play the reveal, fold 2 s later
@@ -53,7 +63,7 @@ export function TotHero(p: TotHeroProps) {
         onClick={() => setFolded(false)} data-tot-strip="1">
         <span className="toth-thumb" style={{ backgroundImage: `url('${p.imgs[chosen]}')` }} aria-hidden="true" />
         <span className="toth-st">
-          <b>{p.nums ? `${p.picked} · ${p.pct(chosen)}%` : p.picked}</b>
+          <b>{p.nums ? `${p.picked} · ${totPickWord<K>(p.th, chosen, p.pct, ['a', 'b'])}` : p.picked}</b>
           {/* 24 Nov audit: folded, the count vanished and a quiet day looked finished. Under 10 votes the strip says
               how it stands; from 10 the percentage is on the line above, so the question comes back. */}
           <small>{p.nums || !p.countLine ? p.q : p.countLine}</small>
@@ -74,7 +84,6 @@ export function TotHero(p: TotHeroProps) {
                 {me && p.pick && p.team ? <span className="toth-team" data-team="1"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#19c463" /><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>{p.team}</span> : null}
                 <span className="toth-nm">{p.lab(k)}</span>
                 {p.shown ? <span className="toth-bar" aria-hidden="true"><i style={{ height: p.grow ? `${Math.max(6, p.pct(k))}%` : '0%' }} /></span> : null}
-                {p.shown && p.nums ? <b className="toth-pc">{p.pct(k)}%</b> : null}
               </button>
             );
           })}

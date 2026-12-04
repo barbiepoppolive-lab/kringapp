@@ -5,7 +5,7 @@
  */
 import { TotUnder, type TotPublic } from './tot2';
 import { v5TotPublic } from './v5Live';
-import { TotHero } from './totHero';
+import { TotHero, totPickWord } from './totHero';
 import { TotReasons, TotStreak } from './totReasons';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './tasks.css';
@@ -495,8 +495,10 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   const n = v.pct?.n ?? 0;
   // 24 Nov (founder): one vote read as "100% / 0%" and looked broken — no digits at all under 10 votes, the count in words instead
   const nums = shown && n >= VOTE_NUMS_MIN;
-  const countLine = shown && !nums ? fmt(tx.votedSoFar, n, VOTE_NUMS_MIN) : '';
-  const summary = shown ? (nums ? `${keys.map((k) => `${pc(k)}%`).join(' · ')} · ${n === 1 ? tx.votes1 : fmt(tx.votesN, n)}` : countLine) : '';
+  // 4 Dec (founder): no vote counts and no percentages on screen ("13 votes", "4 voted so far", "62%"): words from the real split only
+  const countLine = shown && !nums ? (L === 'th' ? 'ผลจะขึ้นเมื่อมีคนโหวตเพิ่มอีกนิด' : 'Results show once a few more people vote') : '';
+  const myPick0 = (v.pick || null) as 'a' | 'b' | 'c' | null;
+  const summary = shown ? (nums && myPick0 ? totPickWord(L === 'th', myPick0, pc, keys) : countLine) : '';
   const earned = fresh && !!data?.verified && (t?.rings ?? 0) > 0;
   // every reason RPC returns the whole day's reasons, so a tap needs no second read; if the server refuses (the reason is
   // locked once someone has upvoted it, KR8_REASON_LOCKED) just re-read what it does have.
@@ -565,7 +567,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
                 {me ? <span className="tot-check" aria-hidden="true">✓</span> : null}
                 {me && v.pick ? <span className="tot-yours">{tx.yourPick}</span> : null}
                 <span className="tot-nm">{lab(k)}</span>
-                {shown ? <span className="tot-bar"><i style={{ width: grow ? `${pc(k)}%` : '0%' }} />{nums ? <b>{pc(k)}%</b> : null}</span> : null}
+                {shown ? <span className="tot-bar"><i style={{ width: grow ? `${pc(k)}%` : '0%' }} /></span> : null}
               </button>
             );
           })}
@@ -582,7 +584,6 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
                   {shown ? <i className="tot-fill" style={{ width: grow ? `${pc(k)}%` : '0%' }} /> : null}
                   <span>{lab(k)}{me && v.pick ? <em className="tot-yours sm">{tx.yourPick}</em> : null}</span>
                   {me ? <span className="tot-check sm" aria-hidden="true">✓</span> : null}
-                  {shown && nums ? <b>{pc(k)}%</b> : null}
                 </button>
               );
             })}

@@ -15,12 +15,12 @@ export type TotPublic = { day: string; q_en: string; q_th: string; a_en: string;
   n: number; a_blur: string[]; b_blur: string[] };
 type K = 'a' | 'b';
 const T = {
-  en: { cap: 'This or that', tease: 'Vote and meet your secret twin 👀', tease2: 'Faces show after 5 messages each', n: (n: number) => (n === 1 ? '1 vote today' : `${n} votes today`),
+  en: { cap: 'This or that', tease: 'Vote and meet your Kring twin 👀', tease2: 'Faces show after 5 messages each', n: (n: number) => (n === 1 ? '1 vote today' : `${n} votes today`),
     or: 'or', award: '🏆 Best answers win +5 at 8pm', waitH: 'Your twin is waiting 👀', waitP: (c: string) => `See who in Bangkok picked ${c} too. Join to find your twin. Faces show after 5 messages each.`,
-    twinP: (c: string) => `Your twin picked ${c} too · say hi, faces show at 5`, hi: 'Say hi to your twin', inH: 'Your secret twin said hi 👀', inP: 'Reply to see their face', yours: 'Your pick' },
-  th: { cap: 'อันนี้หรืออันนั้น', tease: 'โหวตแล้วเจอแฝดลับของคุณ 👀', tease2: 'คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน', n: (n: number) => `วันนี้โหวตแล้ว ${n} คน`,
+    twinP: (c: string) => `Your twin picked ${c} too · say hi, faces show at 5`, hi: 'Say hi to your twin', inH: 'Your Kring twin said hi 👀', inP: 'Reply to see their face', yours: 'Your pick' },
+  th: { cap: 'อันนี้หรืออันนั้น', tease: 'โหวตแล้วเจอแฝดกริ๊งของคุณ 👀', tease2: 'คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน', n: (n: number) => `วันนี้โหวตแล้ว ${n} คน`,
     or: 'หรือ', award: '🏆 คำตอบเด็ดได้ +5 ตอนสองทุ่ม', waitH: 'แฝดของคุณรออยู่ 👀', waitP: (c: string) => `ดูว่าใครในกรุงเทพฯ เลือก${c}เหมือนคุณ สมัครเพื่อเจอแฝดของคุณ คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน`,
-    twinP: (c: string) => `แฝดของคุณก็เลือก${c} · ทักไปเลย ครบ 5 ข้อความเห็นหน้ากัน`, hi: 'ทักแฝดของคุณ', inH: 'แฝดลับทักคุณมาแล้ว 👀', inP: 'ตอบกลับเพื่อเห็นหน้ากัน', yours: 'คุณเลือก' },
+    twinP: (c: string) => `แฝดของคุณก็เลือก${c} · ทักไปเลย ครบ 5 ข้อความเห็นหน้ากัน`, hi: 'ทักแฝดของคุณ', inH: 'แฝดกริ๊งทักคุณมาแล้ว 👀', inP: 'ตอบกลับเพื่อเห็นหน้ากัน', yours: 'คุณเลือก' },
 };
 export const totTx = (lang: string) => (lang === 'th' ? T.th : T.en);
 const base = () => ((import.meta as unknown as { env?: Record<string, string> }).env?.BASE_URL) || '/';
@@ -69,8 +69,10 @@ export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; on
         ))}
         <span className="t2-or" aria-hidden="true">{t.or}</span>
       </div>
-      <p className="t2-tease" id="t2Tease"><b>{t.tease}</b><span>{t.tease2}</span></p>
-      <p className="t2-meta"><span className="t2-live" aria-hidden="true" />{t.n(p.d.n)}{p.compact ? null : <small>{t.award}</small>}</p>
+      {/* 4 Dec (founder): no "faces show after 5 messages" line here and no "Best answers win +5" inside the card (the bar under
+          the card already says it); "secret twin" reads "Kring twin"; the vote line is words, never a count */}
+      <p className="t2-tease" id="t2Tease"><b>{t.tease}</b></p>
+      <p className="t2-meta"><span className="t2-live" aria-hidden="true" />{totVoteWord(p.lang, p.d.n)}</p>
     </section>
   );
 }
@@ -126,15 +128,22 @@ export function TwinInBar(p: { lang: string; thumb: string | null; onOpen: () =>
   );
 }
 
+/** 4 Dec (founder audit): never a small member count on screen ("13 voted today" downsells Kring). Words only, and only true ones:
+ *  "Bangkok is voting" once anyone has voted today, "Be the first to vote" before that. */
+export function totVoteWord(lang: string, n: number): string {
+  if (lang === 'th') return n > 0 ? 'คนกรุงเทพฯ กำลังโหวต' : 'โหวตเป็นคนแรกวันนี้';
+  return n > 0 ? 'Bangkok is voting' : 'Be the first to vote';
+}
+
 /** Signed-in card before the vote: the blurred voters on each side, the twin line and the live count (under the photos). */
 export function TotUnder(p: { lang: string; d: TotPublic | null }) {
   const t = totTx(p.lang);
   return (
     <div className="t2-under" id="totUnder" lang={p.lang}>
-      <p><b>{t.tease}</b><span>{t.tease2}</span></p>
+      <p><b>{t.tease}</b></p>
       <div className="t2-under-r">
         <BlurRow blurs={p.d?.a_blur || []} cls="st" />
-        <span>{p.d && p.d.n ? t.n(p.d.n) : ''}</span>
+        <span>{p.d && p.d.n ? totVoteWord(p.lang, p.d.n) : ''}</span>
         <BlurRow blurs={p.d?.b_blur || []} cls="st" />
       </div>
     </div>

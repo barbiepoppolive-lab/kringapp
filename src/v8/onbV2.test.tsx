@@ -51,11 +51,12 @@ describe('first hello', () => {
 });
 
 describe('This or That v2', () => {
-  it('before the vote: the twin hook and a total count only (no per-side numbers); a tap is the vote', () => {
+  it('before the vote: the twin hook and a words-only vote line (no counts, no per-side numbers); a tap is the vote', () => {
     const pick = vi.fn();
     const { container } = render(<TotTeaser lang="en" d={{ ...TOT_DEMO, a_blur: ['data:image/jpeg;base64,AA=='], b_blur: [] }} onPick={pick} />);
-    expect(container.querySelector('#t2Tease')!.textContent).toContain('Vote and meet your secret twin');
-    expect(container.textContent).toContain('14 votes today');
+    expect(container.querySelector('#t2Tease')!.textContent).toContain('Vote and meet your Kring twin');
+    expect(container.textContent).toContain('Bangkok is voting');   // 4 Dec: never a member count
+    expect(container.textContent).not.toMatch(/\d+ votes?/);
     expect(container.textContent).not.toMatch(/\d+%/);
     fireEvent.click(container.querySelector('[data-side="b"]')!);
     expect(pick).toHaveBeenCalledWith('b');
