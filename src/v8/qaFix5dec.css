@@ -37,3 +37,6 @@
 
 /* iPhone #20 / Android #16: the visitor "Join free" bar (and "Finish your card") never sits on the Reel's name and caption */
 .v8-app-root:has(#inviteBar, #finishBar) #s-feed .slide .reel-meta, .v8-app-root:has(#inviteBar, #finishBar) #s-feed .slide.has-reel .rails { transform: translateY(-58px); }
+
+/* Android #28: "Bangkok is voting" / "คนกรุงเทพฯ กำลังโหวต" never leaves a lone word on its own line */
+.t2-meta, .t2-under-r > span { white-space: nowrap; }

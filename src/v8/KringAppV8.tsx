@@ -5676,7 +5676,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                           <>
                           <button type="button" className="reel-pin" data-act="place" data-place-chip={kp.id} onClick={(e) => { e.stopPropagation(); kxOpenPlace(kp.id, { name_en: kp.name_en, name_th: kp.name_th, area: kp.area }, true); }}>
                             {/* polish #12: one language per pin (Thai UI: Thai name · Thai area; a place with no Thai name stays all English) */}
-                            <RvPin /><b>{lang === 'th' && kp.name_th ? kp.name_th : kp.name_en}</b>{kp.area ? <span> · {kxArea(lang, kp.area, L) /* 5 Dec (iPhone QA #15): the area is always in the app language */}</span> : null}
+                            <RvPin /><b>{lang === 'th' && kp.name_th ? kp.name_th : kp.name_en}</b>{kp.area && kxArea(lang, kp.area, L) !== (lang === 'th' && kp.name_th ? kp.name_th : kp.name_en) && kp.area !== kp.name_en ? <span> · {kxArea(lang, kp.area, L) /* 5 Dec (iPhone QA #15): the area is always in the app language; Android #36: never "Bangkok · Bangkok" */}</span> : null}
                           </button>
                           {kp2 ? (
                             <button type="button" className="reel-pin more" data-act="place" data-place-chip={kp2.id}

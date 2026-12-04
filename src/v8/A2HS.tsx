@@ -274,7 +274,7 @@ export function A2HSBanner(props: { L: Tx; blocked?: boolean; force?: A2hsVarian
     body = (
       <>
         <div className="a2s-ios">
-          <div className="a2s-pic"><span className="share" aria-hidden="true" /><small>{L('Tap Share ⬆️ at the bottom')}</small></div>
+          <div className="a2s-pic"><span className="share" aria-hidden="true" /><small>{L('Tap Share ⬆️ (or ••• then Share)')}</small>{/* 5 Dec iPhone QA #13: iOS 26 Safari keeps Share inside ••• */}</div>
           <div className="a2s-pic"><span className="plus" aria-hidden="true">＋</span><small>{L('Tap “Add to Home Screen”')}</small></div>
         </div>
         <p className="a2s-note">{L('The home-screen app keeps its own sign-in: sign in once more there with your email code.')}</p>

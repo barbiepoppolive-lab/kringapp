@@ -437,7 +437,7 @@ export function DealsHome(props: DealsHomeProps) {
 
       <div className="dh-chips" role="list">
         {arriving && !life ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}
-        {chip('air', <i className={`dh-dot ${band || 'moderate'}`} />, air ? `PM2.5 ${air.pm}` : (th ? 'ฝุ่นวันนี้' : 'Air today'))}
+        {air ? chip('air', <i className={`dh-dot ${band || 'moderate'}`} />, `PM2.5 ${air.pm}`) : null /* 5 Dec iPhone QA #36: no chip without a number */}
         {/* 4 Dec: without dates, "Add dates" opened the same Trip kit sheet as the Trip kit chip next to it: one chip now, so the row fits on a phone */}
         {!life && (stay.kind === 'in' || stay.kind === 'before') ? chip('stay', null,
           stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day}/${STAY_DAYS}`) : (th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`),

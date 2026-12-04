@@ -90,7 +90,7 @@ export function useAskTr(kind: TrKind, id: string, text: string, skip = false): 
 }
 /** 30 Nov (live audit): the original must not flash in the wrong language while the translation is on its way.
  *  pending = asked, not answered yet, for at most PENDING_MAX ms (then the original shows, as before). */
-const PENDING_MAX = 9000;
+const PENDING_MAX = 4000;   // 5 Dec (Android QA #10): grey bars at most 4 s, then the original (a kept translation shows at once)
 const since = new Map<string, number>();
 export function useAskTrState(kind: TrKind, id: string, text: string, skip = false): { tr: string | null; pending: boolean } {
   const target = askTarget();

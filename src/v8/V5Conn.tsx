@@ -72,7 +72,7 @@ export function connTx(lang: string, v2: boolean = connRuleV2()) {
     brought: (n: number) => `ชวนเพื่อนมากริ๊ง! ${fmtN(n)} คน`, won: (n: number) => `ชนะคอนเนคเตอร์ ${n} สัปดาห์`, superTag: 'Super Connector',
     sheetConn: (rk: number | null) => rk ? `คอนเนคเตอร์ · อันดับ ${rk}` : 'คอนเนคเตอร์', sheetW50: RISING_NAME.th,
     sheetW50Got: (a: number, left: number) => `คุณได้โค้ด Grab ${baht(a)} · เหลือ ${left} จาก 10 สิทธิ์`,
-    sheetW50Go: (t: number, left: number) => `สมาชิกใหม่ 10 คนแรกที่ถึง ${t} ริงได้รางวัล · เหลือ ${left}`, prizesGo: 'รางวัล',
+    sheetW50Go: (t: number, left: number) => `สมาชิกใหม่ 10 คนแรกที่ถึง ${t} ริงได้รางวัล · ${left >= 10 ? 'เป็น 1 ใน 10 คนแรก' : `เหลือ ${left}`}`, prizesGo: 'รางวัล',
     more: (m: number, to: number) => `อีก ${m} ถึงอันดับ ${to}`,
     joinedLine: (n: number) => `เพื่อน ${fmtN(n)} คนสมัครผ่านคุณ`, joinedSub: 'เพื่อนที่ใช้งานจริงนับบนบอร์ดคอนเนคเตอร์ด้วย',
     friendsMath: (n: number, f: number, p: number) => `เพื่อน ${n} คน × (สแกนหน้า ${f} + โพสต์แรก ${p})`, friendsLbl: 'เพื่อน',
@@ -121,7 +121,7 @@ export function connTx(lang: string, v2: boolean = connRuleV2()) {
     brought: (n: number) => `Brought ${fmtN(n)} ${n === 1 ? 'friend' : 'friends'} to Kring`, won: (n: number) => `Won Connectors ${n} ${n === 1 ? 'week' : 'weeks'}`, superTag: 'Super Connector',
     sheetConn: (rk: number | null) => rk ? `Kring Connectors · #${rk}` : 'Kring Connectors', sheetW50: RISING_NAME.en,
     sheetW50Got: (a: number, left: number) => `You got a ${baht(a)} Grab code · ${left} of 10 left`,
-    sheetW50Go: (t: number, left: number) => `New members: first to ${t} Rings win · ${left} of 10 left`, prizesGo: 'Prizes',
+    sheetW50Go: (t: number, left: number) => `New members: first to ${t} Rings win · ${left >= 10 ? 'be one of the first 10' : `${left} of 10 left`}`,   // 5 Dec iPhone QA #23 prizesGo: 'Prizes',
     more: (m: number, to: number) => `${m} more to #${to}`,
     joinedLine: (n: number) => `${fmtN(n)} ${n === 1 ? 'friend' : 'friends'} joined through you`, joinedSub: 'Active ones also count on Connectors',
     friendsMath: (n: number, f: number, p: number) => `${n} ${n === 1 ? 'friend' : 'friends'} × (${f} face check + ${p} first post)`, friendsLbl: 'Friends',
@@ -299,12 +299,23 @@ export function Rising50Board(props: { lang: string; d: KxRising50 | null; onPer
   const { lang, d } = props;
   const T = connTx(lang);
   useBoardPhotosVer();
+  // 5 Dec (Android QA #13): never an empty tab. If the race can't be read (or takes long), the rule + "Be the first" shows instead
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { if (d) return undefined; const t = window.setTimeout(() => setSlow(true), 5000); return () => window.clearTimeout(t); }, [!!d]);   // eslint-disable-line react-hooks/exhaustive-deps
+  if (!d && slow) return (
+    <div className="cn-board rs-board" id="rsBoard" data-filled="0" data-fallback="1">
+      <p className="rs-state" id="rsState">{lang === 'th' ? 'เป็น 1 ใน 10 คนแรก' : 'Be one of the first 10'}</p>
+      <p className="cn-def" id="rsRule">{T.riseRule(10, 50)}</p>
+      <button type="button" className="kx-row bx-row seat" data-seat="open" onClick={props.onPost}><i className="kx-plus" aria-hidden="true"><PlusIcon /></i>
+        <span className="bx-rt"><span className="t">{T.yourSpot}</span></span></button>
+    </div>
+  );
   if (!d) return <div className="cn-wait" aria-busy="true"><i /><i /><i /></div>;
   const Av = (r: KxRiseRow) => { const ph = boardPhoto(r.user_id, r.pv); return <i className="kx-av" style={{ width: 36, height: 36, ...(ph ? { backgroundImage: `url('${ph}')` } : {}) }} aria-hidden="true">{ph ? '' : r.first_name.charAt(0).toUpperCase()}</i>; };
   const seats = Array.from({ length: d.slots }, (_, i) => d.seats.find((x) => x.rank === i + 1) || null);
   return (
     <div className="cn-board rs-board" id="rsBoard" data-filled={d.filled}>
-      <p className={`rs-state${d.full ? ' full' : ''}`} id="rsState">{d.full ? T.allTaken(d.slots) : T.seatsLeft(Math.max(0, d.slots - d.filled), d.slots)}</p>
+      <p className={`rs-state${d.full ? ' full' : ''}`} id="rsState">{d.full ? T.allTaken(d.slots) : d.filled === 0 ? (lang === 'th' ? `เป็น 1 ใน ${d.slots} คนแรก` : `Be one of the first ${d.slots}`) /* 5 Dec iPhone QA #23: no "10 of 10 left" */ : T.seatsLeft(Math.max(0, d.slots - d.filled), d.slots)}</p>
       <div className="kx-list bx-list" id="rsSeats">
         {seats.map((r, i) => r ? (
           <div className={`kx-row bx-row${r.is_me ? ' mer' : ''}`} data-rank={i + 1} data-seat="won" key={`w${i}`}>
