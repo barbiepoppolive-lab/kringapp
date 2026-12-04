@@ -6,7 +6,8 @@
 --                 QA / preview links and known bots) MINUS likely robots (m298 rule: exactly 1 page on a desktop browser; on 4 Dec
 --                 most of these were US visits at 02:00-04:59 Bangkok reading /ask/ pages).
 --   · members   = real member cards only (kr8_admin_v2_kind = 'real': no test, team, admin, ghost or mirror) and not an extra account
---                 on a phone that another account used first (kr8_client_events.did, the app's own device id; 60-day look-back).
+--                 on a phone that another account used first (kr8_client_events.did, the app's own device id; 60-day look-back), and not
+--                 refused at the face check as the same face as another member (kr8_dup_refusals).
 -- Funnel: visits → join sheet opened (phones shown the join sheet while signed out) → card made → face check passed → first action
 --   (vote / Reel / hello) → came back the next Bangkok day. Steps 4-6 follow the people who made a card in the period (up to now).
 -- Comparison: the same length of time just before, cut at the same clock time (Today vs yesterday up to now, 7 days vs the 7 before).
@@ -64,7 +65,8 @@ language sql stable set search_path = public, pg_temp as $$
      and not exists (select 1 from public.link_visits p where p.session_id = s.sid and p.created_at < t_from)
 $$;
 
--- every real member, with the extra-account flag (same phone, not its first account) and the link code they came with
+-- every real member, with the extra-account flag (same phone as an earlier account, or refused at the face check as the same face
+-- as another member) and the link code they came with
 create or replace function public.kr8_gt_members()
 returns table(uid uuid, no int, name text, at timestamptz, day date, code text, extra boolean, face boolean)
 language sql stable set search_path = public, pg_temp as $$
@@ -78,7 +80,8 @@ language sql stable set search_path = public, pg_temp as $$
   )
   select m.user_id, m.member_no, m.first_name, m.created_at, (m.created_at at time zone 'Asia/Bangkok')::date,
          coalesce(nullif(lower(btrim(m.ref_code)), ''), (select lower(c.ref_code) from public.kr8_ref_credits c where c.user_id = m.user_id limit 1)),
-         exists (select 1 from extra x where x.user_id = m.user_id),
+         exists (select 1 from extra x where x.user_id = m.user_id)   -- same phone as an earlier account
+           or exists (select 1 from public.kr8_dup_refusals d where d.user_id = m.user_id),   -- face check refused: same face as another member
          coalesce(m.verified, false) or exists (select 1 from public.kr8_verifications v where v.user_id = m.user_id and v.status = 'approved')
     from public.kr8_members m
    where public.kr8_admin_v2_kind(m.user_id) = 'real'
@@ -213,8 +216,9 @@ begin
          and public.kr8_admin_v2_kind(u.id) not in ('team', 'test', 'admin', 'mirror')), '[]'::jsonb),
     'face_dups', coalesce((select jsonb_agg(jsonb_build_object('no', k.member_no, 'name', k.first_name, 'other_no', d.other_no, 'other_name', d.other_name,
           'at', to_char(d.created_at at time zone 'Asia/Bangkok', 'DD Mon HH24:MI')) order by d.created_at desc)
-        from public.kr8_dup_refusals d left join public.kr8_members k on k.user_id = d.user_id
-       where d.created_at >= t_from and d.created_at < t_to), '[]'::jsonb),
+        from (select distinct on (x.user_id) x.* from public.kr8_dup_refusals x   -- one row per account (an account can be refused more than once)
+               where x.created_at >= t_from and x.created_at < t_to order by x.user_id, x.created_at desc) d
+        left join public.kr8_members k on k.user_id = d.user_id), '[]'::jsonb),
     'bans7', coalesce((select jsonb_agg(jsonb_build_object('no', b.member_no, 'name', k.first_name, 'reason', b.reason, 'scope', b.scope,
           'at', to_char(b.added_at at time zone 'Asia/Bangkok', 'DD Mon')) order by b.added_at desc)
         from public.kr8_prize_bans b left join public.kr8_members k on k.user_id = b.user_id where b.added_at >= now() - interval '7 days'), '[]'::jsonb),

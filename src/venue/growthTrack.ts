@@ -123,7 +123,7 @@ function funnel(g: GrowthTrack): HTMLElement[] {
     return tap(el('button', { type: 'button', class: `gt-step${isLeak ? ' leak' : ''}`, id: `gtStep-${s.key}`, 'data-step': s.key },
       el('span', { class: 'gt-sl' }, el('b', {}, s.label), el('small', {}, s.note)),
       el('span', { class: 'gt-sbar', 'aria-hidden': 'true' }, el('i', { style: `width:${s.n ? Math.max(2, Math.round((s.n / top) * 100)) : 0}%` })),
-      el('span', { class: 'gt-sn' }, el('b', {}, s.n === null ? '—' : fmtN(s.n)), el('small', {}, i === 0 ? 'start' : s.n === null ? 'tomorrow' : `${go} go on`))),
+      el('span', { class: 'gt-sn' }, el('b', {}, s.n === null ? '—' : fmtN(s.n)), el('small', {}, i === 0 ? 'start' : s.n === null ? 'tomorrow' : s.of ? `${go} go on` : 'nobody yet'))),
     () => stepSheet(g, s, i ? steps[i - 1] : null));
   });
   const leakEl = tap(el('button', { type: 'button', class: `gt-leak${leak ? '' : ' none'}`, id: 'gtLeak' }, el('i', { 'aria-hidden': 'true' }, '!'), el('span', {}, leakSentence(leak))),
