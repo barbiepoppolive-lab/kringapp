@@ -517,6 +517,7 @@ const T: Record<string, string> = {
     'You’re offline': 'आप ऑफ़लाइन हैं',
     'Something went wrong': 'कुछ गड़बड़ हो गई',
     'For your trip': 'आपकी यात्रा के लिए',
+    'Pick a Thai local and say hi. Your question is ready.': 'किसी थाई लोकल को चुनें और हाय कहें। आपका सवाल तैयार है।',
     'Trusted travel partners': 'भरोसेमंद ट्रैवल पार्टनर',
     'Partner links: Kring may earn a small commission if you book, at zero extra cost to you': 'पार्टनर लिंक: आपकी बुकिंग पर Kring को थोड़ा कमीशन मिल सकता है, आपको कुछ भी ज़्यादा नहीं देना होगा',
     'Trains · vans · boats': 'ट्रेन · वैन · नाव',

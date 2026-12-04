@@ -517,6 +517,7 @@ const T: Record<string, string> = {
     'You’re offline': '오프라인 상태예요',
     'Something went wrong': '문제가 생겼어요',
     'For your trip': '여행을 위해',
+    'Pick a Thai local and say hi. Your question is ready.': '태국 현지인을 골라 인사해 보세요. 질문이 준비되어 있어요.',
     'Trusted travel partners': '믿을 수 있는 여행 파트너',
     'Partner links: Kring may earn a small commission if you book, at zero extra cost to you': '파트너 링크: 예약 시 Kring이 소액의 수수료를 받을 수 있지만 추가 비용은 없어요',
     'Trains · vans · boats': '기차 · 밴 · 보트',

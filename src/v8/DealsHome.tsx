@@ -395,8 +395,8 @@ export function DealsHome(props: DealsHomeProps) {
     : sel === 'price' ? priceSheet() : sel === 'scam' ? scamSheet() : sel === 'local' ? localSheet()
     : dealSheet();
 
-  const chip = (key: string, icon: JSX.Element | null, label: string, cls = '') => (
-    <button key={key} type="button" data-k={key} className={`dh-chip ${cls}`} onClick={() => setSel(key)} lang={L}>{icon}{label}</button>
+  const chip = (key: string, icon: JSX.Element | null, label: string, cls = '', rk = key) => (
+    <button key={rk} type="button" data-k={key} className={`dh-chip ${cls}`} onClick={() => setSel(key)} lang={L}>{icon}{label}</button>
   );
 
   return (
@@ -432,7 +432,7 @@ export function DealsHome(props: DealsHomeProps) {
         {chip('drinks', <i className={`dh-dot ${drinks.ok ? 'good' : 'moderate'}`} />, drinks.ok ? (th ? 'ดื่มได้ตอนนี้' : 'Drinks OK') : (th ? `ดื่มได้ ${drinks.from}` : `Drinks ${drinks.from}`))}
         {chip(stay.kind === 'none' || stay.kind === 'past' ? 'kit' : 'stay', null,
           stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day}/${STAY_DAYS}`) : stay.kind === 'before' ? (th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`) : (th ? 'ใส่วันเดินทาง' : 'Add dates'),
-          stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '')}
+          stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '', 'dates')}
         {chip('kit', null, th ? `ชุดทริป ${nDone}/${actionable.length}` : `Trip kit ${nDone}/${actionable.length}`)}
         {toolsOn ? chip('price', <Ico d={I.cam} />, tx(U.fairChip)) : null}
         {toolsOn ? chip('scam', <Ico d={I.radar} />, scamN ? `${tx(U.scam)} · ${scamN}` : tx(U.scam)) : null}

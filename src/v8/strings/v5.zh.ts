@@ -517,6 +517,7 @@ const T: Record<string, string> = {
     'You’re offline': '你已离线',
     'Something went wrong': '出了点问题',
     'For your trip': '你的旅行好帮手',
+    'Pick a Thai local and say hi. Your question is ready.': '选一位泰国本地人打个招呼吧，你的问题已经准备好了。',
     'Trusted travel partners': '可信赖的旅行伙伴',
     'Partner links: Kring may earn a small commission if you book, at zero extra cost to you': '合作链接：你预订时 Kring 可能获得少量佣金，你无需多付任何费用',
     'Trains · vans · boats': '火车 · 面包车 · 船',

@@ -39,7 +39,8 @@ describe('Kring 6 Nov 2026 Locked Build (v8)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Deals' }));
     expect(document.body.textContent).not.toContain('Nana Coffee Roasters');
-    expect(screen.getByText(/More deals coming soon/i)).toBeTruthy();   // 17 Nov: Deals = trip partners + coming soon
+    expect(document.getElementById('dealsHome')).toBeTruthy();   // 4 Dec: Deals tab = photo-first Deals home (replaces 'More deals coming soon')
+    expect(document.body.textContent).not.toMatch(/\bSample\b/);   // no test-site sample rows in production mode
   });
 
   it('17 Nov: a browser refresh keeps the tab', () => {
