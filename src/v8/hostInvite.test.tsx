@@ -8,12 +8,12 @@ describe('host-of-the-week landing (3 Dec)', () => {
   it('EN: headline, prize line and duo line; no face-scan talk', () => {
     const { container } = render(<InviteWelcome lang="en" inviter={inv} faces={[]} onLook={() => undefined} onFallback={() => undefined} host={{ video: null, poster: null }} />);
     const t = container.textContent || '';
-    expect(t).toContain('Jasmines invited you to Kring'); expect(t).toContain('Win up to ฿1,600 every week · free');
+    expect(t).toContain('Jasmines invited you'); expect(t).toContain('Find your Bangkok twin'); expect(t).toContain('Win up to ฿1,600 every week · free');
     expect(t.toLowerCase()).not.toContain('face');
   });
   it('TH: headline, prize line and duo line', () => {
     const { container } = render(<InviteWelcome lang="th" inviter={inv} faces={[]} onLook={() => undefined} onFallback={() => undefined} host={{ video: null, poster: null }} />);
     const t = container.textContent || '';
-    expect(t).toContain('Jasmines ชวนคุณมาเล่นกริ๊ง!'); expect(t).toContain('ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี'); expect(t).not.toContain('สแกนหน้า');
+    expect(t).toContain('Jasmines ชวนคุณมา'); expect(t).toContain('หาแฝดกรุงเทพฯ ของคุณ'); expect(t).toContain('ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี'); expect(t).not.toContain('สแกนหน้า');
   });
 });

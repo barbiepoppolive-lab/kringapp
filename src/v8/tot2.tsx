@@ -16,10 +16,10 @@ export type TotPublic = { day: string; q_en: string; q_th: string; a_en: string;
 type K = 'a' | 'b';
 const T = {
   en: { cap: 'This or that', tease: 'Vote and meet your secret twin 👀', tease2: 'Faces show after 5 messages each', n: (n: number) => (n === 1 ? '1 vote today' : `${n} votes today`),
-    or: 'or', award: '🏆 Best answers win +5 at 8pm', waitH: 'Your twin is waiting 👀', waitP: (c: string) => `Join to see who picked ${c} too. Faces show after 5 messages each.`,
+    or: 'or', award: '🏆 Best answers win +5 at 8pm', waitH: 'Your twin is waiting 👀', waitP: (c: string) => `See who in Bangkok picked ${c} too. Join to find your twin. Faces show after 5 messages each.`,
     twinP: (c: string) => `Your twin picked ${c} too · say hi, faces show at 5`, hi: 'Say hi to your twin', inH: 'Your secret twin said hi 👀', inP: 'Reply to see their face', yours: 'Your pick' },
   th: { cap: 'อันนี้หรืออันนั้น', tease: 'โหวตแล้วเจอแฝดลับของคุณ 👀', tease2: 'คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน', n: (n: number) => `วันนี้โหวตแล้ว ${n} คน`,
-    or: 'หรือ', award: '🏆 คำตอบเด็ดได้ +5 ตอนสองทุ่ม', waitH: 'แฝดของคุณรออยู่ 👀', waitP: (c: string) => `สมัครเพื่อดูว่าใครเลือก${c}เหมือนกัน คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน`,
+    or: 'หรือ', award: '🏆 คำตอบเด็ดได้ +5 ตอนสองทุ่ม', waitH: 'แฝดของคุณรออยู่ 👀', waitP: (c: string) => `ดูว่าใครในกรุงเทพฯ เลือก${c}เหมือนคุณ สมัครเพื่อเจอแฝดของคุณ คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน`,
     twinP: (c: string) => `แฝดของคุณก็เลือก${c} · ทักไปเลย ครบ 5 ข้อความเห็นหน้ากัน`, hi: 'ทักแฝดของคุณ', inH: 'แฝดลับทักคุณมาแล้ว 👀', inP: 'ตอบกลับเพื่อเห็นหน้ากัน', yours: 'คุณเลือก' },
 };
 export const totTx = (lang: string) => (lang === 'th' ? T.th : T.en);

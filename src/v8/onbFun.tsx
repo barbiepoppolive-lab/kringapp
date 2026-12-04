@@ -1,0 +1,65 @@
+/**
+ * Fun onboarding (4 Dec 2026, founder: "Every onboarding step should be fun"). One small moment of play per sign-up step, no extra taps:
+ *  · a gold 4-step progress line (Join · Card · Face · Say hi) with "N quick steps and you're in" and the ฿1,600 line
+ *  · one playful line per step (sign-in, email code, card fields, face check, say hi)
+ *  · "You're in" with two rings that lock together when the first hello goes out
+ * One language at a time (en / th; other languages read English). Nothing here changes what a step does.
+ */
+import './onbFun.css';
+
+type Tx = (en: string) => string;
+const W = {
+  en: { steps: ['Join', 'Card', 'Face', 'Say hi'], left: (n: number) => (n <= 1 ? 'Last step, then you’re in' : `${n} quick steps and you’re in`), prize: 'Win up to ฿1,600 a week',
+    signin: 'Quicker than one BTS stop 🚆', code: 'Your code is on its way, faster than a motorbike taxi 🛵',
+    name0: 'What do your Bangkok friends call you?', name1: (n: string) => `Nice to meet you, ${n} 👋 Now a photo with your smile`, name2: (n: string) => `Looking good, ${n}. Your card is ready to shine ✨`,
+    face: 'Smile, you’re about to be verified 📸', hi: (n: string) => `${n} is one tap away 👋`, inH: 'You’re in! 🎉' },
+  th: { steps: ['สมัคร', 'การ์ด', 'ใบหน้า', 'ทักทาย'], left: (n: number) => (n <= 1 ? 'ขั้นสุดท้ายแล้ว เดี๋ยวก็เข้าได้' : `อีก ${n} ขั้นสั้นๆ ก็เข้าได้แล้ว`), prize: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
+    signin: 'เร็วกว่านั่งบีทีเอสหนึ่งสถานี 🚆', code: 'โค้ดกำลังซิ่งไปหา เร็วกว่าวินมอไซค์ 🛵',
+    name0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 ขอรูปที่เห็นรอยยิ้มหน่อย`, name2: (n: string) => `ดูดีมาก ${n} การ์ดพร้อมเฉิดฉายแล้ว ✨`,
+    face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉' },
+};
+export type FunTx = typeof W.en;
+export const funTx = (lang: string): FunTx => (lang === 'th' ? W.th : W.en);
+/** Sheets that only get the app's L(): Thai when L() turns a known English line into Thai. */
+export const funLangOf = (L: Tx): string => (L('Verify in 5 seconds') !== 'Verify in 5 seconds' && /[฀-๿]/.test(L('Verify in 5 seconds')) ? 'th' : 'en');
+
+/** The first-hello face check runs in 'me' mode; the app marks that hop so the check shows the join steps too (this tab only). */
+export const markJoinFlow = (on: boolean) => { try { if (on) sessionStorage.setItem('kr8_join_fun', '1'); else sessionStorage.removeItem('kr8_join_fun'); } catch { /* private */ } };
+export const inJoinFlow = (): boolean => { try { return sessionStorage.getItem('kr8_join_fun') === '1'; } catch { return false; } };
+
+/** The gold progress line: four short segments (done = gold, now = gold outline), "N quick steps and you're in", the prize. */
+export function JoinSteps(p: { lang: string; at: 0 | 1 | 2 | 3; id?: string }) {
+  const t = funTx(p.lang);
+  return (
+    <div className="jf-steps" id={p.id || 'joinSteps'} lang={p.lang} role="group" aria-label={t.left(4 - p.at)}>
+      <ol className="jf-seg">{t.steps.map((s, i) => <li key={s} className={i < p.at ? 'done' : i === p.at ? 'now' : ''}><i aria-hidden="true" /><span>{s}</span></li>)}</ol>
+      <p className="jf-left"><b>{t.left(4 - p.at)}</b><span>{t.prize}</span></p>
+    </div>
+  );
+}
+
+/** One playful line (sign-in, code, card, face, say hi). */
+export function FunLine(p: { text: string; id?: string; tone?: 'gold' | 'soft' }) {
+  return <p className={`jf-line${p.tone === 'gold' ? ' gold' : ''}`} id={p.id} aria-live="polite">{p.text}</p>;
+}
+
+/** The card step's live line: changes as the name and the photo go in. */
+export function cardLine(lang: string, name: string, hasPhoto: boolean): string {
+  const t = funTx(lang); const n = name.trim().split(/\s+/)[0] || '';
+  return !n ? t.name0 : hasPhoto ? t.name2(n) : t.name1(n);
+}
+
+/** "You're in": two Kring rings slide together and lock, the hello line, the gold prize line. Shown where the old "Hello sent" pill was. */
+export function JoinedMoment(p: { lang: string; sent: string; prize: string }) {
+  const t = funTx(p.lang);
+  return (
+    <div className="ob-sent jf-in" id="helloSent" role="status" lang={p.lang}>
+      <svg className="jf-rings" viewBox="0 0 64 40" aria-hidden="true">
+        <circle className="a" cx="22" cy="20" r="13" fill="none" stroke="#737BFF" strokeWidth="4" />
+        <circle className="b" cx="42" cy="20" r="13" fill="none" stroke="#D8B477" strokeWidth="4" />
+      </svg>
+      <span className="jf-in-t"><b>{t.inH}</b><small>{p.sent}</small><em>{p.prize}</em></span>
+      <i className="jf-spark s1" aria-hidden="true" /><i className="jf-spark s2" aria-hidden="true" /><i className="jf-spark s3" aria-hidden="true" />
+    </div>
+  );
+}

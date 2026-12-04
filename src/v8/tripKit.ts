@@ -66,7 +66,7 @@ export const KIT: KitCard[] = [
     cta: { label: { en: 'See ideas', th: 'ดูไอเดีย' }, url: 'https://klook.tpk.mx/w8u5zsYQ', affiliate: true },
     ask: { en: 'Hi! Is 18 baht the right fare for the Chao Phraya orange-flag boat?', th: 'สวัสดี เรือด่วนเจ้าพระยาธงส้ม 18 บาท ราคานี้ถูกต้องไหม' } },
   { id: 'buffet', stage: 'city', icon: 'fork',
-    title: { en: 'Hotel buffets', th: 'บุฟเฟ่ต์โรงแรม' }, chip: { en: '2 for 1', th: '2 จ่าย 1' },
+    title: { en: 'Hotel buffets', th: 'บุฟเฟ่ต์โรงแรม' }, chip: { en: '฿850 each', th: 'คนละ ฿850' },
     what: { en: 'Hungry Hub and Eatigo deals in Bangkok.', th: 'ดีล Hungry Hub และ Eatigo ในกรุงเทพฯ' },
     price: { en: 'Landmark breakfast buffet: about ฿850 each for two, not ฿1,700. Eatigo: cheaper off-peak time slots.', th: 'บุฟเฟ่ต์เช้า Landmark: ประมาณ ฿850 ต่อคนเมื่อจอง 2 ท่าน แทน ฿1,700 Eatigo: ช่วงเวลานอกพีคราคาถูกลง' },
     cta: { label: { en: 'See the deals', th: 'ดูดีล' }, url: 'https://web.hungryhub.com/en/bangkok/web', affiliate: false },
@@ -100,6 +100,35 @@ export const LOCAL_DEALS: { service_key: string; provider: string }[] = [
   { service_key: 'food', provider: 'Hungry Hub' }, { service_key: 'food', provider: 'Eatigo' }, { service_key: 'attractions', provider: 'Trip.com' }, { service_key: 'spa', provider: 'Let\'s Relax Spa' }, { service_key: 'spa', provider: 'Nakhon Spa Bangkok' },
 ];
 
+/** Funnel revamp (4 Dec, founder: "never show percentages to travellers"): the Bangkok deals as photo tiles, one short line + a baht chip.
+ *  Every line comes from the coupon row it names (coupons.json / kr8_coupons, 3 Dec research); a tile shows only when that row is live. */
+export interface LocalTile { service_key: string; provider: string; code?: string; photo: string; line: Lt; chip: Lt; open?: string }
+export const LOCAL_TILES: LocalTile[] = [
+  { service_key: 'food', provider: 'Hungry Hub', photo: 'deal-buffet', open: 'buffet',
+    line: { en: 'Landmark breakfast buffet', th: 'บุฟเฟ่ต์เช้า Landmark' }, chip: { en: '฿850 each', th: 'คนละ ฿850' } },
+  { service_key: 'spa', provider: 'Let\'s Relax Spa', photo: 'deal-spa', open: 'spa',
+    line: { en: 'Facial + foot massage', th: 'ทรีตเมนต์หน้า + นวดเท้า' }, chip: { en: '฿2,250', th: '฿2,250' } },
+  { service_key: 'ride_hailing', provider: 'Grab Thailand', code: 'HELLO', photo: 'deal-grab', open: 'grab',
+    line: { en: 'Your first Grab ride', th: 'Grab เที่ยวแรก' }, chip: { en: 'Up to ฿45 off', th: 'ลดสูงสุด ฿45' } },
+  { service_key: 'ride_hailing', provider: 'Grab Thailand', code: 'HELLOBIKE', photo: 'deal-ride',
+    line: { en: 'First GrabBike ride', th: 'GrabBike เที่ยวแรก' }, chip: { en: '฿30 a ride', th: 'เที่ยวละ ฿30' } },
+  { service_key: 'food', provider: 'Grab Thailand', code: 'HELLO', photo: 'ev-pubs',
+    line: { en: 'First GrabFood order', th: 'สั่ง GrabFood ครั้งแรก' }, chip: { en: 'Up to ฿50 off', th: 'ลดสูงสุด ฿50' } },
+  { service_key: 'spa', provider: 'Nakhon Spa Bangkok', code: 'LOVESPAWEEKDAY1115', photo: 'deal-nakhon', open: 'nakhon',
+    line: { en: 'Nakhon Spa weekday mornings', th: 'Nakhon Spa เช้าวันธรรมดา' }, chip: { en: 'Weekday code', th: 'โค้ดวันธรรมดา' } },
+  { service_key: 'food', provider: 'Eatigo', photo: 'ev-onebkk',
+    line: { en: 'Hotel buffets, quiet hours', th: 'บุฟเฟ่ต์โรงแรม ช่วงคนน้อย' }, chip: { en: 'Off-peak price', th: 'ราคาช่วงคนน้อย' } },
+  { service_key: 'attractions', provider: 'Trip.com', photo: 'deal-kkday',
+    line: { en: 'Trip.com tours and tickets', th: 'ทัวร์และตั๋ว Trip.com' }, chip: { en: 'New-user price', th: 'ราคาผู้ใช้ใหม่' } },
+];
+/** The line under a code chip, never a percentage: the curated tile line when there is one, else the coupon text without its % part. */
+export function couponLine(r: { service_key: string; provider: string; code: string | null; deal_en: string; deal_th: string; saving_text_en: string }, th: boolean): string {
+  const t = LOCAL_TILES.find((x) => x.provider === r.provider && x.service_key === r.service_key && (!x.code || x.code === r.code));
+  if (t) return `${th ? t.chip.th : t.chip.en} · ${th ? t.line.th : t.line.en}`;
+  const raw = th ? r.deal_th : r.saving_text_en || r.deal_en;
+  return /%/.test(raw) ? (th ? 'โค้ดสมาชิก' : 'Member code') : raw;
+}
+
 export interface TripDates { arrive: string; depart: string }   // YYYY-MM-DD
 export const validDates = (d: Partial<TripDates> | null | undefined): d is TripDates =>
   !!d && /^\d{4}-\d{2}-\d{2}$/.test(d.arrive || '') && /^\d{4}-\d{2}-\d{2}$/.test(d.depart || '') && d.depart! >= d.arrive!;
@@ -125,7 +154,7 @@ export function kitDue(d: TripDates, done: string[], now = new Date()): string[]
   }).map((c) => c.id);
 }
 /** Is the build on the test site (never on kringapp.com)? Test-only switches ?kd=dates | nodates | local. */
-export const testHost = (): boolean => { try { return !/(^|\.)kringapp\.com$/.test(location.hostname); } catch { return false; } };
+export const testHost = (): boolean => { try { if (localStorage.getItem('kr8_qa_live') === '1') return false; return !/(^|\.)kringapp\.com$/.test(location.hostname); } catch { return false; } };   // kr8_qa_live: test-site screenshots exactly as production shows them
 export const kitDemo = (): string => { try { return testHost() ? new URLSearchParams(location.search).get('kd') || '' : ''; } catch { return ''; } };
 /** Test-site trip dates per switch: dates = 12–19 Dec (before the trip) · landed = arriving today (arrival-day local) · day24 = day 24 of 30 (extension nudge). */
 export function demoDates(demo: string, now = new Date()): TripDates | null {

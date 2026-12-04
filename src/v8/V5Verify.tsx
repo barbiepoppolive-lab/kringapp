@@ -20,6 +20,7 @@ import { lineExternal, targetUrl } from './escape';
 import type { V5FaceDecision } from './v5Live';
 import { CamFixCarousel, FaceDoneScreen, OpenInBrowserGuide, guideApp } from './faceGuides';
 import './verify.css';
+import { JoinSteps, funTx, funLangOf, inJoinFlow } from './onbFun';
 
 type Tx = (en: string) => string;
 // TEST COPY only: no card photo needed, the scan stands in for it (lets the founder test the scan in one tap)
@@ -460,6 +461,7 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
             <b id="verifyStep" key={stage === 'camera' ? live.step + (turn || '') : stage}>
               {stage === 'loading' ? L('Getting the camera ready…') : stage === 'checking' ? L('Checking…') : !tracking ? L('Look straight at the camera') : prompt}
             </b>
+            {stage === 'camera' && mode !== 'claim' ? <small className="jf-face" id="verifyFun">{funTx(funLangOf(L)).face}</small> : null}
             <span className={`kfv2-hint${hint ? ' on' : ''}`} id="verifyHint" data-hint={hint || ''}>
               {hint ? L(HINT_TEXT[hint]) : ' '}
             </span>
@@ -492,11 +494,12 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
 
       {stage === 'intro' && (
         <Panel L={L} onClose={close} icon="intro" id="verifyIntro"
-          lead={mode === 'signup' && props.invited ? L('Verify your face in 5 sec and the friend who invited you gets 10 Rings') : undefined}
+          lead={mode === 'signup' && props.invited ? L('Verify your face in 5 sec and the friend who invited you gets 10 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
           title={mode === 'claim' ? L('One quick step to get your prize') : props.nudge ? L('New: 5-second face check') : L('Verify in 5 seconds')}
           text={mode === 'claim' ? L('A 5-second face check keeps every prize one person, one account.')
             : props.nudge ? L('Do it once. It keeps your ✓ and your prizes safe.')
             : L('So your and your friends’ Rings count in full. Look at the camera, turn a little, blink.')}>
+          {mode === 'signup' || inJoinFlow() ? <JoinSteps lang={funLangOf(L)} at={2} id="verifySteps" /> : null}
           {inApp && <p className="kfv2-small kfv2-inapp" id="verifyInApp" role="note">{L('You’re in an app’s built-in browser, where the camera often doesn’t work. If it doesn’t start, open this page in Chrome (or Safari).')}</p>}
           {/* face-fixes 19 Nov: inside LINE, one tap opens this check in the phone's own browser (Instagram / TikTok: camGuard help) */}
           {inApp === 'line' && <button type="button" className="kfv2-2nd kfv2-out" id="verifyOpenOutside" disabled={leaving} onClick={() => void openOutside()}>{L('Open in browser')}</button>}

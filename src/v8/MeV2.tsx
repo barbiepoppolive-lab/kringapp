@@ -18,11 +18,13 @@ const T = {
   en: { since: 'since {0}', board: 'You’re #{0} this week', boardNo: 'Post a Reel to get on this week’s board', toPrize: '{0} Rings to a prize', prize: 'Win up to ฿1,600',
     rings: 'Rings this week', reels: 'Reels', friends: 'Friends', tasks: 'Today’s tasks', tasksN: '{0} of {1} done', tasksGo: 'Do them',
     first: 'Post your first Reel', firstP: 'A short clip of your Bangkok. Likes and saves become Rings.', firstBtn: 'Post a Reel', example: 'Like this one',
-    edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', settings: 'Settings', verified: 'Verified', saved: 'Saved' },
+    edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', settings: 'Settings', verified: 'Verified', saved: 'Saved',
+    invite: 'Invite a friend', inviteS: 'Earn Rings when they verify', post: 'Post a Reel', postS: 'Likes and saves become Rings' },
   th: { since: 'ตั้งแต่ {0}', board: 'คุณอยู่อันดับ {0} สัปดาห์นี้', boardNo: 'ลงรีลเพื่อขึ้นบอร์ดสัปดาห์นี้', toPrize: 'อีก {0} ริงได้รางวัล', prize: 'ลุ้นสูงสุด ฿1,600',
     rings: 'ริงสัปดาห์นี้', reels: 'รีล', friends: 'เพื่อน', tasks: 'ภารกิจวันนี้', tasksN: 'ทำแล้ว {0} จาก {1}', tasksGo: 'ไปทำเลย',
     first: 'ลงรีลแรกของคุณ', firstP: 'คลิปสั้นๆ จากกรุงเทพฯ ของคุณ ไลก์และเซฟกลายเป็นริง', firstBtn: 'ลงรีล', example: 'แบบนี้เลย',
-    edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้' },
+    edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้',
+    invite: 'ชวนเพื่อน', inviteS: 'ได้ริงเมื่อเพื่อนยืนยันหน้า', post: 'ลงรีล', postS: 'ไลก์และเซฟกลายเป็นริง' },
 };
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), s);
 const Ic = {
@@ -38,6 +40,7 @@ export interface MeV2Props {
   reelsSlot: React.ReactNode; lockSlot?: React.ReactNode; moreSlot?: React.ReactNode; installSlot?: React.ReactNode; unread?: boolean;
   onPost: () => void; onRanking: () => void; onTasks: () => void; onEdit: () => void; onShare: () => void; onCode: () => void;
   onSettings: () => void; onActivity: () => void; onHelp: () => void; onTraveller: () => void; onQa?: () => void; onFriends: () => void; onSaved: () => void;
+  /** funnel revamp (4 Dec): the next action for an active member, invite a friend for Rings */ onInvite?: () => void;
 }
 
 export function MeV2(p: MeV2Props) {
@@ -52,40 +55,45 @@ export function MeV2(p: MeV2Props) {
   const row = (id: string, label: string, on: () => void, dot = false) => (
     <button type="button" className="m2-row" id={id} onClick={on}><span>{label}{dot ? <i className="m2-dot" aria-hidden="true" /> : null}</span>{Ic.chev}</button>
   );
+  const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
+  const tasksOf = p.tasks && p.tasks.of > 0 ? p.tasks : null;
+  // funnel revamp (4 Dec, founder: "huge portrait, grey pills, opaque boxes"): a short hero where the photo melts into the Bangkok sky,
+  // this week's standing + the gold prize as the headline, three clean numbers, a slim tasks line and ONE clear next action. No boxes.
   return (
-    <div className="m2" id="meV2" lang={p.lang}>
-      <header className="m2-hero">
-        {p.p.photo ? <img className="m2-ph" src={p.p.photo} alt="" /> : <span className="m2-ph m2-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}
+    <div className="m2 m3" id="meV2" lang={p.lang} style={{ ['--m3-hid' as string]: `url('${base}media/board/skyline.jpg')` } as React.CSSProperties}>
+      <header className="m3-hero">
+        <span className="m3-sky" aria-hidden="true" style={{ backgroundImage: `url('${base}media/places/rv4-me-sky.jpg')` }} />
+        {p.p.photo ? <img className="m3-ph" src={p.p.photo} alt="" /> : <span className="m3-ph m3-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}
         <div className="m2-top">
           <span className="m2-inst">{p.installSlot}</span>
           <button type="button" className="m2-ic" aria-label={t.share} onClick={p.onShare}>{Ic.share}</button>
           <button type="button" className="m2-ic" id="meSettings" aria-label={t.settings} onClick={p.onSettings}>{Ic.gear}</button>
         </div>
-        <div className="m2-id">
+        <div className="m3-id">
           <h1>{p.p.first_name}{p.p.verified ? <span className="m2-v" title={t.verified}>{Ic.check}</span> : null}</h1>
-          <p>{sub}</p>
-          <div className="m2-quiet">
-            <button type="button" id="meEdit" onClick={p.onEdit}>{t.edit}</button>
-            <button type="button" id="meShareCard" onClick={p.onShare}>{t.share}</button>
-            <button type="button" id="meCode" onClick={p.onCode}>{t.code}</button>
-          </div>
+          <p className="m3-sub">{sub}</p>
+          <button type="button" className={`m3-board${me ? '' : ' none'}`} id="meBoard" onClick={me ? p.onRanking : p.onPost}>
+            <b>{me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo}</b>
+            <span className="m3-prize">{t.prize}{me && gap ? <small> · {fmt(t.toPrize, gap)}</small> : null}</span>
+          </button>
         </div>
       </header>
+      <div className="m3-quiet">
+        <button type="button" id="meEdit" onClick={p.onEdit}>{t.edit}</button>
+        <button type="button" id="meShareCard" onClick={p.onShare}>{t.share}</button>
+        <button type="button" id="meCode" onClick={p.onCode}>{t.code}</button>
+      </div>
       {p.lockSlot}
-      <button type="button" className={`m2-board${me ? '' : ' none'}`} id="meBoard" onClick={me ? p.onRanking : p.onPost}>
-        <span className="m2-bl"><b>{me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo}</b>{me && gap ? <small>{fmt(t.toPrize, gap)}</small> : null}</span>
-        <span className="m2-prize">{t.prize}</span>
-      </button>
-      <div className="m2-stats" role="list">
+      <div className="m3-stats" role="list">
         <button type="button" role="listitem" onClick={p.onRanking}><b>{weekRings}</b><span>{t.rings}</span></button>
         <div role="listitem"><b>{reels}</b><span>{t.reels}</span></div>
         <button type="button" role="listitem" onClick={p.onFriends}><b>{p.p.followers}</b><span>{t.friends}</span></button>
       </div>
-      {p.tasks && p.tasks.of > 0 ? (
-        <button type="button" className="m2-tasks" id="meTasks" onClick={p.onTasks}>
-          <span className="m2-dots" aria-hidden="true">{Array.from({ length: p.tasks.of }, (_, i) => <i key={i} className={i < p.tasks!.done ? 'on' : ''} />)}</span>
-          <span className="m2-tl"><b>{t.tasks}</b><small>{fmt(t.tasksN, p.tasks.done, p.tasks.of)}</small></span>
-          <span className="m2-go">{t.tasksGo}</span>
+      {tasksOf ? (
+        <button type="button" className="m3-tasks" id="meTasks" onClick={p.onTasks}>
+          <span className="m3-tl"><b>{t.tasks}</b><small>{fmt(t.tasksN, tasksOf.done, tasksOf.of)}</small></span>
+          <span className="m3-bar" aria-hidden="true">{Array.from({ length: tasksOf.of }, (_, i) => <i key={i} className={i < tasksOf.done ? 'on' : ''} />)}</span>
+          <span className="m3-go">{t.tasksGo}{Ic.chev}</span>
         </button>
       ) : null}
       {reels === 0 ? (
@@ -98,9 +106,14 @@ export function MeV2(p: MeV2Props) {
             <button type="button" className="m2-btn" id="mePostFirst" onClick={p.onPost}>{t.firstBtn}</button>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <div className="m3-next" id="meNext">
+          {p.onInvite ? <button type="button" className="m3-cta" id="meInvite" onClick={p.onInvite}><b>{t.invite}</b><small>{t.inviteS}</small></button> : null}
+          <button type="button" className={p.onInvite ? 'm3-cta2' : 'm3-cta'} id="mePost" onClick={p.onPost}><b>{t.post}</b>{p.onInvite ? null : <small>{t.postS}</small>}</button>
+        </div>
+      )}
       {reels === 0 ? null : <div className="m2-grid">{p.reelsSlot}</div>}
-      <nav className="m2-more" aria-label={t.more}>
+      <nav className="m2-more m3-more" aria-label={t.more}>
         {reels === 0 ? row('meSaved', t.saved, p.onSaved) : null}
         {row('meTrav', t.trav, p.onTraveller)}
         {p.onQa ? row('meQa', t.qa, p.onQa) : null}

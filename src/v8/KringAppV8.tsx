@@ -246,6 +246,7 @@ import { TravellerJoin, submitTravellerProof } from './V5Traveller';
 import { tcTx } from './travStrings';
 import { otpPending } from './V5Sheets';
 import { MeV2 } from './MeV2';
+import { JoinedMoment, markJoinFlow } from './onbFun';
 import { takeTotPick, stashTotPick, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
 import { tasksSet } from './V5Tasks';
 import { taskVote } from './v5Tasks';
@@ -2979,7 +2980,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [fhBusy, setFhBusy] = useState(false);
   /** 4 Dec: the first hello just went out (shown calmly on the result screen with the one prize line, instead of a toast) */
   const [fhSent, setFhSent] = useState<string | null>(null);
-  useEffect(() => { if (sheet !== 'verify') setFhSent(null); }, [sheet]);
+  useEffect(() => { if (sheet !== 'verify') { setFhSent(null); markJoinFlow(false); } }, [sheet]);
   const [fhAws, setFhAws] = useState(true);
   const fhBody = (n: string) => Lf('Hi {0}! 👋 Hi from Kring.', inviterShort(n));
   /** the queued first hello goes out (the server still refuses it before the face check: then it simply waits) */
@@ -3025,7 +3026,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     queueHello({ id: t.id, name: t.name, photo: t.photo, body: fhBody(t.name) });
     setFhOpen(false);
     if (!unvRef.current) { setFhBusy(true); void flushHello().finally(() => setFhBusy(false)); return; }
-    setVerifyMode('me'); setSheet('verify');
+    markJoinFlow(true); setVerifyMode('me'); setSheet('verify');
   };
   /** Re-prompt at the moment it matters (opening People, tapping to message someone), never on a timer. Once per app session. */
   // People tab Variant B (29 Nov): the one-time "Help the right people find you" prompt (gender + Open to) REPLACES the old
@@ -5176,7 +5177,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onJoin={(via) => { if (via === 'email') { setTwinJoin(null); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
         ) : null}
         {fhSent && sheet === 'verify' ? (
-          <div className="ob-sent" id="helloSent" role="status" lang={lang}><b>{f1(onbV2(lang).sentH, fhSent)}</b><span>{onbV2(lang).prize}</span></div>
+          <JoinedMoment lang={lang} sent={f1(onbV2(lang).sentH, fhSent)} prize={onbV2(lang).prize} />
         ) : null}
         {travJoin && !signedIn ? (
           <TravellerJoin lang={lang} lineOn={travGo.lineOn} googleOn={travGo.goog} onClose={() => setTravJoin(false)}
@@ -5314,7 +5315,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet} isHost={!!ivHost} tot={ivHost ? totPub : null} onTotPick={totPick} onTravel={() => setTravJoin(true)} onEscape={() => openEscape('signin')} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
+            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet} isHost={!!ivHost} tot={totPub} onTotPick={totPick}
+              peek={feedItems.filter((f) => f.poster && !f.reelPending).map((f) => f.poster as string).filter((u, i, a) => a.indexOf(u) === i).slice(0, 5)} onTravel={() => setTravJoin(true)} onEscape={() => openEscape('signin')} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
           ) : tab === 'feed' ? (
@@ -6183,7 +6185,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onTraveller={() => { setTravDeep(true); setSheet('v5card'); }}
               onQa={() => { setBuildStart('pb_qa'); setBuildOpen(true); }}
               onFriends={() => { if (meProfile) openFollowList(meProfile, 'followers'); }}
-              onSaved={() => { setSheet('savedreels'); void kxLoadSaved(); }} />
+              onSaved={() => { setSheet('savedreels'); void kxLoadSaved(); }}
+              onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))} />
           ) : live && signedIn && v5Card && meProfile ? (
             <MeView
               L={L}

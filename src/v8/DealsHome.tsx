@@ -399,7 +399,7 @@ export function DealsHome(props: DealsHomeProps) {
   };
   const scamN = live.length;
 
-  const sheetBody = sel === 'kit' ? <div className="dh-kitin"><TripKit {...props} onAskDeal={props.onAskDeal ? askDeal : undefined} sheet /></div>
+  const sheetBody = sel === 'kit' ? <div className="dh-kitin"><TripKit {...props} onAskDeal={props.onAskDeal ? askDeal : undefined} onOpenDeal={(id) => setSel(id)} sheet /></div>
     : sel.startsWith('ev:') ? evSheet(sel.slice(3))
     : sel === 'air' ? airSheet() : sel === 'drinks' ? drinksSheet() : sel === 'stay' ? staySheet()
     : sel === 'price' ? priceSheet() : sel === 'scam' ? scamSheet() : sel === 'local' ? localSheet()

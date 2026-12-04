@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import './tripKit.css';
-import { KIT, LOCAL_DEALS, STAGES, demoDates, demoHasDates, kitDemo, stageNow, testHost, validDates, type KitCard, type Lt, type Stage, type TripDates } from './tripKit';
+import { KIT, LOCAL_TILES, couponLine, STAGES, demoDates, demoHasDates, kitDemo, stageNow, testHost, validDates, type KitCard, type Lt, type Stage, type TripDates } from './tripKit';
 import { STAY_DAYS, stayInfo } from './dealsLocals';
 import { subIdFor, withSubId } from './affiliateSubId';
 import { v5Coupons, v5TripDatesClear, v5TripDatesGet, v5TripDatesSet, type V5Coupon } from './v5Live';
@@ -25,7 +25,7 @@ const U = {
   share: { en: 'Send this kit to your travel buddy', th: 'ส่งชุดนี้ให้เพื่อนร่วมทริป' },
   disc: { en: 'Kring may earn a commission. It never changes your price.', th: 'กริ๊ง! อาจได้ค่าคอมมิชชัน ราคาของคุณไม่เปลี่ยน' },
   sos: { en: 'Tourist police 1155 · Ambulance 1669', th: 'ตำรวจท่องเที่ยว 1155 · รถพยาบาล 1669' },
-  title: { en: 'Your Bangkok trip kit', th: 'ชุดทริปกรุงเทพฯ ของคุณ' },
+  title: { en: 'Your Bangkok trip kit', th: 'ชุดทริปกรุงเทพฯ ของคุณ' }, copyCode: { en: 'Copy code', th: 'คัดลอกโค้ด' },
 } satisfies Record<string, Lt>;
 
 const IC: Record<string, JSX.Element> = {
@@ -45,7 +45,8 @@ const lsGet = (k: string): string | null => { try { return localStorage.getItem(
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
 export interface TripKitProps { lang: string; memberNo?: number | null; signedIn: boolean; isLocal: boolean; onAsk: (hello: string) => void; onShare: () => void; sheet?: boolean;
-  /** one tap: send this deal's question to 3 locals (4 Dec). Without it the old People hand-off is used. */ onAskDeal?: (deal: string, text: string) => void; asked?: Record<string, AskState> }
+  /** one tap: send this deal's question to 3 locals (4 Dec). Without it the old People hand-off is used. */ onAskDeal?: (deal: string, text: string) => void; asked?: Record<string, AskState>;
+  /** funnel revamp (4 Dec): a Bangkok-deal tile opens that deal's full sheet (long package text lives there, not on the tile) */ onOpenDeal?: (id: string) => void }
 
 export function TripKit(props: TripKitProps) {
   const th = props.lang === 'th';
@@ -73,7 +74,6 @@ export function TripKit(props: TripKitProps) {
     return () => { on = false; };
   }, [props.signedIn, demo]);
 
-  const local = props.isLocal || demo === 'local';
   const actionable = useMemo(() => KIT.filter((c) => !c.soon), []);
   const nDone = actionable.filter((c) => done.includes(c.id)).length;
   const cur = dates ? stageNow(dates) : null;
@@ -90,7 +90,7 @@ export function TripKit(props: TripKitProps) {
   const rowsFor = (k: { service_key: string; provider: string }) => coupons.filter((c) => c.service_key === k.service_key && c.provider === k.provider);
   const chip = (r: V5Coupon) => r.code ? (
     <button key={r.id} type="button" className="tk-chip" onClick={() => copy(r.code!)} aria-label={`${tx(U.copy)} ${r.code}`}>
-      <b>{r.code}</b><span lang={th ? 'th' : undefined}>{copied === r.code ? tx(U.copied) : (th ? r.deal_th : r.saving_text_en || r.deal_en)}</span>
+      <b>{r.code}</b><span lang={th ? 'th' : undefined}>{copied === r.code ? tx(U.copied) : couponLine(r, th)}</span>
     </button>
   ) : null;
 
@@ -145,15 +145,36 @@ export function TripKit(props: TripKitProps) {
     );
   };
 
-  const localRows = LOCAL_DEALS.flatMap(rowsFor);
+  const tiles = LOCAL_TILES.flatMap((t) => { const r = rowsFor(t).find((x) => !t.code || x.code === t.code); return r ? [{ t, r }] : []; });
   const stay = stayInfo(dates);
   const daysTo = dates ? Math.round((Date.parse(dates.arrive + 'T00:00:00Z') - Date.now()) / 864e5) : 0;
   return (
     <section className="tk" id="tripKit" aria-label={tx(U.title)}>
       <div className="tk-strip">
-        <span className="tk-prog">{tx(U.kit)} <b>{nDone} {tx(U.of)} {actionable.length}</b> {tx(U.ready)}</span>
+        <h3 className="tk-title" lang={th ? 'th' : undefined}>{tx(U.title)}</h3>
+        <span className="tk-prog" lang={th ? 'th' : undefined}><b>{nDone}/{actionable.length}</b> {tx(U.ready)}</span>
       </div>
       <div className="tk-bar" aria-hidden="true"><i style={{ width: `${Math.round((nDone / actionable.length) * 100)}%` }} /></div>
+
+      {tiles.length ? (
+        <section className="tk-deals" aria-label={tx(U.bkk)}>
+          <h4 className="tk-dh" lang={th ? 'th' : undefined}>{tx(U.bkk)}</h4>
+          <div className="tk-rail" role="list">
+            {tiles.map(({ t, r }) => {
+              const tap = () => { if (t.open && props.onOpenDeal) props.onOpenDeal(t.open); else if (r.code) copy(r.code); else if (r.source_url) { try { window.open(r.source_url, '_blank', 'noopener'); } catch { /* blocked */ } } };
+              return (
+                <div key={r.id} role="listitem" className="tk-tile" style={{ backgroundImage: `url('${base}media/trip/${t.photo}.webp')` }}>
+                  <button type="button" className="tk-open" aria-label={tx(t.line)} onClick={tap} />
+                  <span className="tk-price" lang={th ? 'th' : undefined}>{tx(t.chip)}</span>
+                  <span className="tk-tl1" lang={th ? 'th' : undefined}>{tx(t.line)}</span>
+                  {r.code ? <button type="button" className={`tk-cc${copied === r.code ? ' ok' : ''}`} onClick={() => copy(r.code!)} aria-label={`${tx(U.copy)} ${r.code}`}>
+                    <b>{copied === r.code ? tx(U.copied) : r.code.length > 10 ? tx(U.copyCode) : r.code}</b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" /></svg></button> : null}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       {askDates ? (
         <div className="tk-dates">
@@ -172,20 +193,6 @@ export function TripKit(props: TripKitProps) {
           <button type="button" className="tk-skip" onClick={change}>{tx(U.change)}</button></p>
       ) : null}
 
-      {local ? (
-        <div className="tk-local">
-          <button type="button" className="tk-sh" aria-expanded={open.local ?? true} onClick={() => setOpen((o) => ({ ...o, local: !(o.local ?? true) }))}>
-            <i className="tk-dot" /><span className="tk-sn" lang={th ? 'th' : undefined}>{tx(U.bkk)}</span><span className="tk-sc">{(open.local ?? true) ? '⌃' : '⌄'}</span>
-          </button>
-          {(open.local ?? true) ? localRows.map((r) => (
-            <div key={r.id} className="tk-lrow">
-              <span className="tk-lp">{r.provider}</span>
-              {r.code ? <div className="tk-codes">{chip(r)}</div> : <span className="tk-ld" lang={th ? 'th' : undefined}>{th ? r.deal_th : r.deal_en}</span>}
-            </div>
-          )) : null}
-        </div>
-      ) : null}
-
       <div className="tk-tl">
         {STAGES.map((s) => {
           const d = stageDone(s.id); const o = isOpen(s.id);
@@ -201,7 +208,7 @@ export function TripKit(props: TripKitProps) {
         })}
       </div>
 
-      <button type="button" className="tk-share" onClick={props.onShare}>{tx(U.share)}</button>
+      <button type="button" className="tk-share" onClick={props.onShare}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>{tx(U.share)}</button>
       {props.sheet ? null : <>
       <p className="tk-foot" lang={th ? 'th' : undefined}>
         <a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a>

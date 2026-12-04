@@ -8,7 +8,7 @@ import { kxHostCard, kxMeetFaces, kxRefCard, type KxHost, type KxMeet } from './
 import { signReelPaths } from './v5Reel';
 import { v5Client } from './v5Live';
 /** The test site is any host that is not kringapp.com. */
-const testHost = (): boolean => { try { return !/(^|\.)kringapp\.com$/.test(location.hostname); } catch { return false; } };
+const testHost = (): boolean => { try { if (localStorage.getItem('kr8_qa_live') === '1') return false; return !/(^|\.)kringapp\.com$/.test(location.hostname); } catch { return false; } };
 
 export interface HostLanding { inviter: Inviter; bg: HostBg; ref: string; postId: string | null }
 /** Stable number per phone, so the same visitor sees the same host (and hosts rotate across visitors). */
