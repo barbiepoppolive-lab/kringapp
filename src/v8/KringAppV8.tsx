@@ -6336,7 +6336,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onSaved={() => { setSheet('savedreels'); void kxLoadSaved(); }}
               onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))}
               onPrizes={adminView ? undefined : openMyPrizes}
-              orbSlot={r10On && !adminView ? (
+              orbSlot={r10On && !adminView && (kxWeek || kxWeekRank !== null) ? (   /* 5 Dec: no "Post to join" orb before the week has loaded */
                 <LeaderOrb lang={lang} verified={!!(meProfile?.verified || v5Card.verified)} rank={kxWeek?.gap?.rank ?? kxWeekRank ?? null} connRank={connMe?.me.n ? connMe.me.rank : null}
                   wFill={orbWeekFill(kxWeek)} cFill={orbConnFill(connMe)}
                   need={kxWeek?.gap?.target?.need ?? null} nextRank={kxWeek?.gap?.target?.rank ?? null} state={kxWeek?.gap?.state ?? null}

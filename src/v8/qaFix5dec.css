@@ -7,13 +7,13 @@
 .v8-app-root .go-snd, .v8-app-root .go-snd.has-hint { right: calc(env(safe-area-inset-right, 0px) + 66px); }
 
 /* #7: weekly board on short screens (usePodiumFit adds bx-tight only when the podium would still meet the pinned card) */
-.v8-app-root .bx.rv5.bx-tight .bx-img { width: 52px; height: 52px; }
-.v8-app-root .bx.rv5.bx-tight .bx-pc.p1 .bx-img { width: 64px; height: 64px; }
-.v8-app-root .bx.rv5.bx-tight .bx-ph { padding-top: 10px; margin-bottom: 8px; }
-.v8-app-root .bx.rv5.bx-tight .bx-pc.p1 .bx-ph { padding-top: 14px; }
-.v8-app-root .bx.rv5.bx-tight .bx-pc { padding-bottom: 6px; }
-.v8-app-root .bx.rv5.bx-tight .bx-pc.p1 { padding-bottom: 12px; }
-.v8-app-root .bx.rv5.bx-tight .bx-pc.p1 .bx-beam { top: 40px; }
+.v8-app-root .bx.rv5[data-fit-tight] .bx-img { width: 52px; height: 52px; }
+.v8-app-root .bx.rv5[data-fit-tight] .bx-pc.p1 .bx-img { width: 64px; height: 64px; }
+.v8-app-root .bx.rv5[data-fit-tight] .bx-ph { padding-top: 10px; margin-bottom: 8px; }
+.v8-app-root .bx.rv5[data-fit-tight] .bx-pc.p1 .bx-ph { padding-top: 14px; }
+.v8-app-root .bx.rv5[data-fit-tight] .bx-pc { padding-bottom: 6px; }
+.v8-app-root .bx.rv5[data-fit-tight] .bx-pc.p1 { padding-bottom: 12px; }
+.v8-app-root .bx.rv5[data-fit-tight] .bx-pc.p1 .bx-beam { top: 40px; }
 
 /* #26: two quick taps on a button never zoom the page (the feed already blocks it) */
 .v8-app-root button, .v8-app-root [role="button"], .v8-app-root [role="tab"], .v8-app-root a, .v8-app-root label { touch-action: manipulation; }
@@ -40,3 +40,16 @@
 
 /* Android #28: "Bangkok is voting" / "คนกรุงเทพฯ กำลังโหวต" never leaves a lone word on its own line */
 .t2-meta, .t2-under-r > span { white-space: nowrap; }
+
+/* iPhone #19: Daily bonuses sheet — "Got it" stays pinned at the bottom of the sheet on short screens (the list scrolls) */
+.v8-app-root .r10-sheet.r10-hw .r10-main#hwOk { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -14px 18px rgba(16,14,30,.9); }
+
+/* iPhone #28: Me "Edit profile · Share card · My code" get a 44 pt tap area (same look) */
+.v8-app-root .m3-quiet button { position: relative; }
+.v8-app-root .m3-quiet button::after { content: ''; position: absolute; left: -8px; right: -8px; top: -8px; bottom: -8px; }
+
+/* iPhone #18: as a Home Screen app, content scrolling under the clock / battery gets a soft dark strip behind them (not on the Feed's Reels) */
+@media (display-mode: standalone) {
+  .v8-app-root:not(:has(#s-feed.active))::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); z-index: 69; pointer-events: none;
+    background: rgba(11, 10, 18, .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+}

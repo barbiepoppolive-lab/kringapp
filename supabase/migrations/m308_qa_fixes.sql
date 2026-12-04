@@ -1,7 +1,25 @@
--- m309 (5 Dec, overnight iPhone QA #15): Thai mode showed English place names on Reels ("Central Park Rama II · Bang Khun Thian").
+-- m308 (5 Dec, qa-fixes-5dec): two parts. Part 1 = kr8_reel_author (iPhone QA #9). Part 2 = Thai place names (iPhone QA #15).
+-- m308 (5 Dec, overnight iPhone QA #9): a signed-out visitor taps a member's name or photo on a Reel → that member's public card.
+-- kr8_feed_ranked keeps author ids away from signed-out phones; this answers for ONE Reel at a time: the author of a visible,
+-- approved Reel (the same member kr8_profile already shows to visitors). Nothing else is returned. Read only.
+create or replace function public.kr8_reel_author(p_post uuid)
+returns uuid
+language sql stable security definer
+set search_path = public, pg_temp
+as $$
+  select p.author
+  from public.kr8_posts p
+  join public.kr8_members m on m.user_id = p.author
+  where p.id = p_post and p.kind = 'reel' and not p.hidden and p.status = 'approved'
+  limit 1
+$$;
+revoke all on function public.kr8_reel_author(uuid) from public;
+grant execute on function public.kr8_reel_author(uuid) to anon, authenticated;
+
+-- m308 (5 Dec, overnight iPhone QA #15): Thai mode showed English place names on Reels ("Central Park Rama II · Bang Khun Thian").
 -- Thai names for the places members tag on Reels that had none (well-known public places only; shop / cafe / hotel brand names stay
 -- as written). Only fills an EMPTY name_th, and only when name_en is still the one listed here (a renamed place is left alone).
--- Data only, no function change. Undo: m309_place_names_th_UNDO.sql (empties exactly these again).
+-- Data only, no function change. Undo: m308_place_names_th_UNDO.sql (empties exactly these again).
 update public.kr8_places p set name_th = v.th
 from (values
   ('f7510c55-839a-49d9-8157-1f6a57d824b5'::uuid, 'Amphawa', 'อัมพวา'),

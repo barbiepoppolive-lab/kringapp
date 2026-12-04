@@ -78,7 +78,8 @@ export function V5ReelVideo({ src, poster, label, pending, onViewed, first, soun
   }, []);
   // M (15 Nov): only the Reel on screen and the one next to it load their video; the rest show their poster and download nothing
   const boxRef = useRef<HTMLDivElement>(null);
-  const [nearRaw, setNear] = useState(!!first);   // the first Reel shows its poster on the very first paint (no dark frame)
+  const [nearRaw, setNear] = useState(!!first);
+  const [posterNear, setPosterNear] = useState(!!first);   // the first Reel shows its poster on the very first paint (no dark frame)
   const [hold, setHold] = useState(held);
   useEffect(() => {
     const on = () => setHold(held);
@@ -108,8 +109,11 @@ export function V5ReelVideo({ src, poster, label, pending, onViewed, first, soun
     const el = boxRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return; }
     const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '100% 0px 100% 0px', threshold: 0 });
+    // 5 Dec (iPhone #21 / Android #15): the poster picture (not the video) is ready 2 Reels ahead, so a fast swipe never lands on black
+    const io2 = new IntersectionObserver(([e]) => { if (e.isIntersecting) setPosterNear(true); }, { rootMargin: '250% 0px 250% 0px', threshold: 0 });
+    io2.observe(el);
     io.observe(el);
-    return () => io.disconnect();
+    return () => { io.disconnect(); io2.disconnect(); };
   }, []);
   useEffect(() => {
     const v = ref.current;
@@ -161,7 +165,7 @@ export function V5ReelVideo({ src, poster, label, pending, onViewed, first, soun
   }, [src, near]);
   return (
     // 17 Nov (K-003): the poster is also the stage's background, so iPhone Safari never shows a blank dark Reel before the first frame
-    <div className="bg reel-bg" ref={boxRef} style={show && poster ? { backgroundImage: `url('${poster}')` } : undefined}>
+    <div className="bg reel-bg" ref={boxRef} style={(show || (posterNear && !hold)) && poster ? { backgroundImage: `url('${poster}')` } : undefined}>
       <video
         ref={ref}
         className="reel-video"

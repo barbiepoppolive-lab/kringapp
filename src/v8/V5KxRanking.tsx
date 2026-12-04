@@ -71,7 +71,7 @@ export const HOW_RINGS = 'Bangkok’s best Reels, chosen by the people who love 
 /**
  * 5 Dec (iPhone QA #7): on short screens the #2 / #3 prizes (฿550, ฿400) sat half under the pinned "You're #1" card. The podium now
  * fits above the pinned card on first look, for any rank, at any width: the space above the podium shrinks first, and if that is
- * not enough (iPhone SE in Safari) the podium goes compact (bx-tight: smaller photos). Measured, so the pinned card's real height
+ * not enough (iPhone SE in Safari) the podium goes compact (data-fit-tight: smaller photos). Measured, so the pinned card's real height
  * (one or two lines, EN or TH) always counts.
  */
 export function usePodiumFit(tab: number, ready: boolean): void {
@@ -84,31 +84,35 @@ export function usePodiumFit(tab: number, ready: boolean): void {
       const top = page.getBoundingClientRect().top - page.scrollTop;
       const pz = [...pod.querySelectorAll('.bx-pz:not(.none), .bx-r, .bx-nm')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom - top), 0);
       const card = [...pin.children].find((c) => c.getBoundingClientRect().height > 0 && getComputedStyle(c).visibility !== 'hidden');
-      const pinTop = (card || pin).getBoundingClientRect().top;
+      const pinTop = (card || pin).getBoundingClientRect().top - page.getBoundingClientRect().top;
       return pz + 8 - pinTop;
     };
+    const baseOf = () => { const keep = pod.style.paddingTop; pod.style.paddingTop = ''; const b = parseFloat(getComputedStyle(pod).paddingTop) || 0; pod.style.paddingTop = keep; return b; };
+    let base = -1;
     const fit = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        pod.style.paddingTop = '';
-        page.classList.remove('bx-tight');
-        const base = parseFloat(getComputedStyle(pod).paddingTop) || 0;
-        let o = over();
-        if (o <= 0) return;
-        pod.style.paddingTop = `${Math.max(8, base - o)}px`;
-        o = over();
-        if (o <= 0) return;
-        page.classList.add('bx-tight');
-        pod.style.paddingTop = '';
-        const b2 = parseFloat(getComputedStyle(pod).paddingTop) || 0;
-        pod.style.paddingTop = `${Math.max(4, b2 - over())}px`;
+        if (!pod.isConnected) return;
+        if (base < 0) base = baseOf();
+        const cur = pod.style.paddingTop ? parseFloat(pod.style.paddingTop) : base;
+        const o = over();
+        if (o > 0) {
+          const next = Math.max(8, cur - o);
+          pod.style.paddingTop = `${next}px`;
+          if (next <= 8 && over() > 0 && !page.dataset.fitTight) { page.dataset.fitTight = '1'; base = baseOf(); fit(); }
+        } else if (o < -16 && cur < base) {
+          pod.style.paddingTop = `${Math.min(base, cur + (-o - 8))}px`;   // more room again (e.g. the pinned card got shorter)
+        }
       });
     };
     const ro = new ResizeObserver(fit);
     ro.observe(pin); pod.querySelectorAll('.bx-pc').forEach((e) => ro.observe(e));
+    const mo = new MutationObserver(fit);   // re-renders (data, photos, the pinned line) re-check too
+    mo.observe(pin, { childList: true, subtree: true }); mo.observe(pod, { childList: true, subtree: true });
     window.addEventListener('resize', fit);
     fit();
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', fit); pod.style.paddingTop = ''; page.classList.remove('bx-tight'); };
+    const ts = [400, 1200, 3000, 6000].map((ms) => window.setTimeout(fit, ms));
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); ts.forEach((t) => window.clearTimeout(t)); window.removeEventListener('resize', fit); pod.style.paddingTop = ''; delete page.dataset.fitTight; };
   }, [tab, ready]);
 }
 

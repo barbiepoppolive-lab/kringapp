@@ -594,7 +594,7 @@ export function V5MintSheet(props: {
             still gets age_ok and the agreement is still logged as 'signup' (kr8_agree_terms). Full text is behind the two links. */}
         {isNew && (
           <label className="kx-age kx-terms">
-            <input type="checkbox" id="v5TermsOk" checked={ageOk && termsOk} onChange={(e) => { setAgeOk(e.target.checked); setTermsOk(e.target.checked); }} />
+            <input type="checkbox" id="v5TermsOk" checked={ageOk && termsOk} onChange={(e) => { setAgeOk(e.target.checked); setTermsOk(e.target.checked); if (e.target.checked) setNotice(''); /* Android QA #22: the 18+ line goes once ticked */ }} />
             <span id="v5CardTerms"><CardConsentText L={L} /></span>
           </label>
         )}

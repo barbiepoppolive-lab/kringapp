@@ -1031,7 +1031,7 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Add interests': 'เพิ่มความสนใจ',
     'Edit': 'แก้ไข',
     'Allow camera to film': 'อนุญาตกล้องเพื่อถ่ายคลิป',
-    'Film your Reel right here. Kring only uses the camera while this screen is open.': 'ถ่ายรีลได้ที่นี่เลย กริ๊ง! ใช้กล้องเฉพาะตอนเปิดหน้านี้เท่านั้น',
+    'Film your Reel right here. Kring only uses the camera while this screen is open.': 'ถ่ายรีลได้ที่นี่เลย กริ๊ง! ใช้กล้อง\u00a0เฉพาะตอน\u2060เปิดหน้านี้\u2060เท่านั้น',
     'Camera is off for kringapp.com. Turn it on in your browser settings, or pick a clip.': 'กล้องของ kringapp.com ถูกปิดอยู่ เปิดได้ในการตั้งค่าเบราว์เซอร์ หรือเลือกคลิปแทน',
     'Tap for sound 🔊': 'แตะเพื่อเปิดเสียง 🔊',
     // 0184: followers / following privacy

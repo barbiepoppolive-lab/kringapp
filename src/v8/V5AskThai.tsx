@@ -202,7 +202,7 @@ const Post: React.FC<{ q: AskQuestion; L: LFn; onOpen: () => void; onAnswer: () 
         </div>
     )}
     <div className="at-tw-f">
-      <button type="button" className={`rva-vote${q.myVote === 1 ? ' on' : ''}`} aria-label={`${fmtCount(q.score)} ${L('Upvote')}`} aria-pressed={q.myVote === 1} onClick={() => onVote(1)}><Ic d={IC.up} s={18} />{fmtCount(q.score)}</button>
+      <button type="button" className={`rva-vote${q.myVote === 1 ? ' on' : ''}`} aria-label={`${fmtCount(q.score)} ${L('Upvote')}`} aria-pressed={q.myVote === 1} onClick={() => onVote(1)}><Ic d={IC.up} s={18} />{q.score > 0 ? fmtCount(q.score) : null /* Android QA #27: no "0" */}</button>
       <button type="button" className="rva-cnt" aria-label={`${fmtCount(q.answers)} ${L('Answers')}`} onClick={onOpen}>{q.answers === 1 ? L('1 answer') : L('{0} answers').replace('{0}', fmtCount(q.answers))}</button>
       <button type="button" className="rva-share" aria-label={L('Share')} onClick={onShare}><Ic d={IC.share} s={17} /></button>
       <button type="button" className="rva-ans" data-ask-answer={q.id} onClick={onAnswer}>{L('Answer')}</button>
@@ -215,7 +215,7 @@ const Post: React.FC<{ q: AskQuestion; L: LFn; onOpen: () => void; onAnswer: () 
 const VoteRow: React.FC<{ L: LFn; score: number; my: -1 | 0 | 1; onVote: (v: -1 | 1) => void; hot?: boolean }> = ({ L, score, my, onVote, hot }) => (
   <span className={`at-votes${my ? ' voted' : ''}${hot ? ' hot' : ''}`}>
     <button type="button" className={my === 1 ? 'on' : ''} aria-label={L('Upvote')} aria-pressed={my === 1} onClick={() => onVote(1)}>▲</button>
-    <b>{fmtCount(score)}</b>
+    <b>{score !== 0 ? fmtCount(score) : ''}</b>
     <button type="button" className={my === -1 ? 'on' : ''} aria-label={L('Downvote')} aria-pressed={my === -1} onClick={() => onVote(-1)}>▼</button>
   </span>
 );

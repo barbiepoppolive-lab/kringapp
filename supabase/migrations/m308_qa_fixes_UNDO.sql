@@ -1,4 +1,7 @@
--- UNDO m309: empties the Thai names m309 filled (only where they are still exactly the m309 text).
+-- UNDO m308 (5 Dec): the app falls back to the small card built from the Reel itself (name, area, languages; Say hi → sign in).
+drop function if exists public.kr8_reel_author(uuid);
+
+-- UNDO m308: empties the Thai names m308 filled (only where they are still exactly the m308 text).
 update public.kr8_places p set name_th = null
 from (values
   ('f7510c55-839a-49d9-8157-1f6a57d824b5'::uuid, 'Amphawa', 'อัมพวา'),
