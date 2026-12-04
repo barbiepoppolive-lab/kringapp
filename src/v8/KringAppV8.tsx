@@ -4008,7 +4008,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
   };
   /** 5 Dec (iPhone QA #9): a name / photo on a Reel opens that member's card for everyone. A visitor's feed has no author ids,
-   *  so the one Reel's author is asked for (m306); before m306, a small card from what the Reel shows (Say hi there asks to sign in). */
+   *  so the one Reel's author is asked for (m308); before m308, a small card from what the Reel shows (Say hi there asks to sign in). */
   const openAuthor = async (p: V8FeedItem) => {
     const aid = (p as V5FeedItem).authorId;
     if (aid) { void openProfile(aid); return; }
@@ -5642,7 +5642,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                           <>
                           <button type="button" className="reel-pin" data-act="place" data-place-chip={kp.id} onClick={(e) => { e.stopPropagation(); kxOpenPlace(kp.id, { name_en: kp.name_en, name_th: kp.name_th, area: kp.area }, true); }}>
                             {/* polish #12: one language per pin (Thai UI: Thai name · Thai area; a place with no Thai name stays all English) */}
-                            <RvPin /><b>{lang === 'th' && kp.name_th ? kp.name_th : kp.name_en}</b>{kp.area ? <span> · {lang === 'th' && !kp.name_th ? kp.area : kxArea(lang, kp.area, L)}</span> : null}
+                            <RvPin /><b>{lang === 'th' && kp.name_th ? kp.name_th : kp.name_en}</b>{kp.area ? <span> · {kxArea(lang, kp.area, L) /* 5 Dec (iPhone QA #15): the area is always in the app language */}</span> : null}
                           </button>
                           {kp2 ? (
                             <button type="button" className="reel-pin more" data-act="place" data-place-chip={kp2.id}
@@ -5655,7 +5655,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         );
                         if (p.place) return (
                           <button type="button" className="reel-pin" data-act="place" aria-label={`${p.place.name} · ${L('See place')}`} onClick={(e) => { e.stopPropagation(); openReelPlace(p.place!); }}>
-                            <RvPin /><b>{lang === 'th' && p.place.nameTh ? p.place.nameTh : p.place.name}</b>{p.area ? <span> · {lang === 'th' && !p.place.nameTh ? p.area : kxArea(lang, p.area, L)}</span> : null}
+                            <RvPin /><b>{lang === 'th' && p.place.nameTh ? p.place.nameTh : p.place.name}</b>{p.area ? <span> · {kxArea(lang, p.area, L)}</span> : null}
                           </button>
                         );
                         return p.area ? <span className="reel-pin area" data-act="area"><RvPin /><b>{kxArea(lang, p.area, L)}</b></span> : null;

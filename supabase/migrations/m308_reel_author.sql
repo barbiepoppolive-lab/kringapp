@@ -1,4 +1,4 @@
--- m306 (5 Dec, overnight iPhone QA #9): a signed-out visitor taps a member's name or photo on a Reel → that member's public card.
+-- m308 (5 Dec, overnight iPhone QA #9): a signed-out visitor taps a member's name or photo on a Reel → that member's public card.
 -- kr8_feed_ranked keeps author ids away from signed-out phones; this answers for ONE Reel at a time: the author of a visible,
 -- approved Reel (the same member kr8_profile already shows to visitors). Nothing else is returned. Read only.
 create or replace function public.kr8_reel_author(p_post uuid)

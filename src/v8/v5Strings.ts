@@ -1490,5 +1490,12 @@ export const KX_AREA_TH: Record<string, string> = {
   'Huai Khwang': 'ห้วยขวาง', 'Bang Phlat': 'บางพลัด', Watthana: 'วัฒนา', 'Phra Nakhon': 'พระนคร', 'Phra Pradaeng': 'พระประแดง', 'Bangkok Yai': 'บางกอกใหญ่',
   'Pom Prap Sattru Phai': 'ป้อมปราบศัตรูพ่าย', 'Bang Kho Laem': 'บางคอแหลม', Ratchathewi: 'ราชเทวี', Prawet: 'ประเวศ', 'Bangkok Noi': 'บางกอกน้อย', 'Thon Buri': 'ธนบุรี',
   'Phasi Charoen': 'ภาษีเจริญ', 'Outside Bangkok': 'นอกกรุงเทพฯ',
+  // 5 Dec (iPhone QA #15): every Bangkok district, so a Reel's place line is all Thai in Thai mode
+  'Bang Khun Thian': 'บางขุนเทียน', 'Khan Na Yao': 'คันนายาว', 'Bang Kapi': 'บางกะปิ', 'Bang Khae': 'บางแค', Sathon: 'สาทร', 'Yan Nawa': 'ยานนาวา',
+  'Lak Si': 'หลักสี่', 'Bang Khen': 'บางเขน', 'Bueng Kum': 'บึงกุ่ม', 'Lat Krabang': 'ลาดกระบัง', 'Suan Luang': 'สวนหลวง', Dusit: 'ดุสิต',
+  'Din Daeng': 'ดินแดง', 'Bang Sue': 'บางซื่อ', 'Lat Phrao': 'ลาดพร้าว', 'Wang Thonglang': 'วังทองหลาง', 'Bang Na': 'บางนา', 'Phra Khanong': 'พระโขนง',
+  'Min Buri': 'มีนบุรี', 'Nong Chok': 'หนองจอก', 'Khlong Sam Wa': 'คลองสามวา', 'Sai Mai': 'สายไหม', 'Don Mueang': 'ดอนเมือง', 'Taling Chan': 'ตลิ่งชัน',
+  'Thawi Watthana': 'ทวีวัฒนา', 'Nong Khaem': 'หนองแขม', 'Bang Bon': 'บางบอน', 'Rat Burana': 'ราษฎร์บูรณะ', 'Thung Khru': 'ทุ่งครุ', 'Chom Thong': 'จอมทอง',
+  'Saphan Sung': 'สะพานสูง', 'Bang Phli': 'บางพลี', 'Bang Kruai': 'บางกรวย', Nonthaburi: 'นนทบุรี', 'Samut Prakan': 'สมุทรปราการ', 'Pak Kret': 'ปากเกร็ด',
 };
 export const kxArea = (lang: string, a: string | null | undefined, L: (en: string) => string) => (!a ? '' : lang === 'th' ? KX_AREA_TH[a] || L(a) : L(a));
