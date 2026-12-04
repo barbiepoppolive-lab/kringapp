@@ -231,7 +231,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
           {!googleHere() && v5LineOn() && <p id="v5OrEmail" style={{ ...smallStyle, textAlign: 'center' }}>{L('We’ll email you a 6-digit sign-in code')}</p>}
           {/* 4 Dec (visual audit bug 31): an email problem shows right under the box, in a slot that is always there (the sheet never jumps) */}
           <div className="si-slot">
-            <input autoFocus={emailOpen} type="email" inputMode="email" autoComplete="email" className={`hi-box${emailBad ? ' si-bad' : ''}`} id="v5Email" style={{ marginBottom: 0 }} value={email}
+            <input autoFocus={emailOpen} type="email" inputMode="email" autoComplete="email" enterKeyHint="send" className={`hi-box${emailBad ? ' si-bad' : ''}`} id="v5Email" style={{ marginBottom: 0 }} value={email}
               aria-invalid={emailBad || undefined} aria-describedby={emailBad ? 'signinNotice' : undefined}
               onChange={(e) => { setEmail(e.target.value); setNotice(''); }} onKeyDown={(e) => { if (e.key === 'Enter') sendCode(); }}
               placeholder={L('Your email address')} />
@@ -247,7 +247,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       ) : (
         <>
           <p style={smallStyle}>{Lf('Enter the 6-digit code we sent to {0}', email.trim())}</p>
-          <input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" autoFocus maxLength={12} className="hi-box" id="v5Code" style={{ marginBottom: 8, letterSpacing: 6, fontSize: 20, textAlign: 'center' }}
+          <input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" autoFocus maxLength={12} className="hi-box" id="v5Code" enterKeyHint="go" style={{ marginBottom: 8, letterSpacing: code ? 6 : 0 /* iPhone QA #12: Thai placeholder letters never pulled apart */, fontSize: 20, textAlign: 'center' }}
             value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 8)); setNotice(''); }}
             onKeyDown={(e) => { if (e.key === 'Enter') verify(); }} placeholder={L('6-digit code')} aria-invalid={codeErr || undefined} aria-describedby={codeErr ? 'signinNotice' : undefined} />
           {/* 4 Dec (visual audit bug 8): a wrong code is said right under the code box, not at the bottom of the sheet */}

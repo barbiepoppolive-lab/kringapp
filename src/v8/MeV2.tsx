@@ -51,6 +51,8 @@ export interface MeV2Props {
   onPrizes?: () => void;
   /** 4 Dec hotfix (founder): the floating leaderboard orb (LeaderOrb) and the Rings chip (+ its sheet), exactly as on the classic Me */
   orbSlot?: React.ReactNode; ringsSlot?: React.ReactNode;
+  /** 5 Dec (iPhone QA #4): the member's own profile has arrived (followers, Reels). Until then: calm grey shapes, never zeros. */
+  pReady?: boolean;
 }
 
 /**
@@ -64,7 +66,10 @@ export function meBoardAction(onBoard: boolean, ghost: boolean): 'ranking' | 'po
 
 export function MeV2(p: MeV2Props) {
   const t = p.lang === 'th' ? T.th : T.en;
-  const reels = p.reelCount ?? p.p.reels.length;
+  // 5 Dec (iPhone QA #4): unknown numbers show as grey shapes (no "0", no "Post your first Reel") until they arrive
+  const reels: number | null = p.reelCount ?? (p.pReady === false ? null : p.p.reels.length);
+  const ringsKnown = !!(p.week || p.kx);
+  const sk = <i className="m3-sk" aria-hidden="true" />;
   const me = p.week?.me || null;
   const gap = p.week?.gap?.target?.need ?? null;
   const weekRings = me?.rings ?? p.kx?.week ?? 0;
@@ -94,7 +99,9 @@ export function MeV2(p: MeV2Props) {
           <p className="m3-sub">{sub}</p>
           <button type="button" className={`m3-board${me ? '' : ' none'}${p.ghost ? ' ghost' : ''}`} id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)}
             onClick={meBoardAction(!!me, !!p.ghost) === 'ranking' ? p.onRanking : p.onPost}>
-            {p.ghost && !me ? (
+            {!p.week && !p.ghost ? (
+              <><b>{sk}</b><span className="m3-prize">{t.prize}</span></>
+            ) : p.ghost && !me ? (
               <><b><span aria-hidden="true">👻 </span>{t.ghost}</b><span className="m3-prize">{t.ghostSee} ›</span></>
             ) : (
               <><b>{me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo}</b>
@@ -116,9 +123,9 @@ export function MeV2(p: MeV2Props) {
       </div>
       {p.lockSlot}
       <div className="m3-stats" role="list">
-        <button type="button" role="listitem" id="meRings" onClick={p.onPrizes || p.onRanking}><b>{weekRings}</b><span>{t.rings}</span></button>
-        <div role="listitem"><b>{reels}</b><span>{t.reels}</span></div>
-        <button type="button" role="listitem" onClick={p.onFriends}><b>{p.p.followers}</b><span>{t.friends}</span></button>
+        <button type="button" role="listitem" id="meRings" onClick={p.onPrizes || p.onRanking}><b>{ringsKnown ? weekRings : sk}</b><span>{t.rings}</span></button>
+        <div role="listitem"><b>{reels === null ? sk : reels}</b><span>{t.reels}</span></div>
+        <button type="button" role="listitem" onClick={p.onFriends}><b>{p.pReady === false ? sk : p.p.followers}</b><span>{t.friends}</span></button>
       </div>
       {tasksOf ? (
         <button type="button" className="m3-tasks" id="meTasks" onClick={p.onTasks}>
@@ -127,7 +134,9 @@ export function MeV2(p: MeV2Props) {
           <span className="m3-go">{t.tasksGo}{Ic.chev}</span>
         </button>
       ) : null}
-      {reels === 0 ? (
+      {reels === null ? (
+        <div className="m3-next m3-skn" id="meNextWait" aria-busy="true"><i className="m3-sk wide" aria-hidden="true" /></div>
+      ) : reels === 0 ? (
         <section className="m2-first" id="meFirstReel">
           {p.examplePoster ? <img src={p.examplePoster} alt="" /> : null}
           <span className="m2-ex">{t.example}</span>
@@ -143,7 +152,7 @@ export function MeV2(p: MeV2Props) {
           <button type="button" className={p.onInvite ? 'm3-cta2' : 'm3-cta'} id="mePost" onClick={p.onPost}><b>{t.post}</b>{p.onInvite ? null : <small>{t.postS}</small>}</button>
         </div>
       )}
-      {reels === 0 ? null : <div className="m2-grid">{p.reelsSlot}</div>}
+      {!reels ? null : <div className="m2-grid">{p.reelsSlot}</div>}
       <nav className="m2-more m3-more" aria-label={t.more}>
         {reels === 0 ? row('meSaved', t.saved, p.onSaved) : null}
         {row('meTrav', t.trav, p.onTraveller)}

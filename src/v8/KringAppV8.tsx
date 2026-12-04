@@ -69,6 +69,7 @@ import {
   v5LinkTry,
   v5ForgetMyFace,
   v5Session,
+  v5AuthKey,
   v5SignOut,
   v5AdminViewOk,
   v5AdminPendingReels,
@@ -90,6 +91,7 @@ import {
   v5MyBlocks,
   v5Unblock,
   v5Profile,
+  v5ReelAuthor,
   v5Follow,
   v5Unfollow,
   v5FollowList,
@@ -108,6 +110,7 @@ import { ActivitySheet, FollowSheet, INTEREST, InterestsSheet, LANG_NAME, Friend
 import { CommentsSheet } from './V5Comments';
 import { KC_L } from './commentStrings';
 import { PEEK_L } from './peekStrings';
+import { QA5_L } from './qaStrings';
 import { startSessionBeat } from './sessionBeat';
 import { v5CommentCounts } from './v5Live';
 import { v5AskLocalPrice } from './v5Live';
@@ -231,6 +234,7 @@ const HowSheet = lazyPart(() => import('./V5KxRanking').then((m) => m.HowSheet))
 const RankingPage = lazyPart(() => import('./V5KxRanking').then((m) => m.RankingPage));
 const baht = (n: number) => `฿${kxFmtN(n)}`;
 import { installZoomGuard } from './zoomGuard';
+import { installInputFont } from './inputFont';
 import { installKeyboardFocus } from './keyboardFocus';
 import { clearSignInDraft, loadSignInDraft, saveSignInDraft } from './signInDraft';
 import { installVersionWatch } from './appVersion';
@@ -262,6 +266,7 @@ import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as 
 import { DeletePostHost, delTx, openDelPost, type DelKind } from './delPost';
 import './glass.css';   // 20 Nov: light glass on every sheet; last so it wins
 import './appFix4dec.css';   // 4 Dec: signed-in visual audit fixes (after glass so they win)
+import './qaFix5dec.css';   // 5 Dec: overnight iPhone QA fixes (last so they win)
 
 const V9_L: Record<string, Record<string, string>> = {
   th: {
@@ -1216,6 +1221,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return 'en';
   });
   useEffect(() => installZoomGuard(), []);   // F: pinching a Reel never leaves the app zoomed in
+  useEffect(() => installInputFont(), []);   // 5 Dec iPhone QA #2/#3/#6: every typing box ≥ 16 px on phones, so Safari never zooms in
   useEffect(() => installKeyboardFocus(), []);   // P: the keyboard never covers the box being typed in
   const busyRef = useRef(false);
   const [updateReady, setUpdateReady] = useState(false);
@@ -1236,7 +1242,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [, setStringsTick] = useState(0);
   useEffect(() => { if (!v5LangReady(lang)) void loadV5Lang(lang).then(() => setStringsTick((n) => n + 1)); }, [lang]);
   const L = (en: string): string =>
-    ((V5_L[lang] && V5_L[lang][en]) || (KX_L[lang] && KX_L[lang][en]) || (V9_L[lang] && V9_L[lang][en]) || (QA_L[lang] && QA_L[lang][en]) || (KC_L[lang] && KC_L[lang][en]) || (PEEK_L[lang] && PEEK_L[lang][en]) || en).replace(/&amp;/g, '&');
+    ((V5_L[lang] && V5_L[lang][en]) || (KX_L[lang] && KX_L[lang][en]) || (V9_L[lang] && V9_L[lang][en]) || (QA_L[lang] && QA_L[lang][en]) || (KC_L[lang] && KC_L[lang][en]) || (PEEK_L[lang] && PEEK_L[lang][en]) || (QA5_L[lang] && QA5_L[lang][en]) || en).replace(/&amp;/g, '&');
   const Lf = (en: string, a: string, b = ''): string => L(en).replace('{0}', a).replace('{1}', b);
   /** "TH · EN" → "ไทย · อังกฤษ" in the member's language (polish #11: no stray English codes in a Thai line) */
   const langWords = (codes: string) => codes.split(/\s*·\s*/).filter(Boolean).map((c) => L(LANG_NAME[c.toUpperCase()] || c)).join(' · ');
@@ -1583,6 +1589,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     gate: (why) => { if (!faceGateRef.current) return false; try { window.dispatchEvent(new CustomEvent('kr8-verify-first', { detail: why || 'answer' })); } catch { /* ignore */ } return true; },
     base: ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.BASE_URL) || '/' }), [live, isDemo]);
   const [v5Uid, setV5Uid] = useState<string>('');
+  const inboxUidRef = useRef('');
+  inboxUidRef.current = v5Uid;
   const [deepPersonId, setDeepPersonId] = useState<string>('');
   const [v5Card, setV5Card] = useState<V5Card | null>(null);
   // ── six-step profile builder (25 Nov): which steps are done (kr8_member_coach), the flow itself, and the re-prompt ──
@@ -1729,6 +1737,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
   };
   const v5RefreshInbox = async () => {
+    if (!inboxUidRef.current) return;   // 5 Dec (iPhone QA #10): signed out → no chat calls (they only came back 401)
     try {
       const { threads: th, requests: rq } = await v5Inbox();
       setThreads((prev) => [
@@ -2422,7 +2431,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (!live) return;
     if (!signedIn) { requireSignInForAction(() => undefined); return; }
     if (unvRef.current) { setFaceIntro('hi'); return; }   // Say hi needs the face check (same as every hello)
-    if (askBuild('hi')) return;
+    // 5 Dec (iPhone QA #11): the hello box comes first; "Help the right people find you" is asked after the hello is sent
     const had = authorId ? threads.find((x) => x.personId === authorId) : undefined;
     if (had) { setGoPlayer(null); setActiveThreadId(had.id); setSheet('thread'); return; }
     setRrOpen({ t, info: null, authorId });
@@ -2459,6 +2468,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setRrOpen(null);
     showToast(rrT.sent(rrShortName(o.t.name)));   // no Rings for sending or receiving (founder 3 Dec)
     v5RefreshInbox();
+    if (!firstRunOn()) window.setTimeout(() => { if (!sheetRef.current) askBuild('hi'); }, 1500);   // optional, after the hello (#11)
     return null;
   };
   // the poster's side: the "Replies on my Reels" setting (null = not read yet / before m285)
@@ -2495,7 +2505,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const openSayHi = (name: string, img: string, context: string, id?: string, fromReel = false, place?: string) => {
     if (adminViewRef.current) { adminNoRef.current(); return; }
     if (unvRef.current) { setFaceIntro('hi'); return; }   // 20 Nov: Say hi needs the face check
-    if (!firstRunOn() && askBuild('hi')) return;   // 25 Nov: one soft "finish your profile" ask per session; Not now lets the hello go on next tap
+    // 5 Dec (iPhone QA #11): Say hi opens the hello box first; the soft "Help the right people find you" ask comes after the hello is sent
     // 25 Nov open join: an unchecked member is visible (no ✓) but cannot be messaged yet (the server refuses); say so kindly
     if (OPEN_JOIN && live && id && ((otherProfile?.user_id === id && otherProfile.verified === false) || people.some((p) => p.id === id && p.verified === false))) {
       showToast(L('They don’t have their ✓ yet. You can say hi once they do.')); return;
@@ -2554,6 +2564,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             setSheet('notifprompt');
           } else {
             setSheet(null);
+            if (!firstRunOn()) window.setTimeout(() => { if (!sheetRef.current) askBuild('hi'); }, 1500);   // optional, after the hello (#11)
           }
         })
       );
@@ -3964,7 +3975,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const openProfile = async (id?: string | null) => {
     if (!id) return;
     // 0073: the Kring Team account is a sender only: a small official card, never a member profile (no Say hi / Follow)
-    if (live && (await v5TeamIds().catch(() => [] as string[])).includes(id)) { setSheet('official'); return; }
+    if (live && signedIn && (await v5TeamIds().catch(() => [] as string[])).includes(id)) { setSheet('official'); return; }   // 5 Dec: no 401 call for visitors
     if (live && id === v5Uid) {
       setSheet(null);
       setTab('me');
@@ -3993,6 +4004,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       if (seen) { setSelectedPerson(seen); setSheet('persondetail'); return; }
       showToast(v5Msg(e));
     }
+  };
+  /** 5 Dec (iPhone QA #9): a name / photo on a Reel opens that member's card for everyone. A visitor's feed has no author ids,
+   *  so the one Reel's author is asked for (m306); before m306, a small card from what the Reel shows (Say hi there asks to sign in). */
+  const openAuthor = async (p: V8FeedItem) => {
+    const aid = (p as V5FeedItem).authorId;
+    if (aid) { void openProfile(aid); return; }
+    if (!live || !p.id) return;
+    const id = await v5ReelAuthor(p.id);
+    if (id) { void openProfile(id); return; }
+    const codes = (p.langs || '').split(/\s*·\s*/).filter(Boolean);
+    setSelectedPerson({ id: `reel:${p.id}`, name: p.name || '', langs: p.langs || '', langCodes: codes, who: 'local', online: false, verified: (p as { verified?: boolean }).verified === true,
+      img: p.av || initialAvatar(p.name), hook: '', tags: '', area: p.area || undefined });
+    setSheet('persondetail');
   };
   const toggleFollow = async (id: string, on: boolean): Promise<boolean> => {
     let result = on;
@@ -4072,6 +4096,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   });   // lazy: runs once (it writes the resume note, so it must not run on every render)
   const standRef = useRef(standInit);
   const [v5AuthReady, setV5AuthReady] = useState(false);
+  // 5 Dec (iPhone QA #4): a sign-in is stored on this phone → Me waits (grey shapes) for the session instead of showing the visitor card
+  const [hadStoredSession] = useState<boolean>(() => { try { return !!localStorage.getItem(v5AuthKey()); } catch { return false; } });
+  const meBoot = live && !adminView && hadStoredSession && !v5AuthReady;
   // ── join prompt (25 Nov, test build): a signed-out visitor who opened a shared Reel sees one compact LINE / Google sheet after
   // ~3 s of watching, or on the first like / follow / swipe. Never blocks the Reel, ✕ closes it, at most once per visit. ──
   const jpCameRef = useRef<boolean>(cameFromSharedReel());
@@ -5549,13 +5576,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     </div>
                     <div className={`meta${p.video ? ' reel-meta' : ''}`}>
                       <div className="who">
-                        {live && (p as V5FeedItem).authorId ? (
-                          <button type="button" className="av-btn" data-act="author-av" aria-label={p.name || ''} onClick={() => void openProfile((p as V5FeedItem).authorId)}><img className="av" src={p.av} alt="" loading="lazy" decoding="async" /></button>
+                        {live && ((p as V5FeedItem).authorId || (!signedIn && p.video && !p.reelPending)) ? (
+                          <button type="button" className="av-btn" data-act="author-av" aria-label={p.name || ''} onClick={(e) => { e.stopPropagation(); void openAuthor(p); }}><img className="av" src={p.av} alt="" loading="lazy" decoding="async" /></button>
                         ) : <img className="av" src={p.av} alt={p.name || ''} loading="lazy" decoding="async" />}
                         <div>
                           <div className="nm">
-                            {live && (p as V5FeedItem).authorId ? (
-                              <button type="button" className="reel-author" data-act="author" onClick={() => void openProfile((p as V5FeedItem).authorId)}
+                            {live && ((p as V5FeedItem).authorId || (!signedIn && p.video && !p.reelPending)) ? (
+                              <button type="button" className="reel-author" data-act="author" onClick={(e) => { e.stopPropagation(); void openAuthor(p); }}
                                 style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>{p.name}</button>
                             ) : <span className="reel-author">{p.name}</span>}{' '}
                             {(p as { verified?: boolean }).verified === true && (
@@ -6220,7 +6247,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           id="s-me"
           aria-label={L('Me')}
         >
-          {live && adminView && !v5Card ? (
+          {meBoot ? (
+            /* 5 Dec (iPhone QA #4): a member with a stored sign-in never sees the visitor card while their session is read */
+            <div className="m2 m3 m3-boot" id="meBoot" aria-busy="true" lang={lang}>
+              <div className="m3-boot-hero"><i className="m3-sk ph" /><i className="m3-sk h1" /><i className="m3-sk sub" /><i className="m3-sk line" /></div>
+              <div className="m3-stats"><div><b><i className="m3-sk" /></b></div><div><b><i className="m3-sk" /></b></div><div><b><i className="m3-sk" /></b></div></div>
+              <div className="m3-next m3-skn"><i className="m3-sk wide" /></div>
+            </div>
+          ) : live && adminView && !v5Card ? (
             <AdminViewMe L={L} panelHref={adminPanelHref(appBasePath())} onRanking={() => setSheet('ranking')}
               onRewards={() => { setKxReady(false); setSheet('rewards'); void kxLoadRewards(); }}
               onPending={() => void openPendingReels()} onExit={exitAdminView} />
@@ -6230,7 +6264,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               p={meProfile || ({ user_id: v5Uid, first_name: v5Card.first_name, photo: v5Card.photo || null, langs: v5Card.langs || [], bio: v5Card.bio || '', area: v5Card.area || 'Bangkok',
                 who: v5Card.who === 'traveller' ? 'traveller' : 'local', verified: !!v5Card.verified, ig_handle: null, interests: [], member_no: '', online: true, here: false, mine: true,
                 level: null, followers: 0, following: 0, likes: 0, gifts: 0, i_follow: false, follows_me: false, reels: [] } as unknown as V5Profile)}
-              kx={kxMe} week={kxWeek} reelCount={goMine ? goMine.length : undefined} ghost={v5Ghost}
+              kx={kxMe} week={kxWeek} reelCount={goMine ? goMine.length : undefined} ghost={v5Ghost} pReady={!!meProfile}
               joinedAt={(v5Card as unknown as { created_at?: string | null }).created_at || null}
               tasks={meChipTasks} examplePoster={feedItems.find((f) => f.poster)?.poster || null}
               unread={activityUnread}
@@ -6826,10 +6860,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               className="primary-cta"
               onClick={handleSendHello}
             >
-              {t.sendHello}
+              {live && !signedIn ? L('Join to send') : t.sendHello}
             </button>
-            {/* polish #11: the one-message rule as one grey line */}
-            <p className="hi-rule" id="hiRule">{Lf('1 hello · when they reply, chat opens · {0} left today', String(Math.max(0, 15 - dailyHelloCount)))}</p>
+            {/* polish #11: the one-message rule as one grey line (5 Dec iPhone QA #24: no daily count for a visitor) */}
+            {live && !signedIn ? null : <p className="hi-rule" id="hiRule">{Lf('1 hello · when they reply, chat opens · {0} left today', String(Math.max(0, 15 - dailyHelloCount)))}</p>}
             </>)}
           </div>
         )}
@@ -7590,7 +7624,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         )}
 
         {sheet === 'inbox' && (
-          <div className="v8-sheet full rv4-chats" id="sh-inbox">
+          <div className={`v8-sheet full rv4-chats${live && !signedIn ? ' vis' : ''}`} id="sh-inbox">
             {/* rv4 (founder pick Chats A): ‹ Chats · a row of people to say hi to first · clean conversations with faces and pink unread counts */}
             <div className="rv4-chd">
               <button type="button" className="rv4-cbk" aria-label={L('Back')} onClick={() => setSheet(null)}>
@@ -7598,6 +7632,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </button>
               <h3>{L('Chats')}</h3>
             </div>
+            {/* 5 Dec (iPhone QA #10): a visitor gets a way in, not an empty list; no chat call is made while signed out */}
+            {live && !signedIn ? (
+              <div className="rv4-cempty" id="chatVisitor" lang={lang === 'th' ? 'th' : 'en'}>
+                <b>{L('Sign in to chat with people in Bangkok')}</b>
+                <span>{L('Say hi to Thai locals and travellers. It’s free.')}</span>
+                <button type="button" className="kp-empty-btn pink" id="chatVisitorJoin"
+                  onClick={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}>{L('Join the community now')}</button>
+              </div>
+            ) : null}
             {(() => {
               // people you haven't chatted with yet (People order: verified, photo, Reels first); real members only
               const talked = new Set(threads.map((th) => th.personId));

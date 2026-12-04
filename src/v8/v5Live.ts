@@ -923,6 +923,9 @@ export const v5SetOpenTo = (keys: string[]) => rpc<string[]>('kr8_set_open_to', 
 /** 0251: save the step-6 answer (max 140, checked like the bio; empty clears it) */
 export const v5SetQa = (q: string, answer: string) => rpc<{ qa_q: string | null; qa_answer: string | null }>('kr8_set_qa', { p_q: q, p_answer: answer });
 export const v5Profile = (user?: string | null) => rpc<V5Profile>('kr8_profile', { p_user: user || null });
+/** m306 (5 Dec, iPhone QA #9): the author of one visible Reel, for a signed-out visitor who taps the name (null before m306 / on error) */
+export const v5ReelAuthor = (post: string) => rpc<string | null>('kr8_reel_author', { p_post: post })
+  .then((x) => (typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x) ? x : null)).catch(() => null);
 /** 0184: Settings → Privacy → "Who can see my followers & following" (true = Only me) */
 export const v5SetListsPrivate = (on: boolean) => rpc<boolean>('kr8_set_lists_private', { p_private: on });
 export const v5Follow = (user: string) => rpc<boolean>('kr8_follow', { p_user: user });

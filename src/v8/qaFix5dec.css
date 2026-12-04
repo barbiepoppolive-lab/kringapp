@@ -1,0 +1,35 @@
+/* 5 Dec overnight iPhone QA fixes (branch qa-fixes-5dec). Loaded last so it wins. */
+
+/* #5: "Tap for sound" never covers the Like / Comments buttons. Feed: top left under the tabs (the right side is the buttons'
+   column at every height). Full-screen player: left of its button column. Safe-area aware. */
+.v8-app-root #s-feed .slide .reel-sound, .v8-app-root #s-feed .slide .reel-sound.has-hint, .v8-app-root #s-feed .slide .reel-sound.has-hint.has-hint {
+  left: calc(env(safe-area-inset-left, 0px) + 14px) !important; right: auto !important; }
+.v8-app-root .go-snd, .v8-app-root .go-snd.has-hint { right: calc(env(safe-area-inset-right, 0px) + 66px); }
+
+/* #7: weekly board on short screens (usePodiumFit adds bx-tight only when the podium would still meet the pinned card) */
+.v8-app-root .bx.rv5.bx-tight .bx-img { width: 52px; height: 52px; }
+.v8-app-root .bx.rv5.bx-tight .bx-pc.p1 .bx-img { width: 64px; height: 64px; }
+.v8-app-root .bx.rv5.bx-tight .bx-ph { padding-top: 10px; margin-bottom: 8px; }
+.v8-app-root .bx.rv5.bx-tight .bx-pc.p1 .bx-ph { padding-top: 14px; }
+.v8-app-root .bx.rv5.bx-tight .bx-pc { padding-bottom: 6px; }
+.v8-app-root .bx.rv5.bx-tight .bx-pc.p1 { padding-bottom: 12px; }
+.v8-app-root .bx.rv5.bx-tight .bx-pc.p1 .bx-beam { top: 40px; }
+
+/* #26: two quick taps on a button never zoom the page (the feed already blocks it) */
+.v8-app-root button, .v8-app-root [role="button"], .v8-app-root [role="tab"], .v8-app-root a, .v8-app-root label { touch-action: manipulation; }
+
+/* #10: visitor Chats = one friendly "sign in to chat" block (nothing else, no empty list) */
+.v8-app-root #sh-inbox.vis > :not(.rv4-chd):not(#chatVisitor) { display: none !important; }
+.v8-app-root #chatVisitor { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.v8-app-root #chatVisitor .kp-empty-btn { margin-top: 14px; }
+
+/* #4: Me — calm grey shapes while a signed-in member's numbers load (never zeros, never the visitor card) */
+@keyframes kr5sk { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+.v8-app-root .m3-sk { display: inline-block; width: 2.2em; height: .9em; border-radius: 8px; background: rgba(255,255,255,.13); vertical-align: middle; animation: kr5sk 1.4s ease-in-out infinite; }
+.v8-app-root .m3-board .m3-sk { width: 9em; height: 1em; }
+.v8-app-root .m3-skn { padding: 0 16px; } .v8-app-root .m3-sk.wide { display: block; width: 100%; height: 52px; border-radius: 16px; }
+.v8-app-root .m3-boot { min-height: 100%; padding-top: calc(env(safe-area-inset-top, 0px) + 72px); background: #0B0A12; }
+.v8-app-root .m3-boot-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 0 20px; }
+.v8-app-root .m3-boot .m3-sk.ph { width: 96px; height: 96px; border-radius: 50%; margin-bottom: 8px; }
+.v8-app-root .m3-boot .m3-sk.h1 { width: 46%; height: 26px; } .v8-app-root .m3-boot .m3-sk.sub { width: 34%; height: 14px; } .v8-app-root .m3-boot .m3-sk.line { width: 62%; height: 20px; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .m3-sk { animation: none; } }

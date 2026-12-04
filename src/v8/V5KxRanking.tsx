@@ -5,7 +5,7 @@
  * Empty paid ranks show "Your spot? · ฿250". Pinned own row = progress to the prize floor + the next step. Tap any score → the math.
  * Every number comes from the server (kr8_weekly_ranking / kr8_score_breakdown); nothing is computed here.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './kx.css';
 import { countdown, fmtN, mathLines, weekEnd } from './kxLogic';
 import { kxBoardPeek, kxBoardSave, kxBreakdown, kxCardExtras, kxMemberReels, kxRankingLite, kxRules, kxSeatsLeft, type KxBreakdown, type KxGap, type KxRanking, type KxRankRow } from './v5Kx';
@@ -67,6 +67,50 @@ export const ringsText = (L: Tx, Lf: Txf, n: number) => (n === 1 ? L('1 Ring') :
 
 /** The exact founder copy (EN) with a natural Thai version in KX_L. */
 export const HOW_RINGS = 'Bangkok’s best Reels, chosen by the people who love the city. A like is 1 Ring. A save is 3. Each person who opens your Reel from Instagram, TikTok, Facebook or another app is 5. When a visitor to Bangkok likes or saves your Reel, it counts double, because you showed someone the real city. Your best Reel of each day counts. Daily tasks add more: today’s photo +3, a Reel +5, an Ask BKK answer +3. The day’s most helpful and funniest Ask BKK answers win +5 each at 8pm. A real comment on your Reel is +2. Say hi to a vote twin or reply to a Reel, and when they answer you both get +2 (up to 3 chats a day); vote twins get +3 each when faces show. Tap any score to see how it adds up.';
+
+/**
+ * 5 Dec (iPhone QA #7): on short screens the #2 / #3 prizes (฿550, ฿400) sat half under the pinned "You're #1" card. The podium now
+ * fits above the pinned card on first look, for any rank, at any width: the space above the podium shrinks first, and if that is
+ * not enough (iPhone SE in Safari) the podium goes compact (bx-tight: smaller photos). Measured, so the pinned card's real height
+ * (one or two lines, EN or TH) always counts.
+ */
+export function usePodiumFit(tab: number, ready: boolean): void {
+  useLayoutEffect(() => {
+    if (tab !== 0 || typeof ResizeObserver === 'undefined') return undefined;
+    const page = document.getElementById('kxRanking'); const pod = document.getElementById('kxPodium'); const pin = document.getElementById('kxPin');
+    if (!page || !pod || !pin) return undefined;
+    let raf = 0;
+    const over = () => {
+      const top = page.getBoundingClientRect().top - page.scrollTop;
+      const pz = [...pod.querySelectorAll('.bx-pz:not(.none), .bx-r, .bx-nm')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom - top), 0);
+      const card = [...pin.children].find((c) => c.getBoundingClientRect().height > 0 && getComputedStyle(c).visibility !== 'hidden');
+      const pinTop = (card || pin).getBoundingClientRect().top;
+      return pz + 8 - pinTop;
+    };
+    const fit = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        pod.style.paddingTop = '';
+        page.classList.remove('bx-tight');
+        const base = parseFloat(getComputedStyle(pod).paddingTop) || 0;
+        let o = over();
+        if (o <= 0) return;
+        pod.style.paddingTop = `${Math.max(8, base - o)}px`;
+        o = over();
+        if (o <= 0) return;
+        page.classList.add('bx-tight');
+        pod.style.paddingTop = '';
+        const b2 = parseFloat(getComputedStyle(pod).paddingTop) || 0;
+        pod.style.paddingTop = `${Math.max(4, b2 - over())}px`;
+      });
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(pin); pod.querySelectorAll('.bx-pc').forEach((e) => ro.observe(e));
+    window.addEventListener('resize', fit);
+    fit();
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', fit); pod.style.paddingTop = ''; page.classList.remove('bx-tight'); };
+  }, [tab, ready]);
+}
 
 export function HowSheet(props: { L: Tx; onClose: () => void }) {
   const { L } = props;
@@ -490,6 +534,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   const riseMeLine = riseLine(lang, rise);
   const delta = props.myId && data?.gap?.rank ? rankDelta(seenRankAtStart(props.myId), data.week_start, data.gap.rank) : null;
   const TONE: Record<number, Tone> = { 1: 'gold', 2: 'blue', 3: 'rose' };
+  usePodiumFit(tab, !!data);
   return (
     <div className={`kx-page kx-rk bx rv5${low ? ' lowfx' : ''}${lang === 'th' ? ' lth' : ''}`} id="kxRanking" lang={lang}>
       <div className="bx-bg" aria-hidden="true" />
