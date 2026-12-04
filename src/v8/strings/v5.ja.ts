@@ -214,6 +214,7 @@ const T: Record<string, string> = {
     'Edit my card': 'カードを編集',
     'Waiting for {0} to reply. Chat opens when they do.': '{0}さんの返信待ちです。返信があればチャットが開きます。',
     'This person isn’t available.': 'この人には今つながれません。',
+    'This member only gets hellos from people they chose in their settings.': 'このメンバーは設定で選んだ人からのあいさつだけを受け取ります。',
     'You can’t message this person.': 'この人にはメッセージを送れません。',
     'Slow down a little and try again soon.': '少し間をあけて、また試してください。',
     'Message not sent. Tap send to try again.': '送信できませんでした。もう一度送信をタップ。',

@@ -190,7 +190,7 @@ insert into _res(k,v) values ('T6c inviter_pair callable by anon / authenticated
 update public.kr8_members set verified = false where user_id = '00000000-0000-0000-0000-0000000000b2';
 insert into _res(k,v) values ('T6d inviter NOT verified: invitee -> inviter (expect VERIFY_FIRST)', pg_temp.as_user('00000000-0000-0000-0000-0000000000a1', $q$select public.kr8_send_message((select id from public.kr8_threads where user_a = least('00000000-0000-0000-0000-0000000000a1'::uuid,'00000000-0000-0000-0000-0000000000b2'::uuid) and user_b = greatest('00000000-0000-0000-0000-0000000000a1'::uuid,'00000000-0000-0000-0000-0000000000b2'::uuid)), 'still there?')::text$q$));
 update public.kr8_members set verified = true where user_id = '00000000-0000-0000-0000-0000000000b2';
--- m308 (5 Dec 2026, onboarding v2 from the Ploy user test): per-member "Who can message me": everyone / only ✓ (face-checked) /
+-- m311 (5 Dec 2026, onboarding v2 from the Ploy user test): per-member "Who can message me": everyone / only ✓ (face-checked) /
 -- only women with ✓. NOT APPLIED. Needs m307 first (this file re-creates kr8_send_hello on top of m307's version).
 -- Default 'everyone' = exactly today's behaviour for every member. Tested in a rolled-back transaction.
 --   kr8_members.msg_from text not null default 'everyone' check (everyone | verified | women_verified)
@@ -201,7 +201,7 @@ update public.kr8_members set verified = true where user_id = '00000000-0000-000
 -- Not covered yet (follow-up, they open chats without kr8_send_hello): kr8_twin_hello (anonymous twin chats), kr8_open_q_answer
 -- (answers to a profile question), kr8_ask_local_price (questions to locals). Note: with face_gate_on = 1 unchecked members already
 -- cannot start chats, so "only ✓" changes nothing today except when the face gate is off; "only women with ✓" does.
--- Undo: m308_who_can_message_UNDO.sql
+-- Undo: m311_who_can_message_UNDO.sql
 
 alter table public.kr8_members add column if not exists msg_from text not null default 'everyone';
 alter table public.kr8_members drop constraint if exists kr8_members_msg_from_chk;
@@ -259,7 +259,7 @@ begin
   -- m207: the receiving half. An unchecked account cannot be contacted at all. KR8_NO_PERSON, not a
   -- "they have not verified" message, so a uuid picked up elsewhere cannot be used to test who exists.
   if not public.kr8_is_admin() and not public.kr8_is_team(uid) and public.kr8_face_gate(p_to) and not pair then raise exception 'KR8_NO_PERSON'; end if;
-  -- m308: the receiver's own "who can message me" (everyone / only ✓ / only women with ✓). Admin, the Kring Team and the m307 inviter
+  -- m311: the receiver's own "who can message me" (everyone / only ✓ / only women with ✓). Admin, the Kring Team and the m307 inviter
   -- pair are not limited. The answer is the same short code whichever side refused, so it tells nothing else about the sender.
   if not public.kr8_is_admin() and not public.kr8_is_team(uid) and not pair then
     select coalesce(m.msg_from, 'everyone') into mf from public.kr8_members m where m.user_id = p_to;
@@ -300,7 +300,7 @@ insert into _res(k,v) values ('T9b set women_verified', pg_temp.as_user('0000000
 insert into _res(k,v) values ('T9c read mine', pg_temp.as_user('00000000-0000-0000-0000-0000000000c3', $q$select public.kr8_msg_from_me()$q$));
 insert into _res(k,v) values ('T9d anon may set? / authenticated may call msg_from_ok? (expect false/false)', has_function_privilege('anon','public.kr8_set_msg_from(text)','execute')::text || '/' || has_function_privilege('authenticated','public.kr8_msg_from_ok(uuid,text)','execute')::text);
 insert into _res(k,v) values ('T9e no session set (expect SIGN_IN)', (select case when true then pg_temp.as_user(null, 'select public.kr8_set_msg_from(''verified'')') end));
--- UNDO m308 ("Who can message me"). Puts kr8_send_hello back to its m307 version, drops the three functions, the check and the column.
+-- UNDO m311 ("Who can message me"). Puts kr8_send_hello back to its m307 version, drops the three functions, the check and the column.
 -- (To go all the way back to the live 5 Dec version, run m307_onb_v2_inviter_hello_UNDO.sql after this.)
 
 CREATE OR REPLACE FUNCTION public.kr8_send_hello(p_to uuid, p_body text)
@@ -351,7 +351,7 @@ drop function if exists public.kr8_msg_from_ok(uuid, text);
 alter table public.kr8_members drop constraint if exists kr8_members_msg_from_chk;
 alter table public.kr8_members drop column if exists msg_from;
 
-insert into _res(k,v) values ('T10 m308 UNDO: column gone (expect 0)', (select count(*)::text from information_schema.columns where table_name='kr8_members' and column_name='msg_from'));
+insert into _res(k,v) values ('T10 m311 UNDO: column gone (expect 0)', (select count(*)::text from information_schema.columns where table_name='kr8_members' and column_name='msg_from'));
 -- UNDO m307 (onboarding v2, hello to own inviter before the face check). Puts back the three functions exactly as they were live on
 -- 5 Dec 2026 (pg_get_functiondef), then drops the helper and the switch row. Any chat that was opened through m307 stays; from now on
 -- the unchecked side simply gets KR8_VERIFY_FIRST again until the face check, exactly as before.

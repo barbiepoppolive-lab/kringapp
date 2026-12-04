@@ -296,7 +296,7 @@ export const TOT_V2 = {
   en: { major: 'Most of Bangkok picked like you 🙌', inv: (n: string) => `${n} invited you`, hiInv: (n: string) => `Say hi to ${n}`,
     bankH: (c: string) => `You picked ${c} 🙌`, bankP: 'Join and play today’s question. Meet people who think like you.', open: 'See who picked the same after you join' },
   th: { major: 'คนกรุงเทพฯ ส่วนใหญ่เลือกเหมือนคุณ 🙌', inv: (n: string) => `${n} ชวนคุณมา`, hiInv: (n: string) => `ทักทาย ${n}`,
-    bankH: (c: string) => `คุณเลือก${c} 🙌`, bankP: 'สมัครแล้วมาเล่นคำถามของวันนี้ เจอคนที่คิดเหมือนคุณ', open: 'สมัครแล้วดูว่าใครเลือกเหมือนคุณ' },
+    bankH: (c: string) => `คุณเลือก ${c} 🙌`, bankP: 'สมัครแล้วมาเล่นคำถามของวันนี้ เจอคนที่คิดเหมือนคุณ', open: 'สมัครแล้วดูว่าใครเลือกเหมือนคุณ' },
 };
 export const totV2Tx = (lang: string) => (lang === 'th' ? TOT_V2.th : TOT_V2.en);
 const HI_INV = 'kr8_onb2_hi_inv';

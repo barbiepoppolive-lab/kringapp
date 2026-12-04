@@ -746,7 +746,7 @@ export const v5ReelReplies = (): Promise<Map<string, ReelRef>> => rpc<ReelReplyR
 /** the "Replies on my Reels" setting (server enforced); null = unknown (before m285) */
 export const v5ReelRepliesOn = () => rpc<boolean>('kr8_reel_replies_on').then((v) => v !== false).catch(() => null);
 export const v5SetReelReplies = (on: boolean) => rpc<boolean>('kr8_set_reel_replies', { p_on: on });
-/** m308 (onboarding v2): who can message me. Throws before m308 is applied (the settings row then stays hidden). */
+/** m311 (onboarding v2): who can message me. Throws before m311 is applied (the settings row then stays hidden). */
 export type MsgFrom = 'everyone' | 'verified' | 'women_verified';
 export const v5MsgFromMe = () => rpcRaw<MsgFrom>('kr8_msg_from_me');
 export const v5SetMsgFrom = (v: MsgFrom) => rpcRaw<MsgFrom>('kr8_set_msg_from', { p: v });

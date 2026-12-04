@@ -1,4 +1,4 @@
--- m308 (5 Dec 2026, onboarding v2 from the Ploy user test): per-member "Who can message me": everyone / only ✓ (face-checked) /
+-- m311 (5 Dec 2026, onboarding v2 from the Ploy user test): per-member "Who can message me": everyone / only ✓ (face-checked) /
 -- only women with ✓. NOT APPLIED. Needs m307 first (this file re-creates kr8_send_hello on top of m307's version).
 -- Default 'everyone' = exactly today's behaviour for every member. Tested in a rolled-back transaction.
 --   kr8_members.msg_from text not null default 'everyone' check (everyone | verified | women_verified)
@@ -9,7 +9,7 @@
 -- Not covered yet (follow-up, they open chats without kr8_send_hello): kr8_twin_hello (anonymous twin chats), kr8_open_q_answer
 -- (answers to a profile question), kr8_ask_local_price (questions to locals). Note: with face_gate_on = 1 unchecked members already
 -- cannot start chats, so "only ✓" changes nothing today except when the face gate is off; "only women with ✓" does.
--- Undo: m308_who_can_message_UNDO.sql
+-- Undo: m311_who_can_message_UNDO.sql
 begin;
 
 alter table public.kr8_members add column if not exists msg_from text not null default 'everyone';
@@ -68,7 +68,7 @@ begin
   -- m207: the receiving half. An unchecked account cannot be contacted at all. KR8_NO_PERSON, not a
   -- "they have not verified" message, so a uuid picked up elsewhere cannot be used to test who exists.
   if not public.kr8_is_admin() and not public.kr8_is_team(uid) and public.kr8_face_gate(p_to) and not pair then raise exception 'KR8_NO_PERSON'; end if;
-  -- m308: the receiver's own "who can message me" (everyone / only ✓ / only women with ✓). Admin, the Kring Team and the m307 inviter
+  -- m311: the receiver's own "who can message me" (everyone / only ✓ / only women with ✓). Admin, the Kring Team and the m307 inviter
   -- pair are not limited. The answer is the same short code whichever side refused, so it tells nothing else about the sender.
   if not public.kr8_is_admin() and not public.kr8_is_team(uid) and not pair then
     select coalesce(m.msg_from, 'everyone') into mf from public.kr8_members m where m.user_id = p_to;

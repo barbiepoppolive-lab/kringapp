@@ -214,6 +214,7 @@ const T: Record<string, string> = {
     'Edit my card': '编辑我的卡片',
     'Waiting for {0} to reply. Chat opens when they do.': '等待 {0} 回复，对方回复后即可聊天。',
     'This person isn’t available.': '暂时无法联系此人。',
+    'This member only gets hellos from people they chose in their settings.': '此成员只接受其设置中选择的人打招呼。',
     'You can’t message this person.': '你无法给此人发消息。',
     'Slow down a little and try again soon.': '慢一点，稍后再试。',
     'Message not sent. Tap send to try again.': '消息未发送，点发送重试。',

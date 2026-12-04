@@ -1,5 +1,5 @@
 /**
- * "Who can message me" (onboarding v2, switch onb_v2_msgfrom, needs migration m308 applied). Settings row → three choices:
+ * "Who can message me" (onboarding v2, switch onb_v2_msgfrom, needs migration m311 applied). Settings row → three choices:
  * everyone · only people with ✓ · only women with ✓. The server is the only judge (kr8_send_hello refuses with KR8_MSG_FROM).
  * One language at a time.
  */
@@ -20,7 +20,7 @@ export function MsgFromRow(p: { lang: string; toast: (m: string) => void }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => { let live = true; void v5MsgFromMe().then((r) => { if (live) setV(r); }).catch(() => { if (live) setV(null); }); return () => { live = false; }; }, []);
-  if (v === null) return null;   // m308 not applied yet: the row stays hidden
+  if (v === null) return null;   // m311 not applied yet: the row stays hidden
   const pick = (k: MsgFrom) => {
     if (busy || k === v) return;
     const was = v; setV(k); setBusy(true);

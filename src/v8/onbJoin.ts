@@ -30,7 +30,7 @@ export function inAppJoin(ref?: string | null): InAppJoin {
   return inAppJoinPlan(onbOn('inapp'), navigator.userAgent, location.href, ref);
 }
 export const INAPP_TX = {
-  en: { open: 'Open in browser', openTip: 'Opens Kring in Chrome: LINE and Google work there', email: 'Join with email', safari: 'or open in Safari' },
-  th: { open: 'เปิดในเบราว์เซอร์', openTip: 'เปิดกริ๊งใน Chrome แล้วสมัครด้วย LINE หรือ Google ได้เลย', email: 'สมัครด้วยอีเมล', safari: 'หรือเปิดใน Safari' },
+  en: { open: 'Open in browser', openTip: 'Opens Kring in Chrome: join with Google there', email: 'Join with email', safari: 'or open in Safari' },
+  th: { open: 'เปิดในเบราว์เซอร์', openTip: 'เปิดกริ๊งใน Chrome แล้วสมัครด้วย Google ได้เลย', email: 'สมัครด้วยอีเมล', safari: 'หรือเปิดใน Safari' },
 };
 export const inAppTx = (lang: string) => (lang === 'th' ? INAPP_TX.th : INAPP_TX.en);

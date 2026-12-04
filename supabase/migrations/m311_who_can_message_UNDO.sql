@@ -1,4 +1,4 @@
--- UNDO m308 ("Who can message me"). Puts kr8_send_hello back to its m307 version, drops the three functions, the check and the column.
+-- UNDO m311 ("Who can message me"). Puts kr8_send_hello back to its m307 version, drops the three functions, the check and the column.
 -- (To go all the way back to the live 5 Dec version, run m307_onb_v2_inviter_hello_UNDO.sql after this.)
 begin;
 

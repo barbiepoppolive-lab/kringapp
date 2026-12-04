@@ -1,5 +1,5 @@
 
-create role anon nologin; create role authenticated nologin;
+do $r$ begin create role anon nologin; exception when duplicate_object then null; end $r$; do $r$ begin create role authenticated nologin; exception when duplicate_object then null; end $r$;
 create schema auth;
 create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'))::uuid $$;
 grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;

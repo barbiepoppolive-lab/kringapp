@@ -214,6 +214,7 @@ const T: Record<string, string> = {
     'Edit my card': 'मेरा कार्ड बदलें',
     'Waiting for {0} to reply. Chat opens when they do.': '{0} के जवाब का इंतज़ार। जवाब आते ही चैट खुलेगी।',
     'This person isn’t available.': 'यह व्यक्ति अभी उपलब्ध नहीं है।',
+    'This member only gets hellos from people they chose in their settings.': 'यह सदस्य सिर्फ़ उन्हीं लोगों से हाय लेता है जिन्हें उसने सेटिंग में चुना है।',
     'You can’t message this person.': 'आप इस व्यक्ति को संदेश नहीं भेज सकते।',
     'Slow down a little and try again soon.': 'थोड़ा धीरे, कुछ देर बाद फिर कोशिश करें।',
     'Message not sent. Tap send to try again.': 'संदेश नहीं गया। फिर से भेजने के लिए दबाएँ।',
