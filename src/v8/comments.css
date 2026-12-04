@@ -64,3 +64,9 @@ html[lang="th"] .v8-app-root .kc-body, html[lang="th"] .v8-app-root .kc-gate p {
 .v8-app-root .kc-more i { display: block; width: 22px; height: 1px; background: rgba(255,255,255,.3); }
 .v8-app-root .kc-replying { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 6px 8px; font-size: 0.8125rem; color: rgba(255,255,255,.7); }
 .v8-app-root .kc-replying-x { background: none; border: 0; color: rgba(255,255,255,.6); font-size: 0.875rem; min-width: 32px; min-height: 32px; cursor: pointer; }
+
+/* 4 Dec: comments turned off → the icon stays, greyed, with a small "off" (feed rail and full-screen player) */
+.v8-app-root #s-feed .slide.has-reel .rail.cmt.off svg { opacity: .42; stroke: rgba(255,255,255,.75); }
+.v8-app-root #s-feed .slide.has-reel .rail.cmt.off .lbl { font-size: .6875rem !important; opacity: .7; text-transform: lowercase; }
+.v8-app-root .go-rb.cmt.off .go-rbi { opacity: .42; }
+.v8-app-root .go-rb.cmt.off b { font-size: .6875rem; opacity: .7; }

@@ -2,6 +2,7 @@
 export const KC_L: Record<string, Record<string, string>> = {
   th: {
     'Comments': 'ความคิดเห็น',
+    'off': 'ปิด',
     'Comment': 'แสดงความคิดเห็น',
     'No comments yet. Be the first.': 'ยังไม่มีความคิดเห็น มาเป็นคนแรกกันเลย',
     'No comments yet.': 'ยังไม่มีความคิดเห็น',

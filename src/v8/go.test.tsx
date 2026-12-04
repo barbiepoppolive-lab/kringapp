@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { KC_L } from './commentStrings';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ import type { V5Profile } from './v5Live';
 
 const L = (en: string) => en;
 const Lf = (en: string, a: string, b = '') => en.replace('{0}', a).replace('{1}', b);
-const TH = (en: string) => V5_L.th[en] || KX_L.th[en] || en;
+const TH = (en: string) => V5_L.th[en] || KX_L.th[en] || KC_L.th[en] || en;   // the app's L() also reads the comment table (KC_L)
 const THf = (en: string, a: string, b = '') => TH(en).replace('{0}', a).replace('{1}', b);
 const person = (n: number, extra: Partial<KxTagPerson> = {}): KxTagPerson => ({ user_id: `u${n}`, first_name: `TEST-P${n}`, photo: null, who: 'local', ...extra });
 const grid = (id: string, extra: Partial<KxGridReel> = {}): KxGridReel => ({ id, poster_path: `a/${id}.jpg`, video_path: `a/${id}.mp4`, body: 'Sunday lanes #talatnoi #กรุงเทพ', created_at: '2026-11-12T10:00:00Z',
@@ -165,6 +166,18 @@ describe('Reel player', () => {
     unmount();
     render(<GoReelPlayer {...base} reels={reels()} onLike={vi.fn()} onSave={vi.fn()} onStats={onStats} />);
     expect(document.querySelector('[data-go="stats"]')).toBeNull();   // someone else's Reel: no stats button
+  });
+  it('4 Dec: every Reel shows the comment icon; comments off → greyed with "off", the tap still opens the comments line', () => {
+    const onComments = vi.fn();
+    render(<GoReelPlayer {...base} reels={reels()} onLike={vi.fn()} onSave={vi.fn()} onComments={onComments} comments={{ r1: { n: 3, off: false }, r2: { n: 0, off: true } }} />);
+    const c1 = document.querySelector('[data-reel-id="r1"] [data-go="comments"]')!;
+    const c2 = document.querySelector('[data-reel-id="r2"] [data-go="comments"]')!;
+    expect(c1.textContent).toBe('3');
+    expect(c1.classList.contains('off')).toBe(false);
+    expect(c2.classList.contains('off')).toBe(true);
+    expect(c2.textContent).toBe('off');
+    fireEvent.click(c2);
+    expect(onComments).toHaveBeenCalledWith('r2');
   });
   it('shows the place, the caption with hashtags, the Rings score and "with @name"', () => {
     const list = reels(); list[0].people = [person(1), person(2)];

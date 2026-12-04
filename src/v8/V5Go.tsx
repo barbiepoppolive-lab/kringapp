@@ -108,6 +108,7 @@ export function usePosters(paths: string[]): Record<string, string> {
 /** 17 Nov "My Reel stats": opens/rings are null when this Reel is not among this week's counted Reels. */
 export interface GoReelStats { views: number | null; likes: number; saves: number; opens: number | null; rings: number | null; travellers: number;
   /** 0182: likes from members without a face check (board v2) → the friend-verify line, once a day */ unv?: number }
+const IcCmt = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 11.6c0 4.4-3.8 7.9-8.5 7.9-1.3 0-2.6-.3-3.7-.8L3.5 20l1.2-3.9c-.8-1.3-1.2-2.8-1.2-4.5C3.5 7.2 7.3 3.7 12 3.7s8.5 3.5 8.5 7.9z" /></svg>;
 const IcBars = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" /></svg>;
 export interface GoReel {
   id: string; video_path: string; poster_path: string; body?: string | null; status?: string; note?: string | null;
@@ -179,6 +180,9 @@ export function GoReelPlayer(props: {
   onStats?: (id: string) => Promise<GoReelStats | null>;
   /** 20 Nov: own "Not yet" Reel → "Post a new one" */
   onPostNew?: () => void;
+  /** 4 Dec: comment icon on every Reel in the player (greyed with "off" when the owner turned comments off) */
+  onComments?: (id: string) => void;
+  comments?: Record<string, { n: number; off: boolean }>;
   /** 3 Dec (founder variant C): the pink Say hi pill on someone else's Reel → the "Reply to this Reel" sheet */
   onHi?: (reel: GoReel, poster: string | null) => void;
 }) {
@@ -261,6 +265,11 @@ export function GoReelPlayer(props: {
                   <span className="go-rbi"><IcHeart on={r.liked} /></span><b>{fmtN(r.likes || 0)}</b></button>
                 <button type="button" className={`go-rb save${r.saved ? ' act' : ''}${pop === `s${r.id}` ? ' pop' : ''}`} data-go="save" aria-label={L('Save')} aria-pressed={!!r.saved} disabled={pending} onClick={() => void save(r)}>
                   <span className="go-rbi"><IcBook on={r.saved} /></span><b>{r.saves !== undefined ? fmtN(r.saves) : L('Save')}</b></button>
+                {props.onComments ? (
+                  <button type="button" className={`go-rb cmt${props.comments?.[r.id]?.off ? ' off' : ''}`} data-go="comments" data-off={props.comments?.[r.id]?.off ? '1' : undefined}
+                    aria-label={props.comments?.[r.id]?.off ? L('Comments are off for this Reel.') : L('Comments')} disabled={pending} onClick={() => props.onComments?.(r.id)}>
+                    <span className="go-rbi"><IcCmt /></span><b>{props.comments?.[r.id]?.off ? L('off') : props.comments?.[r.id]?.n ? fmtN(props.comments[r.id].n) : L('Comments')}</b></button>
+                ) : null}
                 <button type="button" className="go-rb shr" data-go="share" aria-label={L('Share')} disabled={pending} onPointerDown={() => props.onShareDown?.(r.id)} onClick={() => props.onShare(r.id)}>
                   <span className="go-rbi"><IcShare /></span><b>{L('Share')}</b></button>
                 {r.mine && r.status === 'approved' && props.onStats ? (

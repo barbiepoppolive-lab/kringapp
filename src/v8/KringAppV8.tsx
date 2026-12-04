@@ -3370,6 +3370,23 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useBackLayer(!!kxCeleb, () => setKxCeleb(null));
   useBackLayer(placeSearchOpen, () => setPlaceSearchOpen(false));
   useBackLayer(shareWin, () => setShareWin(false));
+  // 4 Dec: the full-screen player (profile, New in Bangkok, ranking, saved) shows the comment icon too; its counts / off state load here
+  useEffect(() => {
+    if (!live || !goPlayer) return undefined;
+    const ids = goPlayer.reels.map((r) => r.id).filter((id) => /^[0-9a-f-]{36}$/.test(id) && !(id in commentInfo));
+    if (!ids.length) return undefined;
+    let dead = false;
+    v5CommentCounts(ids).then((rows) => {
+      if (dead) return;
+      setCommentInfo((prev) => {
+        const next = { ...prev };
+        for (const id of ids) next[id] = next[id] || { n: 0, off: false };
+        for (const r of rows || []) next[r.post_id] = { n: r.n, off: r.off };
+        return next;
+      });
+    }).catch(() => undefined);
+    return () => { dead = true; };
+  }, [live, goPlayer?.reels]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Android app: Back = newest layer → Feed → (on the Feed) "Press Back again to exit"
   const toastRefBack = useRef<(m: string) => void>(() => undefined);
   toastRefBack.current = (m: string) => showToast(L(m));
@@ -5358,11 +5375,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         </button>
                       )}
                       {p.video && !p.reelPending && live && (
-                        <button type="button" className="rail cmt" data-act="comments" aria-label={L('Comments')} onClick={() => openComments(p.id)}>
+                        <button type="button" className={`rail cmt${commentInfo[p.id]?.off ? ' off' : ''}`} data-act="comments" data-off={commentInfo[p.id]?.off ? '1' : undefined}
+                          aria-label={commentInfo[p.id]?.off ? L('Comments are off for this Reel.') : L('Comments')} onClick={() => openComments(p.id)}>
                           <svg viewBox="0 0 24 24">
                             <path d="M20.5 11.6c0 4.4-3.8 7.9-8.5 7.9-1.3 0-2.6-.3-3.7-.8L3.5 20l1.2-3.9c-.8-1.3-1.2-2.8-1.2-4.5C3.5 7.2 7.3 3.7 12 3.7s8.5 3.5 8.5 7.9z" />
                           </svg>
-                          <span className="lbl">{commentInfo[p.id]?.n ? commentInfo[p.id].n : ''}</span>
+                          {/* 4 Dec: comments off → the icon stays (greyed) with a small "off"; the tap opens the sheet's "Comments are off for this Reel." line */}
+                          <span className="lbl">{commentInfo[p.id]?.off ? L('off') : commentInfo[p.id]?.n ? commentInfo[p.id].n : ''}</span>
                         </button>
                       )}
                       {!p.video && (
@@ -8742,6 +8761,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onMath={(id) => setKxMathFor(id)}
             onHi={live && signedIn && !adminView ? (r, poster) => openReelReply({ postId: r.id, name: r.author?.name || 'Member', photo: r.author?.photo || null, poster: poster || null,
               caption: rrCaption(r.body), place: r.place ? goPlaceName(lang, L, r.place.name_en, r.place.name_th) : null }, r.author?.id || undefined) : undefined}
+            onComments={live ? openComments : undefined} comments={commentInfo}
             onLike={goLike} onSave={goSave} onShareDown={prefetchReelLink} onShare={(id) => { const g = goPlayer.reels.find((x) => x.id === id); void kxShareReelId(id, !g?.author || g.author.id === v5Uid ? 'my_reel' : 'reel', g?.author?.name || ''); }}
             onStats={live && v5Uid ? async (id) => {
               // 17 Nov "My Reel stats": likes/saves = the same counters as the feed heart; opens + Rings from this week's ranking math (same numbers as "See the math", T301-003)
