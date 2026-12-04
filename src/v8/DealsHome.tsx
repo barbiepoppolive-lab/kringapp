@@ -21,11 +21,13 @@ import { v5Coupons, v5EventGoing, v5EventGoingSet, v5LocalsPicks, type V5Coupon 
 import { signReelPaths } from './v5Reel';
 import demoCoupons from './tripKitCoupons.json';
 import { ASK_TX, askDemo, askSentText } from './askLocal';
+import { TreasureWallet } from './TreasureWallet';
+import { EV_PAIR, LOCAL_PICKS } from './treasureProto';
 
 const U = {
   week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ' },
   kit: { en: 'Your trip kit', th: 'ชุดทริปของคุณ' }, ready: { en: 'ready', th: 'พร้อมแล้ว' }, of: { en: 'of', th: 'จาก' },
-  picks: { en: 'Locals’ pick', th: 'คนท้องถิ่นแนะนำ' },
+  picks: { en: 'Locals’ picks', th: 'คนท้องถิ่นแนะนำ' },
   copy: { en: 'Copy', th: 'คัดลอก' }, copied: { en: 'Code copied', th: 'คัดลอกโค้ดแล้ว' }, code: { en: 'Code', th: 'โค้ด' },
   ask: { en: 'Ask a local if the price is fair', th: 'ถามคนไทยว่าราคานี้แฟร์ไหม' },
   gotit: { en: 'Got it', th: 'รับทราบ' }, soon: { en: 'Coming soon', th: 'เร็ว ๆ นี้' }, close: { en: 'Close', th: 'ปิด' },
@@ -104,7 +106,9 @@ export function DealsHome(props: DealsHomeProps) {
   const [sWhat, setSWhat] = useState(''); const [sWhere, setSWhere] = useState('');
   const [ask, setAsk] = useState('');
   const tt = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [heroI, setHeroI] = useState(0); const [evI, setEvI] = useState(0);
+  const [evI, setEvI] = useState(0);
+  /** prototype: the answerers' face photos come from the app at run time (never stored in the repo) */
+  const faces: Record<string, string> = (window as unknown as { __krPickFaces?: Record<string, string> }).__krPickFaces || {};
   const railIdx = (el: HTMLElement) => { const c = el.firstElementChild as HTMLElement | null; const w = c ? c.offsetWidth + 10 : el.clientWidth; return Math.max(0, Math.round(el.scrollLeft / Math.max(1, w))); };
   const Dots = ({ n, i }: { n: number; i: number }) => <span className="dh-dots" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} className={k === Math.min(i, n - 1) ? 'on' : ''} />)}</span>;
   const toolsOn = test;   // until m295 is applied: price check, scam radar and who's-going are test-site only
@@ -415,6 +419,7 @@ export function DealsHome(props: DealsHomeProps) {
     <button key={rk} type="button" data-k={key} className={`dh-chip ${cls}`} onClick={() => setSel(key)} lang={L}>{icon}{label}</button>
   );
 
+  void [CATS, cleanName, avatar, badAv, setBadAv, hazy, indoorRow, pickTile, moneyIds, goMoney];   // prototype keeps the old pieces for the real build
   return (
     <div className="dh" id="dealsHome">
       <div className="dh-sky" aria-hidden="true" style={{ backgroundImage: `url('${img('media/trip/bkk-night.webp')}')` }} />
@@ -423,24 +428,7 @@ export function DealsHome(props: DealsHomeProps) {
         <button type="button" className="dh-sic" aria-label={tx(U.askLocal)} onClick={() => setSel('local')}><Ico d={I.chat} /></button>
       </div>
 
-      <div className="dh-hero" role="list" aria-label={tx(U.top)} onScroll={(e) => setHeroI(railIdx(e.currentTarget))}>
-        {MONEY.map((m, i) => {
-          const k = card(m.id); if (!k) return null;
-          return (
-            <div key={m.id} role="listitem" className={`dh-hc${i === 0 ? ' first' : ''}`}>
-              <span className="dh-hph" style={{ backgroundImage: `url('${img(m.photo)}')` }} aria-hidden="true" />
-              <button type="button" className="dh-open" aria-label={tx(k.title)} onClick={() => setSel(m.id)} />
-              <span className="dh-pill" lang={L}>{tx(m.chip)}</span>
-              <span className="dh-hrow">
-                <span className="dh-ht" lang={L}>{tx(m.title)}</span>
-                <button type="button" className="dh-cta" onClick={() => goMoney(m.id)} lang={L}>{tx(m.cta)}</button>
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
-      <Dots n={MONEY.length} i={heroI} />
+      <TreasureWallet th={th} sub={sub} img={img} />
 
       <div className="dh-chips" role="list">
         {arriving ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}
@@ -455,55 +443,52 @@ export function DealsHome(props: DealsHomeProps) {
         {toolsOn ? chip('scam', <Ico d={I.radar} />, scamN ? `${tx(U.scam)} · ${scamN}` : tx(U.scam)) : null}
       </div>
 
+      <section className="dh-sec" aria-label={tx(U.picks)}>
+        <h3 lang={L}>{tx(U.picks)}</h3>
+        <div className="dh-row">
+          {LOCAL_PICKS.map((p) => {
+            const face = faces[p.answerId];
+            return (
+              <div key={p.answerId} className="tp-pick">
+                <span className="tp-ph" style={{ backgroundImage: `url('${img(p.photo)}')` }} aria-hidden="true" />
+                <div className="tp-q" lang={L}>
+                  <span className="tp-av" style={face ? { backgroundImage: `url('${face}')` } : undefined} aria-hidden="true">{face ? null : (p.name || 'K').slice(0, 1)}</span>
+                  <span><p>“{tx(p.quote)}”</p><small>{p.name ? p.name : (th ? 'คนกริ๊ง! ในกรุงเทพฯ' : 'a Kring local')}{!th && p.translated ? ' · translated from Thai' : ''}</small></span>
+                </div>
+                <div className="tp-buy" lang={L}>
+                  <span><b>{tx(p.title)}</b><em>{tx(p.price)}</em></span>
+                  <a className="tp-go" href={withSubId(p.url, sub)} target="_blank" rel="noopener noreferrer sponsored">{tx(p.book)}</a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="dh-sec" aria-label={tx(U.week)}>
         <h3 lang={L}>{tx(U.week)}</h3>
         <div className="dh-row ev" onScroll={(e) => setEvI(railIdx(e.currentTarget))}>
           {evs.map((e) => {
-            const isMine = mine.includes(e.id);
+            const pr = EV_PAIR[e.id];
             return (
-              <div key={e.id} className="dh-tile ev" style={{ backgroundImage: `url('${img(e.photo)}')` }}>
-                <button type="button" className="dh-open" aria-label={tx(e.title)} onClick={() => setSel('ev:' + e.id)} />
-                <span className="dh-pill" lang={L}>{e.on ? tx(U.onNow) : tx(e.when)}</span>
-                {toolsOn ? <button type="button" className={`dh-gb${isMine ? ' on' : ''}`} aria-pressed={isMine} onClick={() => toggleGoing(e.id)} lang={L}>{isMine ? <>{tx(U.goingOn)} <Ico d={I.check} /></> : tx(U.going)}</button> : null}
-                <span className="dh-tt" lang={L}>{tx(e.title)}</span>
+              <div key={e.id} className="tp-ev">
+                <div className="dh-tile ev" style={{ backgroundImage: `url('${img(e.photo)}')` }}>
+                  <button type="button" className="dh-open" aria-label={tx(e.title)} onClick={() => setSel('ev:' + e.id)} />
+                  <span className="dh-pill" lang={L}>{e.on ? tx(U.onNow) : tx(e.when)}</span>
+                  <span className="dh-tt" lang={L}>{tx(e.title)}</span>
+                </div>
+                {pr ? (
+                  <div className="tp-buy" lang={L}>
+                    <span><b>{th ? `+ ${pr.title.th}` : `+ ${pr.title.en}`}</b><em>{tx(pr.price)}</em></span>
+                    <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel="noopener noreferrer sponsored">{th ? 'จอง' : 'Book'}</a>
+                  </div>
+                ) : null}
               </div>
             );
           })}
         </div>
         <Dots n={evs.length} i={evI} />
       </section>
-
-      {hazy ? indoorRow() : null}
-
-      {CATS.map((c) => {
-        const tiles = TILES.filter((t) => t.cat === c.id && !moneyIds.includes(t.id));
-        if (!tiles.length) return null;
-        return (
-          <section key={c.id} className="dh-sec dh-cat" data-cat={c.id}>
-            <h3 lang={L}>{tx(c.title)}</h3>
-            <div className="dh-grid">
-              {c.id === 'see' && pick && pickTile && pick.poster_path && avatar[pick.poster_path] && !badAv ? (
-                <div className="dh-tile" style={{ backgroundImage: `url('${avatar[pick.poster_path]}')` }}>
-                  <button type="button" className="dh-open" aria-label={tx(U.reel)} onClick={() => props.onOpenPost(pick.post_id)} />
-                  <img src={avatar[pick.poster_path]} alt="" hidden onError={() => setBadAv(true)} />
-                  <span className="dh-pill gold" lang={L}>{tx(U.picks)}</span>
-                  <span className="dh-tt" lang={L}>{th ? `รีลของ ${cleanName(pick.first_name)}` : `${cleanName(pick.first_name)}’s Reel`}</span>
-                </div>
-              ) : null}
-              {tiles.map((t) => {
-                const k = card(t.id); if (!k) return null; const h = heroOf(t.id);
-                return (
-                  <div key={t.id} className="dh-tile" style={{ backgroundImage: `url('${img(t.photo)}')`, ...(t.size ? { backgroundSize: t.size } : {}), ...(t.pos ? { backgroundPosition: t.pos } : {}) }}>
-                    <button type="button" className="dh-open" aria-label={tx(k.title)} onClick={() => setSel(t.id)} />
-                    <span className="dh-pill" lang={L}>{h?.old ? tx(h.now) : tx(t.chip)}</span>
-                    <span className="dh-tt" lang={L}>{tx(t.title || k.title)}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
 
       <p className="dh-foot" lang={L}>
         <span className="dh-sos"><a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a></span>

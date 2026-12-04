@@ -1,0 +1,67 @@
+/* Treasure 3D prototype (4 Dec 2026, NOT LIVE). One focal moment: the wallet. Gold = prices, blue = actions. */
+.tvx { position: relative; margin: 2px 0 0; }
+.tvx-stage { position: relative; height: 326px; perspective: 1000px; perspective-origin: 50% 40%; transition: height .5s cubic-bezier(.2,.8,.2,1); }
+.tvx.up .tvx-stage { height: 446px; overflow: hidden; margin: 0 -16px; padding: 0 16px; -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent 100%); mask-image: linear-gradient(180deg, #000 84%, transparent 100%); }
+.tvx.up .tvx-card, .tvx.up .tvx-info, .tvx.up .tvx-lock { left: 16px; right: 16px; }
+.tvx-card { position: absolute; top: 0; left: 0; right: 0; height: 206px; transform-origin: 50% 0%; transition: transform .55s cubic-bezier(.2,.8,.2,1), filter .4s; will-change: transform; }
+.tvx-ci { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; background: #1A1B2C; isolation: isolate;
+  box-shadow: 0 -1px 0 rgba(255,255,255,.16) inset, 0 0 0 1px rgba(255,255,255,.07), 0 18px 30px -16px rgba(0,0,0,.85), 0 4px 10px -4px rgba(0,0,0,.5); }
+.tvx-ph { position: absolute; inset: 0; z-index: -2; background-size: cover; }
+.tvx-ci::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11,10,18,.78) 0%, rgba(11,10,18,.35) 24%, rgba(11,10,18,0) 46%, rgba(11,10,18,0) 80%, rgba(11,10,18,.35) 100%); }
+.tvx-ci::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 32%); }
+.tvx-hit { position: absolute; inset: 0; z-index: 4; border: 0; background: none; padding: 0; cursor: pointer; border-radius: inherit; -webkit-tap-highlight-color: transparent; }
+.tvx-top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; pointer-events: none; }
+.tvx-top b { font-size: 1.0625rem; font-weight: 700; letter-spacing: -.01em; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvx-top em { flex: none; font-style: normal; font-weight: 700; font-size: .875rem; color: var(--gold, #D8B477); padding: 6px 11px; border-radius: 14px; background: rgba(14,15,25,.55);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(216,180,119,.34); }
+.tvx.up .tvx-card:not(.on) { filter: brightness(.72) saturate(.9); }
+.tvx-card.on .tvx-ci { box-shadow: 0 -1px 0 rgba(255,255,255,.2) inset, 0 0 0 1px rgba(216,180,119,.35), 0 30px 44px -18px rgba(0,0,0,.95), 0 10px 20px -10px rgba(91,108,255,.35); }
+.tvx-info { position: absolute; z-index: 25; top: 224px; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 14px; animation: tvx-in .45s .12s cubic-bezier(.2,.8,.2,1) both; }
+.tvx-price { margin: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tvx-price b { font-size: 1.625rem; font-weight: 800; letter-spacing: -.02em; color: var(--gold, #D8B477); line-height: 1.1; }
+.tvx-price span { font-size: .8125rem; color: rgba(233,230,242,.72); }
+.tvx-line { grid-column: 1 / -1; margin: 2px 0 0; font-size: .875rem; line-height: 1.35; color: rgba(255,255,255,.86); }
+.tvx-book { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 23px; background: var(--blue-d, #5B6CFF); color: #fff;
+  font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: 0 10px 24px -10px rgba(91,108,255,.95); white-space: nowrap; }
+.tvx-book:active { transform: scale(.97); }
+.tvx-alt { grid-column: 1 / -1; justify-self: start; font-size: .8125rem; font-weight: 600; color: var(--blue2, #A9AEFF); text-decoration: none; padding: 4px 0; }
+@keyframes tvx-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* opening: rings swing open like vault doors, one sparkle, the cards rise from behind */
+.tvx-lock { position: absolute; z-index: 40; top: 34px; left: 0; right: 0; height: 150px; pointer-events: none; perspective: 600px; animation: tvx-lockfade .3s .8s ease-in both; transform: translateZ(300px); }
+.tvx .tvx-ring { position: absolute; top: 15px; width: 120px !important; height: 120px !important; overflow: visible; stroke: none; }
+.tvx-ring circle { fill: none; stroke-width: 9; }
+.tvx-ring.b { left: calc(50% - 94px); transform-origin: 14px 60px; } .tvx-ring.b circle { stroke: #7B8BFF; }
+.tvx-ring.p { left: calc(50% - 26px); transform-origin: 106px 60px; } .tvx-ring.p circle { stroke: #FF4FA3; }
+.tvx.intro .tvx-ring.b { animation: tvx-door-l .62s .1s cubic-bezier(.55,0,.25,1) both; }
+.tvx.intro .tvx-ring.p { animation: tvx-door-r .62s .1s cubic-bezier(.55,0,.25,1) both; }
+@keyframes tvx-door-l { 0% { transform: none; } 25% { transform: rotate(-8deg); } 70% { opacity: 1; } 100% { transform: translateX(-64px) rotateY(-80deg); opacity: 0; } }
+@keyframes tvx-door-r { 0% { transform: none; } 25% { transform: rotate(8deg); } 70% { opacity: 1; } 100% { transform: translateX(64px) rotateY(80deg); opacity: 0; } }
+.tvx-glow { position: absolute; left: 50%; top: 75px; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; background: radial-gradient(circle, rgba(242,198,109,.38) 0%, rgba(242,198,109,0) 62%); opacity: 0; }
+.tvx.intro .tvx-glow { animation: tvx-glow .8s .3s ease-out both; }
+@keyframes tvx-glow { 0% { opacity: 0; transform: scale(.4); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
+.tvx .tvx-spark { position: absolute; left: 50%; top: 75px; width: 44px !important; height: 44px !important; stroke: none; margin: -22px 0 0 -22px; fill: #F2C66D; opacity: 0; filter: drop-shadow(0 0 8px rgba(242,198,109,.8)); }
+.tvx.intro .tvx-spark { animation: tvx-spark .7s .34s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes tvx-spark { 0% { opacity: 0; transform: scale(.2) rotate(-40deg); } 45% { opacity: 1; transform: scale(1.15) rotate(10deg); } 100% { opacity: 0; transform: scale(.6) rotate(45deg); } }
+.tvx.intro .tvx-ci { animation: tvx-rise .7s cubic-bezier(.2,.9,.25,1.05) both; }
+@keyframes tvx-rise { 0% { opacity: 0; transform: translate3d(0, 90px, -80px) rotateX(-18deg) scale(.9); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes tvx-lockfade { to { opacity: 0; } }
+.tvx.armed .tvx-ci { opacity: 0; } .tvx.armed .tvx-lock { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tvx-card, .tvx-stage { transition: none; } .tvx-info { animation: none; } .tvx-lock { display: none; } }
+
+/* Locals' picks + Bangkok this week (paired) */
+.tp-pick { flex: 0 0 82%; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #1A1B2C; box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
+.tp-ph { height: 150px; background-size: cover; background-position: center; position: relative; }
+.tp-ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,0) 50%, rgba(26,27,44,.95) 100%); }
+.tp-q { position: relative; margin: -34px 14px 0; display: flex; gap: 10px; align-items: flex-start; z-index: 1; }
+.tp-av { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #2B2C40 center/cover; display: grid; place-items: center; font-size: .875rem; font-weight: 700; color: var(--gold, #D8B477); box-shadow: 0 0 0 2px #1A1B2C, 0 0 0 3px rgba(216,180,119,.5); }
+.tp-q p { margin: 0; font-size: .9375rem; line-height: 1.32; font-weight: 600; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tp-q small { display: block; margin-top: 3px; font-size: .75rem; font-weight: 500; color: rgba(233,230,242,.6); }
+.tp-buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 14px 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.tp-buy span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tp-buy span b { font-size: .875rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-buy span em { font-style: normal; font-size: .9375rem; font-weight: 700; color: var(--gold, #D8B477); }
+.tp-go { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 19px; background: var(--blue-d, #5B6CFF); color: #fff; font-weight: 700; font-size: .875rem; text-decoration: none; }
+.tp-ev { flex: 0 0 78%; scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #1A1B2C; box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
+.tp-ev .dh-tile.ev { flex: none; height: 200px; border-radius: 0; }
+.tp-ev .tp-buy { margin-top: 0; border-top: 0; padding-top: 12px; }
