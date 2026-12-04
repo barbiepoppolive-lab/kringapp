@@ -1368,6 +1368,18 @@ export async function v5LocalsPicks(): Promise<V5Pick[]> {
   try { const r = await rpc<V5Pick[]>('kr8_locals_picks'); return Array.isArray(r) ? r : []; } catch { return []; }
 }
 
+/** m310 (Treasure Locals' picks, 5 Dec): for the curated Ask BKK answer ids, which are still public, and the answerer's card photo
+ *  (only for face-checked, promo-ok members; otherwise null → the initial shows). Works signed out. null = m310 not applied yet. */
+export async function v5TreasurePicks(ids: string[]): Promise<Record<string, string | null> | null> {
+  try {
+    const r = await rpcRaw<{ id: string; photo: string | null }[] | null>('kr8_treasure_picks', { p_ids: ids.slice(0, 8) });
+    if (!Array.isArray(r)) return null;
+    const o: Record<string, string | null> = {};
+    for (const x of r) if (x && typeof x.id === 'string') o[x.id] = typeof x.photo === 'string' && /^(data:image\/|https:\/\/)/.test(x.photo) ? x.photo : null;
+    return o;
+  } catch { return null; }
+}
+
 /** Rings the member earned from friends' confirmed Trip Kit bookings (m294, decision 148). Fails soft to 0 until m294 is applied. */
 export async function v5TripRings(): Promise<number> {
   try { const r = await rpc<number>('kr8_my_trip_rings'); return Number(r) || 0; } catch { return 0; }

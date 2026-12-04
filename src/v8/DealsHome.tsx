@@ -1,8 +1,9 @@
 /**
- * Treasure tab (was "Deals"; renamed 4 Dec 2026, the id stays 'deals' in code). Premium pass (3 Dec 2026).
- * Order: Bangkok-night header → "This week in Bangkok" (the one hero) → arrival-day "Ask a local now" (first day only) → Today strip
- * (air · drinks clock · day X of 30) → extension nudge (day 23+) → trip kit → indoor picks (hazy days) → locals' pick → deal rows by trip
- * stage → Ask Bangkok locals (is this price fair? · scam radar) → footer. One language at a time; no pink; gold = time and savings, blue = actions.
+ * Treasure tab (was "Deals"; renamed 4 Dec 2026, the id stays 'deals' in code). Treasure 3D (5 Dec 2026): money first.
+ * Order: Bangkok-night header → set switch (Bangkok life / Visiting) → the 3D wallet (4 bookable cards with exact prices) → today chips
+ * (air · day X of 30 · trip kit) → with someone special (Bangkok life) → Locals' picks (real Ask BKK answers, each with a bookable item)
+ * → this week / weekend in Bangkok (each event with a different bookable item) → indoor picks (hazy days) → footer.
+ * One language at a time; gold = prices, blue = actions. No drinks clock: Kring never promotes alcohol (5 Dec).
  * Facts and sources: dealsLocals.ts, tripKit.ts, dealsHome.ts. Sample rows (who's going, price checks, scam reports, locals online) show ONLY on
  * the test site, marked "Sample", until m295 is applied; production hides those three tools until then.
  */
@@ -10,19 +11,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './dealsHome.css';
 import { TripKit, type TripKitProps } from './TripKit';
 import { KIT, demoDates, demoHasDates, kitDemo, testHost, validDates, type KitCard, type Lt } from './tripKit';
-import { CATS, ESIM_OPTS, HEROES, INDOOR_PLACES, MONEY, PHOTO_CREDITS, PICK_FOR, TILES, card, cleanName, type Pick } from './dealsHome';
+import { ESIM_OPTS, HEROES, INDOOR_PLACES, PHOTO_CREDITS, TILES, card } from './dealsHome';
 import {
   ARRIVAL_QS, NUDGE_FROM, QUOTE_KINDS, SAMPLE_CHECKS, SAMPLE_GOING, SAMPLE_ONLINE, SAMPLE_SCAMS, STAY_DAYS, agoTxt, airBad, airBand, arrivalWindow,
-  drinksNow, eventsAhead, fetchAir, liveScams, scamFade, stayInfo, verdict, type Air, type Going, type PriceCheck, type QuoteKind, type ScamReport,
+  eventsAhead, fetchAir, liveScams, scamFade, stayInfo, verdict, type Air, type Going, type PriceCheck, type QuoteKind, type ScamReport,
 } from './dealsLocals';
-import { FIXTURE_PICKS } from './dealsHomeFixture';
 import { subIdFor, withSubId } from './affiliateSubId';
-import { v5Coupons, v5EventGoing, v5EventGoingSet, v5LocalsPicks, type V5Coupon } from './v5Live';
-import { signReelPaths } from './v5Reel';
+import { v5Coupons, v5EventGoing, v5EventGoingSet, v5TreasurePicks, type V5Coupon } from './v5Live';
 import demoCoupons from './tripKitCoupons.json';
 import { ASK_TX, askDemo, askSentText } from './askLocal';
 import { TreasureWallet } from './TreasureWallet';
-import { EV_PAIR, LOCAL_PICKS } from './treasureProto';
+import { EV_PAIR, EV_SKIP, LOCAL_PICKS, PRODUCTS, SPECIAL, WALLET, defaultMode, priceTxt, type Product, type TreasureMode } from './treasureData';
 
 const U = {
   week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ' },
@@ -39,7 +38,9 @@ const U = {
   details: { en: 'See the details', th: 'ดูรายละเอียด' }, cal: { en: 'Add to calendar', th: 'เพิ่มในปฏิทิน' },
   maps: { en: 'Open in Maps', th: 'เปิดในแผนที่' },
   // today
-  airL: { en: 'Air today', th: 'อากาศวันนี้' }, drinkL: { en: 'Drinks', th: 'เวลาดื่ม' }, stayL: { en: 'Your stay', th: 'วันพัก' },
+  airL: { en: 'Air today', th: 'อากาศวันนี้' }, stayL: { en: 'Your stay', th: 'วันพัก' },
+  life: { en: 'Bangkok life', th: 'ชีวิตในกรุงเทพฯ' }, visit: { en: 'Visiting', th: 'มาเที่ยว' },
+  weekend: { en: 'Weekend in Bangkok', th: 'เสาร์อาทิตย์ในกรุงเทพฯ' }, translated: { en: 'translated from Thai', th: '' },
   // tools
   tools: { en: 'Ask Bangkok locals', th: 'ถามคนกรุงเทพฯ' },
   fair: { en: 'Is this price fair?', th: 'ราคานี้แฟร์ไหม?' },
@@ -56,7 +57,7 @@ const U = {
   recent: { en: 'Recent checks', th: 'เช็กล่าสุด' },
 } satisfies Record<string, Lt>;
 
-export interface DealsHomeProps extends TripKitProps { onOpenPost: (id: string) => void }
+export interface DealsHomeProps extends TripKitProps { onOpenPost: (id: string) => void; /** the member's card says traveller (5 Dec: they see trip essentials first) */ isTraveller?: boolean }
 const lsGet = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 const baht = (n: number) => `฿${n.toLocaleString('en-US')}`;
@@ -89,10 +90,7 @@ export function DealsHome(props: DealsHomeProps) {
   const img = (p: string) => `${base}${p}`;
   const sub = subIdFor(props.memberNo);
   const [coupons, setCoupons] = useState<V5Coupon[]>([]);
-  const [picks, setPicks] = useState<Pick[]>([]);
-  const [avatar, setAvatar] = useState<Record<string, string>>({});
-  const [sel, setSel] = useState('');            // deal id, or ev:<id> · air · drinks · stay · price · scam · local · kit
-  const [badAv, setBadAv] = useState(false);
+  const [sel, setSel] = useState('');            // deal id, or ev:<id> · air · stay · price · scam · local · kit
   const [toast, setToast] = useState('');
   const [tick, setTick] = useState(0);
   const [now, setNow] = useState(() => new Date());
@@ -107,8 +105,16 @@ export function DealsHome(props: DealsHomeProps) {
   const [ask, setAsk] = useState('');
   const tt = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [evI, setEvI] = useState(0);
-  /** prototype: the answerers' face photos come from the app at run time (never stored in the repo) */
-  const faces: Record<string, string> = (window as unknown as { __krPickFaces?: Record<string, string> }).__krPickFaces || {};
+  /** Locals' picks (m310): answer id → the answerer's card photo (face-checked, promo-ok members only) or null; null map = not checked yet */
+  const [pickLive, setPickLive] = useState<Record<string, string | null> | null>(null);
+  /** which set opens first (5 Dec): traveller-tagged → Visiting, other members → Bangkok life, signed out → by language; a tap is remembered */
+  const [mode, setModeS] = useState<TreasureMode>(() => {
+    const q = test ? new URLSearchParams(location.search).get('tset') : null;
+    if (q === 'life' || q === 'visit') return q;
+    const v = lsGet('kr8_treasure_set'); if (v === 'life' || v === 'visit') return v;
+    return defaultMode({ isTraveller: !!props.isTraveller, signedIn: props.signedIn, th });
+  });
+  const setMode = (m: TreasureMode) => { setModeS(m); lsSet('kr8_treasure_set', m); };
   const railIdx = (el: HTMLElement) => { const c = el.firstElementChild as HTMLElement | null; const w = c ? c.offsetWidth + 10 : el.clientWidth; return Math.max(0, Math.round(el.scrollLeft / Math.max(1, w))); };
   const Dots = ({ n, i }: { n: number; i: number }) => <span className="dh-dots" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} className={k === Math.min(i, n - 1) ? 'on' : ''} />)}</span>;
   const toolsOn = test;   // until m295 is applied: price check, scam radar and who's-going are test-site only
@@ -121,12 +127,7 @@ export function DealsHome(props: DealsHomeProps) {
     if (Number.isFinite(kair) && kair > 0) setAir({ pm: kair, src: 'model', at: '' });
     else void fetchAir(ac?.signal).then((a) => { if (on) setAir(a); });
     void v5Coupons().then((r) => { if (on) setCoupons(r.length || !test ? r : (demoCoupons as unknown as Partial<V5Coupon>[]).map((c, i) => ({ id: 'd' + i, source_url: null, verified_at: null, expires_on: null, conditions_en: '', ...c }) as V5Coupon)); });
-    void (props.signedIn ? v5LocalsPicks() : Promise.resolve([] as Pick[])).then(async (r) => {
-      const rows = r.length ? r : test ? FIXTURE_PICKS : [];
-      if (!on) return; setPicks(rows);
-      const paths = rows.map((p) => p.poster_path || '').filter(Boolean);
-      if (paths.length) { try { const s = await signReelPaths(paths); if (on) setAvatar(s); } catch { /* no face: the initial shows instead */ } }
-    });
+    void v5TreasurePicks(LOCAL_PICKS.map((p) => p.answerId)).then((r) => { if (on) setPickLive(r); });
     if (props.signedIn && toolsOn) void v5EventGoing(eventsAhead().map((e) => e.id)).then((r) => { if (on && r.length) { setGoing(r); setMine(r.filter((g) => g.me).map((g) => g.event_id)); } });
     return () => { on = false; ac?.abort(); };
   }, [props.signedIn, demo, test, toolsOn]);
@@ -145,10 +146,9 @@ export function DealsHome(props: DealsHomeProps) {
   const actionable = KIT.filter((c) => !c.soon);
   const nDone = actionable.filter((c) => done.includes(c.id)).length;
   const stay = stayInfo(dates, now);
-  const drinks = drinksNow(now);
   const arriving = arrivalWindow(dates, now);
   const hazy = airBad(air?.pm ?? null);
-  const evs = eventsAhead(now);
+  const evs = eventsAhead(now).filter((e) => !EV_SKIP.includes(e.id));
   const live = liveScams(scams, now.getTime());
 
   const codeOf = (c: KitCard): string => { const k = (c.codes || [])[0]; if (!k?.code) return ''; return coupons.some((r) => r.provider === k.provider && r.service_key === k.service_key && r.code === k.code) ? k.code : ''; };
@@ -281,16 +281,6 @@ export function DealsHome(props: DealsHomeProps) {
     );
   };
 
-  const drinksSheet = () => (
-    <div className="dh-spb pad" lang={L}>
-      <p className="dh-when">{tx(U.drinkL)}</p>
-      <p className="dh-big"><i className={`dh-dot ${drinks.ok ? 'good' : 'moderate'}`} />{drinks.ok ? (th ? `ดื่มได้ถึง ${drinks.until === '00:00' ? 'เที่ยงคืน' : drinks.until}` : `Drinks OK until ${drinks.until === '00:00' ? 'midnight' : drinks.until}`) : (th ? `ดื่มได้ตั้งแต่ ${drinks.from}` : `Drinks from ${drinks.from}`)}</p>
-      <p className="dh-l">{th ? 'กฎหมายไทย: ห้ามดื่มในร้านอาหารและสถานประกอบการช่วงเที่ยงคืนถึง 11:00 และ 14:00 ถึง 17:00 ลูกค้าอาจถูกปรับสูงสุด ฿10,000' : 'Thai law: no drinking in restaurants and other shops from midnight to 11:00 and from 14:00 to 17:00. Customers can be fined up to ฿10,000.'}</p>
-      <p className="dh-l dh-l2">{th ? 'เวลาตามเวลากรุงเทพฯ' : 'Times are Bangkok time.'}</p>
-      {src('https://www.nationthailand.com/news/general/40058091', 'Nation Thailand')}
-    </div>
-  );
-
   const staySheet = () => (
     <div className="dh-spb pad" lang={L}>
       <p className="dh-when">{tx(U.stayL)}</p>
@@ -398,20 +388,12 @@ export function DealsHome(props: DealsHomeProps) {
     </section>
   );
 
-  const pick = picks.find((p) => PICK_FOR.some((m) => m.re.test(p.place_en)));
-  const pickTile = pick ? PICK_FOR.find((m) => m.re.test(pick.place_en))?.tile || '' : '';
   const band = air ? airBand(air.pm) : null;
-  const moneyIds = MONEY.map((m) => m.id);
-  const goMoney = (id: string) => {
-    const m = MONEY.find((x) => x.id === id); const k = card(id);
-    if (m?.direct && k?.cta) { try { window.open(k.cta.affiliate ? withSubId(k.cta.url, sub) : k.cta.url, '_blank', 'noopener'); } catch { setSel(id); } return; }
-    setSel(id);
-  };
   const scamN = live.length;
 
   const sheetBody = sel === 'kit' ? <div className="dh-kitin"><TripKit {...props} onAskDeal={props.onAskDeal ? askDeal : undefined} onOpenDeal={(id) => setSel(id)} sheet /></div>
     : sel.startsWith('ev:') ? evSheet(sel.slice(3))
-    : sel === 'air' ? airSheet() : sel === 'drinks' ? drinksSheet() : sel === 'stay' ? staySheet()
+    : sel === 'air' ? airSheet() : sel === 'stay' ? staySheet()
     : sel === 'price' ? priceSheet() : sel === 'scam' ? scamSheet() : sel === 'local' ? localSheet()
     : dealSheet();
 
@@ -419,7 +401,19 @@ export function DealsHome(props: DealsHomeProps) {
     <button key={rk} type="button" data-k={key} className={`dh-chip ${cls}`} onClick={() => setSel(key)} lang={L}>{icon}{label}</button>
   );
 
-  void [CATS, cleanName, avatar, badAv, setBadAv, hazy, indoorRow, pickTile, moneyIds, goMoney];   // prototype keeps the old pieces for the real build
+  /** one bookable row: title + exact price (+ tangible line) + Book; the link keeps the member's sub_id */
+  const buyRow = (pr: Product, lead?: string) => (
+    <div className="tp-buy" lang={L}>
+      <span>{lead ? <small className="tp-lead">{lead}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}{pr.per ? <small>{tx(pr.per)}</small> : null}</em></span>
+      <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel={pr.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(pr.book)}</a>
+    </div>
+  );
+  const life = mode === 'life';
+  const special = SPECIAL.ids.map((id) => PRODUCTS[id]).filter((p) => p && !p.hidden && p.url);
+  /** m310 says which answers are still public; a pick whose item is already on screen above (wallet / special rail) goes last */
+  const above = [...WALLET[mode].ids, ...(life ? special.map((p) => p.id) : [])];
+  const picksOk = LOCAL_PICKS.filter((p) => !pickLive || p.answerId in pickLive)
+    .map((p, i) => ({ p, k: (above.includes(p.product) ? 100 : 0) + i })).sort((a, b) => a.k - b.k).map((x) => x.p);
   return (
     <div className="dh" id="dealsHome">
       <div className="dh-sky" aria-hidden="true" style={{ backgroundImage: `url('${img('media/trip/bkk-night.webp')}')` }} />
@@ -427,49 +421,67 @@ export function DealsHome(props: DealsHomeProps) {
         <h2 className="dh-top" lang={L}>{tx(U.top)}</h2>
         <button type="button" className="dh-sic" aria-label={tx(U.askLocal)} onClick={() => setSel('local')}><Ico d={I.chat} /></button>
       </div>
+      <div className="tr-seg" role="group" aria-label={th ? 'เลือกชุด' : 'Choose a set'}>
+        <button type="button" aria-pressed={life} onClick={() => setMode('life')} lang={L}>{tx(U.life)}</button>
+        <button type="button" aria-pressed={!life} onClick={() => setMode('visit')} lang={L}>{tx(U.visit)}</button>
+      </div>
 
-      <TreasureWallet th={th} sub={sub} img={img} />
+      <TreasureWallet key={mode} th={th} sub={sub} img={img} ids={WALLET[mode].ids} head={WALLET[mode].head} />
 
       <div className="dh-chips" role="list">
-        {arriving ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}
+        {arriving && !life ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}
         {chip('air', <i className={`dh-dot ${band || 'moderate'}`} />, air ? `PM2.5 ${air.pm}` : (th ? 'ฝุ่นวันนี้' : 'Air today'))}
-        {chip('drinks', <i className={`dh-dot ${drinks.ok ? 'good' : 'moderate'}`} />, drinks.ok ? (th ? 'ดื่มได้ตอนนี้' : 'Drinks OK') : (th ? `ดื่มได้ ${drinks.from}` : `Drinks ${drinks.from}`))}
         {/* 4 Dec: without dates, "Add dates" opened the same Trip kit sheet as the Trip kit chip next to it: one chip now, so the row fits on a phone */}
-        {stay.kind === 'in' || stay.kind === 'before' ? chip('stay', null,
+        {!life && (stay.kind === 'in' || stay.kind === 'before') ? chip('stay', null,
           stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day}/${STAY_DAYS}`) : (th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`),
           stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '', 'dates') : null}
-        {chip('kit', null, th ? `ชุดทริป ${nDone}/${actionable.length}` : `Trip kit ${nDone}/${actionable.length}`)}
+        {!life ? chip('kit', null, th ? `ชุดทริป ${nDone}/${actionable.length}` : `Trip kit ${nDone}/${actionable.length}`) : null}
         {toolsOn ? chip('price', <Ico d={I.cam} />, tx(U.fairChip)) : null}
         {toolsOn ? chip('scam', <Ico d={I.radar} />, scamN ? `${tx(U.scam)} · ${scamN}` : tx(U.scam)) : null}
       </div>
 
-      <section className="dh-sec" aria-label={tx(U.picks)}>
-        <h3 lang={L}>{tx(U.picks)}</h3>
-        <div className="dh-row">
-          {LOCAL_PICKS.map((p) => {
-            const face = faces[p.answerId];
-            return (
-              <div key={p.answerId} className="tp-pick">
-                <span className="tp-ph" style={{ backgroundImage: `url('${img(p.photo)}')` }} aria-hidden="true" />
-                <div className="tp-q" lang={L}>
-                  <span className="tp-av" style={face ? { backgroundImage: `url('${face}')` } : undefined} aria-hidden="true">{face ? null : (p.name || 'K').slice(0, 1)}</span>
-                  <span><p>“{tx(p.quote)}”</p><small>{p.name ? p.name : (th ? 'คนกริ๊ง! ในกรุงเทพฯ' : 'a Kring local')}{!th && p.translated ? ' · translated from Thai' : ''}</small></span>
-                </div>
-                <div className="tp-buy" lang={L}>
-                  <span><b>{tx(p.title)}</b><em>{tx(p.price)}</em></span>
-                  <a className="tp-go" href={withSubId(p.url, sub)} target="_blank" rel="noopener noreferrer sponsored">{tx(p.book)}</a>
-                </div>
+      {life && special.length ? (
+        <section className="dh-sec" aria-label={tx(SPECIAL.head)}>
+          <h3 lang={L}>{tx(SPECIAL.head)}</h3>
+          <div className="dh-row">
+            {special.map((pr) => (
+              <div key={pr.id} className="tp-prod">
+                <span className="tp-ph" style={{ backgroundImage: `url('${img(pr.photo)}')`, backgroundPosition: pr.pos || 'center' }} aria-hidden="true" />
+                <p className="tp-sub" lang={L}>{tx(pr.unit)}</p>
+                {buyRow(pr)}
               </div>
-            );
-          })}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
-      <section className="dh-sec" aria-label={tx(U.week)}>
-        <h3 lang={L}>{tx(U.week)}</h3>
+      {picksOk.length ? (
+        <section key={mode} className="dh-sec" aria-label={tx(U.picks)}>   {/* key: a fresh rail per set (scroll-snap would keep the old first card) */}
+          <h3 lang={L}>{tx(U.picks)}</h3>
+          <div className="dh-row">
+            {picksOk.map((p) => {
+              const pr = PRODUCTS[p.product]; if (!pr) return null;
+              const face = pickLive?.[p.answerId] || '';
+              return (
+                <div key={p.answerId} className="tp-pick">
+                  <span className="tp-ph" style={{ backgroundImage: `url('${img(p.photo || pr.photo)}')`, backgroundPosition: pr.pos || 'center' }} aria-hidden="true" />
+                  <div className="tp-q" lang={L}>
+                    <span className="tp-av" style={face ? { backgroundImage: `url('${face}')` } : undefined} aria-hidden="true">{face ? null : tx(p.name).slice(0, 1).toUpperCase()}</span>
+                    <span><p>“{tx(p.quote)}”</p><small>{tx(p.name)}{!th && p.translated ? ` · ${U.translated.en}` : ''}</small></span>
+                  </div>
+                  {buyRow(pr)}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="dh-sec" aria-label={life ? tx(U.weekend) : tx(U.week)}>
+        <h3 lang={L}>{life ? tx(U.weekend) : tx(U.week)}</h3>
         <div className="dh-row ev" onScroll={(e) => setEvI(railIdx(e.currentTarget))}>
           {evs.map((e) => {
-            const pr = EV_PAIR[e.id];
+            const pair = EV_PAIR[e.id]; const pr = pair ? PRODUCTS[pair.product] : undefined;
             return (
               <div key={e.id} className="tp-ev">
                 <div className="dh-tile ev" style={{ backgroundImage: `url('${img(e.photo)}')` }}>
@@ -477,18 +489,15 @@ export function DealsHome(props: DealsHomeProps) {
                   <span className="dh-pill" lang={L}>{e.on ? tx(U.onNow) : tx(e.when)}</span>
                   <span className="dh-tt" lang={L}>{tx(e.title)}</span>
                 </div>
-                {pr ? (
-                  <div className="tp-buy" lang={L}>
-                    <span><b>{th ? `+ ${pr.title.th}` : `+ ${pr.title.en}`}</b><em>{tx(pr.price)}</em></span>
-                    <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel="noopener noreferrer sponsored">{th ? 'จอง' : 'Book'}</a>
-                  </div>
-                ) : null}
+                {pr && pair ? buyRow(pr, tx(pair.lead)) : null}
               </div>
             );
           })}
         </div>
         <Dots n={evs.length} i={evI} />
       </section>
+
+      {hazy ? indoorRow() : null}
 
       <p className="dh-foot" lang={L}>
         <span className="dh-sos"><a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a></span>

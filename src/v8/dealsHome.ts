@@ -136,6 +136,9 @@ export const PHOTO_CREDITS: { id: string; who: string; lic: string; url: string 
   { id: 'ev-countdown', who: "Nik Cyclist from Bangkok, Thailand", lic: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok_New_Year_2013_(8333497020).jpg" },
   { id: 'bkk-night', who: "Benh LIEU SONG", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok_Night_Wikimedia_Commons.jpg" },
   { id: 'ride', who: "Khaosaming", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Suvarnabhumi_Airport_Terminal_Building_Departures_Level.jpg" },
+  { id: 'day-ayutthaya', who: "Stefan Fussan", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Ayutthaya_-_Wat_Chai_Watthanaram_-_0075.jpg" },
+  { id: 'day-huahin', who: "Jr8825", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Hua_Hin_railway_station_2.jpg" },
+  { id: 'day-khaoyai', who: "Jtri at Dutch Wikipedia", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Khao_Yai_national_park_-_Heo_Suwat_waterfall.jpg" },
 ];
 
 /** v2 (3 Dec, founder: "full bleed, less text, attention where travellers click"): the four money cards that lead the tab.

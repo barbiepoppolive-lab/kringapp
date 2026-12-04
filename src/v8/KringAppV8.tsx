@@ -6208,7 +6208,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           )}
           {!DEALS_TRIP_ONLY && live && goDealF !== 'perks' ? <StayDo L={L} Lf={Lf} thai={lang === 'th'} signedIn={signedIn} /> : null}
           {DEALS_TRIP_ONLY || !live || goDealF !== 'perks' || deals.length === 0 ? <DealsHome lang={lang} memberNo={kxMe?.member_no ?? (v5Card as { member_no?: number | null } | null)?.member_no ?? myMemberNo ?? null} signedIn={signedIn}
-            isLocal={!!live && v5Card?.who === 'local'}
+            isLocal={!!live && v5Card?.who === 'local'} isTraveller={!!live && v5Card?.who === 'traveller'}
             onAsk={askViaPeople} onAskDeal={askDeal} asked={askedDeals}
             onShare={() => void shareNow(kxInviteLink(kxMe?.member_no), lang === 'th' ? 'ชุดทริปกรุงเทพฯ บนกริ๊ง!' : 'My Bangkok trip kit on Kring')}
             onOpenPost={(id) => { try { window.location.assign(`${appBasePath()}?tab=feed&post=${encodeURIComponent(id)}`); } catch { setTab('feed'); } }} /> : null}
