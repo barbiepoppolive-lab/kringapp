@@ -8,7 +8,9 @@ export interface TrackHead { visitors: number; robots: number; members: number; 
 export interface TrackWho { uid: string; no: number | null; name: string | null }
 export interface TrackCohortPerson extends TrackWho { at: string; src: string; face: boolean; act: 'vote' | 'reel' | 'hello' | null; act_at: string | null; back: boolean | null }
 export interface TrackSource { key: string; visitors: number; members: number; face: number; act: number; who: TrackWho[]; owner: { no: number; name: string | null } | null }
-export interface TrackDay { day: string; visitors: number; members: number; active: number; reels: number; reels_ok: number; votes: number; answers: number; hellos: number; messages: number; rings: number }
+export interface TrackDay { day: string; visitors: number; members: number; active: number; reels: number; reels_ok: number; votes: number; answers: number; hellos: number; messages: number; rings: number;
+  /** m302: face checks passed and first actions that day (absent on the m301 payload → that tile shows no sparkline) */
+  face?: number; first?: number }
 export interface TrackCohort { day: string; size: number; d1: number | null; d7: number | null; who: (TrackWho & { d1: boolean | null; d7: boolean | null })[] }
 export interface GrowthTrack {
   view: TrackView; today: string; from: string; to: string; now: string;
@@ -135,3 +137,60 @@ export function niceMax(v: number): number {
   for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
   return 10 * p;
 }
+
+// ───────── charts (founder 4 Dec 16:02: "Put customised charts for me, where I can tap and see the values") ─────────
+/** the series the charts draw; colours follow the entity everywhere on the page (validated on the night surface with the dataviz checker) */
+export type SeriesKey = 'visitors' | 'members' | 'face' | 'active';
+export const SERIES: { key: SeriesKey; label: string; color: string }[] = [
+  { key: 'visitors', label: 'Real visitors', color: '#FFF7EC' },   // context layer: a soft cream area, not a hue
+  { key: 'members', label: 'New members', color: '#737BFF' },      // Kring ring blue
+  { key: 'face', label: 'Face checks', color: '#E24D8B' },         // Kring pink, one step deeper for the night surface
+  { key: 'active', label: 'Active members', color: '#BE8B35' },    // Kring gold, one step deeper so the line holds
+];
+export const RANGES = [7, 14, 30] as const;
+export type Range = (typeof RANGES)[number];
+
+/** the value of one series on one day (missing → null, so a chart can leave a gap instead of drawing a false 0) */
+export function val(d: TrackDay, k: keyof TrackDay): number | null {
+  const v = d[k];
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+/** true when the payload has this series at all (m301 has no face / first per day) */
+export function hasSeries(ds: TrackDay[], k: keyof TrackDay): boolean { return ds.some((d) => val(d, k) !== null); }
+/** the last n days of the daily series (the payload holds 30) */
+export function lastDays(ds: TrackDay[], n: number): TrackDay[] { return ds.slice(-Math.max(1, n)); }
+/** the y-axis top for the series that are switched on (never below 5) */
+export function yTop(ds: TrackDay[], keys: (keyof TrackDay)[]): number {
+  let m = 0;
+  for (const d of ds) for (const k of keys) { const v = val(d, k); if (v !== null && v > m) m = v; }
+  return niceMax(Math.max(1, m));
+}
+/** which day a finger at x (in chart units) points at: nearest point, clamped */
+export function pickIndex(x: number, left: number, width: number, n: number): number {
+  if (n <= 1) return 0;
+  return Math.max(0, Math.min(n - 1, Math.round(((x - left) / Math.max(1, width)) * (n - 1))));
+}
+/** an SVG path through the points that exist (a missing value breaks the line) */
+export function linePath(vals: (number | null)[], x: (i: number) => number, y: (v: number) => number): string {
+  let d = '', pen = false;
+  vals.forEach((v, i) => {
+    if (v === null) { pen = false; return; }
+    d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true;
+  });
+  return d;
+}
+/** a filled area under the line, down to the baseline (gaps count as 0 here: only the visitors context layer uses it) */
+export function areaPath(vals: (number | null)[], x: (i: number) => number, y: (v: number) => number, base: number): string {
+  if (!vals.length) return '';
+  const pts = vals.map((v, i) => `L${x(i).toFixed(1)},${y(v ?? 0).toFixed(1)}`).join('');
+  return `M${x(0).toFixed(1)},${base.toFixed(1)}${pts}L${x(vals.length - 1).toFixed(1)},${base.toFixed(1)}Z`;
+}
+/** how many go on from the step before, as the % chip between two funnel bars ('' when it cannot be read) */
+export function stepRate(s: FunnelStep): string {
+  if (s.n === null || !s.of) return '';
+  return `${Math.min(999, pct(s.n, s.of))}%`;
+}
+/** short funnel labels under the bars (two lines at most on a 390px phone) */
+export const STEP_SHORT: Record<FunnelStep['key'], string> = { visits: 'Visits', join: 'Join sheet', card: 'Card made', face: 'Face check', act: 'First action', back: 'Came back' };
+/** sequential blue for the retention heat cells: 0% = faint, 100% = full ring blue (alpha so the night surface shows through) */
+export function heatAlpha(p: number): number { return Math.round((0.08 + Math.max(0, Math.min(100, p)) / 100 * 0.82) * 100) / 100; }

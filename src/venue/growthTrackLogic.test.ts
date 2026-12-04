@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { biggestLeak, deltaWords, funnelSteps, isGrowthTrack, leakSentence, niceMax, retentionAvg, sourceName, sourceRate, type GrowthTrack } from './growthTrackLogic';
+import { areaPath, biggestLeak, deltaWords, funnelSteps, hasSeries, heatAlpha, isGrowthTrack, lastDays, leakSentence, linePath, niceMax, pickIndex, retentionAvg, sourceName, sourceRate, stepRate, yTop, type GrowthTrack, type TrackDay } from './growthTrackLogic';
 
 const P = (o: Partial<GrowthTrack['cohort'][number]>) => ({ uid: 'u', no: 1, name: 'A', at: '04 Dec 10:00', src: 'nolink', face: false, act: null, act_at: null, back: null, ...o });
 const base: GrowthTrack = {
@@ -57,4 +57,41 @@ describe('Growth tracking (m300)', () => {
     expect(retentionAvg(cs, 'd7')).toEqual({ back: 3, of: 30 });
   });
   it('round axis tops', () => { expect(niceMax(3)).toBe(5); expect(niceMax(56)).toBe(100); expect(niceMax(23)).toBe(25); });
+
+  // v2 charts (founder 4 Dec 16:02: "customised charts … where I can tap and see the values")
+  const D = (day: string, o: Partial<TrackDay> = {}): TrackDay => ({ day, visitors: 0, members: 0, active: 0, reels: 0, reels_ok: 0, votes: 0, answers: 0, hellos: 0, messages: 0, rings: 0, ...o });
+  it('charts: m301 rows have no face / first per day, so those sparklines stay off instead of drawing false zeros', () => {
+    const old = [D('2026-12-03', { members: 2 }), D('2026-12-04', { members: 1 })];
+    expect(hasSeries(old, 'members')).toBe(true);
+    expect(hasSeries(old, 'face')).toBe(false);
+    expect(hasSeries([D('2026-12-04', { face: 0 })], 'face')).toBe(true);
+  });
+  it('charts: the y top follows only the lines that are switched on', () => {
+    const ds = [D('2026-12-03', { visitors: 153, members: 41, active: 70 }), D('2026-12-04', { visitors: 60, members: 1, active: 17 })];
+    expect(yTop(ds, ['visitors', 'members'])).toBe(200);
+    expect(yTop(ds, ['members', 'active'])).toBe(100);
+    expect(yTop(ds, ['members'])).toBe(50);
+    expect(yTop(ds, [])).toBe(5);
+    expect(lastDays(Array.from({ length: 30 }, (_, i) => D(`d${i}`)), 7).map((d) => d.day)).toEqual(['d23', 'd24', 'd25', 'd26', 'd27', 'd28', 'd29']);
+  });
+  it('charts: a finger maps to the nearest day, clamped to the ends', () => {
+    expect(pickIndex(30, 30, 300, 14)).toBe(0);
+    expect(pickIndex(330, 30, 300, 14)).toBe(13);
+    expect(pickIndex(-50, 30, 300, 14)).toBe(0);
+    expect(pickIndex(999, 30, 300, 14)).toBe(13);
+    expect(pickIndex(30 + 300 * (6 / 13) + 4, 30, 300, 14)).toBe(6);
+    expect(pickIndex(100, 30, 300, 1)).toBe(0);
+  });
+  it('charts: a missing value breaks the line; the area closes on the baseline', () => {
+    const x = (i: number) => i * 10, y = (v: number) => 100 - v;
+    expect(linePath([1, 2, null, 4], x, y)).toBe('M0.0,99.0L10.0,98.0M30.0,96.0');
+    expect(areaPath([5, 10], x, y, 100)).toBe('M0.0,100.0L0.0,95.0L10.0,90.0L10.0,100.0Z');
+  });
+  it('charts: % between funnel steps, and the heat ramp stays inside 0.08–0.9', () => {
+    const s = funnelSteps(base);
+    expect(s.map(stepRate)).toEqual(['', '50%', '20%', '60%', '50%', '67%']);
+    expect(heatAlpha(0)).toBe(0.08);
+    expect(heatAlpha(100)).toBe(0.9);
+    expect(heatAlpha(250)).toBe(0.9);
+  });
 });

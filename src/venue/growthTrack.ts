@@ -1,5 +1,9 @@
 /**
- * Admin Growth tab (m300, founder 4 Dec 2026): tracking and analysis only — no decisions, no to-dos, no buttons that change anything.
+ * Admin Growth tab (m300, founder 4 Dec 2026): tracking and analysis only.
+ * v2 (founder 4 Dec 16:02 "isn't looking good to eyes. Put customised charts for me, where I can tap and see the values"): chart-led —
+ * sparkline tiles, step funnel with % between steps, toggleable trend with a touch crosshair, paired source bars, a retention heat grid
+ * and activity small multiples. Every mark can be tapped for its exact value; every value still opens the list behind it.
+ * Tracking only — no decisions, no to-dos, no buttons that change anything.
  * Headline (Today / 7 days / Week before) · quality strip · funnel with its biggest leak · 30-day members trend ·
  * where people come from (with conversion) · day-1 / day-7 return · activity per day. Every number opens the list behind it.
  */
@@ -7,14 +11,22 @@ import { el } from './shared';
 import { openSheet, xrow, xsec, type SheetWho } from './adminSheet';
 import { countryName, flag } from './growthLogic';
 import {
-  ACT_NAME, HOSTS, biggestLeak, deltaWords, fmtN, funnelSteps, inWindow, leakSentence, niceMax, pct, retentionAvg, shortDay, sourceName, sourceRate,
-  type FunnelStep, type GrowthTrack, type TrackCohort, type TrackDay, type TrackSource,
+  ACT_NAME, HOSTS, RANGES, SERIES, STEP_SHORT, areaPath, biggestLeak, deltaWords, fmtN, funnelSteps, hasSeries, heatAlpha, inWindow, lastDays, leakSentence, linePath,
+  pct, pickIndex, retentionAvg, shortDay, sourceName, sourceRate, stepRate, val, yTop,
+  type FunnelStep, type GrowthTrack, type Range, type SeriesKey, type TrackCohort, type TrackDay, type TrackSource,
 } from './growthTrackLogic';
 import './growthTrack.css';
 
 const SVG = 'http://www.w3.org/2000/svg';
-const BLUE = '#737BFF';        // Kring ring blue: new members, every single-series bar
-const GOLD = '#BE8B35';        // Kring gold, one step deeper so the line holds on the night surface (validated with dataviz)
+/** one colour per entity, the same in every chart on the page (dataviz checker, night surface #15131f: all pairs pass) */
+const COL: Record<SeriesKey | 'first', string> = { ...Object.fromEntries(SERIES.map((s) => [s.key, s.color])) as Record<SeriesKey, string>, first: '#00A888' };
+const LS = (k: string, v?: string): string | null => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
+const svgEl = (w: number, h: number, cls: string, label?: string): SVGSVGElement => {
+  const s = document.createElementNS(SVG, 'svg');
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.setAttribute('class', cls);
+  if (label) { s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); } else s.setAttribute('aria-hidden', 'true');
+  return s;
+};
 type Cp = GrowthTrack['cohort'][number];
 
 function tap<T extends HTMLElement>(node: T, fn: () => void): T {
@@ -35,11 +47,25 @@ function periodWords(g: GrowthTrack): string {
   return g.from.slice(0, 7) === g.to.slice(0, 7) ? `${shortDay(g.from).split(' ')[0]}–${shortDay(g.to)}` : `${shortDay(g.from)} – ${shortDay(g.to)}`;
 }
 
-// ───────── 1 · headline ─────────
+// ───────── shared: exact per-day values in a sheet ─────────
+/** the last 14 days of one daily series as rows (newest first), each with its exact value; the selected period is marked */
+function perDay(g: GrowthTrack, k: keyof TrackDay, title = 'Per day, last 14 days'): HTMLElement[] {
+  const ds = lastDays(g.daily, 14);
+  if (!hasSeries(ds, k)) return [];
+  const top = Math.max(1, ...ds.map((d) => val(d, k) ?? 0));
+  return [xsec(title), ...[...ds].reverse().map((d) => {
+    const v = val(d, k) ?? 0;
+    const bar = el('i', { class: 'gt-pdbar', 'aria-hidden': 'true' }, el('u', { style: `width:${v ? Math.max(3, Math.round((v / top) * 100)) : 0}%` }));
+    return xrow(shortDay(d.day), d.day === g.today ? 'today so far' : inWindow(d.day, g) ? 'in this period' : undefined,
+      { right: el('span', { class: 'gt-pdr' }, bar, num(v)), tone: inWindow(d.day, g) ? 'g' : '' });
+  })];
+}
+
+// ───────── 1 · headline tiles, each with a 14-day sparkline ─────────
 function visitorsSheet(g: GrowthTrack) {
   openSheet({ kind: 'gt', id: `${g.view}:visitors`, title: `${fmtN(g.head.visitors)} real visitors`,
     why: `${fmtN(g.head.visitors)} new people opened Kring ${periodWords(g)}. Left out: ${fmtN(g.head.robots)} likely robots, members opening the app, our own phones and test links.`,
-    evidence: [xsec('Countries'), ...(g.countries.length ? g.countries.map((c) => xrow(`${flag(c.c) || ''} ${countryName(c.c)}`.trim(), undefined, { right: num(c.n) }))
+    evidence: [...perDay(g, 'visitors'), xsec('Countries'), ...(g.countries.length ? g.countries.map((c) => xrow(`${flag(c.c) || ''} ${countryName(c.c)}`.trim(), undefined, { right: num(c.n) }))
       : ['No visitors in this period yet.']),
     xsec('Robots hidden'), ...g.robots_by.map((r) => xrow(r.k, undefined, { right: num(r.n) })),
     'Robot rule: opened exactly 1 page on a desktop browser. Kring is a phone app, so real people use a phone and open more than one page.'] });
@@ -49,32 +75,53 @@ function membersSheet(g: GrowthTrack) {
   openSheet({ kind: 'gt', id: `${g.view}:members`, title: `${fmtN(c.length)} new member${c.length === 1 ? '' : 's'}`,
     why: c.length ? `Real people who made a card ${periodWords(g)} (one per phone; test, team and extra accounts left out). Tap a person to open them.`
       : `Nobody made a card ${periodWords(g)} yet.`,
-    evidence: people(c.map((p) => who(p, `${p.at} · ${sourceName({ key: p.src, owner: null })} · ${p.face ? 'face check passed' : 'no face check yet'}${p.act ? ` · ${ACT_NAME[p.act]}` : ''}`))) });
+    evidence: [...perDay(g, 'members'), ...people(c.map((p) => who(p, `${p.at} · ${sourceName({ key: p.src, owner: null })} · ${p.face ? 'face check passed' : 'no face check yet'}${p.act ? ` · ${ACT_NAME[p.act]}` : ''}`)), 'Who joined')] });
 }
 function faceSheet(g: GrowthTrack) {
   openSheet({ kind: 'gt', id: `${g.view}:face`, title: `${fmtN(g.face_list.length)} face check${g.face_list.length === 1 ? '' : 's'} passed`,
     why: g.face_list.length ? `Real members whose face check passed ${periodWords(g)}.` : `No face check passed ${periodWords(g)} yet.`,
-    evidence: people(g.face_list.map((p) => who(p, `passed ${p.at}`))) });
+    evidence: [...perDay(g, 'face'), ...people(g.face_list.map((p) => who(p, `passed ${p.at}`)), 'Who passed')] });
 }
 function actSheet(g: GrowthTrack) {
   openSheet({ kind: 'gt', id: `${g.view}:act`, title: `${fmtN(g.act_list.length)} first action${g.act_list.length === 1 ? '' : 's'}`,
     why: g.act_list.length ? `Members whose very first vote, Reel or hello happened ${periodWords(g)}.` : `No member made their first vote, Reel or hello ${periodWords(g)} yet.`,
-    evidence: people(g.act_list.map((p) => who(p, `${ACT_NAME[p.kind]} · ${p.at}`))) });
+    evidence: [...perDay(g, 'first'), ...people(g.act_list.map((p) => who(p, `${ACT_NAME[p.kind]} · ${p.at}`)), 'Who acted')] });
+}
+/** a 14-day sparkline: soft area + 2px line in the entity's colour, the selected period as a faint band, a dot on the newest day */
+function spark(g: GrowthTrack, k: keyof TrackDay, color: string): SVGSVGElement | null {
+  const ds = lastDays(g.daily, 14);
+  if (ds.length < 2 || !hasSeries(ds, k)) return null;
+  const W = 150, H = 38, P = 3;
+  const vals = ds.map((d) => val(d, k));
+  const top = Math.max(1, ...vals.map((v) => v ?? 0));
+  const x = (i: number) => P + (i / (ds.length - 1)) * (W - 2 * P);
+  const y = (v: number) => H - P - (v / top) * (H - 2 * P - 2);
+  const s = svgEl(W, H, 'gt-spark');
+  const wi = ds.map((d, i) => (inWindow(d.day, g) ? i : -1)).filter((i) => i >= 0);
+  const band = wi.length > 1 && wi.length < ds.length ? `<rect x="${x(wi[0]) - 3}" y="0" width="${x(wi[wi.length - 1]) - x(wi[0]) + 6}" height="${H}" rx="3" class="gt-sband"/>` : '';
+  const li = vals.length - 1;
+  s.innerHTML = band + `<path d="${areaPath(vals, x, y, H - P)}" fill="${color}" opacity=".14"/>`
+    + `<path d="${linePath(vals, x, y)}" fill="none" stroke="${color}" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>`
+    + (vals[li] !== null ? `<circle cx="${x(li)}" cy="${y(vals[li] as number)}" r="2.6" fill="${color}" class="gt-sdot"/>` : '');
+  return s;
 }
 function headline(g: GrowthTrack): HTMLElement {
-  const k = (id: string, n: number, before: number, label: string, open: () => void) => {
+  const k = (id: string, n: number, before: number, label: string, series: keyof TrackDay, color: string, open: () => void) => {
     const d = deltaWords(n, before, g.view);
-    return tap(el('button', { type: 'button', class: 'gt-kpi', id, 'aria-label': `${label}: ${n}. ${d.text}` },
-      el('b', {}, fmtN(n)), el('span', {}, label), el('small', { class: `gt-d ${d.tone}` }, d.text)), open);
+    const sp = spark(g, series, color);
+    return tap(el('button', { type: 'button', class: 'gt-kpi', id, 'aria-label': `${label}: ${n}. ${d.text}. Tap for each day's number.` },
+      el('span', { class: 'gt-kl' }, el('i', { class: 'gt-kc', style: `background:${color}`, 'aria-hidden': 'true' }), label),
+      el('b', {}, fmtN(n)), el('small', { class: `gt-d ${d.tone}` }, d.text),
+      sp || el('span', { class: 'gt-nospark' }, 'Per-day line after database update m302')), open);
   };
   return el('section', { class: 'gt-kpis', id: 'gtHead' },
-    k('gtVisitors', g.head.visitors, g.prev.visitors, 'Real visitors', () => visitorsSheet(g)),
-    k('gtMembers', g.head.members, g.prev.members, 'New members', () => membersSheet(g)),
-    k('gtFace', g.head.face_ok, g.prev.face_ok, 'Face checks passed', () => faceSheet(g)),
-    k('gtFirst', g.head.first_act, g.prev.first_act, 'First vote, Reel or hello', () => actSheet(g)));
+    k('gtVisitors', g.head.visitors, g.prev.visitors, 'Real visitors', 'visitors', COL.visitors, () => visitorsSheet(g)),
+    k('gtMembers', g.head.members, g.prev.members, 'New members', 'members', COL.members, () => membersSheet(g)),
+    k('gtFace', g.head.face_ok, g.prev.face_ok, 'Face checks passed', 'face', COL.face, () => faceSheet(g)),
+    k('gtFirst', g.head.first_act, g.prev.first_act, 'First vote, Reel or hello', 'first', COL.first, () => actSheet(g)));
 }
 
-// ───────── 7 · quality / safety strip (counts only) ─────────
+// ───────── quality / safety strip (counts only) ─────────
 function quality(g: GrowthTrack): HTMLElement {
   const extra = g.extras.length + g.face_dups.length;
   const item = (id: string, n: number, label: string, open: () => void) =>
@@ -90,7 +137,7 @@ function quality(g: GrowthTrack): HTMLElement {
       evidence: g.bans7.length ? g.bans7.map((b) => xrow(nameOf(b), `${b.at} · ${b.reason || 'no reason recorded'}${b.scope && b.scope !== 'all' ? ` · ${b.scope} prizes only` : ''}`, { tone: 'r' })) : ['No bans this week.'] })));
 }
 
-// ───────── 2 · funnel ─────────
+// ───────── 2 · funnel: step bars, % between steps, the biggest leak in pink ─────────
 function stepSheet(g: GrowthTrack, s: FunnelStep, prev: FunnelStep | null) {
   const c = g.cohort;
   const rate = s.of ? ` (${pct(s.n || 0, s.of)}% of ${fmtN(s.of)})` : '';
@@ -117,86 +164,145 @@ function funnel(g: GrowthTrack): HTMLElement[] {
   const steps = funnelSteps(g);
   const leak = biggestLeak(steps);
   const top = Math.max(1, ...steps.map((s) => s.n || 0));
-  const rows = steps.map((s, i) => {
+  const kids: HTMLElement[] = [];
+  steps.forEach((s, i) => {
     const isLeak = !!leak && leak.to.key === s.key;
-    const go = s.n !== null && s.of ? `${Math.min(999, pct(s.n, s.of))}%` : '';
-    return tap(el('button', { type: 'button', class: `gt-step${isLeak ? ' leak' : ''}`, id: `gtStep-${s.key}`, 'data-step': s.key },
-      el('span', { class: 'gt-sl' }, el('b', {}, s.label), el('small', {}, s.note)),
-      el('span', { class: 'gt-sbar', 'aria-hidden': 'true' }, el('i', { style: `width:${s.n ? Math.max(2, Math.round((s.n / top) * 100)) : 0}%` })),
-      el('span', { class: 'gt-sn' }, el('b', {}, s.n === null ? '—' : fmtN(s.n)), el('small', {}, i === 0 ? 'start' : s.n === null ? 'tomorrow' : s.of ? `${go} go on` : 'nobody yet'))),
-    () => stepSheet(g, s, i ? steps[i - 1] : null));
+    if (i > 0) {
+      // the connector between two steps: how many of the step above go on
+      const r = stepRate(s);
+      kids.push(el('div', { class: `gt-fgo${isLeak ? ' leak' : ''}`, 'aria-hidden': 'true' },
+        el('span', {}, isLeak ? el('i', {}, '!') : null, s.n === null ? 'shows tomorrow' : r ? `${r} go on` : 'nobody yet', isLeak ? ' · biggest leak' : '')));
+    }
+    const w = s.n ? Math.max(1.5, (s.n / top) * 100) : 0;
+    kids.push(tap(el('button', { type: 'button', class: `gt-step${isLeak ? ' leak' : ''}${s.n === null ? ' wait' : ''}`, id: `gtStep-${s.key}`, 'data-step': s.key,
+      'aria-label': `${s.label}: ${s.n === null ? 'shows tomorrow' : fmtN(s.n)}${i && s.n !== null && s.of ? `, ${stepRate(s)} of the step before` : ''}. Tap for the people.` },
+    el('span', { class: 'gt-sl' }, el('b', {}, STEP_SHORT[s.key]), el('small', {}, s.note)),
+    el('span', { class: 'gt-sn' }, s.n === null ? '—' : fmtN(s.n)),
+    el('span', { class: 'gt-strack', 'aria-hidden': 'true' }, el('i', { style: `width:${w.toFixed(1)}%` }))), () => stepSheet(g, s, i ? steps[i - 1] : null)));
   });
   const leakEl = tap(el('button', { type: 'button', class: `gt-leak${leak ? '' : ' none'}`, id: 'gtLeak' }, el('i', { 'aria-hidden': 'true' }, '!'), el('span', {}, leakSentence(leak))),
     () => (leak ? stepSheet(g, leak.to, leak.from) : openSheet({ kind: 'gt', id: `${g.view}:leak`, title: 'Biggest leak', why: leakSentence(null) })));
-  return [sec('From visit to habit', `Each step counts the people who also passed the step before · ${periodWords(g)}`, 'gtFunnelHd'), leakEl,
-    el('div', { class: 'gt-funnel', id: 'gtFunnel' }, ...rows)];
+  return [sec('From visit to habit', `Each bar counts the people who also passed the bar above · ${periodWords(g)} · tap a bar for the people`, 'gtFunnelHd'), leakEl,
+    el('div', { class: 'gt-funnel', id: 'gtFunnel' }, ...kids)];
 }
 
-// ───────── 3 · trend chart (new vs active members, 30 days) ─────────
+// ───────── 3 · trend: toggleable series, 7 / 14 / 30 days, touch crosshair with exact values ─────────
 function daySheet(d: TrackDay, cohorts: TrackCohort[]) {
   const c = cohorts.find((x) => x.day === d.day);
-  const row = (t: string, n: number) => xrow(t, undefined, { right: num(n) });
+  const row = (t: string, n: number | null) => (n === null ? null : xrow(t, undefined, { right: num(n) }));
   openSheet({ kind: 'gt', id: `day:${d.day}`, title: shortDay(d.day),
-    why: `${fmtN(d.members)} new member${d.members === 1 ? '' : 's'} and ${fmtN(d.active)} active member${d.active === 1 ? '' : 's'} on ${shortDay(d.day)} (Bangkok day).`,
-    evidence: [xsec('That day'), row('Real visitors', d.visitors), row('New members', d.members), row('Active members', d.active), row('Reels posted', d.reels), row('Reels approved', d.reels_ok),
+    why: `${fmtN(d.visitors)} real visitor${d.visitors === 1 ? '' : 's'}, ${fmtN(d.members)} new member${d.members === 1 ? '' : 's'} and ${fmtN(d.active)} active member${d.active === 1 ? '' : 's'} on ${shortDay(d.day)} (Bangkok day).`,
+    evidence: [xsec('That day'), row('Real visitors', d.visitors), row('New members', d.members), row('Face checks passed', val(d, 'face')), row('First vote, Reel or hello', val(d, 'first')),
+      row('Active members', d.active), row('Reels posted', d.reels), row('Reels approved', d.reels_ok),
       row('Votes', d.votes), row('Ask BKK answers', d.answers), row('Hellos (new chats)', d.hellos), row('Chat messages', d.messages), row('Rings earned', d.rings),
       ...people(c ? c.who.map((p) => who(p, `joined ${shortDay(d.day)}`)) : [], 'Joined that day')] });
 }
-function trend(g: GrowthTrack): HTMLElement[] {
-  const ds = g.daily;
-  const W = 358, H = 168, L = 26, R = 72, T = 12, B = 22;
-  const pw = W - L - R, ph = H - T - B;
-  const top = niceMax(Math.max(1, ...ds.map((d) => Math.max(d.members, d.active))));
+function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range): HTMLElement {
+  const ds = lastDays(g.daily, range);
+  const keys = SERIES.filter((s) => on.has(s.key) && hasSeries(ds, s.key));
+  const W = 358, H = 196, L = 30, R = 34, T = 14, B = 24;
+  const pw = W - L - R, ph = H - T - B, base = T + ph;
+  const top = yTop(ds, keys.map((s) => s.key));
   const x = (i: number) => L + (ds.length < 2 ? pw / 2 : (i / (ds.length - 1)) * pw);
   const y = (v: number) => T + ph - (v / top) * ph;
-  const line = (k: 'members' | 'active') => ds.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d[k]).toFixed(1)}`).join('');
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'gt-chart'); svg.setAttribute('role', 'img');
   const last = ds[ds.length - 1];
-  svg.setAttribute('aria-label', `New and active members per day for 30 days. Latest day: ${last?.members ?? 0} new, ${last?.active ?? 0} active.`);
-  const grid = [0, top / 2, top].map((v) => `<line x1="${L}" x2="${L + pw}" y1="${y(v)}" y2="${y(v)}" class="gt-grid"/><text x="${L - 6}" y="${y(v) + 3.5}" class="gt-ax" text-anchor="end">${fmtN(Math.round(v))}</text>`).join('');
+  const svg = svgEl(W, H, 'gt-chart', `${keys.map((s) => s.label).join(', ')} per day for the last ${range} days. Latest day ${last ? shortDay(last.day) : ''}: `
+    + keys.map((s) => `${s.label} ${last ? val(last, s.key) ?? 0 : 0}`).join(', ') + '.');
+  const grid = [0, top / 2, top].map((v) => `<line x1="${L}" x2="${L + pw}" y1="${y(v)}" y2="${y(v)}" class="gt-grid${v === 0 ? ' base' : ''}"/><text x="${L - 7}" y="${y(v) + 3.5}" class="gt-ax" text-anchor="end">${fmtN(Math.round(v))}</text>`).join('');
   const xi = [0, Math.floor((ds.length - 1) / 2), ds.length - 1];
-  const xl = xi.map((i, k) => `<text x="${x(i)}" y="${H - 6}" class="gt-ax" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${ds[i] ? shortDay(ds[i].day) : ''}</text>`).join('');
-  // the selected window, as a faint band behind the lines
+  const xl = xi.map((i, k) => `<text x="${x(i)}" y="${H - 7}" class="gt-ax" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${ds[i] ? shortDay(ds[i].day) : ''}</text>`).join('');
   const wi = ds.map((d, i) => (inWindow(d.day, g) ? i : -1)).filter((i) => i >= 0);
-  const band = wi.length ? `<rect x="${x(wi[0]) - (wi.length === 1 ? 4 : 0)}" y="${T}" width="${Math.max(8, x(wi[wi.length - 1]) - x(wi[0]) + (wi.length === 1 ? 8 : 0))}" height="${ph}" class="gt-band"/>` : '';
-  // direct labels at the line ends, pushed apart when they would touch
-  let ya = y(last?.active ?? 0), ym = y(last?.members ?? 0);
-  if (Math.abs(ya - ym) < 13) { if (ya <= ym) ya = Math.min(ya, ym - 13); else ym = Math.min(ym, ya - 13); }
+  const band = wi.length && wi.length < ds.length ? `<rect x="${x(wi[0]) - (wi.length === 1 ? 5 : 0)}" y="${T}" width="${Math.max(10, x(wi[wi.length - 1]) - x(wi[0]) + (wi.length === 1 ? 10 : 0))}" height="${ph}" class="gt-band"/>` : '';
+  const lines = keys.map((s) => {
+    const vals = ds.map((d) => val(d, s.key));
+    return s.key === 'visitors'
+      ? `<path d="${areaPath(vals, x, y, base)}" class="gt-area"/><path d="${linePath(vals, x, y)}" class="gt-ln vis"/>`
+      : `<path d="${linePath(vals, x, y)}" class="gt-ln" stroke="${s.color}"/>`;
+  }).join('');
+  // direct labels at the line ends (the number only; the chips above name the series), pushed apart when they would touch
+  const ends = keys.map((s) => ({ s, v: last ? val(last, s.key) : null })).filter((e) => e.v !== null)
+    .map((e) => ({ ...e, y: y(e.v as number) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
   const ex = x(ds.length - 1);
-  svg.innerHTML = band + grid + xl
-    + `<path d="${line('active')}" class="gt-ln" stroke="${GOLD}"/><path d="${line('members')}" class="gt-ln" stroke="${BLUE}"/>`
-    + `<circle cx="${ex}" cy="${y(last?.active ?? 0)}" r="4" fill="${GOLD}" class="gt-dot"/><circle cx="${ex}" cy="${y(last?.members ?? 0)}" r="4" fill="${BLUE}" class="gt-dot"/>`
-    + `<text x="${ex + 8}" y="${ya + 4}" class="gt-end">Active ${fmtN(last?.active ?? 0)}</text><text x="${ex + 8}" y="${ym + 4}" class="gt-end">New ${fmtN(last?.members ?? 0)}</text>`
-    + `<line class="gt-cross" x1="0" x2="0" y1="${T}" y2="${T + ph}" visibility="hidden"/>`
-    + `<circle class="gt-hd a" r="4" fill="${GOLD}" visibility="hidden"/><circle class="gt-hd m" r="4" fill="${BLUE}" visibility="hidden"/>`;
-  const tip = el('div', { class: 'gt-tip', id: 'gtTip', hidden: true });
+  const endMarks = ends.map((e) => `<circle cx="${ex}" cy="${y(e.v as number)}" r="3.5" fill="${e.s.color}" class="gt-dot"/><text x="${ex + 8}" y="${e.y + 4}" class="gt-end">${fmtN(e.v as number)}</text>`).join('');
+  svg.innerHTML = band + grid + xl + lines + endMarks
+    + `<line class="gt-cross" x1="0" x2="0" y1="${T}" y2="${base}" visibility="hidden"/>`
+    + keys.map((s) => `<circle class="gt-hd" data-k="${s.key}" r="4.5" fill="${s.color}" visibility="hidden"/>`).join('')
+    + `<rect class="gt-hit" x="${L - 10}" y="0" width="${pw + 20}" height="${H}" fill="transparent"/>`;
+  const tip = el('div', { class: 'gt-tip', id: 'gtTip', hidden: true, role: 'status' });
   const wrap = el('div', { class: 'gt-chartwrap', id: 'gtTrend' }, svg, tip);
-  const pick = (ev: PointerEvent | MouseEvent): number => {
-    const r = svg.getBoundingClientRect();
-    const px = ((ev.clientX - r.left) / Math.max(1, r.width)) * W;
-    return Math.max(0, Math.min(ds.length - 1, Math.round(((px - L) / pw) * (ds.length - 1))));
-  };
+  let at = -1;
   const show = (i: number) => {
     const d = ds[i]; if (!d) return;
+    at = i;
     const cx = x(i);
     const cross = svg.querySelector('.gt-cross')!; cross.setAttribute('x1', String(cx)); cross.setAttribute('x2', String(cx)); cross.setAttribute('visibility', 'visible');
-    const a = svg.querySelector('.gt-hd.a')!, m = svg.querySelector('.gt-hd.m')!;
-    a.setAttribute('cx', String(cx)); a.setAttribute('cy', String(y(d.active))); a.setAttribute('visibility', 'visible');
-    m.setAttribute('cx', String(cx)); m.setAttribute('cy', String(y(d.members))); m.setAttribute('visibility', 'visible');
-    tip.replaceChildren(el('b', {}, shortDay(d.day)), el('span', {}, el('i', { class: 'gt-sw b' }), `New ${fmtN(d.members)}`), el('span', {}, el('i', { class: 'gt-sw g' }), `Active ${fmtN(d.active)}`), el('small', {}, 'Tap for that day'));
+    svg.querySelectorAll<SVGCircleElement>('.gt-hd').forEach((c) => {
+      const v = val(d, c.dataset.k as SeriesKey);
+      if (v === null) { c.setAttribute('visibility', 'hidden'); return; }
+      c.setAttribute('cx', String(cx)); c.setAttribute('cy', String(y(v))); c.setAttribute('visibility', 'visible');
+    });
+    const open = el('button', { type: 'button', class: 'gt-tipgo', id: 'gtTipOpen' }, 'Open the day ›');
+    open.onclick = (e) => { e.stopPropagation(); daySheet(d, g.cohorts); };
+    tip.replaceChildren(el('b', {}, `${shortDay(d.day)}${d.day === g.today ? ' · so far' : ''}`),
+      ...keys.map((s) => el('span', {}, el('i', { class: `gt-sw ${s.key}`, style: `background:${s.color}` }), el('em', {}, s.label), el('strong', {}, fmtN(val(d, s.key) ?? 0)))), open);
     tip.hidden = false;
-    tip.style.left = `${Math.min(62, Math.max(2, (cx / W) * 100 - 15))}%`;
+    // keep the box inside the chart, on the side away from the finger
+    const left = (cx / W) * 100;
+    tip.style.left = left > 55 ? '' : `${Math.max(2, left + 4)}%`;
+    tip.style.right = left > 55 ? `${Math.max(2, 100 - left + 4)}%` : '';
   };
-  svg.addEventListener('pointermove', (e) => show(pick(e)));
-  svg.addEventListener('pointerleave', () => { tip.hidden = true; svg.querySelectorAll('.gt-cross, .gt-hd').forEach((n) => n.setAttribute('visibility', 'hidden')); });
-  svg.addEventListener('click', (e) => { const d = ds[pick(e)]; if (d) daySheet(d, g.cohorts); });
-  const legend = el('div', { class: 'gt-legend' }, el('span', {}, el('i', { class: 'gt-sw b' }), 'New members'), el('span', {}, el('i', { class: 'gt-sw g' }), 'Active members'),
-    el('span', {}, el('i', { class: 'gt-sw band' }), 'Selected period'));
-  return [sec('Members, last 30 days', 'New = made a card that day · Active = opened the app, voted, posted or chatted · tap a day', 'gtTrendHd'), legend, wrap];
+  const hide = () => { at = -1; tip.hidden = true; svg.querySelectorAll('.gt-cross, .gt-hd').forEach((n) => n.setAttribute('visibility', 'hidden')); };
+  const pick = (ev: PointerEvent): number => {
+    const r = svg.getBoundingClientRect();
+    return pickIndex(((ev.clientX - r.left) / Math.max(1, r.width)) * W, L, pw, ds.length);
+  };
+  svg.addEventListener('pointerdown', (e) => show(pick(e)));
+  svg.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) show(pick(e)); });
+  svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+  // keyboard: arrows walk the days, Enter opens one
+  svg.tabIndex = 0;
+  svg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show(Math.max(0, Math.min(ds.length - 1, (at < 0 ? ds.length - 1 : at) + (e.key === 'ArrowLeft' ? -1 : 1)))); }
+    else if (e.key === 'Enter' && at >= 0) daySheet(ds[at], g.cohorts);
+    else if (e.key === 'Escape') hide();
+  });
+  if (!keys.length) wrap.append(el('div', { class: 'gt-empty' }, 'Switch on a line above.'));
+  return wrap;
+}
+let trendOn: Set<SeriesKey> | null = null;
+function trend(g: GrowthTrack): HTMLElement[] {
+  if (!trendOn) {
+    const saved = (LS('kr8-gt-lines') || '').split(',').filter((k) => SERIES.some((s) => s.key === k)) as SeriesKey[];
+    trendOn = new Set(saved.length ? saved : SERIES.map((s) => s.key));
+  }
+  const on = trendOn;
+  let range = (Number(LS('kr8-gt-range')) || 14) as Range;
+  if (!RANGES.includes(range)) range = 14;
+  const box = el('div', { class: 'gt-trendbox' });
+  const paint = () => box.replaceChildren(trendChart(g, on, range));
+  const chips = el('div', { class: 'gt-chips2', id: 'gtLines', role: 'group', 'aria-label': 'Lines on the chart' }, ...SERIES.map((s) => {
+    const off = !hasSeries(g.daily, s.key);
+    const b = el('button', { type: 'button', class: `gt-tog${on.has(s.key) ? ' on' : ''}`, id: `gtLine-${s.key}`, 'aria-pressed': String(on.has(s.key)), disabled: off },
+      el('i', { class: `gt-sw ${s.key}`, style: `background:${s.color}`, 'aria-hidden': 'true' }), s.label);
+    b.onclick = () => {
+      if (on.has(s.key)) on.delete(s.key); else on.add(s.key);
+      b.classList.toggle('on', on.has(s.key)); b.setAttribute('aria-pressed', String(on.has(s.key)));
+      LS('kr8-gt-lines', [...on].join(',')); paint();
+    };
+    return b;
+  }));
+  const seg = el('div', { class: 'gt-rng', id: 'gtRange', role: 'tablist', 'aria-label': 'Days shown' }, ...RANGES.map((r) => {
+    const b = el('button', { type: 'button', role: 'tab', class: r === range ? 'on' : '', 'aria-selected': String(r === range), id: `gtR${r}` }, `${r} days`);
+    b.onclick = () => { range = r; LS('kr8-gt-range', String(r)); seg.querySelectorAll('button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); paint(); };
+    return b;
+  }));
+  paint();
+  return [sec('Day by day', 'Tap or slide on the chart for that day’s exact numbers · the shaded part is the period picked at the top', 'gtTrendHd'),
+    el('div', { class: 'gt-trendctl' }, chips, seg), box];
 }
 
-// ───────── 4 · where people come from ─────────
+// ───────── 4 · where people come from: visits vs joined, paired bars ─────────
 function sourceSheet(g: GrowthTrack, s: TrackSource) {
   const rate = sourceRate(s);
   const ev: (HTMLElement | string)[] = [];
@@ -204,19 +310,21 @@ function sourceSheet(g: GrowthTrack, s: TrackSource) {
   if (s.members && s.visitors < s.members) ev.push('More people joined than visited in this period: some first visited earlier, or opened the link inside an app that does not report visits.');
   openSheet({ kind: 'gt', id: `${g.view}:src:${s.key}`, title: sourceName(s),
     why: `${fmtN(s.visitors)} new visit${s.visitors === 1 ? '' : 's'} and ${fmtN(s.members)} new member${s.members === 1 ? '' : 's'}${rate !== null ? ` (${rate}% joined)` : ''} ${periodWords(g)}. Of those members, ${fmtN(s.face)} passed the face check and ${fmtN(s.act)} voted, posted or said hello.`,
-    evidence: [...people(s.who.map((p) => who(p)), 'Joined'), ...ev] });
+    evidence: [xsec('In numbers'), xrow('Visits', undefined, { right: num(s.visitors) }), xrow('Joined', undefined, { right: num(s.members) }),
+      xrow('Passed the face check', undefined, { right: num(s.face) }), xrow('Voted, posted or said hello', undefined, { right: num(s.act) }),
+      ...people(s.who.map((p) => who(p)), 'Joined'), ...ev] });
 }
 function sources(g: GrowthTrack): HTMLElement[] {
   const list = g.sources.filter((s) => s.visitors || s.members);
-  const vMax = Math.max(1, ...list.map((s) => s.visitors));
+  const vMax = Math.max(1, ...list.map((s) => Math.max(s.visitors, s.members)));
+  const bar = (n: number, cls: string) => el('span', { class: `gt-pb ${cls}` }, el('i', { style: `width:${n ? Math.max(1.5, (n / vMax) * 100).toFixed(1) : 0}%` }), el('em', {}, fmtN(n)));
   const row = (s: TrackSource) => {
     const rate = sourceRate(s);
-    return tap(el('div', { class: 'v2li gt-src', 'data-src': s.key },
-      el('div', { class: 'grow' }, el('b', {}, sourceName(s)), el('i', { class: 'gt-srcbar', 'aria-hidden': 'true' }, el('u', { style: `width:${Math.max(2, Math.round((s.visitors / vMax) * 100))}%` }))),
-      el('span', { class: 'gt-c' }, fmtN(s.visitors)), el('span', { class: 'gt-c' }, el('b', {}, fmtN(s.members))),
-      el('span', { class: `gt-c gt-rate${rate !== null && rate >= 20 ? ' hi' : ''}` }, rate === null ? '—' : `${rate}%`)), () => sourceSheet(g, s));
+    return tap(el('div', { class: 'v2li gt-src', 'data-src': s.key, 'aria-label': `${sourceName(s)}: ${s.visitors} visits, ${s.members} joined${rate !== null ? `, ${rate}%` : ''}` },
+      el('div', { class: 'gt-srct' }, el('b', {}, sourceName(s)), el('span', { class: `gt-rate${rate !== null && rate >= 20 ? ' hi' : ''}` }, rate === null ? '—' : `${rate}% joined`)),
+      bar(s.visitors, 'v'), bar(s.members, 'm')), () => sourceSheet(g, s));
   };
-  const head = el('div', { class: 'gt-srch', 'aria-hidden': 'true' }, el('span', { class: 'grow' }, 'Source'), el('span', { class: 'gt-c' }, 'Visits'), el('span', { class: 'gt-c' }, 'Joined'), el('span', { class: 'gt-c' }, 'Rate'));
+  const legend = el('div', { class: 'gt-legend' }, el('span', {}, el('i', { class: 'gt-sw vbar' }), 'Visits'), el('span', {}, el('i', { class: 'gt-sw', style: `background:${COL.members}` }), 'Joined'));
   const first = list.slice(0, 6), rest = list.slice(6);
   const more = rest.length ? el('details', { class: 'gt-more', id: 'gtSrcMore' }, el('summary', {}, `${rest.length} more source${rest.length === 1 ? '' : 's'}`), ...rest.map(row)) : null;
   const cMax = g.countries.reduce((a, c) => a + c.n, 0);
@@ -226,80 +334,100 @@ function sources(g: GrowthTrack): HTMLElement[] {
     el('span', { class: 'gt-go', 'aria-hidden': 'true' }, '›')), () => openSheet({ kind: 'gt', id: `${g.view}:countries`, title: 'Visitor countries',
       why: `Where this period's ${fmtN(cMax)} real visitors opened Kring from. Members do not share a country, so joining is shown by source above.`,
       evidence: g.countries.map((c) => xrow(`${flag(c.c) || '🌐'} ${countryName(c.c)}`, `${pct(c.n, cMax)}% of visitors`, { right: num(c.n) })) }));
-  return [sec('Where people come from', `New visits and new members by the link they came with · ${periodWords(g)}`, 'gtSrcHd'),
-    el('div', { class: 'gt-card gt-srcs', id: 'gtSources' }, head, ...(first.length ? first.map(row) : [el('div', { class: 'gt-none' }, 'No visits or new members in this period yet.')]), more, countries)];
+  return [sec('Where people come from', `Visits and new members by the link they came with · ${periodWords(g)} · tap a source`, 'gtSrcHd'),
+    el('div', { class: 'gt-card gt-srcs', id: 'gtSources' }, legend, ...(first.length ? first.map(row) : [el('div', { class: 'gt-none' }, 'No visits or new members in this period yet.')]), more, countries)];
 }
 
-// ───────── 5 · retention ─────────
+// ───────── 5 · retention heat grid ─────────
 function addDay(d: string, n: number): string { const t = new Date(`${d}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 function retention(g: GrowthTrack): HTMLElement[] {
   const cs = g.cohorts;
   const d1 = retentionAvg(cs, 'd1'), d7 = retentionAvg(cs, 'd7');
-  const cell = (n: number | null, size: number, open: boolean) => {
-    if (!size) return el('span', { class: 'gt-rc none' }, '');
-    if (n === null) return el('span', { class: 'gt-rc wait' }, 'not yet');
-    const p = pct(n, size);
-    return el('span', { class: 'gt-rc', style: `--p:${(0.1 + (p / 100) * 0.62).toFixed(2)}` }, el('b', {}, `${p}%`), el('small', {}, `${n}/${size}${open ? ' so far' : ''}`));
+  const cell = (n: number | null, size: number, open: boolean, label: string) => {
+    if (!size) return el('span', { class: 'gt-rc none', 'aria-label': `${label}: nobody joined` }, '·');
+    if (n === null) return el('span', { class: 'gt-rc wait', 'aria-label': `${label}: not yet` }, 'not yet');
+    const p = pct(n, size); const a = heatAlpha(p);
+    return el('span', { class: `gt-rc${a > 0.5 ? ' hot' : ''}`, style: `--a:${a}`, 'aria-label': `${label}: ${p}%, ${n} of ${size}` }, el('b', {}, `${p}%`), el('small', {}, `${n}/${size}${open ? '…' : ''}`));
   };
   const back = (v: boolean | null) => (v === null ? 'not yet' : v ? 'came back' : 'no');
   const row = (c: TrackCohort) => tap(el('div', { class: `v2li gt-ret${c.size ? '' : ' zero'}`, 'data-day': c.day },
-    el('span', { class: 'gt-rd' }, el('b', {}, shortDay(c.day)), el('small', {}, c.day === g.today ? ' today' : '')),
+    el('span', { class: 'gt-rd' }, el('b', {}, shortDay(c.day)), c.day === g.today ? el('small', {}, 'today') : null),
     el('span', { class: 'gt-rn' }, fmtN(c.size)),
-    cell(c.d1, c.size, c.day === addDay(g.today, -1)), cell(c.d7, c.size, c.day === addDay(g.today, -7))),
+    cell(c.d1, c.size, c.day === addDay(g.today, -1), 'Day 1'), cell(c.d7, c.size, c.day === addDay(g.today, -7), 'Day 7')),
   () => openSheet({ kind: 'gt', id: `cohort:${c.day}`, title: `Joined ${shortDay(c.day)}`,
-    why: c.size ? `${fmtN(c.size)} real ${c.size === 1 ? 'person' : 'people'} made a card on ${shortDay(c.day)}. ${c.d1 === null ? 'Day 1 has not come yet.' : `${c.d1} came back the next day.`} ${c.d7 === null ? 'Day 7 has not come yet.' : `${c.d7} came back on day 7.`}`
+    why: c.size ? `${fmtN(c.size)} real ${c.size === 1 ? 'person' : 'people'} made a card on ${shortDay(c.day)}. ${c.d1 === null ? 'Day 1 has not come yet.' : `${c.d1} came back the next day (${pct(c.d1, c.size)}%).`} ${c.d7 === null ? 'Day 7 has not come yet.' : `${c.d7} came back on day 7 (${pct(c.d7, c.size)}%).`}`
       : `Nobody made a card on ${shortDay(c.day)}.`,
     evidence: people(c.who.map((p) => who(p, `day 1: ${back(p.d1)} · day 7: ${back(p.d7)}`)), 'Who joined') }));
-  const head = el('div', { class: 'gt-reth', 'aria-hidden': 'true' }, el('span', {}, 'Joined'), el('span', { class: 'r' }, 'People'), el('span', { class: 'r' }, 'Day 1'), el('span', { class: 'r' }, 'Day 7'));
-  const sum = el('div', { class: 'gt-retsum', id: 'gtRetSum' },
-    el('div', {}, el('b', {}, d1.of ? `${pct(d1.back, d1.of)}%` : '—'), el('span', {}, 'came back on day 1'), el('small', {}, `${d1.back} of ${d1.of} people`)),
-    el('div', {}, el('b', {}, d7.of ? `${pct(d7.back, d7.of)}%` : '—'), el('span', {}, 'came back on day 7'), el('small', {}, `${d7.back} of ${d7.of} people`)));
+  const big = (r: { back: number; of: number }, label: string, id: string) => {
+    const p = r.of ? pct(r.back, r.of) : null;
+    return el('div', { id }, el('b', {}, p === null ? '—' : `${p}%`), el('span', {}, label),
+      el('i', { class: 'gt-retbar', 'aria-hidden': 'true' }, el('u', { style: `width:${p ?? 0}%` })), el('small', {}, `${r.back} of ${r.of} people`));
+  };
+  const head = el('div', { class: 'gt-reth', 'aria-hidden': 'true' }, el('span', {}, 'Joined'), el('span', { class: 'r' }, 'People'), el('span', { class: 'c' }, 'Day 1'), el('span', { class: 'c' }, 'Day 7'));
+  const scale = el('div', { class: 'gt-heatkey', 'aria-hidden': 'true' }, el('span', {}, '0%'), el('i', {}), el('span', {}, '100% came back'));
   const first = cs.slice(0, 7), rest = cs.slice(7);
-  return [sec('Do they come back?', 'Each sign-up day of the last 14 · day 1 = opened Kring the next day, day 7 = a week later', 'gtRetHd'),
-    el('div', { class: 'gt-card', id: 'gtRetention' }, sum, head, ...first.map(row),
-      rest.length ? el('details', { class: 'gt-more', id: 'gtRetMore' }, el('summary', {}, `${rest.length} earlier days`), ...rest.map(row)) : null)];
+  return [sec('Do they come back?', 'Each sign-up day of the last 14 · day 1 = opened Kring the next day, day 7 = a week later · tap a day', 'gtRetHd'),
+    el('div', { class: 'gt-card', id: 'gtRetention' }, el('div', { class: 'gt-retsum', id: 'gtRetSum' }, big(d1, 'came back on day 1', 'gtRet1'), big(d7, 'came back on day 7', 'gtRet7')),
+      head, ...first.map(row),
+      rest.length ? el('details', { class: 'gt-more', id: 'gtRetMore' }, el('summary', {}, `${rest.length} earlier days`), ...rest.map(row)) : null, scale)];
 }
 
-// ───────── 6 · activity health ─────────
+// ───────── 6 · activity small multiples ─────────
 type Metric = { key: keyof TrackDay; label: string; sub?: (sum: (k: keyof TrackDay) => number) => string };
 const METRICS: Metric[] = [
   { key: 'reels', label: 'Reels posted', sub: (s) => `${fmtN(s('reels_ok'))} approved` },
   { key: 'votes', label: 'Votes' },
   { key: 'answers', label: 'Ask BKK answers' },
   { key: 'hellos', label: 'Hellos (new chats)', sub: (s) => `${fmtN(s('messages'))} chat messages` },
-  { key: 'active', label: 'Active members', sub: () => 'busiest day in the period' },
   { key: 'rings', label: 'Rings earned' },
 ];
-function bars(vals: number[], on: boolean[]): SVGSVGElement {
-  const W = 150, H = 34, n = vals.length, gap = 2;
-  const bw = Math.min(24, (W - gap * (n - 1)) / n);
+function miniBars(g: GrowthTrack, ds: TrackDay[], k: keyof TrackDay, cap: HTMLElement, capDefault: string, wide = false): SVGSVGElement {
+  const W = wide ? 340 : 160, H = 46, n = ds.length, gap = 2, LBL = 10;
+  const bw = (W - gap * (n - 1)) / n;
+  const vals = ds.map((d) => val(d, k) ?? 0);
   const top = Math.max(1, ...vals);
-  const s = document.createElementNS(SVG, 'svg');
-  s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('class', 'gt-bars'); s.setAttribute('aria-hidden', 'true');
-  s.innerHTML = vals.map((v, i) => {
-    const h = v ? Math.max(2, (v / top) * (H - 1)) : 1; const x = i * (bw + gap); const yy = H - h; const r = Math.min(2, bw / 2, h);
-    return `<path d="M${x},${H}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + bw - r}Q${x + bw},${yy} ${x + bw},${yy + r}V${H}Z" class="${v ? (on[i] ? 'on' : 'off') : 'zero'}"/>`;
-  }).join('');
+  const s = svgEl(W, H, 'gt-bars', undefined);
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', `Per day, last ${n} days: ${ds.map((d, i) => `${shortDay(d.day)} ${vals[i]}`).join(', ')}`);
+  s.removeAttribute('aria-hidden');
+  const draw = (sel: number) => {
+    s.innerHTML = vals.map((v, i) => {
+      const h = v ? Math.max(2, (v / top) * (H - LBL - 1)) : 1; const x = i * (bw + gap); const yy = H - h; const r = Math.min(2, bw / 2, h);
+      const cls = i === sel ? 'sel' : v ? (inWindow(ds[i].day, g) ? 'on' : 'off') : 'zero';
+      return `<path d="M${x},${H}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + bw - r}Q${x + bw},${yy} ${x + bw},${yy + r}V${H}Z" class="${cls}"/>`;
+    }).join('') + (sel >= 0 ? `<text x="${Math.min(W - 2, Math.max(2, sel * (bw + gap) + bw / 2))}" y="${Math.max(8, H - Math.max(2, (vals[sel] / top) * (H - LBL - 1)) - 3)}" text-anchor="${sel < 2 ? 'start' : sel > n - 3 ? 'end' : 'middle'}" class="gt-bv">${fmtN(vals[sel])}</text>` : '');
+  };
+  draw(-1);
+  let sel = -1;
+  const pickBar = (e: PointerEvent) => {
+    const r = s.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / Math.max(1, r.width)) * n)));
+    sel = sel === i && e.type === 'pointerdown' ? -1 : i;
+    draw(sel);
+    cap.textContent = sel < 0 ? capDefault : `${shortDay(ds[sel].day)}${ds[sel].day === g.today ? ' so far' : ''}: ${fmtN(vals[sel])}`;
+    cap.classList.toggle('pick', sel >= 0);
+  };
+  s.addEventListener('pointerdown', (e) => { e.stopPropagation(); pickBar(e); });
+  s.addEventListener('click', (e) => e.stopPropagation());
   return s;
 }
 function activity(g: GrowthTrack): HTMLElement[] {
-  const last14 = g.daily.slice(-14);
+  const last14 = lastDays(g.daily, 14);
   const win = g.daily.filter((d) => inWindow(d.day, g));
   const sum = (k: keyof TrackDay) => win.reduce((a, d) => a + Number(d[k] || 0), 0);
-  const cards = METRICS.map((m) => {
-    const vals = last14.map((d) => Number(d[m.key] || 0));
-    const total = m.key === 'active' ? Math.max(0, ...win.map((d) => d.active)) : sum(m.key);
-    const dayRow = (d: TrackDay) => xrow(shortDay(d.day), d.day === g.today ? 'today so far' : inWindow(d.day, g) ? 'in the selected period' : undefined,
-      { right: num(Number(d[m.key] || 0)), tone: inWindow(d.day, g) ? 'g' : '' });
-    const why = `${m.label}, real members only, per Bangkok day for the last 14 days. `
-      + (m.key === 'active' ? `Busiest day in the selected period: ${fmtN(total)}.` : `Selected period: ${fmtN(total)}.`);
-    const open = () => openSheet({ kind: 'gt', id: `act:${m.key}`, title: m.label, why, evidence: [...last14].reverse().map(dayRow) });
-    const card = el('button', { type: 'button', class: 'gt-mini', id: `gtAct-${m.key}` },
-      el('span', { class: 'gt-ml' }, m.label), el('b', {}, fmtN(total)), el('small', {}, m.sub ? m.sub(sum) : periodWords(g)),
-      bars(vals, last14.map((d) => inWindow(d.day, g))));
-    return tap(card, open);
+  const cards = METRICS.map((m, mi) => {
+    const wide = mi === METRICS.length - 1 && METRICS.length % 2 === 1;   // the odd last card spans both columns
+    const total = sum(m.key);
+    const why = `${m.label}, real members only, per Bangkok day for the last 14 days. Selected period: ${fmtN(total)}.`;
+    const open = () => openSheet({ kind: 'gt', id: `act:${m.key}`, title: m.label, why, evidence: perDay(g, m.key) });
+    const capDefault = m.sub ? m.sub(sum) : periodWords(g);
+    const cap = el('small', { class: 'gt-mcap' }, capDefault);
+    const headBtn = el('button', { type: 'button', class: 'gt-mh', id: `gtAct-${m.key}`, 'aria-label': `${m.label}: ${total}. Open each day` },
+      el('span', { class: 'gt-ml' }, m.label), el('b', {}, fmtN(total)), el('span', { class: 'gt-go', 'aria-hidden': 'true' }, '›'));
+    headBtn.onclick = open;
+    return el('div', { class: 'gt-mini', 'data-k': String(m.key) }, headBtn, cap, miniBars(g, last14, m.key, cap, capDefault, wide));
   });
-  return [sec('Activity, per day', `Bars = last 14 days, brighter = the selected period · numbers = ${periodWords(g)}`, 'gtActHd'), el('div', { class: 'gt-minis', id: 'gtActivity' }, ...cards)];
+  return [sec('Activity, per day', `Last 14 days · brighter bars = the period picked at the top · tap a bar for its number`, 'gtActHd'), el('div', { class: 'gt-minis', id: 'gtActivity' }, ...cards)];
 }
 
 /** the whole tab body for one payload */
