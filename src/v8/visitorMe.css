@@ -1,0 +1,108 @@
+/* Visitor Me (5 Dec): the signed-in Me v2 look for signed-out visitors. Kring blue + gold on #0B0A12, Bangkok night sky, no boxes.
+   The LeaderOrb is the ONE glow on the page: the card, the This or That and the button stay calm. */
+.v8-app-root .vm { padding-bottom: 110px; }
+.v8-app-root .vm-hero { height: 268px; }
+.v8-app-root .vm-hero .m3-sky { background-position: center 55%; }
+.v8-app-root .vm-hero .m3-sky::after { background: linear-gradient(180deg, rgba(11,10,18,.45) 0%, rgba(11,10,18,.05) 34%, rgba(11,10,18,.5) 70%, #0B0A12 100%); }
+.v8-app-root .vm-hero .r10-orb { z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) + 56px); right: 12px; }
+.v8-app-root .vm-id { bottom: 6px; right: 16px; }
+.v8-app-root .vm-id h1 { font-size: 1.75rem; line-height: 1.12; max-width: calc(100% - 104px); text-wrap: balance; overflow-wrap: anywhere; }
+.v8-app-root .vm[lang="th"] .vm-id h1 { font-size: 1.5rem; line-height: 1.3; }
+.v8-app-root .vm-board { min-height: 44px; margin-top: 10px; }
+.v8-app-root .vm-board b { font-size: 1.0625rem; font-weight: 700; color: rgba(255,255,255,.92); }
+
+/* the orb, visitor: the prize inside, the countdown under it. Same circle, a little larger so ฿1,600 reads at a glance. */
+.v8-app-root .r10-orb.vis { width: auto; gap: 8px; min-width: 88px; min-height: 44px; }
+.v8-app-root .r10-orb.vis .r10-orbc { width: 78px; height: 78px; margin-right: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: radial-gradient(circle at 35% 26%, rgba(255,255,255,.18), rgba(20,18,36,.9) 66%);
+  box-shadow: 0 0 0 1.5px rgba(216,180,119,.75), 0 0 22px rgba(255,190,110,.32), 0 8px 22px rgba(0,0,0,.45); }
+.v8-app-root .r10-orb.vis .r10-orbhl { inset: -2px; background: conic-gradient(from 0deg, transparent 0 72%, rgba(255,200,120,0) 75%, rgba(255,190,110,.85) 89%, #FFF0D2 93%, rgba(255,190,110,0) 96.5%, transparent 100%);
+  filter: drop-shadow(0 0 2px rgba(255,190,110,.9)); }
+.v8-app-root .r10-orb.vis .r10-orb3d { width: 30px; height: 16px; margin-top: -2px; }
+.v8-app-root .r10-orbv { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.v8-app-root .r10-orbv small { max-width: none; font: 700 .5625rem/1 var(--rv-f, system-ui); letter-spacing: .06em; text-transform: uppercase; color: #E8D6B0; text-shadow: none; }
+.v8-app-root .r10-orbv b { margin-top: 2px; font: 800 1rem/1 var(--rv-f, system-ui); letter-spacing: -.02em; color: #FFE1A3; font-variant-numeric: tabular-nums; }
+.v8-app-root [lang="th"] .r10-orbv small { letter-spacing: 0; font-size: .625rem; }
+.v8-app-root .r10-orb.vis > small { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: rgba(11,10,18,.58);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font: 700 .6875rem/1.1 var(--rv-f, system-ui); color: #F6E6C4; text-shadow: none; font-variant-numeric: tabular-nums; }
+.v8-app-root .r10-orb.vis > small .ot { width: 6px; height: 6px; border-radius: 50%; background: #FFC24D; }
+
+/* Your Kring card: the sign-up card, filling in live */
+.v8-app-root .vm-cardsec { margin: 8px 16px 0; display: flex; flex-direction: column; align-items: stretch; }
+.v8-app-root .vm-h { margin: 0 0 12px; font: 700 1.125rem/1.2 var(--rv-f); letter-spacing: -.01em; color: #fff; }
+.v8-app-root .vm-card { display: flex; justify-content: center; }
+.v8-app-root .vm-card .kx-n2 { width: 236px; height: 318px; border: 0; transform: rotate(-2deg);
+  background: #14131F url('/app/media/places/tot-sukhumvit-night.jpg') center 40% / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 18px 40px rgba(0,0,0,.55); }
+.v8-app-root .vm-card .kx-n2::before { background: linear-gradient(180deg, rgba(11,10,18,.35) 0, rgba(11,10,18,.1) 30%, rgba(11,10,18,.45) 55%, rgba(11,10,18,.9) 80%, #0B0A12 100%); }
+.v8-app-root .vm-card .kx-n2-ph { background: none; color: rgba(255,255,255,.88); font: 800 5.5rem/1 var(--rv-f); text-shadow: 0 4px 24px rgba(0,0,0,.45); z-index: 1; }
+.v8-app-root .vm-card .kx-lv { border-color: rgba(169,174,255,.8); color: #C9CCFF; box-shadow: none; background: rgba(11,10,18,.6); }
+.v8-app-root .vm-card .kx-nm { font: 800 1.375rem/1.15 var(--rv-f); text-shadow: none; }
+.v8-app-root .vm-card .kx-sub { color: #F0D7A4; font: 700 .8125rem var(--rv-f); }
+.v8-app-root .vm-card .kx-prog-t i { background: #737BFF; box-shadow: none; }
+.v8-app-root .vm-in { display: block; margin: 18px 0 0; }
+.v8-app-root .vm-in input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 18px; border: 0; border-radius: 26px; background: #1A1B2C; color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(115,123,255,.5); font: 600 1rem var(--rv-f); caret-color: #737BFF; outline: none; }
+.v8-app-root .vm-in input::placeholder { color: #8E8CA0; font-weight: 500; }
+.v8-app-root .vm-in input:focus-visible { box-shadow: inset 0 0 0 2px #8E95FF; }
+.v8-app-root .vm-line { margin: 10px 4px 0; color: #C9C6D6; font: 500 .875rem/1.4 var(--rv-f); min-height: 1.4em; }
+.v8-app-root .vm-cta { width: 100%; flex: none; margin-top: 14px; align-items: center; text-align: center; min-height: 60px; }
+.v8-app-root .vm-cta b { font-size: 1.0625rem; }
+.v8-app-root .vm-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* today's This or That: the landing card, calm (no live-dot halo, the orb keeps the only glow) */
+.v8-app-root .vm-tot { margin: 26px 16px 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); }
+.v8-app-root .vm-tot .t2.compact { margin: 0; background: rgba(26,27,44,.6); }
+.v8-app-root .vm-tot .t2-live { box-shadow: none; }
+.v8-app-root .vm-tot .t2-side { min-height: 44px; }
+
+/* board peek sheet */
+.v8-app-root .vm-peek { padding-top: 8px; background: linear-gradient(180deg, rgba(26,27,44,.98), #0B0A12 72%); }
+.v8-app-root .vm-peek::before { content: ''; position: absolute; inset: 0 0 auto; height: 220px; background: url('/app/media/places/rv4-me-sky.jpg') center 60% / cover no-repeat; opacity: .28;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); pointer-events: none; }
+.v8-app-root .vm-peek > * { position: relative; }
+.v8-app-root .vm-x { position: absolute; top: 8px; right: 10px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #E9E6F2; cursor: pointer; }
+.v8-app-root .vm-ph { text-align: center; margin: 8px 44px 0; font-family: var(--rv-f); }
+.v8-app-root .vm-ph h2 { margin: 0; font: 800 1.375rem/1.2 var(--rv-f); color: #fff; letter-spacing: -.01em; }
+.v8-app-root .vm-ph p { margin: 6px 0 0; display: inline-flex; align-items: center; gap: 6px; color: #F0D7A4; font: 700 .8125rem var(--rv-f); font-variant-numeric: tabular-nums; }
+.v8-app-root .vm-clock { width: 7px; height: 7px; border-radius: 50%; background: #FFC24D; }
+.v8-app-root .vm-pod { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; }
+.v8-app-root .vm-seat { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 0 0 12px; border-radius: 18px 18px 0 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.015)); font-family: var(--rv-f); }
+.v8-app-root .vm-seat.r1 { padding-top: 14px; background: linear-gradient(180deg, rgba(216,180,119,.2), rgba(216,180,119,.03)); }
+.v8-app-root .vm-seat.r2, .v8-app-root .vm-seat.r3 { padding-top: 10px; }
+.v8-app-root .vm-av { position: relative; width: 64px; height: 64px; margin-bottom: 6px; }
+.v8-app-root .vm-seat.r1 .vm-av { width: 80px; height: 80px; }
+.v8-app-root .vm-av img, .v8-app-root .vm-avl { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.v8-app-root .vm-seat.r1 .vm-av img, .v8-app-root .vm-seat.r1 .vm-avl { box-shadow: 0 0 0 2.5px #D8B477; }
+.v8-app-root .vm-avl { background: radial-gradient(circle at 40% 35%, #c9a27a, #5a4a6e 70%); filter: blur(2.5px) saturate(.9); }
+.v8-app-root .vm-pod.load .vm-avl { background: #23243A; filter: none; }
+.v8-app-root .vm-md { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font: 800 .75rem/1 var(--rv-f); font-style: normal; color: #1A1206; background: #C9CCE0; box-shadow: 0 0 0 2px #14131F; }
+.v8-app-root .vm-md.m1 { background: #E8C27A; }
+.v8-app-root .vm-md.m3 { background: #D19A6A; }
+.v8-app-root .vm-sn { max-width: 100%; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font: 700 .9375rem/1.25 var(--rv-f); }
+.v8-app-root .vm-seat.lock .vm-sn { color: #A6A4B5; font-weight: 600; font-size: .8125rem; }
+.v8-app-root .vm-sr { color: #A6A4B5; font: 600 .75rem var(--rv-f); }
+.v8-app-root .vm-sp { margin-top: 2px; padding: 3px 10px; border-radius: 999px; background: rgba(216,180,119,.16); color: #FFE1A3; font: 800 .875rem/1.2 var(--rv-f); font-style: normal; font-variant-numeric: tabular-nums; }
+.v8-app-root .vm-you { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 10px 10px 10px 12px; border-radius: 20px; background: rgba(115,123,255,.1); box-shadow: inset 0 0 0 1px rgba(115,123,255,.35); font-family: var(--rv-f); }
+.v8-app-root .vm-yav { position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 55% 40%, #8a6f5a, #2f3c74 70%); }
+.v8-app-root .vm-yav::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); background: rgba(26,27,44,.25); }
+.v8-app-root .vm-yav i { position: absolute; inset: 0; display: grid; place-items: center; font: 800 1.25rem var(--rv-f); font-style: normal; color: #fff; }
+.v8-app-root .vm-yt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.v8-app-root .vm-yt b { color: #fff; font: 800 1rem/1.2 var(--rv-f); }
+.v8-app-root .vm-yt small { color: #C9C6D6; font: 500 .8125rem/1.3 var(--rv-f); }
+.v8-app-root .vm-ybtn { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: linear-gradient(180deg, #858CFF, #5B6CFF); color: #fff; font: 700 .9375rem var(--rv-f); cursor: pointer; }
+.v8-app-root .vm-top8 { margin: 12px 0 2px; text-align: center; color: #A6A4B5; font: 500 .75rem/1.4 var(--rv-f); }
+
+@media (max-width: 370px) {
+  .v8-app-root .vm-hero { height: 252px; }
+  .v8-app-root .vm-id h1 { font-size: 1.5rem; }
+  .v8-app-root .vm[lang="th"] .vm-id h1 { font-size: 1.3125rem; }
+  .v8-app-root .vm-card .kx-n2 { width: 216px; height: 290px; }
+  .v8-app-root .vm-av { width: 56px; height: 56px; }
+  .v8-app-root .vm-seat.r1 .vm-av { width: 70px; height: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v8-app-root .vm-card .kx-n2 { transform: none; }
+}

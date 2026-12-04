@@ -92,11 +92,11 @@ export function BlurRow(p: { blurs: string[]; n?: number; cls?: string }) {
 }
 
 /** The card for anyone without a vote yet (landing: compact; Ask BKK signed-out: full). Tap a side = the vote. */
-export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; onPick: (k: K) => void }) {
+export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; onPick: (k: K) => void; /** visitor Me: its own id */ id?: string }) {
   const t = totTx(p.lang);
   const [pk, setPk] = useState<K | null>(null);
   return (
-    <section className={`t2${p.compact ? ' compact' : ''}`} id={p.compact ? 'totLand' : 'totTease'} lang={p.lang}>
+    <section className={`t2${p.compact ? ' compact' : ''}`} id={p.id || (p.compact ? 'totLand' : 'totTease')} lang={p.lang}>
       <p className="t2-cap">{t.cap}</p>
       <h3 className="t2-q">{p.lang === 'th' ? p.d.q_th : p.d.q_en}</h3>
       <div className="t2-pair">

@@ -1,0 +1,209 @@
+/**
+ * Visitor Me (founder 5 Dec 2026 01:12 IST, signed-out Me on an iPhone: "I need that glowing orb for weekly leaderboard prize here. Show
+ * something good on this tab for visitors. Something fun so they sign up."). Beautify, not a redesign: the signed-in Me v2 look
+ * (Bangkok sky hero, Kring blue + gold, no boxes) with:
+ *  · the same glowing LeaderOrb, top-right: the weekly prize inside ("up to ฿1,600") and the live week countdown under it;
+ *    a tap opens a read-only peek of the real weekly board (top 3 podium from m304 kr8_board_peek: face-checked public members only,
+ *    first name + card photo + Rings + the seat's prize) and a blurred "Your spot?" row with the sign-up button;
+ *  · "Your Kring card": the sign-up card (NeonCard) that fills in live as the visitor types a first name; the name waits on this phone
+ *    and pre-fills the card step after sign-up;
+ *  · today's real This or That (the landing's card): a tap opens the same face-reveal sheet (TwinJoinSheet, mounted by the app);
+ *  · ONE sign-up button (the existing LINE / Google / email sheet). No "Saved 0" row, no member counts, no percentages.
+ * One language at a time (en / th; other languages read English). The orb is the one glow on the page. Reduced motion: no animation.
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import './visitorMe.css';
+import { LeaderOrb } from './V5Ret10';
+import { NeonCard } from './V5KxCard';
+import { TotTeaser, type TotPublic } from './tot2';
+import { v5BoardPeek, type BoardPeek, type BoardPeekRow } from './v5Live';
+
+type Tx = (en: string) => string;
+type K = 'a' | 'b';
+const T = {
+  en: { hi: 'Peeking is free 👀', hiN: (n: string) => `Hey ${n}, peeking is free 👀`, race: 'This week’s prize race is on', prize: 'Win up to ฿1,600 every week',
+    upto: 'up to', amt: '฿1,600', orbLabel: 'This week’s prize board', left: (d: number, h: number, m: number) => (d > 0 ? `${d}d ${h}h left` : h > 0 ? `${h}h ${m}m left` : `${Math.max(1, m)}m left`),
+    ends: (d: number, h: number, m: number) => (d > 0 ? `Ends in ${d}d ${h}h` : h > 0 ? `Ends in ${h}h ${m}m` : `Ends in ${Math.max(1, m)}m`),
+    card: 'Your Kring card', name: 'Type your first name', nameLbl: 'First name', line0: 'What do your Bangkok friends call you?', line1: (n: string) => `Looking good, ${n} ✨ Join to make it yours`,
+    cardSub: 'Win up to ฿1,600 every week', join: 'Join free · get my card', joinN: (n: string) => `Join free · get ${n}’s card`, how: 'LINE · Google · Email · 1 minute',
+    tot: 'Play today’s This or That', board: 'This week’s top 3', rings: (n: number) => `${n} Rings`, member: 'Kring member', you: 'Your spot?', youS: 'Post Reels, collect Rings, climb',
+    youBtn: 'Join free', top8: 'The top 8 win prizes every week', close: 'Close' },
+  th: { hi: 'แอบส่องได้ฟรี 👀', hiN: (n: string) => `หวัดดี ${n} แอบส่องได้ฟรีนะ 👀`, race: 'ศึกชิงรางวัลประจำสัปดาห์เริ่มแล้ว', prize: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
+    upto: 'สูงสุด', amt: '฿1,600', orbLabel: 'บอร์ดรางวัลสัปดาห์นี้', left: (d: number, h: number, m: number) => (d > 0 ? `เหลือ ${d} วัน ${h} ชม.` : h > 0 ? `เหลือ ${h} ชม. ${m} นาที` : `เหลือ ${Math.max(1, m)} นาที`),
+    ends: (d: number, h: number, m: number) => (d > 0 ? `ปิดบอร์ดอีก ${d} วัน ${h} ชม.` : h > 0 ? `ปิดบอร์ดอีก ${h} ชม. ${m} นาที` : `ปิดบอร์ดอีก ${Math.max(1, m)} นาที`),
+    card: 'การ์ดกริ๊งของคุณ', name: 'พิมพ์ชื่อเล่นของคุณ', nameLbl: 'ชื่อเล่น', line0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', line1: (n: string) => `ดูดีมาก ${n} ✨ สมัครแล้วการ์ดนี้เป็นของคุณ`,
+    cardSub: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์', join: 'สมัครฟรี · รับการ์ดของฉัน', joinN: (n: string) => `สมัครฟรี · รับการ์ดของ ${n}`, how: 'LINE · Google · อีเมล · 1 นาที',
+    tot: 'เล่น อันนี้หรืออันนั้น ของวันนี้', board: 'ท็อป 3 สัปดาห์นี้', rings: (n: number) => `${n} ริง`, member: 'สมาชิกกริ๊ง', you: 'ที่ของคุณล่ะ?', youS: 'ลงรีล เก็บริง ไต่อันดับ',
+    youBtn: 'สมัครฟรี', top8: 'ท็อป 8 ได้รางวัลทุกสัปดาห์', close: 'ปิด' },
+};
+export const vmTx = (lang: string) => (lang === 'th' ? T.th : T.en);
+
+/** the weekly board closes Monday 00:00 Bangkok = Sunday 17:00 UTC (kr8_week_start) */
+export function weekEndAt(now: number): number {
+  const d = new Date(now);
+  let end = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + ((7 - d.getUTCDay()) % 7), 17, 0, 0);
+  if (end <= now) end += 7 * 864e5;
+  return end;
+}
+/** days / hours / minutes left (never negative) */
+export function leftParts(end: number, now: number): [number, number, number] {
+  const ms = Math.max(0, end - now);
+  return [Math.floor(ms / 864e5), Math.floor((ms % 864e5) / 36e5), Math.floor((ms % 36e5) / 6e4)];
+}
+/** "$Jasmines$🌟" → "Jasmines": first word, letters and digits only, at most 18 characters */
+export function peekName(n: string | null | undefined): string {
+  return [...(String(n || '').replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '')].slice(0, 18).join('');
+}
+const thb = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
+
+/** the visitor's typed name waits on this phone for the card step after sign-up (V5KxCard reads it once) */
+export const VM_NAME = 'kr8_vm_name';
+const readName = () => { try { return (localStorage.getItem(VM_NAME) || '').slice(0, 30); } catch { return ''; } };
+const saveName = (v: string) => { try { if (v.trim()) localStorage.setItem(VM_NAME, v.slice(0, 30)); else localStorage.removeItem(VM_NAME); } catch { /* private */ } };
+
+/** the live countdown: one tick a minute while the page is visible */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    let t = 0;
+    const tick = () => { setNow(Date.now()); };
+    const start = () => { window.clearInterval(t); if (document.visibilityState !== 'hidden') { tick(); t = window.setInterval(tick, 30_000); } };
+    start();
+    document.addEventListener('visibilitychange', start);
+    return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', start); };
+  }, []);
+  return now;
+}
+
+const Medal = ({ r }: { r: number }) => <i className={`vm-md m${r}`} aria-hidden="true">{r}</i>;
+function Seat(p: { lang: string; row: BoardPeekRow | null; rank: number }) {
+  const t = vmTx(p.lang);
+  const name = p.row ? peekName(p.row.name) : '';
+  const face = !!(p.row && p.row.photo && name);
+  return (
+    <li className={`vm-seat r${p.rank}${face ? '' : ' lock'}`} data-rank={p.rank}>
+      <span className="vm-av">
+        {face ? <img src={p.row!.photo!} alt="" draggable={false} /> : <i className="vm-avl" aria-hidden="true" />}
+        <Medal r={p.rank} />
+      </span>
+      <b className="vm-sn">{face ? name : p.row ? t.member : '…'}</b>
+      {p.row && p.row.rings != null ? <small className="vm-sr">{t.rings(p.row.rings)}</small> : null}
+      {p.row && p.row.prize > 0 ? <em className="vm-sp">{thb(p.row.prize)}</em> : null}
+    </li>
+  );
+}
+
+/** Read-only board peek: top 3 podium (2 · 1 · 3), the countdown, a blurred "Your spot?" row with the one sign-up button. */
+export function BoardPeekSheet(p: { lang: string; d: BoardPeek | null; loading: boolean; now: number; onJoin: () => void; onClose: () => void }) {
+  const t = vmTx(p.lang);
+  const end = p.d?.ends_at ? Date.parse(p.d.ends_at) || weekEndAt(p.now) : weekEndAt(p.now);
+  const [d, h, m] = leftParts(end, p.now);
+  const at = (r: number) => p.d?.top.find((x) => x.rank === r) || null;
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
+  const host = (typeof document !== 'undefined' && document.querySelector('.v8-app-root')) || null;
+  const el = (
+    <div className="r10-wrap vm-wrap" role="dialog" aria-modal="true" aria-labelledby="vmPeekH" lang={p.lang} onClick={(e) => e.stopPropagation()}>
+      <div className="r10-dim" onClick={p.onClose} />
+      <div className="r10-sheet vm-peek" id="vmPeek">
+        <div className="r10-grab" />
+        <button type="button" className="vm-x" aria-label={t.close} onClick={p.onClose}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+        </button>
+        <header className="vm-ph">
+          <h2 id="vmPeekH">{t.board}</h2>
+          <p><span className="vm-clock" aria-hidden="true" />{t.ends(d, h, m)}</p>
+        </header>
+        <ol className={`vm-pod${p.loading ? ' load' : ''}`} aria-busy={p.loading}>
+          {[2, 1, 3].map((r) => <Seat key={r} lang={p.lang} rank={r} row={at(r)} />)}
+        </ol>
+        <div className="vm-you" id="vmYou">
+          <span className="vm-yav" aria-hidden="true"><i>?</i></span>
+          <span className="vm-yt"><b>{t.you}</b><small>{t.youS}</small></span>
+          <button type="button" className="vm-ybtn" id="vmPeekJoin" onClick={p.onJoin}>{t.youBtn}</button>
+        </div>
+        <p className="vm-top8">{t.top8} · {t.prize}</p>
+      </div>
+    </div>
+  );
+  return host ? createPortal(el, host) : el;
+}
+
+export interface VisitorMeProps {
+  lang: string; L: Tx; installSlot?: React.ReactNode; tot: TotPublic | null;
+  onSettings: () => void; onJoin: () => void; onTotPick: (k: K) => void;
+  settingsLabel: string;
+}
+
+export function VisitorMe(p: VisitorMeProps) {
+  const t = vmTx(p.lang);
+  const now = useNow();
+  const [name, setName] = useState(readName);
+  const [peek, setPeek] = useState<BoardPeek | null>(null);
+  const [peekLoading, setPeekLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const asked = useRef(false);
+  const load = () => {
+    if (asked.current) return;
+    asked.current = true;
+    void v5BoardPeek().then((d) => { setPeek(d); setPeekLoading(false); }).catch(() => setPeekLoading(false));
+  };
+  useEffect(() => { load(); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const end = peek?.ends_at ? Date.parse(peek.ends_at) || weekEndAt(now) : weekEndAt(now);
+  const [d, h, m] = leftParts(end, now);
+  const first = name.trim().split(/\s+/)[0] || '';
+  const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
+  const join = () => { setOpen(false); p.onJoin(); };
+  return (
+    <div className="m2 m3 vm" id="vmeRoot" lang={p.lang === 'th' ? 'th' : 'en'}>
+      <header className="m3-hero vm-hero">
+        <span className="m3-sky" aria-hidden="true" style={{ backgroundImage: `url('${base}media/places/rv4-me-sky.jpg')` }} />
+        <LeaderOrb lang={p.lang} verified={false} rank={null} need={null} nextRank={null}
+          visitor={{ upto: t.upto, amt: t.amt, left: t.left(d, h, m), label: t.orbLabel }}
+          onOpen={() => { load(); setOpen(true); }} onFace={() => setOpen(true)} onWarm={load} />
+        <div className="m2-top">
+          <span className="m2-inst">{p.installSlot}</span>
+          <button type="button" className="m2-ic" id="meSettings" aria-label={p.settingsLabel} onClick={p.onSettings}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2.8v2.4M12 18.8v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        <div className="m3-id vm-id">
+          <h1 id="vmHi">{first ? t.hiN(first) : t.hi}</h1>
+          <button type="button" className="m3-board vm-board" id="vmBoard" onClick={() => { load(); setOpen(true); }}>
+            <b>{t.race}</b>
+            <span className="m3-prize">{t.prize} ›</span>
+          </button>
+        </div>
+      </header>
+
+      <section className="vm-cardsec" aria-labelledby="vmCardH">
+        <h2 className="vm-h" id="vmCardH">{t.card}</h2>
+        <div className="vm-card">
+          <NeonCard L={p.L} photo={null} name={first} level={1} no={null} size="mint" sub={t.cardSub} />
+        </div>
+        <label className="vm-in">
+          <span className="vm-sr-only">{t.nameLbl}</span>
+          <input id="vmName" maxLength={30} autoComplete="given-name" enterKeyHint="done" value={name} placeholder={t.name}
+            onChange={(e) => { setName(e.target.value); saveName(e.target.value); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+        </label>
+        <p className="vm-line" aria-live="polite">{first ? t.line1(first) : t.line0}</p>
+        <button type="button" className="m3-cta vm-cta" id="guestSignInBtn" onClick={join}>
+          <b>{first ? t.joinN(first) : t.join}</b><small>{t.how}</small>
+        </button>
+      </section>
+
+      {p.tot ? (
+        <section className="vm-tot" id="vmTot" aria-label={t.tot}>
+          <TotTeaser lang={p.lang} d={p.tot} compact id="vmTotCard" onPick={p.onTotPick} />
+        </section>
+      ) : null}
+
+      {open ? <BoardPeekSheet lang={p.lang} d={peek} loading={peekLoading} now={now} onJoin={join} onClose={() => setOpen(false)} /> : null}
+    </div>
+  );
+}

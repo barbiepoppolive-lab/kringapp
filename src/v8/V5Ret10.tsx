@@ -803,9 +803,13 @@ export function orbConnFill(c: { min_active?: number; me: { rank: number | null;
   if (c.me.rank === 1 && c.me.qualified) return 1;
   return Math.max(0, Math.min(1, c.me.above ? c.me.n / Math.max(1, c.me.above.n) : c.me.n / Math.max(c.me.n, c.min_active || 3)));
 }
-export function LeaderOrb(props: { lang: string; rank: number | null; connRank?: number | null; wFill?: number; cFill?: number; need: number | null; nextRank: number | null; state?: string | null; verified: boolean; onOpen: () => void; onFace: () => void; onWarm?: () => void }) {
+export function LeaderOrb(props: { lang: string; rank: number | null; connRank?: number | null; wFill?: number; cFill?: number; need: number | null; nextRank: number | null; state?: string | null; verified: boolean; onOpen: () => void; onFace: () => void; onWarm?: () => void;
+  /** visitor Me (founder 5 Dec 01:12 IST): signed out, the same orb carries the weekly prize inside ("up to" + "฿1,600") and the live
+   *  week countdown under it; a tap opens the board peek. No progress rings (nothing to fill yet), the gold light travels round the edge. */
+  visitor?: { upto: string; amt: string; left: string; label: string } }) {
   const tx = r10Tx(props.lang);
-  const join = !props.verified;
+  const vis = props.visitor || null;
+  const join = !vis && !props.verified;
   const line = join ? tx.orbFace
     : props.state === 'floor' && props.need ? fmt(tx.orbFloor, props.need)   // under the 25-Ring minimum: the board's own "N to a prize seat"
     : props.rank === 1 ? tx.orbTop
@@ -825,6 +829,22 @@ export function LeaderOrb(props: { lang: string; rank: number | null; connRank?:
     return () => { io?.disconnect(); document.removeEventListener('visibilitychange', upd); };
   }, []);
   return (
+    vis ? (
+      <button type="button" ref={ref} className="r10-orb vis" id="meOrb" data-still={still ? '1' : '0'} aria-label={`${vis.label} · ${vis.upto} ${vis.amt} · ${vis.left}`}
+        onPointerDown={props.onWarm} onClick={props.onOpen}>
+        <span className="r10-orbc">
+          <i className="r10-orbhl" aria-hidden="true" />
+          <span className="r10-orb3d" aria-hidden="true">
+            <svg className="r10-orbrg" viewBox="0 0 34 20" width="26" height="15" focusable="false">
+              <circle cx="11" cy="10" r="7.5" fill="none" stroke="#A9B2FF" strokeWidth="2.8" />
+              <circle cx="23" cy="10" r="7.5" fill="none" stroke="#FF9BD0" strokeWidth="2.8" />
+            </svg>
+          </span>
+          <span className="r10-orbv" aria-hidden="true"><small>{vis.upto}</small><b>{vis.amt}</b></span>
+        </span>
+        <small id="meOrbLine" aria-hidden="true"><span className="ot" aria-hidden="true" />{vis.left}</small>
+      </button>
+    ) :
     <button type="button" ref={ref} className={`r10-orb${join ? ' join' : ''}`} id="meOrb" data-still={still ? '1' : '0'}
       aria-label={`${tx.orbLabel}${props.rank ? ` · #${props.rank}` : ''}${line ? ` · ${line}` : ''}`}
       onPointerDown={props.onWarm} onClick={join ? props.onFace : props.onOpen}>

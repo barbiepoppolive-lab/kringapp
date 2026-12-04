@@ -258,6 +258,8 @@ export function V5MintSheet(props: {
   };
   useEffect(() => {
     if (card) return;
+    // visitor Me (5 Dec): the first name typed on the signed-out Me card waits on this phone; used once, never over a typed name
+    try { const vm = (localStorage.getItem('kr8_vm_name') || '').trim().slice(0, 30); localStorage.removeItem('kr8_vm_name'); if (vm) setName((n) => n || vm); } catch { /* private */ }
     const pre = v5TakeLinePrefill();
     if (!pre) return;
     if (pre.name) setName((n) => n || pre.name);
