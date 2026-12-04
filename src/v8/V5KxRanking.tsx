@@ -77,42 +77,48 @@ export const HOW_RINGS = 'Bangkok’s best Reels, chosen by the people who love 
 export function usePodiumFit(tab: number, ready: boolean): void {
   useLayoutEffect(() => {
     if (tab !== 0 || typeof ResizeObserver === 'undefined') return undefined;
-    const page = document.getElementById('kxRanking'); const pod = document.getElementById('kxPodium'); const pin = document.getElementById('kxPin');
-    if (!page || !pod || !pin) return undefined;
     let raf = 0;
-    const over = () => {
-      const top = page.getBoundingClientRect().top - page.scrollTop;
-      const pz = [...pod.querySelectorAll('.bx-pz:not(.none), .bx-r, .bx-nm')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom - top), 0);
+    let base = -1;
+    let podSeen: HTMLElement | null = null;
+    const els = () => ({ page: document.getElementById('kxRanking'), pod: document.getElementById('kxPodium'), pin: document.getElementById('kxPin') });
+    const over = (page: HTMLElement, pod: HTMLElement, pin: HTMLElement) => {
+      const ptop = page.getBoundingClientRect().top;
+      const pz = [...pod.querySelectorAll('.bx-pz:not(.none), .bx-r, .bx-nm')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom - ptop + page.scrollTop), 0);
       const card = [...pin.children].find((c) => c.getBoundingClientRect().height > 0 && getComputedStyle(c).visibility !== 'hidden');
-      const pinTop = (card || pin).getBoundingClientRect().top - page.getBoundingClientRect().top;
+      const pinTop = (card || pin).getBoundingClientRect().top - ptop;
       return pz + 8 - pinTop;
     };
-    const baseOf = () => { const keep = pod.style.paddingTop; pod.style.paddingTop = ''; const b = parseFloat(getComputedStyle(pod).paddingTop) || 0; pod.style.paddingTop = keep; return b; };
-    let base = -1;
+    const baseOf = (pod: HTMLElement) => { const keep = pod.style.paddingTop; pod.style.paddingTop = ''; const b = parseFloat(getComputedStyle(pod).paddingTop) || 0; pod.style.paddingTop = keep; return b; };
     const fit = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        if (!pod.isConnected) return;
-        if (base < 0) base = baseOf();
+        const { page, pod, pin } = els();
+        if (!page || !pod || !pin) return;
+        if (pod !== podSeen) { podSeen = pod; base = -1; pod.querySelectorAll('.bx-pc').forEach((e) => ro.observe(e)); ro.observe(pin); }
+        if (base < 0) base = baseOf(pod);
         const cur = pod.style.paddingTop ? parseFloat(pod.style.paddingTop) : base;
-        const o = over();
+        const o = over(page, pod, pin);
         if (o > 0) {
           const next = Math.max(8, cur - o);
           pod.style.paddingTop = `${next}px`;
-          if (next <= 8 && over() > 0 && !page.dataset.fitTight) { page.dataset.fitTight = '1'; base = baseOf(); fit(); }
+          if (next <= 8 && over(page, pod, pin) > 0 && !page.dataset.fitTight) { page.dataset.fitTight = '1'; base = baseOf(pod); fit(); }
         } else if (o < -16 && cur < base) {
           pod.style.paddingTop = `${Math.min(base, cur + (-o - 8))}px`;   // more room again (e.g. the pinned card got shorter)
         }
       });
     };
     const ro = new ResizeObserver(fit);
-    ro.observe(pin); pod.querySelectorAll('.bx-pc').forEach((e) => ro.observe(e));
-    const mo = new MutationObserver(fit);   // re-renders (data, photos, the pinned line) re-check too
-    mo.observe(pin, { childList: true, subtree: true }); mo.observe(pod, { childList: true, subtree: true });
+    // the podium can appear after this runs (cached → live data, skeleton → rows): any change inside the board re-checks
+    const mo = new MutationObserver(fit);
+    const root = document.getElementById('kxRanking') || document.body;
+    mo.observe(root, { childList: true, subtree: true });
     window.addEventListener('resize', fit);
     fit();
-    const ts = [400, 1200, 3000, 6000].map((ms) => window.setTimeout(fit, ms));
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); ts.forEach((t) => window.clearTimeout(t)); window.removeEventListener('resize', fit); pod.style.paddingTop = ''; delete page.dataset.fitTight; };
+    const ts = [300, 900, 2000, 4000, 8000].map((ms) => window.setTimeout(fit, ms));
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); ts.forEach((t) => window.clearTimeout(t)); window.removeEventListener('resize', fit);
+      const { page, pod } = els(); if (pod) pod.style.paddingTop = ''; if (page) delete page.dataset.fitTight;
+    };
   }, [tab, ready]);
 }
 

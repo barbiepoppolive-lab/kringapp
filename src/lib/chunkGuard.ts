@@ -71,7 +71,7 @@ export function showChunkRetry(): void {
     box.id = CHUNK_RETRY_ID;
     box.setAttribute('role', 'alert');
     if (th) box.lang = 'th';
-    box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:420px;margin:0 auto;'
+    box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:420px;margin:0 auto;'
       + 'background:rgba(16,15,26,.97);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.45);'
       + 'font:500 14px/1.4 RvInter,"Noto Sans Thai",system-ui,sans-serif;display:flex;align-items:center;gap:12px';
     const msg = document.createElement('div');

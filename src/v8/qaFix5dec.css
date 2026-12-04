@@ -53,3 +53,6 @@
   .v8-app-root:not(:has(#s-feed.active))::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); z-index: 69; pointer-events: none;
     background: rgba(11, 10, 18, .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 }
+
+/* Android #26: toasts sit just above the tab bar, never over the Reels / Ask BKK tabs or the tab bar */
+.v8-app-root .v8-toast { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); }

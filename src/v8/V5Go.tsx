@@ -578,8 +578,9 @@ export function GoProfilePage(props: {
         </div>
       ) : null}
       {props.slot || null}
-      <button type="button" className="rv-wk rv4-wk" id="profileScore" aria-label={L('See the math')} onClick={props.onMath}>
-        <RingGlyph /><b>{fmtN(props.kx?.week ?? 0)}</b><span>{L('Rings this week')}</span><i aria-hidden="true">›</i></button>
+      {/* 5 Dec (Android QA #17): no "0 Rings this week" on someone else's profile (zeros downsell) */}
+      {!p.mine && !(props.kx?.week) ? null : <button type="button" className="rv-wk rv4-wk" id="profileScore" aria-label={L('See the math')} onClick={props.onMath}>
+        <RingGlyph /><b>{fmtN(props.kx?.week ?? 0)}</b><span>{L('Rings this week')}</span><i aria-hidden="true">›</i></button>}
       {props.reels === null ? <p className="go-empty">…</p> : list.length || profPhotos.length ? <GoGrid L={L} reels={list} photoUser={p.user_id} onOpen={props.onOpen} own={p.mine} lang={props.lang} /> : <p className="go-empty" id="profileNoReels">{L('No Reels yet')}</p>}
     </div>
   );
