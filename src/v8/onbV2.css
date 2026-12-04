@@ -109,6 +109,10 @@
 .v8-app-root .kx-page.ob-new .kx-addph .pl { background: linear-gradient(180deg, #858CFF, #5B6CFF) !important; box-shadow: none !important; }
 .v8-app-root .kx-page.ob-new .kx-lab, .v8-app-root .kx-page.ob-new .kx-gnote { color: #A6A4B5; }
 .v8-app-root .kx-page.ob-new .kx-cta { background: linear-gradient(180deg, rgba(11,10,18,0), #0B0A12 30%); }
+/* 4 Dec 19:40 (founder): the fixed footer of the new card is solid behind the gold line and the button, so nothing (the "Show on my card" toggle)
+   shows through it; the soft fade sits above the footer, never behind text. The form keeps its 150px room, so everything still scrolls clear. */
+.v8-app-root .kx-page.ob-new .kx-cta { background: #0B0A12; padding-top: 12px; }
+.v8-app-root .kx-page.ob-new .kx-cta::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; background: linear-gradient(180deg, rgba(11,10,18,0), #0B0A12); pointer-events: none; }
 .v8-app-root .kx-page.ob-new .ob-cardprize { color: #D8B477; font: 700 .8125rem var(--rv-f); }
 /* every primary button on these screens: the Kring blue */
 .v8-app-root .kx-page.ob-new .kx-btn, .v8-app-root #sh-signin #v5Verify, .v8-app-root .kfv2-cta, .v8-app-root .kfg-btn, .fh-go, .t2-btn:not(.line), .v8-app-root .tw-hi {

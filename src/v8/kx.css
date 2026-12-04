@@ -1001,6 +1001,9 @@
 .v8-app-root .bx-md.m1 { width: 28px; height: 28px; bottom: -14px; font-size: 0.9375rem; color: #5A3A00; background: radial-gradient(circle at 35% 30%, #FFF3B8, #F2B92F 45%, #9C650A); box-shadow: 0 0 0 1.5px #FFF3B8aa, 0 0 10px #F2B92F, 0 2px 5px rgba(0,0,0,.45); }
 .v8-app-root .bx-md.m2 { color: #14245A; background: radial-gradient(circle at 35% 30%, #EAF2FF, #8DB2F0 45%, #3A5BB8); box-shadow: 0 0 0 1.5px #EAF2FFaa, 0 0 10px #8DB2F0, 0 2px 5px rgba(0,0,0,.45); }
 .v8-app-root .bx-md.m3 { color: #5A1C10; background: radial-gradient(circle at 35% 30%, #FFE2D4, #F59A74 45%, #B14E36); box-shadow: 0 0 0 1.5px #FFE2D4aa, 0 0 10px #F59A74, 0 2px 5px rgba(0,0,0,.45); }
+/* 4 Dec (member report): Me v2 (meV2.css) styles its page root as `.m2` / `.m3` (padding-bottom 96px, its own font), and the #2 / #3 medals
+   are `bx-md m2` / `m3`, so the #2 medal stretched into a tall oval over the face. The medals keep their own box and font. */
+.v8-app-root .bx-md.m1, .v8-app-root .bx-md.m2, .v8-app-root .bx-md.m3 { padding: 0; font-family: var(--kx-j); }
 .v8-app-root .bx-nm { position: relative; max-width: 100%; padding: 2px 8px 4px; margin: -2px 0 -4px; font: 800 1.0625rem/1.2 var(--kx-j); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,.55); }
 .v8-app-root .bx-pc.p1 .bx-nm { font-size: 1.1875rem; }
 .v8-app-root .bx.lth .bx-pc.open .bx-nm, .v8-app-root .bx-pc.open .bx-nm { font-size: 0.875rem; font-weight: 700; color: rgba(255,255,255,.8); }
