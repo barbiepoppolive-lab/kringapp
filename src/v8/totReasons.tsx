@@ -45,22 +45,27 @@ export function TotReasons(p: {
     <div className="toth-rsn">
       {p.presets.length ? (
         <>
-          <span className="tor-lab">{tx.whyQ}</span>
-          <div className="tor-chips">
-            {p.presets.map((r) => {
-              const on = p.mineKey === r.k;
-              return (
-                <button type="button" key={r.k} className={`tor-chip${on ? ' on' : ''}`} aria-pressed={on}
-                  disabled={!!p.busy} onClick={() => p.onPick(r.k)}>
-                  {p.th ? r.th : r.en}{on ? <i aria-hidden="true">✓</i> : null}
-                </button>
-              );
-            })}
-            {/* 24 Nov (founder): own words too. Last chip, after the presets — one tap is still the easy path. */}
-            <button type="button" className={`tor-chip own${p.mineOwn ? ' on' : ''}`} aria-pressed={open || p.mineOwn}
-              aria-expanded={open} disabled={!!p.busy} onClick={() => { setErr(null); setOpen((o) => !o); }}>
-              <i aria-hidden="true">✏️</i>{tx.ownWords}{p.mineOwn ? <i aria-hidden="true">✓</i> : null}
-            </button>
+          {/* 4 Dec (founder): one swipeable line, not three stacked pills. Small muted "Why?" first, then the reasons as small
+              chips (long ones end in "…", the picked one shows in full), then a compact ✏️ chip that opens the own-words box. */}
+          <div className="tor-row">
+            <span className="tor-lab">{p.th ? 'ทำไม?' : 'Why?'}</span>
+            <div className="tor-chips" role="group" aria-label={tx.whyQ}>
+              {p.presets.map((r) => {
+                const on = p.mineKey === r.k;
+                const label = p.th ? r.th : r.en;
+                return (
+                  <button type="button" key={r.k} className={`tor-chip${on ? ' on' : ''}`} aria-pressed={on} title={label}
+                    disabled={!!p.busy} onClick={(e) => { (e.currentTarget as HTMLElement).scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); p.onPick(r.k); }}>
+                    <span className="tor-ct">{label}</span>{on ? <i aria-hidden="true">✓</i> : null}
+                  </button>
+                );
+              })}
+              {/* 24 Nov (founder): own words too. Last chip, after the presets — one tap is still the easy path. */}
+              <button type="button" className={`tor-chip own${p.mineOwn ? ' on' : ''}`} aria-pressed={open || p.mineOwn} aria-label={tx.ownWords} title={tx.ownWords}
+                aria-expanded={open} disabled={!!p.busy} onClick={() => { setErr(null); setOpen((o) => !o); }}>
+                <i aria-hidden="true">✏️</i>{p.mineOwn ? <i aria-hidden="true">✓</i> : null}
+              </button>
+            </div>
           </div>
           {open ? (
             <div className="tor-own">
