@@ -22,9 +22,9 @@ import {
   type AiSlotStatus, type AutopilotState, type GrowthNudgesPreview, type HealthWatchReport, type MorningBriefData,
   type ProtectOverview, type RobotAlert, type RobotLogRow, type RobotMode, type RobotRow, type SelfFixStatus,
 } from './autopilotLogic';
-import { addDays, bkkToday, clampDay, countryName, dailyRange, dayName, flag, groupSources, isGrowth, isGrowthDaily, isGrowthDay, refLabel, seriesEnds, sparkPath, stepPct, trendWords, visibleRefs,
-  SOURCE2, type GrowthSource2Key, type Growth, type GrowthDailyRow, type GrowthDay, type GrowthDays } from './growthLogic';
 import './adminV2.css';
+import { trackBody } from './growthTrack';
+import { isGrowthTrack, VIEWS, type GrowthTrack, type TrackView } from './growthTrackLogic';
 import { closeSheet, openSheet, sheetOpen, sheetRoute, xbtn, xlink, xrow, xsec, type SheetSpec, type SheetWho } from './adminSheet';
 import { alertSheetKind, alertUser, detailLines, flagSentence, flagWhy, giveWhy, isEx, linkVerdict, openWhy, ringsSentence, ringsSummary, selfieWords, trustWords, verdictSentence,
   type ExClaim, type ExCodes, type ExErrors, type ExPlace, type ExReel, type ExRings } from './tapLogic';
@@ -699,225 +699,51 @@ function openTrustSheet(p: { user_id: string; no: number | null; name: string | 
 /** chip that opens a why sheet (inside a link the link is not followed) */
 function whyChip(text: string, tone: string, fn: () => void): HTMLElement { return tapIn(chip(text, tone), fn); }
 
-// ───────── Growth (0113): the page admin opens on · 0114: Day view + Day by day table ─────────
-/** founder 18 Nov: "growth status should be the default page in admin" — visitors, where from, who comes back, which links bring members.
- *  Later 18 Nov: "see Growth day by day" — a Day option (‹ › + calendar, compared with the day before) and a Day by day table under 7 / 30 days.
- *  Every number comes from the same database definitions (kr8_admin_growth_core, 0114), so the views never disagree. */
-type GrowthMode = GrowthDays | 'day';
-const growthCache = new Map<string, { at: number; g: unknown }>();
-let growthDays: GrowthDays = (Number(LS('kr8-v2-gp')) as GrowthDays) || 7;
-if (![1, 7, 30].includes(growthDays)) growthDays = 7;
-let growthDay = '';   // the day the Day view last showed ("2026-11-17")
-const fmt = (n: number) => n.toLocaleString('en-US');
-const onGrowth = () => location.hash === '' || location.hash === '#growth' || location.hash.startsWith('#growth/');
-async function cached<T>(key: string, force: boolean, get: () => Promise<unknown>, ok: (x: unknown) => x is T, need: string): Promise<T> {
-  const c = growthCache.get(key);
-  if (!force && c && Date.now() - c.at < 60_000 && ok(c.g)) return c.g;
-  const g = await get();
-  if (!ok(g)) throw new Error(`Growth needs database update ${need}`);
-  growthCache.set(key, { at: Date.now(), g });
+// ───────── Growth (m300, founder 4 Dec 2026): tracking and analysis only ─────────
+/** "I just want to track the progress, analysis etc there." Today / Last 7 days / Previous 7 days; every number opens the list behind it.
+ *  One read-only call (kr8_admin_growth_track). No decisions, no to-dos, no approve buttons on this tab: those stay in Needs you. */
+const trackCache = new Map<TrackView, { at: number; g: GrowthTrack }>();
+let trackView: TrackView = (LS('kr8-v2-gt') as TrackView) || 'today';
+async function loadTrack(v: TrackView, force = false): Promise<GrowthTrack> {
+  const c = trackCache.get(v);
+  if (!force && c && Date.now() - c.at < 60_000) return c.g;
+  const g = await rpc<unknown>('kr8_admin_growth_track', { p_view: v });
+  if (!isGrowthTrack(g)) throw new Error('Growth needs database update m300');
+  trackCache.set(v, { at: Date.now(), g });
   return g;
 }
-// m298: the honest numbers ride along (robots hidden, same-phone extra accounts); before m298 the call fails quietly and nothing changes
-const loadGrowth = (days: GrowthDays, force = false) => cached<Growth>(`p${days}`, force, () => Promise.all([rpc<unknown>('kr8_admin_growth', { p_days: days }),
-  rpc<unknown>('kr8_admin_growth_honest', { p_days: days }).catch(() => null)]).then(([g, h]) => (g && h && typeof h === 'object' ? { ...(g as object), honest: h } : g)), isGrowth, '0113');
-const loadGrowthDay = (day: string, force = false) => cached<GrowthDay>(`d${day}`, force, () => rpc<unknown>('kr8_admin_growth_day', { p_day: day }), isGrowthDay, '0114');
-const loadDaily = (days: 7 | 30, force = false) => {
-  const [from, to] = dailyRange(days, bkkToday());
-  return cached<GrowthDailyRow[]>(`t${from}_${to}`, force, () => rpc<unknown>('kr8_admin_growth_daily', { p_from: from, p_to: to }), isGrowthDaily, '0114');
-};
-/** Day by day: one thin row per Bangkok day, newest first; tap a row → that day in the Day view. 10 rows, the rest one tap away. */
-function dailyTable(rows: GrowthDailyRow[], today: string): HTMLElement {
-  const top = Math.max(1, ...rows.map((r) => r.visitors));
-  const cell = (n: number, cls = '') => el('span', { class: `gr-td ${n ? '' : 'zero'} ${cls}` }, fmt(n));
-  const row = (r: GrowthDailyRow) => el('a', { class: 'gr-tr', href: `#growth/${r.day}`, 'data-day': r.day, 'aria-label': `Open ${dayName(r.day)}` },
-    el('span', { class: 'gr-tdate' }, el('b', {}, dayName(r.day).replace(/^\S+ /, '')),
-      el('small', {}, r.day === today ? 'Today' : r.day === addDays(today, -1) ? 'Yesterday' : dayName(r.day).split(' ')[0])),
-    el('span', { class: 'gr-td gr-tv' }, el('i', { style: `width:${Math.round((r.visitors / top) * 100)}%` }), el('b', {}, fmt(r.visitors))),
-    cell(r.returning), cell(r.signins), cell(r.cards), cell(r.first_reels, 'pk'));
-  const head = el('div', { class: 'gr-tr gr-th' }, el('span', {}, 'Day'), el('span', {}, 'Visitors'), el('span', {}, 'Came back'),
-    el('span', {}, 'Sign-ins'), el('span', {}, 'Cards'), el('span', {}, 'First Reels'));
-  const first = rows.slice(0, 10), rest = rows.slice(10);
-  return el('div', { class: 'gr-table', id: 'grDaily', role: 'table' }, head, ...first.map(row),
-    rest.length ? fold('grDailyMore', foldHead(`${rest.length} earlier day${rest.length === 1 ? '' : 's'}`), rest.map(row)) : null);
-}
-function sparkline(g: Growth): HTMLElement {
-  const vals = g.series.map((x) => x.visitors);
-  const { line, area, max } = sparkPath(vals, 320, 64);
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 320 64'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'gr-spark');
-  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `Visitors ${g.days === 1 ? 'per hour' : 'per day'}, highest ${max}`);
-  svg.innerHTML = `<defs><linearGradient id="grFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".32"/><stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/></linearGradient></defs>`
-    + `<path d="${area}" fill="url(#grFill)"/><path d="${line}" fill="none" stroke="#ff4fd8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
-  const [a, b] = seriesEnds(g.series, g.days);
-  return el('div', { class: 'gr-sparkwrap', id: 'grSpark' }, svg, el('div', { class: 'gr-sparkx' }, el('span', {}, a), el('span', {}, `peak ${max}`), el('span', {}, b)));
-}
-function growthBody(g: Growth, opt: { pastDay?: boolean; daily?: HTMLElement | null } = {}): HTMLElement[] {
-  const retPct = g.visitors ? Math.round((g.returning / g.visitors) * 100) : 0;
-  const hon = g.honest || null;
-  const newV = hon ? hon.people : (g.new_visitors ?? g.visitors);
-  const trend = trendWords(g.visitors, g.visitors_prev, g.days, !!opt.pastDay);
-  const up = g.visitors >= g.visitors_prev;
-  const stat = (id: string, val: string, label: string) => el('div', { class: 'gr-stat', id }, el('b', {}, val), el('span', {}, label));
-  const hero = el('section', { class: 'gr-hero', id: 'grHero' },
-    // 0193: the top number is NEW visitors (first-ever visit, not members); members opening the app sit next to it
-    el('div', { class: 'gr-big gr-big2' },
-      el('div', {}, el('b', { id: 'grNewVisitors' }, fmt(newV)), el('span', {}, hon ? 'People' : 'New visitors'),
-        hon && hon.robots ? tap(el('small', { class: 'gr-robots', id: 'grRobots' }, `${fmt(hon.robots)} robots hidden ›`), () => openSheet({ kind: 'source', id: 'robots', title: `${fmt(hon.robots)} robots hidden`,
-          why: hon.rule, evidence: [xsec('Why each was hidden'), ...hon.robots_by.map((r) => xrow(r.k, `${fmt(r.n)}`))] })) : null),
-      el('div', { class: 'gr-big-m' }, el('b', { id: 'grMemberOpens' }, fmt(g.member_opens ?? 0)), el('span', {}, 'Members opening the app'))),
-    trend ? el('small', { class: `gr-trend ${up ? 'up' : 'down'}` }, trend) : null,
-    sparkline(g),
-    el('div', { class: 'gr-grid' },
-      stat('grVisits', fmt(g.visitors), 'All visitors'),
-      stat('grReturning', `${fmt(g.returning)}`, `Came back · ${retPct}%`),
-      hon ? stat('grSignins', fmt(hon.signins_real), 'Real new people') : stat('grSignins', fmt(g.signins), 'New sign-ins'),
-      ...(hon ? [stat('grExtra', fmt(hon.signins_extra), 'Extra accounts, same phone'), stat('grEmailOpen', fmt(hon.email_unfinished), 'Email code not used')] : []),
-      stat('grCards', fmt(g.cards), 'New cards'),
-      stat('grReels', fmt(g.first_reels), 'First Reels'),
-      stat('grInstalls', fmt(g.app_installs), 'App installs')));
-
-  // m298: one red case card per phone that used more than one account today (English, one case per card)
-  const cases = hon && hon.devices.length ? el('section', { class: 'gr-cases', id: 'grDeviceCases' }, ...hon.devices.map((d) => tap(el('div', { class: 'v2card gr-case red', 'data-device': d.key },
-    el('b', {}, `1 phone · ${d.accounts.length} accounts today`),
-    el('small', {}, `${d.accounts.filter((x) => x.is_new).length} of them new today${d.ip ? ` · IP ${d.ip}` : ''} · tap to see`)),
-    () => openSheet({ kind: 'source', id: `dev-${d.key}`, title: `1 phone · ${d.accounts.length} accounts`,
-      why: 'The same phone signed in to these accounts today. Only the first counts as a real new person; the others are counted as extra accounts.',
-      evidence: [xsec('Accounts on this phone'), ...d.accounts.map((x) => xrow(`${x.name || 'No card yet'}${x.no ? ` #${x.no}` : ''}`, `${x.is_new ? 'new today' : 'older account'} · ${x.at}`))] })))) : null;
-  // funnel: visitors, then ONE group of people (signed in this period → made a card → posted a Reel)
-  // m298: with the honest numbers, "Signed in" is the real new people only (no same-phone extras, no unused email codes)
-  const sIn = hon ? hon.signins_real : g.funnel.signed_in;
-  const f: [string, number, number][] = [['New visitors', newV, 0], ['Signed in', sIn, newV], ['Card made', g.funnel.card, sIn], ['First Reel', g.funnel.reel, g.funnel.card]];
-  const pcts = f.slice(1).map(([, n, of]) => (of ? n / of : 1));
-  const low = Math.min(...pcts);
-  const funnel = el('div', { class: 'v2funnel gr-funnel', id: 'grFunnel' }, ...f.map(([t, n, of], k) => el('div', { class: 'v2fun' },
-    el('span', {}, t), el('i', {}, el('u', { style: `width:${Math.max(n ? 3 : 0, Math.min(100, Math.round((n / Math.max(1, newV)) * 100)))}%` })), el('b', {}, fmt(n)),
-    el('small', { class: k && of && n / of === low ? 'low' : '' }, k ? stepPct(n, of) : ''))));
-
-  const src = groupSources(g.sources);
-  const s2 = g.sources2 || null;
-  const s2Total = Math.max(1, ...(s2 || []).map((x) => x.visitors), 1);
-  const s2All = (s2 || []).reduce((a, x) => a + x.visitors, 0);
-  const detailRow = (k: GrowthSource2Key, d: { d: string; n: number; name: string | null; no: number | null }) =>
-    xrow(k === 'invite' ? (d.name ? `${d.name} #${d.no} · ${d.d}` : `${d.d} (member not found)`) : d.d, `${fmt(d.n)} visitor${d.n === 1 ? '' : 's'}`);
-  // 0193: one fixed channel list; each row opens the detail behind it (which member's invite link, which site, which question)
-  const sources = s2 ? el('div', { class: 'lt-list', id: 'grSources' }, ...(s2.length ? s2.map((x) => {
-    const meta = SOURCE2[x.key] || SOURCE2.other; const share = Math.round((x.visitors / Math.max(1, s2All)) * 100);
-    return tap(el('div', { class: 'v2li gr-row', 'data-src': x.key },
-      el('span', { class: `gr-dot s2-${x.key}` }),
-      el('div', { class: 'grow' }, el('b', {}, meta.label), el('i', { class: 'gr-bar' }, el('u', { style: `width:${Math.max(2, Math.round((x.visitors / s2Total) * 100))}%` }))),
-      el('div', { class: 'gr-n' }, el('b', {}, fmt(x.visitors)), el('small', {}, `${share}%`))), () => openSheet({ kind: 'source', id: `${g.from}:${g.to}:${x.key}`, title: meta.label,
-      why: `${fmt(x.visitors)} visitor${x.visitors === 1 ? '' : 's'} (${share}% of this period) ${meta.means}.`,
-      evidence: x.details.length ? [xsec(x.key === 'invite' ? 'Whose invite link' : x.key === 'ask' ? 'Which question page' : 'Where exactly'), ...x.details.slice(0, 40).map((d) => detailRow(x.key, d))]
-        : [el('small', { class: 'xs-line' }, 'No more detail was passed on for these visits.')] }));
-  }) : [el('div', { class: 'v2sub gr-none' }, 'No visitors in this period yet.')])) : el('div', { class: 'lt-list', id: 'grSources' }, ...(src.length ? src.map((x) => tap(el('div', { class: 'v2li gr-row', 'data-src': x.key, title: x.hosts.join(', ') || undefined },
-    el('span', { class: `gr-dot s-${x.key}` }),
-    el('div', { class: 'grow' }, el('b', {}, x.label), el('i', { class: 'gr-bar' }, el('u', { style: `width:${Math.max(2, x.share)}%` })),
-      x.key === 'other' && x.hosts.length ? el('small', {}, x.hosts.join(' · ')) : null),
-    el('div', { class: 'gr-n' }, el('b', {}, fmt(x.visitors)), el('small', {}, `${x.share}%`))), () => openSheet({ kind: 'source', id: `${g.from}:${g.to}:${x.key}`, title: x.label,
-      why: `${fmt(x.visitors)} visitor${x.visitors === 1 ? '' : 's'} (${x.share}% of everyone in this period) came to Kring first from ${x.label}.`,
-      evidence: x.hosts.length ? [xsec('Sites that sent them'), ...x.hosts.map((h) => xrow(h, 'the site the visit came from'))] : [el('small', { class: 'xs-line' }, 'No site name was passed on (typed link, home-screen app or an in-app browser).')] })))
-    : [el('div', { class: 'v2sub gr-none' }, 'No visitors in this period yet.')]));
-
-  const refs = visibleRefs(g.refs);
-  const refRow = (r: (typeof refs)[number]) => tap(el('div', { class: 'v2li gr-row', 'data-ref': r.ref },
-    el('span', { class: 'gr-ic' }, ic('link')),
-    el('div', { class: 'grow' }, el('b', {}, refLabel(r)),
-      el('small', {}, `${fmt(r.visitors)} visitor${r.visitors === 1 ? '' : 's'} · ${r.reels} posted a Reel`)),
-    el('div', { class: 'gr-n' }, el('b', { class: r.joined ? 'hot' : '' }, fmt(r.joined)), el('small', {}, 'joined'))), () => {
-      const joined = snap ? snap.people.filter((p) => p.kind === 'real' && (p.ref || '').toLowerCase() === r.ref.toLowerCase()) : [];
-      void loadPhotos(joined.map((p) => p.user_id));
-      openSheet({ kind: 'ref', id: `${g.from}:${r.ref}`, title: refLabel(r),
-        why: `${fmt(r.visitors)} phone${r.visitors === 1 ? '' : 's'} opened this link; ${r.joined} made a member card${r.reels ? ` and ${r.reels} posted a Reel` : ''}.`,
-        who: joined.slice(0, 30).map((p) => whoOf(p, `joined ${ago(p.joined_at)}`)),
-        evidence: joined.length ? [] : [el('small', { class: 'xs-line' }, 'Nobody with this code is in the member list yet.')],
-        actions: [xlink('Recruiters page', '#recruiters', 'xRefRecruiters')] });
-    });
-  const head = refs.slice(0, 6); const rest = refs.slice(6);
-  const recruit = el('div', { class: 'lt-list', id: 'grRefs' },
-    ...(refs.length ? head.map(refRow) : [el('div', { class: 'v2sub gr-none' }, 'No recruiter or invite link was used in this period.')]),
-    rest.length ? fold('grRefsMore', foldHead(`${rest.length} more link${rest.length === 1 ? '' : 's'}`), rest.map(refRow)) : null,
-    el('a', { class: 'v2li gr-row', href: '#recruiters', id: 'grInstallsRow' }, el('span', { class: 'gr-ic' }, ic('reel')),
-      el('div', { class: 'grow' }, el('b', {}, 'App installs opened'), el('small', {}, g.share_opens === null ? 'Kring added to a home screen' : `Shared Reel links opened: ${fmt(g.share_opens)}`)),
-      el('div', { class: 'gr-n' }, el('b', {}, fmt(g.app_installs)), el('small', {}, 'installs'))));
-
-  const cMax = Math.max(1, ...g.countries.map((c) => c.visitors));
-  const countries = el('div', { class: 'lt-list', id: 'grCountries' }, ...(g.countries.length ? g.countries.map((c) => tap(el('div', { class: 'v2li gr-row' },
-    el('span', { class: 'gr-flag' }, flag(c.country) || '🌐'),
-    el('div', { class: 'grow' }, el('b', {}, countryName(c.country)), el('i', { class: 'gr-bar c' }, el('u', { style: `width:${Math.max(2, Math.round((c.visitors / cMax) * 100))}%` }))),
-    el('div', { class: 'gr-n' }, el('b', {}, fmt(c.visitors)))), () => openSheet({ kind: 'country', id: `${g.from}:${c.country}`, title: countryName(c.country),
-      why: `${fmt(c.visitors)} visitor${c.visitors === 1 ? '' : 's'} in this period came from ${countryName(c.country)}${c.country === 'TH' ? ' — the people Kring is for' : c.country === 'US' ? ' — often our own testing and robots' : ''}.` })))
-    : [el('div', { class: 'v2sub gr-none' }, 'No visitors in this period yet.')]));
-
-  const sec = (t: string, note: string, id: string) => el('div', { class: 'v2sec gr-sec' }, t, info(note, id));
-  return [hero, ...(cases ? [cases] : []), ...(opt.daily ? [opt.daily] : []),
-    sec('Visitor to Reel', 'New visitors = phones opening Kring for the first time ever in this period (members and the installed app are not counted). The next three steps follow ONE group: people who signed in during this period, how many of them made a card, and how many of them posted a Reel. The % is step to step; the weakest step is pink.', 'grFunnelInfo'), funnel,
-    sec('Where visitors come from', 'Each visitor counts once, by how their first visit in this period arrived: Google, an AI answer (ChatGPT, Perplexity, Gemini, Copilot, Claude), Instagram, TikTok, Facebook, LINE, a member invite link, Pich, a shared Reel link, an Ask BKK page, an Install button, another link or site, or Direct (nothing passed on). Tap a row for the detail. Left out everywhere on this page: test and QA links (test*, qa*, perf, demo), automated and headless browsers, preview pages, our own phones (admin phones, US / India), and test accounts.', 'grSrcInfo'), sources,
-    sec('Recruiter links', 'Visitors = phones that opened a ?ref= link. Joined = real members who made a card in this period with that code (or were credited to it). The code is saved on the card, so a sign-in without a card cannot be tied to a link. Test, demo and perf links are hidden.', 'grRefInfo'), recruit,
-    sec('Countries', 'Top 8 countries of this period\'s visitors (from the visit counter; Unknown = not sent).', 'grCtyInfo'), countries,
-    el('p', { class: 'gr-foot' }, `Bangkok ${g.from === g.to ? `day · ${dayName(g.to)}` : `days · ${dayName(g.from)} → ${dayName(g.to)}`} · came back = also visited on an earlier day`)];
-}
-export function growthView(dayArg?: string) {
+export function growthView() {
   stopV2();
-  const today = bkkToday();
-  const mode: GrowthMode = dayArg ? 'day' : growthDays;
-  if (dayArg) growthDay = clampDay(dayArg === 'day' ? growthDay || addDays(today, -1) : dayArg, today, '2026-10-01');
-  const periods: [GrowthMode, string][] = [[1, 'Today'], [7, '7 days'], [30, '30 days'], ['day', 'Day']];
-  const chips = el('div', { class: 'v2chips gr-period', role: 'tablist', id: 'grPeriod' }, ...periods.map(([d, t]) => {
-    const b = el('button', { type: 'button', role: 'tab', class: d === mode ? 'on' : '', 'aria-selected': String(d === mode), id: `grP${d}` }, d === 'day' ? ic('cal') : null, t);
-    b.onclick = () => {
-      if (d === mode) return;
-      if (d === 'day') { location.hash = `#growth/${growthDay || addDays(today, -1)}`; return; }
-      growthDays = d; LS('kr8-v2-gp', String(d));
-      if (location.hash.startsWith('#growth/')) location.hash = '#growth'; else growthView();
-    };
+  if (!VIEWS.some(([v]) => v === trackView)) trackView = 'today';
+  const mode = trackView;
+  const seg = el('div', { class: 'seg gt-seg', role: 'tablist', id: 'gtView' }, ...VIEWS.map(([v, t]) => {
+    const b = el('button', { type: 'button', role: 'tab', class: v === mode ? 'on' : '', 'aria-selected': String(v === mode), id: `gtV-${v}` }, t);
+    b.onclick = () => { if (v === trackView) return; trackView = v; LS('kr8-v2-gt', v); growthView(); };
     return b;
   }));
-  // Day view: ‹ day › with a calendar under the day name (the phone's own date picker)
-  let dayNav: HTMLElement | null = null;
-  if (mode === 'day') {
-    const d = growthDay;
-    const go = (x: string) => { location.hash = `#growth/${clampDay(x, today, '2026-10-01')}`; };
-    const prev = el('button', { type: 'button', class: 'gr-step', id: 'grPrevDay', 'aria-label': 'Day before' }, ic('back'));
-    const next = el('button', { type: 'button', class: 'gr-step', id: 'grNextDay', 'aria-label': 'Next day', disabled: d >= today }, ic('chev'));
-    prev.onclick = () => go(addDays(d, -1)); next.onclick = () => go(addDays(d, 1));
-    const pick = el('input', { type: 'date', id: 'grPick', value: d, max: today, min: '2026-10-01', 'aria-label': 'Pick a day' }) as HTMLInputElement;
-    pick.onchange = () => { if (pick.value) go(pick.value); };
-    const label = el('label', { class: 'gr-dayname', for: 'grPick' },
-      el('b', {}, dayName(d)), el('small', {}, d === today ? 'Today so far' : d === addDays(today, -1) ? 'Yesterday' : 'Tap to pick a day'), ic('cal'), pick);
-    label.onclick = () => { try { pick.showPicker?.(); } catch { /* older phones open it on focus */ } };
-    dayNav = el('div', { class: 'gr-daynav', id: 'grDayNav' }, prev, label, next);
-  }
-  const body = el('div', { id: 'grBody' }, loadingCard());
+  const body = el('div', { id: 'grBody', class: 'gt-body' }, loadingCard());
   const fresh = el('button', { type: 'button', class: 'v2fresh', id: 'grFresh', title: 'Tap to refresh now' }, 'Loading…');
   const hd = el('header', { class: 'v2hd' }, el('span', { class: 'v2dot' }),
-    el('div', { class: 'grow' }, el('h1', {}, 'Growth'), el('div', { class: 'v2sub', id: 'grSub' }, mode === 'day' ? 'One day vs the day before' : 'Visitors, sources and sign-ups')), fresh);
+    el('div', { class: 'grow' }, el('h1', {}, 'Growth'), el('div', { class: 'v2sub', id: 'grSub' }, 'Progress and analysis · real people only')), fresh);
   let gotAt = 0;
   const key = location.hash;
   const paint = async (force: boolean) => {
-    body.querySelector('.gr-hero')?.classList.add('gr-dim');
-    if (!body.querySelector('.gr-hero')) body.replaceChildren(loadingCard());
+    if (body.querySelector('.gt-kpis')) body.classList.add('dim');
     try {
-      let g: Growth; let daily: HTMLElement | null = null;
-      if (mode === 'day') g = await loadGrowthDay(growthDay, force);
-      else {
-        const t = mode === 1 ? null : loadDaily(mode, force).then((rows) => dailyTable(rows, today))
-          .catch((e) => el('div', { class: 'v2sub gr-none', id: 'grDaily' }, `Day by day: ${String((e as Error).message || e)}`));
-        g = await loadGrowth(mode, force);
-        if (t) daily = el('div', {}, el('div', { class: 'v2sec gr-sec' }, 'Day by day', info('Newest first. Tap a day to open it. Each day counts a phone once, so a phone that came on 3 days is 1 visitor in the 7-day total but shows on each of those 3 days here. Sign-ins, cards and first Reels add up to the total.', 'grDailyInfo')), await t);
-      }
-      if (location.hash !== key || !onGrowth()) return;
+      const g = await loadTrack(mode, force);
+      if (location.hash !== key || trackView !== mode) return;
       gotAt = Date.now();
       fresh.textContent = `Updated ${ago(new Date(gotAt).toISOString())}`;
-      body.replaceChildren(...growthBody(g, { pastDay: mode === 'day' && growthDay !== today, daily }));
-    } catch (e) { body.replaceChildren(errorCard(e)); fresh.textContent = 'Tap to retry'; }
+      body.classList.remove('dim');
+      body.replaceChildren(...trackBody(g));
+    } catch (e) { body.classList.remove('dim'); body.replaceChildren(errorCard(e)); fresh.textContent = 'Tap to retry'; }
   };
   fresh.onclick = () => { fresh.textContent = 'Refreshing…'; void paint(true); };
-  screen('growth', hd, chips, dayNav, body);
+  screen('growth', hd, seg, body);
   void paint(false);
   // the Needs you badge on the dock still shows (it comes from the admin snapshot)
   void loadSnapshot().then(() => { if (location.hash === key) app().querySelector('.v2bar')?.replaceWith(v2Tabbar('growth')); }).catch(() => undefined);
-  pollTimer = window.setInterval(() => { if (document.visibilityState === 'visible' && location.hash === key && (mode !== 'day' || growthDay === bkkToday())) void paint(true); }, 120_000);
+  pollTimer = window.setInterval(() => { if (document.visibilityState === 'visible' && location.hash === key && mode !== 'prev7') void paint(true); }, 120_000);
   tickTimer = window.setInterval(() => { if (gotAt && document.getElementById('grFresh') === fresh) fresh.textContent = `Updated ${ago(new Date(gotAt).toISOString())}`; }, 5000);
 }
 
@@ -2368,7 +2194,7 @@ function v2RouteTo(a: string, b?: string, c?: string): boolean {
   helpPanelLeave();
   if (a === 'help') { stopV2(); helpPanelView((...kids) => screen('inbox', ...kids), b, setHelpWaiting); return true; }
   if (a === 'viewas') { stopV2(); viewAsView((...kids) => screen('more', ...kids)); return true; }
-  if (a === 'growth' || a === '') { growthView(b); return true; }   // #growth/2026-11-17 = that day (0114)
+  if (a === 'growth' || a === '') { growthView(); return true; }   // m300: one tracking page (old #growth/<day> links land here too)
   if (a === 'today') { todayView(); return true; }
   if (a === 'inbox') {
     // 18 Nov tap-all: #inbox/held = that filter; #inbox/case/<key> = scroll to that one case
