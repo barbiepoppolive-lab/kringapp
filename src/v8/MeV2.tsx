@@ -12,6 +12,7 @@ import './meV2.css';
 import type { V5Profile } from './v5Live';
 import type { KxCardExtras, KxRanking } from './v5Kx';
 import type { ChipTasks } from './V5Me';
+import { MyPrizesBtn } from './V5Ret10';
 
 type Tx = (en: string) => string;
 const T = {
@@ -45,6 +46,11 @@ export interface MeV2Props {
   /** funnel revamp (4 Dec): the next action for an active member, invite a friend for Rings */ onInvite?: () => void;
   /** 0061 ghost account (the founder's #117 via kringapp.com/ghost): hidden from the board, can't post */
   ghost?: boolean;
+  /** 4 Dec hotfix (member #74 report): Me v2 had no way into Rewards / My prizes (the old Rings chip sheet was the only door).
+   *  "Rings this week" and a small "My prizes 🎁" pill under the board line now open the Rewards page at My prizes. */
+  onPrizes?: () => void;
+  /** 4 Dec hotfix (founder): the floating leaderboard orb (LeaderOrb) and the Rings chip (+ its sheet), exactly as on the classic Me */
+  orbSlot?: React.ReactNode; ringsSlot?: React.ReactNode;
 }
 
 /**
@@ -77,6 +83,7 @@ export function MeV2(p: MeV2Props) {
       <header className="m3-hero">
         <span className="m3-sky" aria-hidden="true" style={{ backgroundImage: `url('${base}media/places/rv4-me-sky.jpg')` }} />
         {p.p.photo ? <img className="m3-ph" src={p.p.photo} alt="" /> : <span className="m3-ph m3-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}
+        {p.orbSlot || null}
         <div className="m2-top">
           <span className="m2-inst">{p.installSlot}</span>
           <button type="button" className="m2-ic" aria-label={t.share} onClick={p.onShare}>{Ic.share}</button>
@@ -94,6 +101,12 @@ export function MeV2(p: MeV2Props) {
               <span className="m3-prize">{t.prize}{me && gap ? <small> · {fmt(t.toPrize, gap)}</small> : null}</span></>
             )}
           </button>
+          {p.ringsSlot || p.onPrizes ? (
+            <div className="m3-doors">
+              {p.ringsSlot ? <span className="m2-rings">{p.ringsSlot}</span> : null}
+              {p.onPrizes ? <MyPrizesBtn lang={p.lang} id="mePrizes" cls="m3" dot={!p.ringsSlot && (p.kx?.prizes ?? 0) > 0} onOpen={p.onPrizes} /> : null}
+            </div>
+          ) : null}
         </div>
       </header>
       <div className="m3-quiet">
@@ -103,7 +116,7 @@ export function MeV2(p: MeV2Props) {
       </div>
       {p.lockSlot}
       <div className="m3-stats" role="list">
-        <button type="button" role="listitem" onClick={p.onRanking}><b>{weekRings}</b><span>{t.rings}</span></button>
+        <button type="button" role="listitem" id="meRings" onClick={p.onPrizes || p.onRanking}><b>{weekRings}</b><span>{t.rings}</span></button>
         <div role="listitem"><b>{reels}</b><span>{t.reels}</span></div>
         <button type="button" role="listitem" onClick={p.onFriends}><b>{p.p.followers}</b><span>{t.friends}</span></button>
       </div>

@@ -104,7 +104,7 @@ import {
   v5SyncAttribution,
   v5StoredRef,
 } from './v5Live';
-import { ActivitySheet, FollowSheet, INTEREST, InterestsSheet, LANG_NAME, FriendsTrips, MeView, kxWeekHook } from './V5Me';
+import { ActivitySheet, FollowSheet, INTEREST, InterestsSheet, LANG_NAME, FriendsTrips, MeView, MeRingsDoor, myChipData, kxWeekHook } from './V5Me';
 import { CommentsSheet } from './V5Comments';
 import { KC_L } from './commentStrings';
 import { startSessionBeat } from './sessionBeat';
@@ -1929,7 +1929,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         // 27 Nov: a member / campaign invite code (?ref=k00114, ?ref=pich) gets the invite welcome card instead (it falls back to this sheet)
         else if (!s0?.user?.id && ((q0.get('ref') && !cameFromInvite(`?${q0.toString()}`) && !['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => q0.get(k))) || v5JoinAsked.current) && !sheetRef.current && !installAskRef.current) setSheet('signin');
         // audit P3-14: ?open=rewards while signed out → sign-in first; the rewards page opens right after (pushOpenRef effect)
-        else if (!s0?.user?.id && q0.get('open') === 'rewards' && !sheetRef.current) { setV5SignInNotice(L('Sign in to see your rewards')); setSheet('signin'); }
+        else if (!s0?.user?.id && q0.get('open') === 'rewards' && !sheetRef.current) { try { sessionStorage.setItem('kr8_open_after', 'rewards'); } catch { /* private mode */ } setV5SignInNotice(L('Sign in to see your rewards')); setSheet('signin'); }
         else if (!s0?.user?.id && (q0.get('open') === 'share' || q0.get('open') === 'signin') && !sheetRef.current) setSheet('signin');   // m255: "Welcome back" → sign in with email
       } catch { /* ignore */ }
       off = await v5OnAuth((s1) => {
@@ -4496,11 +4496,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => sw.removeEventListener('message', on);
   }, []);
   // a ding tapped while Kring was closed opens /app/?tab=me&open=rewards: the rewards page once the member is signed in
-  const pushOpenRef = useRef<string | null>((() => { try { const o = new URLSearchParams(location.search).get('open'); return o === 'rewards' || o === 'ranking' ? o : null; } catch { return null; } })());
+  // 4 Dec hotfix: a signed-out ?open=rewards survives the Google sign-in round trip (it returns to /app/ without the query) via sessionStorage
+  const pushOpenRef = useRef<string | null>((() => { try {
+    const o = new URLSearchParams(location.search).get('open') || sessionStorage.getItem('kr8_open_after');
+    sessionStorage.removeItem('kr8_open_after');
+    return o === 'rewards' || o === 'ranking' ? o : null;
+  } catch { return null; } })());
   useEffect(() => {
     if (!pushOpenRef.current || !live || !signedIn || !v5Uid) return;
     const o = pushOpenRef.current;
     pushOpenRef.current = null;
+    try { sessionStorage.removeItem('kr8_open_after'); } catch { /* private mode */ }
     openPushLink(o === 'ranking' ? { ranking: true } : { rewards: true });
   }, [live, signedIn, v5Uid]);   // eslint-disable-line react-hooks/exhaustive-deps
   // 22 Nov: kringapp.com/app/?open=share → the Share & win Rings sheet once signed in with a card (signed out: sign-in first)
@@ -6186,7 +6192,22 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onQa={() => { setBuildStart('pb_qa'); setBuildOpen(true); }}
               onFriends={() => { if (meProfile) openFollowList(meProfile, 'followers'); }}
               onSaved={() => { setSheet('savedreels'); void kxLoadSaved(); }}
-              onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))} />
+              onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))}
+              onPrizes={adminView ? undefined : openMyPrizes}
+              orbSlot={r10On && !adminView ? (
+                <LeaderOrb lang={lang} verified={!!(meProfile?.verified || v5Card.verified)} rank={kxWeek?.gap?.rank ?? kxWeekRank ?? null} connRank={connMe?.me.n ? connMe.me.rank : null}
+                  wFill={orbWeekFill(kxWeek)} cFill={orbConnFill(connMe)}
+                  need={kxWeek?.gap?.target?.need ?? null} nextRank={kxWeek?.gap?.target?.rank ?? null} state={kxWeek?.gap?.state ?? null}
+                  onOpen={() => setSheet('ranking')} onFace={() => setSheet('verify')}
+                  onWarm={() => { void import('./V5KxRanking').catch(() => undefined); if (kxWeek) void ensureBoardPhotos(kxWeek.rows); }} />
+              ) : null}
+              ringsSlot={unvRef.current || adminView ? null : (
+                <MeRingsDoor L={L} Lf={Lf} d={myChipData(kxMe, kxWeekHook(kxWeek, kxRewards?.ladder?.[0] || 0), meChipTasks ?? null, kxWeek)}
+                  onRanking={() => setSheet('ranking')} onRings={() => { setKxReady(false); setSheet('rewards'); void kxLoadRewards(); }} onTasks={() => setMeTasks(true)}
+                  onClaimTasks={async () => { const r = await tasksClaimReady(); if (r === 'ok') kxCardExtras().then(setKxMe).catch(() => undefined); return r; }}
+                  onShareBest={kxBestReel ? () => void kxShareReelId(kxBestReel) : undefined} onShareBestDown={() => prefetchReelLink(kxBestReel)}
+                  extra={live && v5Uid ? <ConnSheetRows lang={lang} d={connMe} onInvite={() => window.dispatchEvent(new Event('kr8:conninvite'))} onPrizes={openMyPrizes} onRising={() => openBoard('rising50')} /> : null} />
+              )} />
           ) : live && signedIn && v5Card && meProfile ? (
             <MeView
               L={L}

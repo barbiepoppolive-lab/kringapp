@@ -111,3 +111,11 @@
 .v8-app-root .m3 .go-gt:has(.go-gw.hid) img { filter: blur(8px) brightness(.8); transform: scale(1.1); }
 .v8-app-root .m3 .go-gw.hid { position: absolute; z-index: 2; left: 6px; top: 6px; max-width: calc(100% - 12px); padding: 3px 8px; border-radius: 99px; font: 600 .6875rem var(--rv-f); background: rgba(11,10,18,.6) !important; color: #fff !important; box-shadow: none !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v8-app-root .m3 .tw-au { background: transparent; box-shadow: none; border-radius: 0; padding: 12px 2px; border-top: 1px solid rgba(255,255,255,.08); }
+/* 4 Dec hotfix: My prizes 🎁 under the board line (the door to Rewards · My prizes); small, no glow */
+.v8-app-root .m3-id .r10-myp.m3 { padding: 0 12px; height: 34px; font-size: .75rem; background: rgba(20,18,36,.66); box-shadow: inset 0 0 0 1px rgba(241,230,208,.22); }
+/* 4 Dec hotfix (founder): the Rings chip back in the top row; the leaderboard orb floats top-right under the icons, as on the classic Me */
+.v8-app-root .m3-doors { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.v8-app-root .m2-rings { display: inline-flex; flex: none; }
+.v8-app-root .m2-rings .mc-chip { position: static; }
+.v8-app-root .m3-hero .r10-orb { z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) + 52px); }
+.v8-app-root .m3:has(.r10-orb) .m2-rings .mc-chip { box-shadow: none; animation: none; }

@@ -419,6 +419,22 @@ export function RingsSheet(props: { L: Tx; Lf: Txf; d: RingsChipData; mine: bool
   );
 }
 
+/** 4 Dec hotfix: the Rings chip + its sheet as one piece, so Me v2 keeps the door the classic Me had (Leaderboard · History → Rewards → My prizes). */
+export function MeRingsDoor(props: { L: Tx; Lf: Txf; d: RingsChipData; onRanking?: () => void; onRings?: () => void; onTasks?: () => void;
+  onClaimTasks?: () => Promise<'ok' | 'face' | 'fail'>; onShareBest?: () => void; onShareBestDown?: () => void; extra?: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const close = React.useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <RingsChip L={props.L} Lf={props.Lf} d={props.d} mine onOpen={() => setOpen(true)} />
+      {open ? (
+        <RingsSheet L={props.L} Lf={props.Lf} d={props.d} mine onClose={close} onRanking={props.onRanking} onHistory={props.onRings} onTasks={props.onTasks}
+          onClaimPrize={props.onRings} onClaim={props.onClaimTasks} onShareBest={props.onShareBest} onShareBestDown={props.onShareBestDown} extra={props.extra} />
+      ) : null}
+    </>
+  );
+}
+
 /** Builds the chip data for my own Me tab. */
 export function myChipData(kx: KxCardExtras | null | undefined, hook: WeekHookData, tasks: ChipTasks | null,
   week: { me: { rank: number; all_rank?: number; rings: number } | null; rows?: { all_rank?: number; rank: number; rings: number }[] } | null | undefined): RingsChipData {

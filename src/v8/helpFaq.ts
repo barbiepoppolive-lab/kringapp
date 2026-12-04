@@ -118,8 +118,8 @@ export const HELP_FAQS: HelpFaq[] = [
     en: [['board', 2], ['not on the board', 3], ['reel not showing', 3], ['can\'t see my reel', 3], ['my reel', 1], ['pending', 2], ['approved', 2], ['not in the feed', 3], ['missing', 1]] },
   // ── codes ──
   { id: 'claim_how', cat: 'codes', qTh: 'รับรางวัลยังไง?', qEn: 'How do I claim my prize?', chipTh: 'รับรางวัลยังไง?', chipEn: 'How to claim?',
-    aTh: 'ไปที่ ฉัน → สัปดาห์นี้ → รางวัล กด “กดรับ” รับเป็นโค้ด TrueMoney (กดรับได้ครั้งเดียวต่อรางวัล) โค้ดจะอยู่ใน “รางวัลของฉัน”',
-    aEn: 'Go to Me → This week → Rewards, tap Claim to get a TrueMoney code (once per prize). Your code appears under My prizes.',
+    aTh: 'ไปที่ ฉัน → “รางวัลของฉัน” (หรือแตะ “ริงสัปดาห์นี้”) กด “กดรับ” รับเป็นโค้ด TrueMoney (กดรับได้ครั้งเดียวต่อรางวัล) แตะ “โค้ด” เพื่อดูโค้ดได้ทุกเมื่อ',
+    aEn: 'Go to Me → My prizes (or tap “Rings this week”), tap Claim to get a TrueMoney code (once per prize). Tap Code there to see your code any time.',
     th: [['รับรางวัลยังไง', 3], ['รับรางวัล', 3], ['กดรับ', 3], ['รับยังไง', 2], ['แลกรางวัล', 2]],
     en: [['claim', 3], ['how to claim', 3], ['get my prize', 2], ['collect', 2], ['grab', 1], ['truemoney', 1]] },
   { id: 'code_late', cat: 'codes', qTh: 'กดรับแล้ว แต่โค้ดยังไม่มา', qEn: 'I claimed, but my code hasn’t come', chipTh: 'โค้ดยังไม่มา', chipEn: 'Code not here yet',

@@ -106,6 +106,13 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   const own = ownRow(L, Lf, data?.gap, null);
   const prizes = data?.prizes || [];
   const claimOf = (p: KxPrize) => (data?.claims || []).find((c) => c.id === p.claim_id);
+  // 4 Dec hotfix (member #74, #1 this week, "My prizes doesn't show"): weekly prizes are only created when the week closes, so a member in a
+  // prize seat right now saw nothing. One line says where she stands and when the prize shows up; no amount is promised.
+  const inSeat = !!data && !!data.rank && data.rank <= paid.length && (data.week ?? 0) >= (data.floor ?? R.min_rings_for_paid_seat);
+  const usedOn = (c: { used_at?: string | null } | undefined) => {
+    if (!c?.used_at) return '';
+    try { return new Date(c.used_at).toLocaleDateString(props.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; }
+  };
   const conn = useConn(props.myId, !!props.myId);
   return (
     <div className="kx-page kx-rw" id="kxRewards">
@@ -127,13 +134,19 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
       </div>
       <div className="kx-sec"><h2>{L('My prizes')}</h2><span>{L('One tap to claim')}</span></div>
       <div className="kx-pzs" id="kxPrizes">
-        {prizes.length === 0 ? <p className="kx-pz-none" id="kxNoPrizes">{L('No prizes yet. Finish the week in the top 8 and yours shows up here.')}</p> : prizes.map((p) => {
+        {inSeat ? (
+          <p className="kx-pz-seat" id="kxSeatNow">
+            {props.lang === 'th' ? `ตอนนี้คุณอยู่อันดับ ${data!.rank} 🏆 รางวัลจะขึ้นที่นี่หลังปิดสัปดาห์คืนวันอาทิตย์` : `You’re #${data!.rank} this week 🏆 Your prize appears here after the week closes Sunday night`}
+          </p>
+        ) : null}
+        {prizes.length === 0 ? inSeat ? null : <p className="kx-pz-none" id="kxNoPrizes">{L('No prizes yet. Finish the week in the top 8 and yours shows up here.')}</p> : prizes.map((p) => {
           const c = claimOf(p);
           return (
-            <div className={`kx-pzc ${p.status}`} key={p.id} data-prize-id={p.id} data-status={p.status} data-kind={p.kind}>
+            <div className={`kx-pzc ${p.status}${c?.used_at ? ' used' : ''}`} key={p.id} data-prize-id={p.id} data-status={p.status} data-kind={p.kind}>
               <span className="ic" aria-hidden="true">{p.kind === 'founding' ? '★' : p.kind === 'connectors' ? '🤝' : p.kind === 'weekly50' ? '⚡' : '🏆'}</span>
               <span className="t">{prizeTitle(L, Lf, props.lang, p, true)}<small>{p.status === 'won' ? <b className="amt">{baht(p.amount)}</b> : c?.status === 'pending' ? L('Your code is on the way') : c ? brandAmt(L, c.brand, c.amount) : L('Claimed')}
-                {p.kind !== 'founding' && p.week ? ` · ${weekLabel(props.lang, p.week)}` : ''}</small></span>
+                {p.kind !== 'founding' && p.week ? ` · ${weekLabel(props.lang, p.week)}` : ''}
+                {c?.used_at ? <> · <span className="kx-used">{props.lang === 'th' ? `ใช้แล้ว ${usedOn(c)}` : `Used ${usedOn(c)}`}</span></> : null}</small></span>
               {p.status === 'won' && p.opens_at && Date.parse(p.opens_at) > Date.now()
                 ? <span className="kx-wait" data-opens-at={p.opens_at}><TE th={`ตรวจผลอยู่ · เปิดรับ ${openTime('th', p.opens_at)}`} en={`Checking results · opens ${openTime('en', p.opens_at)}`} /></span>
                 : p.status === 'won'
