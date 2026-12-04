@@ -1,5 +1,5 @@
--- m305 · Visitor Me board peek (founder 5 Dec 2026 01:12 IST: "I need that glowing orb for weekly leaderboard prize here"). FILE ONLY, NOT APPLIED.
--- Undo: m305_visitor_board_peek_UNDO.sql
+-- m306 · Visitor Me board peek (founder 5 Dec 2026 01:12 IST: "I need that glowing orb for weekly leaderboard prize here"). FILE ONLY, NOT APPLIED.
+-- Undo: m306_visitor_board_peek_UNDO.sql
 --   kr8_board_peek(): for signed-out visitors (anon only). This week's top 3 of the real weekly board (kr8_week_board_fast, live board,
 --   not the test board) and when the week ends. Per row ONLY: rank, Rings, that seat's prize (kr8_prize_for), first name (first word,
 --   18 chars) and the card photo, and the name + photo only when the member may appear publicly: the same rule as the This or That

@@ -63,7 +63,7 @@ describe('visitor Me', () => {
     expect(all).not.toMatch(/\d+\s?%/);
     expect(all).not.toMatch(/\d+\s+(members|people|votes)/i);
   });
-  it('before m305 (no faces): locked seats with the prizes only', () => {
+  it('before m306 (no faces): locked seats with the prizes only', () => {
     const { container } = render(<div className="v8-app-root"><BoardPeekSheet lang="en" now={Date.UTC(2026, 11, 4, 20)} loading={false} onJoin={() => {}} onClose={() => {}}
       d={{ ends_at: null, faces: false, top: [1, 2, 3].map((r) => ({ rank: r, rings: null, prize: [1200, 550, 400][r - 1], name: null, photo: null })) }} /></div>);
     expect(container.querySelectorAll('.vm-seat.lock').length).toBe(3);
