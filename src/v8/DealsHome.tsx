@@ -349,7 +349,7 @@ export function DealsHome(props: DealsHomeProps) {
   const localSheet = () => (
     <div className="dh-spb pad" lang={L}>
       <h3>{arriving ? tx(U.arrT) : tx(U.askLocal)}</h3>
-      <p className="dh-who"><Faces names={SAMPLE_ONLINE} ring /><span>{th ? `ออนไลน์ ${SAMPLE_ONLINE.length} คน` : `${SAMPLE_ONLINE.length} online`}</span><Sample /></p>
+      {test ? <p className="dh-who"><Faces names={SAMPLE_ONLINE} ring /><span>{th ? `ออนไลน์ ${SAMPLE_ONLINE.length} คน` : `${SAMPLE_ONLINE.length} online`}</span><Sample /></p> : null}
       <p className="dh-l dh-l2">{th ? 'ถามคำถามสั้น ๆ สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้วจะตอบในแชต' : 'Ask a quick question. A verified Bangkok member answers in chat.'}</p>
       <div className="dh-qs">{ARRIVAL_QS.map((q, i) => <button key={i} type="button" className="dh-kind" onClick={() => setAsk(tx(q))}>{tx(q)}</button>)}</div>
       <textarea className="dh-in" rows={2} maxLength={200} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={th ? 'พิมพ์คำถามของคุณ' : 'Type your question'} aria-label={th ? 'คำถาม' : 'Your question'} />
