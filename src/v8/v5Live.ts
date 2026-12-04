@@ -1351,6 +1351,9 @@ export async function v5TripRings(): Promise<number> {
 /* ---- Deals traveller tools (m295, FILE ONLY until the founder says go). All fail soft: no rows until m295 is applied. ---- */
 export interface V5Going { event_id: string; n: number; names: string[]; me: boolean }
 export async function v5EventGoing(ids: string[]): Promise<V5Going[]> {
+  // 4 Dec (app audit): "Going" is switched off on kringapp.com until m295 is applied (DealsHome toolsOn = test site), so live never asks
+  // for kr8_event_going_list (it answered 404 on every load). The test site still calls it. Remove this line together with toolsOn.
+  try { if (/(^|\.)kringapp\.com$/.test(location.hostname)) return []; } catch { /* no window */ }
   try { const r = await rpc<V5Going[]>('kr8_event_going_list', { p_ids: ids }); return Array.isArray(r) ? r : []; } catch { return []; }
 }
 export async function v5EventGoingSet(id: string, on: boolean): Promise<boolean> {

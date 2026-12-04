@@ -168,10 +168,20 @@ export function CommentsSheet(props: {
       </div>
       <div className="kc-list" ref={listRef}>
         {data?.off ? <p className="kc-note" id="commentsOffNote">{L('Comments are off for this Reel.')}</p> : null}
-        {!data && !failed ? <p className="kc-empty">…</p> : null}
-        {failed ? <p className="kc-empty">{L('Couldn’t reach Kring. Check your connection and try again.')}</p> : null}
+        {/* 4 Dec (audit): a quiet 3-row placeholder while loading, then a clear empty state with a line that says what to do */}
+        {!data && !failed ? <div className="kc-skel" aria-busy="true" aria-label={L('Loading…')}>{[0, 1, 2].map((i) => <div key={i} className="kc-skrow"><i className="av" /><span><i /><i /></span></div>)}</div> : null}
+        {failed ? (
+          <div className="kc-emptyb" id="commentsFailed" role="status">
+            <b>{L('Couldn’t reach Kring. Check your connection and try again.')}</b>
+            <button type="button" className="kc-gate-btn" onClick={() => { setFailed(false); void load(); }}>{L('Try again')}</button>
+          </div>
+        ) : null}
         {data && items.length === 0 && !data.off ? (
-          <p className="kc-empty" id="commentsEmpty">{L(can === 'ok' ? 'No comments yet. Be the first.' : 'No comments yet.')}</p>
+          <div className="kc-emptyb" id="commentsEmpty">
+            <span className="kc-emptyic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 18.5 6 15a7.5 7.5 0 1 1 3 2.6z" /></svg></span>
+            <b>{L('No comments yet.')}</b>
+            {can === 'ok' ? <span>{L('Be the first to say something nice.')}</span> : null}
+          </div>
         ) : null}
         {items.map((c) => {
           const reps = c.replies || [];
@@ -223,7 +233,10 @@ export function CommentsSheet(props: {
             <button type="button" className="kc-gate-btn wide" id="commentCard" onClick={props.onCard}>{L('Make your Kring card to comment')}</button>
           </div>
         ) : can === 'banned' || can === 'no_reel' ? (
-          <p className="kc-note foot" id="commentGate" data-gate={can}>{L(commentReasonText(can))}</p>
+          <div className="kc-gate" id="commentGate" data-gate={can}>
+            <span className="kc-gate-ic soft" aria-hidden="true">i</span>
+            <p>{L(commentReasonText(can))}</p>
+          </div>
         ) : null}
       </div>
     </div>

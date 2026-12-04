@@ -269,9 +269,9 @@ export function GoReelPlayer(props: {
               <div className="go-grad" />
               <div className="go-rail">
                 <button type="button" className={`go-rb like${r.liked ? ' act' : ''}${pop === `l${r.id}` ? ' pop' : ''}`} data-go="like" aria-label={L('Like')} aria-pressed={!!r.liked} disabled={pending} onClick={() => void like(r)}>
-                  <span className="go-rbi"><IcHeart on={r.liked} /></span><b>{fmtN(r.likes || 0)}</b></button>
+                  <span className="go-rbi"><IcHeart on={r.liked} /></span><b>{r.likes ? fmtN(r.likes) : L('Like')}</b></button>
                 <button type="button" className={`go-rb save${r.saved ? ' act' : ''}${pop === `s${r.id}` ? ' pop' : ''}`} data-go="save" aria-label={L('Save')} aria-pressed={!!r.saved} disabled={pending} onClick={() => void save(r)}>
-                  <span className="go-rbi"><IcBook on={r.saved} /></span><b>{r.saves !== undefined ? fmtN(r.saves) : L('Save')}</b></button>
+                  <span className="go-rbi"><IcBook on={r.saved} /></span><b>{r.saves ? fmtN(r.saves) : L('Save')}</b></button>
                 {props.onComments ? (
                   <button type="button" className={`go-rb cmt${props.comments?.[r.id]?.off ? ' off' : ''}`} data-go="comments" data-off={props.comments?.[r.id]?.off ? '1' : undefined}
                     aria-label={props.comments?.[r.id]?.off ? L('Comments are off for this Reel.') : L('Comments')} disabled={pending} onClick={() => props.onComments?.(r.id)}>
@@ -295,7 +295,7 @@ export function GoReelPlayer(props: {
                   {r.status === 'hidden' && isNotYetNote(r.note) ? <span className="go-score rv ny" data-go="notyet">{L('Not yet')}</span>
                     : r.status === 'hidden' ? <span className="go-score rv hid" data-go="hidden">{[L('Hidden'), reviewNoteText(r.note, props.lang)].filter(Boolean).join(' · ')}</span>
                     : pending ? <span className="go-score rv">{L('in review')}</span>
-                    : r.rings !== null && r.rings !== undefined && a?.id ? (
+                    : r.rings !== null && r.rings !== undefined && a?.id && (r.rings > 0 || r.mine) ? (   // 4 Dec: no bare "0" on someone else's Reel
                       <button type="button" className="go-score" data-go="score" aria-label={L('See the math')} onClick={() => props.onMath?.(a.id)}><RingGlyph /><b>{fmtN(r.rings)}</b></button>
                     ) : null}
                   {props.onHi && !r.mine && a && !pending && r.status !== 'hidden' ? (
@@ -395,7 +395,7 @@ function Tile(props: { L: Tx; poster?: string; rings?: number | null; week?: boo
         : props.notYet ? <span className="go-gw rv ny" data-notyet="1">{props.L('Not yet')}</span>
         : props.hidden != null ? <span className="go-gw rv hid" data-hidden="1">{[props.L('Hidden'), props.hidden].filter(Boolean).join(' · ')}</span>
         : props.pending ? <span className="go-gw rv">{props.L('in review')}</span> : props.week ? <span className="go-gw">{props.L('This week')}</span> : null}
-      {props.pending || props.hidden != null ? null : props.rings !== null && props.rings !== undefined ? <span className="go-gs"><RingGlyph /> {fmtN(props.rings)}</span>
+      {props.pending || props.hidden != null ? null : props.rings ? <span className="go-gs"><RingGlyph /> {fmtN(props.rings)}</span>
         : props.likes ? <span className="go-gs">♥ {fmtN(props.likes)}</span> : null}
       {props.onMore ? <TileMore lang={props.lang || 'en'} id={props.id} onMore={props.onMore} /> : null}
     </button>
@@ -728,8 +728,12 @@ export function GoCoach(props: { L: Tx; spot: CoachSpot; onDone: () => void }) {
   const below = hy < 190;
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') props.onDone(); };
+    // 4 Dec (audit): the tip never swallows a tap. Any tap elsewhere (Ask BKK, a tab, the Reel) closes it AND still does its job;
+    // closing marks it seen, so it shows once instead of on every Feed visit.
+    const tap = (e: PointerEvent) => { const t = e.target as Element | null; if (!t || !t.closest || !t.closest('.go-bub')) props.onDone(); };
     window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    window.addEventListener('pointerdown', tap, true);
+    return () => { window.removeEventListener('keydown', k); window.removeEventListener('pointerdown', tap, true); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (

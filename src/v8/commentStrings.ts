@@ -27,6 +27,9 @@ export const KC_L: Record<string, Record<string, string>> = {
     'Sign in to comment': 'เข้าสู่ระบบเพื่อแสดงความคิดเห็น',
     'Make your Kring card to comment': 'ทำการ์ดกริ๊ง! ก่อน แล้วค่อยแสดงความคิดเห็นนะ',
     'Comments aren’t available for this account.': 'บัญชีนี้แสดงความคิดเห็นไม่ได้',
+    'Commenting is paused on your account. Questions? Ask us in Help.': 'ตอนนี้บัญชีของคุณยังคอมเมนต์ไม่ได้ สงสัยอะไรถามทีมกริ๊ง! ได้ที่เมนูช่วยเหลือ',
+    'Be the first to say something nice.': 'มาเป็นคนแรกที่ทักทายกันเลย',
+    'Loading…': 'กำลังโหลด…',
     'This Reel isn’t available any more.': 'รีลนี้ไม่มีแล้ว',
     'Links can’t be posted in comments.': 'ใส่ลิงก์ในความคิดเห็นไม่ได้นะ',
     'Phone numbers can’t be posted in comments.': 'ใส่เบอร์โทรในความคิดเห็นไม่ได้นะ',
@@ -41,11 +44,14 @@ export const KC_L: Record<string, Record<string, string>> = {
     'Couldn’t post. Try again.': 'ส่งไม่สำเร็จ ลองอีกครั้งนะ',
     '{0} commented on your Reel': '{0} แสดงความคิดเห็นในรีลของคุณ',
     '{0} and {1} others commented on your Reel': '{0} และอีก {1} คนแสดงความคิดเห็นในรีลของคุณ',
+    '{0} and {1} other commented on your Reel': '{0} และอีก {1} คนแสดงความคิดเห็นในรีลของคุณ',
     '{0} replied to your comment': '{0} ตอบกลับความคิดเห็นของคุณ',
     '{0} and {1} others replied to your comment': '{0} และอีก {1} คนตอบกลับความคิดเห็นของคุณ',
+    '{0} and {1} other replied to your comment': '{0} และอีก {1} คนตอบกลับความคิดเห็นของคุณ',
     // m213: Ask BKK replies in Activity
     '{0} replied to your answer in Ask BKK': '{0} ตอบกลับคำตอบของคุณใน Ask BKK',
     '{0} and {1} others replied to your answer in Ask BKK': '{0} และอีก {1} คนตอบกลับคำตอบของคุณใน Ask BKK',
+    '{0} and {1} other replied to your answer in Ask BKK': '{0} และอีก {1} คนตอบกลับคำตอบของคุณใน Ask BKK',
     'Reply': 'ตอบกลับ',
     'Replying to {0}': 'กำลังตอบกลับ {0}',
     'Reply to {0}…': 'ตอบกลับ {0}…',
@@ -76,7 +82,7 @@ export function commentReasonText(reason: string): string {
     case 'no_card': return 'Make your Kring card to comment';
     case 'off': return 'Comments are off for this Reel.';
     case 'no_reel': return 'This Reel isn’t available any more.';
-    case 'banned': return 'Comments aren’t available for this account.';
+    case 'banned': return 'Commenting is paused on your account. Questions? Ask us in Help.';
     case 'gone': return 'This comment isn’t here any more.';
     default: return 'Couldn’t post. Try again.';
   }

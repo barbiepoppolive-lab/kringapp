@@ -1197,6 +1197,10 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Join Kring': 'เข้าร่วมกริ๊ง!',
     'Photo': 'รูป',
     'This place isn’t on Kring any more.': 'สถานที่นี้ไม่อยู่บนกริ๊ง! แล้ว',
+    // 4 Dec (audit): "Ploy and 1 other" (singular), Thai reads the same
+    '{0} and {1} other liked your Reel': '{0} และอีก {1} คนถูกใจรีลของคุณ',
+    // 4 Dec (founder 21:26): claimed-but-pending prizes, everywhere they show
+    'Your prize is saved 🎉 Coupons arrive at weekly rewards time': 'บันทึกรางวัลของคุณแล้ว 🎉 คูปองจะส่งให้ตอนแจกรางวัลประจำสัปดาห์',
     'Your code is on the way': 'โค้ดกำลังมา',
     'Your {0} code is ready': 'โค้ด {0} ของคุณพร้อมแล้ว',
     'New': 'ใหม่',
@@ -1367,15 +1371,6 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Say hi to locals and travellers': 'ทักทายคนท้องถิ่นและนักท่องเที่ยว',
     'You scanned a Kring sticker 👋': 'คุณสแกนสติกเกอร์กริ๊ง 👋',
     'Wait {0} seconds and try again.': 'รออีก {0} วินาทีแล้วลองใหม่นะ',
-    '{0} people on Kring': '{0} คนในกริ๊ง',
-    // 2 Dec (founder): People count for the active filter (Thai has no plural: one form each)
-    '{0} women': 'ผู้หญิง {0} คน',
-    '{0} woman': 'ผู้หญิง {0} คน',
-    '{0} men': 'ผู้ชาย {0} คน',
-    '{0} man': 'ผู้ชาย {0} คน',
-    '{0} kathoey': 'กะเทย {0} คน',
-    '{0} people match': 'ตรงกับที่เลือก {0} คน',
-    '{0} person matches': 'ตรงกับที่เลือก {0} คน',
     'Not face-checked yet': 'ยังไม่ได้สแกนหน้า',
     'Face-check to move up': 'สแกนหน้าเพื่อขึ้นไปอยู่ด้านบน',
     'Weekly prizes for the top 8 members by Rings': 'รางวัลทุกสัปดาห์ สำหรับสมาชิก 8 อันดับแรกที่มีริงมากที่สุด',

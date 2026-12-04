@@ -460,7 +460,7 @@ describe('Claim a prize', () => {
     const held = rewards({ claims: [claim({ id: 'p1', status: 'pending', value: 500, code: null, assigned_at: null })] });
     render(<ClaimedPage L={L} Lf={Lf} lang="en" data={held} focus="p1" toast={() => undefined} onClose={() => undefined} onChanged={() => undefined} />);
     expect(screen.getAllByText(/Your code is on the way/).length).toBeGreaterThan(0);
-    expect(screen.getByText('Your prize is safe. We’ll let you know here the moment your code is ready.')).toBeTruthy();
+    expect(screen.getByText('Your prize is saved 🎉 Coupons arrive at weekly rewards time')).toBeTruthy();   // 4 Dec (founder 21:26)
     expect(document.querySelector('#kxTicket')).toBeNull();
     expect(document.querySelector('[data-status="pending"]')).toBeTruthy();
   });

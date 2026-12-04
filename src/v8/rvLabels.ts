@@ -1,5 +1,7 @@
 /** 20 Nov revamp (display only): one language at a time for place + language labels.
  *  Areas come from the database in English; in Thai mode we show the Thai name for known Bangkok areas, else the original. */
+import { KX_AREA_TH } from './v5Strings';
+
 const AREA_TH: Record<string, string> = {
   bangkok: 'กรุงเทพฯ', 'bang kapi': 'บางกะปิ', 'pathum wan': 'ปทุมวัน', pathumwan: 'ปทุมวัน', siam: 'สยาม', sukhumvit: 'สุขุมวิท', silom: 'สีลม', sathorn: 'สาทร', sathon: 'สาทร',
   ari: 'อารีย์', 'thong lo': 'ทองหล่อ', thonglor: 'ทองหล่อ', ekkamai: 'เอกมัย', 'khao san': 'ข้าวสาร', 'phra nakhon': 'พระนคร', 'old town': 'เมืองเก่า', chinatown: 'เยาวราช',
@@ -16,7 +18,8 @@ const isThai = () => { try { return document.documentElement.lang === 'th'; } ca
 export function rvArea(area: string | null | undefined): string {
   const a = (area || '').trim();
   if (!a || !isThai()) return a;
-  return AREA_TH[a.toLowerCase()] || a;
+  // 4 Dec (audit): areas the short list missed (Ratchada, Riverside, Phrom Phong…) use the Thai names the rest of the app uses
+  return AREA_TH[a.toLowerCase()] || KX_AREA_TH[a] || a;
 }
 
 export function rvLangs(codes: string[] | null | undefined, max = 2): string {
