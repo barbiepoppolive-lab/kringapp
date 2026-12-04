@@ -3,7 +3,7 @@
  * something good on this tab for visitors. Something fun so they sign up."). Beautify, not a redesign: the signed-in Me v2 look
  * (Bangkok sky hero, Kring blue + gold, no boxes) with:
  *  · the same glowing LeaderOrb, top-right: the weekly prize inside ("up to ฿1,600") and the live week countdown under it;
- *    a tap opens a read-only peek of the real weekly board (top 3 podium from m304 kr8_board_peek: face-checked public members only,
+ *    a tap opens a read-only peek of the real weekly board (top 3 podium from m305 kr8_board_peek: face-checked public members only,
  *    first name + card photo + Rings + the seat's prize) and a blurred "Your spot?" row with the sign-up button;
  *  · "Your Kring card": the sign-up card (NeonCard) that fills in live as the visitor types a first name; the name waits on this phone
  *    and pre-fills the card step after sign-up;

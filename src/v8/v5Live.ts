@@ -1424,8 +1424,8 @@ export async function v5TotHelloTarget(k: string): Promise<{ id: string; name: s
   if (!/^[0-9a-f]{32}$/.test(k)) return null;
   try { const r = await rpc<{ id: string; name: string; photo: string | null } | null>('kr8_tot_hello_target', { p_k: k }); return r && r.id && r.name ? r : null; } catch { return null; }
 }
-/** m304 (visitor Me, 5 Dec): this week's top 3 for a signed-out visitor: rank, Rings, the seat's prize, and first name + photo only for
- *  members who may appear publicly (else null = a locked seat). Before m304 is applied: the prizes + week end from the anon board
+/** m305 (visitor Me, 5 Dec): this week's top 3 for a signed-out visitor: rank, Rings, the seat's prize, and first name + photo only for
+ *  members who may appear publicly (else null = a locked seat). Before m305 is applied: the prizes + week end from the anon board
  *  (never names), so the orb still shows the prize and the countdown. Never throws; null = nothing at all. */
 export type BoardPeekRow = { rank: number; rings: number | null; prize: number; name: string | null; photo: string | null };
 export type BoardPeek = { ends_at: string | null; top: BoardPeekRow[]; faces: boolean };
@@ -1433,7 +1433,7 @@ export async function v5BoardPeek(): Promise<BoardPeek | null> {
   try {
     const r = await rpcRaw<{ ends_at: string; top: BoardPeekRow[] } | null>('kr8_board_peek', {});
     if (r && Array.isArray(r.top)) return { ends_at: r.ends_at || null, top: r.top.slice(0, 3).map((x) => ({ rank: Number(x.rank) || 0, rings: x.rings ?? null, prize: Number(x.prize) || 0, name: x.name || null, photo: x.photo && /^data:image\/|^https:\/\//.test(x.photo) ? x.photo : null })), faces: true };
-  } catch { /* before m304 */ }
+  } catch { /* before m305 */ }
   try {
     const r = await rpcRaw<{ ends_at?: string; prizes?: number[] } | null>('kr8_weekly_ranking_lite', { p_scope: 'all' });
     if (r && Array.isArray(r.prizes)) return { ends_at: r.ends_at || null, top: r.prizes.slice(0, 3).map((p, i) => ({ rank: i + 1, rings: null, prize: Number(p) || 0, name: null, photo: null })), faces: false };
