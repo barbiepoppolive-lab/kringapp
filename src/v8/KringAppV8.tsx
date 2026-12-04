@@ -104,7 +104,7 @@ import {
   v5SyncAttribution,
   v5StoredRef,
 } from './v5Live';
-import { ActivitySheet, FollowSheet, INTEREST, InterestsSheet, LANG_NAME, MeView, kxWeekHook } from './V5Me';
+import { ActivitySheet, FollowSheet, INTEREST, InterestsSheet, LANG_NAME, FriendsTrips, MeView, kxWeekHook } from './V5Me';
 import { CommentsSheet } from './V5Comments';
 import { KC_L } from './commentStrings';
 import { startSessionBeat } from './sessionBeat';
@@ -6117,6 +6117,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               lockSlot={unvRef.current ? <UnvMeLine lang={lang} onVerify={() => setFaceIntro('me')} /> : null}
               moreSlot={(<>
                 {meProfile?.verified && r10On ? <OpenQMeLine lang={lang} uid={v5Uid} /> : null}
+                <FriendsTrips lang={lang} />
                 {!adminView ? <AuraCard lang={lang} uid={v5Uid} onStep={(k) => {
                   if (k === 'face') setSheet('verify');
                   else if (k === 'photo' || k === 'bio') setSheet('v5card');

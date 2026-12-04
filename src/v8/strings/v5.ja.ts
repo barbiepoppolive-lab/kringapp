@@ -291,6 +291,7 @@ const T: Record<string, string> = {
     'This Reel isn’t available any more.': 'このリールは表示できなくなりました。',
     'That place isn’t on Kring any more.': 'このお店はもう Kring にありません。',
     'Saved to Me': 'マイページに保存しました',
+    'Press Back again to exit': 'もう一度戻るを押すと終了します',
     'Removed from Saved': '保存から外しました',
     'By continuing you agree to the {0} and the {1}.': '続けると{0}と{1}に同意したことになります。',
     'Terms': '利用規約',

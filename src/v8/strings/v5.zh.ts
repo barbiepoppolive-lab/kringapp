@@ -291,6 +291,7 @@ const T: Record<string, string> = {
     'This Reel isn’t available any more.': '这个视频已不可用。',
     'That place isn’t on Kring any more.': '这个地点已不在 Kring 上。',
     'Saved to Me': '已保存到「我」',
+    'Press Back again to exit': '再按一次返回键退出',
     'Removed from Saved': '已从收藏移除',
     'By continuing you agree to the {0} and the {1}.': '继续即表示你同意{0}和{1}。',
     'Terms': '条款',

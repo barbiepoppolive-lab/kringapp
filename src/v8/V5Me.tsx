@@ -502,7 +502,7 @@ export type MeViewProps = {
  * away in the ⋯ menu. "Climb this week's board" is not shown (the week line says it); action steps (post a Reel, claim, face check) still show.
  */
 /** Decision 148: +10 Rings per confirmed Trip Kit booking of a friend you invited. Hidden while 0; shows once a partner confirms one. */
-function FriendsTrips(props: { lang: string }) {
+export function FriendsTrips(props: { lang: string }) {
   const th = props.lang === 'th';
   const [n, setN] = useState(0);
   useEffect(() => { let on = true; void v5TripRings().then((r) => { if (on) setN(r); }); return () => { on = false; }; }, []);

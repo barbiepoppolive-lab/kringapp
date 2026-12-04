@@ -291,6 +291,7 @@ const T: Record<string, string> = {
     'This Reel isn’t available any more.': '이 릴스는 더 이상 볼 수 없어요.',
     'That place isn’t on Kring any more.': '이 장소는 더 이상 Kring에 없어요.',
     'Saved to Me': '내 페이지에 저장했어요',
+    'Press Back again to exit': '한 번 더 뒤로 가기를 누르면 종료돼요',
     'Removed from Saved': '저장에서 뺐어요',
     'By continuing you agree to the {0} and the {1}.': '계속하면 {0} 및 {1}에 동의하게 됩니다.',
     'Terms': '이용약관',

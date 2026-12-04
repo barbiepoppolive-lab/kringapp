@@ -291,6 +291,7 @@ const T: Record<string, string> = {
     'This Reel isn’t available any more.': 'यह रील अब उपलब्ध नहीं है।',
     'That place isn’t on Kring any more.': 'यह जगह अब Kring पर नहीं है।',
     'Saved to Me': 'मेरे पेज में सेव हुआ',
+    'Press Back again to exit': 'बाहर निकलने के लिए फिर से Back दबाएँ',
     'Removed from Saved': 'सेव से हटाया',
     'By continuing you agree to the {0} and the {1}.': 'जारी रखकर आप {0} और {1} से सहमत होते हैं।',
     'Terms': 'शर्तें',
