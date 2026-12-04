@@ -132,6 +132,10 @@ button.dh-tile { cursor: pointer; }
 .dh-soon { text-align: center; padding: 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); color: var(--mute); font-size: 0.875rem; }
 .dh-ask { padding: 11px; border: 0; background: none; color: var(--blue2); font-weight: 600; font-size: 0.8125rem; font-family: inherit; cursor: pointer; text-align: center; text-decoration: none; }
 .dh-ask.inline { padding: 4px 0; text-align: left; }
+.dh-ask:disabled { opacity: .7; cursor: default; }
+.dh-ask.sent { display: flex; justify-content: center; align-items: flex-start; gap: 6px; margin: 0; color: #8FE3B0; font-weight: 500; line-height: 1.35; cursor: default; }
+.dh-ask.sent i { font-style: normal; font-weight: 700; }
+.dh-ask.sent.off { color: var(--mute); }
 .dh-opts { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 2px; }
 .dh-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 4px 9px 12px; border-radius: 14px; background: rgba(255,255,255,.05); }
 .dh-opt span { display: flex; flex-direction: column; min-width: 0; } .dh-opt b { font-size: 0.9375rem; } .dh-opt small { font-size: 0.75rem; color: var(--mute); }

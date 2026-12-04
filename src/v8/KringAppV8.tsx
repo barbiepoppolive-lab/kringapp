@@ -109,6 +109,8 @@ import { CommentsSheet } from './V5Comments';
 import { KC_L } from './commentStrings';
 import { startSessionBeat } from './sessionBeat';
 import { v5CommentCounts } from './v5Live';
+import { v5AskLocalPrice } from './v5Live';
+import { ASK_TX, askDemo, askLocalSend, askPendingSet, askPendingTake, askSentLoad, askSentSave, askSentText, type AskState } from './askLocal';
 import { rvHeroFrom } from './rvMotion';
 import { inAppBrowser, A2HSBanner, a2hsFirstValue, a2hsMoment, a2hsSignedInVisit, InstallChip, openInstallSheet, takeInstallAsk } from './A2HS';
 import { parsePushLink, pushConfigured, pushDisable, pushEnable, pushLikesSeen, pushMoment, pushRankSeen, pushResync, pushState, type PushLink, type PushState } from './push';
@@ -1452,6 +1454,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   });
   const [hiMessage, setHiMessage] = useState<string>('');
   const kitHelloRef = useRef<{ text: string; t: number } | null>(null);
+  // 4 Dec: one-tap "Ask a local" on a deal: per-deal state (sending / sent / limit), kept for the Bangkok day
+  const [askedDeals, setAskedDeals] = useState<Record<string, AskState>>(() => askSentLoad());
+  const askedRef = useRef(askedDeals); askedRef.current = askedDeals;
   const [hiError, setHiError] = useState<string>('');
   const [sentHelloRecipients, setSentHelloRecipients] = useState<Record<string, boolean>>(
     () => {
@@ -1943,6 +1948,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
 
   // V5: inbox + live chat (Realtime, with a polling fallback when the socket is not up).
   useEffect(() => { if (live && v5Uid && v5Card) a2hsSignedInVisit(); }, [live, v5Uid, !!v5Card]);   // J5: second visit on another day
+  // 4 Dec: a signed-out "Ask a local" tap goes out by itself once the member is in (also after a Google / LINE redirect)
+  useEffect(() => {
+    if (!live || !v5Uid || !v5Card) return;
+    const p = askPendingTake();
+    if (p) runAskDeal(p.deal, p.text, true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, v5Uid, !!v5Card]);
   // N: after a sign-in that left the page (LINE / Google), put the visitor's Reel draft or greeting back
   useEffect(() => {
     if (!live || !v5Uid || !v5Card || draftDoneRef.current) return;
@@ -2107,6 +2119,36 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
   };
 
+  // Deals → "Is this a fair price? Ask a local": ONE tap sends the question to 3 Thai locals (m299). Signed out: sign in first, then it
+  // goes out by itself. No local free right now: the old way (People filtered to Thai locals, the question ready) so the tap still helps.
+  const askViaPeople = (hello: string) => { kitHelloRef.current = { text: hello, t: Date.now() }; setFilterWho('local'); setTab('people'); showToast(L('Pick a Thai local and say hi. Your question is ready.')); };
+  const runAskDeal = (deal: string, text: string, toast = false) => {   // toast: sent after a sign-in, when the deal sheet is closed
+    const was = askedRef.current[deal];
+    if (was && was.s !== 'limit') return;   // sending, or already sent today
+    void v5Once('ask:' + deal, async () => {
+      setAskedDeals((x) => ({ ...x, [deal]: { s: 'sending' } }));
+      const undo = () => setAskedDeals((x) => { const n = { ...x }; delete n[deal]; return n; });
+      try {
+        const r = await askLocalSend(deal, text, v5AskLocalPrice);
+        if ((r.status === 'sent' || r.status === 'already') && r.sent > 0) {
+          askSentSave(deal, r.sent);
+          setAskedDeals((x) => ({ ...x, [deal]: { s: 'sent', n: r.sent } }));
+          if (toast) showToast(askSentText(r.sent, lang === 'th'));
+        } else if (r.status === 'limit') {
+          setAskedDeals((x) => ({ ...x, [deal]: { s: 'limit' } }));
+          if (toast) showToast(lang === 'th' ? ASK_TX.limit.th : ASK_TX.limit.en);
+        } else { undo(); askViaPeople(text); }
+      } catch (e) { undo(); showToast(v5Msg(e)); }
+    });
+  };
+  const askDeal = (deal: string, text: string) => {
+    const was = askedRef.current[deal];
+    if (was && was.s !== 'limit') return;
+    if (askDemo()) { runAskDeal(deal, text); return; }   // test site switch only (?ask=demo|none|limit): acts as signed in
+    if (!signedIn) askPendingSet(deal, text);   // survives a Google / LINE sign-in that leaves the page
+    const wasIn = signedIn;
+    requireSignInForAction(() => { askPendingTake(); runAskDeal(deal, text, !wasIn); });
+  };
   const completeSignIn = (provider: 'Apple' | 'Google' | 'LINE') => {
     if (live) {
       // V5: every sign-in button opens the real sheet (Google + email code); the auth listener finishes the job.
@@ -6088,7 +6130,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {!DEALS_TRIP_ONLY && live && goDealF !== 'perks' ? <StayDo L={L} Lf={Lf} thai={lang === 'th'} signedIn={signedIn} /> : null}
           {DEALS_TRIP_ONLY || !live || goDealF !== 'perks' || deals.length === 0 ? <DealsHome lang={lang} memberNo={kxMe?.member_no ?? (v5Card as { member_no?: number | null } | null)?.member_no ?? myMemberNo ?? null} signedIn={signedIn}
             isLocal={!!live && v5Card?.who === 'local'}
-            onAsk={(hello) => { kitHelloRef.current = { text: hello, t: Date.now() }; setFilterWho('local'); setTab('people'); showToast(L('Pick a Thai local and say hi. Your question is ready.')); }}
+            onAsk={askViaPeople} onAskDeal={askDeal} asked={askedDeals}
             onShare={() => void shareNow(kxInviteLink(kxMe?.member_no), lang === 'th' ? 'ชุดทริปกรุงเทพฯ บนกริ๊ง!' : 'My Bangkok trip kit on Kring')}
             onOpenPost={(id) => { try { window.location.assign(`${appBasePath()}?tab=feed&post=${encodeURIComponent(id)}`); } catch { setTab('feed'); } }} /> : null}
         </section>

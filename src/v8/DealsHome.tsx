@@ -20,6 +20,7 @@ import { subIdFor, withSubId } from './affiliateSubId';
 import { v5Coupons, v5EventGoing, v5EventGoingSet, v5LocalsPicks, type V5Coupon } from './v5Live';
 import { signReelPaths } from './v5Reel';
 import demoCoupons from './tripKitCoupons.json';
+import { ASK_TX, askDemo, askSentText } from './askLocal';
 
 const U = {
   week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ' },
@@ -139,6 +140,8 @@ export function DealsHome(props: DealsHomeProps) {
   const codeOf = (c: KitCard): string => { const k = (c.codes || [])[0]; if (!k?.code) return ''; return coupons.some((r) => r.provider === k.provider && r.service_key === k.service_key && r.code === k.code) ? k.code : ''; };
   const flash = (m: string) => { setToast(m); if (tt.current) clearTimeout(tt.current); tt.current = setTimeout(() => setToast(''), 2000); };
   const copy = (code: string) => { try { void navigator.clipboard?.writeText(code); } catch { /* shown on screen anyway */ } flash(tx(U.copied)); };
+  /** one-tap Ask a local: signed out → close this sheet so the sign-in sheet (under it) shows; the question goes out after sign-in */
+  const askDeal = (deal: string, text: string) => { if (!props.signedIn && !askDemo()) closeSheet(); props.onAskDeal?.(deal, text); };
   const closeSheet = () => { if (sel === 'kit') setTick((n) => n + 1); setSel(''); };
   useEffect(() => {
     if (!sel) return;
@@ -200,7 +203,14 @@ export function DealsHome(props: DealsHomeProps) {
               : cur.id === 'esim' ? null
               : cur.cta ? <a className="dh-go" href={link} target="_blank" rel={cur.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}>{tx(cur.cta.label)}</a>
               : <button type="button" className="dh-go ghost" onClick={closeSheet}>{tx(U.gotit)}</button>}
-            {cur.ask ? <button type="button" className="dh-ask" onClick={() => { closeSheet(); props.onAsk(tx(cur.ask!)); }}>{tx(U.ask)}</button> : null}
+            {cur.ask ? (() => {   // one tap (4 Dec): the question goes straight to 3 locals; the answer shows here, the sheet stays open
+              const st = props.asked?.[cur.id];
+              if (st?.s === 'sent') return <p className="dh-ask sent" role="status"><i aria-hidden="true">✓</i>{askSentText(st.n, th)}</p>;
+              if (st?.s === 'limit') return <p className="dh-ask sent off" role="status">{tx(ASK_TX.limit)}</p>;
+              const busy = st?.s === 'sending';
+              return <button type="button" className="dh-ask" disabled={busy} aria-busy={busy}
+                onClick={() => { if (props.onAskDeal) askDeal(cur.id, tx(cur.ask!)); else { closeSheet(); props.onAsk(tx(cur.ask!)); } }}>{busy ? tx(ASK_TX.sending) : tx(U.ask)}</button>;
+            })() : null}
           </div>
         </div>
       </>
@@ -389,7 +399,7 @@ export function DealsHome(props: DealsHomeProps) {
   };
   const scamN = live.length;
 
-  const sheetBody = sel === 'kit' ? <div className="dh-kitin"><TripKit {...props} sheet /></div>
+  const sheetBody = sel === 'kit' ? <div className="dh-kitin"><TripKit {...props} onAskDeal={props.onAskDeal ? askDeal : undefined} sheet /></div>
     : sel.startsWith('ev:') ? evSheet(sel.slice(3))
     : sel === 'air' ? airSheet() : sel === 'drinks' ? drinksSheet() : sel === 'stay' ? staySheet()
     : sel === 'price' ? priceSheet() : sel === 'scam' ? scamSheet() : sel === 'local' ? localSheet()

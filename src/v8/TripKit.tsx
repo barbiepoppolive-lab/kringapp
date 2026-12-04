@@ -1,6 +1,6 @@
 /**
  * Deals → Trip Kit (3 Dec 2026). A four-stage timeline (before you fly · landing day · in the city · last day) with real prices only,
- * "Copy code" chips from kr8_coupons, tick-when-opened progress, "Ask a local" (opens People filtered to Thai locals with the question ready),
+ * "Copy code" chips from kr8_coupons, tick-when-opened progress, "Ask a local" (one tap, 4 Dec: the question goes straight to 3 Thai locals, see askLocal.ts; People is only the fallback),
  * trip dates (optional), safety strip, share. One language at a time: every visible string is picked by `lang`.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -10,6 +10,7 @@ import { STAY_DAYS, stayInfo } from './dealsLocals';
 import { subIdFor, withSubId } from './affiliateSubId';
 import { v5Coupons, v5TripDatesClear, v5TripDatesGet, v5TripDatesSet, type V5Coupon } from './v5Live';
 import demoCoupons from './tripKitCoupons.json';
+import { ASK_TX, askSentText, type AskState } from './askLocal';
 
 const U = {
   when: { en: 'When are you in Bangkok?', th: 'คุณอยู่กรุงเทพฯ ช่วงไหน?' },
@@ -43,7 +44,8 @@ const fmtD = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z
 const lsGet = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
-export interface TripKitProps { lang: string; memberNo?: number | null; signedIn: boolean; isLocal: boolean; onAsk: (hello: string) => void; onShare: () => void; sheet?: boolean }
+export interface TripKitProps { lang: string; memberNo?: number | null; signedIn: boolean; isLocal: boolean; onAsk: (hello: string) => void; onShare: () => void; sheet?: boolean;
+  /** one tap: send this deal's question to 3 locals (4 Dec). Without it the old People hand-off is used. */ onAskDeal?: (deal: string, text: string) => void; asked?: Record<string, AskState> }
 
 export function TripKit(props: TripKitProps) {
   const th = props.lang === 'th';
@@ -97,6 +99,18 @@ export function TripKit(props: TripKitProps) {
   const isOpen = (st: Stage) => open[st] ?? st === curStage;
   const toggleDone = (id: string) => setDone((d) => { const n = d.includes(id) ? d.filter((x) => x !== id) : [...d, id]; if (!demo) lsSet('kr8_kit_done', JSON.stringify(n)); return n; });
 
+  const askBtn = (c: KitCard) => {
+    const st = props.asked?.[c.id];
+    if (st?.s === 'sent') return <span className="tk-ask sent" role="status" lang={th ? 'th' : undefined}><i aria-hidden="true">✓</i>{askSentText(st.n, th)}</span>;
+    if (st?.s === 'limit') return <span className="tk-ask sent off" role="status" lang={th ? 'th' : undefined}>{tx(ASK_TX.limit)}</span>;
+    const busy = st?.s === 'sending';
+    return (
+      <button type="button" className="tk-ask" disabled={busy} aria-busy={busy} lang={th ? 'th' : undefined}
+        onClick={() => (props.onAskDeal ? props.onAskDeal(c.id, tx(c.ask!)) : props.onAsk(tx(c.ask!)))}>
+        {busy ? tx(ASK_TX.sending) : `${tx(U.ask)}\u00a0›`}
+      </button>
+    );
+  };
   const row = (c: KitCard) => {
     const isDone = done.includes(c.id);
     const isExp = exp === c.id;
@@ -120,7 +134,7 @@ export function TripKit(props: TripKitProps) {
             {c.note ? <p className="tk-n" lang={th ? 'th' : undefined}>{tx(c.note)}</p> : null}
             {codes.length ? <div className="tk-codes">{codes.map(chip)}</div> : null}
             <div className="tk-act">
-              {c.ask ? <button type="button" className="tk-ask" onClick={() => props.onAsk(tx(c.ask!))}>{tx(U.ask)} ›</button> : <span />}
+              {c.ask ? askBtn(c) : <span />}
               {c.soon ? <span className="tk-soon">{tx(U.soon)}</span>
                 : c.cta ? <a className="tk-go" href={link} target="_blank" rel={c.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'} onClick={() => markDone(c.id)}>{tx(c.cta.label)} ↗</a>
                 : <button type="button" className="tk-go ghost" onClick={() => markDone(c.id)} disabled={isDone}>{isDone ? tx(U.done) : tx(U.gotit)}</button>}

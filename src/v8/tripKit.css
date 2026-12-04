@@ -45,6 +45,10 @@
 .tk-cb { align-self: flex-start; padding: 2px 8px; border-radius: 99px; font-size: 0.625rem; font-weight: 600; border: 1px solid rgba(60,110,255,.5); color: #BBD0FF; }
 .tk-act { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px; }
 .tk-ask { background: none; border: 0; padding: 4px 0; text-align: left; font-weight: 500; font-size: 0.75rem; line-height: 1.3; font-family: inherit; color: #9DB4FF; cursor: pointer; }
+.tk-ask:disabled { opacity: .7; cursor: default; }
+.tk-ask.sent { display: inline-flex; align-items: flex-start; gap: 5px; flex: 1 1 auto; min-width: 0; color: #8FE3B0; cursor: default; }
+.tk-ask.sent i { font-style: normal; font-weight: 700; }
+.tk-ask.sent.off { color: rgba(255,247,236,.6); }
 .tk-go { flex: 0 0 auto; padding: 8px 14px; border-radius: 99px; border: 0; cursor: pointer; text-decoration: none; font-weight: 700; font-size: 0.75rem; line-height: 1; font-family: inherit; color: #fff; background: #3C6EFF; }
 .tk-go.ghost { background: rgba(255,255,255,.12); }
 .tk-go:disabled { opacity: .5; }
