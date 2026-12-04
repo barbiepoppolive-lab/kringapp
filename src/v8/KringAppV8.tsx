@@ -1,6 +1,7 @@
 import { ConnActivityRow, ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
 import { initNativeBack } from './native';
 import { closeTop, popHandled, useBackLayer } from './backStack';
+import { rememberLike, withLike } from './likeMemo';
 import { kxSetUiLang } from './v5Kx';
 import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -2718,6 +2719,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         try {
           const r = await v5ToggleLike(id);
           patchFeed(id, { liked: r.liked, likes: r.likes });
+          rememberLike(id, r.liked, r.likes);
           if (r.liked) unvLiked();
         } catch (e) {
           patchFeed(id, was);
@@ -3353,8 +3355,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [coachSpot, setCoachSpot] = useState<CoachSpot | null>(null);
   const coachRef = useRef<CoachState>(newCoachState());
   const goLoadMine = () => { if (v5Uid) kxMemberReels(v5Uid).then((r) => { setGoMine(r.reels || []); if ((r.reels || []).some((x) => x.status === 'approved')) a2hsMoment('reel_approved'); }).catch(() => setGoMine((x) => x || [])); };
-  const goOpenPlayer = (reels: GoReel[], start: number, extra: { viewProfile?: { id: string; name: string; photo: string | null } | null; title?: string } = {}) => {
-    if (!reels.length) return;
+  const goOpenPlayer = (reels0: GoReel[], start: number, extra: { viewProfile?: { id: string; name: string; photo: string | null } | null; title?: string } = {}) => {
+    if (!reels0.length) return;
+    // 4 Dec: hearts stay as the member left them (likes made after this list loaded; Saved rows carry no like state → the Feed's)
+    const known = (id: string) => { const f = feedItemsRef.current.find((x) => x.id === id); return f && typeof f.liked === 'boolean' ? { liked: f.liked, likes: f.likes || 0 } : null; };
+    const reels = reels0.map((r) => withLike(r, known));
     setGoPlayer({ reels, start, ...extra });
     kxReelPeople(reels.map((r) => r.id)).then((rows) => {
       if (!rows || !rows.length) return;
@@ -3565,7 +3570,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     let ran = false;
     requireSignInForAction(() => {
       ran = true;
-      v5ToggleLike(id).then((r) => { patchFeed(id, { liked: r.liked, likes: r.likes }); done(r); if (r.liked) unvLiked(); }).catch((e) => { showToast(v5Msg(e)); done(null); });
+      v5ToggleLike(id).then((r) => { patchFeed(id, { liked: r.liked, likes: r.likes }); rememberLike(id, r.liked, r.likes); done(r); if (r.liked) unvLiked(); }).catch((e) => { showToast(v5Msg(e)); done(null); });
     });
     if (!ran) { setGoPlayer(null); done(null); }
   });
