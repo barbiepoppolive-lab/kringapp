@@ -1,4 +1,6 @@
 import { ConnActivityRow, ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
+import { initNativeBack } from './native';
+import { closeTop, popHandled, useBackLayer } from './backStack';
 import { kxSetUiLang } from './v5Kx';
 import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -2892,7 +2894,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
   }, [tab]);
   useEffect(() => {
-    const onPop = () => {
+    const onPop = (e: PopStateEvent) => {
+      if (popHandled(e)) return;   // backStack.ts closed a layer (Reel player etc.) with this step
       if (ignorePopRef.current > 0) {
         ignorePopRef.current -= 1;
         return;
@@ -2911,6 +2914,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => window.removeEventListener('popstate', onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 4 Dec: every open sheet is one Back layer too (no extra history step: the sheet effect above already has one),
+  // so phone Back closes whichever opened last (a sheet over the Reel player, or the player over a sheet).
+  useBackLayer(!!sheet, () => setSheet(null), { history: false });
 
   // ── Me tab (locked 10 Nov): my profile, Top 10 rank, someone else's profile, follow lists, activity
   const [meProfile, setMeProfile] = useState<V5Profile | null>(null);
@@ -3355,6 +3362,22 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       setGoPlayer((cur) => (cur && cur.reels === reels ? { ...cur, reels: reels.map((r) => ({ ...r, people: m.get(r.id) || r.people })) } : cur));
     }).catch(() => undefined);
   };
+  // 4 Dec (member report "Back closes the app"): screens on top of a tab are Back layers; Android Back (app) and browser Back close them first
+  useBackLayer(!!goPlayer, () => setGoPlayer(null));
+  useBackLayer(!!rrOpen, () => setRrOpen(null));
+  useBackLayer(!!kxMathFor, () => setKxMathFor(null));
+  useBackLayer(kxHow, () => setKxHow(false));
+  useBackLayer(!!kxCeleb, () => setKxCeleb(null));
+  useBackLayer(placeSearchOpen, () => setPlaceSearchOpen(false));
+  useBackLayer(shareWin, () => setShareWin(false));
+  // Android app: Back = newest layer → Feed → (on the Feed) "Press Back again to exit"
+  const toastRefBack = useRef<(m: string) => void>(() => undefined);
+  toastRefBack.current = (m: string) => showToast(L(m));
+  useEffect(() => initNativeBack(() => {
+    if (closeTop()) return true;
+    if (tabNowRef.current !== 'feed') { setTab('feed'); return true; }
+    return false;
+  }, () => toastRefBack.current('Press Back again to exit')), []);   // eslint-disable-line react-hooks/exhaustive-deps
   // ── Retention 10 (26 Nov): sheets and rows play Reels / open profiles through two window events (V5Ret10.tsx) ──
   const goOpenPlayerRef = useRef(goOpenPlayer); goOpenPlayerRef.current = goOpenPlayer;
   const openProfileR10 = useRef<(id: string) => void>(() => undefined);

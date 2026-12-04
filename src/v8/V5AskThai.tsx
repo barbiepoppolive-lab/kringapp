@@ -3,6 +3,7 @@
  * the full thread (best answer first) and the Ask sheet. Look copied from ask2/final.html screens 02–04.
  * No explainer text anywhere. Every visible word goes through L().
  */
+import { popHandled, useBackLayer } from './backStack';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './askThai.css';
 import './rv3ask.css';
@@ -592,8 +593,11 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
       else if (!pageOpen && pushed.current) { pushed.current = false; if (history.state && history.state.kr8 === 'ask') history.back(); }
     } catch { /* no history (embedded) */ }
   }, [pageOpen]);
+  // 4 Dec: the Android app's Back button closes the thread / Ask page through the shared Back stack (its history step stays above)
+  useBackLayer(pageOpen, () => { setThread(null); setCompose(false); }, { history: false });
   useEffect(() => {
-    const onPop = () => {
+    const onPop = (e: PopStateEvent) => {
+      if (popHandled(e)) return;
       if (pushed.current && !(history.state && history.state.kr8 === 'ask')) { pushed.current = false; setThread(null); setCompose(false); }
     };
     window.addEventListener('popstate', onPop);

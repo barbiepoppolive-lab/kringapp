@@ -297,6 +297,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'This Reel isn’t available any more.': 'รีลนี้ไม่มีแล้ว',
     'That place isn’t on Kring any more.': 'ร้านนี้ไม่อยู่ใน กริ๊ง! แล้ว',
     'Saved to Me': 'บันทึกไว้ในหน้าฉันแล้ว',
+    'Press Back again to exit': 'กดย้อนกลับอีกครั้งเพื่อออก',
     'Removed from Saved': 'นำออกจากที่บันทึกแล้ว',
     'By continuing you agree to the {0} and the {1}.': 'เมื่อดำเนินการต่อ ถือว่าคุณยอมรับ{0}และ{1}',
     'Terms': 'ข้อกำหนด',
