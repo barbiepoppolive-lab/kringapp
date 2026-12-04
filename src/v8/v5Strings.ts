@@ -502,7 +502,6 @@ export const V5_L: Record<string, Record<string, string>> = {
     'verified': 'ยืนยันแล้ว',
     'visiting': 'มาเที่ยว',
     '{0} and {1} others liked your Reel': '{0} และอีก {1} คนถูกใจรีลของคุณ',
-    '{0} and {1} other liked your Reel': '{0} และอีก {1} คนถูกใจรีลของคุณ',
     '{0} followers': 'ผู้ติดตาม {0}',
     '1 follower': 'ผู้ติดตาม 1',
     '{0} following': 'กำลังติดตาม {0}',
@@ -1199,6 +1198,8 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Join Kring': 'เข้าร่วมกริ๊ง!',
     'Photo': 'รูป',
     'This place isn’t on Kring any more.': 'สถานที่นี้ไม่อยู่บนกริ๊ง! แล้ว',
+    // 4 Dec (audit): "Ploy and 1 other" (singular), Thai reads the same
+    '{0} and {1} other liked your Reel': '{0} และอีก {1} คนถูกใจรีลของคุณ',
     // 4 Dec (founder 21:26): claimed-but-pending prizes, everywhere they show
     'Your prize is saved 🎉 Coupons arrive at weekly rewards time': 'บันทึกรางวัลของคุณแล้ว 🎉 คูปองจะส่งให้ตอนแจกรางวัลประจำสัปดาห์',
     'Your code is on the way': 'โค้ดกำลังมา',
