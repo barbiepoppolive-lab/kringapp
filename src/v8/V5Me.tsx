@@ -22,6 +22,7 @@ import { postAgo } from './postTime';
 import './meChip.css';
 import { ProfileBadges } from './badges';
 import { v5TripRings } from './v5Live';
+import { BackIcon } from './BoardArt';
 
 // ── pre-season (D-11NOV-G): the board ranks from day one; rewards start on kr8_settings.reward_start_at ──
 const LOCALE: Record<string, string> = { th: 'th-TH', zh: 'zh-CN', hi: 'hi-IN', ja: 'ja-JP', ko: 'ko-KR' };
@@ -786,14 +787,14 @@ export function ActivitySheet(props: { L: Tx; Lf: Txf; rows: V5Activity[] | null
     const thumb = a.poster_path && props.posters[a.poster_path];
     const text = a.kind === 'friend_verify' ? fvText(props.lang || 'en')
       : a.kind === 'follow' ? Lf('{0} started following you', a.actor_name || '')
-      : a.kind === 'like' ? (a.n > 1 ? Lf('{0} and {1} others liked your Reel', a.actor_name || '', String(a.n - 1)) : Lf('{0} liked your Reel', a.actor_name || ''))
+      : a.kind === 'like' ? (a.n > 1 ? Lf(a.n === 2 ? '{0} and {1} other liked your Reel' : '{0} and {1} others liked your Reel', a.actor_name || '', String(a.n - 1)) : Lf('{0} liked your Reel', a.actor_name || ''))
       // 0191: rank = 1 marks a reply to my comment
-      : a.kind === 'comment' && a.rank === 1 ? [a.n > 1 ? Lf('{0} and {1} others replied to your comment', a.actor_name || '', String(a.n - 1)) : Lf('{0} replied to your comment', a.actor_name || ''),
+      : a.kind === 'comment' && a.rank === 1 ? [a.n > 1 ? Lf(a.n === 2 ? '{0} and {1} other replied to your comment' : '{0} and {1} others replied to your comment', a.actor_name || '', String(a.n - 1)) : Lf('{0} replied to your comment', a.actor_name || ''),
           a.prize ? `“${a.prize}”` : ''].filter(Boolean).join(': ')
-      : a.kind === 'comment' ? [a.n > 1 ? Lf('{0} and {1} others commented on your Reel', a.actor_name || '', String(a.n - 1)) : Lf('{0} commented on your Reel', a.actor_name || ''),
+      : a.kind === 'comment' ? [a.n > 1 ? Lf(a.n === 2 ? '{0} and {1} other commented on your Reel' : '{0} and {1} others commented on your Reel', a.actor_name || '', String(a.n - 1)) : Lf('{0} commented on your Reel', a.actor_name || ''),
           a.prize ? `“${a.prize}”` : ''].filter(Boolean).join(': ')
       // m213: replies to my Ask BKK answer; the reply text travels in prize
-      : a.kind === 'ask_reply' ? [a.n > 1 ? Lf('{0} and {1} others replied to your answer in Ask BKK', a.actor_name || '', String(a.n - 1)) : Lf('{0} replied to your answer in Ask BKK', a.actor_name || ''),
+      : a.kind === 'ask_reply' ? [a.n > 1 ? Lf(a.n === 2 ? '{0} and {1} other replied to your answer in Ask BKK' : '{0} and {1} others replied to your answer in Ask BKK', a.actor_name || '', String(a.n - 1)) : Lf('{0} replied to your answer in Ask BKK', a.actor_name || ''),
           a.prize ? `“${a.prize}”` : ''].filter(Boolean).join(': ')
       : a.kind === 'gift' ? Lf('Your Reel is #{0} · {1}', String(a.rank || ''), a.prize || '')
       // audit P2-3: hidden by the team, with the reason (the prize column carries it)
@@ -820,7 +821,7 @@ export function ActivitySheet(props: { L: Tx; Lf: Txf; rows: V5Activity[] | null
   return (
     <div className="v8-sheet kme-sheet kme-full" id="sh-activity" role="dialog" aria-label={L('Activity')}>
       <div className="kme-ttl kme-pghd">
-        <button type="button" className="kme-bk" aria-label={L('Back')} onClick={props.onClose}>‹</button>
+        <button type="button" className="kme-bk" aria-label={L('Back')} onClick={props.onClose}><BackIcon /></button>
         <b>{L('Activity')}</b>
         {unread && rows.length ? <button type="button" className="kme-mark" id="activityMarkRead" onClick={() => { setSeen(rows[0].at); props.onMarkRead?.(); }}>{L('Mark all read')}</button> : null}
       </div>

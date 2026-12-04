@@ -3,6 +3,7 @@
  * Search = kr8_places first (EN / TH / other spellings + distance if the phone shares it), then the free Photon geocoder
  * (Bangkok box only). A picked Photon result is saved to kr8_places by kr8_add_place.
  */
+import { BackIcon } from './BoardArt';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './kx.css';
 import { cleanPlaceName, distM, fmtDist, fmtN, isMapsLink, KX_AREAS, mapsUrl, parseMapsCoords, togglePick } from './kxLogic';
@@ -161,7 +162,7 @@ export function PlaceSearchPage(props: { L: Tx; Lf: Txf; lang: string; picked: P
   return (
     <div className="kx-page kx-ps" id="kxPlaceSearch">
       <div className="kx-hdr">
-        <button type="button" className="kx-ib" aria-label={L('Back')} onClick={props.onBack}>‹</button>
+        <button type="button" className="kx-ib" aria-label={L('Back')} onClick={props.onBack}><BackIcon /></button>
         <h2>{L('Add place')}</h2>
         <button type="button" className="kx-lnk" id="kxPlaceDone" onClick={() => { rememberPlaces(picked); props.onDone(picked); }}>{L('Done')}</button>
       </div>
@@ -199,7 +200,7 @@ export function PlaceSearchPage(props: { L: Tx; Lf: Txf; lang: string; picked: P
       {adding ? (
         <div className="kx-newp" id="kxNewPlace" role="dialog" aria-label={L('New place')}>
           <div className="kx-newp-in">
-            <div className="kx-hdr"><button type="button" className="kx-ib" aria-label={L('Back')} onClick={() => setAdding(null)}>‹</button><h2>{L('New place')}</h2><span /></div>
+            <div className="kx-hdr"><button type="button" className="kx-ib" aria-label={L('Back')} onClick={() => setAdding(null)}><BackIcon /></button><h2>{L('New place')}</h2><span /></div>
             <label className="kx-nf"><span>{L('Place name')}</span>
               <input id="kxNewName" value={adding.name} maxLength={80} autoComplete="off" onChange={(e) => setAdding({ ...adding, name: e.target.value, err: '' })} /></label>
             <div className="kx-nf"><span>{L('Area')}</span>
@@ -268,7 +269,7 @@ export function SavedReelsPage(props: { L: Tx; Lf: Txf; rows: KxSavedReel[] | nu
   return (
     <div className="kx-page kx-sv" id="kxSaved">
       <div className="kx-hd2">
-        <button type="button" className="kx-bk" aria-label={L('Back')} onClick={props.onBack}>‹</button>
+        <button type="button" className="kx-bk" aria-label={L('Back')} onClick={props.onBack}><BackIcon /></button>
         <h1>{L('Saved Reels')}</h1>
         <span className="kx-bp" id="kxSavedCount">{props.rows === null ? '…' : rows.length === 1 ? L('1 Reel') : Lf('{0} Reels', fmtN(rows.length))}</span>
       </div>
@@ -336,7 +337,7 @@ export function PlacePage(props: { L: Tx; Lf: Txf; lang: string; id: string; onB
   }
   if (d === null) return wrap(
     <>
-      <div className="kx-hdr"><button type="button" className="kx-ib" aria-label={L('Back')} onClick={props.onBack}>‹</button></div>
+      <div className="kx-hdr"><button type="button" className="kx-ib" aria-label={L('Back')} onClick={props.onBack}><BackIcon /></button></div>
       <p className="kx-empty pad">{L('This place isn’t on Kring any more.')}</p>
     </>
   );
@@ -365,7 +366,7 @@ export function PlacePage(props: { L: Tx; Lf: Txf; lang: string; id: string; onB
     <>
       <div className={`kx-hero${hero ? '' : ' none'}`} style={hero ? { backgroundImage: `url('${hero}')` } : undefined} />
       <div className="kx-hdr over">
-        <button type="button" className="kx-ib" aria-label={L('Back')} onClick={props.onBack}>‹</button>
+        <button type="button" className="kx-ib" aria-label={L('Back')} onClick={props.onBack}><BackIcon /></button>
         <button type="button" className="kx-ib sm" aria-label={L('Share')} onClick={() => void share()}>➦</button>
       </div>
       <div className="kx-nmb">

@@ -3,6 +3,7 @@
  * TrueMoney full value on live), the gold ticket with the code + Copy + Open, history with NEW / USED, the live claims line, and the week-close result.
  * Rings are a score, never money: prizes are baht. Every prize and every code is decided by the server (kr8_close_week / kr8_claim_prize).
  */
+import { BackIcon } from './BoardArt';
 import { ComingSoon, PrizesBlock, useConn } from './V5Conn';
 import { RISING_NAME } from './risingName';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -110,7 +111,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   return (
     <div className="kx-page kx-rw" id="kxRewards">
       <div className="kx-hd2">
-        <button type="button" className="kx-bk" aria-label={L('Back')} onClick={props.onBack}>‹</button>
+        <button type="button" className="kx-bk" aria-label={L('Back')} onClick={props.onBack}><BackIcon /></button>
         <h1>{L('Rewards')}</h1>
         <button type="button" className="kx-soft" id="kxHistoryBtn" onClick={props.onHistory}>{L('History')}</button>
       </div>
@@ -132,7 +133,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
           return (
             <div className={`kx-pzc ${p.status}`} key={p.id} data-prize-id={p.id} data-status={p.status} data-kind={p.kind}>
               <span className="ic" aria-hidden="true">{p.kind === 'founding' ? '★' : p.kind === 'connectors' ? '🤝' : p.kind === 'weekly50' ? '⚡' : '🏆'}</span>
-              <span className="t">{prizeTitle(L, Lf, props.lang, p, true)}<small>{p.status === 'won' ? <b className="amt">{baht(p.amount)}</b> : c?.status === 'pending' ? L('Your code is on the way') : c ? brandAmt(L, c.brand, c.amount) : L('Claimed')}
+              <span className="t">{prizeTitle(L, Lf, props.lang, p, true)}<small>{p.status === 'won' ? <b className="amt">{baht(p.amount)}</b> : c?.status === 'pending' ? L('Your prize is saved 🎉 Coupons arrive at weekly rewards time') : c ? brandAmt(L, c.brand, c.amount) : L('Claimed')}
                 {p.kind !== 'founding' && p.week ? ` · ${weekLabel(props.lang, p.week)}` : ''}</small></span>
               {p.status === 'won' && p.opens_at && Date.parse(p.opens_at) > Date.now()
                 ? <span className="kx-wait" data-opens-at={p.opens_at}><TE th={`ตรวจผลอยู่ · เปิดรับ ${openTime('th', p.opens_at)}`} en={`Checking results · opens ${openTime('en', p.opens_at)}`} /></span>
@@ -220,7 +221,7 @@ export function ClaimPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewards
     return (
       <div className="kx-page kx-cl" id="kxClaim" data-step="face">
         <div className="kx-hd2">
-          <button type="button" className="kx-bk" aria-label={L('Back')} onClick={() => setStep('pick')}>‹</button>
+          <button type="button" className="kx-bk" aria-label={L('Back')} onClick={() => setStep('pick')}><BackIcon /></button>
           <h1 className="sm">{L('Claim')}</h1>
           <span style={{ width: 40 }} />
         </div>
@@ -231,7 +232,7 @@ export function ClaimPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewards
   return (
     <div className="kx-page kx-cl" id="kxClaim">
       <div className="kx-hd2">
-        <button type="button" className="kx-bk" aria-label={L('Back')} onClick={props.onBack}>‹</button>
+        <button type="button" className="kx-bk" aria-label={L('Back')} onClick={props.onBack}><BackIcon /></button>
         <h1 className="sm">{L('Claim')}</h1>
         <span style={{ width: 40 }} />
       </div>
@@ -346,7 +347,8 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
       ) : (
         <div className="kx-cd-none">
           <div className="kx-cd-h">{pending.length ? L('Your code is on the way') : L('History')}</div>
-          {pending.length ? <p className="kx-restock" id="kxRestock">{L('Your prize is safe. We’ll let you know here the moment your code is ready.')}</p> : null}
+          {/* 4 Dec (founder 21:26): one clear line so members stop asking where their coupon is; no amounts as fees, no dates */}
+          {pending.length ? <p className="kx-restock" id="kxRestock">{L('Your prize is saved 🎉 Coupons arrive at weekly rewards time')}</p> : null}
           {pending.length && props.needsVerify && props.onVerify ? (
             <div className="kx-verify-nudge" id="kxVerifyNudge">
               <p><TE th="ยืนยันใบหน้าเพื่อรับโค้ด ใช้เวลาไม่กี่วินาที" en="Verify your face to get your code. It takes a few seconds." /></p>
@@ -363,7 +365,7 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
             <div key={x.id} className={`kx-r${u ? ' dim' : ''}${x.id === c?.id ? ' sel' : ''}`} data-claim={x.id} data-status={x.status}>
               <button type="button" className="kx-r-main" onClick={() => x.code && setFocus(x.id)}>
                 <BrandLogo b={x.brand} size={42} />
-                <span className="n" data-chosen={x.brand}>{Lf('Claimed with {0} · {1}', BRAND_NAME[x.brand], baht(x.value ?? valueFor(x.brand, x.amount, tmPct(ringsRules(data?.rules)))))}<small>{prizeTitle(L, Lf, props.lang, x)} · {x.status === 'pending' ? L('Your code is on the way') : dayText(L, props.lang, x.assigned_at || x.created_at)}</small></span>
+                <span className="n" data-chosen={x.brand}>{Lf('Claimed with {0} · {1}', BRAND_NAME[x.brand], baht(x.value ?? valueFor(x.brand, x.amount, tmPct(ringsRules(data?.rules)))))}<small>{prizeTitle(L, Lf, props.lang, x)} · {x.status === 'pending' ? L('Your prize is saved 🎉 Coupons arrive at weekly rewards time') : dayText(L, props.lang, x.assigned_at || x.created_at)}</small></span>
               </button>
               {x.status === 'pending' ? <span className="kx-tg wait">{L('SOON')}</span> : (
                 <label className="kx-used" title={L('Mark as used')}>

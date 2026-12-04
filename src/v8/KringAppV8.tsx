@@ -257,6 +257,7 @@ import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type Htw
 import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as r10Err, extraStore, openHtw, poStore, r10Tx, reelOpeners, type R10Reel } from './ret10';
 import { DeletePostHost, delTx, openDelPost, type DelKind } from './delPost';
 import './glass.css';   // 20 Nov: light glass on every sheet; last so it wins
+import './appFix4dec.css';   // 4 Dec: signed-in visual audit fixes (after glass so they win)
 
 const V9_L: Record<string, Record<string, string>> = {
   th: {
@@ -2271,31 +2272,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return list.map((p, i) => [p, i] as const).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
   }, [pplRemoteNow, localFiltered, blockedIds]);
   const pplMoreLeft = pplRemoteNow ? Math.max(0, pplRemoteNow.ids ? pplRemoteNow.ids.length - (pplRemoteNow.at ?? 0) : pplRemoteNow.total - pplRemoteNow.list.length) : 0;
-  // 30 Nov: "196 people on Kring" = everyone listed for this viewer (no filters) + the viewer themself when they are a member
-  const [pplAllN, setPplAllN] = useState<number | null>(null);
-  useEffect(() => {
-    if (!live || tab !== 'people' || !(v5Card || adminView)) return;
-    let on = true;
-    void v5PeopleFind({}, 0, 1).then((r) => { if (on) setPplAllN(r.total + (v5Card ? 1 : 0)); }).catch(() => undefined);
-    return () => { on = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, tab, !!v5Card, adminView]);
-  // 2 Dec (founder): with any People filter on, the line under "People" shows how many match (the server's total for that filter),
-  // e.g. "122 women" for Show me = Women alone, "37 people match" when other filters are on; no filter = "{0} people on Kring" as before
-  const pplNearOn = pplNear && !!myArea;
-  const pplOtherOn = !!(filterOnline || fMore || fNew || fClips || pplNearOn || filterLang || filterInt || searchQuery.trim() || filterWho);
-  const pplFilterOn = !!showMe || pplOtherOn;
-  const pplCountLine = (() => {
-    if (!pplFilterOn) return pplAllN ? Lf('{0} people on Kring', pplAllN.toLocaleString('en-US')) : '';
-    if (!pplRemoteNow) return '';
-    const n = pplRemoteNow.total, s = n.toLocaleString('en-US'), one = n === 1;
-    if (showMe && !pplOtherOn) {
-      if (showMe === 'female') return Lf(one ? '{0} woman' : '{0} women', s);
-      if (showMe === 'male') return Lf(one ? '{0} man' : '{0} men', s);
-      return Lf('{0} kathoey', s);
-    }
-    return Lf(one ? '{0} person matches' : '{0} people match', s);
-  })();
+  // 4 Dec (founder audit): no member counts on screen at all (a small number downsells Kring). The header is just "People";
+  // the filters that are on are named in words in the "Women · Online now · Clear all" line (replaces the 30 Nov / 2 Dec counts).
   const pplEndRef = useRef<HTMLDivElement | null>(null);
   const pplLoadMore = () => {
     if (!pplRemoteNow || pplMoreBusy) return;
@@ -5601,7 +5579,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <div className="go-tabh rv-phead" style={{ padding: 0 }}>
               {/* revamp Phase 1 (ChatGPT): "People" + a search icon; segments; then Nearby / Language / Interests */}
               <div className="rv-ptop">
-                <h1 className="ppl-title" id="goPeopleTitle">{L('People')}{pplCountLine || pplFilterOn ? <small className="ppl-count" id="pplCount" data-filtered={pplFilterOn ? '1' : '0'} data-n={pplFilterOn ? (pplRemoteNow ? pplRemoteNow.total : '') : (pplAllN ?? '')}>{pplCountLine || '\u00a0'}</small> : null}</h1>
+                <h1 className="ppl-title" id="goPeopleTitle">{L('People')}</h1>
                 <button type="button" className={`rv-sic${pplSearchOpen || searchQuery ? ' on' : ''}`} id="pplSearchBtn" aria-label={L('Search')} aria-expanded={pplSearchOpen}
                   onClick={() => { setPplSearchOpen((o) => !o); if (pplSearchOpen) setSearchQuery(''); else setTimeout(() => document.getElementById('pplSearch')?.focus(), 30); }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -5638,10 +5616,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </div>
               {(pplSearchOpen || searchQuery) ? (
                 <div className="kot-sug" id="pplIntSug" key="sug">
-                  {pplIntSug.map(([k, n]) => (
+                  {pplIntSug.map(([k]) => (
                     <button type="button" key={k} data-int={k} className={filterInt === k ? 'on' : ''}
                       onClick={() => { setFilterInt(k); setSearchQuery(''); setPplSearchOpen(false); setPplPanel(''); }}>
-                      {`${INTEREST[k][0]} ${L(INTEREST[k][1])} · ${n}`}
+                      {`${INTEREST[k][0]} ${L(INTEREST[k][1])}`}
                     </button>
                   ))}
                 </div>
@@ -7585,6 +7563,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   <div
                     className="crow"
                     key={th.id}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } }}
                     onClick={() => {
                       setActiveThreadId(th.id);
                       setThreads((prev) =>
@@ -7759,7 +7740,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 onClick={() => setSheet('inbox')}
                 aria-label={L('Back to inbox')}
               >
-                ‹
+                {/* 4 Dec (audit): the same chevron as Chats / the board (the "‹" glyph looked squashed) */}
+                <svg className="th-bk" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
               </button>
               {(activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed ? (
                 <TwinChatHead lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} area={(a) => kxArea(lang, a, L)} />
@@ -8249,7 +8231,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <span>{L('I live here / Visiting')}</span><em>{v5Card.who === 'local' ? L('🏠 I live here') : L('✈ Visiting Bangkok')} ›</em>
               </div>
               <div className="srow" role="button" tabIndex={0} id="setInterests" onClick={() => setSheet('interests')}>
-                <span>{L('Interests')}</span><em>{(v5Card.interests || []).length} ›</em>
+                <span>{L('Interests')}</span><em>{(v5Card.interests || []).length ? (v5Card.interests || []).slice(0, 2).map((k) => (INTEREST[k] ? L(INTEREST[k][1]) : k)).join(' · ') + ((v5Card.interests || []).length > 2 ? ' …' : '') : L('Add interests')} ›</em>
               </div>
             </div>
             <div className="kme-grp">
@@ -8786,7 +8768,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               setKxClaimFocus({ id: r.claim_id, fresh: r.status === 'assigned' });
               setKxFly(true);
               if (r.status === 'assigned') triggerRingBurst();
-              else showToast(L('Your code is on the way'));
+              else showToast(L('Your prize is saved 🎉 Coupons arrive at weekly rewards time'));   // 4 Dec (founder 21:26)
               setSheet('claimed');
             }} />
         )}
@@ -8830,7 +8812,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 : { el: el.querySelector('[data-go="share"] .go-rbi'), text: L('Share to IG, TikTok or Facebook. Each person who opens the link = +5 Rings.') })), 700);
             }} />
         )}
-        {coachSpot && live && <GoCoach L={L} spot={coachSpot} onDone={() => { coachMark(coachRef.current, coachSpot.key as CoachKey, !!v5Uid && !!v5Card); setCoachSpot(null); }} />}
+        {/* 4 Dec (audit): a coach tip never sits on top of an open sheet (Comments, Share…) or the full-screen player */}
+        {coachSpot && live && !sheet && !goPlayer && <GoCoach L={L} spot={coachSpot} onDone={() => { coachMark(coachRef.current, coachSpot.key as CoachKey, !!v5Uid && !!v5Card); setCoachSpot(null); }} />}
         {meTasks && live && v5Card && !sheet && (
           <TasksFromMe lang={lang} onClose={() => setMeTasks(false)}
             onAsk={(q) => { setMeTasks(false); setTab('feed'); setAskOpenThread(q); pickFeedMode('ask'); }}

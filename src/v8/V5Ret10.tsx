@@ -728,6 +728,8 @@ export function usePhotos(user: string | null | undefined): MemberPhoto[] {
   return user ? v || [] : [];
 }
 export const PHOTO_VIEW = 'kr8:r10-photoview';
+/** 4 Dec (audit): a photo's caption in the reader's app language too, like Reel captions (kr8-ask-translate, kind r); original until ready */
+function PvCap(props: { id: string; text: string; skip?: boolean }) { return <>{useAskTr('r', props.id, props.text, props.skip) || props.text}</>; }
 export function PhotoViewer(props: { lang: string; onComment?: (postId: string) => void; toast?: (m: string) => void }) {
   const tx = r10Tx(props.lang);
   const [p, setP] = useState<(MemberPhoto & { mine?: boolean; user?: string | null }) | null>(null);
@@ -774,7 +776,7 @@ export function PhotoViewer(props: { lang: string; onComment?: (postId: string) 
         <button type="button" id="r10PvSave" className={p.saved ? 'on' : ''} aria-pressed={!!p.saved} aria-label={p.saved ? tx.pvSaved : tx.pvSave} onClick={() => void save()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z" /></svg></button>
       </div>
-      {p.body ? <p className="r10-sub">{p.body}</p> : null}
+      {p.body ? <p className="r10-sub"><PvCap id={p.id} text={p.body} skip={!!p.mine} /></p> : null}
       {p.mine && !p.feed ? <p className="r10-note">{tx.poTag}</p> : null}
       {p.mine && p.reason ? <div className="r10-why"><small>{tx.poWhy}</small><b>{t}</b><span>{tip}</span></div> : null}
     </Sheet>

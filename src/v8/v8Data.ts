@@ -274,7 +274,20 @@ export function weatherText(w: V8Weather, L: (en: string) => string, Lf: (en: st
   };
 }
 
+/** 4 Dec (audit): Open-Meteo answered 429 (too many requests) on every load. One call per phone per 30 min: the last good answer is kept
+ *  in localStorage (try/catch: private mode just fetches), and after a refusal the phone waits 10 min before asking again. */
+const WX_KEY = 'kr8_wx_cache', WX_TTL = 30 * 60_000, WX_RETRY = 10 * 60_000;
+function wxRead(): { t: number; d?: V8Weather; fail?: number } | null { try { return JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch { return null; } }
+function wxWrite(v: { t: number; d?: V8Weather; fail?: number }) { try { localStorage.setItem(WX_KEY, JSON.stringify(v)); } catch { /* private mode */ } }
 export async function fetchBangkokWeather(): Promise<V8Weather> {
+  const c = wxRead(), now = Date.now();
+  if (c && c.d && now - c.t < WX_TTL) return c.d;
+  if (c && c.fail && now - c.fail < WX_RETRY) return c.d || DEFAULT_WEATHER;
+  const w = await fetchBangkokWeatherLive();
+  if (w.source === 'open-meteo') wxWrite({ t: now, d: w }); else wxWrite({ t: c?.t || 0, d: c?.d, fail: now });
+  return w.source === 'open-meteo' ? w : c?.d || w;
+}
+async function fetchBangkokWeatherLive(): Promise<V8Weather> {
   try {
     const url =
       'https://api.open-meteo.com/v1/forecast?latitude=13.7563&longitude=100.5018&current=temperature_2m,apparent_temperature,precipitation,weather_code&hourly=precipitation_probability&timezone=Asia%2FBangkok&forecast_days=1';

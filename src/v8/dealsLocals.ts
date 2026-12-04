@@ -58,14 +58,26 @@ export interface Air { pm: number; src: 'air4thai' | 'model'; at: string }
 /** Air4Thai (official stations) was tried from the browser on 3 Dec 2026: blocked (no CORS header, and its TLS certificate is for air4thai.net,
  *  so browsers refuse it). Until Kring proxies it server-side we use Open-Meteo's CAMS model for central Bangkok (CORS open), else the static
  *  "check before you go" card. 'air4thai' stays a valid source for the day a proxy exists. */
+/** 4 Dec (app audit, minimal change shared with the Deals helper): the call was refused on every load (429 without CORS headers shows as a
+ *  CORS error). One call per phone per hour: the last good reading is kept (localStorage, try/catch), and after a refusal the phone waits
+ *  15 min before asking again, showing the last reading (if any) or the static card meanwhile. */
+const AIR_KEY = 'kr8_air_cache';
 export async function fetchAir(signal?: AbortSignal): Promise<Air | null> {
+  let c: { t: number; a: Air | null; fail?: number } | null = null;
+  try { c = JSON.parse(localStorage.getItem(AIR_KEY) || 'null'); } catch { c = null; }
+  const now = Date.now(), keep = (v: { t: number; a: Air | null; fail?: number }) => { try { localStorage.setItem(AIR_KEY, JSON.stringify(v)); } catch { /* private */ } };
+  if (c && c.a && now - c.t < 60 * 60_000) return c.a;
+  if (c && c.fail && now - c.fail < 15 * 60_000) return c.a && now - c.t < 6 * 3600_000 ? c.a : null;
   try {
     const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.7466&longitude=100.5393&current=pm2_5&timezone=Asia%2FBangkok', { signal });
-    const j = await r.json() as { current?: { time?: string; pm2_5?: number } };
-    const v = Number(j?.current?.pm2_5);
-    if (Number.isFinite(v) && v >= 0) return { pm: Math.round(v), src: 'model', at: j.current?.time || '' };
-  } catch { /* offline: static "check before you go" */ }
-  return null;
+    if (r.ok) {
+      const j = await r.json() as { current?: { time?: string; pm2_5?: number } };
+      const v = Number(j?.current?.pm2_5);
+      if (Number.isFinite(v) && v >= 0) { const a: Air = { pm: Math.round(v), src: 'model', at: j.current?.time || '' }; keep({ t: now, a }); return a; }
+    }
+  } catch (e) { if ((e as { name?: string })?.name === 'AbortError') return null; /* offline / refused: static "check before you go" */ }
+  keep({ t: c?.t || 0, a: c?.a || null, fail: now });
+  return c?.a && now - c.t < 6 * 3600_000 ? c.a : null;
 }
 
 /* ---------- 5. this week in Bangkok ---------- */
