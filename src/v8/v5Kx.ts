@@ -275,6 +275,8 @@ export interface KxConnFriend { user_id: string; pv: string | null; first_name: 
 export interface KxConnMe {
   on: boolean; week_start: string; ends_at: string; prizes: number[]; min_active: number; min_rings: number; task_days: number;
   friend_face: number; friend_post: number; friend_week_max: number;
+  /** m305: the new friend rule (face check + back on another day) from rule_v2_from; return_days = 2 (join day + one more) */
+  return_days?: number; rule_v2_from?: string; rule_v2?: boolean;
   rows: KxConnRow[];
   me: { rank: number | null; n: number; qualified: boolean; rings: number; above: { rank: number; n: number } | null; friend_rings: number; paid_partner: boolean };
   friends: KxConnFriend[]; brought: number;

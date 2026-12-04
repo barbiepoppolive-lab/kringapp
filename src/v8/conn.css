@@ -22,6 +22,9 @@
 .v8-app-root .cn-need.sm { display: block; margin: 2px auto 0; font-size: 0.6rem; padding: 3px 7px; white-space: normal; text-align: center; }
 .v8-app-root .cn-line span { white-space: normal; text-align: center; }
 .v8-app-root .cn-def { margin: 14px 22px 0; text-align: center; font: 700 0.86rem/1.4 var(--kx-j); color: rgba(255,255,255,.9); }
+/* m305: one-line note until Mon 7 Dec 00:00 Bangkok (the new Connectors friend rule) */
+.v8-app-root .cn-new { margin: 8px 22px 0; text-align: center; font: 700 0.8rem/1.35 var(--kx-j); color: #ffb3e6; }
+.v8-app-root .cn-sh .cn-new { margin: 2px 0 10px; text-align: left; }
 .v8-app-root .cn-empty { margin: 26px 22px 0; padding: 20px; border-radius: 20px; text-align: center; background: rgba(10,8,24,.5); color: rgba(255,255,255,.85); font: 700 0.95rem/1.45 var(--kx-j); }
 .v8-app-root .cn-empty p { margin: 0 0 14px; }
 .v8-app-root .cn-wait { display: flex; gap: 10px; justify-content: center; padding: 60px 0; }

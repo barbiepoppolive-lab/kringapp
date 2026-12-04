@@ -1,5 +1,6 @@
 import { ConnMathCard, useConn } from './V5Conn';
 import { RISING_NAME } from './risingName';
+import { connRuleV2 } from './connRule';
 import { useAskTr } from './askTr';
 /**
  * Retention 10 (26 Nov 2026) — the screens. Founder-approved mock canvas, built light: dark glass like the tasks sheet and the
@@ -968,14 +969,17 @@ const RX = {
     chatT: 'Chats and comments', chatS: 'Comment on your Reel +{0} · vote twin or Reel reply answered +{1} each · faces shown +{2} · max {3} chats a day',
     chat1: 'Vote in today’s This or That, then say hi to a vote twin', chat2: 'Or reply to a Reel you like with a sticker',
     chat3: 'When they answer, you both get +{0} (once per person, up to {1} chats a day). Vote twins get +{2} each when faces show',
-    connT: 'Kring Connectors', connS: 'Most active friends this week · top 4 win · {0} active friends + {1} Rings to qualify' },
+    connT: 'Kring Connectors', connS: 'Most active friends this week · top 4 win · {0} active friends + {1} Rings to qualify',
+    // m305: from Mon 7 Dec 00:00 Bangkok
+    connS2: 'A friend counts when they pass the face check and come back on another day · top 4 win · {0} friends + {1} Rings to qualify' },
   th: { reelT: 'รีลประจำวัน', reelS: 'มีคุณอยู่ในรีล +{0} · วิว +{1} · นับวันละ 1 รีล', photoT: 'รูป', photoS: 'รูป +{0} · รูปประจำวัน +{1}',
     askT: 'ตอบ ถาม BKK', askS: 'คำถามวันนี้ +{0} · คำตอบเด็ด +{1} ตอน 2 ทุ่ม', voteT: 'อันไหนดี', voteS: 'โหวตวันละครั้ง +{0}',
     tasksS: 'ดู 3 คลิป +{0} · ครบทุกอย่าง +{1} · สูงสุดวันละ {2}', likeT: 'ไลก์ เซฟ และคนเปิดลิงก์', likeS: 'ไลก์ +{0} · เซฟ +{1} · คนเปิดลิงก์ของคุณ +{2} · นักท่องเที่ยวนับ ×{3}',
     chatT: 'แชตและคอมเมนต์', chatS: 'คอมเมนต์ในรีลของคุณ +{0} · แฝดโหวตหรือรีลที่คุณตอบ ตอบกลับมา +{1} ทั้งคู่ · เปิดหน้า +{2} · วันละไม่เกิน {3} แชต',
     chat1: 'โหวต อันไหนดี วันนี้ แล้วทักแฝดโหวต', chat2: 'หรือตอบรีลที่ชอบด้วยสติกเกอร์',
     chat3: 'พอเขาตอบกลับ ได้ +{0} ทั้งคู่ (คนละครั้ง วันละไม่เกิน {1} แชต) แฝดโหวตได้ +{2} ทั้งคู่ตอนเปิดหน้า',
-    connT: 'คอนเนคเตอร์', connS: 'เพื่อนที่ใช้งานจริงมากสุดในสัปดาห์ · 4 อันดับแรกได้รางวัล · ต้องมีเพื่อน {0} คน + {1} ริง' },
+    connT: 'คอนเนคเตอร์', connS: 'เพื่อนที่ใช้งานจริงมากสุดในสัปดาห์ · 4 อันดับแรกได้รางวัล · ต้องมีเพื่อน {0} คน + {1} ริง',
+    connS2: 'เพื่อนจะนับเมื่อสแกนหน้าผ่าน และกลับมาเปิดกริ๊ง!อีกวัน · 4 อันดับแรกได้รางวัล · ต้องมีเพื่อน {0} คน + {1} ริง' },
 };
 const HTW = {
   en: { title: 'How to win', upTo: 'Up to', aWeek: 'a week',
@@ -990,7 +994,8 @@ const HTW = {
     askT: 'Ask BKK awards', askS: 'Most helpful or Funniest at 8pm',
     ask1: 'Answer today’s Ask BKK question with a real tip', ask2: 'At 8pm the most helpful and the funniest answers win +{0} each', ask3: 'Up to {0} awards a week', askGo: 'Answer today’s question',
     invT: 'Bring a friend', invS: '+{0} at the face check · +{1} at their first post · up to {2} friends a week',
-    inv1: 'Tap Invite a friend to share your personal link', inv2: 'Your friend signs up and does the 10-second face check: +{0}. Their first post: +{1} more', inv3: 'Up to {0} friends a week count on the weekly board. Active friends also count on Connectors', invGo: 'Invite a friend', invFine: 'Second accounts, look-alike faces and paid campaign links don’t count',
+    inv1: 'Tap Invite a friend to share your personal link', inv2: 'Your friend signs up and does the 10-second face check: +{0}. Their first post: +{1} more', inv3: 'Up to {0} friends a week count on the weekly board. Active friends also count on Connectors',
+    inv3v2: 'Up to {0} friends a week count on the weekly board. On Connectors a friend counts when they pass the face check and come back on another day', invGo: 'Invite a friend', invFine: 'Second accounts, look-alike faces and paid campaign links don’t count',
     w50T: RISING_NAME.en, w50S: 'New members: the first {0} to reach {1} Rings this week get a ฿{2} Grab code', w501: 'For members who joined Kring this week: reach {0} Rings in your first week (all Rings count)', w502: 'The first {0} new members to get there each win a ฿{1} Grab code', w503: 'Your prize shows in Rewards within about 5 minutes', w50Go: 'See the race',
     tabW: 'Weekly board', tabC: 'Connectors',
     shT: 'Share your post', shS: 'Each person who opens your link +{0} · likes +{1} · saves +{2} · travellers ×{3}',
@@ -1009,7 +1014,8 @@ const HTW = {
     askT: 'รางวัล ถาม BKK', askS: 'คำตอบมีประโยชน์ที่สุดหรือฮาที่สุด ประกาศ 2 ทุ่ม',
     ask1: 'ตอบคำถาม ถาม BKK ของวันนี้ด้วยทริคที่ใช้ได้จริง', ask2: 'ตอน 2 ทุ่ม คำตอบที่มีประโยชน์ที่สุดและฮาที่สุดได้ +{0}', ask3: 'ได้สูงสุด {0} รางวัลต่อสัปดาห์', askGo: 'ตอบคำถามวันนี้',
     invT: 'ชวนเพื่อนมาเล่น', invS: '+{0} ตอนสแกนหน้าผ่าน · +{1} ตอนโพสต์แรก · สูงสุด {2} คนต่อสัปดาห์',
-    inv1: 'กด ชวนเพื่อน เพื่อแชร์ลิงก์ส่วนตัวของคุณ', inv2: 'เพื่อนสมัครและสแกนใบหน้า 10 วินาที ได้ +{0} โพสต์แรกของเพื่อนได้อีก +{1}', inv3: 'บอร์ดรายสัปดาห์นับได้สูงสุด {0} คนต่อสัปดาห์ เพื่อนที่ใช้งานจริงนับบนบอร์ดคอนเนคเตอร์ด้วย', invGo: 'ชวนเพื่อน', invFine: 'บัญชีที่สอง หน้าที่คล้ายกัน และลิงก์จากแคมเปญที่จ้างไม่นับ',
+    inv1: 'กด ชวนเพื่อน เพื่อแชร์ลิงก์ส่วนตัวของคุณ', inv2: 'เพื่อนสมัครและสแกนใบหน้า 10 วินาที ได้ +{0} โพสต์แรกของเพื่อนได้อีก +{1}', inv3: 'บอร์ดรายสัปดาห์นับได้สูงสุด {0} คนต่อสัปดาห์ เพื่อนที่ใช้งานจริงนับบนบอร์ดคอนเนคเตอร์ด้วย',
+    inv3v2: 'บอร์ดรายสัปดาห์นับได้สูงสุด {0} คนต่อสัปดาห์ บนบอร์ดคอนเนคเตอร์ เพื่อนจะนับเมื่อสแกนหน้าผ่าน และกลับมาเปิดกริ๊ง!อีกวัน', invGo: 'ชวนเพื่อน', invFine: 'บัญชีที่สอง หน้าที่คล้ายกัน และลิงก์จากแคมเปญที่จ้างไม่นับ',
     w50T: RISING_NAME.th, w50S: 'สมาชิกใหม่ {0} คนแรกที่ถึง {1} ริงในสัปดาห์นี้ รับโค้ด Grab ฿{2}', w501: 'สำหรับสมาชิกที่สมัครกริ๊ง!สัปดาห์นี้: เก็บให้ถึง {0} ริงในสัปดาห์แรก (ริงทุกแบบนับหมด)', w502: 'สมาชิกใหม่ {0} คนแรกที่ถึง ได้โค้ด Grab ฿{1} คนละ 1 โค้ด', w503: 'รางวัลขึ้นในหน้ารางวัลภายในประมาณ 5 นาที', w50Go: 'ดูการแข่ง',
     tabW: 'บอร์ดรายสัปดาห์', tabC: 'คอนเนคเตอร์',
     shT: 'แชร์โพสต์ของคุณ', shS: 'คนเปิดลิงก์ของคุณ คนละ +{0} · ไลก์ +{1} · เซฟ +{2} · นักท่องเที่ยว ×{3}',
@@ -1053,6 +1059,7 @@ export function HowToWinSheet(props: { lang: string; uid: string | null; latestR
   const b = [c('daily_top_1', 10), c('daily_top_2', 6), c('daily_top_3', 3), c('daily_climb', 5)];
   const share: { a: HtwAct; label: string } = props.latestReel ? { a: 'share', label: t.shGo } : photos.length ? { a: 'reel', label: t.shReel } : { a: 'photo', label: t.shFirst };
   const rx = RX[lang], g = GO_TX[lang];
+  const v2 = connRuleV2();   // m305: the new Connectors friend rule from Mon 7 Dec 00:00 Bangkok
   void share;
   const rows: { k: string; ic: string; tt: string; s: string; v: string; u: string; steps: string[]; go: string; act: HtwAct; arg?: string | null; fine?: string }[] = [
     { k: 'reel', ic: '🎬', tt: rx.reelT, s: fmt(rx.reelS, c('task_post', 5), c('task_photo', 3)), v: `+${c('task_post', 5)}`, u: t.perDay, steps: [], go: g.reel, act: 'reel' },
@@ -1065,13 +1072,13 @@ export function HowToWinSheet(props: { lang: string; uid: string | null; latestR
       steps: [t.sh1, fmt(t.sh2, open, cap), fmt(t.sh3, c('like', 1), c('save', 3), c('traveller_mult', 2))], go: g.feed, act: 'feed' },
     { k: 'chats', ic: '💬', tt: rx.chatT, s: fmt(rx.chatS, c('comment', 2), c('hello_reply', 2), c('twin_reveal', 3), c('hello_reply_day_cap', 3)), v: `+${c('hello_reply', 2)}`, u: t.each,
       steps: [rx.chat1, rx.chat2, fmt(rx.chat3, c('hello_reply', 2), c('hello_reply_day_cap', 3), c('twin_reveal', 3))], go: g.vote, act: 'vote' },
-    { k: 'conn', ic: '🤝', tt: rx.connT, s: fmt(rx.connS, c('conn_min_active', 3), c('conn_min_rings', 25)), v: '#1–4', u: t.perWeek, steps: [], go: g.conn, act: 'conn' },
+    { k: 'conn', ic: '🤝', tt: rx.connT, s: fmt(v2 ? rx.connS2 : rx.connS, c('conn_min_active', 3), c('conn_min_rings', 25)), v: '#1–4', u: t.perWeek, steps: [], go: g.conn, act: 'conn' },
     { k: 'top', ic: '🌙', tt: t.topT, s: fmt(t.topS, b[0], b[1], b[2], b[3]), v: `+${b[0]}`, u: t.perDay,
       steps: [t.top1, fmt(t.top2, b[0], b[1], b[2], b[3]), fmt(t.top3, c('daily_top_min', 10))], go: g.weekly, act: 'weekly' },
     { k: 'ask', ic: '🏅', tt: t.askT, s: t.askS, v: `+${c('ask_award', 5) * c('ask_award_week_max', 2)}`, u: t.perWeek,
       steps: [t.ask1, fmt(t.ask2, c('ask_award', 5)), fmt(t.ask3, c('ask_award_week_max', 2))], go: g.ask, act: 'ask', arg: askQ },
     { k: 'friend', ic: '👯', tt: t.invT, s: fmt(t.invS, c('invite', 10), c('friend_post', 10), c('friend_week_max', 5)), v: `+${c('invite', 10) + c('friend_post', 10)}`, u: t.each,
-      steps: [t.inv1, fmt(t.inv2, c('invite', 10), c('friend_post', 10)), fmt(t.inv3, c('friend_week_max', 5))], go: g.invite, act: 'invite', fine: t.invFine },
+      steps: [t.inv1, fmt(t.inv2, c('invite', 10), c('friend_post', 10)), fmt(v2 ? t.inv3v2 : t.inv3, c('friend_week_max', 5))], go: g.invite, act: 'invite', fine: t.invFine },
     { k: 'w50', ic: '⚡', tt: t.w50T, s: fmt(t.w50S, c('w50_slots', 10), c('w50_rings', 50), c('w50_thb', 50)), v: String(c('w50_rings', 50)), u: t.perWeek,
       steps: [fmt(t.w501, c('w50_rings', 50)), fmt(t.w502, c('w50_slots', 10), c('w50_thb', 50)), t.w503], go: g.rising, act: 'rising' },
   ];

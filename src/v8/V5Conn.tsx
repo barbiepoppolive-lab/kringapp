@@ -11,21 +11,29 @@ import { fmtN } from './kxLogic';
 import { Crown, Medal, PlusIcon, type Tone } from './BoardArt';
 import { LineLogo } from './V5Sheets';
 import { RISING_NAME } from './risingName';
+import { connRuleV2, connV2Tx } from './connRule';
 
 const baht = (n: number) => `฿${fmtN(n)}`;
 /** The third board's name in ONE place (the founder may rename it). */
 export { RISING_NAME, risingName } from './risingName';
 const isTh = (lang: string) => lang === 'th';
 
-/** All rules v3 copy, Thai and English (founder-picked screens 01-13). */
-export function connTx(lang: string) {
+/** m305: is the new friend rule (face check + back on another day) in force for this data? */
+export const connV2 = (d?: KxConnMe | null, now: number = Date.now()): boolean => connRuleV2(now, d?.rule_v2_from);
+/** the "x/of days" goal for a pending friend: 3 task days (old rule) or 2 open days (m305 rule, join day + one more) */
+export const connOf = (d?: KxConnMe | null, v2: boolean = connV2(d)): number => (v2 ? d?.return_days ?? 2 : d?.task_days ?? 3);
+
+/** All rules v3 copy, Thai and English (founder-picked screens 01-13). m305: v2 = the new friend rule from Mon 7 Dec 00:00 Bangkok. */
+export function connTx(lang: string, v2: boolean = connRuleV2()) {
   const th = isTh(lang);
+  const V = connV2Tx(lang);
   return th ? {
     weekly: 'รายสัปดาห์', conn: 'คอนเนคเตอร์', connLong: 'คอนเนคเตอร์แห่งสัปดาห์', connShort: 'คอนเนคเตอร์',
     friends: (n: number) => `${fmtN(n)} เพื่อน`, active: (n: number) => `เพื่อนที่ใช้งานจริง ${fmtN(n)} คน`,
     prizeLine: (a: number, r: number) => `เส้นรับรางวัล · เพื่อนใช้งานจริง ${a} คน + ${r} ริง`,
     needs: (r: number, has: number) => `ขาดอีก ${Math.max(1, r - has)} ริง (มี ${has})`,
-    def: (d: number) => `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน`,
+    def: (d: number) => (v2 ? 'เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + กลับมาเปิดกริ๊ง!อีกวัน' : `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน`),
+    news: v2 ? '' : V.news,
     pinTop: (n: number) => `คุณอยู่อันดับ 1 · ${fmtN(n)} เพื่อน`,
     pin: (rk: number, n: number, more: number, to: number) => `คุณอยู่อันดับ ${rk} · ${fmtN(n)} เพื่อน · อีก ${fmtN(more)} ถึงอันดับ ${to}`,
     pinNone: 'ยังไม่มีเพื่อนที่ใช้งานจริง · ชวนคนแรกเลย',
@@ -40,7 +48,8 @@ export function connTx(lang: string) {
     youLine: (n: number, rk: number | null) => `คุณ · ${fmtN(n)} เพื่อน${rk ? ` · อันดับ ${rk}` : ''}`,
     steps: (d: number, a: number, r: number, f: number, p: number, mx: number) => [
       'แชร์ลิงก์ส่วนตัวของคุณ กด ชวนเพื่อน',
-      `เพื่อนสมัคร สแกนหน้าผ่าน และทำภารกิจรายวันครบ ${d} วันในสัปดาห์แรก ก็นับเป็นเพื่อนที่ใช้งานจริงแล้ว`,
+      v2 ? 'เพื่อนสมัครและสแกนหน้าผ่าน แล้วกลับมาเปิดกริ๊ง!อีกวัน (ภายใน 7 วันแรก) ก็นับเป็นเพื่อนที่ใช้งานจริงแล้ว'
+        : `เพื่อนสมัคร สแกนหน้าผ่าน และทำภารกิจรายวันครบ ${d} วันในสัปดาห์แรก ก็นับเป็นเพื่อนที่ใช้งานจริงแล้ว`,
       `ต้องมีเพื่อนที่ใช้งานจริงอย่างน้อย ${a} คน และริงของตัวเองอย่างน้อย ${r} ริงในสัปดาห์นี้`,
       `เพื่อนช่วยเพิ่มริงด้วย: +${f} ตอนสแกนหน้าผ่าน +${p} ตอนโพสต์แรก นับได้สูงสุด ${mx} คนต่อสัปดาห์`,
       'คะแนนเท่ากัน? ใครถึงก่อนชนะ ลิงก์จากแคมเปญที่จ้างไม่นับ'],
@@ -54,7 +63,7 @@ export function connTx(lang: string) {
     tip: 'แชร์ในกลุ่ม Facebook ได้ผลสุด (มหาลัย · ย่านบ้าน · กลุ่มงานอดิเรก)', copy: 'คัดลอก', myReel: 'รีลของฉัน +5', igStory: 'สตอรี่ IG',
     prizes: 'รางวัล', total: (t: number, w: number) => `รวม ${baht(t)} · ${w} รางวัล`, weeklyTop: (n: number) => `รายสัปดาห์ · ${n} อันดับ`, connTop: 'คอนเนคเตอร์ · 4 อันดับ',
     weeklyNote: (f: number) => `ที่นั่งรางวัลต้องมี ${f} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
-    connNote: (d: number, a: number, r: number) => `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ ${d} วัน ต้องมี ${a} คน + ริงของตัวเอง ${r} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
+    connNote: (d: number, a: number, r: number) => `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ${v2 ? 'กลับมาเปิดกริ๊ง!อีกวัน' : `ทำภารกิจรายวันครบ ${d} วัน`} ต้องมี ${a} คน + ริงของตัวเอง ${r} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
     w50Card: (a: number) => `${RISING_NAME.th} · โค้ด Grab ${baht(a)}`, w50Sub: (n: number, t: number, left: number) => `สมาชิกใหม่ ${n} คนแรกที่ถึง ${t} ริงในสัปดาห์นี้ · เหลือ ${left} จาก ${n}`,
     w50Got: 'คุณได้แล้ว! กดรับโค้ดด้านบน',
     soon: 'เร็วๆ นี้', cafeT: 'Kring Cafés', cafeS: 'ถ่ายรูปกับสติกเกอร์กริ๊ง รับริงเพิ่ม', nightT: 'Kring Night for Two', nightS: 'ค่ำคืนพิเศษสำหรับสองคน ให้ผู้ชนะอันดับต้นๆ',
@@ -72,7 +81,8 @@ export function connTx(lang: string) {
     friends: (n: number) => (n === 1 ? '1 friend' : `${fmtN(n)} friends`), active: (n: number) => (n === 1 ? '1 active friend' : `${fmtN(n)} active friends`),
     prizeLine: (a: number, r: number) => `Prize line · ${a} active friends + ${r} Rings`,
     needs: (r: number, has: number) => `needs ${r} Rings · has ${has}`,
-    def: (d: number) => `Active friend = joined via your link + passed face scan + did daily tasks on ${d} days`,
+    def: (d: number) => (v2 ? 'Active friend = joined via your link + passed the face check + came back on another day' : `Active friend = joined via your link + passed face scan + did daily tasks on ${d} days`),
+    news: v2 ? '' : V.news,
     pinTop: (n: number) => `You’re #1 · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`}`,
     pin: (rk: number, n: number, more: number, to: number) => `You’re #${rk} · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`} · ${more} more to #${to}`,
     pinNone: 'No active friends yet · invite your first',
@@ -87,7 +97,8 @@ export function connTx(lang: string) {
     youLine: (n: number, rk: number | null) => `You · ${n === 1 ? '1 friend' : `${fmtN(n)} friends`}${rk ? ` · #${rk}` : ''}`,
     steps: (d: number, a: number, r: number, f: number, p: number, mx: number) => [
       'Share your personal link. Tap Invite a friend.',
-      `Your friend joins, passes the face scan and does daily tasks on ${d} days in their first week. Now they’re an active friend.`,
+      v2 ? 'Your friend joins and passes the face check. When they come back on another day (in their first 7 days), they’re an active friend.'
+        : `Your friend joins, passes the face scan and does daily tasks on ${d} days in their first week. Now they’re an active friend.`,
       `Win with at least ${a} active friends and ${r} of your own Rings this week.`,
       `Friends add Rings too: +${f} at the face check, +${p} at their first post. Up to ${mx} friends a week.`,
       'Tie? First to get there wins. Paid campaign links don’t count.'],
@@ -101,7 +112,7 @@ export function connTx(lang: string) {
     tip: 'Facebook groups work best (uni · your area · hobby groups)', copy: 'Copy', myReel: 'My Reel +5', igStory: 'IG Story',
     prizes: 'Prizes', total: (t: number, w: number) => `Total ${baht(t)} · ${w} winners`, weeklyTop: (n: number) => `Weekly · top ${n}`, connTop: 'Connectors · top 4',
     weeklyNote: (f: number) => `A prize seat needs ${f} Rings. Ties: first to reach wins.`,
-    connNote: (d: number, a: number, r: number) => `Active friend = joined via your link + passed face scan + did daily tasks on ${d} days. Need ${a} + ${r} Rings of your own. Ties: first to reach wins.`,
+    connNote: (d: number, a: number, r: number) => `Active friend = joined via your link + passed face scan + ${v2 ? 'came back on another day' : `did daily tasks on ${d} days`}. Need ${a} + ${r} Rings of your own. Ties: first to reach wins.`,
     w50Card: (a: number) => `${RISING_NAME.en} · ${baht(a)} Grab code`, w50Sub: (n: number, t: number, left: number) => `First ${n} new members to reach ${t} Rings this week · ${left} of ${n} left`,
     w50Got: 'You got it! Claim your code above',
     soon: 'Coming soon', cafeT: 'Kring Cafés', cafeS: 'Photo + Kring sticker = extra Rings', nightT: 'Kring Night for Two', nightS: 'A treat for two, for top winners',
@@ -191,7 +202,7 @@ export function connPin(lang: string, d: KxConnMe | null): string {
 const TONE: Record<number, Tone> = { 1: 'gold', 2: 'blue', 3: 'rose' };
 export function ConnBoard(props: { lang: string; d: KxConnMe | null; onPerson: (id: string) => void; onInvite: () => void }) {
   const { lang, d } = props;
-  const T = connTx(lang);
+  const T = connTx(lang, connV2(d));
   useBoardPhotosVer();
   if (!d) return <div className="cn-wait" aria-busy="true"><i /><i /><i /></div>;
   const rows = d.rows;
@@ -255,6 +266,7 @@ export function ConnBoard(props: { lang: string; d: KxConnMe | null; onPerson: (
         {below.map(Row)}
       </div>
       <p className="cn-def" id="cnDef">{T.def(d.task_days)}</p>
+      {T.news ? <p className="cn-new" id="cnNew">{T.news}</p> : null}
     </div>
   );
 }
@@ -353,7 +365,7 @@ function Tabs(props: { a: string; b: string; v: 0 | 1; on: (v: 0 | 1) => void; i
 /** 30 Nov: rule lines lead to their task; the app (KringAppV8) runs the action */
 export const htwGo = (a: string) => window.dispatchEvent(new CustomEvent('kr8:htwgo', { detail: a }));
 export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose: () => void; onWeekly: () => void }) {
-  const T = connTx(props.lang);
+  const T = connTx(props.lang, connV2(props.d));
   const d = props.d;
   const fr = (d?.friends || []).filter((f) => f.active);
   const st = T.steps(d?.task_days ?? 3, d?.min_active ?? 3, d?.min_rings ?? 25, d?.friend_face ?? 10, d?.friend_post ?? 10, d?.friend_week_max ?? 5);
@@ -367,6 +379,7 @@ export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose:
         {d ? <div className="cn-hero-me"><Faces faces={fr.map((f) => ({ user_id: f.user_id, pv: f.pv }))} n={fr.length} size={30} /><b>{T.youLine(d.me.n, d.me.rank)}</b></div> : null}
       </div>
       <ol className="cn-steps">{st.map((s, i) => <li key={i}><i>{i + 1}</i><span>{s}</span></li>)}</ol>
+      {T.news ? <p className="cn-new" id="cnHowNew">{T.news}</p> : null}
       <button type="button" className="htw-cta" data-go="invite" id="cnHowInvite" onClick={() => { props.onClose(); htwGo('invite'); }}>{T.invite}<i aria-hidden="true">›</i></button>
       <div className="cn-pzbox"><small>{T.prizesTop4}</small>
         <div className="cn-chips">{(d?.prizes || [400, 250, 150, 100]).map((p, i) => <span key={i}><b>#{i + 1}</b> {baht(p)}</span>)}</div></div>
@@ -381,7 +394,7 @@ export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose:
 // ───── 05 C: Bring your friends (invite sheet) ─────
 export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClose: () => void; onShare: () => void; onLine: () => void; onFacebook: () => void; onCopy: () => void;
   onReel: () => void; onStory: () => void }) {
-  const T = connTx(props.lang);
+  const T = connTx(props.lang, connV2(props.d));
   const d = props.d;
   const fr = (d?.friends || []).slice(0, 4);
   const pending = fr.find((f) => !f.active);
@@ -394,7 +407,7 @@ export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClo
         {fr.map((f) => (
           <span key={f.user_id} className={`cn-fr${f.active ? ' on' : ''}`}>
             <Face f={f} name={f.first_name} size={54} />
-            {!f.active && f === pending ? <small>{T.days(f.first_name, f.days, d?.task_days ?? 3)}</small> : null}
+            {!f.active && f === pending ? <small>{T.days(f.first_name, f.days, connOf(d))}</small> : null}
           </span>
         ))}
         <button type="button" className="cn-fr add" aria-label={T.invite} onClick={props.onShare}><PlusIcon /></button>
@@ -416,7 +429,7 @@ export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClo
 
 // ───── 06 C: Prizes block on the Rewards page (Weekly top 8 | Connectors top 4) + Weekly 50 card ─────
 export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: number[]; floor: number; myRank: number | null }) {
-  const T = connTx(props.lang);
+  const T = connTx(props.lang, connV2(props.d));
   const [v, setV] = useState<0 | 1>(0);
   const d = props.d;
   const wk = props.ladder.filter((x) => x > 0);
@@ -452,13 +465,13 @@ export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: n
 
 // ───── 07 C: Connectors + Weekly 50 rows in the Me Rings sheet ─────
 export function ConnSheetRows(props: { lang: string; d: KxConnMe | null; onInvite: () => void; onPrizes: () => void; onRising?: () => void }) {
-  const T = connTx(props.lang);
+  const T = connTx(props.lang, connV2(props.d));
   const d = props.d;
   if (!d) return null;
   const fr = d.friends.filter((f) => f.active);
   const pending = d.friends.find((f) => !f.active);
   const sub = [d.me.rank && d.me.rank > 1 && d.me.above ? T.more(Math.max(1, d.me.above.n - d.me.n + 1), d.me.above.rank) : '',
-    pending ? T.days(pending.first_name, pending.days, d.task_days) : '', !d.me.n && !pending ? T.invite : ''].filter(Boolean).join(' · ');
+    pending ? T.days(pending.first_name, pending.days, connOf(d)) : '', !d.me.n && !pending ? T.invite : ''].filter(Boolean).join(' · ');
   return (
     <>
       <button type="button" className="mc-row" id="meSheetConn" onClick={props.onInvite}>
