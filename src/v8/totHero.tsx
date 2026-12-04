@@ -28,6 +28,8 @@ export interface TotHeroProps {
   after?: React.ReactNode;
   /** m282: "Your team ✓" badge on the side I picked */
   team?: string;
+  /** This or That v2: under the photos before the vote (blurred twins + "Vote and meet your secret twin") */
+  tease?: React.ReactNode;
 }
 export const TOT_FOLD_MS = 2000;
 
@@ -101,6 +103,7 @@ export function TotHero(p: TotHeroProps) {
           {p.shown && !folded ? <button type="button" className="toth-fold" aria-label="⌃" onClick={() => setFolded(true)}>⌃</button> : null}
         </div>
       </div>
+      {mine ? null : p.tease}
       {p.after}
     </div>
   );

@@ -1,0 +1,64 @@
+/* Me v2: the member's own photo is the page; Kring tokens (rv2.css); no pink */
+.v8-app-root .m2 { --ink: #0B0A12; --surf: #1A1B2C; --blue: #737BFF; --gold: #D8B477; --mu: #A6A4B5; --ln: rgba(255,255,255,.08); --ln2: rgba(255,255,255,.14);
+  font-family: var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff; background: var(--ink); padding-bottom: 96px; }
+.v8-app-root .m2 button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.v8-app-root .m2-hero { position: relative; height: 430px; overflow: hidden; }
+.v8-app-root .m2-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.v8-app-root .m2-ini { display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #2A2C44, var(--surf)); font: 700 6rem var(--rv-f); color: var(--mu); }
+.v8-app-root .m2-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,.45) 0%, rgba(11,10,18,0) 22%, rgba(11,10,18,0) 48%, rgba(11,10,18,.85) 82%, var(--ink) 100%); pointer-events: none; }
+.v8-app-root .m2-top { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 12px; display: flex; align-items: center; gap: 6px; }
+.v8-app-root .m2-inst { margin-right: auto; }
+.v8-app-root .m2-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(11,10,18,.45) !important; backdrop-filter: blur(10px); }
+.v8-app-root .m2-id { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 14px; }
+.v8-app-root .m2-id h1 { margin: 0; display: flex; align-items: center; gap: 8px; font: 700 2rem/1.05 var(--rv-f); letter-spacing: -.02em; text-shadow: 0 2px 16px rgba(0,0,0,.5); }
+.v8-app-root .m2-id p { margin: 6px 0 0; color: #E9E6F2; font: 500 .9375rem var(--rv-f); }
+.v8-app-root .m2-quiet { display: flex; gap: 8px; margin-top: 12px; }
+.v8-app-root .m2-quiet button { min-height: 36px; padding: 0 14px; border-radius: 18px; background: rgba(255,255,255,.12) !important; backdrop-filter: blur(10px); font: 600 .8125rem var(--rv-f); }
+.v8-app-root .m2-board { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 14px 16px 0; padding: 14px 16px; border-radius: 18px; text-align: left;
+  background: linear-gradient(160deg, rgba(216,180,119,.12), rgba(216,180,119,0) 60%), var(--surf) !important; box-shadow: inset 0 0 0 1px rgba(216,180,119,.32); }
+.v8-app-root .m2-bl { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.v8-app-root .m2-bl b { font: 700 1.0625rem/1.25 var(--rv-f); }
+.v8-app-root .m2-bl small { color: var(--mu); font: 500 .8125rem var(--rv-f); }
+.v8-app-root .m2-prize { flex: none; color: var(--gold); font: 700 .875rem var(--rv-f); }
+.v8-app-root .m2-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 16px 0; padding: 12px 0; border-radius: 18px; background: var(--surf); }
+.v8-app-root .m2-stats > * { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 4px; }
+.v8-app-root .m2-stats > * + * { box-shadow: inset 1px 0 0 var(--ln); }
+.v8-app-root .m2-stats b { font: 700 1.375rem/1.1 var(--rv-f); letter-spacing: -.01em; }
+.v8-app-root .m2-stats span { color: var(--mu); font: 500 .75rem var(--rv-f); white-space: nowrap; }
+.v8-app-root .m2-tasks { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 12px 16px 0; padding: 12px 14px; border-radius: 18px; background: var(--surf) !important; text-align: left; }
+.v8-app-root .m2-dots { display: flex; gap: 4px; flex: none; }
+.v8-app-root .m2-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.14); }
+.v8-app-root .m2-dots i.on { background: var(--gold); }
+.v8-app-root .m2-tl { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.v8-app-root .m2-tl b { font: 600 .9375rem var(--rv-f); }
+.v8-app-root .m2-tl small { color: var(--mu); font: 500 .75rem var(--rv-f); }
+.v8-app-root .m2-go { flex: none; color: #A9AEFF; font: 600 .875rem var(--rv-f); }
+.v8-app-root .m2-first { position: relative; height: 340px; margin: 14px 16px 0; border-radius: 22px; overflow: hidden; background: var(--surf); }
+.v8-app-root .m2-first img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.v8-app-root .m2-first::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,.15) 0%, rgba(11,10,18,0) 30%, rgba(11,10,18,.88) 78%); }
+.v8-app-root .m2-ex { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 5px 10px; border-radius: 99px; background: rgba(11,10,18,.6); backdrop-filter: blur(8px); font: 600 .75rem var(--rv-f); }
+.v8-app-root .m2-fc { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 16px; }
+.v8-app-root .m2-fc h2 { margin: 0; font: 700 1.375rem var(--rv-f); letter-spacing: -.01em; }
+.v8-app-root .m2-fc p { margin: 4px 0 12px; color: #E9E6F2; font: 500 .875rem/1.4 var(--rv-f); }
+.v8-app-root .m2-btn { width: 100%; min-height: 52px; border-radius: 26px; background: linear-gradient(180deg, #858CFF, #5B6CFF) !important; box-shadow: 0 10px 26px -12px rgba(115,123,255,.9); font: 700 1rem var(--rv-f); }
+.v8-app-root .m2-grid { margin-top: 14px; }
+.v8-app-root .m2-grid .go-me { padding: 0; }
+.v8-app-root .m2-grid .go-grid { margin: 3px 0 0; gap: 2px; }
+.v8-app-root .m2-grid .go-seg { margin: 0 16px; }
+.v8-app-root .m2-grid.empty .go-empty { display: none; }
+.v8-app-root .m2-more { margin: 16px 16px 0; border-radius: 18px; background: var(--surf); overflow: hidden; }
+.v8-app-root .m2-row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 50px; padding: 0 16px; font: 500 .9375rem var(--rv-f); color: #E9E6F2 !important; }
+.v8-app-root .m2-row + .m2-row { box-shadow: inset 0 1px 0 var(--ln); }
+.v8-app-root .m2-row svg { color: var(--mu); }
+.v8-app-root .m2-dot { display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--gold); vertical-align: middle; }
+.v8-app-root .m2-extra { margin: 12px 0 0; }
+.v8-app-root .m2 .a2s-chip { background: rgba(11,10,18,.45) !important; backdrop-filter: blur(10px); }
+/* the Reel grid inside Me v2: Kring blue / gold instead of the old pink */
+.v8-app-root .m2 { --kx-pk: #737BFF; --kx-pu: #5B6CFF; }
+.v8-app-root .m2 .go-gw { background: rgba(11,10,18,.6) !important; color: #D8B477 !important; box-shadow: inset 0 0 0 1px rgba(216,180,119,.4) !important; }
+.v8-app-root .m2 .a2s-chip-ic i:last-child { border-color: #D8B477; }
+.v8-app-root .m2-grid.empty .go-grid { display: none; }
+.v8-app-root .m2 .go-gt.add { box-shadow: inset 0 0 0 1.5px rgba(115,123,255,.5) !important; color: #A9AEFF !important; background: #1A1B2C !important; }
+.v8-app-root .m2 .go-gt.add span { color: #A9AEFF !important; }
+.v8-app-root .m2 .go-seg button.on { box-shadow: inset 0 -2px 0 #737BFF !important; }
+.v8-app-root .m2 .go-gt.add svg, .v8-app-root .m2 .go-gt.add svg * { color: #A9AEFF !important; stroke: #A9AEFF !important; }

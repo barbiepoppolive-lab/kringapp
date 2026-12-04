@@ -1084,6 +1084,7 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Take a photo': 'ถ่ายรูป',
     'or take a photo': 'หรือถ่ายรูป',
     'I’m 18+ and agree to the {0} and {1} (Kring may feature my posts).': 'ฉันอายุ 18 ปีขึ้นไป และยอมรับ{0}และ{1} (กริ๊ง! อาจนำโพสต์ของฉันไปโปรโมต)',
+    'I’m 18+ and agree to the {0} and {1}, including that my public posts may appear in Kring promotions.': 'ฉันอายุ 18 ปีขึ้นไป และยอมรับ{0}และ{1} รวมถึงให้โพสต์สาธารณะของฉันอาจถูกนำไปใช้โปรโมตกริ๊ง!',
     'Please confirm you’re 18+ and agree to the Terms.': 'กรุณายืนยันว่าอายุ 18 ปีขึ้นไปและยอมรับข้อกำหนด',
     'Link': 'เชื่อม',
     'Linked': 'เชื่อมแล้ว',

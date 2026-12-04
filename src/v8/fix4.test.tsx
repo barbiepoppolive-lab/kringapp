@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import UA from './__fixtures__/inAppUAs.json';
-import { PHOTO_STRIKES, photoDecision, photoVerdict } from './v5Face';
+import { FACE_CONSENT_VERSION, PHOTO_STRIKES, photoDecision, photoVerdict } from './v5Face';
 import { isDuplicate, putFresh, reelObjectPath, ReelError, retryableUpload } from './v5Reel';
 import { CAM_STEPS, camDenied, camFix } from './camGuard';
 import { LIMITS_FAST, LIMITS_SLOW, LIVE_MAX_MS, liveStart, liveStepWith, slowPhone } from './verifyLive';
@@ -157,7 +157,7 @@ describe('fix4 · 2 face check on slow phones', () => {
     samplerMock.bestSampler.mockResolvedValue({ engine: 'mediapipe', close: vi.fn(), read: vi.fn(async () => fr((t += 100000), { cx: 0.9 })) });
     engineMock.loadFaceEngine.mockReturnValue(new Promise(() => undefined));
     liveMock.v5VerifyInstant.mockResolvedValue({ result: 'fail', tries_left: 2 });
-    try { localStorage.setItem('kr8_face_consent', 'face-2026-11-18'); } catch { /* ignore */ }
+    try { localStorage.setItem('kr8_face_consent', FACE_CONSENT_VERSION); } catch { /* ignore */ }
     const L = (s: string) => s;
     const r = render(<V5VerifySheet L={L} mode={mode} photo="https://x/p.jpg" onClose={() => undefined} onSent={() => undefined} onAddPhoto={() => undefined} errText={() => 'err'} />);
     for (let k = 0; k < 20 && !r.container.querySelector('#verifyFail'); k++) await act(async () => { await new Promise((ok) => setTimeout(ok, 50)); });

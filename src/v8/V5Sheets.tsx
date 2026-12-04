@@ -7,6 +7,8 @@ import type { V5Card, V5Me } from './v5Live';
 import { v5ErrText } from './v5Strings';
 import { inAppBrowser } from './A2HS';
 import { liffUrl } from './lineEnv';
+import { onbV2 } from './onbV2';
+import { inviteTx } from './V5InviteWelcome';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -41,9 +43,9 @@ export function TermsAgreeText(props: { L: Tx; text?: string }) {
     : x === '{1}' ? <React.Fragment key={i}>{link('/privacy.html', L('Privacy Policy'))}</React.Fragment> : <React.Fragment key={i}>{x}</React.Fragment>))}</>);
 }
 
-/** makecard-1 (18 Nov): the new-card line: 18+ and Terms in one tick, promotion use still named, Terms / Privacy Policy linked. */
+/** makecard-1 (18 Nov): the new-card line: 18+ and Terms in one tick, Terms / Privacy Policy linked. 3 Dec: promotion use spelled out (no separate switch). */
 export function CardConsentText(props: { L: Tx }) {
-  return <TermsAgreeText L={props.L} text={props.L('I’m 18+ and agree to the {0} and {1} (Kring may feature my posts).')} />;
+  return <TermsAgreeText L={props.L} text={props.L('I’m 18+ and agree to the {0} and {1}, including that my public posts may appear in Kring promotions.')} />;
 }
 
 function useErr(L: Tx, Lf: Txf) {
@@ -66,18 +68,41 @@ export function LineLogo() {
 }
 /** "pich" → "Pich" for the invite line. */
 
+const OTP_KEY = 'kr8_otp_pending';
+/** the email a code was sent to in the last 15 minutes (this phone), or null */
+export function otpPending(now = Date.now()): { email: string; at: number } | null {
+  try { const p = JSON.parse(localStorage.getItem(OTP_KEY) || 'null'); return p && p.email && now - p.at < 15 * 60_000 ? p : null; } catch { return null; }
+}
+const otpSave = (email: string) => { try { localStorage.setItem(OTP_KEY, JSON.stringify({ email, at: Date.now() })); } catch { /* private */ } };
+const otpClear = () => { try { localStorage.removeItem(OTP_KEY); } catch { /* private */ } };
+const CODE_HELP: Record<string, { q: string; spam: string; resend: string; google: string; line: string; spamTip: string }> = {
+  en: { q: 'Didn’t get the code?', spam: 'Check spam', resend: 'Resend', google: 'Use Google instead', line: 'Use LINE instead', spamTip: 'Look in Spam or Promotions for an email from Kring. It can take a minute.' },
+  th: { q: 'ไม่ได้รับโค้ด?', spam: 'เช็กอีเมลขยะ', resend: 'ส่งใหม่', google: 'ใช้ Google แทน', line: 'ใช้ LINE แทน', spamTip: 'ลองดูในอีเมลขยะหรือโปรโมชัน อีเมลจากกริ๊งอาจใช้เวลาสักนาทีครับ' },
+  zh: { q: '没收到验证码？', spam: '查看垃圾邮件', resend: '重新发送', google: '改用 Google', line: '改用 LINE', spamTip: '请在垃圾邮件或推广邮件中查找 Kring 的邮件，可能需要一分钟。' },
+  hi: { q: 'कोड नहीं मिला?', spam: 'स्पैम देखें', resend: 'फिर से भेजें', google: 'Google इस्तेमाल करें', line: 'LINE इस्तेमाल करें', spamTip: 'Kring का ईमेल स्पैम या प्रमोशन में देखें। इसमें एक मिनट लग सकता है।' },
+  ja: { q: 'コードが届かない？', spam: '迷惑メールを確認', resend: '再送信', google: 'Google を使う', line: 'LINE を使う', spamTip: '迷惑メールやプロモーションに Kring からのメールがないか確認してください。1分ほどかかることがあります。' },
+  ko: { q: '코드를 못 받았나요?', spam: '스팸함 확인', resend: '다시 보내기', google: 'Google로 하기', line: 'LINE으로 하기', spamTip: '스팸함이나 프로모션함에서 Kring 메일을 찾아보세요. 1분 정도 걸릴 수 있어요.' },
+};
+const codeHelpTx = (lang: string) => CODE_HELP[lang] || CODE_HELP.en;
+
 export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; initialNotice?: string; invitedBy?: string;
   /** 30 Nov: where they came from — 'sticker' shows the sticker line; anything else that is not a member's name shows nothing */ refKind?: 'sticker' | null;
-  /** 30 Nov: "Use email instead" on the invite page opens the email box straight away */ startEmail?: boolean }) {
+  /** 30 Nov: "Use email instead" on the invite page opens the email box straight away */ startEmail?: boolean;
+  /** onboarding v2: the UI language (prize + trust lines, one language at a time) */ lang?: string }) {
   const { L, Lf } = props;
+  const ob = onbV2(props.lang || 'en');
   const errText = useErr(L, Lf);
-  const [step, setStep] = useState<'email' | 'code'>('email');
-  const [emailOpen, setEmailOpen] = useState(!!props.startEmail);
-  const [email, setEmail] = useState('');
+  // 4 Dec (code screen fix): a code asked for in the last 15 min survives switching to the mail app and back (the tab is often
+  // reloaded on phones), so the member lands on the code boxes again instead of an empty sign-in sheet
+  const pend = otpPending();
+  const [step, setStep] = useState<'email' | 'code'>(pend ? 'code' : 'email');
+  const [emailOpen, setEmailOpen] = useState(!!props.startEmail || !!pend);
+  const [email, setEmail] = useState(pend?.email || '');
+  const H = codeHelpTx(props.lang || 'en');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(props.initialNotice || '');
-  const [sentAt, setSentAt] = useState(0);
+  const [sentAt, setSentAt] = useState(pend?.at || 0);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (step !== 'code') return;
@@ -86,6 +111,15 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
   }, [step]);
   const wait = Math.max(0, 60 - Math.floor((now - sentAt) / 1000));   // 30 Nov: a new code after 60 s (the mail server's own limit)
   const busyRef = useRef(false); // double-tap guard
+  // 4 Dec: the code goes in by itself on the 6th digit (or the 8th, if the mail ever carries 8), no extra tap
+  useEffect(() => {
+    if (step !== 'code' || busyRef.current) return;
+    const n = code.length;
+    if (n !== 6 && n !== 8) return;
+    const id = window.setTimeout(() => { if (!busyRef.current) verify(); }, n === 6 ? 450 : 50);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, step]);
   const run = async (fn: () => Promise<void>) => {
     if (busyRef.current) return;
     busyRef.current = true;
@@ -130,34 +164,36 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       setStep('code');
       setCode('');
       setSentAt(Date.now());
+      otpSave(clean);
       setNow(Date.now());
       setNotice(again ? L('New code sent. Check your inbox and Spam.') : '');
     });
   const verify = () =>
     run(async () => {
-      if (!/^\d{6}$/.test(code.trim())) {
+      if (!/^\d{6,8}$/.test(code.trim())) {
         setNotice(L('That code didn’t work. Check it or send a new one.'));
         return;
       }
       await v5VerifyCode(email, code); // the auth listener in the app takes over from here
+      otpClear();
     });
   return (
     <div className="v8-sheet" id="sh-signin" data-v5="signin">
       <div className="grab" />
       <div className="sh-head">
-        <h3>{L('Join the community now')}</h3>
+        <h3>{ob.signinH}</h3>
         <button type="button" className="xbtn" aria-label="Close" onClick={props.onClose}>✕</button>
       </div>
       {/* 30 Nov (funnel test): "X invited you" only with a real member's name; a sticker gets its own line; any other code shows nothing */}
       {props.invitedBy && step === 'email' ? (
         <p id="v5Invite" style={{ ...noteStyle, background: 'rgba(6,199,85,0.16)' }}>
-          {Lf('{0} invited you to Kring. Join free, post short clips of your Bangkok and get seen.', props.invitedBy)}
+          {inviteTx(props.lang || 'en').pill(props.invitedBy)}
         </p>
       ) : props.refKind === 'sticker' && step === 'email' ? (
         <p id="v5Invite" data-kind="sticker" style={{ ...noteStyle, background: 'rgba(6,199,85,0.16)' }}>{L('You scanned a Kring sticker 👋')}</p>
       ) : null}
-      <p className="v5-tagline" style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 800 }}>{L('Explore Bangkok, make new friends')}</p>
-      <p className="v5-free" style={{ margin: '0 0 14px', fontSize: 12.5, fontWeight: 600, color: 'rgba(255,247,236,0.72)' }}>{L('Free · No download')}</p>
+      {/* onboarding v2 (fix 4): the prize on every screen before the account exists, sign-in sheet and code entry included */}
+      <p className="ob-prize" id="v5Prize">{ob.signinS}</p>
       {step === 'email' ? (
         <>
           <div className="go-si" id="goSignIn">
@@ -199,25 +235,26 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       ) : (
         <>
           <p style={smallStyle}>{Lf('Enter the 6-digit code we sent to {0}', email.trim())}</p>
-          <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="hi-box" id="v5Code" style={{ marginBottom: 8, letterSpacing: 6, fontSize: 20, textAlign: 'center' }}
-            value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setNotice(''); }}
+          <input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" autoFocus maxLength={12} className="hi-box" id="v5Code" style={{ marginBottom: 8, letterSpacing: 6, fontSize: 20, textAlign: 'center' }}
+            value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 8)); setNotice(''); }}
             onKeyDown={(e) => { if (e.key === 'Enter') verify(); }} placeholder={L('6-digit code')} />
           <button type="button" className="primary-cta" id="v5Verify" disabled={busy} onClick={verify} style={{ marginBottom: 8 }}>
-            {L('Sign in · กริ๊ง!')}
+            {props.lang === 'th' ? 'เข้าสู่ระบบ · กริ๊ง!' : L('Sign in')}
           </button>
-          <button type="button" className="ghost-cta" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}
-            style={{ width: '100%', background: 'none', border: '1px solid rgba(255,247,236,0.25)', borderRadius: 999, color: wait > 0 ? 'rgba(255,247,236,0.5)' : '#FFF7EC', fontWeight: 800, padding: 10, marginBottom: 6 }}>
-            {wait > 0 ? Lf('Send a new code in {0} s', String(wait)) : L('Send a new code')}
-          </button>
-          <p style={{ ...smallStyle, textAlign: 'center', marginBottom: 4 }}>{L('Not there after a minute? Check Spam.')}</p>
-          <button type="button" className="ghost-cta" id="v5Back" disabled={busy} onClick={() => { setStep('email'); setNotice(''); }}
-            style={{ width: '100%', background: 'none', border: 0, color: 'rgba(255,247,236,0.8)', fontWeight: 700, padding: 10, marginBottom: 8 }}>
+          {/* 4 Dec: one clear help line with three taps (spam tip · resend with the same 60 s wait · Google / LINE instead) */}
+          <p className="ob-codehelp" id="v5CodeHelp">
+            <span>{H.q}</span>{' '}
+            <button type="button" id="v5Spam" onClick={() => setNotice(H.spamTip)}>{H.spam}</button>{' · '}
+            <button type="button" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}>{H.resend}</button>{/* 4 Dec calm pass: no countdown; Resend stays grey until it can be used */}
+            {googleHere() || v5LineOn() ? <><button type="button" id="v5OtherWay" disabled={busy} onClick={() => { otpClear(); if (googleHere()) void google(); else void line(); }}>{googleHere() ? H.google : H.line}</button></> : null}
+          </p>
+          <button type="button" className="ob-codeback" id="v5Back" disabled={busy} onClick={() => { otpClear(); setStep('email'); setNotice(''); }}>
             {L('Use a different email')}
           </button>
         </>
       )}
       {notice && <p id="signinNotice" role="status" aria-live="polite" style={noteStyle}>{notice}</p>}
-      <p style={{ ...smallStyle, marginBottom: 0 }}>{L('No password needed. We never post anything for you.')}</p>
+      <p className="ob-trust" id="v5Trust" style={{ marginBottom: 0 }}>{ob.trust}</p>
     </div>
   );
 }

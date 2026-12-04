@@ -14,6 +14,7 @@ import { kxSetGender } from './v5Kx';
 import { GENDERS, GENDER_LABEL, type Gender } from './V5Gender';
 import { v5MyAura, v5VoteTwins, type MyAura, type TwinThread, type VoteTwin, type VoteTwins } from './v5Live';
 import './twins.css';
+import { TwinPromise } from './tot2';
 
 type Tx = (en: string) => string;
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.split(`{${i}}`).join(String(v)), s);
@@ -145,7 +146,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
         <h3>{tx.title}</h3>
         {n > twins.length ? <button type="button" className="tw-all" onClick={() => setOpen(true)}>{fmt(tx.seeAll, n)}</button> : null}
       </div>
-      <div className="tw-sub">{tx.sub}</div>
+      <TwinPromise lang={props.lang} choice={twinChoice(props.lang, d)} onHi={() => hi(twins.find((x) => !x.chat) || twins[0])} />
       <div className="tw-row">
         {twins.map((t) => <TwinCard key={t.k} lang={props.lang} t={t} area={props.area} onHi={hi} />)}
       </div>

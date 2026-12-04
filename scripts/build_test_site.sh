@@ -4,7 +4,7 @@ set -e
 rm -rf dist-test-public dist-test; mkdir -p dist-test-public/media
 cp -r public/fonts dist-test-public/
 cp public/icon-48.png public/icon-192.png public/icon-512.png public/icon-maskable-512.png public/apple-touch-icon.png public/kring-icon.svg public/chon-icon.svg public/badge-96.png public/manifest.json dist-test-public/
-for d in trip board r10; do cp -r public/media/$d dist-test-public/media/; done
+for d in trip board r10 places; do [ -d public/media/$d ] && cp -r public/media/$d dist-test-public/media/; done
 mkdir -p dist-test-public/photos/experiences
 for f in rooftop-dining-hero cooking-class salon-park thai-spa thai-breakfast yaowarat-food wat-arun-temple pretrip-map shopping-market chao-phraya-sunset; do cp public/photos/experiences/$f.jpg dist-test-public/photos/experiences/; done
 for f in one-bangkok centralworld rama-viii-bridge; do cp public/media/places/$f.jpg dist-test-public/media/places/ 2>/dev/null || { mkdir -p dist-test-public/media/places; cp public/media/places/$f.jpg dist-test-public/media/places/; }; done

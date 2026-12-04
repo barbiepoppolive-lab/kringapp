@@ -1,0 +1,113 @@
+/**
+ * Me v2 (4 Dec 2026, founder: the old Me "Shitty design. No one will like it."). Test site first.
+ * Borrowed patterns: Instagram (photo-first header + 3-number stat row + Reel grid), BeReal (your own photo IS the page),
+ * Strava (this week's standing as the headline), Duolingo (today's goal + streak line that pulls you back), Hinge (quiet
+ * secondary edits under the photo, never big round icon buttons).
+ * Kring tokens (rv2.css): ink #0B0A12, surface #1A1B2C, ring blue #737BFF (buttons #858CFF → #5B6CFF), gold #D8B477,
+ * muted #A6A4B5. No pink. One primary action: "Post a Reel" (no Reels yet) or the board line (active members).
+ * Every old function stays reachable: edit, share card, my code, settings, install, aura, traveller tag, opening question, activity, help.
+ */
+import React from 'react';
+import './meV2.css';
+import type { V5Profile } from './v5Live';
+import type { KxCardExtras, KxRanking } from './v5Kx';
+import type { ChipTasks } from './V5Me';
+
+type Tx = (en: string) => string;
+const T = {
+  en: { since: 'since {0}', board: 'You’re #{0} this week', boardNo: 'Post a Reel to get on this week’s board', toPrize: '{0} Rings to a prize', prize: 'Win up to ฿1,600',
+    rings: 'Rings this week', reels: 'Reels', friends: 'Friends', tasks: 'Today’s tasks', tasksN: '{0} of {1} done', tasksGo: 'Do them',
+    first: 'Post your first Reel', firstP: 'A short clip of your Bangkok. Likes and saves become Rings.', firstBtn: 'Post a Reel', example: 'Like this one',
+    edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', settings: 'Settings', verified: 'Verified', saved: 'Saved' },
+  th: { since: 'ตั้งแต่ {0}', board: 'คุณอยู่อันดับ {0} สัปดาห์นี้', boardNo: 'ลงรีลเพื่อขึ้นบอร์ดสัปดาห์นี้', toPrize: 'อีก {0} ริงได้รางวัล', prize: 'ลุ้นสูงสุด ฿1,600',
+    rings: 'ริงสัปดาห์นี้', reels: 'รีล', friends: 'เพื่อน', tasks: 'ภารกิจวันนี้', tasksN: 'ทำแล้ว {0} จาก {1}', tasksGo: 'ไปทำเลย',
+    first: 'ลงรีลแรกของคุณ', firstP: 'คลิปสั้นๆ จากกรุงเทพฯ ของคุณ ไลก์และเซฟกลายเป็นริง', firstBtn: 'ลงรีล', example: 'แบบนี้เลย',
+    edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้' },
+};
+const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), s);
+const Ic = {
+  gear: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="3" /><path d="M12 2.8v2.4M12 18.8v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7" strokeLinecap="round" /></svg>,
+  share: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>,
+  chev: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>,
+  check: <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="11" fill="#737BFF" /><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+};
+
+export interface MeV2Props {
+  lang: string; L: Tx; p: V5Profile; kx: KxCardExtras | null | undefined; week: KxRanking | null | undefined;
+  reelCount?: number; joinedAt?: string | null; tasks: ChipTasks | null | undefined; examplePoster?: string | null;
+  reelsSlot: React.ReactNode; lockSlot?: React.ReactNode; moreSlot?: React.ReactNode; installSlot?: React.ReactNode; unread?: boolean;
+  onPost: () => void; onRanking: () => void; onTasks: () => void; onEdit: () => void; onShare: () => void; onCode: () => void;
+  onSettings: () => void; onActivity: () => void; onHelp: () => void; onTraveller: () => void; onQa?: () => void; onFriends: () => void; onSaved: () => void;
+}
+
+export function MeV2(p: MeV2Props) {
+  const t = p.lang === 'th' ? T.th : T.en;
+  const reels = p.reelCount ?? p.p.reels.length;
+  const me = p.week?.me || null;
+  const gap = p.week?.gap?.target?.need ?? null;
+  const weekRings = me?.rings ?? p.kx?.week ?? 0;
+  const since = (() => { try { return p.joinedAt ? new Date(p.joinedAt).toLocaleDateString(p.lang === 'th' ? 'th-TH' : 'en-GB', { month: 'short', year: 'numeric' }) : ''; } catch { return ''; } })();
+  const area = p.p.area && p.p.area !== 'Bangkok' ? p.L(p.p.area) : p.L('Bangkok');
+  const sub = [area, since ? fmt(t.since, since) : (p.kx?.member_no ? `#${p.kx.member_no}` : '')].filter(Boolean).join(' · ');
+  const row = (id: string, label: string, on: () => void, dot = false) => (
+    <button type="button" className="m2-row" id={id} onClick={on}><span>{label}{dot ? <i className="m2-dot" aria-hidden="true" /> : null}</span>{Ic.chev}</button>
+  );
+  return (
+    <div className="m2" id="meV2" lang={p.lang}>
+      <header className="m2-hero">
+        {p.p.photo ? <img className="m2-ph" src={p.p.photo} alt="" /> : <span className="m2-ph m2-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}
+        <div className="m2-top">
+          <span className="m2-inst">{p.installSlot}</span>
+          <button type="button" className="m2-ic" aria-label={t.share} onClick={p.onShare}>{Ic.share}</button>
+          <button type="button" className="m2-ic" id="meSettings" aria-label={t.settings} onClick={p.onSettings}>{Ic.gear}</button>
+        </div>
+        <div className="m2-id">
+          <h1>{p.p.first_name}{p.p.verified ? <span className="m2-v" title={t.verified}>{Ic.check}</span> : null}</h1>
+          <p>{sub}</p>
+          <div className="m2-quiet">
+            <button type="button" id="meEdit" onClick={p.onEdit}>{t.edit}</button>
+            <button type="button" id="meShareCard" onClick={p.onShare}>{t.share}</button>
+            <button type="button" id="meCode" onClick={p.onCode}>{t.code}</button>
+          </div>
+        </div>
+      </header>
+      {p.lockSlot}
+      <button type="button" className={`m2-board${me ? '' : ' none'}`} id="meBoard" onClick={me ? p.onRanking : p.onPost}>
+        <span className="m2-bl"><b>{me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo}</b>{me && gap ? <small>{fmt(t.toPrize, gap)}</small> : null}</span>
+        <span className="m2-prize">{t.prize}</span>
+      </button>
+      <div className="m2-stats" role="list">
+        <button type="button" role="listitem" onClick={p.onRanking}><b>{weekRings}</b><span>{t.rings}</span></button>
+        <div role="listitem"><b>{reels}</b><span>{t.reels}</span></div>
+        <button type="button" role="listitem" onClick={p.onFriends}><b>{p.p.followers}</b><span>{t.friends}</span></button>
+      </div>
+      {p.tasks && p.tasks.of > 0 ? (
+        <button type="button" className="m2-tasks" id="meTasks" onClick={p.onTasks}>
+          <span className="m2-dots" aria-hidden="true">{Array.from({ length: p.tasks.of }, (_, i) => <i key={i} className={i < p.tasks!.done ? 'on' : ''} />)}</span>
+          <span className="m2-tl"><b>{t.tasks}</b><small>{fmt(t.tasksN, p.tasks.done, p.tasks.of)}</small></span>
+          <span className="m2-go">{t.tasksGo}</span>
+        </button>
+      ) : null}
+      {reels === 0 ? (
+        <section className="m2-first" id="meFirstReel">
+          {p.examplePoster ? <img src={p.examplePoster} alt="" /> : null}
+          <span className="m2-ex">{t.example}</span>
+          <div className="m2-fc">
+            <h2>{t.first}</h2>
+            <p>{t.firstP}</p>
+            <button type="button" className="m2-btn" id="mePostFirst" onClick={p.onPost}>{t.firstBtn}</button>
+          </div>
+        </section>
+      ) : null}
+      {reels === 0 ? null : <div className="m2-grid">{p.reelsSlot}</div>}
+      <nav className="m2-more" aria-label={t.more}>
+        {reels === 0 ? row('meSaved', t.saved, p.onSaved) : null}
+        {row('meTrav', t.trav, p.onTraveller)}
+        {p.onQa ? row('meQa', t.qa, p.onQa) : null}
+        {row('meActivity', t.act, p.onActivity, !!p.unread)}
+        {row('meHelp', t.help, p.onHelp)}
+      </nav>
+      {p.moreSlot ? <div className="m2-extra">{p.moreSlot}</div> : null}
+    </div>
+  );
+}

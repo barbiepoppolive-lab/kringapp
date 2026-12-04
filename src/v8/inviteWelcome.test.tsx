@@ -23,9 +23,9 @@ describe('invite welcome (27 Nov)', () => {
     const onLook = vi.fn();
     render(<InviteWelcome lang="th" inviter={{ name: 'Pichy Review💗', photo: null }} faces={[]} onLook={onLook} onFallback={() => {}} />);
     // 30 Nov (founder sheet 12 C): "มาเล่นกริ๊ง! กับ Pichy" + one green LINE button + the credit line
-    expect(document.getElementById('iwH')!.textContent).toBe('มาเล่นกริ๊ง! กับ Pichy');
-    expect(document.getElementById('iwLine')!.textContent).toBe('เข้าสู่ระบบด้วย LINE');
-    expect(document.getElementById('iwCredit')!.textContent).toContain('Pichy');
+    expect(document.getElementById('iwH')!.textContent).toBe('Pichy ชวนคุณมาเล่นกริ๊ง!');
+    expect(document.getElementById('iwLine')!.textContent).toBe('เข้าร่วมแล้วทักทายเลย · ฟรี');
+    expect(document.getElementById('iwCredit')).toBeNull();   // 3 Dec: the duo line moved to after sign-up
     expect(document.body.textContent).not.toMatch(/[A-Za-z]{4,}/.source === '' ? /x/ : /Accept|Watch|Free/);
     fireEvent.click(document.getElementById('iwLook')!);
     expect(onLook).toHaveBeenCalled();

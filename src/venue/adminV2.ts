@@ -105,7 +105,9 @@ export async function loadSnapshot(force = false): Promise<Snapshot | null> {
   // 0099 M2: Morning Brief + unified Alert Centre (falls back to client synthesis before 0099 is applied)
   const mb = rpc<unknown>('kr8_admin_morning_brief', { p_include_test: includeTest }).catch(() => null);
   // 0138: passport checks for the traveller tag (empty before 0138)
-  const trav = rpc<TravellerCase[]>('kr8_admin_traveller_requests', { p_status: 'pending' }).catch(() => [] as TravellerCase[])
+  // m296: TDAC screenshots too (…_requests2 adds kind + departure date); before m296 the 0138 list
+  const trav = rpc<TravellerCase[]>('kr8_admin_traveller_requests2', { p_status: 'pending' }).catch(() => null)
+    .then((r) => (Array.isArray(r) ? r : rpc<TravellerCase[]>('kr8_admin_traveller_requests', { p_status: 'pending' }))).catch(() => [] as TravellerCase[])
     // 0187: the robot's pre-check of each request rides along (none before 0187 / while it runs)
     .then(async (list) => {
       if (!Array.isArray(list) || !list.length) return list;
@@ -716,7 +718,9 @@ async function cached<T>(key: string, force: boolean, get: () => Promise<unknown
   growthCache.set(key, { at: Date.now(), g });
   return g;
 }
-const loadGrowth = (days: GrowthDays, force = false) => cached<Growth>(`p${days}`, force, () => rpc<unknown>('kr8_admin_growth', { p_days: days }), isGrowth, '0113');
+// m298: the honest numbers ride along (robots hidden, same-phone extra accounts); before m298 the call fails quietly and nothing changes
+const loadGrowth = (days: GrowthDays, force = false) => cached<Growth>(`p${days}`, force, () => Promise.all([rpc<unknown>('kr8_admin_growth', { p_days: days }),
+  rpc<unknown>('kr8_admin_growth_honest', { p_days: days }).catch(() => null)]).then(([g, h]) => (g && h && typeof h === 'object' ? { ...(g as object), honest: h } : g)), isGrowth, '0113');
 const loadGrowthDay = (day: string, force = false) => cached<GrowthDay>(`d${day}`, force, () => rpc<unknown>('kr8_admin_growth_day', { p_day: day }), isGrowthDay, '0114');
 const loadDaily = (days: 7 | 30, force = false) => {
   const [from, to] = dailyRange(days, bkkToday());
@@ -750,27 +754,40 @@ function sparkline(g: Growth): HTMLElement {
 }
 function growthBody(g: Growth, opt: { pastDay?: boolean; daily?: HTMLElement | null } = {}): HTMLElement[] {
   const retPct = g.visitors ? Math.round((g.returning / g.visitors) * 100) : 0;
-  const newV = g.new_visitors ?? g.visitors;
+  const hon = g.honest || null;
+  const newV = hon ? hon.people : (g.new_visitors ?? g.visitors);
   const trend = trendWords(g.visitors, g.visitors_prev, g.days, !!opt.pastDay);
   const up = g.visitors >= g.visitors_prev;
   const stat = (id: string, val: string, label: string) => el('div', { class: 'gr-stat', id }, el('b', {}, val), el('span', {}, label));
   const hero = el('section', { class: 'gr-hero', id: 'grHero' },
     // 0193: the top number is NEW visitors (first-ever visit, not members); members opening the app sit next to it
     el('div', { class: 'gr-big gr-big2' },
-      el('div', {}, el('b', { id: 'grNewVisitors' }, fmt(newV)), el('span', {}, 'New visitors')),
+      el('div', {}, el('b', { id: 'grNewVisitors' }, fmt(newV)), el('span', {}, hon ? 'People' : 'New visitors'),
+        hon && hon.robots ? tap(el('small', { class: 'gr-robots', id: 'grRobots' }, `${fmt(hon.robots)} robots hidden ›`), () => openSheet({ kind: 'source', id: 'robots', title: `${fmt(hon.robots)} robots hidden`,
+          why: hon.rule, evidence: [xsec('Why each was hidden'), ...hon.robots_by.map((r) => xrow(r.k, `${fmt(r.n)}`))] })) : null),
       el('div', { class: 'gr-big-m' }, el('b', { id: 'grMemberOpens' }, fmt(g.member_opens ?? 0)), el('span', {}, 'Members opening the app'))),
     trend ? el('small', { class: `gr-trend ${up ? 'up' : 'down'}` }, trend) : null,
     sparkline(g),
     el('div', { class: 'gr-grid' },
       stat('grVisits', fmt(g.visitors), 'All visitors'),
       stat('grReturning', `${fmt(g.returning)}`, `Came back · ${retPct}%`),
-      stat('grSignins', fmt(g.signins), 'New sign-ins'),
+      hon ? stat('grSignins', fmt(hon.signins_real), 'Real new people') : stat('grSignins', fmt(g.signins), 'New sign-ins'),
+      ...(hon ? [stat('grExtra', fmt(hon.signins_extra), 'Extra accounts, same phone'), stat('grEmailOpen', fmt(hon.email_unfinished), 'Email code not used')] : []),
       stat('grCards', fmt(g.cards), 'New cards'),
       stat('grReels', fmt(g.first_reels), 'First Reels'),
       stat('grInstalls', fmt(g.app_installs), 'App installs')));
 
+  // m298: one red case card per phone that used more than one account today (English, one case per card)
+  const cases = hon && hon.devices.length ? el('section', { class: 'gr-cases', id: 'grDeviceCases' }, ...hon.devices.map((d) => tap(el('div', { class: 'v2card gr-case red', 'data-device': d.key },
+    el('b', {}, `1 phone · ${d.accounts.length} accounts today`),
+    el('small', {}, `${d.accounts.filter((x) => x.is_new).length} of them new today${d.ip ? ` · IP ${d.ip}` : ''} · tap to see`)),
+    () => openSheet({ kind: 'source', id: `dev-${d.key}`, title: `1 phone · ${d.accounts.length} accounts`,
+      why: 'The same phone signed in to these accounts today. Only the first counts as a real new person; the others are counted as extra accounts.',
+      evidence: [xsec('Accounts on this phone'), ...d.accounts.map((x) => xrow(`${x.name || 'No card yet'}${x.no ? ` #${x.no}` : ''}`, `${x.is_new ? 'new today' : 'older account'} · ${x.at}`))] })))) : null;
   // funnel: visitors, then ONE group of people (signed in this period → made a card → posted a Reel)
-  const f: [string, number, number][] = [['New visitors', newV, 0], ['Signed in', g.funnel.signed_in, newV], ['Card made', g.funnel.card, g.funnel.signed_in], ['First Reel', g.funnel.reel, g.funnel.card]];
+  // m298: with the honest numbers, "Signed in" is the real new people only (no same-phone extras, no unused email codes)
+  const sIn = hon ? hon.signins_real : g.funnel.signed_in;
+  const f: [string, number, number][] = [['New visitors', newV, 0], ['Signed in', sIn, newV], ['Card made', g.funnel.card, sIn], ['First Reel', g.funnel.reel, g.funnel.card]];
   const pcts = f.slice(1).map(([, n, of]) => (of ? n / of : 1));
   const low = Math.min(...pcts);
   const funnel = el('div', { class: 'v2funnel gr-funnel', id: 'grFunnel' }, ...f.map(([t, n, of], k) => el('div', { class: 'v2fun' },
@@ -833,7 +850,7 @@ function growthBody(g: Growth, opt: { pastDay?: boolean; daily?: HTMLElement | n
     : [el('div', { class: 'v2sub gr-none' }, 'No visitors in this period yet.')]));
 
   const sec = (t: string, note: string, id: string) => el('div', { class: 'v2sec gr-sec' }, t, info(note, id));
-  return [hero, ...(opt.daily ? [opt.daily] : []),
+  return [hero, ...(cases ? [cases] : []), ...(opt.daily ? [opt.daily] : []),
     sec('Visitor to Reel', 'New visitors = phones opening Kring for the first time ever in this period (members and the installed app are not counted). The next three steps follow ONE group: people who signed in during this period, how many of them made a card, and how many of them posted a Reel. The % is step to step; the weakest step is pink.', 'grFunnelInfo'), funnel,
     sec('Where visitors come from', 'Each visitor counts once, by how their first visit in this period arrived: Google, an AI answer (ChatGPT, Perplexity, Gemini, Copilot, Claude), Instagram, TikTok, Facebook, LINE, a member invite link, Pich, a shared Reel link, an Ask BKK page, an Install button, another link or site, or Direct (nothing passed on). Tap a row for the detail. Left out everywhere on this page: test and QA links (test*, qa*, perf, demo), automated and headless browsers, preview pages, our own phones (admin phones, US / India), and test accounts.', 'grSrcInfo'), sources,
     sec('Recruiter links', 'Visitors = phones that opened a ?ref= link. Joined = real members who made a card in this period with that code (or were credited to it). The code is saved on the card, so a sign-in without a card cannot be tied to a link. Test, demo and perf links are hidden.', 'grRefInfo'), recruit,
@@ -1056,6 +1073,14 @@ export function passportPhotos(i: InboxItem, sign: (p: string | null | undefined
   void (async () => {
     if (p) await loadPhotos([p.user_id]);
     const pass = await sign(t?.passport_path);
+    if (t?.kind === 'tdac') {   // m296: the TDAC screenshot and the card photo side by side, three plain checks
+      box.replaceChildren(
+        el('div', { class: 'v2pp-row v2pp-tdac' }, ph(pass, 'TDAC screenshot · tap to zoom', 'v2pp-pass', true),
+          ph((p && photos.get(p.user_id)) || null, `${p?.name || t.first_name || 'Member'} #${p?.no ?? t.member_no ?? '–'} · card`, 'v2pp-card')),
+        el('ul', { class: 'v2pp-chk' }, el('li', {}, `Name on the TDAC = “${p?.name || t.first_name || ''}”`), el('li', {}, `Departure date = ${t.depart_on || '?'} (change it below if the TDAC says another day)`), el('li', {}, 'It is a real TDAC confirmation (not a Thai ID)')),
+        el('small', { class: 'v2sub v2pp-note' }, 'All yes → Approve: traveller tag (likes and saves ×2) until the departure date, then it ends by itself. Otherwise → Refuse and pick why. The screenshot is deleted as soon as you decide.'));
+      return;
+    }
     // the passport full width (big, readable), the card photo right under it next to the three checks
     box.replaceChildren(
       ...(head ? [head] : []),
@@ -1071,22 +1096,26 @@ export function passportPhotos(i: InboxItem, sign: (p: string | null | undefined
   return box;
 }
 /** 0138: Refuse… opens the reasons; "Other" needs a short note (the member sees it as written). */
-function travellerRefuse(i: InboxItem, t: TravellerCase): HTMLElement {
+const TDAC_REFUSE: { code: string; label: string }[] = [
+  { code: 'unclear', label: 'Screenshot not clear' }, { code: 'not_tdac', label: 'Not a TDAC confirmation' }, { code: 'name', label: 'Name does not match the card' },
+  { code: 'departed', label: 'Departure date has passed' }, { code: 'other', label: 'Other (write a short note)' },
+];
+function travellerRefuse(i: InboxItem, t: TravellerCase, reasons: { code: string; label: string }[] = REFUSE_REASONS, fn = 'kr8_admin_traveller_decide'): HTMLElement {
   const wrap = el('div', { class: 'v2pp-ref', id: 'v2TravRefuse-' + t.id, hidden: true });
   let code = '';
   const note = el('input', { type: 'text', maxlength: '200', placeholder: 'Short note (English-mode members see it; others get a standard line in their language)', class: 'v2pp-note-in', id: 'v2TravNote-' + t.id, hidden: true }) as HTMLInputElement;
   const go = el('button', { type: 'button', class: 'v2btn bad solid', id: 'v2TravRefuseGo-' + t.id, disabled: true }, 'Refuse') as HTMLButtonElement;
   const sync = () => { note.hidden = code !== 'other'; go.disabled = !code || (code === 'other' && !note.value.trim()); };
   note.oninput = sync;
-  const opts = el('div', { class: 'v2pp-opts', role: 'radiogroup' }, ...REFUSE_REASONS.map((r) => {
+  const opts = el('div', { class: 'v2pp-opts', role: 'radiogroup' }, ...reasons.map((r) => {
     const b = el('button', { type: 'button', class: 'v2chip', role: 'radio', 'aria-checked': 'false', 'data-code': r.code }, r.label);
     b.onclick = () => { code = r.code; opts.querySelectorAll('[data-code]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); opts.querySelectorAll('.v2chip').forEach((x) => x.classList.toggle('r', x === b)); sync(); if (code === 'other') note.focus(); };
     return b;
   }));
   go.onclick = () => {
     if (go.disabled) return;
-    const label = REFUSE_REASONS.find((r) => r.code === code)?.label || code;
-    later(i.key, `Traveller tag refused: ${label}`, () => rpc('kr8_admin_traveller_decide', { p_id: t.id, p_approve: false, p_reason_code: code, p_note: code === 'other' ? note.value.trim() : null }));
+    const label = reasons.find((r) => r.code === code)?.label || code;
+    later(i.key, `Traveller tag refused: ${label}`, () => rpc(fn, { p_id: t.id, p_approve: false, p_reason_code: code, p_note: code === 'other' ? note.value.trim() : null }));
   };
   wrap.append(el('b', {}, 'Why? (the member sees this)'), opts, note, el('div', { class: 'v2acts' }, go));
   // 0187: the reason matching the robot's REFUSE suggestion is picked already (the founder can change it)
@@ -1119,6 +1148,15 @@ function actions(i: InboxItem): HTMLElement {
   } else if (i.kind === 'traveller' && i.traveller) {
     const t = i.traveller;
     const ref = travellerRefuse(i, t);
+    if (t.kind === 'tdac') {   // m296: approve until the departure date (editable); refuse with TDAC reasons
+      const dep = el('input', { type: 'date', class: 'v2pp-date', id: 'v2TravDate-' + t.id, value: t.depart_on || '' }) as HTMLInputElement;
+      const okT = act('Approve', 'ok', 'v2TravOk-' + t.id, () => later(i.key, `${who(i.people[0])} is a traveller until ${dep.value}`, () => rpc('kr8_admin_traveller_decide2', { p_id: t.id, p_approve: true, p_depart: dep.value || null })));
+      if (!t.passport_path) okT.disabled = true;
+      const refT = travellerRefuse(i, t, TDAC_REFUSE, 'kr8_admin_traveller_decide2');
+      const noT = act('Refuse…', 'bad', 'v2TravNo-' + t.id, () => { refT.hidden = !refT.hidden; noT.setAttribute('aria-expanded', String(!refT.hidden)); });
+      box.append(el('label', { class: 'v2pp-datel' }, 'Until ', dep), okT, noT);
+      return el('div', {}, box, refT);
+    }
     const ok = act('Approve', 'ok', 'v2TravOk-' + t.id, () => later(i.key, `${who(i.people[0])} is now a traveller`, () => rpc('kr8_admin_traveller_decide', { p_id: t.id, p_approve: true })));
     if (!t.passport_path) ok.disabled = true;
     // 0187: when the robot suggests REFUSE, Refuse is the solid button (same as held claims); Approve stays one tap away
@@ -1289,6 +1327,19 @@ export async function memberView(uid: string) {
   const sec = (title: string, n: number | string, ...kids: Kid[]) => fold(undefined, foldHead(title, String(n)), kids, 'v2m');
   const kv = (k: string, v: Kid) => el('div', { class: 'v2kv' }, el('span', {}, k), el('b', {}, v ?? '–'));
   const yes = (b: boolean | null | undefined) => (b ? 'Yes' : b === false ? 'No' : '–');
+  // 3 Dec (founder): no member switch any more; promotion use is in the Terms. Support flips this when someone asks in Help
+  // (kr8_admin_set_no_promo). Excluded = promo_ok false (also everyone who switched off before 3 Dec).
+  const promoSwitch = () => {
+    const off = m.consents.promo_ok === false;
+    const b = el('button', { type: 'button', class: `v2btn ${off ? 'bad' : ''}`, id: 'v2NoPromo', role: 'switch', 'aria-checked': String(off), style: 'flex:0 0 auto;min-height:34px' },
+      off ? 'Excluded · tap to include' : 'Not excluded · tap to exclude');
+    b.onclick = async () => {
+      b.setAttribute('disabled', '');
+      try { await rpc('kr8_admin_set_no_promo', { p_user: uid, p_no: !off }); m.consents.promo_ok = off; toast(off ? 'Included in promotion again' : 'Excluded from promotion'); rerender?.(); }
+      catch (e) { b.removeAttribute('disabled'); toast(`Could not save: ${String((e as Error)?.message || e)}`); }
+    };
+    return el('div', { class: 'v2kv', id: 'v2NoPromoRow' }, el('span', {}, 'Exclude from promo'), b);
+  };
   // 18 Nov tap-all: a member claim as a snapshot Claim (so the claim sheet works here too)
   const asClaim = (x: M360['claims'][number]): Claim => snap?.claims.find((y) => y.id === x.id) || ({ ...x, user_id: uid, no: c?.no ?? null, name: c?.name ?? null, is_test: false,
     face_dist: null, joined_at: c?.joined_at ?? null, hold_others: null, prize: null } as Claim);
@@ -1369,7 +1420,7 @@ export async function memberView(uid: string) {
       sec('Timeline', timeline.length, ...timeline.slice(0, 40).map((t) => tap(el('div', { class: 'v2li tl' }, el('i', {}), el('div', { class: 'grow' }, el('b', {}, t.t), el('small', {}, `${ago(t.at)} · ${both(t.at, true)}`))), t.go))),
       sec('Account & consents', m.consents.terms_version || '–', el('div', { class: 'v2kvs' },
         kv('Terms', m.consents.terms_version ? `${m.consents.terms_version} · ${clock(m.consents.terms_at)}` : 'Not accepted'),
-        kv('Promo use of content', yes(m.consents.promo_ok)), kv('Reels on the website', yes(m.consents.web_reels)), kv('18+ confirmed', c?.age_ok_at ? clock(c.age_ok_at) : '–'),
+        promoSwitch(), kv('Reels on the website', yes(m.consents.web_reels)), kv('18+ confirmed', c?.age_ok_at ? clock(c.age_ok_at) : '–'),
         kv('Joined', both(c?.joined_at || m.signed_up_at, true)), kv('Brought in', String(m.referrals.length)),
         kv('Sign-in', `${m.email_hint || '–'} · LINE ${m.line ? 'linked' : 'no'} · last ${ago(m.last_sign_in_at)}`)))));
 }

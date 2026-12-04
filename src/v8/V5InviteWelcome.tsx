@@ -10,6 +10,9 @@ import { refAlias } from './refAlias';
 import './inviteWelcome.css';
 import { useJoinGo } from './JoinPrompt';
 import { v5LogClient } from './v5Live';
+import { onbV2 } from './onbV2';
+import { inAppOf } from './escape';
+import { TotTeaser, type TotPublic } from './tot2';
 
 export type Inviter = { name: string; photo: string | null; /** m270: friends who joined through this link (face-verified, first name + photo) */ friends?: { name: string; photo: string | null }[]; friendsN?: number };
 /** 12 C: "Meaw, Ari and 2 more friends joined through Nut"; 1 friend: "Meaw joined through Nut"; none: '' (the card shows just the inviter) */
@@ -44,13 +47,10 @@ const TX: Record<string, Tx> = {
 export const inviteTx = (lang: string): Tx => TX[lang] || TX.en;
 /** "Pichy Review💗" → "Pichy": first word, no emoji, at most 18 characters. */
 export function inviterShort(name: string): string {
-  const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').trim().split(/\s+/)[0] || '';
+  const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '';
   return [...t].slice(0, 18).join('');
 }
-const CREDIT: Record<'th' | 'en', (n: string) => string> = {
-  en: (n) => `Do the 5-second face scan, then daily tasks on 3 days, and ${n} gets credit for bringing you.`,
-  th: (n) => `สแกนหน้า 5 วินาที แล้วทำภารกิจรายวันให้ครบ 3 วัน ${n} จะได้แต้มชวนเพื่อน`,
-};
+const PRIZE: Record<'th' | 'en', string> = { en: 'Win up to ฿1,600 every week · free', th: 'ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี' };
 const SEEN = (code: string) => `kr8_iw_seen:${code}`;
 export function inviteSeen(code: string): boolean { try { return localStorage.getItem(SEEN(code)) === '1'; } catch { return false; } }
 export function markInviteSeen(code: string): void { try { localStorage.setItem(SEEN(code), '1'); } catch { /* ignore */ } }
@@ -65,8 +65,25 @@ function Face(p: { inviter: Inviter; cls: string }) {
     : <span className={`${p.cls} iw-ph`} aria-hidden="true">{[...p.inviter.name][0] || '•'}</span>;
 }
 
-export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void; onEmail?: () => void }) {
+/** host: a visitor with no ?ref= was given a host of the week (or the poster of the Reel they opened): their Reel plays muted behind the card. */
+export type HostBg = { video: string | null; poster: string | null };
+function LineLogo() {
+  return (
+    <svg className="iw2-lg" viewBox="0 0 40 40" width="26" height="26" aria-hidden="true" focusable="false">
+      <path fill="#fff" d="M20 3C10.1 3 2 9.6 2 17.7c0 7.2 6.4 13.3 15 14.4.6.1 1.4.4 1.6.9.2.5.1 1.2.1 1.7l-.3 1.6c-.1.5-.4 1.8 1.6 1 2-.8 10.7-6.3 14.6-10.8 2.7-2.9 4-5.900 4-8.8C38 9.6 29.900 3 20 3z" />
+      <g fill="#06C755"><path d="M10.5 13.2h1.7v7.1h3.6v1.5h-5.3zM17.3 13.200H19v8.6h-1.7zM20.5 13.2h1.6l3.200 4.500v-4.500H27v8.6h-1.600l-3.200-4.500v4.500h-1.700zM28.500 13.200h5v1.500h-3.300v1.400h3.300v1.500h-3.300v1.400h3.300v1.500h-5z" /></g>
+    </svg>
+  )
+}
+
+export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string[]; onLook: () => void; onFallback: () => void; onEmail?: () => void; host?: HostBg | null; meet?: { photo: string; online: boolean }[];
+  /** onboarding v2: a visitor without an invite link sees this week's host, said honestly (no "invited you") */ isHost?: boolean;
+  /** onboarding v2: "Visiting Bangkok?" opens the traveller check before sign-in (not in Thai mode) */ onTravel?: () => void;
+  /** onboarding v2 (fix 1): inside Facebook / Instagram / TikTok browsers, offer the phone's real browser (LINE opens in 1 tap there) */ onEscape?: () => void;
+  /** This or That v2: organic visitors vote first (the twin hook), then join */ tot?: TotPublic | null; onTotPick?: (k: 'a' | 'b') => void }) {
   const tx = inviteTx(p.lang);
+  const ob = onbV2(p.lang);
+  const ia = typeof navigator === 'undefined' ? null : inAppOf(navigator.userAgent);
   const name = inviterShort(p.inviter.name);
   const { busy, go, lineOn, goog } = useJoinGo('invite_welcome', 'card', p.onFallback);
   const logged = useRef(false);
@@ -74,31 +91,54 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const look = () => { v5LogClient('invite_welcome', 'look', 'card'); p.onLook(); };
   // 30 Nov (founder sheet 12 C): full-screen Bangkok skyline, the inviter's face, "Join <name> on Kring", one green LINE button, the credit line
   const lk = p.lang === 'th' ? 'th' : p.lang === 'en' ? 'en' : null;
-  const V3 = { en: { h: (n: string) => `Join ${n} on Kring`, s: 'Join free, post short clips of your Bangkok and get seen.', line: 'Continue with LINE', look: 'Watch Reels first' },
-               th: { h: (n: string) => `มาเล่นกริ๊ง! กับ ${n}`, s: 'สมัครฟรี โพสต์คลิปสั้นๆ มุมกรุงเทพฯ ของคุณ ให้คนได้เห็น', line: 'เข้าสู่ระบบด้วย LINE', look: 'ดูรีลก่อน' } };
+  const V3 = { en: { h: (n: string) => `${n} invited you to Kring`, s: 'Make new friends · chat in Thai or English', line: 'Join & say hi · free', look: 'Watch Reels first' },
+               th: { h: (n: string) => `${n} ชวนคุณมาเล่นกริ๊ง!`, s: 'เจอเพื่อนใหม่ · แชทไทยหรืออังกฤษก็ได้ แปลให้อัตโนมัติ', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', look: 'ดูรีลก่อน' } };
   const v = lk ? V3[lk] : null;
+  const when = new Date().toLocaleDateString(p.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short' });
+  const fr = (p.inviter.friends || []).filter((f) => f.photo).slice(0, 4);
+  const nJoined = Math.max(p.inviter.friendsN || 0, fr.length);
+  const T2 = { en: { by: `Invited by ${name} · ${when}`, joined: `+${nJoined} joined` }, th: { by: `ชวนโดย ${name} · ${when}`, joined: `+${nJoined} คนเข้าร่วมแล้ว` } };
+  const t2 = lk ? T2[lk] : { by: `${tx.k(name)} · ${when}`, joined: `+${nJoined}` };
   return (
-    <div className="iw iw2" id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
+    <div className={`iw iw2 iw3${p.tot && p.onTotPick ? ' iw-tot' : ''}`} id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <p className="iw2-logo" aria-hidden="true">{p.lang === 'th' ? 'กริ๊ง!' : 'กริ๊ง! Kring'}</p>
       <div className="iw2-body">
-        <div className="iw2-faces">
-          {p.faces[0] ? <img className="iw2-side" src={p.faces[0]} alt="" /> : null}
-          <Face inviter={p.inviter} cls="iw2-face" />
-          {p.faces[1] ? <img className="iw2-side" src={p.faces[1]} alt="" /> : null}
+        <div className="iw3-card">
+          <svg className="iw3-rings" viewBox="0 0 300 380" aria-hidden="true"><defs><linearGradient id="iw3g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3C6EFF" /><stop offset="1" stopColor="#FFD27A" /></linearGradient></defs>
+            <circle cx="104" cy="96" r="84" fill="none" stroke="url(#iw3g)" strokeWidth="2.5" opacity=".75" /><circle cx="204" cy="290" r="84" fill="none" stroke="url(#iw3g)" strokeWidth="2.5" opacity=".75" /></svg>
+          {p.inviter.photo ? <img className="iw3-photo" src={p.inviter.photo} alt="" /> : <span className="iw3-photo iw3-ph" aria-hidden="true">{[...name][0] || '•'}</span>}
+          <span className="iw3-stub" id="iwStub">{p.isHost ? ob.hostBy : t2.by}</span>
+          {fr.length ? <span className="iw3-fr" id="iwJoined"><span className="iw3-faces">{fr.map((f, i) => <img key={i} src={f.photo as string} alt="" />)}</span><b>{t2.joined}</b></span> : null}
         </div>
-        <h2 className="iw2-h" id="iwH">{v ? v.h(name) : tx.k(name)}</h2>
-        {lk && joinedLine(lk, p.inviter) ? <p className="iw2-j" id="iwJoined">{joinedLine(lk, p.inviter)}</p> : null}
-        <p className="iw2-s">{v ? v.s : tx.s}</p>
+        <h2 className="iw3-h" id="iwH">{p.isHost ? ob.hostH.replace('{0}', name) : v ? v.h(name) : tx.k(name)}</h2>
+        <p className="iw3-s" id="iwSub">{v ? v.s : tx.s}</p>
+        {p.tot && p.onTotPick ? <TotTeaser lang={p.lang} d={p.tot} compact onPick={p.onTotPick} /> : p.meet && p.meet.length >= 3 ? (
+          <div className="iw3-meet" id="iwMeet">
+            <span className="iw3-mf">{p.meet.slice(0, 5).map((m, i) => (
+              <button key={i} type="button" className="iw3-m" aria-label={p.lang === 'th' ? 'เข้าร่วม' : 'Join'} onClick={() => (lineOn ? void go('line') : p.onFallback())}>
+                <img src={m.photo} alt="" />{m.online ? <i className="iw3-on" /> : null}
+              </button>))}</span>
+            <span className="iw3-mt">{p.lang === 'th' ? 'ทักทายเพื่อนใหม่ในกรุงเทพฯ' : 'Say hi to new people in Bangkok'}</span>
+          </div>
+        ) : null}
+        <p className="iw3-prize" id="iwPrize">{lk ? PRIZE[lk] : ob.prize}</p>
         {lineOn ? (
-          <button type="button" className="iw2-line" id="iwLine" disabled={busy} onClick={() => void go('line')}>{v ? v.line : tx.line}</button>
+          <button type="button" className="iw2-line" id="iwLine" disabled={busy} onClick={() => void go('line')}><LineLogo />{v ? v.line : tx.line}</button>
         ) : (
-          <button type="button" className="iw2-line" id="iwMore" disabled={busy} onClick={p.onFallback}>{v ? v.line : tx.line}</button>
+          <button type="button" className="iw2-line" id="iwMore" disabled={busy} onClick={p.onFallback}><LineLogo />{v ? v.line : tx.line}</button>
         )}
-        {p.onEmail ? <button type="button" className="iw2-email" id="iwEmail" onClick={() => { v5LogClient('invite_welcome', 'email', 'card'); p.onEmail?.(); }}>{p.lang === 'th' ? 'ใช้อีเมลแทน' : 'Use email instead'}</button> : null}
-        {goog && <button type="button" className="iw-g" id="iwGoogle" disabled={busy} onClick={() => void go('google')}>{tx.google}</button>}
-        {lk ? <p className="iw2-credit" id="iwCredit">{CREDIT[lk](name).split(name).map((x, i, arr) => <span key={i}>{x}{i < arr.length - 1 ? <b>{name}</b> : null}</span>)}</p> : <p className="iw2-credit">{tx.fine}</p>}
-        <button type="button" className="iw2-look" id="iwLook" onClick={look}>{v ? v.look : tx.look}</button>
+        <p className="ob-trust" id="iwTrust">{ob.trust}</p>
+        {ia && ia !== 'line' && p.onEscape ? (
+          <div className="ob-inapp" id="iwInApp"><span>{ob.inapp}</span><button type="button" id="iwEscape" onClick={p.onEscape}>{ob.inappBtn}</button></div>
+        ) : null}
+        {/* onboarding v2 (fix 3): Google / Email are real 44 px buttons; "Watch Reels first" a 44 px text button */}
+        <div className={`ob-alt${goog && p.onEmail ? '' : ' one'}`}>
+          {goog ? <button type="button" id="iwGoogle" disabled={busy} onClick={() => void go('google')}>{ob.google}</button> : null}
+          {p.onEmail ? <button type="button" id="iwEmail" onClick={() => { v5LogClient('invite_welcome', 'email', 'card'); p.onEmail?.(); }}>{ob.email}</button> : null}
+        </div>
+        {p.onTravel && p.lang !== 'th' ? <button type="button" className="ob-trav" id="iwTravel" onClick={() => { v5LogClient('invite_welcome', 'traveller', 'card'); p.onTravel?.(); }}><span aria-hidden="true">✈</span>{ob.visiting}</button> : null}
+        <button type="button" className="ob-look" id="iwLook" onClick={look}>{ob.look}</button>
       </div>
     </div>
   );
@@ -114,7 +154,7 @@ export function InviteBar(p: { lang: string; inviter: Inviter; onFallback: () =>
   return (
     <div className="iwb" id="inviteBar" lang={p.lang} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <button type="button" className="iw-line" id="iwbLine" disabled={busy} onClick={() => (lineOn ? void go('line') : p.onFallback())}>
-        <Face inviter={p.inviter} cls="iwb-face" />{tx.bar}
+        <Face inviter={p.inviter} cls="iwb-face" />{onbV2(p.lang).joinBar}
       </button>
       <p className="iwb-s">{tx.pill(name)} · {tx.ok}</p>
     </div>

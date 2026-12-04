@@ -290,7 +290,7 @@ export async function v5SignInLine(link = false): Promise<'redirect' | 'LINE_OFF
     nonce, code_challenge: challenge, code_challenge_method: 'S256',
     // 16 Nov dings: LINE offers "add Kring as a friend" on the sign-in screen (needs the OA linked to this Login channel),
     // so LINE members can get their dings as LINE messages
-    bot_prompt: 'aggressive' });
+    bot_prompt: 'normal' });   // 3 Dec (funnel audit fix 2): the add-friend choice sits inside the consent screen, one screen fewer
   window.location.assign(`https://access.line.me/oauth2/v2.1/authorize?${q.toString()}`);
   return 'redirect';
 }
@@ -444,7 +444,7 @@ export function v5CaptureAttribution(search: string) {
     for (const a of ATTR) {
       const v0 = qs.get(a.q);
       const v = a.q === 'ref' && v0 ? refAlias(v0) : v0;   // ?ref=oc -> otop_oc (refAlias.ts)
-      if (v && a.re.test(v) && !localStorage.getItem(a.key)) localStorage.setItem(a.key, v.toLowerCase());
+      if (v && a.re.test(v) && (!localStorage.getItem(a.key) || (a.q === 'ref' && /^host-/.test(localStorage.getItem(a.key) || '') && !/^host-/.test(v)))) localStorage.setItem(a.key, v.toLowerCase());   // a real friend's link beats a host-of-the-week code
     }
   } catch { /* private mode */ }
 }
@@ -1147,6 +1147,31 @@ export async function v5RequestTraveller(photo: Blob): Promise<TravellerState> {
   if (!up || !up.ok) throw new V5Error('UPLOAD');
   return rpcRaw<TravellerState>('kr8_request_traveller', { p_path: path });
 }
+// ─────────────── m296 (3 Dec, founder): free traveller check — boarding pass barcode or TDAC screenshot ───────────────
+/** The boarding-pass barcode text, read on the phone. The server parses it again, keeps only the airport, the flight date and a
+ *  one-way hash (never the barcode, the name or the booking reference) and decides at once. */
+export async function v5TravellerBcbp(raw: string): Promise<import('./travellerLogic').TravellerState2> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new V5Error('OFFLINE');
+  if (adminViewActive()) throw new V5Error('ADMIN_VIEW');
+  return rpcRaw('kr8_traveller_bcbp', { p_raw: String(raw || '').slice(0, 1200) });
+}
+/** TDAC screenshot → the PRIVATE bucket (team-only, deleted at the decision), the departure date the member gave, and the QR text
+ *  when the phone could read one (the server auto-approves only on a name match and a future departure date). */
+export async function v5TravellerTdac(photo: Blob, depart: string, qr: string | null): Promise<import('./travellerLogic').TravellerState2> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new V5Error('OFFLINE');
+  if (adminViewActive()) throw new V5Error('ADMIN_VIEW');
+  if (!photo || !photo.size || photo.size > 3_000_000) throw new V5Error('BAD_PHOTO');
+  const c = await v5Client();
+  const { data } = await c.auth.getSession();
+  const uid = data.session?.user?.id;
+  if (!uid) throw new V5Error('SIGN_IN');
+  const path = `${uid}/${crypto.randomUUID()}.jpg`;
+  const up = await fetch(`${SUPA_URL.replace(/\/$/, '')}/storage/v1/object/kr8-passport/${path}`, {
+    method: 'POST', headers: { authorization: `Bearer ${data.session!.access_token}`, apikey: SUPA_KEY, 'content-type': 'image/jpeg', 'x-upsert': 'false' }, body: photo,
+  }).catch(() => null);
+  if (!up || !up.ok) throw new V5Error('UPLOAD');
+  return rpcRaw('kr8_traveller_tdac', { p_path: path, p_depart: depart, p_qr: qr ? qr.slice(0, 1200) : null });
+}
 /** 0066: the face code (128 numbers, not a photo) from the face check; team-only on the server. Never throws. */
 export async function v5SaveFacePrint(desc: Float32Array | null): Promise<boolean> {
   if (!desc || desc.length !== 128) return false;
@@ -1242,6 +1267,8 @@ export async function v5CompressImage(file: File | string, maxSide: number, maxC
   try {
     const img = await new Promise<HTMLImageElement>((ok, bad) => {
       const i = new Image();
+      // onboarding v2: the LINE picture is on another domain; without CORS the canvas is tainted and the prefill silently failed
+      if (typeof file === 'string' && /^https?:\/\//.test(file)) i.crossOrigin = 'anonymous';
       i.onload = () => ok(i);
       i.onerror = () => bad(new V5Error('BAD_PHOTO'));
       i.src = url;
@@ -1343,4 +1370,28 @@ export async function v5ScamReport(what: string, place: string): Promise<boolean
 }
 export async function v5ScamConfirm(id: string): Promise<boolean> {
   try { await rpcRaw('kr8_scam_confirm', { p_id: id }); return true; } catch { return false; }
+}
+
+/** Duo streak (m291, not applied yet). touch = start/count today; mine = my duo; asInviter = rows for the notifications list. All fail soft. */
+export interface V5Duo { inviter: string; inviter_name: string; inviter_photo: string | null; days: number; today_done: boolean; done: boolean; rings: number; open: boolean }
+export const v5DuoTouch = async (): Promise<V5Duo | null> => { try { return (await rpc<V5Duo | null>('kr8_duo_touch')) || null; } catch { return null; } };
+export const v5DuoMine = async (): Promise<V5Duo | null> => { try { return (await rpc<V5Duo | null>('kr8_duo_mine')) || null; } catch { return null; } };
+export interface V5DuoRow { name: string; user_id: string; days: number; done: boolean; at: string }
+export const v5DuoAsInviter = async (): Promise<V5DuoRow[]> => { try { const r = await rpc<V5DuoRow[]>('kr8_duo_as_inviter'); return Array.isArray(r) ? r : []; } catch { return []; } };
+/** Onboarding v2 (m296): who a brand-new member says hi to first — the friend who invited them, else this week's host.
+ *  Before m296: the duo row (invited members only). Null when nobody fits. Never throws. */
+export async function v5FirstHelloTarget(): Promise<{ id: string; name: string; photo: string | null } | null> {
+  try {
+    const r = await rpc<{ id: string; name: string; photo: string | null } | null>('kr8_first_hello_target');
+    if (r && r.id && r.name) return r;
+  } catch { /* before m296 */ }
+  const d = await v5DuoMine();
+  return d && d.inviter && d.inviter_name ? { id: d.inviter, name: d.inviter_name, photo: d.inviter_photo || null } : null;
+}
+/** m297: today's This or That for anyone (signed out too): the question, a live count and server blurs only. Test site without m297:
+ *  a clearly fake demo question. Never throws. */
+export async function v5TotPublic(): Promise<import('./tot2').TotPublic | null> {
+  try { const r = await rpcRaw<import('./tot2').TotPublic | null>('kr8_tot_public', {}); if (r && r.q_en) return { ...r, a_blur: r.a_blur || [], b_blur: r.b_blur || [] }; } catch { /* before m297 */ }
+  try { if (!/(^|\.)kringapp\.com$/.test(location.hostname)) return (await import('./tot2')).TOT_DEMO; } catch { /* no window */ }
+  return null;
 }

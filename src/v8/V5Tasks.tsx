@@ -3,6 +3,8 @@
  * watch-3 B (thin top bar), check-in A (soft toast), reminder A (bubble, no border), Me line B (mini ring). Poppo workflow, not its look.
  * The server decides everything (v5Tasks.ts); this file only shows state and asks.
  */
+import { TotUnder, type TotPublic } from './tot2';
+import { v5TotPublic } from './v5Live';
 import { TotHero } from './totHero';
 import { TotReasons, TotStreak } from './totReasons';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -439,6 +441,9 @@ const placeImg = (f: string | null) => (f ? `${((import.meta as unknown as { env
  *  doesn't send them either). After the vote: glow ring + check on the pick, the other side dims, bars fill, "Vote counted ✓". */
 export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?: () => void; alike?: (day: string) => React.ReactNode }) {
   const L = tLang(props.lang);
+  // This or That v2: blurred voters + live count before the vote (m297, server blurs only)
+  const [pub, setPub] = useState<TotPublic | null>(null);
+  useEffect(() => { void v5TotPublic().then(setPub); }, []);
   const tx = TX[L];
   const { data } = useTasks();
   useEffect(() => { if (!store.data) void tasksRefresh(); }, []);
@@ -534,7 +539,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   // 20 Nov (founder): at the top of Ask BKK the pair question is a full-bleed hero that folds into a slim strip after the vote
   if (props.inline && v.kind === 'pair') {
     return (
-      <TotHero th={L === 'th'} q={L === 'th' ? v.q_th : v.q_en} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
+      <TotHero tease={<TotUnder lang={props.lang} d={pub} />} th={L === 'th'} q={L === 'th' ? v.q_th : v.q_en} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
         pick={(v.pick as 'a' | 'b' | null) || null} busy={(busy as 'a' | 'b' | null) || null} shown={shown} grow={grow} fresh={fresh}
         onPick={(k) => void pick(k)} summary={summary} counted={tx.counted} locked={tx.locked} cap={<><Rings s={13} />{tx.thisOrThat}</>}
         nums={nums} countLine={countLine} who={shown ? <VoteWho rows={who} tx={tx} /> : null} team={L === 'th' ? 'ทีมเรา' : 'Your team'}

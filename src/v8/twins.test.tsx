@@ -30,7 +30,11 @@ describe('m282 vote twins', () => {
     render(<VoteTwinsRow lang="en" L={(s) => s} area={(a) => a} onHi={onHi} toast={() => {}} />);
     await screen.findByText('Today’s vote twins');
     expect(screen.getByText('See all 14 ›')).toBeTruthy();
-    expect(screen.getByText('Say hi! Send 5 messages each and you’ll see each other’s faces.')).toBeTruthy();
+    // This or That v2: the reveal promise + one big Say hi (never a face before both sent 5)
+    expect(document.querySelector('#twinPromise')!.textContent).toMatch(/Your twin picked .+ too · say hi, faces show at 5/);
+    fireEvent.click(document.querySelector('#twinHiBig')!);
+    expect(onHi).toHaveBeenCalledTimes(1);
+    onHi.mockClear();
     const cards = document.querySelectorAll('.tw-card');
     expect(cards.length).toBe(3);
     expect(cards[0].textContent).toContain('Woman');

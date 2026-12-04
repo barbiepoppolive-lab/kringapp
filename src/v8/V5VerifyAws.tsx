@@ -25,7 +25,7 @@ export type AwsStep = 'straight' | 'left' | 'right';
 export const AWS_STEPS: readonly AwsStep[] = ['straight', 'left', 'right'];
 
 /** the consent text of the server check (photos go to AWS Australia, Sydney); the database asks for at least this version */
-export const FACE_AWS_CONSENT_VERSION = 'face-2026-11-19a';
+export const FACE_AWS_CONSENT_VERSION = 'face-2026-12-04a';   // 4 Dec: new say-hi sheet wording (server accepts >= face-2026-11-19a)
 const CONSENT_KEY = 'kr8_face_aws_consent';
 const consentSaved = () => { try { return localStorage.getItem(CONSENT_KEY) === FACE_AWS_CONSENT_VERSION; } catch { return false; } };
 const saveConsent = () => { try { localStorage.setItem(CONSENT_KEY, FACE_AWS_CONSENT_VERSION); } catch { /* private mode */ } };

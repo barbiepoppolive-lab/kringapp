@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { guardWho, OTHER_KEY, passportPathOk, reasonText, REASON_KEY, REFUSE_REASONS, travellerView, whoToSave, type TravellerState } from './travellerLogic';
+import { bcbpFirstName, checkBcbp, departOk, guardWho, isThaiAirport, julianToDate, nameMatches, parseBcbp, parseTdacQr, passportPathOk, REASON_KEY, REFUSE_REASONS, whoToSave, type TravellerState, type TravellerState2 } from './travellerLogic';
+import { TC } from './travStrings';
 import { V5_L, KX_L } from './v5Strings';
 import { buildInbox, countryName, travellerPerson, travellerSuggestion, type Snapshot, type TravellerCase, type TravellerCheck } from '../venue/adminV2Logic';
 
@@ -15,7 +16,7 @@ vi.mock('./v5Live', async (orig) => ({
   v5PassportJpeg: vi.fn(async () => new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' })),
   v5RequestTraveller: vi.fn(),
 }));
-import { TravellerPage, TravellerRow } from './V5Traveller';
+import { submitTravellerProof, TravellerJoin, TravellerPage, TravellerRow } from './V5Traveller';
 
 const read = (p: string) => readFileSync(path.join(__dirname, p), 'utf8');
 const SQL = readFileSync(path.join(__dirname, '../../supabase/migrations/0138_kr8_traveller_passport.sql'), 'utf8');
@@ -104,81 +105,142 @@ describe('migration 0138: additive, guarded, private, no passport numbers', () =
   });
 });
 
-describe('member screens: one language, every string in all six', () => {
-  const keys = [...new Set([...read('V5Traveller.tsx').matchAll(/\bL\(\s*'((?:\\.|[^'])*)'/g)].map((m) => m[1].replace(/\\'/g, "'"))
-    .concat(Object.values(REASON_KEY), [OTHER_KEY, 'Visiting Bangkok? Ask for the traveller tag', 'Checking your passport · within 24 h', '✓ Verified traveller', 'Not approved · tap to see why']))];
-  it('Thai and zh / hi / ja / ko for every key', () => {
-    expect(keys.length).toBeGreaterThan(20);
-    for (const k of keys) {
-      expect(V5_L.th[k] || KX_L.th[k], `th: ${k}`).toBeTruthy();
-      for (const l of ['zh', 'hi', 'ja', 'ko']) expect(read(`strings/v5.${l}.ts`).includes(`'${k.replace(/'/g, "\\'")}':`), `${l}: ${k}`).toBe(true);
-    }
+describe('m296 member screens: boarding pass / TDAC, one language, every string in all six', () => {
+  const T0 = new Date('2026-12-03T05:00:00Z');   // Bangkok noon, day 337
+  const bp = (name: string, from: string, to: string, jd: number) => 'M1' + name.padEnd(20) + 'E' + 'ABC123 ' + from + to + 'TG ' + '0917 ' + String(jd).padStart(3, '0') + 'Y' + '012A' + '0025 ' + '1' + '00';
+  it('every key in en, th, zh, hi, ja, ko; Thai polite, no never-words', () => {
+    const keys = Object.keys(TC.en);
+    for (const l of ['th', 'zh', 'hi', 'ja', 'ko']) for (const k of keys) expect((TC[l] as Record<string, string>)[k], `${l}: ${k}`).toBeTruthy();
+    const BAD_EN = /\b(match|meet|guide|tour|dating|companion|girls)\b/i;
+    for (const v of Object.values(TC.en)) expect(BAD_EN.test(v), v).toBe(false);
+    for (const v of Object.values(TC.th)) for (const w of ['ไกด์', 'ทัวร์', 'เดท', 'หาคู่', 'หาเพื่อนเที่ยว', 'ค่ะ']) expect(v.includes(w), `${w} in ${v}`).toBe(false);
+    expect(TC.th.pendP).toMatch(/ครับ$/);
+    expect(JSON.stringify(TC)).not.toMatch(/SMS|phone code|passport/i);
   });
-  it('no banned words; Thai copy is polite where Kring speaks', () => {
-    const BAD_EN = /\b(match|meet|host|guide|tour|dating|rate|gift|wallet|credit|lucky|draw|chance|reviews?|stars|temples?)\b/i;
-    const BAD_TH = ['ไกด์', 'โฮสต์', 'ทัวร์', 'รีวิว', 'ดาว', 'เจอ', 'พบ', 'นัด', 'ค่ะ'];
-    for (const k of keys) {
-      expect(BAD_EN.test(k), k).toBe(false);
-      const th = V5_L.th[k] || KX_L.th[k];
-      for (const w of BAD_TH) expect(th.includes(w), `${w} in ${th}`).toBe(false);
-    }
-    expect(V5_L.th['Only the Kring team sees this photo, never other members. We delete it as soon as we decide, and always within 30 days.']).toMatch(/ครับ$/);
-  });
-  it('request screen in Thai mode shows Thai only (no English words)', () => {
-    const { container } = render(<div className="v8-app-root"><TravellerPage L={thL} state={null} onClose={() => {}} onSent={() => {}} /></div>);
+  it('choose screen: two ways, the ×2 and the prize, and the quiet "stay a local" way out (Thai mode: Thai only)', () => {
+    const { container } = render(<div className="v8-app-root"><TravellerPage L={thL} lang="th" state={null} onClose={() => {}} onSent={() => {}} /></div>);
     const txt = container.textContent || '';
-    expect(txt).toContain('มาเที่ยวกรุงเทพฯ ใช่ไหม');
-    expect(txt).toContain('ลบทิ้งทันทีที่ตรวจเสร็จ');
-    expect(txt).toContain('ยินยอม');
-    expect(txt.replace(/24|30/g, '')).not.toMatch(/[A-Za-z]{3,}/);
+    expect(txt).toContain('สแกนบอร์ดดิ้งพาส'); expect(txt).toContain('฿1,600'); expect(container.querySelector('#tcLocal')).toBeTruthy();
+    expect(txt.replace(/TDAC|LINE|Google/g, '')).not.toMatch(/[A-Za-z]{3,}/);
+    cleanup();
+    const e = render(<TravellerPage L={enL} state={null} onClose={() => {}} onSent={() => {}} />);
+    expect(e.container.querySelector('#tcBp')!.textContent).toContain('Scan your boarding pass');
+    expect(e.container.querySelector('#tcTd')!.textContent).toContain('TDAC');
+    expect(e.container.querySelector('#tcLocal')!.textContent).toBe('Not visiting? Stay a Bangkok local');
   });
-  it('English: the form, what we check, privacy; Send waits for a photo', () => {
-    const { container } = render(<TravellerPage L={enL} state={null} onClose={() => {}} onSent={() => {}} />);
-    expect(container.querySelector('#ktCheck')!.textContent).toContain('It’s a non-Thai passport');
-    expect(container.querySelector('#ktPrivacy')!.textContent).toContain('as soon as we decide');
-    expect(container.querySelector('#ktPrivacy')!.textContent).toContain('never other members');
-    expect(container.querySelector('#ktConsent')!.textContent).toContain('you agree');
-    expect((container.querySelector('#ktSend') as HTMLButtonElement).disabled).toBe(true);
-    expect(container.querySelector('#ktCamera input')!.getAttribute('capture')).toBe('environment');
+  it('boarding pass: read on the phone → the server gets the barcode text → approved', async () => {
+    const raw = bp('SMITH/JOHN MR', 'LHR', 'BKK', 336);
+    const ok: TravellerState2 = { who: 'traveller', request: { id: 'r', status: 'approved', reason_code: null, reason_note: null, at: '', decided_at: '', kind: 'bcbp', expires_at: '2027-01-01T17:00:00Z' } };
+    const sendBcbp = vi.fn(async () => ok); const onSent = vi.fn();
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:bp'); globalThis.URL.revokeObjectURL = vi.fn();
+    const { container } = render(<TravellerPage L={enL} cardName="John" state={null} onClose={() => {}} onSent={onSent} hooks={{ read: async () => [raw], sendBcbp, today: T0 }} />);
+    fireEvent.click(container.querySelector('#tcBp')!);
+    expect(container.querySelector('#tcCam input')!.getAttribute('capture')).toBe('environment');
+    await act(async () => { fireEvent.change(container.querySelector('#tcShot input')!, { target: { files: [new File([new Uint8Array([1])], 'b.png', { type: 'image/png' })] } }); });
+    await waitFor(() => expect(sendBcbp).toHaveBeenCalledWith(raw));
+    expect(onSent).toHaveBeenCalledWith(ok);
   });
-  it('pick a photo → Send → pending, through the upload function', async () => {
-    const sent = vi.fn(async () => pending);
-    const onSent = vi.fn();
-    const { container } = render(<TravellerPage L={enL} state={null} onClose={() => {}} onSent={onSent} send={sent} />);
-    const f = new File([new Uint8Array([1, 2, 3])], 'p.jpg', { type: 'image/jpeg' });
-    globalThis.URL.createObjectURL = vi.fn(() => 'blob:passport');
-    globalThis.URL.revokeObjectURL = vi.fn();
-    await act(async () => { fireEvent.change(container.querySelector('#ktGallery input')!, { target: { files: [f] } }); });
-    await waitFor(() => expect((container.querySelector('#ktSend') as HTMLButtonElement).disabled).toBe(false));
-    expect(container.querySelector('#ktFrame img')!.getAttribute('src')).toBe('blob:passport');
-    await act(async () => { fireEvent.click(container.querySelector('#ktSend')!); });
-    expect(sent).toHaveBeenCalledTimes(1);
-    expect((sent.mock.calls[0] as unknown[])[0]).toBeInstanceOf(Blob);
-    expect(onSent).toHaveBeenCalledWith(pending);
+  it('boarding pass to another country, an old flight, or another name: a clear line, nothing sent', async () => {
+    for (const [raw, name, want] of [[bp('SMITH/JOHN', 'BKK', 'SIN', 336), 'John', 'isn’t for a flight to Thailand'], [bp('SMITH/JOHN', 'LHR', 'BKK', 290), 'John', 'more than 30 days'], [bp('SMITH/JOHN', 'LHR', 'BKK', 336), 'Ploy', 'name isn’t the same'], ['hello', 'John', 'couldn’t read']] as const) {
+      const sendBcbp = vi.fn();
+      const { container, unmount } = render(<TravellerPage L={enL} cardName={name} state={null} onClose={() => {}} onSent={() => {}} hooks={{ read: async () => [raw], sendBcbp, today: T0 }} />);
+      fireEvent.click(container.querySelector('#tcBp')!);
+      await act(async () => { fireEvent.change(container.querySelector('#tcShot input')!, { target: { files: [new File([new Uint8Array([1])], 'b.png')] } }); });
+      await waitFor(() => expect(container.querySelector('#tcErr')!.textContent).toContain(want));
+      expect(container.querySelector('#tcToTdac')).toBeTruthy();
+      expect(sendBcbp).not.toHaveBeenCalled();
+      unmount();
+    }
   });
-  it('pending: "We’ll check within 24 h"; approved: traveller; refused: the reason in the member language', () => {
-    const p = render(<TravellerPage L={enL} state={pending} onClose={() => {}} onSent={() => {}} />);
+  it('TDAC: screenshot + departure date → sent for the team; pending says 24 h', async () => {
+    const pend: TravellerState2 = { who: 'local', request: { id: 'r', status: 'pending', reason_code: null, reason_note: null, at: '', decided_at: null, kind: 'tdac', depart_on: '2026-12-20' } };
+    const sendTdac = vi.fn(async () => pend); const onSent = vi.fn();
+    const { container } = render(<TravellerPage L={enL} cardName="John" state={null} onClose={() => {}} onSent={onSent} hooks={{ read: async () => [], sendTdac, today: T0 }} />);
+    fireEvent.click(container.querySelector('#tcTd')!);
+    await act(async () => { fireEvent.change(container.querySelector('#tcTdFrame input')!, { target: { files: [new File([new Uint8Array([1])], 't.jpg', { type: 'image/jpeg' })] } }); });
+    await waitFor(() => expect((container.querySelector('#tcSend') as HTMLButtonElement).disabled).toBe(false));
+    await act(async () => { fireEvent.click(container.querySelector('#tcSend')!); });
+    expect(container.querySelector('#tcErr')!.textContent).toContain('Pick the day you leave');
+    fireEvent.change(container.querySelector('#tcDate input')!, { target: { value: '2026-12-20' } });
+    await act(async () => { fireEvent.click(container.querySelector('#tcSend')!); });
+    expect(sendTdac).toHaveBeenCalledTimes(1);
+    expect((sendTdac.mock.calls[0] as unknown[])[1]).toBe('2026-12-20');
+    expect(onSent).toHaveBeenCalledWith(pend);
+    cleanup();
+    const p = render(<TravellerPage L={enL} state={pend} onClose={() => {}} onSent={() => {}} />);
     expect(p.container.querySelector('#ktPending')!.textContent).toContain('We’ll check within 24 h');
-    p.unmount();
-    const a = render(<TravellerPage L={enL} state={{ who: 'traveller', request: null }} onClose={() => {}} onSent={() => {}} />);
-    expect(a.container.querySelector('#ktApproved')!.textContent).toContain('You’re a verified traveller');
+  });
+  it('approved shows ×2 until the end date; refused shows the reason in the member language', () => {
+    const a = render(<TravellerPage L={enL} state={{ who: 'traveller', request: null, until: '2026-12-20' }} onClose={() => {}} onSent={() => {}} />);
+    expect(a.container.querySelector('#ktApproved')!.textContent).toContain('count ×2 until');
     a.unmount();
-    const r = render(<TravellerPage L={thL} state={refused} onClose={() => {}} onSent={() => {}} />);
-    expect(r.container.querySelector('#ktRefused')!.textContent).toContain('พาสปอร์ตไทยขอป้ายนักท่องเที่ยวไม่ได้ครับ');
-    expect(reasonText(enL, { reason_code: 'other', reason_note: 'Please send the page with your photo.' })).toBe('Please send the page with your photo.');
-    // Thai mode never shows the team's English note: a Thai line instead (one language at a time)
-    expect(reasonText(thL, { reason_code: 'other', reason_note: 'Please send the page with your photo.' }, false)).toBe(V5_L.th[OTHER_KEY]);
-    const { container: thRef } = render(<TravellerPage L={thL} state={{ who: 'local', request: { id: 'r', status: 'refused', reason_code: 'other', reason_note: 'Please send the page with your photo.', at: '', decided_at: '' } }} onClose={() => {}} onSent={() => {}} />);
-    expect(thRef.querySelector('#ktRefused')!.textContent).not.toMatch(/[A-Za-z]{3,}/);
+    const r = render(<TravellerPage L={thL} lang="th" state={{ who: 'local', request: { id: 'r', status: 'refused', reason_code: 'not_thailand', reason_note: null, at: '', decided_at: '' } }} onClose={() => {}} onSent={() => {}} />);
+    expect(r.container.querySelector('#ktRefused')!.textContent).toContain('ไม่ใช่เที่ยวบินมาไทย');
   });
   it('the row on the card edit screen shows the state', () => {
-    const states: [TravellerState | null, string][] = [[null, 'Ask for the traveller tag'], [pending, 'within 24 h'], [refused, 'tap to see why'], [{ who: 'traveller', request: null }, 'Verified traveller']];
-    for (const [s, t] of states) {
-      const { container, unmount } = render(<TravellerRow L={enL} state={s} onOpen={() => {}} />);
+    const states: [TravellerState | null, string][] = [[null, 'Get the traveller tag'], [pending, 'within 24 h'], [refused, 'tap to see why'], [{ who: 'traveller', request: null }, 'Verified traveller']];
+    for (const [st, t] of states) {
+      const { container, unmount } = render(<TravellerRow L={enL} state={st} onOpen={() => {}} />);
       expect(container.querySelector('#kxTravRow')!.textContent).toContain(t);
       unmount();
     }
-    expect(travellerView(null, 'traveller')).toBe('approved');
+  });
+  it('before an account: the pass is read, kept on the phone, and the visitor picks LINE / Google; "Not visiting?" offers the same', async () => {
+    const raw = bp('SMITH/JOHN MR', 'LHR', 'BKK', 336);
+    localStorage.clear();
+    const onJoin = vi.fn();
+    const { container } = render(<TravellerJoin lang="en" lineOn googleOn onClose={() => {}} onJoin={onJoin} hooks={{ read: async () => [raw], today: T0 }} />);
+    fireEvent.click(container.querySelector('#tcBp')!);
+    await act(async () => { fireEvent.change(container.querySelector('#tcShot input')!, { target: { files: [new File([new Uint8Array([1])], 'b.png')] } }); });
+    await waitFor(() => expect(container.querySelector('#tcJoin')).toBeTruthy());
+    expect(JSON.parse(localStorage.getItem('kr8_trav_proof') || '{}').kind).toBe('bcbp');
+    fireEvent.click(container.querySelector('#tcLine')!);
+    expect(onJoin).toHaveBeenCalledWith('line', true);
+    const sendBcbp = vi.fn(async () => ({ who: 'traveller' as const, request: null }));
+    expect(await submitTravellerProof({ bcbp: sendBcbp })).toEqual({ who: 'traveller', request: null });
+    expect(localStorage.getItem('kr8_trav_proof')).toBeNull();
+    cleanup();
+    const l = render(<TravellerJoin lang="th" lineOn googleOn={false} onClose={() => {}} onJoin={onJoin} />);
+    fireEvent.click(l.container.querySelector('#tcLocal')!);
+    expect(l.container.querySelector('#tcLocalBody')!.textContent).toContain('สมัครเป็นคนกรุงเทพฯ');
+    expect(l.container.querySelector('#tcLocalGoogle')).toBeNull();
+    fireEvent.click(l.container.querySelector('#tcLocalLine')!);
+    expect(onJoin).toHaveBeenLastCalledWith('line', false);
+  });
+});
+
+describe('m296 pure checks: BCBP, dates, names, TDAC QR', () => {
+  const T0 = new Date('2026-12-03T05:00:00Z');
+  it('parses the mandatory items of one and two legs; never returns the booking reference', () => {
+    const leg2 = 'XYZ789 ' + 'SINBKK' + 'SQ ' + '0708 ' + '336' + 'Y' + '014C' + '0011 ' + '1' + '00';
+    const raw = 'M2' + 'MUELLER/ANNA MS'.padEnd(20) + 'E' + 'ABC123 ' + 'FRASIN' + 'LH ' + '0778 ' + '335' + 'Y' + '012A' + '0025 ' + '1' + '00' + leg2;
+    const b = parseBcbp(raw)!;
+    expect(b.surname).toBe('MUELLER'); expect(b.legs.map((l) => l.to)).toEqual(['SIN', 'BKK']); expect(b.legs[1].flight).toBe('708');
+    expect(JSON.stringify(b)).not.toContain('ABC123');
+    expect(parseBcbp('not a pass')).toBeNull();
+    expect(checkBcbp(raw, 'Anna', T0)).toEqual({ ok: true, airport: 'BKK', date: '2026-12-02', flight: 'SQ 708' });
+  });
+  it('day-of-year → date inside [−30, +3] days only (year turn included)', () => {
+    expect(julianToDate(336, T0)).toBe('2026-12-02');
+    expect(julianToDate(339, T0)).toBe('2026-12-05');
+    expect(julianToDate(341, T0)).toBeNull();
+    expect(julianToDate(300, T0)).toBeNull();
+    expect(julianToDate(360, new Date('2027-01-05T05:00:00Z'))).toBe('2026-12-26');
+  });
+  it('loose names: first name, a 3+ letter start, surname, initial + surname; titles and accents ignored', () => {
+    expect(nameMatches('john', 'SMITH', 'JOHN MR')).toBe(true);
+    expect(nameMatches('Chris', 'EVANS', 'CHRISTOPHER')).toBe(true);
+    expect(nameMatches('Zoë', 'LEE', 'ZOE MS')).toBe(true);
+    expect(nameMatches('J Smith', 'SMITH', 'JOHN')).toBe(true);
+    expect(nameMatches('Ploy', 'SMITH', 'JOHN')).toBe(false);
+    expect(nameMatches('Jo', 'SMITH', 'JOHN')).toBe(false);
+    expect(bcbpFirstName('M1' + 'SMITH/JOHN MR'.padEnd(20) + 'E' + 'ABC123 LHRBKKTG 0917 336Y012A0025 100')).toBe('John');
+  });
+  it('TDAC QR only with clearly labelled fields; departure date tomorrow-or-later, at most 180 days', () => {
+    expect(parseTdacQr('TDAC No: TH123 NAME: JOHN SMITH DEPARTURE DATE: 20/12/2026')).toEqual({ name: 'JOHN SMITH', depart: '2026-12-20' });
+    expect(parseTdacQr('https://example.com')).toBeNull();
+    expect(departOk('2026-12-20', T0)).toBe(true); expect(departOk('2026-12-01', T0)).toBe(false); expect(departOk('2027-09-01', T0)).toBe(false);
+    expect(isThaiAirport('dmk')).toBe(true); expect(isThaiAirport('SIN')).toBe(false);
   });
 });
 
@@ -216,6 +278,7 @@ describe('admin: Traveller check case cards (logic)', () => {
 
 const rpcCalls: { fn: string; args: Record<string, unknown> }[] = [];
 let checksMock: unknown[] = [];   // 0187: kr8_admin_traveller_checks answer
+let tdacMock: unknown[] | null = null;   // m296: kr8_admin_traveller_requests2 answer (null = before m296)
 vi.mock('../venue/shared', async () => {
   const actual = await vi.importActual<typeof import('../venue/shared')>('../venue/shared');
   return {
@@ -225,6 +288,7 @@ vi.mock('../venue/shared', async () => {
     rpc: vi.fn(async (fn: string, args: Record<string, unknown> = {}) => {
       rpcCalls.push({ fn, args });
       if (fn === 'kr8_admin_v2_snapshot') { const s = snap(); delete s.traveller; return s; }
+      if (fn === 'kr8_admin_traveller_requests2') return tdacMock;
       if (fn === 'kr8_admin_traveller_requests') return snap().traveller;
       if (fn === 'kr8_admin_v2_photos') return { u77: 'https://cdn.test/anna.jpg' };
       if (fn === 'kr8_admin_traveller_decide') return { ok: true };
@@ -236,7 +300,25 @@ vi.mock('../venue/shared', async () => {
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 
 describe('admin: Traveller check case card (DOM)', () => {
-  beforeEach(() => { document.body.innerHTML = '<div id="app"></div>'; rpcCalls.length = 0; checksMock = []; history.replaceState(null, '', '#inbox'); });
+  beforeEach(() => { document.body.innerHTML = '<div id="app"></div>'; rpcCalls.length = 0; checksMock = []; tdacMock = null; history.replaceState(null, '', '#inbox'); });
+  it('m296 TDAC: screenshot beside the card photo, departure date editable, Approve → decide2 with the date', async () => {
+    tdacMock = [tcase({ id: 'td1', kind: 'tdac', depart_on: '2026-12-20', passport_path: 'u77/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg' })];
+    const v2 = await import('../venue/adminV2');
+    await v2.loadSnapshot(true);
+    v2.inboxView(); await wait(80);
+    const card = document.querySelector<HTMLElement>('[data-item="t:td1"]')!;
+    expect(card.textContent).toContain('TDAC check: make Anna (#77) a traveller until 2026-12-20?');
+    expect(card.querySelector('.v2pp-tdac .v2pp-pass img')).toBeTruthy();
+    expect(card.querySelector('.v2pp-tdac .v2pp-card')).toBeTruthy();
+    (card.querySelector('#v2TravDate-td1') as HTMLInputElement).value = '2026-12-22';
+    vi.useFakeTimers();
+    try {
+      (card.querySelector('#v2TravOk-td1') as HTMLButtonElement).click();
+      expect(document.getElementById('v2Toast')!.textContent).toContain('until 2026-12-22');
+      await vi.advanceTimersByTimeAsync(5200);
+    } finally { vi.useRealTimers(); }
+    expect(rpcCalls.find((c) => c.fn === 'kr8_admin_traveller_decide2')!.args).toEqual({ p_id: 'td1', p_approve: true, p_depart: '2026-12-22' });
+  });
   it('passport photo big next to the card photo, name + member no, Approve → decide RPC', async () => {
     const v2 = await import('../venue/adminV2');
     await v2.loadSnapshot(true);
