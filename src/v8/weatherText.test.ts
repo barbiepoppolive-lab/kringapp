@@ -34,7 +34,7 @@ describe('Weather sheet text', () => {
     expect(weatherText(rainy, (s) => s, (s, a, b = '') => s.replace('{0}', a).replace('{1}', b)).desc).toContain('84%');
   });
   it('every weather key exists in TH, zh, ja, ko and hi', () => {
-    const keys = Object.keys(V5_L.th).filter((k) => /skywalk|Feels like|Bangkok weather|Partly cloudy|Sunny & warm|Find shade|Stay cool|Tropical sh|See deals|^Warm \{0\}°C/.test(k));
+    const keys = Object.keys(V5_L.th).filter((k) => /skywalk|Feels like|Bangkok weather|Partly cloudy|Sunny & warm|Find shade|Stay cool|Tropical sh|See Treasure|^Warm \{0\}°C/.test(k));
     expect(keys.length).toBe(14);
     for (const T of [zh, ja, ko, hi]) for (const k of keys) expect(T[k], k).toBeTruthy();
   });

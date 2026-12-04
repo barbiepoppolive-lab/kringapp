@@ -669,6 +669,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Bangkok afternoons are hot. Plan indoor or shaded stops for the middle of the day and use the covered BTS skywalks around Siam and Chit Lom.': 'บ่ายกรุงเทพฯ ร้อน ช่วงเที่ยงแวะที่ร่มหรือในอาคาร และใช้สกายวอล์ก BTS ที่มีหลังคาแถวสยามและชิดลม',
     '{0}% chance of afternoon rain — the covered BTS skywalks around Siam keep you dry.': 'บ่ายนี้มีโอกาสฝนตกราว {0} ใน 10 เดินใต้สกายวอล์ก BTS ที่มีหลังคาแถวสยามไว้ ไม่เปียกแน่นอน',
     'Tropical showers are usually short — the covered BTS skywalks around Siam keep you dry.': 'ฝนเมืองร้อนมักตกไม่นาน สกายวอล์ก BTS ที่มีหลังคาแถวสยามช่วยให้ไม่เปียก',
+    'Treasure': 'สมบัติ',
     'See Treasure →': 'ดูสมบัติ →',
     // 17 Nov "Your next step"
     'Your next step': 'ขั้นต่อไปของคุณ',
@@ -1457,7 +1458,6 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Make new friends in Bangkok. Tap a card to see their Reels.': 'หาเพื่อนใหม่ในกรุงเทพฯ แตะการ์ดเพื่อดูรีลของเขา',
     'Everyone': 'ทุกคน',
     'Deals': 'ดีล',
-    'Treasure': 'สมบัติ',
     'Perks at Bangkok places for Kring members, plus trusted partners for travellers.': 'สิทธิพิเศษตามที่ต่าง ๆ ในกรุงเทพฯ สำหรับชาว Kring และพาร์ทเนอร์ที่ไว้ใจได้สำหรับนักท่องเที่ยว',
     'For Locals': 'สำหรับคนกรุงเทพฯ',
     'For travellers': 'สำหรับนักท่องเที่ยว',
