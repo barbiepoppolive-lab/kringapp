@@ -1,0 +1,240 @@
+{
+ "about": "Treasure layout: which catalogue products go where. Product data (prices, links, words) come from the catalogue (public/treasure/catalog.json at run time, src/v8/treasureCatalog.json built in). A product that is missing, has no partner link or no photo here is simply not shown.",
+ "photos": {
+  "esim-saily-7d": "media/trip/airalo.webp",
+  "esim-airalo-unl": "media/trip/airalo.webp",
+  "transfer-bkk-city-klook": "media/trip/welcomepickups.webp",
+  "transfer-bkk-city-kiwi": "media/trip/welcomepickups.webp",
+  "transfer-bkk-pattaya": "media/trip/deal-pattaya.webp",
+  "transfer-bkk-huahin": "media/trip/day-huahin.webp",
+  "day-ayutthaya": "media/trip/day-ayutthaya.webp",
+  "day-floating": "media/trip/deal-kkday.webp",
+  "day-khaoyai": "media/trip/day-khaoyai.webp",
+  "day-kanchanaburi": "media/trip/day-kanchanaburi.webp",
+  "cruise-princess": "media/trip/klook.webp",
+  "river-hoho": "media/trip/deal-todo.webp",
+  "skywalk-day": "media/trip/tagthai-t-skywalk.webp",
+  "skywalk-sunset": "media/trip/tagthai-t-skywalk.webp",
+  "spa-letsrelax-t21": "media/trip/deal-spa.webp",
+  "pass-tagthai": "media/trip/tagthai-hero.webp",
+  "bags-radical": "media/trip/radicalstorage.webp",
+  "cruise-meridian": "media/trip/klook.webp",
+  "onsen-letsrelax": "media/trip/deal-spa.webp"
+ },
+ "pos": {
+  "esim-saily-7d": "50% 30%",
+  "transfer-bkk-city-klook": "50% 35%",
+  "transfer-bkk-pattaya": "50% 55%",
+  "day-ayutthaya": "50% 60%",
+  "day-khaoyai": "50% 45%",
+  "pass-tagthai": "50% 40%",
+  "spa-letsrelax-t21": "50% 40%"
+ },
+ "sets": {
+  "visit": {
+   "head": {
+    "en": "Trip essentials",
+    "th": "ของจำเป็นสำหรับทริป"
+   },
+   "wallet": [
+    "esim-saily-7d",
+    "transfer-bkk-city-klook",
+    "transfer-bkk-pattaya",
+    "transfer-bkk-huahin"
+   ],
+   "bundle": {
+    "id": "first24",
+    "photo": "media/trip/bkk-sukhumvit-night.webp",
+    "pos": "50% 50%",
+    "title": {
+     "en": "First 24 hours in Bangkok",
+     "th": "24 ชั่วโมงแรกในกรุงเทพฯ"
+    },
+    "unit": {
+     "en": "eSIM + airport ride + river day",
+     "th": "eSIM + รถจากสนามบิน + เรือทั้งวัน"
+    },
+    "badges": [
+     {
+      "en": "Book before you land",
+      "th": "จองก่อนบินถึง"
+     }
+    ],
+    "items": [
+     "esim-saily-7d",
+     "transfer-bkk-city-klook",
+     "river-hoho"
+    ]
+   },
+   "landing": [
+    "esim",
+    "airport"
+   ]
+  },
+  "life": {
+   "head": {
+    "en": "Long weekend away",
+    "th": "วันหยุดยาวไปไหนดี"
+   },
+   "wallet": [
+    "day-khaoyai",
+    "day-kanchanaburi",
+    "day-ayutthaya"
+   ],
+   "bundle": {
+    "id": "weekend",
+    "photo": "media/trip/day-khaoyai.webp",
+    "title": {
+     "en": "This long weekend",
+     "th": "วันหยุดยาวนี้"
+    },
+    "unit": {
+     "en": "bus or van + a stay",
+     "th": "รถตู้หรือรถบัส + ที่พัก"
+    },
+    "badges": [],
+    "items": [
+     "bus-khaoyai"
+    ],
+    "note": "shown once the catalogue has a bus/van (12Go) and a stay (Agoda) with partner links; neither link exists yet"
+   },
+   "landing": []
+  }
+ },
+ "special": {
+  "head": {
+   "en": "With someone special",
+   "th": "ไปกับคนพิเศษ"
+  },
+  "ids": [
+   "cruise-meridian",
+   "skywalk-sunset",
+   "onsen-letsrelax"
+  ]
+ },
+ "book": {
+  "esim": {
+   "en": "Get eSIM",
+   "th": "รับ eSIM"
+  },
+  "airport": {
+   "en": "Book pickup",
+   "th": "จองรถรับ"
+  },
+  "getaway-ride": {
+   "en": "Book ride",
+   "th": "จองรถ"
+  }
+ },
+ "picks": [
+  {
+   "answerId": "13ecd1dc-fecf-4bd3-b027-f356b091807b",
+   "postId": "354e06f3-f865-495e-a26c-d820bc68d9c7",
+   "name": {
+    "en": "Reaper",
+    "th": "Reaper"
+   },
+   "translated": true,
+   "quote": {
+    "en": "Memorial Bridge. I love the view of the Chao Phraya.",
+    "th": "สะพานพุทธครับ ผมชอบดูวิวแม่น้ำเจ้าพระยา"
+   },
+   "product": "cruise-meridian"
+  },
+  {
+   "answerId": "d6f3da59-4b8b-4b0e-a55b-8b0d696cb5aa",
+   "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
+   "name": {
+    "en": "Jasmines",
+    "th": "Jasmines"
+   },
+   "translated": true,
+   "quote": {
+    "en": "Morning to night: I started at the City Pillar Shrine and walked until I’d visited all 9 temples.",
+    "th": "เคยทำมาแล้วค่ะ อยู่ได้ตั้งแต่เช้ายันค่ำ ไปไหว้พระค่ะ เริ่มต้นศาลหลักเมืองกรุงเทพ แล้วเดินไปเรื่อยๆ จนครบ 9 วัด"
+   },
+   "product": "day-ayutthaya"
+  },
+  {
+   "answerId": "9a19b890-bc28-4eaf-a01f-7881e357fd4b",
+   "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
+   "name": {
+    "en": "Otop",
+    "th": "โอท็อป"
+   },
+   "translated": true,
+   "quote": {
+    "en": "Pak Khlong Talat → Memorial Bridge → orange-flag boat → Sathorn pier → sunset on Taksin Bridge.",
+    "th": "ปากคลองตลาด → สะพานพุทธ → นั่งเรือด่วนธงส้ม 16 บาท → ท่าสาทร (สะพานตากสิน) → ของกินย่านบางรัก → ปิดท้ายเดินชมวิวพระอาทิตย์ตกบนสะพานตากสินครับ"
+   },
+   "product": "river-hoho"
+  },
+  {
+   "answerId": "0da4dd99-084f-4047-a6f1-2f81b69a7d76",
+   "postId": "9423d303-291b-408a-a64c-e5ac87fa1af9",
+   "name": {
+    "en": "M.n",
+    "th": "M.n"
+   },
+   "translated": true,
+   "quote": {
+    "en": "The Artist’s House on Khlong Bang Luang: sit by the water, watch the long-tail boats, see the art.",
+    "th": "บ้านศิลปินคลองบางหลวง ได้นั่งริมน้ำดูเรือหางยาว ชมงานศิลปะ"
+   },
+   "product": "day-floating"
+  },
+  {
+   "answerId": "05743844-e688-4102-ab5d-87e8b4ee9be7",
+   "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
+   "name": {
+    "en": "Nut",
+    "th": "Nut"
+   },
+   "translated": true,
+   "quote": {
+    "en": "Phra Nakhon, Tha Tien, Wat Arun: a whole day of eating, exploring and taking photos.",
+    "th": "เที่ยวย่านพระนคร – ท่าเตียน – วัดอรุณ ครับเพราะเป็นโซนที่เที่ยวได้ทั้งวัน ใช้เงินไม่เยอะ ได้ทั้งกิน เที่ยว ถ่ายรูป"
+   },
+   "product": "pass-tagthai"
+  }
+ ],
+ "events": {
+  "pair": {
+   "danish-bazaar": {
+    "lead": {
+     "en": "Make a day of it",
+     "th": "เที่ยวต่อทั้งวัน"
+    },
+    "product": "pass-tagthai"
+   },
+   "onebkk-market": {
+    "lead": {
+     "en": "Up the road",
+     "th": "ใกล้ ๆ กัน"
+    },
+    "product": "skywalk-day"
+   },
+   "xmas-festival": {
+    "lead": {
+     "en": "Same weekend",
+     "th": "สุดสัปดาห์เดียวกัน"
+    },
+    "product": "muaythai-rajadamnern"
+   },
+   "river-countdown": {
+    "lead": {
+     "en": "Before the countdown",
+     "th": "ก่อนเคานต์ดาวน์"
+    },
+    "product": "river-hoho"
+   }
+  },
+  "skip": [
+   "12-pubs"
+  ]
+ },
+ "best": [
+  "esim",
+  "airport"
+ ]
+}

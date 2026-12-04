@@ -6,7 +6,7 @@ export function subIdFor(memberNo?: number | null): string { return memberNo && 
 export function withSubId(url: string, sub: string): string {
   try {
     const u = new URL(url);
-    if (/(^|\.)tpk\.mx$|(^|\.)tp\.st$/.test(u.hostname)) u.searchParams.set('sub_id', sub);
+    if (/(^|\.)tpk\.mx$|(^|\.)tp\.st$|(^|\.)tp\.media$/.test(u.hostname)) u.searchParams.set('sub_id', sub);   // 5 Dec: tp.media product deep links too
     else if (/(^|\.)tagthai\.com$/.test(u.hostname)) u.searchParams.set('utm_term', sub);
     else return url;
     return u.toString();

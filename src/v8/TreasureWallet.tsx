@@ -8,7 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import './treasure3d.css';
 import type { Lt } from './tripKit';
-import { CHECKED, PRODUCTS, priceTxt, type Product } from './treasureData';
+import { CHECKED, priceTxt, type WalletItem } from './treasureData';
 import { withSubId } from './affiliateSubId';
 
 let played = false;   // one-time per app load
@@ -17,10 +17,9 @@ const STEP = 46;      // px between stacked cards
 const CARD_H = 196;
 const INFO_TOP = 212; // the lifted card's details start here; the other cards restack under them
 
-export function TreasureWallet({ th, sub, img, ids, head, lifted: liftedInit = '' }: { th: boolean; sub: string; img: (p: string) => string; ids: string[]; head: Lt; lifted?: string }) {
+export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit = '' }: { th: boolean; sub: string; img: (p: string) => string; cards: WalletItem[]; head: Lt; lifted?: string }) {
   const tx = (x: Lt) => (th ? x.th : x.en);
   const L = th ? 'th' : undefined;
-  const cards: Product[] = ids.map((id) => PRODUCTS[id]).filter((p): p is Product => !!p && !p.hidden);
   const [intro] = useState(() => !played && !reduced());
   const [introOn, setIntroOn] = useState(intro);
   const [sel, setSel] = useState(liftedInit);
@@ -28,10 +27,14 @@ export function TreasureWallet({ th, sub, img, ids, head, lifted: liftedInit = '
   useEffect(() => {
     played = true; if (!intro) return;
     let t: ReturnType<typeof setTimeout> | undefined; let n = 0;
-    const tick = () => { if (!document.getElementById('kr-boot') || n++ > 50) { setGo(true); t = setTimeout(() => setIntroOn(false), 1800); } else t = setTimeout(tick, 80); };
+    // start once the boot splash is gone AND the main thread is idle, so the opening is not fighting the app's own start-up work
+    const start = () => { setGo(true); t = setTimeout(() => setIntroOn(false), 1800); };
+    const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 700 }); else t = setTimeout(f, 120); };
+    const tick = () => { if (!document.getElementById('kr-boot') || n++ > 50) idle(start); else t = setTimeout(tick, 80); };
     tick(); return () => { if (t) clearTimeout(t); };
   }, [intro]);
-  useEffect(() => { setSel(''); }, [ids.join(',')]);   // switching sets restacks
+  const ids = cards.map((c) => c.id).join(',');
+  useEffect(() => { setSel(''); }, [ids]);   // switching sets restacks
   const infoRef = useRef<HTMLDivElement | null>(null);
   const [infoH, setInfoH] = useState(190);
   useLayoutEffect(() => { const h = infoRef.current?.offsetHeight; if (h && Math.abs(h - infoH) > 2) setInfoH(h); }, [sel, th, infoH]);
@@ -60,6 +63,7 @@ export function TreasureWallet({ th, sub, img, ids, head, lifted: liftedInit = '
               <span className="tvx-ph" style={{ backgroundImage: `url('${img(c.photo)}')`, backgroundPosition: c.pos || 'center' }} aria-hidden="true" />
               <button type="button" className="tvx-hit" aria-expanded={c.id === sel} aria-label={`${tx(c.title)} · ${priceTxt(c.price, th)}`}
                 onClick={() => setSel(c.id === sel ? '' : c.id)} />
+              <span className="tvx-dim" aria-hidden="true" />
               <span className="tvx-top" lang={L}>
                 <b>{tx(c.title)}</b>
                 <em>{priceTxt(c.price, th)}</em>
@@ -68,17 +72,22 @@ export function TreasureWallet({ th, sub, img, ids, head, lifted: liftedInit = '
           </div>
         ))}
         {cur ? (
-          <div className="tvx-info" key={cur.id} lang={L} ref={infoRef}>
-            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
-            <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(cur.book)}</a>
+          <div className={`tvx-info${cur.items ? ' bundle' : ''}`} key={cur.id} lang={L} ref={infoRef}>
+            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : `all-in · ${tx(cur.unit)}`) : tx(cur.unit)}</span></p>
+            {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(cur.book)}</a>}
             {cur.badges.length ? <p className="tvx-badges">{cur.badges.map((b, k) => <span key={k}>{tx(b)}</span>)}</p> : null}
-            {cur.incl.length ? <ul className="tvx-incl">{cur.incl.map((x, k) => <li key={k}>{tx(x)}</li>)}</ul> : null}
-            {cur.alt ? (
-              <a className="tvx-alt" href={withSubId(cur.alt.url, sub)} target="_blank" rel="noopener noreferrer sponsored">
-                {tx(cur.alt.label)} · <b>{priceTxt(cur.alt.price, th)}</b>
-              </a>
+            {cur.items ? (
+              <ul className="tvx-items">{cur.items.map((it) => (
+                <li key={it.id}>
+                  <span><b>{tx(it.title)}</b><small>{it.partner}{tx(it.unit) ? ` · ${tx(it.unit)}` : ''}</small></span>
+                  <em>{priceTxt(it.price, th)}</em>
+                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(it.title)} · ${th ? 'จอง' : 'Book'}`}>{th ? 'จอง' : 'Book'}</a>
+                </li>))}
+              </ul>
             ) : null}
-            <p className="tvx-chk">{cur.partner} · {cur.price.approx ? `${cur.price.orig.split(' · ')[0]} · ` : ''}{tx(CHECKED)}</p>
+            {!cur.items && cur.incl.some((x) => tx(x)) ? <ul className="tvx-incl">{cur.incl.filter((x) => tx(x)).map((x, k) => <li key={k}>{tx(x)}</li>)}</ul> : null}
+            {!cur.items && cur.compare && tx(cur.compare) ? <p className="tvx-cmp">{tx(cur.compare)}</p> : null}
+            <p className="tvx-chk">{cur.items ? (th ? `จอง ${cur.items.length} รายการ แยกกับแต่ละเจ้า` : `${cur.items.length} bookings, each with its partner`) : <>{cur.partner}{cur.price.orig ? ` · ${cur.price.orig}` : ''}</>} · {tx(CHECKED)}</p>
           </div>
         ) : null}
         {introOn ? (

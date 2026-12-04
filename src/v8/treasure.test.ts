@@ -59,52 +59,63 @@ describe('cachedJson (Open-Meteo 429 fix)', () => {
   });
 });
 
-/** 5 Dec 2026 (founder "Go for treasure 3d", "exact prices in a lucrative manner", "a For Thais version"). */
-describe('Treasure 3D: money-first cards with real prices', async () => {
-  const { PRODUCTS, WALLET, SPECIAL, LOCAL_PICKS, EV_PAIR, EV_SKIP, FX, priceTxt, defaultMode } = await import('./treasureData');
-  const KNOWN = ['https://saily.tpk.mx/G1or8izA', 'https://airalo.tpk.mx/nlhtRbJg', 'https://kiwitaxi.tpk.mx/qu5KO4vP', 'https://tpk.mx/BnsZgC2u', 'https://klook.tpk.mx/w8u5zsYQ',
-    'https://www.tagthai.com/pass/bangkok-day-pass?affid=kringbkk&utm_campaign=kringbkk&utm_medium=affiliate&utm_source=kringbkk&utmid=54&utm_content=Kring-deals', 'https://line.me/R/ti/p/@letsrelaxspa'];
-  const shown = Object.values(PRODUCTS).filter((p) => !p.hidden);
-  it('every link is one of the exact partner links already in the app', () => {
-    for (const p of shown) { expect(KNOWN, p.id).toContain(p.url); if (p.alt) expect(KNOWN).toContain(p.alt.url); }
-    expect(KNOWN.filter((u) => u.includes('line.me'))).toHaveLength(1);
-    expect(shown.filter((p) => p.noCommission).map((p) => p.id)).toEqual(['spa']);
+/** 5 Dec 2026 (founder "Go for treasure 3d", "exact prices in a lucrative manner", "a For Thais version", "more effort"). */
+describe('Treasure 3D: catalogue-driven cards with real prices', async () => {
+  const { BUILT, LAYOUT, validCatalog, walletOf, okLink, okProduct, priceTxt, defaultMode, buildCatalog } = await import('./treasureData');
+  const { withSubId } = await import('./affiliateSubId');
+  const fs = await import('fs');
+  const raw = JSON.parse(fs.readFileSync('src/v8/treasureCatalog.json', 'utf8'));
+  const shown = Object.values(BUILT.products).filter((p) => okProduct(p));
+  it('the built-in catalogue is valid and the public copy is the same file', () => {
+    expect(validCatalog(raw)).toBe(true);
+    expect(JSON.parse(fs.readFileSync('public/treasure/catalog.json', 'utf8'))).toEqual(raw);
   });
-  it('every price has a source page and the date it was checked; unconfirmed prices say See price', () => {
+  it('every shown card has an https partner link, a source page, the date checked and a photo that exists', () => {
+    expect(shown.length).toBeGreaterThanOrEqual(10);
     for (const p of shown) {
-      expect(p.price.src, p.id).toMatch(/^https:\/\//); expect(p.price.checked).toBe('2026-12-05');
-      if (p.price.thb == null) expect(priceTxt(p.price, false)).toBe('See price');
-      else expect(p.price.thb).toBeGreaterThan(0);
+      expect(okLink(p.url), p.id).toBe(true); expect(p.price.src, p.id).toMatch(/^https:\/\//); expect(p.price.checked, p.id).toMatch(/^2026-12-0[45]$/);
+      expect(fs.existsSync('public/' + p.photo), p.photo).toBe(true);
     }
-    expect(priceTxt(PRODUCTS.pickup.price, false)).toBe('฿971');            // Kiwitaxi shows baht itself: no ≈
-    expect(priceTxt(PRODUCTS.pattaya.price, false)).toBe('≈ ฿1,771');       // US$52 × 34.067
-    expect(priceTxt(PRODUCTS.esim.price, true)).toBe('≈ ฿102');
-    expect(PRODUCTS.pattaya.price.thb).toBe(Math.round(52 * FX.usd));
   });
-  it('tangible lines match the price (each for 2, a day, a place)', () => {
-    const n = (s: string) => Number((s.match(/฿([\d,]+)/)?.[1] || '').replace(/,/g, ''));
-    expect(n(PRODUCTS.pickup.per!.en)).toBe(Math.round(971 / 2));
-    expect(n(PRODUCTS.pattaya.per!.en)).toBe(Math.round(PRODUCTS.pattaya.price.thb! / 2));
-    expect(n(PRODUCTS.huahin.per!.en)).toBe(Math.round(PRODUCTS.huahin.price.thb! / 2));
-    expect(n(PRODUCTS.esim.per!.en)).toBe(Math.round(PRODUCTS.esim.price.thb! / 7));
-    expect(n(PRODUCTS.pass.per!.en)).toBe(Math.round(PRODUCTS.pass.price.thb! / 5));
+  it('links keep member tracking: tp.media, tpk.mx and TAGTHAi get the sub ID', () => {
+    expect(withSubId('https://tp.media/r?marker=794196&p=4110&u=https%3A%2F%2Fwww.klook.com%2F', 'kr74')).toContain('sub_id=kr74');
+    expect(withSubId('https://tp.media/r?marker=794196&p=4110&u=https%3A%2F%2Fwww.klook.com%2F', 'kr74')).toContain('marker=794196');
+    expect(withSubId('https://klook.tpk.mx/w8u5zsYQ', 'kr74')).toBe('https://klook.tpk.mx/w8u5zsYQ?sub_id=kr74');
+    for (const p of shown) if (/tp\.media/.test(p.url)) expect(p.url).toMatch(/marker=794196/);
   });
-  it('no percentages, no alcohol, one language per string', () => {
-    const all = JSON.stringify([PRODUCTS, WALLET, SPECIAL, LOCAL_PICKS, EV_PAIR], (k, v) => (k === 'pos' || k === 'src' || k === 'url' ? undefined : v));
-    expect(all).not.toMatch(/\d\s?%/);
-    expect(all).not.toMatch(/drink|beer|cocktail|bar\b|pub\b|เหล้า|เบียร์|ดื่ม/i);
-    expect(EV_SKIP).toContain('12-pubs');
-    for (const p of shown) for (const x of [p.title, p.unit, ...p.incl, ...p.badges]) { expect(x.en).not.toMatch(/[ก-฾เ-๿]/); }
+  it('prices: "≈" only when converted, exact baht, See price when not confirmed; no percentages, no alcohol words', () => {
+    expect(priceTxt({ thb: 1294, approx: true, orig: '', src: '', checked: '' }, false)).toBe('≈ ฿1,294');
+    expect(priceTxt({ thb: 968, approx: false, orig: '', src: '', checked: '' }, false)).toBe('฿968');
+    expect(priceTxt({ thb: null, approx: false, orig: '', src: '', checked: '' }, true)).toBe('ดูราคา');
+    const words = JSON.stringify(shown.map((p) => [p.title, p.unit, p.incl, p.badges, p.compare]));
+    expect(words).not.toMatch(/\d\s?%/);
+    expect(JSON.stringify([LAYOUT.sets, LAYOUT.special, LAYOUT.picks, LAYOUT.events.pair])).not.toMatch(/beer|cocktail|\bpub\b|เหล้า|เบียร์/i);
+    expect(LAYOUT.events.skip).toContain('12-pubs');
   });
-  it('wallet: four cards per set; the Bangkok life set is for Thais (no eSIM / airport pickup)', () => {
-    expect(WALLET.visit.ids).toHaveLength(4); expect(WALLET.life.ids).toHaveLength(4);
-    expect(WALLET.life.ids).not.toContain('esim'); expect(WALLET.life.ids).not.toContain('pickup');
-    for (const id of [...WALLET.visit.ids, ...WALLET.life.ids, ...SPECIAL.ids]) expect(PRODUCTS[id], id).toBeTruthy();
-    expect(PRODUCTS.flowers.hidden).toBe(true);
+  it('a malformed or unsafe catalogue is refused (the built-in one stays)', () => {
+    expect(validCatalog(null)).toBe(false); expect(validCatalog({ products: {} })).toBe(false);
+    const bad = JSON.parse(JSON.stringify(raw)); for (const p of bad.products) { p.affiliate_url = 'http://evil.example/x'; p.affiliate_short = null; }
+    expect(validCatalog(bad)).toBe(false);
+    expect(okLink('javascript:alert(1)')).toBe(false); expect(okLink('https://kring.evil.com/?tp.media')).toBe(false);
   });
-  it('locals picks are real answer ids, each paired with a bookable product; events never repeat the same item', () => {
-    for (const p of LOCAL_PICKS) { expect(p.answerId).toMatch(/^[0-9a-f-]{36}$/); expect(PRODUCTS[p.product]?.url).toMatch(/^https:\/\//); }
-    const items = Object.values(EV_PAIR).map((e) => e.product);
+  it('Visiting opens with the First 24 hours bundle: its exact all-in total, every item bookable on its own', () => {
+    const w = walletOf(BUILT, 'visit');
+    expect(w[0].id).toBe('first24');
+    const items = w[0].items!; expect(items.map((x) => x.id)).toEqual(LAYOUT.sets.visit.bundle!.items);
+    expect(w[0].price.thb).toBe(items.reduce((a, p) => a + p.price.thb!, 0));
+    for (const it of items) expect(okLink(it.url)).toBe(true);
+  });
+  it('Bangkok life is for Thais (no eSIM / airport); a bundle with an unbookable item (12Go bus, no partner link) stays hidden', () => {
+    const w = walletOf(BUILT, 'life');
+    expect(w.some((x) => x.items)).toBe(false);
+    expect(w.some((x) => /esim|airport/.test(x.category))).toBe(false);
+    expect(w.length).toBeGreaterThanOrEqual(3);
+    const c = buildCatalog(JSON.parse(JSON.stringify(raw))); c.products['river-hoho'].price.thb = null;
+    expect(walletOf(c, 'visit')[0].id).not.toBe('first24');
+  });
+  it('Locals’ picks are real answer ids paired with a bookable product; events never repeat an item', () => {
+    for (const p of BUILT.picks) { expect(p.answerId).toMatch(/^[0-9a-f-]{36}$/); expect(okProduct(BUILT.products[p.product]), p.product).toBe(true); }
+    const items = Object.values(BUILT.events.pair).map((e) => e.product);
     expect(new Set(items).size).toBe(items.length);
   });
   it('which set opens first', () => {

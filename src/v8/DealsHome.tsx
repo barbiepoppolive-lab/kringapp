@@ -21,7 +21,7 @@ import { v5Coupons, v5EventGoing, v5EventGoingSet, v5TreasurePicks, type V5Coupo
 import demoCoupons from './tripKitCoupons.json';
 import { ASK_TX, askDemo, askSentText } from './askLocal';
 import { TreasureWallet } from './TreasureWallet';
-import { EV_PAIR, EV_SKIP, LOCAL_PICKS, PRODUCTS, SPECIAL, WALLET, defaultMode, priceTxt, type Product, type TreasureMode } from './treasureData';
+import { BUILT, defaultMode, loadCatalog, okProduct, priceTxt, walletOf, type Catalog, type Product, type TreasureMode } from './treasureData';
 
 const U = {
   week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ' },
@@ -115,6 +115,9 @@ export function DealsHome(props: DealsHomeProps) {
     return defaultMode({ isTraveller: !!props.isTraveller, signedIn: props.signedIn, th });
   });
   const setMode = (m: TreasureMode) => { setModeS(m); lsSet('kr8_treasure_set', m); };
+  /** the catalogue (5 Dec): built-in copy first, then public/treasure/catalog.json when it is valid, so cards change without a code change */
+  const [cat, setCat] = useState<Catalog>(BUILT);
+  const PRODUCTS = cat.products; const LOCAL_PICKS = cat.picks;
   const railIdx = (el: HTMLElement) => { const c = el.firstElementChild as HTMLElement | null; const w = c ? c.offsetWidth + 10 : el.clientWidth; return Math.max(0, Math.round(el.scrollLeft / Math.max(1, w))); };
   const Dots = ({ n, i }: { n: number; i: number }) => <span className="dh-dots" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} className={k === Math.min(i, n - 1) ? 'on' : ''} />)}</span>;
   const toolsOn = test;   // until m295 is applied: price check, scam radar and who's-going are test-site only
@@ -127,7 +130,7 @@ export function DealsHome(props: DealsHomeProps) {
     if (Number.isFinite(kair) && kair > 0) setAir({ pm: kair, src: 'model', at: '' });
     else void fetchAir(ac?.signal).then((a) => { if (on) setAir(a); });
     void v5Coupons().then((r) => { if (on) setCoupons(r.length || !test ? r : (demoCoupons as unknown as Partial<V5Coupon>[]).map((c, i) => ({ id: 'd' + i, source_url: null, verified_at: null, expires_on: null, conditions_en: '', ...c }) as V5Coupon)); });
-    void v5TreasurePicks(LOCAL_PICKS.map((p) => p.answerId)).then((r) => { if (on) setPickLive(r); });
+    void loadCatalog(img('treasure/catalog.json')).then((c) => { if (!on) return; setCat(c); void v5TreasurePicks(c.picks.map((p) => p.answerId)).then((r) => { if (on) setPickLive(r); }); });
     if (props.signedIn && toolsOn) void v5EventGoing(eventsAhead().map((e) => e.id)).then((r) => { if (on && r.length) { setGoing(r); setMine(r.filter((g) => g.me).map((g) => g.event_id)); } });
     return () => { on = false; ac?.abort(); };
   }, [props.signedIn, demo, test, toolsOn]);
@@ -148,7 +151,7 @@ export function DealsHome(props: DealsHomeProps) {
   const stay = stayInfo(dates, now);
   const arriving = arrivalWindow(dates, now);
   const hazy = airBad(air?.pm ?? null);
-  const evs = eventsAhead(now).filter((e) => !EV_SKIP.includes(e.id));
+  const evs = eventsAhead(now).filter((e) => !cat.events.skip.includes(e.id));
   const live = liveScams(scams, now.getTime());
 
   const codeOf = (c: KitCard): string => { const k = (c.codes || [])[0]; if (!k?.code) return ''; return coupons.some((r) => r.provider === k.provider && r.service_key === k.service_key && r.code === k.code) ? k.code : ''; };
@@ -404,15 +407,16 @@ export function DealsHome(props: DealsHomeProps) {
   /** one bookable row: title + exact price (+ tangible line) + Book; the link keeps the member's sub_id */
   const buyRow = (pr: Product, lead?: string) => (
     <div className="tp-buy" lang={L}>
-      <span>{lead ? <small className="tp-lead">{lead}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}{pr.per ? <small>{tx(pr.per)}</small> : null}</em></span>
+      <span>{lead ? <small className="tp-lead">{lead}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}</em></span>
       <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel={pr.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(pr.book)}</a>
     </div>
   );
   const life = mode === 'life';
-  const special = SPECIAL.ids.map((id) => PRODUCTS[id]).filter((p) => p && !p.hidden && p.url);
+  const special = cat.special.ids.map((id) => PRODUCTS[id]).filter(okProduct);
+  const wallet = walletOf(cat, mode);
   /** m310 says which answers are still public; a pick whose item is already on screen above (wallet / special rail) goes last */
-  const above = [...WALLET[mode].ids, ...(life ? special.map((p) => p.id) : [])];
-  const picksOk = LOCAL_PICKS.filter((p) => !pickLive || p.answerId in pickLive)
+  const above = [...wallet.flatMap((w) => (w.items ? w.items.map((x) => x.id) : [w.id])), ...(life ? special.map((p) => p.id) : [])];
+  const picksOk = LOCAL_PICKS.filter((p) => (!pickLive || p.answerId in pickLive) && okProduct(PRODUCTS[p.product]))
     .map((p, i) => ({ p, k: (above.includes(p.product) ? 100 : 0) + i })).sort((a, b) => a.k - b.k).map((x) => x.p);
   return (
     <div className="dh" id="dealsHome">
@@ -426,7 +430,7 @@ export function DealsHome(props: DealsHomeProps) {
         <button type="button" aria-pressed={!life} onClick={() => setMode('visit')} lang={L}>{tx(U.visit)}</button>
       </div>
 
-      <TreasureWallet key={mode} th={th} sub={sub} img={img} ids={WALLET[mode].ids} head={WALLET[mode].head} />
+      <TreasureWallet key={`w-${mode}`} th={th} sub={sub} img={img} cards={wallet} head={cat.sets[mode].head} />
 
       <div className="dh-chips" role="list">
         {arriving && !life ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}
@@ -441,8 +445,8 @@ export function DealsHome(props: DealsHomeProps) {
       </div>
 
       {life && special.length ? (
-        <section className="dh-sec" aria-label={tx(SPECIAL.head)}>
-          <h3 lang={L}>{tx(SPECIAL.head)}</h3>
+        <section className="dh-sec" aria-label={tx(cat.special.head)}>
+          <h3 lang={L}>{tx(cat.special.head)}</h3>
           <div className="dh-row">
             {special.map((pr) => (
               <div key={pr.id} className="tp-prod">
@@ -456,7 +460,7 @@ export function DealsHome(props: DealsHomeProps) {
       ) : null}
 
       {picksOk.length ? (
-        <section key={mode} className="dh-sec" aria-label={tx(U.picks)}>   {/* key: a fresh rail per set (scroll-snap would keep the old first card) */}
+        <section key={`p-${mode}`} className="dh-sec" aria-label={tx(U.picks)}>   {/* key: a fresh rail per set (scroll-snap would keep the old first card) */}
           <h3 lang={L}>{tx(U.picks)}</h3>
           <div className="dh-row">
             {picksOk.map((p) => {
@@ -481,7 +485,7 @@ export function DealsHome(props: DealsHomeProps) {
         <h3 lang={L}>{life ? tx(U.weekend) : tx(U.week)}</h3>
         <div className="dh-row ev" onScroll={(e) => setEvI(railIdx(e.currentTarget))}>
           {evs.map((e) => {
-            const pair = EV_PAIR[e.id]; const pr = pair ? PRODUCTS[pair.product] : undefined;
+            const pair = cat.events.pair[e.id]; const pr = pair && okProduct(PRODUCTS[pair.product]) ? PRODUCTS[pair.product] : undefined;
             return (
               <div key={e.id} className="tp-ev">
                 <div className="dh-tile ev" style={{ backgroundImage: `url('${img(e.photo)}')` }}>

@@ -139,6 +139,7 @@ export const PHOTO_CREDITS: { id: string; who: string; lic: string; url: string 
   { id: 'day-ayutthaya', who: "Stefan Fussan", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Ayutthaya_-_Wat_Chai_Watthanaram_-_0075.jpg" },
   { id: 'day-huahin', who: "Jr8825", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Hua_Hin_railway_station_2.jpg" },
   { id: 'day-khaoyai', who: "Jtri at Dutch Wikipedia", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Khao_Yai_national_park_-_Heo_Suwat_waterfall.jpg" },
+  { id: 'day-kanchanaburi', who: "Pulperm Phungprachit", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Erawan_Waterfall_-_Kanchanaburi_01.jpg" },
 ];
 
 /** v2 (3 Dec, founder: "full bleed, less text, attention where travellers click"): the four money cards that lead the tab.
