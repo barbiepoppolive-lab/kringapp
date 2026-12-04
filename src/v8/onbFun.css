@@ -40,4 +40,4 @@
 .v8-app-root .kx-mint-card .kx-addph.jf-pulse .pl { animation: jf-pulse 1.8s ease-in-out infinite; }
 @keyframes jf-pulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(255, 79, 216, .18), 0 8px 28px rgba(255, 79, 216, .45); transform: scale(1); } 50% { box-shadow: 0 0 0 16px rgba(255, 79, 216, .30), 0 8px 28px rgba(255, 79, 216, .55); transform: scale(1.07); } }
 @media (prefers-reduced-motion: reduce) { .v8-app-root .kx-mint-card .kx-addph.jf-pulse .pl { animation: none; box-shadow: 0 0 0 4px rgba(216, 180, 119, .6); } }
-.v8-app-root .kx-btn.jf-wait:disabled { opacity: 1; background: rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .62); box-shadow: none; cursor: not-allowed; }
+.v8-app-root .kx-page .kx-cta .kx-btn.jf-wait:disabled, .v8-app-root .kx-cta .kx-btn.jf-wait:disabled { opacity: 1; background: rgba(255, 255, 255, .12) !important; color: rgba(255, 255, 255, .6) !important; box-shadow: none !important; cursor: not-allowed; }  /* beats the ob-new !important gradient */
