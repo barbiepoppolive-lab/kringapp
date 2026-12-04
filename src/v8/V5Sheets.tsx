@@ -68,6 +68,23 @@ export function LineLogo() {
 }
 /** "pich" → "Pich" for the invite line. */
 
+const OTP_KEY = 'kr8_otp_pending';
+/** the email a code was sent to in the last 15 minutes (this phone), or null */
+export function otpPending(now = Date.now()): { email: string; at: number } | null {
+  try { const p = JSON.parse(localStorage.getItem(OTP_KEY) || 'null'); return p && p.email && now - p.at < 15 * 60_000 ? p : null; } catch { return null; }
+}
+const otpSave = (email: string) => { try { localStorage.setItem(OTP_KEY, JSON.stringify({ email, at: Date.now() })); } catch { /* private */ } };
+const otpClear = () => { try { localStorage.removeItem(OTP_KEY); } catch { /* private */ } };
+const CODE_HELP: Record<string, { q: string; spam: string; resend: string; google: string; line: string; spamTip: string }> = {
+  en: { q: 'Didn’t get the code?', spam: 'Check spam', resend: 'Resend', google: 'Use Google instead', line: 'Use LINE instead', spamTip: 'Look in Spam or Promotions for an email from Kring. It can take a minute.' },
+  th: { q: 'ไม่ได้รับโค้ด?', spam: 'เช็กอีเมลขยะ', resend: 'ส่งใหม่', google: 'ใช้ Google แทน', line: 'ใช้ LINE แทน', spamTip: 'ลองดูในอีเมลขยะหรือโปรโมชัน อีเมลจากกริ๊งอาจใช้เวลาสักนาทีครับ' },
+  zh: { q: '没收到验证码？', spam: '查看垃圾邮件', resend: '重新发送', google: '改用 Google', line: '改用 LINE', spamTip: '请在垃圾邮件或推广邮件中查找 Kring 的邮件，可能需要一分钟。' },
+  hi: { q: 'कोड नहीं मिला?', spam: 'स्पैम देखें', resend: 'फिर से भेजें', google: 'Google इस्तेमाल करें', line: 'LINE इस्तेमाल करें', spamTip: 'Kring का ईमेल स्पैम या प्रमोशन में देखें। इसमें एक मिनट लग सकता है।' },
+  ja: { q: 'コードが届かない？', spam: '迷惑メールを確認', resend: '再送信', google: 'Google を使う', line: 'LINE を使う', spamTip: '迷惑メールやプロモーションに Kring からのメールがないか確認してください。1分ほどかかることがあります。' },
+  ko: { q: '코드를 못 받았나요?', spam: '스팸함 확인', resend: '다시 보내기', google: 'Google로 하기', line: 'LINE으로 하기', spamTip: '스팸함이나 프로모션함에서 Kring 메일을 찾아보세요. 1분 정도 걸릴 수 있어요.' },
+};
+const codeHelpTx = (lang: string) => CODE_HELP[lang] || CODE_HELP.en;
+
 export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; initialNotice?: string; invitedBy?: string;
   /** 30 Nov: where they came from — 'sticker' shows the sticker line; anything else that is not a member's name shows nothing */ refKind?: 'sticker' | null;
   /** 30 Nov: "Use email instead" on the invite page opens the email box straight away */ startEmail?: boolean;
@@ -75,13 +92,17 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
   const { L, Lf } = props;
   const ob = onbV2(props.lang || 'en');
   const errText = useErr(L, Lf);
-  const [step, setStep] = useState<'email' | 'code'>('email');
-  const [emailOpen, setEmailOpen] = useState(!!props.startEmail);
-  const [email, setEmail] = useState('');
+  // 4 Dec (code screen fix): a code asked for in the last 15 min survives switching to the mail app and back (the tab is often
+  // reloaded on phones), so the member lands on the code boxes again instead of an empty sign-in sheet
+  const pend = otpPending();
+  const [step, setStep] = useState<'email' | 'code'>(pend ? 'code' : 'email');
+  const [emailOpen, setEmailOpen] = useState(!!props.startEmail || !!pend);
+  const [email, setEmail] = useState(pend?.email || '');
+  const H = codeHelpTx(props.lang || 'en');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(props.initialNotice || '');
-  const [sentAt, setSentAt] = useState(0);
+  const [sentAt, setSentAt] = useState(pend?.at || 0);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (step !== 'code') return;
@@ -90,6 +111,15 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
   }, [step]);
   const wait = Math.max(0, 60 - Math.floor((now - sentAt) / 1000));   // 30 Nov: a new code after 60 s (the mail server's own limit)
   const busyRef = useRef(false); // double-tap guard
+  // 4 Dec: the code goes in by itself on the 6th digit (or the 8th, if the mail ever carries 8), no extra tap
+  useEffect(() => {
+    if (step !== 'code' || busyRef.current) return;
+    const n = code.length;
+    if (n !== 6 && n !== 8) return;
+    const id = window.setTimeout(() => { if (!busyRef.current) verify(); }, n === 6 ? 450 : 50);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, step]);
   const run = async (fn: () => Promise<void>) => {
     if (busyRef.current) return;
     busyRef.current = true;
@@ -134,16 +164,18 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       setStep('code');
       setCode('');
       setSentAt(Date.now());
+      otpSave(clean);
       setNow(Date.now());
       setNotice(again ? L('New code sent. Check your inbox and Spam.') : '');
     });
   const verify = () =>
     run(async () => {
-      if (!/^\d{6}$/.test(code.trim())) {
+      if (!/^\d{6,8}$/.test(code.trim())) {
         setNotice(L('That code didn’t work. Check it or send a new one.'));
         return;
       }
       await v5VerifyCode(email, code); // the auth listener in the app takes over from here
+      otpClear();
     });
   return (
     <div className="v8-sheet" id="sh-signin" data-v5="signin">
@@ -203,19 +235,20 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       ) : (
         <>
           <p style={smallStyle}>{Lf('Enter the 6-digit code we sent to {0}', email.trim())}</p>
-          <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="hi-box" id="v5Code" style={{ marginBottom: 8, letterSpacing: 6, fontSize: 20, textAlign: 'center' }}
-            value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setNotice(''); }}
+          <input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" autoFocus maxLength={12} className="hi-box" id="v5Code" style={{ marginBottom: 8, letterSpacing: 6, fontSize: 20, textAlign: 'center' }}
+            value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 8)); setNotice(''); }}
             onKeyDown={(e) => { if (e.key === 'Enter') verify(); }} placeholder={L('6-digit code')} />
           <button type="button" className="primary-cta" id="v5Verify" disabled={busy} onClick={verify} style={{ marginBottom: 8 }}>
             {props.lang === 'th' ? 'เข้าสู่ระบบ · กริ๊ง!' : L('Sign in')}
           </button>
-          <button type="button" className="ghost-cta" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}
-            style={{ width: '100%', background: 'none', border: '1px solid rgba(255,247,236,0.25)', borderRadius: 999, color: wait > 0 ? 'rgba(255,247,236,0.5)' : '#FFF7EC', fontWeight: 800, padding: 10, marginBottom: 6 }}>
-            {wait > 0 ? Lf('Send a new code in {0} s', String(wait)) : L('Send a new code')}
-          </button>
-          <p style={{ ...smallStyle, textAlign: 'center', marginBottom: 4 }}>{L('Not there after a minute? Check Spam.')}</p>
-          <button type="button" className="ghost-cta" id="v5Back" disabled={busy} onClick={() => { setStep('email'); setNotice(''); }}
-            style={{ width: '100%', background: 'none', border: 0, color: 'rgba(255,247,236,0.8)', fontWeight: 700, padding: 10, marginBottom: 8 }}>
+          {/* 4 Dec: one clear help line with three taps (spam tip · resend with the same 60 s wait · Google / LINE instead) */}
+          <p className="ob-codehelp" id="v5CodeHelp">
+            <span>{H.q}</span>{' '}
+            <button type="button" id="v5Spam" onClick={() => setNotice(H.spamTip)}>{H.spam}</button>{' · '}
+            <button type="button" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}>{wait > 0 ? `${H.resend} (${wait})` : H.resend}</button>
+            {googleHere() || v5LineOn() ? <>{' · '}<button type="button" id="v5OtherWay" disabled={busy} onClick={() => { otpClear(); if (googleHere()) void google(); else void line(); }}>{googleHere() ? H.google : H.line}</button></> : null}
+          </p>
+          <button type="button" className="ob-codeback" id="v5Back" disabled={busy} onClick={() => { otpClear(); setStep('email'); setNotice(''); }}>
             {L('Use a different email')}
           </button>
         </>

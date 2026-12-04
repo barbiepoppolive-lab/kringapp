@@ -37,7 +37,12 @@ export type Growth = {
   refs: GrowthRef[];
   countries: { country: string | null; visitors: number }[];
   series: { t: string | number; visitors: number }[];
+  /** m298: honest numbers — likely robots hidden from visitors, sign-ins split into real new people / same-phone extra accounts */
+  honest?: GrowthHonest;
 };
+export type GrowthHonest = { people: number; robots: number; rule: string; robots_by: { k: string; n: number }[];
+  signins_real: number; signins_extra: number; email_unfinished: number;
+  devices: { key: string; ip: string | null; accounts: { name: string | null; no: number | null; is_new: boolean; at: string }[] }[] };
 
 export function isGrowth(x: unknown): x is Growth {
   const g = x as Growth;

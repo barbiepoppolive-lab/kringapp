@@ -718,7 +718,9 @@ async function cached<T>(key: string, force: boolean, get: () => Promise<unknown
   growthCache.set(key, { at: Date.now(), g });
   return g;
 }
-const loadGrowth = (days: GrowthDays, force = false) => cached<Growth>(`p${days}`, force, () => rpc<unknown>('kr8_admin_growth', { p_days: days }), isGrowth, '0113');
+// m298: the honest numbers ride along (robots hidden, same-phone extra accounts); before m298 the call fails quietly and nothing changes
+const loadGrowth = (days: GrowthDays, force = false) => cached<Growth>(`p${days}`, force, () => Promise.all([rpc<unknown>('kr8_admin_growth', { p_days: days }),
+  rpc<unknown>('kr8_admin_growth_honest', { p_days: days }).catch(() => null)]).then(([g, h]) => (g && h && typeof h === 'object' ? { ...(g as object), honest: h } : g)), isGrowth, '0113');
 const loadGrowthDay = (day: string, force = false) => cached<GrowthDay>(`d${day}`, force, () => rpc<unknown>('kr8_admin_growth_day', { p_day: day }), isGrowthDay, '0114');
 const loadDaily = (days: 7 | 30, force = false) => {
   const [from, to] = dailyRange(days, bkkToday());
@@ -752,25 +754,36 @@ function sparkline(g: Growth): HTMLElement {
 }
 function growthBody(g: Growth, opt: { pastDay?: boolean; daily?: HTMLElement | null } = {}): HTMLElement[] {
   const retPct = g.visitors ? Math.round((g.returning / g.visitors) * 100) : 0;
-  const newV = g.new_visitors ?? g.visitors;
+  const hon = g.honest || null;
+  const newV = hon ? hon.people : (g.new_visitors ?? g.visitors);
   const trend = trendWords(g.visitors, g.visitors_prev, g.days, !!opt.pastDay);
   const up = g.visitors >= g.visitors_prev;
   const stat = (id: string, val: string, label: string) => el('div', { class: 'gr-stat', id }, el('b', {}, val), el('span', {}, label));
   const hero = el('section', { class: 'gr-hero', id: 'grHero' },
     // 0193: the top number is NEW visitors (first-ever visit, not members); members opening the app sit next to it
     el('div', { class: 'gr-big gr-big2' },
-      el('div', {}, el('b', { id: 'grNewVisitors' }, fmt(newV)), el('span', {}, 'New visitors')),
+      el('div', {}, el('b', { id: 'grNewVisitors' }, fmt(newV)), el('span', {}, hon ? 'People' : 'New visitors'),
+        hon && hon.robots ? tap(el('small', { class: 'gr-robots', id: 'grRobots' }, `${fmt(hon.robots)} robots hidden ›`), () => openSheet({ kind: 'source', id: 'robots', title: `${fmt(hon.robots)} robots hidden`,
+          why: hon.rule, evidence: [xsec('Why each was hidden'), ...hon.robots_by.map((r) => xrow(r.k, `${fmt(r.n)}`))] })) : null),
       el('div', { class: 'gr-big-m' }, el('b', { id: 'grMemberOpens' }, fmt(g.member_opens ?? 0)), el('span', {}, 'Members opening the app'))),
     trend ? el('small', { class: `gr-trend ${up ? 'up' : 'down'}` }, trend) : null,
     sparkline(g),
     el('div', { class: 'gr-grid' },
       stat('grVisits', fmt(g.visitors), 'All visitors'),
       stat('grReturning', `${fmt(g.returning)}`, `Came back · ${retPct}%`),
-      stat('grSignins', fmt(g.signins), 'New sign-ins'),
+      hon ? stat('grSignins', fmt(hon.signins_real), 'Real new people') : stat('grSignins', fmt(g.signins), 'New sign-ins'),
+      ...(hon ? [stat('grExtra', fmt(hon.signins_extra), 'Extra accounts, same phone'), stat('grEmailOpen', fmt(hon.email_unfinished), 'Email code not used')] : []),
       stat('grCards', fmt(g.cards), 'New cards'),
       stat('grReels', fmt(g.first_reels), 'First Reels'),
       stat('grInstalls', fmt(g.app_installs), 'App installs')));
 
+  // m298: one red case card per phone that used more than one account today (English, one case per card)
+  const cases = hon && hon.devices.length ? el('section', { class: 'gr-cases', id: 'grDeviceCases' }, ...hon.devices.map((d) => tap(el('div', { class: 'v2card gr-case red', 'data-device': d.key },
+    el('b', {}, `1 phone · ${d.accounts.length} accounts today`),
+    el('small', {}, `${d.accounts.filter((x) => x.is_new).length} of them new today${d.ip ? ` · IP ${d.ip}` : ''} · tap to see`)),
+    () => openSheet({ kind: 'source', id: `dev-${d.key}`, title: `1 phone · ${d.accounts.length} accounts`,
+      why: 'The same phone signed in to these accounts today. Only the first counts as a real new person; the others are counted as extra accounts.',
+      evidence: [xsec('Accounts on this phone'), ...d.accounts.map((x) => xrow(`${x.name || 'No card yet'}${x.no ? ` #${x.no}` : ''}`, `${x.is_new ? 'new today' : 'older account'} · ${x.at}`))] })))) : null;
   // funnel: visitors, then ONE group of people (signed in this period → made a card → posted a Reel)
   const f: [string, number, number][] = [['New visitors', newV, 0], ['Signed in', g.funnel.signed_in, newV], ['Card made', g.funnel.card, g.funnel.signed_in], ['First Reel', g.funnel.reel, g.funnel.card]];
   const pcts = f.slice(1).map(([, n, of]) => (of ? n / of : 1));
@@ -835,7 +848,7 @@ function growthBody(g: Growth, opt: { pastDay?: boolean; daily?: HTMLElement | n
     : [el('div', { class: 'v2sub gr-none' }, 'No visitors in this period yet.')]));
 
   const sec = (t: string, note: string, id: string) => el('div', { class: 'v2sec gr-sec' }, t, info(note, id));
-  return [hero, ...(opt.daily ? [opt.daily] : []),
+  return [hero, ...(cases ? [cases] : []), ...(opt.daily ? [opt.daily] : []),
     sec('Visitor to Reel', 'New visitors = phones opening Kring for the first time ever in this period (members and the installed app are not counted). The next three steps follow ONE group: people who signed in during this period, how many of them made a card, and how many of them posted a Reel. The % is step to step; the weakest step is pink.', 'grFunnelInfo'), funnel,
     sec('Where visitors come from', 'Each visitor counts once, by how their first visit in this period arrived: Google, an AI answer (ChatGPT, Perplexity, Gemini, Copilot, Claude), Instagram, TikTok, Facebook, LINE, a member invite link, Pich, a shared Reel link, an Ask BKK page, an Install button, another link or site, or Direct (nothing passed on). Tap a row for the detail. Left out everywhere on this page: test and QA links (test*, qa*, perf, demo), automated and headless browsers, preview pages, our own phones (admin phones, US / India), and test accounts.', 'grSrcInfo'), sources,
     sec('Recruiter links', 'Visitors = phones that opened a ?ref= link. Joined = real members who made a card in this period with that code (or were credited to it). The code is saved on the card, so a sign-in without a card cannot be tied to a link. Test, demo and perf links are hidden.', 'grRefInfo'), recruit,

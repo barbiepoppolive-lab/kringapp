@@ -11,6 +11,7 @@ import { useState } from 'react';
 import './onbV2.css';
 
 const EN = {
+  sentH: 'Hello sent to {0} 👋',
   prize: 'Win up to ฿1,600 every week · free',
   trust: 'We never post for you · 18+ · 1 minute',
   joinBar: 'Join free · win up to ฿1,600 a week',
@@ -33,6 +34,7 @@ const EN = {
 };
 type D = typeof EN;
 const TH: D = {
+  sentH: 'ส่งคำทักทายถึง {0} แล้ว 👋',
   prize: 'ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี',
   trust: 'เราไม่โพสต์อะไรแทนคุณ · 18+ · ใช้เวลา 1 นาที',
   joinBar: 'สมัครฟรี · ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
@@ -54,6 +56,7 @@ const TH: D = {
   hiTick: 'ยินยอมให้กริ๊งใช้เซลฟี่เพื่อยืนยันว่าเป็นคนจริง',
 };
 const ZH: D = {
+  sentH: '已向 {0} 打招呼 👋',
   prize: '每周最高赢 ฿1,600 · 免费', trust: '我们绝不替你发帖 · 18+ · 只需 1 分钟', joinBar: '免费加入 · 每周最高赢 ฿1,600',
   signinH: '免费加入 Kring', signinS: '在曼谷认识新朋友 · 每周最高赢 ฿1,600', cardPrize: '你的卡片就是通行证 · 每周最高赢 ฿1,600',
   create: '创建我的卡片', createHi: '创建卡片并打招呼', visiting: '来曼谷玩？点赞算 ×2', hostH: '认识 {0}，本周主持人', hostBy: '本周主持人',
@@ -64,6 +67,7 @@ const ZH: D = {
   hiTick: '使用我的自拍确认我是真人',
 };
 const HI: D = {
+  sentH: '{0} को हाय भेज दिया 👋',
   prize: 'हर हफ़्ते ฿1,600 तक जीतें · मुफ़्त', trust: 'हम आपकी ओर से कभी पोस्ट नहीं करते · 18+ · 1 मिनट', joinBar: 'मुफ़्त जुड़ें · हर हफ़्ते ฿1,600 तक जीतें',
   signinH: 'Kring से मुफ़्त जुड़ें', signinS: 'बैंकॉक में नए दोस्त बनाएँ · हर हफ़्ते ฿1,600 तक जीतें', cardPrize: 'आपका कार्ड आपका पास है · हर हफ़्ते ฿1,600 तक जीतें',
   create: 'मेरा कार्ड बनाएँ', createHi: 'कार्ड बनाएँ और हाय कहें', visiting: 'बैंकॉक घूमने आए? लाइक ×2', hostH: '{0} से मिलिए, इस हफ़्ते के होस्ट', hostBy: 'इस हफ़्ते के होस्ट',
@@ -74,6 +78,7 @@ const HI: D = {
   hiTick: 'मेरी सेल्फ़ी से पुष्टि करें कि मैं असली हूँ',
 };
 const JA: D = {
+  sentH: '{0} にあいさつしました 👋',
   prize: '毎週最大 ฿1,600 が当たる · 無料', trust: 'あなたの代わりに投稿することはありません · 18+ · 1分', joinBar: '無料で参加 · 毎週最大 ฿1,600',
   signinH: 'Kring に無料で参加', signinS: 'バンコクで新しい友だちを · 毎週最大 ฿1,600', cardPrize: 'カードはあなたのパス · 毎週最大 ฿1,600',
   create: 'カードを作る', createHi: 'カードを作ってあいさつ', visiting: 'バンコク旅行中？いいね ×2', hostH: '今週のホスト、{0} です', hostBy: '今週のホスト',
@@ -84,6 +89,7 @@ const JA: D = {
   hiTick: '本人確認にセルフィーを使うことに同意します',
 };
 const KO: D = {
+  sentH: '{0}님에게 인사했어요 👋',
   prize: '매주 최대 ฿1,600 · 무료', trust: '대신 게시하는 일은 절대 없어요 · 18+ · 1분', joinBar: '무료 가입 · 매주 최대 ฿1,600',
   signinH: 'Kring 무료 가입', signinS: '방콕에서 새 친구 만들기 · 매주 최대 ฿1,600', cardPrize: '카드가 곧 패스예요 · 매주 최대 ฿1,600',
   create: '내 카드 만들기', createHi: '카드 만들고 인사하기', visiting: '방콕 여행 중? 좋아요 ×2', hostH: '이번 주 호스트 {0}님', hostBy: '이번 주 호스트',

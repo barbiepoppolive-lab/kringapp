@@ -239,6 +239,7 @@ import { bkkClock, bkkDay, dayLabel, postAgo } from './postTime';
 import { FirstHelloBar, FirstHelloSheet, dropHello, endFirstRun, f1, firstRunOn, markFirstRun, onbV2, peekHello, queueHello } from './onbV2';
 import { TravellerJoin, submitTravellerProof } from './V5Traveller';
 import { tcTx } from './travStrings';
+import { otpPending } from './V5Sheets';
 import { MeV2 } from './MeV2';
 import { takeTotPick, stashTotPick, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
 import { tasksSet } from './V5Tasks';
@@ -2923,6 +2924,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [fhT, setFhT] = useState<{ id: string; name: string; photo: string | null } | null>(null);
   const [fhOpen, setFhOpen] = useState(false);
   const [fhBusy, setFhBusy] = useState(false);
+  /** 4 Dec: the first hello just went out (shown calmly on the result screen with the one prize line, instead of a toast) */
+  const [fhSent, setFhSent] = useState<string | null>(null);
+  useEffect(() => { if (sheet !== 'verify') setFhSent(null); }, [sheet]);
   const [fhAws, setFhAws] = useState(true);
   const fhBody = (n: string) => Lf('Hi {0}! 👋 Hi from Kring.', inviterShort(n));
   /** the queued first hello goes out (the server still refuses it before the face check: then it simply waits) */
@@ -2939,7 +2943,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setDailyHelloCount((n) => n + 1);
     setSentHelloRecipients((prev) => ({ ...prev, [h.name]: true }));
     a2hsFirstValue('hello'); triggerRingBurst(); setLastHelloTargetName(h.name);
-    showToast(f1(onbV2(lang).sent, inviterShort(h.name)));
+    if (sheetRef.current === 'verify') setFhSent(inviterShort(h.name)); else showToast(f1(onbV2(lang).sent, inviterShort(h.name)));
     v5RefreshInbox();
   };
   const startFirstRun = async () => {
@@ -4022,6 +4026,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { if (ivInviter) { try { localStorage.setItem('kr8_greet', '1'); } catch { /* private */ } } }, [ivInviter]);
   useEffect(() => { if (live && signedIn && v5Card?.verified && peekHello()) void flushHello(true); }, [live, signedIn, v5Card?.verified]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [travJoin, setTravJoin] = useState(false);
+  // 4 Dec (code screen fix): coming back from the mail app with a code asked for in the last 15 min reopens the code boxes
+  useEffect(() => { if (live && v5AuthReady && !signedIn && !v5Uid && otpPending() && !sheetRef.current) { setIvMode(null); setSignInEmail(true); setSheet('signin'); } }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [totPub, setTotPub] = useState<TotPublic | null>(null);
   const [twinJoin, setTwinJoin] = useState<'a' | 'b' | null>(null);
   useEffect(() => { if (live && v5AuthReady && !signedIn && !totPub) void v5TotPublic().then(setTotPub); }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -5079,6 +5085,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <TwinJoinSheet lang={lang} d={totPub} k={twinJoin} lineOn={travGo.lineOn} googleOn={travGo.goog} prize={onbV2(lang).prize} trust={onbV2(lang).trust}
             line={tcTx(lang).line} google={onbV2(lang).google} email={onbV2(lang).email} onClose={() => setTwinJoin(null)}
             onJoin={(via) => { if (via === 'email') { setTwinJoin(null); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
+        ) : null}
+        {fhSent && sheet === 'verify' ? (
+          <div className="ob-sent" id="helloSent" role="status" lang={lang}><b>{f1(onbV2(lang).sentH, fhSent)}</b><span>{onbV2(lang).prize}</span></div>
         ) : null}
         {travJoin && !signedIn ? (
           <TravellerJoin lang={lang} lineOn={travGo.lineOn} googleOn={travGo.goog} onClose={() => setTravJoin(false)}
