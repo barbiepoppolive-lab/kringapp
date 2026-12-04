@@ -136,6 +136,8 @@ const FACE_GATE_ON = true;   // 19 Nov (founder): face check right after the car
  *  after their 5th like ("you can see them, they can't see you"), and on their own Me (profile hidden). Watching, liking, saving and
  *  reading Ask BKK stay open. The server rules (kr8_face_gate, m207) are unchanged and remain the real guard. */
 const OPEN_JOIN = true;
+/** Me v2 (4 Dec, founder): photo-first Me. false = the old MeView (kept for rollback). */
+const ME_V2 = true;
 /** 25 Nov (founder): the old unchecked members (#68 and below) follow the same rule as everyone (m210 sets face_gate_after_no = 0) */
 const FACE_GATE_AFTER_NO = OPEN_JOIN ? 0 : FACE_GATE_AFTER_NO_OLD;
 import { StayDo } from './V5StayDo';
@@ -237,6 +239,7 @@ import { bkkClock, bkkDay, dayLabel, postAgo } from './postTime';
 import { FirstHelloBar, FirstHelloSheet, dropHello, endFirstRun, f1, firstRunOn, markFirstRun, onbV2, peekHello, queueHello } from './onbV2';
 import { TravellerJoin, submitTravellerProof } from './V5Traveller';
 import { tcTx } from './travStrings';
+import { MeV2 } from './MeV2';
 import { takeTotPick, stashTotPick, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
 import { tasksSet } from './V5Tasks';
 import { taskVote } from './v5Tasks';
@@ -6045,6 +6048,44 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <AdminViewMe L={L} panelHref={adminPanelHref(appBasePath())} onRanking={() => setSheet('ranking')}
               onRewards={() => { setKxReady(false); setSheet('rewards'); void kxLoadRewards(); }}
               onPending={() => void openPendingReels()} onExit={exitAdminView} />
+          ) : live && signedIn && v5Card && ME_V2 ? (
+            /* Me v2 (4 Dec, founder redesign): the member's photo is the page; every old function stays one tap away */
+            <MeV2 lang={lang} L={L}
+              p={meProfile || ({ user_id: v5Uid, first_name: v5Card.first_name, photo: v5Card.photo || null, langs: v5Card.langs || [], bio: v5Card.bio || '', area: v5Card.area || 'Bangkok',
+                who: v5Card.who === 'traveller' ? 'traveller' : 'local', verified: !!v5Card.verified, ig_handle: null, interests: [], member_no: '', online: true, here: false, mine: true,
+                level: null, followers: 0, following: 0, likes: 0, gifts: 0, i_follow: false, follows_me: false, reels: [] } as unknown as V5Profile)}
+              kx={kxMe} week={kxWeek} reelCount={goMine ? goMine.length : undefined}
+              joinedAt={(v5Card as unknown as { created_at?: string | null }).created_at || null}
+              tasks={meChipTasks} examplePoster={feedItems.find((f) => f.poster)?.poster || null}
+              unread={activityUnread}
+              installSlot={<InstallChip L={L} id="installChipMe" />}
+              lockSlot={unvRef.current ? <UnvMeLine lang={lang} onVerify={() => setFaceIntro('me')} /> : null}
+              moreSlot={(<>
+                {meProfile?.verified && r10On ? <OpenQMeLine lang={lang} uid={v5Uid} /> : null}
+                {!adminView ? <AuraCard lang={lang} uid={v5Uid} onStep={(k) => {
+                  if (k === 'face') setSheet('verify');
+                  else if (k === 'photo' || k === 'bio') setSheet('v5card');
+                  else htwActRef.current(k === 'vote' ? 'vote' : 'reel');
+                }} /> : null}
+              </>)}
+              reelsSlot={(
+                <GoMeReels L={L} Lf={Lf} lang={lang} uid={v5Uid} mine={goMine} saved={kxSaved} tab={goMeTab} onTab={(k) => { setGoMeTab(k); if (k === 'saved') void kxLoadSaved(); }}
+                  onPost={() => kxPostAt()} onBrowse={() => setTab('feed')}
+                  onOpenMine={(i) => goOpenPlayer((goMine || []).map((r) => gridToGo(r, { id: v5Uid, name: v5Card?.first_name || '', photo: v5Card?.photo || null, handle: kxMe?.ig_handle }, true)), i)}
+                  onOpenSaved={(i) => goOpenPlayer((kxSaved || []).map(savedToGo), i, { title: L('Saved Reels') })} />
+              )}
+              onPost={() => kxPostAt()} onRanking={() => setSheet('ranking')} onTasks={() => setMeTasks(true)}
+              onEdit={() => setSheet('v5card')} onShare={() => { if (meProfile) void shareProfile(meProfile); }} onCode={() => setSheet('mycode')}
+              onSettings={() => setSheet('settings')} onHelp={() => setSheet('help')}
+              onActivity={() => {
+                try { setActivitySeenAt(localStorage.getItem('kr8_activity_seen') || ''); } catch { setActivitySeenAt(''); }
+                setSheet('activity'); setActivityUnread(false);
+                try { localStorage.setItem('kr8_activity_seen', activityRows?.[0]?.at || new Date().toISOString()); } catch { /* ignore */ }
+              }}
+              onTraveller={() => { setTravDeep(true); setSheet('v5card'); }}
+              onQa={() => { setBuildStart('pb_qa'); setBuildOpen(true); }}
+              onFriends={() => { if (meProfile) openFollowList(meProfile, 'followers'); }}
+              onSaved={() => { setSheet('savedreels'); void kxLoadSaved(); }} />
           ) : live && signedIn && v5Card && meProfile ? (
             <MeView
               L={L}

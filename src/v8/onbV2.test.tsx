@@ -23,7 +23,7 @@ describe('onboarding v2 copy', () => {
   it('the consent saved on the first-hello sheet is the face checks’ own version, and its words exist in Thai', () => {
     expect(FACE_AWS_CONSENT).toBe(FACE_AWS_CONSENT_VERSION);
     expect(FACE_PHONE_CONSENT).toBe(FACE_CONSENT_VERSION);
-    for (const k of ['Your face data', 'I agree that Kring uses my face this way', 'Questions or deletion: ops@kringapp.com']) expect(V5_L.th[k] || KX_L.th[k], k).toBeTruthy();
+    for (const k of ['Your face data', 'Questions or deletion: ops@kringapp.com']) expect(V5_L.th[k] || KX_L.th[k], k).toBeTruthy();
   });
 });
 

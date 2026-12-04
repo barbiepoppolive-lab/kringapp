@@ -14,7 +14,8 @@ let apiP: Promise<FaceApi> | null = null;
 /** T-392 (18 Nov): 'face-2026-11-18' = 17d + the true photo line (one selfie goes to the team when the check is unsure or the phone
  *  can't run it; deleted about 30 days after the review). A new version so members who agreed to the old "never leaves your phone"
  *  line see the consent again. Server rules unchanged (>= 17c; '18' > '17d' in string order). */
-export const FACE_CONSENT_VERSION = 'face-2026-11-18';
+/** 4 Dec: 'face-2026-12-04' = the say-hi sheet's selfie consent line ("Use my selfie to confirm I'm real"); same meaning, same privacy link. */
+export const FACE_CONSENT_VERSION = 'face-2026-12-04';
 export const CARD_PRINT_CONSENT = 'face-2026-11-17c';
 
 function modelUrl(): string {
