@@ -24,19 +24,20 @@ export type TotPublic = { day: string; q_en: string; q_th: string; a_en: string;
 /** m303: one word per side, worked out on the server from all votes (never a number on screen) */
 export type TotLine = 'major' | 'minor' | 'split';
 /** m303: a member who picked that side. Blurred cards: initial + area + the 12x16 px server blur only; the face card adds name + photo. */
-export type TotTwin = { face: boolean; i: string; area: string | null; blur: string; name?: string; photo?: string };
+export type TotTwin = { face: boolean; i: string; area: string | null; blur: string; name?: string; photo?: string;
+  /** face card only: an opaque token (md5 of member + question day) the server turns back into this member after sign-up, if still eligible */ k?: string };
 type K = 'a' | 'b';
 const T = {
   en: { cap: 'This or that', tease: 'Vote and meet your secret twin 👀', tease2: 'Faces show after 5 messages each', n: (n: number) => (n === 1 ? '1 vote today' : `${n} votes today`),
     or: 'or', award: '🏆 Best answers win +5 at 8pm', waitH: 'Your twin is waiting 👀',
     twinP: (c: string) => `Your twin picked ${c} too · say hi, faces show at 5`, hi: 'Say hi to your twin', inH: 'Your secret twin said hi 👀', inP: 'Reply to see their face', yours: 'Your pick',
     line: { major: 'You and most of Bangkok 🙌', minor: 'Rare pick: only a few chose this 👀', split: 'Bangkok is split on this 🤝' } as Record<TotLine, string>,
-    waitP: (c: string) => `See who in Bangkok picked ${c} too. Join to find your twin.`, same: 'Picked the same as you', change: 'Change', hiTo: (n: string) => `Say hi to ${n}` },
+    waitP: (c: string) => `See who in Bangkok picked ${c} too. Join to find your Kring twin.`, same: 'Picked the same as you', change: 'Change', hiTo: (n: string) => `Say hi to ${n}` },
   th: { cap: 'อันนี้หรืออันนั้น', tease: 'โหวตแล้วเจอแฝดลับของคุณ 👀', tease2: 'คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน', n: (n: number) => `วันนี้โหวตแล้ว ${n} คน`,
     or: 'หรือ', award: '🏆 คำตอบเด็ดได้ +5 ตอนสองทุ่ม', waitH: 'แฝดของคุณรออยู่ 👀',
     twinP: (c: string) => `แฝดของคุณก็เลือก${c} · ทักไปเลย ครบ 5 ข้อความเห็นหน้ากัน`, hi: 'ทักแฝดของคุณ', inH: 'แฝดลับทักคุณมาแล้ว 👀', inP: 'ตอบกลับเพื่อเห็นหน้ากัน', yours: 'คุณเลือก',
     line: { major: 'คุณเลือกเหมือนคนกรุงเทพฯ ส่วนใหญ่ 🙌', minor: 'เลือกไม่ซ้ำใคร มีไม่กี่คนที่เลือกแบบนี้ 👀', split: 'คนกรุงเทพฯ เสียงแตกกันเลยข้อนี้ 🤝' } as Record<TotLine, string>,
-    waitP: (c: string) => `ดูว่าใครในกรุงเทพฯ เลือก${c}เหมือนคุณ สมัครเพื่อเจอแฝดของคุณ`, same: 'เลือกเหมือนคุณ', change: 'เปลี่ยน', hiTo: (n: string) => `ทักทาย ${n}` },
+    waitP: (c: string) => `ดูว่าใครในกรุงเทพฯ เลือก${c}เหมือนคุณ สมัครเพื่อเจอแฝดกริ๊งของคุณ`, same: 'เลือกเหมือนคุณ', change: 'เปลี่ยน', hiTo: (n: string) => `ทักทาย ${n}` },
 };
 export const totTx = (lang: string) => (lang === 'th' ? T.th : T.en);
 const base = () => ((import.meta as unknown as { env?: Record<string, string> }).env?.BASE_URL) || '/';
@@ -54,6 +55,29 @@ export function takeTotPick(): { day: string; k: K; live?: boolean } | null {
   try { const p = JSON.parse(localStorage.getItem(PEND) || 'null'); localStorage.removeItem(PEND); return p && Date.now() - p.t < 6 * 3600_000 && (p.k === 'a' || p.k === 'b') ? p : null; } catch { return null; }
 }
 export function peekTotPick(): { day: string; k: K } | null { try { const p = JSON.parse(localStorage.getItem(PEND) || 'null'); return p && (p.k === 'a' || p.k === 'b') ? p : null; } catch { return null; } }
+
+/** "Say hi to <name>": the revealed member's token rides through sign-up (LINE / Google / email, card and face steps). This tab first
+ *  (sessionStorage), a 6-hour copy on the phone for the LINE app hand-off. The server re-checks the member is still eligible. */
+const HI = 'kr8_tot_hi';
+export type TotHi = { k: string; name: string; choice: string };
+export function stashTotHi(h: TotHi): void {
+  const v = JSON.stringify({ ...h, t: Date.now() });
+  try { sessionStorage.setItem(HI, v); } catch { /* private */ }
+  try { localStorage.setItem(HI, v); } catch { /* private */ }
+}
+export function takeTotHi(): TotHi | null {
+  let raw: string | null = null;
+  try { raw = sessionStorage.getItem(HI); sessionStorage.removeItem(HI); } catch { /* private */ }
+  try { raw = raw || localStorage.getItem(HI); localStorage.removeItem(HI); } catch { /* private */ }
+  try {
+    const p = JSON.parse(raw || 'null');
+    return p && /^[0-9a-f]{32}$/.test(String(p.k)) && Date.now() - Number(p.t) < 6 * 3600_000 ? { k: p.k, name: String(p.name || ''), choice: String(p.choice || '') } : null;
+  } catch { return null; }
+}
+/** the friendly first hello, pre-filled and editable; the member sends it themselves */
+export const totHiBody = (lang: string, name: string, choice: string) => (lang === 'th'
+  ? `สวัสดี ${name}! 👋 เราก็เลือก "${choice}" เหมือนกันเลย 🙌`
+  : `Hi ${name}! 👋 I picked "${choice}" too 🙌`);
 
 const LockIc = () => <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#fff" /><path d="M8 11V8a4 4 0 018 0v3" stroke="#fff" strokeWidth="2.4" fill="none" /></svg>;
 /** 3 locked blurred faces (server blurs) or soft locked placeholders */
@@ -186,6 +210,7 @@ export function TwinJoinSheet(p: { lang: string; d: TotPublic; k: K; lineOn: boo
   const main: 'line' | 'google' | 'email' = p.lineOn ? 'line' : p.googleOn ? 'google' : 'email';
   const mainLabel = hi || (main === 'line' ? p.line : main === 'google' ? p.google : p.email);
   const other: K = p.k === 'a' ? 'b' : 'a';
+  const join = (via: 'line' | 'google' | 'email') => { if (face && face.k) stashTotHi({ k: face.k, name: who, choice: c }); p.onJoin(via); };
   return (
     <div className="t2-scrim" id="twinJoin" role="dialog" aria-modal="true" aria-labelledby="t2jH" lang={p.lang} onClick={p.onClose}>
       <div className={`t2-sheet${rv ? ' rv' : ''} st${stage}`} onClick={(e) => e.stopPropagation()}>
@@ -199,13 +224,13 @@ export function TwinJoinSheet(p: { lang: string; d: TotPublic; k: K; lineOn: boo
         {rv && lineKey ? <h2 id="t2jH" key={`h${p.k}`} className="t2-line">{keepPhrases(t.line[lineKey])}</h2> : <h2 id="t2jH">{t.waitH}</h2>}
         {rv ? <TwinReveal key={`r${p.k}`} lang={p.lang} tw={tw} open={stage >= 1} /> : <p className="t2-p">{t.waitP(c)}</p>}
         {main === 'line'
-          ? <button type="button" className={`t2-btn line${hi ? ' hi' : ''}`} id="t2Line" onClick={() => p.onJoin('line')}><LineMark /><span key={mainLabel}>{mainLabel}</span></button>
-          : <button type="button" className={`t2-btn${hi ? ' hi' : ''}`} id={main === 'google' ? 't2Google' : 't2Email'} onClick={() => p.onJoin(main)}><span key={mainLabel}>{mainLabel}</span></button>}
+          ? <button type="button" className={`t2-btn line${hi ? ' hi' : ''}`} id="t2Line" onClick={() => join('line')}><LineMark /><span key={mainLabel}>{mainLabel}</span></button>
+          : <button type="button" className={`t2-btn${hi ? ' hi' : ''}`} id={main === 'google' ? 't2Google' : 't2Email'} onClick={() => join(main)}><span key={mainLabel}>{mainLabel}</span></button>}
         <p className="t2-prize">{p.prize}</p>
         {main === 'line' || (main === 'google') ? (
           <div className={`t2-alt${main === 'line' && p.googleOn ? '' : ' one'}`}>
-            {main === 'line' && p.googleOn ? <button type="button" id="t2Google" onClick={() => p.onJoin('google')}>{p.google}</button> : null}
-            <button type="button" id="t2Email" onClick={() => p.onJoin('email')}>{p.email}</button>
+            {main === 'line' && p.googleOn ? <button type="button" id="t2Google" onClick={() => join('google')}>{p.google}</button> : null}
+            <button type="button" id="t2Email" onClick={() => join('email')}>{p.email}</button>
           </div>
         ) : null}
         <p className="t2-trust">{p.trust}</p>

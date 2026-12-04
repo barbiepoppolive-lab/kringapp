@@ -1,13 +1,14 @@
 /** This or That reveal (founder 4 Dec 20:15, m303): line from real votes, blurred members, ONE face, personal button; plain sheet otherwise. */
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TOT_DEMO, TwinJoinSheet, stashTotPick, takeTotPick, totTx, type TotPublic } from './tot2';
+import { TOT_DEMO, TwinJoinSheet, stashTotPick, takeTotHi, takeTotPick, totHiBody, totTx, type TotPublic } from './tot2';
+import { FirstHelloSheet } from './onbV2';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 // test-only stand-ins (never on the site): the face card carries a name and a photo, blurred cards only an initial, area and a blur
 const BL = 'data:image/jpeg;base64,AA==';
 const D: TotPublic = { ...TOT_DEMO, reveal: true, live: true, a_line: 'minor', b_line: 'major',
-  a_tw: [{ face: true, i: 'T', name: 'Testa 💗', area: 'Ari', photo: 'data:image/jpeg;base64,BB==', blur: BL }, { face: false, i: 'Q', area: 'Siam', blur: BL }, { face: false, i: 'Z', area: null, blur: BL }],
+  a_tw: [{ face: true, i: 'T', name: 'Testa 💗', area: 'Ari', photo: 'data:image/jpeg;base64,BB==', blur: BL, k: '0123456789abcdef0123456789abcdef' }, { face: false, i: 'Q', area: 'Siam', blur: BL }, { face: false, i: 'Z', area: null, blur: BL }],
   b_tw: [{ face: true, i: 'W', name: 'Wtest', area: 'Sathorn', photo: 'data:image/jpeg;base64,CC==', blur: BL }, { face: false, i: 'X', area: 'Bangkok', blur: BL }, { face: false, i: 'Y', area: 'Ari', blur: BL }, { face: false, i: 'V', area: 'Silom', blur: BL }] };
 const sheet = (d: TotPublic, k: 'a' | 'b', lang = 'en', on: Partial<{ onJoin: () => void; onChange: (k: 'a' | 'b') => void }> = {}) =>
   render(<TwinJoinSheet lang={lang} d={d} k={k} lineOn googleOn prize="Win up to ฿1,600 every week · free" trust="We never post for you · 18+ · 1 minute" line="Continue with LINE" google="Google" email="Email"
@@ -85,5 +86,31 @@ describe('This or That reveal', () => {
     expect(takeTotPick()).toMatchObject({ day: '2026-12-02', k: 'b', live: false });
     stashTotPick('2026-12-04', 'a');
     expect(takeTotPick()!.live).toBe(true);
+  });
+  it('"Say hi to <name>": every sign-up route carries the revealed member token (once); blurred cards never carry one', () => {
+    for (const via of ['t2Line', 't2Google', 't2Email']) {
+      const join = vi.fn();
+      const { container, unmount } = sheet(D, 'a', 'en', { onJoin: join });
+      fireEvent.click(container.querySelector('#' + via)!);
+      expect(join).toHaveBeenCalled();
+      expect(takeTotHi()).toEqual({ k: '0123456789abcdef0123456789abcdef', name: 'Testa', choice: 'Rooftop bar' });
+      expect(takeTotHi()).toBeNull();
+      unmount();
+    }
+    const { container } = sheet(D, 'b');
+    fireEvent.click(container.querySelector('#t2Line')!);
+    expect(takeTotHi()).toBeNull();   // side b's face card has no token in this fixture: nothing is carried
+  });
+  it('after sign-up: the hello to that member is pre-filled, editable, and only sent by the member', () => {
+    const go = vi.fn(); const edit = vi.fn();
+    const body = totHiBody('en', 'Testa', 'Rooftop bar');
+    expect(body).toBe('Hi Testa! 👋 I picked "Rooftop bar" too 🙌');
+    expect(totHiBody('th', 'Testa', 'รูฟท็อปบาร์')).toBe('สวัสดี Testa! 👋 เราก็เลือก "รูฟท็อปบาร์" เหมือนกันเลย 🙌');
+    const { container } = render(<FirstHelloSheet lang="en" L={(s) => s} name="Testa" photo={null} body={body} onBody={edit} verified onGo={go} onLater={() => {}} />);
+    const ta = container.querySelector('#fhHelloEdit') as HTMLTextAreaElement;
+    expect(ta.value).toBe(body);
+    fireEvent.change(ta, { target: { value: body + ' Coffee?' } });
+    expect(edit).toHaveBeenCalledWith(body + ' Coffee?');
+    expect(go).not.toHaveBeenCalled();
   });
 });

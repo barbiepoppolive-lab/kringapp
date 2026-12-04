@@ -24,7 +24,7 @@ describe('invite welcome (27 Nov)', () => {
     render(<InviteWelcome lang="th" inviter={{ name: 'Pichy Review💗', photo: null }} faces={[]} onLook={onLook} onFallback={() => {}} />);
     // 30 Nov (founder sheet 12 C): "มาเล่นกริ๊ง! กับ Pichy" + one green LINE button + the credit line
     // 4 Dec funnel revamp: the pitch is the headline, the inviter is the small chip
-    expect(document.getElementById('iwH')!.textContent).toBe('หาแฝดกรุงเทพฯ ของคุณ');
+    expect(document.getElementById('iwH')!.textContent).toBe('หาแฝดกริ๊งของคุณ');
     expect(document.getElementById('iwStub')!.textContent).toContain('Pichy ชวนคุณมา');
     expect(document.getElementById('iwLine')!.textContent).toBe('เข้าร่วมแล้วทักทายเลย · ฟรี');
     expect(document.getElementById('iwCredit')).toBeNull();   // 3 Dec: the duo line moved to after sign-up

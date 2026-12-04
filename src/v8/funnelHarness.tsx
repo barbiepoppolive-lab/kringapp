@@ -19,6 +19,9 @@ import { V5SignInSheet } from './V5Sheets';
 import { V5MintSheet } from './V5KxCard';
 import { FirstHelloSheet, onbV2 } from './onbV2';
 import { V5VerifyAws } from './V5VerifyAws';
+import { takeTotHi, totHiBody } from './tot2';
+import { v5TotHelloTarget } from './v5Live';
+import { inviterShort } from './V5InviteWelcome';
 
 const fun = import.meta.glob('./onbFun.tsx', { eager: true }) as Record<string, { JoinedMoment?: (p: { lang: string; sent: string; prize: string }) => JSX.Element }>;
 const Joined = Object.values(fun)[0]?.JoinedMoment;
@@ -45,7 +48,26 @@ async function inviter(): Promise<Card | null> {
   } catch { return null; }
 }
 
+/** ?view=tothi — the screen a new member lands on after "Say hi to <name>" on the landing: the real code path (takeTotHi → server
+ *  check kr8_tot_hello_target → the real FirstHelloSheet, pre-filled and editable, the face step next). Sign-up itself is mocked. */
+function TotHi() {
+  const [t, setT] = useState<{ id: string; name: string; photo: string | null } | 'none' | null>(null);
+  const [body, setBody] = useState('');
+  useEffect(() => {
+    const th = takeTotHi();
+    if (!th) { setT('none'); return; }
+    void v5TotHelloTarget(th.k).then((r) => { if (r) { setBody(totHiBody(lang, inviterShort(r.name), th.choice)); setT(r); } else setT('none'); });
+  }, []);
+  const sky = <span aria-hidden="true" style={{ position: 'fixed', inset: 0, background: "#0B0A12 url('/app/media/board/skyline.jpg') center top / cover no-repeat", opacity: 0.55 }} />;
+  return (
+    <div className="v8-app-root" style={{ minHeight: '100dvh' }}>{sky}
+      {t && t !== 'none' ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(t.name)} photo={t.photo} body={body} onBody={setBody} verified={false} aws onGo={noop} onLater={noop} /> : null}
+      {t === 'none' ? <p id="totHiNone" style={{ position: 'relative', color: '#fff', padding: 24 }}>twins list (no eligible target)</p> : null}
+    </div>);
+}
+
 function App() {
+  if (view === 'tothi') return <TotHi />;
   const [c, setC] = useState<Card | null>(null);
   useEffect(() => { void inviter().then(setC); }, []);
   const name = c?.name || 'Jaaaa';

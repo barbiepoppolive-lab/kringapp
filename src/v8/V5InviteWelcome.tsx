@@ -193,10 +193,10 @@ const LockIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidd
 /** Funnel revamp copy (4 Dec). EN + TH only; other languages read the English lines. The "Explore" sheet is cheeky, never mocking.
  *  No face-check talk before sign-up (3 Dec rule, hostInvite.test). */
 const NEW = {
-  en: { by: (n: string) => `${n} invited you`, joined: (n: number) => `+${n} joined`, h: 'Find your Bangkok twin', s: 'Pick this or that, meet who picked the same, say hi. Real Bangkok people only.',
+  en: { by: (n: string) => `${n} invited you`, joined: (n: number) => `+${n} joined`, h: 'Find your Kring twin', s: 'Pick this or that, meet who picked the same, say hi. Real Bangkok people only.',
     reels: 'This week on Kring: Reels from Bangkok members', faces: 'Real Bangkok members on Kring', tap: 'Tap one. See who in Bangkok voted like you', or: 'or',
     peek: 'Explore Kring first', pkH: 'Peeking is free 👀', pkP: 'Winning ฿1,600 needs a name 😉', pkJoin: 'Join in 1 minute', pkKeep: 'Keep peeking' },
-  th: { by: (n: string) => `${n} ชวนคุณมา`, joined: (n: number) => `+${n} คนเข้าร่วมแล้ว`, h: 'หาแฝดกรุงเทพฯ ของคุณ', s: 'เลือกอันนี้หรืออันนั้น เจอคนที่เลือกเหมือนกัน แล้วทักทาย คนกรุงเทพฯ ตัวจริงทั้งนั้น',
+  th: { by: (n: string) => `${n} ชวนคุณมา`, joined: (n: number) => `+${n} คนเข้าร่วมแล้ว`, h: 'หาแฝดกริ๊งของคุณ', s: 'เลือกอันนี้หรืออันนั้น เจอคนที่เลือกเหมือนกัน แล้วทักทาย คนกรุงเทพฯ ตัวจริงทั้งนั้น',
     reels: 'สัปดาห์นี้ในกริ๊ง: รีลจากคนกรุงเทพฯ', faces: 'คนกรุงเทพฯ ตัวจริงบนกริ๊ง', tap: 'แตะเลือก แล้วดูว่าใครในกรุงเทพฯ เลือกเหมือนคุณ', or: 'หรือ',
     peek: 'ขอส่องก่อน 👀', pkH: 'ส่องฟรีจ้า 👀', pkP: 'แต่จะลุ้น ฿1,600 ต้องมีชื่อก่อนนะ 😉', pkJoin: 'สมัครใน 1 นาที', pkKeep: 'ขอส่องต่อ' },
 };

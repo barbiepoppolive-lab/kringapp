@@ -98,15 +98,27 @@
 .t2-rv-c { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: #1A1B2C; }
 .t2-rv:not(.open) .t2-rv-c { opacity: 0; transform: translateY(14px) scale(.96); }
 .t2-rv.open .t2-rv-c { animation: t2-card-in .42s cubic-bezier(.2,.8,.2,1) both; }
-.t2-rv-bl { position: absolute; inset: -12%; background: center/cover; filter: blur(7px) saturate(1.05); }
-.t2-rv-c::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,0) 45%, rgba(11,10,18,.78)); pointer-events: none; }
+.t2-rv-bl { position: absolute; inset: -6%; background: center/cover; filter: blur(3.5px) saturate(1.25) contrast(1.08); }
+/* real people behind frosted glass: the server blur shows colour and shape, a fine grain and a soft vignette make it read as glass */
+.t2-rv-c { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.t2-rv-c::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,0) 38%),
+    radial-gradient(130% 95% at 50% 36%, rgba(11,10,18,0) 50%, rgba(11,10,18,.42) 100%),
+    linear-gradient(180deg, rgba(11,10,18,0) 52%, rgba(11,10,18,.8));
+  transition: opacity .8s ease-out; }
+/* once the face is clear, its glass goes (only the label shade stays) */
+.t2-rv-c.face::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(11,10,18,0) 52%, rgba(11,10,18,.8)); opacity: 0; transition: opacity .8s ease-out; }
+.t2-sheet.st2 .t2-rv-c.face::after, .t2-sheet.st3 .t2-rv-c.face::after { opacity: 0; }
+.t2-sheet.st2 .t2-rv-c.face::before, .t2-sheet.st3 .t2-rv-c.face::before { opacity: 1; }
 .t2-rv-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: blur(16px); transform: scale(1.08);
   transition: opacity 1s ease-out, filter 1s ease-out, transform 1s ease-out; }
 .t2-sheet.st2 .t2-rv-ph, .t2-sheet.st3 .t2-rv-ph { opacity: 1; filter: blur(0); transform: none; }
 .t2-rv-c.face { transition: transform .6s ease-out, box-shadow .6s ease-out; }
 .t2-sheet.st2 .t2-rv-c.face, .t2-sheet.st3 .t2-rv-c.face { box-shadow: 0 0 0 2px #FFFFFF, 0 10px 26px rgba(115,123,255,.35); }
-.t2-rv-lb { position: absolute; z-index: 1; left: 5px; right: 5px; bottom: 6px; display: grid; min-width: 0; text-align: center;
-  color: #FFFFFF; font: 800 .8125rem/1.2 var(--rv-f); text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.t2-rv-lb { position: absolute; z-index: 2; left: 5px; right: 5px; bottom: 6px; display: grid; min-width: 0; text-align: center;
+  color: #FFFFFF; font: 800 .8125rem/1.2 var(--rv-f); text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 8px rgba(0,0,0,.35); }
 .t2-rv-lb > span { grid-area: 1 / 1; align-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .35s; }
 .t2-rv-lb small { color: rgba(255,255,255,.85); font: 600 .6875rem var(--rv-f); }
 .t2-rv-lb .full { display: flex; flex-direction: column; align-items: center; opacity: 0; }
@@ -121,6 +133,6 @@
 @media (prefers-reduced-motion: reduce) {
   .t2-scrim, .t2-sheet, .t2-line, .t2-btn > span, .t2-rv.open .t2-rv-c { animation: none !important; }
   .t2-rv-c, .t2-rv-cap { opacity: 1 !important; transform: none !important; }
-  .t2-rv-ph, .t2-rv-lb > span, .t2-rv-c.face { transition: none !important; }
+  .t2-rv-ph, .t2-rv-lb > span, .t2-rv-c.face, .t2-rv-c::after, .t2-rv-c.face::before { transition: none !important; }
 }
 .t2-nw { white-space: nowrap; }
