@@ -30,7 +30,8 @@ describe('bug 2: the plain-HTML landing', () => {
     expect(html.indexOf('id="kr-shell"')).toBeLessThan(html.indexOf('src="/src/v6/main.tsx"'));
     expect(html).toContain('Win up to ฿1,600 every week · free');
     expect(html).toContain('ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี');
-    expect(html).not.toMatch(/joined|votes today|เข้าร่วมแล้ว \d/);
+    expect(html).not.toMatch(/joined|votes today|เข้าร่วมแล้ว \d|Bangkok twin|แฝดกรุงเทพ/);
+    expect(html).toContain('Find your Kring twin'); expect(html).toContain('หาแฝดกริ๊งของคุณ');
   });
   it('a tap on the plain landing is handed over once', () => {
     const el = document.createElement('div'); el.id = 'kr-shell'; document.body.appendChild(el);

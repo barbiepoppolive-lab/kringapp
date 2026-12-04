@@ -12,8 +12,8 @@
     <!-- share preview (LINE, Instagram, WhatsApp, X): every join link shows a picture and a title -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kring · กริ๊ง!" />
-    <meta property="og:title" content="Kring · กริ๊ง! Share your Bangkok" />
-    <meta property="og:description" content="ทำการ์ด โพสต์รีล ได้เพื่อนใหม่ในกรุงเทพฯ · Make a card. Post a Reel. Make new friends in Bangkok." />
+    <meta property="og:title" content="Kring · กริ๊ง! Find your Kring twin" />
+    <meta property="og:description" content="เลือกอันนี้หรืออันนั้น เจอแฝดกริ๊ง ได้เพื่อนใหม่ ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์ · Pick this or that, find your Kring twin, make new friends. Win up to ฿1,600 every week." />
     <meta property="og:url" content="https://kringapp.com/app/" />
     <meta property="og:image" content="https://kringapp.com/assets/home/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -21,8 +21,8 @@
     <meta property="og:locale" content="th_TH" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Kring · กริ๊ง! Share your Bangkok" />
-    <meta name="twitter:description" content="Make a card. Post a Reel. Make new friends in Bangkok." />
+    <meta name="twitter:title" content="Kring · กริ๊ง! Find your Kring twin" />
+    <meta name="twitter:description" content="Pick this or that, find your Kring twin, make new friends in Bangkok. Win up to ฿1,600 every week." />
     <meta name="twitter:image" content="https://kringapp.com/assets/home/og.jpg" />
     <link rel="preconnect" href="https://pedxoxpammnyfnizljyj.supabase.co" crossorigin />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -218,8 +218,8 @@
           if (ls.getItem('kr8_iw_seen:' + (ref || 'host')) === '1') return;   // saw the landing already: the quiet bar, as before
           var lang = (q.get('lang') || ls.getItem('kr8_lang') || (navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
           var th = lang === 'th';
-          var T = th ? { logo: 'กริ๊ง!', h: 'หาแฝดกรุงเทพฯ ของคุณ', s: 'เลือกอันนี้หรืออันนั้น เจอคนที่เลือกเหมือนกัน แล้วทักทาย คนกรุงเทพฯ ตัวจริงทั้งนั้น', prize: 'ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', or: 'หรือ', email: 'อีเมล', peek: 'ขอส่องก่อน 👀', wait: 'กำลังเปิด…' }
-            : { logo: 'กริ๊ง! Kring', h: 'Find your Bangkok twin', s: 'Pick this or that, meet who picked the same, say hi. Real Bangkok people only.', prize: 'Win up to ฿1,600 every week · free', line: 'Join & say hi · free', or: 'or', email: 'Email', peek: 'Explore Kring first', wait: 'Opening…' };
+          var T = th ? { logo: 'กริ๊ง!', h: 'หาแฝดกริ๊งของคุณ', s: 'เลือกอันนี้หรืออันนั้น เจอคนที่เลือกเหมือนกัน แล้วทักทาย คนกรุงเทพฯ ตัวจริงทั้งนั้น', prize: 'ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', or: 'หรือ', email: 'อีเมล', peek: 'ขอส่องก่อน 👀', wait: 'กำลังเปิด…' }
+            : { logo: 'กริ๊ง! Kring', h: 'Find your Kring twin', s: 'Pick this or that, meet who picked the same, say hi. Real Bangkok people only.', prize: 'Win up to ฿1,600 every week · free', line: 'Join & say hi · free', or: 'or', email: 'Email', peek: 'Explore Kring first', wait: 'Opening…' };
           var set = function (id, t) { var e = document.getElementById(id); if (e) e.textContent = t; };
           set('ksLogo', T.logo); set('ksH', T.h); set('ksS', T.s); set('ksPrize', T.prize); set('ksLineT', T.line); set('ksOr', T.or); set('ksEmailT', T.email); set('ksPeek', T.peek);
           s.setAttribute('lang', th ? 'th' : 'en');
