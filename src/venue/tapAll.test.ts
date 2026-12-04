@@ -88,6 +88,21 @@ const rings = {
 const growth = { days: 7, from: '2026-11-12', to: '2026-11-18', now: snapshot.at, visitors: 40, visitors_prev: 30, visits: 60, returning: 10, signins: 5, cards: 3, first_reels: 1,
   app_installs: 2, share_opens: 4, funnel: { signed_in: 5, card: 3, reel: 1 }, sources: [{ host: 'instagram.com', ref: null, visitors: 20 }, { host: null, ref: null, visitors: 20 }],
   refs: [{ ref: 'k00074', visitors: 6, joined: 1, reels: 0, member_no: 74, member_name: 'Mint' }], countries: [{ country: 'TH', visitors: 30 }], series: [{ t: '2026-11-18', visitors: 40 }] };
+// m300: the Growth tab is tracking only; every number, step, source, day and cohort row opens the list behind it
+const day = (d: string, n: number) => ({ day: d, visitors: 10 * n, members: n, active: 2 * n, reels: n, reels_ok: n, votes: n, answers: n, hellos: n, messages: n, rings: 5 * n });
+const track = { view: 'today', today: '2026-11-18', from: '2026-11-18', to: '2026-11-18', now: '17:00',
+  head: { visitors: 40, robots: 9, members: 3, face_ok: 2, first_act: 1 }, prev: { visitors: 30, robots: 2, members: 2, face_ok: 2, first_act: 0 },
+  join_sheet: 12, join_shown: 10, join_direct: 2,
+  cohort: [{ uid: U76, no: 76, name: 'Reaper', at: '18 Nov 12:00', src: 'invite:k00074', face: true, act: 'vote', act_at: '18 Nov 12:30', back: null }],
+  sources: [{ key: 'invite:k00074', visitors: 6, members: 1, face: 1, act: 1, who: [{ uid: U76, no: 76, name: 'Reaper' }], owner: { no: 74, name: 'Mint' } },
+    { key: 'nolink', visitors: 34, members: 0, face: 0, act: 0, who: [], owner: null }],
+  hosts: [{ k: 'direct', n: 30 }, { k: 'google', n: 4 }], countries: [{ c: 'TH', n: 30 }, { c: 'US', n: 10 }],
+  robots_by: [{ k: 'US, 02:00-04:59 Bangkok', n: 8 }, { k: 'Other single-page desktop visits', n: 1 }],
+  face_list: [{ uid: U76, no: 76, name: 'Reaper', at: '18 Nov 12:10' }], act_list: [{ uid: U76, no: 76, name: 'Reaper', kind: 'vote', at: '18 Nov 12:30' }],
+  extras: [{ no: null, name: null, at: '18 Nov 11:00', why: 'same phone as an earlier account' }], face_dups: [], bans7: [{ no: 99, name: 'Clone', reason: 'Same face as #74', scope: 'all', at: '18 Nov' }],
+  daily: [day('2026-11-16', 2), day('2026-11-17', 1), day('2026-11-18', 3)],
+  cohorts: [{ day: '2026-11-18', size: 1, d1: null, d7: null, who: [{ uid: U76, no: 76, name: 'Reaper', d1: null, d7: null }] },
+    { day: '2026-11-17', size: 0, d1: 0, d7: null, who: [] }] };
 
 const calls: string[] = [];
 vi.mock('../v8/v5Reel', () => ({ signReelPaths: vi.fn(async (ps: string[]) => Object.fromEntries(ps.map((p) => [p, `https://cdn.test/${p}`]))) }));
@@ -118,6 +133,7 @@ vi.mock('./shared', async () => {
         case 'kr8_admin_v2_activity': return [{ at: snapshot.at, kind: 'robot', auto: true, user_id: null, no: null, name: null, text: 'Self-fix ran', other_no: null },
           { at: snapshot.at, kind: 'signup', auto: true, user_id: U76, no: 76, name: 'Reaper', text: 'joined', other_no: null }];
         case 'kr8_admin_growth': return structuredClone(growth);
+        case 'kr8_admin_growth_track': return structuredClone(track);
         case 'kr8_admin_growth_daily': return [{ day: '2026-11-18', visitors: 40, visits: 60, returning: 10, signins: 5, cards: 3, first_reels: 1 }];
         case 'kr8_admin_autopilot_state': return { at: snapshot.at, day_start: snapshot.day_start, paused: false, pg_cron_available: true, cron_jobs: [], robots: [], heartbeats: [],
           logs: [{ id: 7, robot: 'dup_robot', action: 'dup_auto_ghost', target: 'u-ghost', detail: { dup_no: 99 }, can_undo: true, undone_at: null, dry_run: false, at: snapshot.at }] };
@@ -149,6 +165,21 @@ describe('tap-all: every admin row opens something', () => {
     }
     expect(rows).toBeGreaterThan(25);
     expect(bad).toEqual([]);
+  });
+
+  it('Growth is tracking only: no decision buttons, the leak is named, a step opens the people behind it', async () => {
+    const v2 = await import('./adminV2');
+    history.replaceState(null, '', '#growth');
+    v2.growthView(); await wait(80);
+    const page = document.querySelector('#app .scr')!;
+    expect(page.querySelector('#gtHead')).toBeTruthy();
+    expect(page.querySelectorAll('.v2btn, .v2act, [id^="v2Approve"], [id^="v2Pay"]').length).toBe(0);
+    expect(page.textContent).not.toMatch(/Approve|Refuse|Dismiss/);
+    expect(page.querySelector('#gtLeak span')?.textContent).toBe('Biggest leak: join sheet → card, 75% stop here');
+    page.querySelector<HTMLElement>('#gtStep-face')!.click(); await wait();
+    expect(document.getElementById('xSheet')?.textContent).toContain('Reaper');
+    (await import('./adminSheet'))._resetSheets();
+    v2.stopV2();
   });
 
   it('Ring-farming alert → sheet with faces and a plain sentence; own hash; back closes it and keeps the page', async () => {
