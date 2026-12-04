@@ -140,7 +140,7 @@
 .v8-app-root .ob-codehelp button:disabled { color: #A6A4B5; text-decoration: none; }
 .v8-app-root .ob-codeback { display: block; margin: 0 auto 8px; min-height: 40px; border: 0; background: none; color: #A6A4B5; font: 600 .8125rem var(--rv-f); cursor: pointer; }
 /* 4 Dec calm pass: the hello-sent line on the result screen (one prize line), secondary choices as quiet text links */
-.ob-sent { position: fixed; z-index: 80; left: 16px; right: 16px; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 70px); max-width: 448px; margin: 0 auto; padding: 12px 16px; border-radius: 18px;
+.ob-sent { position: fixed; z-index: 120; left: 16px; right: 16px; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 70px); max-width: 448px; margin: 0 auto; padding: 12px 16px; border-radius: 18px;
   background: rgba(26,27,44,.96); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-family: var(--rv-f); color: #fff; }
 .ob-sent b { font: 700 1.0625rem var(--rv-f); }
 .ob-sent span { color: #D8B477; font: 700 .875rem var(--rv-f); }

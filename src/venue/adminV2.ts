@@ -785,7 +785,9 @@ function growthBody(g: Growth, opt: { pastDay?: boolean; daily?: HTMLElement | n
       why: 'The same phone signed in to these accounts today. Only the first counts as a real new person; the others are counted as extra accounts.',
       evidence: [xsec('Accounts on this phone'), ...d.accounts.map((x) => xrow(`${x.name || 'No card yet'}${x.no ? ` #${x.no}` : ''}`, `${x.is_new ? 'new today' : 'older account'} · ${x.at}`))] })))) : null;
   // funnel: visitors, then ONE group of people (signed in this period → made a card → posted a Reel)
-  const f: [string, number, number][] = [['New visitors', newV, 0], ['Signed in', g.funnel.signed_in, newV], ['Card made', g.funnel.card, g.funnel.signed_in], ['First Reel', g.funnel.reel, g.funnel.card]];
+  // m298: with the honest numbers, "Signed in" is the real new people only (no same-phone extras, no unused email codes)
+  const sIn = hon ? hon.signins_real : g.funnel.signed_in;
+  const f: [string, number, number][] = [['New visitors', newV, 0], ['Signed in', sIn, newV], ['Card made', g.funnel.card, sIn], ['First Reel', g.funnel.reel, g.funnel.card]];
   const pcts = f.slice(1).map(([, n, of]) => (of ? n / of : 1));
   const low = Math.min(...pcts);
   const funnel = el('div', { class: 'v2funnel gr-funnel', id: 'grFunnel' }, ...f.map(([t, n, of], k) => el('div', { class: 'v2fun' },
