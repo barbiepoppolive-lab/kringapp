@@ -13,11 +13,32 @@ type Entry = { text: string | null; done: boolean };
 const cache = new Map<string, Entry>();
 const subs = new Set<() => void>();
 const retries = new Map<string, number>();
-let queue: { kind: TrKind; id: string; target: 'en' | 'th' }[] = [];
+let queue: { kind: TrKind; id: string; target: 'en' | 'th'; src?: string }[] = [];
+/** 5 Dec (iPhone QA #8 / #14): translations are kept on this phone (keyed by the text itself, so an edited text asks again), so the
+ *  next open shows them at once instead of grey bars while the translation is asked for again. At most 600, newest kept. */
+const PKEY = 'kr8_ask_tr_v1';
+let persisted: Record<string, string> | null = null;
+const hash = (t: string) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+const pk = (k: string, text: string) => `${k}:${hash(text)}`;
+function store(): Record<string, string> {
+  if (persisted) return persisted;
+  try { const j = JSON.parse(localStorage.getItem(PKEY) || '{}'); persisted = j && typeof j === 'object' ? j : {}; } catch { persisted = {}; }
+  return persisted as Record<string, string>;
+}
+let saveT: ReturnType<typeof setTimeout> | null = null;
+function remember(key: string, text: string) {
+  const m = store(); delete m[key]; m[key] = text;
+  const ks = Object.keys(m); if (ks.length > 600) for (const x of ks.slice(0, ks.length - 600)) delete m[x];
+  if (!saveT) saveT = setTimeout(() => { saveT = null; try { localStorage.setItem(PKEY, JSON.stringify(store())); } catch { /* full / private mode */ } }, 400);
+}
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 /** the app language for Ask BKK: Thai mode reads Thai; every other language reads English */
+let appLang: string | null = null;
+/** 5 Dec (iPhone QA #8): the app tells this file its language while it draws, so a language switch is never read late from storage */
+export function setAskLang(l: string): void { appLang = l; }
 export function askTarget(): 'en' | 'th' {
+  if (appLang) return appLang === 'th' ? 'th' : 'en';
   try { return (localStorage.getItem('kr8_lang') || 'en') === 'th' ? 'th' : 'en'; } catch { return 'en'; }
 }
 /** already in the reader's language? (an English answer may quote one Thai word, so count letters) */
@@ -32,7 +53,8 @@ async function flush() {
   const batch = queue.splice(0, 40);
   if (!batch.length) return;
   const target = batch[0].target;
-  const items = batch.filter((b) => b.target === target).map(({ kind, id }) => ({ kind, id }));
+  const mine = batch.filter((b) => b.target === target);
+  const items = mine.map(({ kind, id }) => ({ kind, id }));
   queue.unshift(...batch.filter((b) => b.target !== target));
   try {
     const { v5Client } = await import('./v5Live');
@@ -46,11 +68,14 @@ async function flush() {
       if (r?.status === 'later') {
         const k = key(it.kind, it.id, target);
         const n = (retries.get(k) || 0) + 1; retries.set(k, n);
-        if (n <= 2) setTimeout(() => { queue.push({ ...it, target }); if (!timer) timer = setTimeout(() => void flush(), 30); }, 4000);
+        const src = mine.find((b) => b.kind === it.kind && b.id === it.id)?.src;
+        if (n <= 2) setTimeout(() => { queue.push({ ...it, target, src }); if (!timer) timer = setTimeout(() => void flush(), 30); }, 4000);
         else cache.delete(k);
         continue;
       }
       cache.set(key(it.kind, it.id, target), { text: r?.status === 'ok' && r.text ? r.text : null, done: true });
+      const src = mine.find((b) => b.kind === it.kind && b.id === it.id)?.src;
+      if (r?.status === 'ok' && r.text && src) remember(pk(key(it.kind, it.id, target), src), r.text);
     }
   } catch {
     for (const it of items) cache.delete(key(it.kind, it.id, target));   // offline / signed out: the original stays
@@ -72,13 +97,14 @@ export function useAskTrState(kind: TrKind, id: string, text: string, skip = fal
   const k = key(kind, id, target);
   const [, tick] = useState(0);
   const need = !skip && !!id && !!text && !inTarget(text, target);
+  if (need && !cache.has(k)) { const hit = store()[pk(k, text)]; if (hit) cache.set(k, { text: hit, done: true }); }   // kept on this phone
   useEffect(() => {
     if (!need) return undefined;
     const f = () => tick((n) => n + 1);
     subs.add(f);
     if (!cache.has(k)) {
       cache.set(k, { text: null, done: false });
-      queue.push({ kind, id, target });
+      queue.push({ kind, id, target, src: text });
       if (!timer) timer = setTimeout(() => void flush(), 30);
     }
     return () => { subs.delete(f); };

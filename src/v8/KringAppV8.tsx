@@ -235,6 +235,7 @@ const RankingPage = lazyPart(() => import('./V5KxRanking').then((m) => m.Ranking
 const baht = (n: number) => `฿${kxFmtN(n)}`;
 import { installZoomGuard } from './zoomGuard';
 import { installInputFont } from './inputFont';
+import { setAskLang } from './askTr';
 import { installKeyboardFocus } from './keyboardFocus';
 import { clearSignInDraft, loadSignInDraft, saveSignInDraft } from './signInDraft';
 import { installVersionWatch } from './appVersion';
@@ -1221,6 +1222,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return 'en';
   });
   useEffect(() => installZoomGuard(), []);   // F: pinching a Reel never leaves the app zoomed in
+  setAskLang(lang);   // 5 Dec: Ask BKK / captions follow the app language the moment it changes
   useEffect(() => installInputFont(), []);   // 5 Dec iPhone QA #2/#3/#6: every typing box ≥ 16 px on phones, so Safari never zooms in
   useEffect(() => installKeyboardFocus(), []);   // P: the keyboard never covers the box being typed in
   const busyRef = useRef(false);

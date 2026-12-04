@@ -23,6 +23,8 @@ import { tasksToday } from './v5Tasks';
  *  characters that is not a word-for-word copy of another answer. The composer says so while typing; the number follows the server
  *  (min_chars from kr8_tasks_today, remembered once read). One language at a time: Thai mode Thai, every other mode English. */
 let askMinChars = 15;
+/** 5 Dec (iPhone QA #14): the last Ask BKK list, shown at once on the next open */
+const ASK_LAST_KEY = 'kr8_ask_last_v1';
 export const askChars = (s: string) => [...s.trim()].length;
 const askNorm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 export function askTaskHint(th: boolean, n: number, min: number): string {
@@ -575,7 +577,8 @@ export interface AskThaiViewProps {
 }
 export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
   const { L, api, me, areas, areaLabel, defaultArea = 'Bangkok', need, toast, openThread, openCompose, composeText, refCode, shareLink, topSlot, alikeSlot } = props;
-  const [items, setItems] = useState<AskQuestion[] | null>(null);
+  // 5 Dec (iPhone QA #14): the last list shows at once (kept on this phone), then the fresh one replaces it quietly
+  const [items, setItems] = useState<AskQuestion[] | null>(() => { try { const j = JSON.parse(localStorage.getItem(ASK_LAST_KEY) || 'null'); return Array.isArray(j) && j.length ? (j as AskQuestion[]) : null; } catch { return null; } });
   const [err, setErr] = useState(false);
   const [more, setMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -606,7 +609,8 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
 
   const refresh = useCallback(() => {
     setErr(false);
-    api.feed().then((r) => { setItems(r); setMore(r.length >= 20); }).catch(() => setErr(true));
+    api.feed().then((r) => { setItems(r); setMore(r.length >= 20); try { localStorage.setItem(ASK_LAST_KEY, JSON.stringify(r.slice(0, 12))); } catch { /* full / private */ } })
+      .catch(() => setErr(true));
   }, [api]);
   useEffect(refresh, [refresh]);
 
