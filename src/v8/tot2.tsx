@@ -7,20 +7,37 @@
  *  · after the vote: "Your twin picked <choice> too · say hi, faces show at 5" with one big Say hi.
  *  · the twin who receives a hello: "Your secret twin said hi 👀 · reply to see their face".
  * One language at a time; no face is ever promised before both sides sent 5 messages.
+ * Reveal (founder 4 Dec 20:15, m303 kr8_tot_reveal): a signed-out pick → one line from real votes (most / few / split, never numbers)
+ *    → 3-4 real members who picked the same slide in blurred (initial · area, server blurs) → ONE unblurs to a real face + first name
+ *    → the main button becomes "Say hi to <name>". "Faces show after 5 messages" stays inside chat only. Never fake people:
+ *    without m303 rows the sheet is the plain one.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { KX_AREA_TH } from './v5Strings';
 import './tot2.css';
 
 export type TotPublic = { day: string; q_en: string; q_th: string; a_en: string; a_th: string; b_en: string; b_th: string; a_img: string | null; b_img: string | null;
-  n: number; a_blur: string[]; b_blur: string[] };
+  n: number; a_blur: string[]; b_blur: string[];
+  /** m303: real members to reveal (false/absent: the plain sheet) */ reveal?: boolean;
+  /** m303: the question is today's (a pick on an older question is not cast as today's vote) */ live?: boolean;
+  a_line?: TotLine; b_line?: TotLine; a_tw?: TotTwin[]; b_tw?: TotTwin[] };
+/** m303: one word per side, worked out on the server from all votes (never a number on screen) */
+export type TotLine = 'major' | 'minor' | 'split';
+/** m303: a member who picked that side. Blurred cards: initial + area + the 12x16 px server blur only; the face card adds name + photo. */
+export type TotTwin = { face: boolean; i: string; area: string | null; blur: string; name?: string; photo?: string;
+  /** face card only: an opaque token (md5 of member + question day) the server turns back into this member after sign-up, if still eligible */ k?: string };
 type K = 'a' | 'b';
 const T = {
   en: { cap: 'This or that', tease: 'Vote and meet your Kring twin 👀', tease2: 'Faces show after 5 messages each', n: (n: number) => (n === 1 ? '1 vote today' : `${n} votes today`),
-    or: 'or', award: '🏆 Best answers win +5 at 8pm', waitH: 'Your twin is waiting 👀', waitP: (c: string) => `See who in Bangkok picked ${c} too. Join to find your twin. Faces show after 5 messages each.`,
-    twinP: (c: string) => `Your twin picked ${c} too · say hi, faces show at 5`, hi: 'Say hi to your twin', inH: 'Your Kring twin said hi 👀', inP: 'Reply to see their face', yours: 'Your pick' },
+    or: 'or', award: '🏆 Best answers win +5 at 8pm', waitH: 'Your twin is waiting 👀',
+    twinP: (c: string) => `Your twin picked ${c} too · say hi, faces show at 5`, hi: 'Say hi to your twin', inH: 'Your Kring twin said hi 👀', inP: 'Reply to see their face', yours: 'Your pick',
+    line: { major: 'You and most of Bangkok 🙌', minor: 'Rare pick: only a few chose this 👀', split: 'Bangkok is split on this 🤝' } as Record<TotLine, string>,
+    waitP: (c: string) => `See who in Bangkok picked ${c} too. Join to find your Kring twin.`, same: 'Picked the same as you', change: 'Change', hiTo: (n: string) => `Say hi to ${n}` },
   th: { cap: 'อันนี้หรืออันนั้น', tease: 'โหวตแล้วเจอแฝดกริ๊งของคุณ 👀', tease2: 'คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน', n: (n: number) => `วันนี้โหวตแล้ว ${n} คน`,
-    or: 'หรือ', award: '🏆 คำตอบเด็ดได้ +5 ตอนสองทุ่ม', waitH: 'แฝดของคุณรออยู่ 👀', waitP: (c: string) => `ดูว่าใครในกรุงเทพฯ เลือก${c}เหมือนคุณ สมัครเพื่อเจอแฝดของคุณ คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน`,
-    twinP: (c: string) => `แฝดของคุณก็เลือก${c} · ทักไปเลย ครบ 5 ข้อความเห็นหน้ากัน`, hi: 'ทักแฝดของคุณ', inH: 'แฝดกริ๊งทักคุณมาแล้ว 👀', inP: 'ตอบกลับเพื่อเห็นหน้ากัน', yours: 'คุณเลือก' },
+    or: 'หรือ', award: '🏆 คำตอบเด็ดได้ +5 ตอนสองทุ่ม', waitH: 'แฝดของคุณรออยู่ 👀',
+    twinP: (c: string) => `แฝดของคุณก็เลือก${c} · ทักไปเลย ครบ 5 ข้อความเห็นหน้ากัน`, hi: 'ทักแฝดของคุณ', inH: 'แฝดกริ๊งทักคุณมาแล้ว 👀', inP: 'ตอบกลับเพื่อเห็นหน้ากัน', yours: 'คุณเลือก',
+    line: { major: 'คุณเลือกเหมือนคนกรุงเทพฯ ส่วนใหญ่ 🙌', minor: 'เลือกไม่ซ้ำใคร มีไม่กี่คนที่เลือกแบบนี้ 👀', split: 'คนกรุงเทพฯ เสียงแตกกันเลยข้อนี้ 🤝' } as Record<TotLine, string>,
+    waitP: (c: string) => `ดูว่าใครในกรุงเทพฯ เลือก${c}เหมือนคุณ สมัครเพื่อเจอแฝดกริ๊งของคุณ`, same: 'เลือกเหมือนคุณ', change: 'เปลี่ยน', hiTo: (n: string) => `ทักทาย ${n}` },
 };
 export const totTx = (lang: string) => (lang === 'th' ? T.th : T.en);
 const base = () => ((import.meta as unknown as { env?: Record<string, string> }).env?.BASE_URL) || '/';
@@ -32,11 +49,35 @@ export const TOT_DEMO: TotPublic = { day: 'demo', q_en: 'Friday night: rooftop b
   a_en: 'Rooftop bar', a_th: 'รูฟท็อปบาร์', b_en: 'Soi party', b_th: 'ปาร์ตี้ในซอย', a_img: 'tot-rooftop-bar.jpg', b_img: 'tot-soi-party.jpg', n: 14, a_blur: [], b_blur: [] };
 
 const PEND = 'kr8_tot_pick';
-export function stashTotPick(day: string, k: K): void { try { localStorage.setItem(PEND, JSON.stringify({ day, k, t: Date.now() })); } catch { /* private */ } }
-export function takeTotPick(): { day: string; k: K } | null {
+/** live = false: the landing showed an older question (m303 fallback), so after sign-in the pick is not cast as today's vote. */
+export function stashTotPick(day: string, k: K, live = true): void { try { localStorage.setItem(PEND, JSON.stringify({ day, k, live, t: Date.now() })); } catch { /* private */ } }
+export function takeTotPick(): { day: string; k: K; live?: boolean } | null {
   try { const p = JSON.parse(localStorage.getItem(PEND) || 'null'); localStorage.removeItem(PEND); return p && Date.now() - p.t < 6 * 3600_000 && (p.k === 'a' || p.k === 'b') ? p : null; } catch { return null; }
 }
 export function peekTotPick(): { day: string; k: K } | null { try { const p = JSON.parse(localStorage.getItem(PEND) || 'null'); return p && (p.k === 'a' || p.k === 'b') ? p : null; } catch { return null; } }
+
+/** "Say hi to <name>": the revealed member's token rides through sign-up (LINE / Google / email, card and face steps). This tab first
+ *  (sessionStorage), a 6-hour copy on the phone for the LINE app hand-off. The server re-checks the member is still eligible. */
+const HI = 'kr8_tot_hi';
+export type TotHi = { k: string; name: string; choice: string };
+export function stashTotHi(h: TotHi): void {
+  const v = JSON.stringify({ ...h, t: Date.now() });
+  try { sessionStorage.setItem(HI, v); } catch { /* private */ }
+  try { localStorage.setItem(HI, v); } catch { /* private */ }
+}
+export function takeTotHi(): TotHi | null {
+  let raw: string | null = null;
+  try { raw = sessionStorage.getItem(HI); sessionStorage.removeItem(HI); } catch { /* private */ }
+  try { raw = raw || localStorage.getItem(HI); localStorage.removeItem(HI); } catch { /* private */ }
+  try {
+    const p = JSON.parse(raw || 'null');
+    return p && /^[0-9a-f]{32}$/.test(String(p.k)) && Date.now() - Number(p.t) < 6 * 3600_000 ? { k: p.k, name: String(p.name || ''), choice: String(p.choice || '') } : null;
+  } catch { return null; }
+}
+/** the friendly first hello, pre-filled and editable; the member sends it themselves */
+export const totHiBody = (lang: string, name: string, choice: string) => (lang === 'th'
+  ? `สวัสดี ${name}! 👋 เราก็เลือก "${choice}" เหมือนกันเลย 🙌`
+  : `Hi ${name}! 👋 I picked "${choice}" too 🙌`);
 
 const LockIc = () => <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#fff" /><path d="M8 11V8a4 4 0 018 0v3" stroke="#fff" strokeWidth="2.4" fill="none" /></svg>;
 /** 3 locked blurred faces (server blurs) or soft locked placeholders */
@@ -77,34 +118,129 @@ export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; on
   );
 }
 
-/** After a signed-out pick: the twin is waiting → join (LINE / Google / email). */
+/** A soft two-strike glass clink (Web Audio, no file). Only ever called from a tap, so the browser allows the sound. */
+let clinkAc: AudioContext | null = null;
+export function totClink(): void {
+  try {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    const ac = clinkAc || (clinkAc = new AC());
+    if (ac.state === 'suspended') void ac.resume();
+    const strike = (at: number, f: number, vol: number) => {
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.42);
+      g.connect(ac.destination);
+      for (const [m, a] of [[1, 1], [2.76, 0.32], [5.4, 0.1]] as const) {
+        const o = ac.createOscillator(), og = ac.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f * m, at); og.gain.value = a; o.connect(og); og.connect(g); o.start(at); o.stop(at + 0.45);
+      }
+    };
+    const t = ac.currentTime + 0.01;
+    strike(t, 1568, 0.07); strike(t + 0.075, 2093, 0.045);
+  } catch { /* no audio: silent */ }
+}
+export const totReduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+/** "Pichy Review💗" → "Pichy": first word, no emoji or symbols, at most 18 characters */
+const firstName = (n: string) => [...(String(n || '').replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '')].slice(0, 18).join('');
+/** breaks only at the spaces we wrote (Thai has no spaces between words, so the browser could split "มีไม่|กี่คน") */
+const keepPhrases = (line: string) => line.split(' ').flatMap((w, i) => (i ? [' ', <span key={i} className="t2-nw">{w}</span>] : [<span key={i} className="t2-nw">{w}</span>]));
+const areaOf = (lang: string, a: string | null) => (!a ? '' : lang === 'th' ? KX_AREA_TH[a] || a : a);
+
+/** m303 reveal: 3-4 real members who picked the same, blurred (initial · area); one slowly unblurs to a real face and first name. */
+export function TwinReveal(p: { lang: string; tw: TotTwin[]; open: boolean }) {
+  const t = totTx(p.lang);
+  const fi = Math.max(0, p.tw.findIndex((x) => x.face));
+  // the face card sits in the middle of the row, so the one unblur is the focal point
+  const mid = Math.floor((p.tw.length - 1) / 2);
+  const order = p.tw.map((_, i) => i).filter((i) => i !== fi);
+  order.splice(mid, 0, fi);
+  return (
+    <div className={`t2-rv n${p.tw.length}${p.open ? ' open' : ''}`} id="t2Reveal" aria-live="polite">
+      <p className="t2-rv-cap">{t.same}</p>
+      <div className="t2-rv-row">
+        {order.map((i, pos) => {
+          const m = p.tw[i];
+          const face = i === fi && m.face && m.photo;
+          const name = face ? firstName(m.name || '') || m.i : m.i;
+          const area = areaOf(p.lang, m.area);
+          return (
+            <span key={i} className={`t2-rv-c${face ? ' face' : ''}`} style={{ animationDelay: `${pos * 90}ms` }} data-face={face ? '1' : undefined}>
+              <i className="t2-rv-bl" style={{ backgroundImage: `url('${m.blur}')` }} aria-hidden="true" />
+              {face ? <img className="t2-rv-ph" src={m.photo} alt="" draggable={false} /> : null}
+              {face ? (
+                <b className="t2-rv-lb two">
+                  <span className="ini">{m.i}{area ? <small> · {area}</small> : null}</span>
+                  <span className="full"><span className="nm">{name}</span>{area ? <small>{area}</small> : null}</span>
+                </b>
+              ) : <b className="t2-rv-lb"><span>{m.i}{area ? <small> · {area}</small> : null}</span></b>}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** After a signed-out pick. With m303 rows: the line → the reveal → "Say hi to <name>"; otherwise the plain "your twin is waiting" sheet.
+ *  The visitor can change the pick (onChange). Sign-up stays LINE / Google / email. */
 export function TwinJoinSheet(p: { lang: string; d: TotPublic; k: K; lineOn: boolean; googleOn: boolean; prize: string; trust: string; line: string; google: string; email: string;
-  onJoin: (via: 'line' | 'google' | 'email') => void; onClose: () => void }) {
+  onJoin: (via: 'line' | 'google' | 'email') => void; onClose: () => void; onChange?: (k: K) => void }) {
   const t = totTx(p.lang);
   const c = totLab(p.lang, p.d, p.k);
+  const tw = (p.k === 'a' ? p.d.a_tw : p.d.b_tw) || [];
+  const lineKey = p.k === 'a' ? p.d.a_line : p.d.b_line;
+  const rv = !!p.d.reveal && tw.length >= 3 && tw.some((x) => x.face && x.photo);
+  const face = rv ? tw.find((x) => x.face) : undefined;
+  const who = face ? firstName(face.name || '') : '';
+  // stage 0: sheet in · 1: cards slide in · 2: the face unblurs · 3: name + personal button (reduced motion: straight to 3)
+  // the stage belongs to one pick: after "Change" the new side starts from 0 in the very first frame (no flash of the old state)
+  const start = rv && !totReduced() ? 0 : 3;
+  const [st, setSt] = useState<{ k: K; n: number }>(() => ({ k: p.k, n: start }));
+  const stage = st.k === p.k ? st.n : start;
+  const timers = useRef<number[]>([]);
+  useEffect(() => {
+    timers.current.forEach((x) => clearTimeout(x)); timers.current = [];
+    const k = p.k;
+    setSt({ k, n: start });
+    if (start === 3) return;
+    const go = (n: number, ms: number) => timers.current.push(window.setTimeout(() => setSt({ k, n }), ms));
+    go(1, 280); go(2, 1000); go(3, 1950);
+    return () => { timers.current.forEach((x) => clearTimeout(x)); timers.current = []; };
+  }, [p.k, rv]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); });
+  const hi = stage >= 3 && who ? t.hiTo(who) : '';
+  const main: 'line' | 'google' | 'email' = p.lineOn ? 'line' : p.googleOn ? 'google' : 'email';
+  const mainLabel = hi || (main === 'line' ? p.line : main === 'google' ? p.google : p.email);
+  const other: K = p.k === 'a' ? 'b' : 'a';
+  const join = (via: 'line' | 'google' | 'email') => { if (face && face.k) stashTotHi({ k: face.k, name: who, choice: c }); p.onJoin(via); };
   return (
     <div className="t2-scrim" id="twinJoin" role="dialog" aria-modal="true" aria-labelledby="t2jH" lang={p.lang} onClick={p.onClose}>
-      <div className="t2-sheet" onClick={(e) => e.stopPropagation()}>
+      <div className={`t2-sheet${rv ? ' rv' : ''} st${stage}`} onClick={(e) => e.stopPropagation()}>
         <i className="t2-grab" aria-hidden="true" />
         <div className="t2-pickrow">
           <span className="t2-thumb" style={{ backgroundImage: `url('${placeImg(p.k === 'a' ? p.d.a_img : p.d.b_img)}')` }} aria-hidden="true" />
           <span className="t2-mine"><small>{t.yours}</small><b>{c}</b></span>
-          <BlurRow blurs={p.k === 'a' ? p.d.a_blur : p.d.b_blur} n={4} cls="lg" />
+          {p.onChange ? <button type="button" className="t2-chg" id="t2Change" onClick={() => p.onChange?.(other)}>{t.change}</button>
+            : !rv && (p.k === 'a' ? p.d.a_blur : p.d.b_blur).length ? <BlurRow blurs={p.k === 'a' ? p.d.a_blur : p.d.b_blur} n={Math.min(4, (p.k === 'a' ? p.d.a_blur : p.d.b_blur).length)} cls="lg" /> : null}
         </div>
-        <h2 id="t2jH">{t.waitH}</h2>
-        <p className="t2-p">{t.waitP(c)}</p>
+        {rv && lineKey ? <h2 id="t2jH" key={`h${p.k}`} className="t2-line">{keepPhrases(t.line[lineKey])}</h2> : <h2 id="t2jH">{t.waitH}</h2>}
+        {rv ? <TwinReveal key={`r${p.k}`} lang={p.lang} tw={tw} open={stage >= 1} /> : <p className="t2-p">{t.waitP(c)}</p>}
+        {main === 'line'
+          ? <button type="button" className={`t2-btn line${hi ? ' hi' : ''}`} id="t2Line" onClick={() => join('line')}><LineMark /><span key={mainLabel}>{mainLabel}</span></button>
+          : <button type="button" className={`t2-btn${hi ? ' hi' : ''}`} id={main === 'google' ? 't2Google' : 't2Email'} onClick={() => join(main)}><span key={mainLabel}>{mainLabel}</span></button>}
         <p className="t2-prize">{p.prize}</p>
-        {p.lineOn ? <button type="button" className="t2-btn line" id="t2Line" onClick={() => p.onJoin('line')}>{p.line}</button> : null}
-        <div className={`t2-alt${p.googleOn ? '' : ' one'}`}>
-          {p.googleOn ? <button type="button" id="t2Google" onClick={() => p.onJoin('google')}>{p.google}</button> : null}
-          <button type="button" id="t2Email" onClick={() => p.onJoin('email')}>{p.email}</button>
-        </div>
+        {main === 'line' || (main === 'google') ? (
+          <div className={`t2-alt${main === 'line' && p.googleOn ? '' : ' one'}`}>
+            {main === 'line' && p.googleOn ? <button type="button" id="t2Google" onClick={() => join('google')}>{p.google}</button> : null}
+            <button type="button" id="t2Email" onClick={() => join('email')}>{p.email}</button>
+          </div>
+        ) : null}
         <p className="t2-trust">{p.trust}</p>
       </div>
     </div>
   );
 }
+const LineMark = () => <svg className="t2-lm" viewBox="0 0 40 40" width="22" height="22" aria-hidden="true" focusable="false"><path fill="#fff" d="M20 3C10.1 3 2 9.6 2 17.7c0 7.2 6.4 13.3 15 14.4.6.1 1.4.4 1.6.9.2.5.1 1.2.1 1.7l-.3 1.6c-.1.5-.4 1.8 1.6 1 2-.8 10.7-6.3 14.6-10.8 2.7-2.9 4-5.9 4-8.8C38 9.6 29.9 3 20 3z" /><g fill="#06C755"><path d="M10.5 13.2h1.7v7.1h3.6v1.5h-5.3zM17.3 13.2H19v8.6h-1.7zM20.5 13.2h1.6l3.2 4.5v-4.5H27v8.6h-1.6l-3.2-4.5v4.5h-1.7zM28.5 13.2h5v1.5h-3.3v1.4h3.3v1.5h-3.3v1.4h3.3v1.5h-5z" /></g></svg>;
 
 /** After the vote, above the twin cards: the reveal promise and one big Say hi. */
 export function TwinPromise(p: { lang: string; choice: string; onHi: () => void }) {

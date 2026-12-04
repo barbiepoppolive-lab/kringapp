@@ -60,6 +60,21 @@ export function tiny(rgba: Uint8Array, w: number, h: number): Uint8Array {
   return out;
 }
 
+/** m303: photo quality 0..1 from the 12x16 thumb (RGBA): light in the upper middle, where a portrait's face sits (best near 175 of
+ *  255, so dim selfies and blown-out shots score lower), plus overall contrast. Used only to choose which voter the This or That
+ *  landing reveals; nothing about the face itself. */
+export function thumbQ(px: Uint8Array): number {
+  const Y = (i: number) => 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+  let c = 0, cn = 0, a = 0, a2 = 0, n = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = Y((y * W + x) * 4); a += v; a2 += v * v; n++;
+    if (y >= 2 && y < 10 && x >= 3 && x < 9) { c += v; cn++; }
+  }
+  const L = c / cn, sd = Math.sqrt(Math.max(0, a2 / n - (a / n) ** 2));
+  const q = 0.7 * Math.max(0, 1 - Math.abs(L - 175) / 110) + 0.3 * Math.min(sd / 45, 1);
+  return Math.round(Math.min(1, Math.max(0, q)) * 1000) / 1000;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'POST' }, 405);
   if (ROBOT.length < 32 || req.headers.get('x-kring-robot') !== ROBOT) return json({ error: 'ROBOT_ONLY' }, 403);
@@ -78,5 +93,20 @@ Deno.serve(async (req) => {
       done++;
     } catch (e) { bad++; console.log(JSON.stringify({ twin_blur_error: String(e).slice(0, 200) })); }
   }
-  return json({ done, bad, todo: (todo || []).length });
+  // m303: quality for thumbs without one (new thumbs from this run, and the one-time backfill). Skipped before m303 / after its undo.
+  let qd = 0;
+  try {
+    const qt = await rpc<{ user_id: string; photo_md5: string; thumb: string }[]>('kr8_twin_blur_q_todo', { p_limit: 150 });
+    for (const t of qt || []) {
+      try {
+        const m = (t.thumb || '').match(/^data:image\/jpeg;base64,(.+)$/i);
+        if (!m) continue;
+        const img = jpeg.decode(b64ToBytes(m[1]), { useTArray: true });
+        if (img.width !== W || img.height !== H) continue;
+        await rpc('kr8_twin_blur_q_set', { p_user: t.user_id, p_md5: t.photo_md5, p_q: thumbQ(img.data as Uint8Array) });
+        qd++;
+      } catch (e) { console.log(JSON.stringify({ twin_blur_q_error: String(e).slice(0, 200) })); }
+    }
+  } catch { /* m303 not applied */ }
+  return json({ done, bad, todo: (todo || []).length, q: qd });
 });

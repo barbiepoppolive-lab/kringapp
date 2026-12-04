@@ -1393,9 +1393,17 @@ export async function v5FirstHelloTarget(): Promise<{ id: string; name: string; 
   const d = await v5DuoMine();
   return d && d.inviter && d.inviter_name ? { id: d.inviter, name: d.inviter_name, photo: d.inviter_photo || null } : null;
 }
-/** m297: today's This or That for anyone (signed out too): the question, a live count and server blurs only. Test site without m297:
+/** m303: after sign-up, the member revealed on the landing (token from kr8_tot_reveal) if they are still eligible; null otherwise
+ *  (then the twins list). Never throws. */
+export async function v5TotHelloTarget(k: string): Promise<{ id: string; name: string; photo: string | null } | null> {
+  if (!/^[0-9a-f]{32}$/.test(k)) return null;
+  try { const r = await rpc<{ id: string; name: string; photo: string | null } | null>('kr8_tot_hello_target', { p_k: k }); return r && r.id && r.name ? r : null; } catch { return null; }
+}
+/** m303 → m297: today's This or That for anyone (signed out too): the question, a live count and server blurs only. Test site without m297:
  *  a clearly fake demo question. Never throws. */
 export async function v5TotPublic(): Promise<import('./tot2').TotPublic | null> {
+  // m303: the same card plus real members to reveal (or another recent question that has them); null = no pair question at all
+  try { const r = await rpcRaw<import('./tot2').TotPublic | null>('kr8_tot_reveal', {}); if (r === null) return null; if (r && r.q_en) return { ...r, a_blur: r.a_blur || [], b_blur: r.b_blur || [] }; } catch { /* before m303 */ }
   try { const r = await rpcRaw<import('./tot2').TotPublic | null>('kr8_tot_public', {}); if (r && r.q_en) return { ...r, a_blur: r.a_blur || [], b_blur: r.b_blur || [] }; } catch { /* before m297 */ }
   try { if (!/(^|\.)kringapp\.com$/.test(location.hostname)) return (await import('./tot2')).TOT_DEMO; } catch { /* no window */ }
   return null;

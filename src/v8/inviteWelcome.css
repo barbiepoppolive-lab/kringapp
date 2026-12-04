@@ -167,3 +167,13 @@
 .iw4-reels-wait { cursor: default; animation: none !important; }
 .iw4-reels-wait .iw4-rr i { opacity: .55; }
 .iw4-reels-wait .iw4-rt { opacity: .55; }
+/* This or That reveal (4 Dec 20:15): the picked card grows a little with ONE Kring blue/pink ring pulse; the other card fades back */
+.iw4-side { transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s ease-out, filter .32s ease-out; }
+.iw4-side.mine { transform: scale(1.04); z-index: 1; box-shadow: 0 0 0 2px rgba(255,255,255,.92); animation: iw4-pulse .75s ease-out both; }
+@keyframes iw4-pulse { 0% { box-shadow: 0 0 0 0 rgba(115,123,255,.8), 0 0 0 0 rgba(255,111,174,.55); } 100% { box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 0 18px rgba(255,111,174,0); } }
+.iw4-side.dim { opacity: .42; filter: saturate(.6); transform: scale(.98); }
+.iw4-ring { position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  padding: 3px; background: linear-gradient(135deg, #737BFF, #FF6FAE); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: iw4-ring 0.7s ease-out both; }
+@keyframes iw4-ring { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .iw4-side, .iw4-side.mine { transition: none; animation: none; } .iw4-ring { display: none; } }

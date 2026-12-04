@@ -161,3 +161,8 @@
 .v8-app-root .si-info { margin: 2px 4px 8px; padding: 9px 12px; border-radius: 12px; background: rgba(91,108,255,.16); color: #EDEBFF; font: 600 .8125rem/1.4 var(--rv-f); text-align: center; }
 .v8-app-root .ob-codehelp button:disabled { color: #A9AEFF; opacity: .5; text-decoration: underline dotted; cursor: default; }
 .v8-app-root .ob-codeback { color: #A9AEFF; text-decoration: underline; text-underline-offset: 3px; }
+/* reveal (4 Dec): the pre-filled hello to the revealed member can be edited in place (same bubble, no extra box) */
+.fh-edit { display: block; flex: 1; min-width: 0; cursor: text; }
+.fh-edit textarea { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: none; resize: none; background: transparent;
+  color: #fff; font: 700 .9375rem/1.35 var(--rv-f); }
+.fh-edit:focus-within { box-shadow: 0 0 0 2px rgba(255,255,255,.75); }

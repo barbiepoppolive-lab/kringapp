@@ -126,6 +126,7 @@ export function saveFaceConsent(aws = true): void { try { if (aws) localStorage.
 type Tx = (en: string) => string;
 /** "Say hi to <name>": who, the hello that will be sent, the face-check consent (same words as the check itself), one button. */
 export function FirstHelloSheet(p: { lang: string; L: Tx; name: string; photo: string | null; body: string; verified: boolean; busy?: boolean; onGo: () => void; onLater: () => void;
+  /** reveal (4 Dec): the hello is editable (the member writes or keeps it, then sends it themselves) */ onBody?: (s: string) => void;
   /** which face check opens next (server = AWS text, else the on-phone text): the consent words are exactly that check's own */ aws?: boolean }) {
   const t = onbV2(p.lang);
   return (
@@ -135,7 +136,10 @@ export function FirstHelloSheet(p: { lang: string; L: Tx; name: string; photo: s
         <JoinSteps lang={p.lang === 'th' ? 'th' : 'en'} at={3} id="fhSteps" />
         <div className="fh-who">
           {p.photo ? <img src={p.photo} alt="" /> : <span className="fh-ph" aria-hidden="true">{[...p.name][0] || '•'}</span>}
-          <div className="fh-bubble" id="fhHello"><small>{t.hiYour}</small>{p.body}</div>
+          {p.onBody
+            ? <label className="fh-bubble fh-edit" id="fhHello"><small>{t.hiYour}</small>
+                <textarea id="fhHelloEdit" value={p.body} maxLength={300} rows={3} onChange={(e) => p.onBody?.(e.target.value)} /></label>
+            : <div className="fh-bubble" id="fhHello"><small>{t.hiYour}</small>{p.body}</div>}
         </div>
         <h2 id="fhH">{f1(t.hiH, p.name)}</h2>
         <FunLine id="fhFun" tone="gold" text={funTx(p.lang).hi(p.name)} />

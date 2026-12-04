@@ -249,10 +249,10 @@ import { tcTx } from './travStrings';
 import { otpPending } from './V5Sheets';
 import { MeV2 } from './MeV2';
 import { JoinedMoment, markJoinFlow } from './onbFun';
-import { takeTotPick, stashTotPick, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
+import { takeTotHi, takeTotPick, stashTotPick, totHiBody, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
 import { tasksSet } from './V5Tasks';
 import { taskVote } from './v5Tasks';
-import { v5FirstHelloTarget, v5TotPublic } from './v5Live';
+import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
 import { JoinPrompt, useJoinGo, cameFromSharedReel, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
@@ -2971,6 +2971,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [fhSent, setFhSent] = useState<string | null>(null);
   useEffect(() => { if (sheet !== 'verify') { setFhSent(null); markJoinFlow(false); } }, [sheet]);
   const [fhAws, setFhAws] = useState(true);
+  /** reveal (4 Dec): the pre-filled hello to the member revealed on the landing, editable before it is sent (null: the usual hello) */
+  const [fhText, setFhText] = useState<string | null>(null);
   const fhBody = (n: string) => Lf('Hi {0}! 👋 Hi from Kring.', inviterShort(n));
   /** the queued first hello goes out (the server still refuses it before the face check: then it simply waits) */
   const flushHello = async (quiet = false) => {
@@ -3001,9 +3003,21 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setFhAws(await import('./V5VerifyPick').then((m) => m.faceAwsFlag()).catch(() => true));
     // This or That v2: a pick made before sign-in is cast now and the twin row opens (the hello to the inviter waits in the bar)
     const tp = takeTotPick();
+    // reveal (4 Dec): "Say hi to <name>" on the landing → the say-hi to THAT member opens now, pre-filled and editable (never sent for them).
+    //   The server re-checks they are still eligible (m303 kr8_tot_hello_target); if not, the twins list as before.
+    const th = takeTotHi();
+    const rt = th ? await v5TotHelloTarget(th.k) : null;
+    if (th) v5LogClient('tot_public', 'hi_target', rt ? 'ok' : 'gone');
     if (tp) {
-      try { tasksSet(await taskVote(tp.k)); } catch { void tasksRefresh(); }
+      // reveal (4 Dec): a pick on an older question (m303 fallback) is not cast as today's vote
+      if (tp.live !== false) { try { tasksSet(await taskVote(tp.k)); } catch { void tasksRefresh(); } }
       pickFeedMode('ask');
+    }
+    if (rt && th && rt.id !== (v5LastUid.current || v5Uid)) {
+      setFhT(rt); setFhText(totHiBody(lang, inviterShort(rt.name), th.choice)); setFhOpen(true);
+      return;
+    }
+    if (tp) {
       if (t && t.id && t.id !== (v5LastUid.current || v5Uid)) setFhT(t);
       return;
     }
@@ -3012,7 +3026,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const goFirstHello = () => {
     const t = fhT;
     if (!t) return;
-    queueHello({ id: t.id, name: t.name, photo: t.photo, body: fhBody(t.name) });
+    const own = fhText === null ? '' : fhText.trim().slice(0, 300);
+    queueHello({ id: t.id, name: t.name, photo: t.photo, body: own || fhBody(t.name) });
+    setFhText(null);
     setFhOpen(false);
     if (!unvRef.current) { setFhBusy(true); void flushHello().finally(() => setFhBusy(false)); return; }
     markJoinFlow(true); setVerifyMode('me'); setSheet('verify');
@@ -4125,7 +4141,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [totPub, setTotPub] = useState<TotPublic | null>(null);
   const [twinJoin, setTwinJoin] = useState<'a' | 'b' | null>(null);
   useEffect(() => { if (live && v5AuthReady && !signedIn && !totPub) void v5TotPublic().then(setTotPub); }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k); v5LogClient('tot_public', 'pick', k); setTimeout(() => setTwinJoin(k), 260); };
+  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); setTimeout(() => setTwinJoin(k), 260); };
+  /** reveal (4 Dec): the visitor changes the pick inside the twin sheet */
+  const totRepick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'repick', k); setTwinJoin(k); };
   const travGo = useJoinGo('traveller_join', 'pre', () => { setTravJoin(false); setSignInNotice(''); setSheet('signin'); });
   // T301-019: the ?person=<member id> deep link, once we know whether this is the live app and who is signed in
   useEffect(() => {
@@ -5187,7 +5205,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             Reel player is open (a member's card 'persondetail', a profile, …), so their ⋯ Report/Block and close buttons are never covered */}
         {twinJoin && totPub && !signedIn ? (
           <TwinJoinSheet lang={lang} d={totPub} k={twinJoin} lineOn={travGo.lineOn} googleOn={travGo.goog} prize={onbV2(lang).prize} trust={onbV2(lang).trust}
-            line={tcTx(lang).line} google={onbV2(lang).google} email={onbV2(lang).email} onClose={() => setTwinJoin(null)}
+            line={tcTx(lang).line} google={onbV2(lang).google} email={onbV2(lang).email} onClose={() => setTwinJoin(null)} onChange={totRepick}
             onJoin={(via) => { if (via === 'email') { setTwinJoin(null); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
         ) : null}
         {fhSent && sheet === 'verify' ? (
@@ -5199,7 +5217,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <TravellerJoin lang={lang} lineOn={travGo.lineOn} googleOn={travGo.goog} onClose={() => setTravJoin(false)}
             onJoin={(via) => { if (via === 'email') { setTravJoin(false); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
         ) : null}
-        {fhOpen && fhT ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(fhT.name)} photo={fhT.photo} body={fhBody(fhT.name)} verified={!unvRef.current} aws={fhAws} busy={fhBusy} onGo={goFirstHello} onLater={() => setFhOpen(false)} /> : null}
+        {fhOpen && fhT ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(fhT.name)} photo={fhT.photo} body={fhText ?? fhBody(fhT.name)} onBody={fhText === null ? undefined : setFhText} verified={!unvRef.current} aws={fhAws} busy={fhBusy} onGo={goFirstHello} onLater={() => setFhOpen(false)} /> : null}
         {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
         {(tab === 'feed' || tab === 'people') && !sheet && !goPlayer && (
           <button
@@ -5331,7 +5349,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet || []} meetLoading={ivMeet === null} isHost={!!ivHost} tot={totPub} onTotPick={totPick}
+            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet || []} meetLoading={ivMeet === null} isHost={!!ivHost} tot={totPub} onTotPick={totPick} totPicked={twinJoin}
               peek={feedItems.filter((f) => f.poster && !f.reelPending).map((f) => f.poster as string).filter((u, i, a) => a.indexOf(u) === i).slice(0, 5)} onTravel={() => setTravJoin(true)} onEscape={() => openEscape('signin')} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
