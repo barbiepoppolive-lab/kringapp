@@ -245,8 +245,8 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
           <p className="ob-codehelp" id="v5CodeHelp">
             <span>{H.q}</span>{' '}
             <button type="button" id="v5Spam" onClick={() => setNotice(H.spamTip)}>{H.spam}</button>{' · '}
-            <button type="button" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}>{wait > 0 ? `${H.resend} (${wait})` : H.resend}</button>
-            {googleHere() || v5LineOn() ? <>{' · '}<button type="button" id="v5OtherWay" disabled={busy} onClick={() => { otpClear(); if (googleHere()) void google(); else void line(); }}>{googleHere() ? H.google : H.line}</button></> : null}
+            <button type="button" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}>{H.resend}</button>{/* 4 Dec calm pass: no countdown; Resend stays grey until it can be used */}
+            {googleHere() || v5LineOn() ? <><button type="button" id="v5OtherWay" disabled={busy} onClick={() => { otpClear(); if (googleHere()) void google(); else void line(); }}>{googleHere() ? H.google : H.line}</button></> : null}
           </p>
           <button type="button" className="ob-codeback" id="v5Back" disabled={busy} onClick={() => { otpClear(); setStep('email'); setNotice(''); }}>
             {L('Use a different email')}

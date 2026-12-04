@@ -138,6 +138,7 @@
 .v8-app-root .ob-codehelp { margin: 6px 0 4px; text-align: center; color: #A6A4B5; font: 500 .875rem/1.6 var(--rv-f); }
 .v8-app-root .ob-codehelp button { min-height: 36px; padding: 0 2px; border: 0; background: none; color: #A9AEFF; font: 600 .875rem var(--rv-f); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .v8-app-root .ob-codehelp button:disabled { color: #A6A4B5; text-decoration: none; }
+.v8-app-root .ob-codehelp #v5OtherWay { display: block; margin: 0 auto; }   /* the other way in sits on its own line (no dangling dot) */
 .v8-app-root .ob-codeback { display: block; margin: 0 auto 8px; min-height: 40px; border: 0; background: none; color: #A6A4B5; font: 600 .8125rem var(--rv-f); cursor: pointer; }
 /* 4 Dec calm pass: the hello-sent line on the result screen (one prize line), secondary choices as quiet text links */
 .ob-sent { position: fixed; z-index: 120; left: 16px; right: 16px; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 70px); max-width: 448px; margin: 0 auto; padding: 12px 16px; border-radius: 18px;
