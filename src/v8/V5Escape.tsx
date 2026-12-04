@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ESCAPE_EVENT, escapeFlags, escapeOnStart, escapePlan, markAutoTried, markFirstShown, type EscapePlan } from './escape';
 import { v5HandoffCreate, v5StoredRef } from './v5Live';
+import { loadOnbFlags } from './onbFlags';
 import './push.css';
 
 type Tx = (en: string) => string;
@@ -30,7 +31,10 @@ export function EscapeScreen(props: { L: Tx; lang: string; liff: boolean; signed
     if (started.current || !props.authReady) return;
     started.current = true;
     const base = escapePlan(window.location.href, ua, { liff: props.liff });
-    const start = escapeOnStart(base, escapeFlags(window.location.search));
+    if (!base) return;
+    // onboarding v2 A: the LINE switch is read first (all off when the rules don't answer in 1.5 s)
+    void (base.app === 'line' ? loadOnbFlags() : Promise.resolve(null)).then((f) => {
+    const start = escapeOnStart(base, escapeFlags(window.location.search), { lineStay: !!f?.line });
     if (start.kind === 'none') return;
     markFirstShown();
     void build().then((p) => {
@@ -42,6 +46,7 @@ export function EscapeScreen(props: { L: Tx; lang: string; liff: boolean; signed
         // still here a moment later (the app blocked it, or Chrome is missing): show the buttons
         setTimeout(() => { if (document.visibilityState === 'visible') setShow(true); }, 1500);
       } else setShow(true);
+    });
     });
   }, [props.authReady]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Turn on dings in an in-app browser

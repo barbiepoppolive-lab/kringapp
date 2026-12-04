@@ -1,0 +1,46 @@
+/* onboarding v2 D (5 Dec): the two-step new card (nickname → photo + one tick). Same dark Kring page, the Bangkok sky softly behind. */
+.v8-app-root .kx-page.ocv2 { display: flex; flex-direction: column; padding: 0 16px calc(18px + env(safe-area-inset-bottom)); background-color: #07060d; background-repeat: no-repeat; background-position: center top; background-size: cover; }
+.ocv2-hd { display: flex; align-items: center; justify-content: space-between; height: 56px; padding-top: env(safe-area-inset-top); }
+.v8-app-root .ocv2-x { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); font-size: 1.25rem; line-height: 1; }
+.ocv2-logo { font: 800 1.125rem var(--kx-j); color: #fff; letter-spacing: .02em; }
+.ocv2-n { min-width: 40px; text-align: right; color: rgba(255,255,255,.7); font: 700 .875rem var(--kx-j); }
+.ocv2-steps { display: flex; gap: 8px; margin: 4px 0 18px; padding: 0; list-style: none; }
+.ocv2-steps li { flex: 1; display: flex; flex-direction: column; gap: 6px; color: rgba(255,255,255,.55); font: 700 .8125rem var(--kx-j); }
+.ocv2-steps li i { display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,.16); }
+.ocv2-steps li.done i, .ocv2-steps li.now i { background: linear-gradient(90deg, #D8B477, #F0D7A4); }
+.ocv2-steps li.now { color: #F0D7A4; }
+.ocv2-body { display: flex; flex-direction: column; flex: 1; }
+.ocv2-card { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 168px; padding: 14px 10px 12px; margin-bottom: 18px;
+  border-radius: 22px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 18px 40px -18px rgba(91,108,255,.6); }
+.ocv2-card img, .ocv2-ini { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; }
+.ocv2-ini { display: grid; place-items: center; background: linear-gradient(135deg, #5B6CFF, #FF5FA8); font: 800 2rem var(--kx-j); color: #fff; }
+.ocv2-card b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 1.0625rem var(--kx-j); }
+.ocv2-card small { color: rgba(255,255,255,.6); font-size: .75rem; }
+.ocv2-h { margin: 0 0 6px; font: 800 1.375rem/1.3 var(--kx-j); color: #fff; }
+.ocv2-s { margin: 0 0 14px; color: rgba(255,255,255,.72); font: 500 .9375rem/1.45 var(--kx-j); }
+.v8-app-root .ocv2-in { width: 100%; height: 56px; padding: 0 18px; border: 0; border-radius: 16px; background: rgba(255,255,255,.1); color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.2); font: 700 1.125rem var(--kx-j); outline: none; }
+.v8-app-root .ocv2-in:focus { box-shadow: inset 0 0 0 2px #FF8CC4; }
+.ocv2-hint { margin: 8px 2px 0; color: #9FE6B8; font: 600 .8125rem var(--kx-j); }
+.ocv2-cta { margin-top: auto; padding-top: 18px; }
+.ocv2-never { margin: 10px 0 0; text-align: center; color: rgba(255,255,255,.6); font: 500 .8125rem var(--kx-j); }
+.ocv2-ph { position: relative; align-self: center; display: grid; place-items: center; width: 148px; height: 148px; margin: 2px 0 12px; border-radius: 50%;
+  background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 2px rgba(255,255,255,.22); cursor: pointer; overflow: hidden; }
+.ocv2-ph.has { box-shadow: 0 0 0 3px #D8B477, 0 16px 36px -14px rgba(216,180,119,.7); }
+.ocv2-ph.need { box-shadow: 0 0 0 3px #FF5FA8; }
+.ocv2-ph img { width: 100%; height: 100%; object-fit: cover; }
+.ocv2-ph input, .ocv2-pk input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ocv2-plus { font: 300 3.25rem/1 var(--kx-j); color: rgba(255,255,255,.85); }
+.ocv2-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.v8-app-root .ocv2-pk { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px;
+  background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); color: #fff; font: 700 .875rem var(--kx-j); cursor: pointer; }
+.v8-app-root .ocv2-pk.on { background: rgba(6,199,85,.18); box-shadow: inset 0 0 0 1.5px #06C755; }
+.ocv2-pk img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.ocv2-tick { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.06); font: 600 .9375rem/1.45 var(--kx-j); color: #fff; cursor: pointer; }
+.ocv2-tick.need { box-shadow: inset 0 0 0 1.5px #FF5FA8; }
+.ocv2-tick input { flex: 0 0 auto; width: 24px; height: 24px; margin: 1px 0 0; accent-color: #06C755; }
+.ocv2-tick a { color: #FF8CC4; font-weight: 800; }
+.ocv2-msg { margin: 0 0 12px; text-align: center; color: rgba(255,255,255,.8); font: 600 .875rem/1.4 var(--kx-j); }
+.ocv2-msg.bad { color: #FF9CC9; }
+.ocv2 .kx-btn:not(.jf-wait) { background: linear-gradient(100deg, #5B6CFF, #FF5FA8); }
+.v8-app-root .ocv2 .kx-cta.ocv2-cta { position: sticky; bottom: 0; margin: auto -16px 0; padding: 18px 16px 6px; background: linear-gradient(180deg, transparent, #07060d 35%); }

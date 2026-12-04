@@ -28,7 +28,12 @@ export const AWS_STEPS: readonly AwsStep[] = ['straight', 'left', 'right'];
 /** the consent text of the server check (photos go to AWS Australia, Sydney); the database asks for at least this version */
 export const FACE_AWS_CONSENT_VERSION = 'face-2026-12-04a';   // 4 Dec: new say-hi sheet wording (server accepts >= face-2026-11-19a)
 const CONSENT_KEY = 'kr8_face_aws_consent';
-const consentSaved = () => { try { return localStorage.getItem(CONSENT_KEY) === FACE_AWS_CONSENT_VERSION; } catch { return false; } };
+/** onboarding v2 E (5 Dec): the face-check offer at payoff moments has its own wording (3 lines + one PDPA consent sentence), recorded as its own version */
+export const FACE_AWS_CONSENT_V2 = 'face-2026-12-05a';
+const consentStored = () => { try { return localStorage.getItem(CONSENT_KEY); } catch { return null; } };
+const consentSaved = () => { const v = consentStored(); return v === FACE_AWS_CONSENT_VERSION || v === FACE_AWS_CONSENT_V2; };
+/** the version the member actually agreed to (sent with the photos) */
+const consentUsed = () => (consentStored() === FACE_AWS_CONSENT_V2 ? FACE_AWS_CONSENT_V2 : FACE_AWS_CONSENT_VERSION);
 const saveConsent = () => { try { localStorage.setItem(CONSENT_KEY, FACE_AWS_CONSENT_VERSION); } catch { /* private mode */ } };
 
 export const TICK_MS = 650;          // one countdown number
@@ -216,7 +221,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
     setSelfie((old) => { if (old) URL.revokeObjectURL(old); try { return URL.createObjectURL(frames.straight); } catch { return null; } });
     setStage('sending');
     try {
-      const r = await v5FaceAwsCheck(frames, FACE_AWS_CONSENT_VERSION, device(), SEND_MS);
+      const r = await v5FaceAwsCheck(frames, consentUsed(), device(), SEND_MS);
       setLeft(typeof r.tries_left === 'number' ? r.tries_left : null);
       if (r.result === 'pass') { setStage('pass'); props.onVerified?.(); }
       else if (r.result === 'review') { setStage('review'); props.onSent(); }

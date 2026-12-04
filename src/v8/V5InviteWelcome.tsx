@@ -14,6 +14,8 @@ import { onbV2 } from './onbV2';
 import { inAppOf } from './escape';
 import { placeImg, totClink, totLab, totReduced, totTx, type TotPublic } from './tot2';
 import { shellDone, takeShellTap } from './landingShell';
+import { inAppTx } from './onbJoin';
+import { onbOn } from './onbFlags';
 
 export type Inviter = { name: string; photo: string | null; /** m270: friends who joined through this link (face-verified, first name + photo) */ friends?: { name: string; photo: string | null }[]; friendsN?: number };
 /** 12 C: "Meaw, Ari and 2 more friends joined through Nut"; 1 friend: "Meaw joined through Nut"; none: '' (the card shows just the inviter) */
@@ -89,7 +91,10 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const ob = onbV2(p.lang);
   const ia = typeof navigator === 'undefined' ? null : inAppOf(navigator.userAgent);
   const name = inviterShort(p.inviter.name);
-  const { busy, go, lineOn, goog } = useJoinGo('invite_welcome', 'card', p.onFallback);
+  const { busy, go, lineOn, goog, out, safari } = useJoinGo('invite_welcome', 'card', p.onFallback);
+  const it = inAppTx(p.lang);
+  /** onboarding v2 C: a visitor without an invite link never gets a stranger's face or name at the top */
+  const noHostFace = !!p.isHost && onbOn('reveal');
   const logged = useRef(false);
   useEffect(() => { if (!logged.current) { logged.current = true; v5LogClient('invite_welcome', 'shown', 'card'); } }, []);
   const look = () => { v5LogClient('invite_welcome', 'look', 'card'); p.onLook(); };
@@ -137,12 +142,12 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
       <span className="iw4-sky" aria-hidden="true" data-bg-src={`${base}media/board/skyline.jpg`} style={{ backgroundImage: `url('${base}media/board/skyline.jpg'), var(--kr-sky-ph)` }} />
       <div className="iw4-top">
         <p className="iw4-logo" aria-hidden="true">{p.lang === 'th' ? 'กริ๊ง!' : 'กริ๊ง! Kring'}</p>
-        <div className="iw4-by" id="iwStub">
+        {noHostFace ? null : <div className="iw4-by" id="iwStub">
           {p.inviter.photo ? <img className="iw4-av" src={p.inviter.photo} alt="" /> : <span className="iw4-av iw4-ph" aria-hidden="true">{[...name][0] || '•'}</span>}
           <span className="iw4-byt"><b>{p.isHost ? ob.hostBy : N.by(name)}</b>
             {fr.length ? <span className="iw4-fr" id="iwJoined"><span className="iw4-ff">{fr.slice(0, 2).map((f, i) => <img key={i} src={f.photo as string} alt="" />)}</span></span> : null}
           </span>
-        </div>
+        </div>}
       </div>
       <div className="iw4-body">
         <h2 className="iw4-h" id="iwH">{N.h}</h2>
@@ -172,14 +177,23 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
           </section>
         ) : null}
         <p className="iw4-prize" id="iwPrize">{lk ? PRIZE[lk] : ob.prize}</p>
+        {/* onboarding v2 B: inside Instagram / Facebook / TikTok, Android leads with the phone's browser, iPhone with email; never LINE web login */}
+        {out ? (<>
+          <a className="iw2-line iw4-line iw4-out" id="iwOpenBrowser" href={out} onClick={() => v5LogClient('invite_welcome', 'open_browser', 'card')}>{it.open}</a>
+          <p className="iw4-outtip" id="iwOutTip">{it.openTip}</p>
+        </>) : !lineOn && p.onEmail && (out !== null || safari !== null) ? (<>
+          <button type="button" className="iw2-line iw4-line iw4-mail" id="iwEmailMain" onClick={() => { v5LogClient('invite_welcome', 'email', 'main'); p.onEmail?.(); }}><MailIcon />{it.email}</button>
+          {safari ? <a className="iw4-outtip iw4-safari" id="iwSafari" href={safari}>{it.safari}</a> : null}
+        </>) : (
         <button type="button" className="iw2-line iw4-line" id={lineOn ? 'iwLine' : 'iwMore'} disabled={busy} onClick={lineOn ? () => void go('line') : p.onFallback}><LineLogo />{v ? v.line : tx.line}</button>
-        {ia && ia !== 'line' && p.onEscape ? (
+        )}
+        {ia && ia !== 'line' && p.onEscape && out === null && safari === null ? (
           <div className="ob-inapp" id="iwInApp"><span>{ob.inapp}</span><button type="button" id="iwEscape" onClick={p.onEscape}>{ob.inappBtn}</button></div>
         ) : null}
         <div className="iw4-alt">
           <span>{N.or}</span>
           {goog ? <button type="button" id="iwGoogle" disabled={busy} onClick={() => void go('google')}><GIcon />{ob.google}</button> : null}
-          {p.onEmail ? <button type="button" id="iwEmail" onClick={() => { v5LogClient('invite_welcome', 'email', 'card'); p.onEmail?.(); }}><MailIcon />{ob.email}</button> : null}
+          {p.onEmail && !(safari !== null && !lineOn) ? <button type="button" id="iwEmail" onClick={() => { v5LogClient('invite_welcome', 'email', 'card'); p.onEmail?.(); }}><MailIcon />{ob.email}</button> : null}
         </div>
         <div className="iw4-foot">
           {p.onTravel && p.lang !== 'th' ? <button type="button" className="iw4-trav" id="iwTravel" onClick={() => { v5LogClient('invite_welcome', 'traveller', 'card'); p.onTravel?.(); }}><span aria-hidden="true">✈</span>{ob.visiting}</button> : null}
@@ -218,7 +232,8 @@ const NEW = {
 };
 
 /** The quiet bar after "Watch Reels first": the inviter's face + one LINE button, at the bottom, while browsing. */
-export function InviteBar(p: { lang: string; inviter: Inviter; onFallback: () => void }) {
+export function InviteBar(p: { lang: string; inviter: Inviter; onFallback: () => void;
+  /** onboarding v2 D: signed in but the card is not made yet → "Finish your card · 1 step left" (never "Join free" again) */ resume?: (() => void) | null }) {
   const tx = inviteTx(p.lang);
   const name = inviterShort(p.inviter.name);
   const { busy, go, lineOn } = useJoinGo('invite_welcome', 'bar', p.onFallback);
@@ -226,8 +241,8 @@ export function InviteBar(p: { lang: string; inviter: Inviter; onFallback: () =>
   useEffect(() => { if (!logged.current) { logged.current = true; v5LogClient('invite_welcome', 'bar', 'shown'); } }, []);
   return (
     <div className="iwb" id="inviteBar" lang={p.lang} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-      <button type="button" className="iw-line" id="iwbLine" disabled={busy} onClick={() => (lineOn ? void go('line') : p.onFallback())}>
-        <Face inviter={p.inviter} cls="iwb-face" />{onbV2(p.lang).joinBar}
+      <button type="button" className="iw-line" id="iwbLine" disabled={busy} onClick={() => (p.resume ? p.resume() : lineOn ? void go('line') : p.onFallback())}>
+        <Face inviter={p.inviter} cls="iwb-face" />{p.resume ? (p.lang === 'th' ? 'ทำการ์ดต่อ · อีก 1 ขั้น' : 'Finish your card · 1 step left') : onbV2(p.lang).joinBar}
       </button>
       <p className="iwb-s">{tx.pill(name)} · {tx.fine}</p>{/* 5 Dec: no "everyone is face-verified" claim (not true since open join) */}
     </div>

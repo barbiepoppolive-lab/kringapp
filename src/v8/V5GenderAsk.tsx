@@ -10,8 +10,20 @@ import './pushOptIn.css';
 
 type Tx = (en: string) => string;
 
-export function GenderAskSheet(props: { L: Tx; onSaved: (g: Gender, show: boolean) => void; toast: (m: string) => void }) {
+/** onboarding v2 D (switch onb_v2_signup): gender left sign-up. Asked later, with its reason, "Prefer not to say" and "Later". */
+export const GENDER_V2 = {
+  en: { why: 'Used for the “only women can message me” option', whyPlain: 'Helps people know who you are. You can hide it from your card.', none: 'Prefer not to say', later: 'Later' },
+  th: { why: 'ใช้สำหรับตัวเลือก ‘เฉพาะผู้หญิงทักได้’', whyPlain: 'ช่วยให้คนอื่นรู้จักคุณ ซ่อนจากการ์ดได้', none: 'ไม่ระบุ', later: 'ไว้ทีหลัง' },
+};
+const SKIP = 'kr8_gender_skip';
+/** "Prefer not to say" = not asked again for 90 days on this phone; "Later" = 1 day (the card keeps no gender: the database allows none) */
+export function genderSkip(days: number): void { try { localStorage.setItem(SKIP, String(Date.now() + days * 864e5)); } catch { /* private */ } }
+export function genderSkipped(now = Date.now()): boolean { try { return Number(localStorage.getItem(SKIP) || 0) > now; } catch { return false; } }
+
+export function GenderAskSheet(props: { L: Tx; onSaved: (g: Gender, show: boolean) => void; toast: (m: string) => void;
+  v2?: { lang: string; women: boolean; onSkip: () => void } }) {
   const { L } = props;
+  const v2x = props.v2 ? (props.v2.lang === 'th' ? GENDER_V2.th : GENDER_V2.en) : null;
   const [g, setG] = useState<Gender | null>(null);
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -33,13 +45,22 @@ export function GenderAskSheet(props: { L: Tx; onSaved: (g: Gender, show: boolea
       <div className="kpo">
         <span className="kpo-grab" aria-hidden="true" />
         <h2 id="gaH">{L('One quick thing for your card')}</h2>
+        {v2x ? <p className="ga-why" id="gaWhy" style={{ margin: '-4px 0 10px', color: 'rgba(255,255,255,.72)', fontSize: '.875rem', lineHeight: 1.45 }}>{props.v2!.women ? v2x.why : v2x.whyPlain}</p> : null}
         <div className="ga-row">
-          <GenderRow L={L} value={g} show={show} disabled={busy} required missing={miss && !g}
+          <GenderRow L={L} value={g} show={show} disabled={busy} required={!v2x} missing={miss && !g}
             onChange={(v, sh) => { if (v) setG(v); setShow(sh); setMiss(false); }} />
         </div>
         <button type="button" className="kpo-go" id="genderAskSave" disabled={busy} onClick={() => void save()}>
           {busy ? L('Saving…') : L('Save')}
         </button>
+        {v2x ? (
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button type="button" className="kpo-later" id="genderAskNone" style={{ flex: 1, minHeight: 44, border: 0, borderRadius: 22, background: 'rgba(255,255,255,.08)', color: '#fff', fontWeight: 700 }}
+              onClick={() => { genderSkip(90); props.v2!.onSkip(); }}>{v2x.none}</button>
+            <button type="button" className="kpo-later" id="genderAskLater" style={{ flex: 1, minHeight: 44, border: 0, borderRadius: 22, background: 'none', color: 'rgba(255,255,255,.7)', fontWeight: 700 }}
+              onClick={() => { genderSkip(1); props.v2!.onSkip(); }}>{v2x.later}</button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

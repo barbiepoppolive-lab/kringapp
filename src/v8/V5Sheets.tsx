@@ -10,6 +10,8 @@ import { liffUrl } from './lineEnv';
 import { onbV2 } from './onbV2';
 import { inviteTx } from './V5InviteWelcome';
 import { JoinSteps, FunLine, funTx } from './onbFun';
+import { inAppJoin, inAppTx } from './onbJoin';
+import { onbOn } from './onbFlags';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -27,7 +29,7 @@ export function TermsLine(props: { L: Tx; id?: string; style?: React.CSSProperti
   return (
     <p id={props.id} style={{ ...smallStyle, ...props.style }}>
       {parts.map((x, i) => (x === '{0}' ? <React.Fragment key={i}>{link('/terms.html', L('Terms'))}</React.Fragment>
-        : x === '{1}' ? <React.Fragment key={i}>{link('/privacy.html', L('Privacy notice'))}</React.Fragment> : <React.Fragment key={i}>{x}</React.Fragment>))}
+        : x === '{1}' ? <React.Fragment key={i}>{link('/privacy.html', L(onbOn('signup') ? 'Privacy Policy' : 'Privacy notice'))}</React.Fragment> : <React.Fragment key={i}>{x}</React.Fragment>))}
     </p>
   );
 }
@@ -97,7 +99,14 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
   // reloaded on phones), so the member lands on the code boxes again instead of an empty sign-in sheet
   const pend = otpPending();
   const [step, setStep] = useState<'email' | 'code'>(pend ? 'code' : 'email');
-  const [emailOpen, setEmailOpen] = useState(!!props.startEmail || !!pend);
+  // onboarding v2 B: inside Instagram / Facebook / TikTok there is no LINE button (LINE's web login asks for a password); Android leads
+  // with "Open in browser", the email box is open. D: a visitor who tapped "Email" sees only the email box (no second choice screen).
+  const ij = inAppJoin(v5StoredRef());
+  const lineShown = v5LineOn() && !ij.hideLine;
+  const v2 = onbOn('signup');
+  const onlyEmail = v2 && !!props.startEmail;
+  const it = inAppTx(props.lang || 'en');
+  const [emailOpen, setEmailOpen] = useState(!!props.startEmail || !!pend || ij.hideLine);
   const [email, setEmail] = useState(pend?.email || '');
   const H = codeHelpTx(props.lang || 'en');
   const [code, setCode] = useState('');
@@ -200,11 +209,16 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       {/* onboarding v2 (fix 4): the prize on every screen before the account exists, sign-in sheet and code entry included */}
       {/* fun onboarding (4 Dec): one playful line per step + the gold steps line (it carries the ฿1,600 prize) */}
       <FunLine id="v5Fun" text={step === 'email' ? funTx(props.lang || 'en').signin : funTx(props.lang || 'en').code} />
-      <div id="v5Prize"><JoinSteps lang={props.lang || 'en'} at={0} id="v5Steps" /></div>
+      {/* onboarding v2 D: the steps line is "Name · Photo" on the card only; no "Face" step before the account exists */}
+      {v2 ? <p className="ob-trust" id="v5Prize2" style={{ margin: '0 0 12px' }}>{ob.prize}</p> : <div id="v5Prize"><JoinSteps lang={props.lang || 'en'} at={0} id="v5Steps" /></div>}
       {step === 'email' ? (
         <>
           <div className="go-si" id="goSignIn">
-          {v5LineOn() && (<>
+          {ij.out && !onlyEmail ? (<>
+            <a className="go-sib line" id="v5OpenBrowser" href={ij.out} style={{ background: 'linear-gradient(100deg,#5B6CFF,#FF5FA8)', textDecoration: 'none' }}><span className="lt">{it.open}</span></a>
+            <p className="go-linenudge" id="v5OpenTip">{it.openTip}</p>
+          </>) : null}
+          {lineShown && !onlyEmail && (<>
             {/* line-1 (18 Nov): LINE is the first, main way in (1 tap, no email code; Brevo email volume is limited) */}
             <button type="button" className="go-sib line" id="v5LineBtn" disabled={busy} onClick={line}>
               <span className="lg" aria-hidden="true"><LineLogo /></span>
@@ -212,23 +226,23 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
             </button>
             <p className="go-linenudge" id="v5LineNudge">{L('Fastest · 1 tap, no email code to wait for')}</p>
           </>)}
-          {googleHere() && (
+          {googleHere() && !onlyEmail && (
             <button type="button" className="go-sib goog" id="v5GoogleBtn" disabled={busy} onClick={google}>
               <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" /><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" /><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" /></svg>
               {L('Continue with Google')}
             </button>
           )}
-          {v5LineOn() && !emailOpen && (
+          {lineShown && !emailOpen && (
             <button type="button" className="go-mailtext" id="v5EmailBtn" disabled={busy} onClick={() => setEmailOpen(true)}>
               {L('Use email instead')}
             </button>
           )}
           </div>
-          {googleHere() && !v5LineOn() && <p style={{ ...smallStyle, textAlign: 'center', marginTop: 10 }}>{L('or get a sign-in code by email')}</p>}
+          {googleHere() && !lineShown && !onlyEmail && <p style={{ ...smallStyle, textAlign: 'center', marginTop: 10 }}>{L('or get a sign-in code by email')}</p>}
           <div style={{ height: 12 }} />
-          {(emailOpen || !v5LineOn()) && <>
-          {!googleHere() && !v5LineOn() && <p style={{ ...smallStyle, textAlign: 'center' }}>{L('We’ll email you a 6-digit sign-in code')}</p>}
-          {!googleHere() && v5LineOn() && <p id="v5OrEmail" style={{ ...smallStyle, textAlign: 'center' }}>{L('We’ll email you a 6-digit sign-in code')}</p>}
+          {(emailOpen || !lineShown) && <>
+          {(onlyEmail || (!googleHere() && !lineShown)) && <p style={{ ...smallStyle, textAlign: 'center' }}>{L('We’ll email you a 6-digit sign-in code')}</p>}
+          {!onlyEmail && !googleHere() && lineShown && <p id="v5OrEmail" style={{ ...smallStyle, textAlign: 'center' }}>{L('We’ll email you a 6-digit sign-in code')}</p>}
           {/* 4 Dec (visual audit bug 31): an email problem shows right under the box, in a slot that is always there (the sheet never jumps) */}
           <div className="si-slot">
             <input autoFocus={emailOpen} type="email" inputMode="email" autoComplete="email" enterKeyHint="send" className={`hi-box${emailBad ? ' si-bad' : ''}`} id="v5Email" style={{ marginBottom: 0 }} value={email}
@@ -237,8 +251,8 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
               placeholder={L('Your email address')} />
             {emailBad ? <p id="signinNotice" className="si-err" role="alert">{notice}</p> : null}
           </div>
-          <button type="button" className={v5LineOn() ? 'ghost-cta' : 'primary-cta'} id="v5SendCode" disabled={busy} onClick={() => sendCode()}
-            style={v5LineOn() ? { width: '100%', background: 'none', border: '1px solid rgba(255,247,236,0.3)', borderRadius: 999, color: '#FFF7EC', fontWeight: 800, padding: 12, marginBottom: 12 } : { marginBottom: 12 }}>
+          <button type="button" className={lineShown && !onlyEmail ? 'ghost-cta' : 'primary-cta'} id="v5SendCode" disabled={busy} onClick={() => sendCode()}
+            style={lineShown && !onlyEmail ? { width: '100%', background: 'none', border: '1px solid rgba(255,247,236,0.3)', borderRadius: 999, color: '#FFF7EC', fontWeight: 800, padding: 12, marginBottom: 12 } : { marginBottom: 12 }}>
             {busy ? L('Sending…') : L('Send me a code')}
           </button>
           </>}
@@ -260,7 +274,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
             <span>{H.q}</span>{' '}
             <button type="button" id="v5Spam" onClick={() => setNotice(H.spamTip)}>{H.spam}</button>{' · '}
             <button type="button" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}>{H.resend}</button>{/* 4 Dec calm pass: no countdown; Resend stays grey until it can be used */}
-            {googleHere() || v5LineOn() ? <><button type="button" id="v5OtherWay" disabled={busy} onClick={() => { otpClear(); if (googleHere()) void google(); else void line(); }}>{googleHere() ? H.google : H.line}</button></> : null}
+            {googleHere() || lineShown ? <><button type="button" id="v5OtherWay" disabled={busy} onClick={() => { otpClear(); if (googleHere()) void google(); else void line(); }}>{googleHere() ? H.google : H.line}</button></> : null}
           </p>
           {notice && !codeErr ? <p id="signinNotice" role="status" aria-live="polite" className="si-info">{notice}</p> : null}
           <button type="button" className="ob-codeback" id="v5Back" disabled={busy} onClick={() => { otpClear(); setStep('email'); setNotice(''); }}>

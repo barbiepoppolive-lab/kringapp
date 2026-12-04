@@ -177,3 +177,7 @@
   animation: iw4-ring 0.7s ease-out both; }
 @keyframes iw4-ring { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .iw4-side, .iw4-side.mine { transition: none; animation: none; } .iw4-ring { display: none; } }
+/* onboarding v2 B (5 Dec): the main button inside Instagram / Facebook / TikTok browsers is the phone's browser (Android) or email (iPhone) */
+.iw.iw4 .iw4-out, .iw.iw4 .iw4-mail { background: linear-gradient(100deg, #5B6CFF, #FF5FA8); box-shadow: 0 10px 24px -12px rgba(255,95,168,.7); text-decoration: none; }
+.iw4-outtip { display: block; margin: 8px 0 0; color: rgba(255,255,255,.72); font: 500 .8125rem/1.35 var(--rv-f); text-align: center; text-decoration: none; }
+a.iw4-safari { text-decoration: underline; text-underline-offset: 3px; }

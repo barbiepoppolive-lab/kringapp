@@ -166,3 +166,6 @@
 .fh-edit textarea { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: none; resize: none; background: transparent;
   color: #fff; font: 700 .9375rem/1.35 var(--rv-f); }
 .fh-edit:focus-within { box-shadow: 0 0 0 2px rgba(255,255,255,.75); }
+/* onboarding v2 C (5 Dec): the hello to the inviter, right after sign-up */
+.fh.fh-v2 .fh-in { margin: 4px 0 12px; color: #F0D7A4; font-weight: 800; font-size: .9375rem; text-align: center; }
+.fh.fh-v2 h2 { text-align: center; }

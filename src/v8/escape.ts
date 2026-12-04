@@ -100,8 +100,12 @@ export type EscapeStart = { kind: 'none' } | { kind: 'auto'; plan: EscapePlan } 
 /** T301-020 (17 Nov): the visitor watches Reels first. No screen on a cold boot; it opens only when an action needs the real
  *  browser (sign-in, install, dings: openEscape). On start only LINE's silent openExternalBrowser reload runs (once), and the
  *  buttons come back when an Android Chrome jump the member tapped did not work (kr_esc=1). */
-export function escapeOnStart(plan: EscapePlan | null, s: { autoTried: boolean; firstShown: boolean; back: boolean }): EscapeStart {
+/** onboarding v2 A (`lineStay`, switch onb_v2_line): inside LINE nothing jumps at all. LINE login works inside LINE's own browser
+ *  (no password: LINE signs the member in by itself), so the member stays on the invite page. The phone's browser is offered only
+ *  where it is needed: the face-check camera (camFix) and Turn on dings. */
+export function escapeOnStart(plan: EscapePlan | null, s: { autoTried: boolean; firstShown: boolean; back: boolean }, o: { lineStay?: boolean } = {}): EscapeStart {
   if (!plan) return { kind: 'none' };
+  if (o.lineStay && plan.app === 'line') return { kind: 'none' };
   if (s.back) return { kind: 'screen', plan };                         // the tapped jump did not work: offer the buttons
   if (s.firstShown) return { kind: 'none' };
   if (plan.app === 'line' && plan.auto && !s.autoTried) return { kind: 'auto', plan };

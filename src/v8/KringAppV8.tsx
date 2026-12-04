@@ -120,7 +120,7 @@ import { inAppBrowser, A2HSBanner, a2hsFirstValue, a2hsMoment, a2hsSignedInVisit
 import { parsePushLink, pushConfigured, pushDisable, pushEnable, pushLikesSeen, pushMoment, pushRankSeen, pushResync, pushState, type PushLink, type PushState } from './push';
 import { PUSH_ASK_LINE, PushAskCard } from './V5Push';
 import { PushOptInHost, pushOptInAsk } from './V5PushOptIn';
-import { GenderAskSheet } from './V5GenderAsk';
+import { GenderAskSheet, genderSkipped } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { inviterShort, InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
 import { loadHostLanding, loadMeetFaces } from './hostLanding';
@@ -166,6 +166,9 @@ import type { V5Activity, V5FollowRow, V5Profile } from './v5Live';
 import type { V5Blocked, V5Card, V5FeedItem, V5Me, V5ReportReason, V5TagPlace, V5Thread } from './v5Live';
 import { V5_L, KX_L, kxArea, v5ErrText, loadV5Lang, v5LangReady } from './v5Strings';
 import { V5MintSheet } from './V5KxCard';
+import { OnbCardV2 } from './onbCardV2';
+import { bankTot, FIRST_VISIT } from './totBank';
+import { MsgFromRow } from './msgFrom';
 import { checkProfilePhoto, prefetchFaceApi } from './v5Face';
 // 19 Nov fix5: cardPrint (on-phone face code) retired
 import { afterStartIdle } from './idle';
@@ -249,13 +252,15 @@ import { AdminViewMe, AdminViewPill } from './V5AdminView';
 import { HELP_UI, HelpSheet } from './V5Help';
 import { v5HelpEvent, v5HelpOpen } from './v5Live';
 import { bkkClock, bkkDay, dayLabel, postAgo } from './postTime';
-import { FirstHelloBar, FirstHelloSheet, dropHello, endFirstRun, f1, firstRunOn, markFirstRun, onbV2, peekHello, queueHello } from './onbV2';
+import { FirstHelloBar, FirstHelloSheet, dropHello, endFirstRun, f1, firstRunOn, helloV2, markFirstRun, onbV2, peekHello, queueHello } from './onbV2';
+import { onbCame, onbOn as onb2On, setOnbCame, useOnbFlags } from './onbFlags';
+import { inAppTx } from './onbJoin';
 import { TravellerJoin, submitTravellerProof } from './V5Traveller';
 import { tcTx } from './travStrings';
 import { otpPending } from './V5Sheets';
 import { MeV2 } from './MeV2';
 import { JoinedMoment, markJoinFlow } from './onbFun';
-import { takeTotHi, takeTotPick, stashTotPick, totHiBody, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
+import { takeHiInviter, takeTotHi, takeTotPick, stashTotPick, totHiBody, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
 import { VisitorMe } from './VisitorMe';
 import { tasksSet } from './V5Tasks';
 import { taskVote } from './v5Tasks';
@@ -1630,8 +1635,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   };
   const v5LastUid = useRef<string>('');
   const activeThreadIdRef = useRef<string>('');
+  /** onboarding v2 C: the newest card name, for "Hi Jaaaa! Ploy is here 👋" right after the card is saved */
+  const myNameRef = useRef('');
   const v5ApplyMe = (me: V5Me) => {
     setV5Card(me.card);
+    myNameRef.current = me.card?.first_name || '';
     setDailyHelloCount(me.hellos_today || 0);
     if (me.card) {
       const c = me.card;
@@ -3006,6 +3014,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // ── onboarding v2 (3 Dec, funnel audit): from the new card to the first hello with nothing else in the way. The builder, the
   //    coach bubble, the photo-of-the-day and "open to" sheets wait until the first hello went out (or 3 days passed). ──
   const [firstRun, setFirstRun] = useState<boolean>(() => firstRunOn());
+  /** onboarding v2 (5 Dec): the switches (all off by default; see onbFlags.ts) */
+  const onb2 = useOnbFlags();
+  /** onboarding v2 C: the open hello sheet is the one to the member's own inviter (no face words, Send / Later) */
+  const [fhV2, setFhV2] = useState(false);
+  /** onboarding v2 E: the face check at a payoff moment opens "Get your ✓" first (reason + what is kept / deleted + consent) */
+  const faceAt = (why: 'board' | 'prize' | 'me') => { if (onb2On('face') && unvRef.current) { setSheet(null); setFaceIntro(why); return; } setVerifyMode('me'); setSheet('verify'); };
+  /** onboarding v2 D: the gender ask was skipped in this app open */
+  const [genderLater, setGenderLater] = useState(false);
+  // onboarding v2 E: the "Get your ✓" sheet says which check opens next (server / phone), so read the switch when it opens
+  useEffect(() => { if (faceIntro && onb2.face) void import('./V5VerifyPick').then((m) => m.faceAwsFlag()).then(setFhAws).catch(() => undefined); }, [faceIntro, onb2.face]);
   const [fhT, setFhT] = useState<{ id: string; name: string; photo: string | null } | null>(null);
   const [fhOpen, setFhOpen] = useState(false);
   const [fhBusy, setFhBusy] = useState(false);
@@ -3043,6 +3061,21 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
     const t = await v5FirstHelloTarget().catch(() => null);
     setFhAws(await import('./V5VerifyPick').then((m) => m.faceAwsFlag()).catch(() => true));
+    // onboarding v2 C: the first hello is to the member's own inviter, never to a stranger from the landing reveal.
+    //   A visitor from the host landing (no invite) gets no hello sheet at all; a vote made on the landing is still cast.
+    if (onb2On('reveal')) {
+      takeTotHi(); const hiInv = takeHiInviter(); const came = onbCame(); setOnbCame(null);
+      const tp2 = takeTotPick();
+      if (tp2) { if (tp2.live !== false) { try { tasksSet(await taskVote(tp2.k)); } catch { void tasksRefresh(); } } pickFeedMode('ask'); }
+      if (t && t.id && t.id !== (v5LastUid.current || v5Uid) && came !== 'host') {
+        const me = inviterShort(myNameRef.current || v5Card?.first_name || '');
+        setFhT(t); setFhV2(true); setFhText(helloV2(lang).body(inviterShort(t.name), me)); setFhOpen(true);
+        v5LogClient('onb_v2', 'hello_sheet', hiInv ? 'landing_hi' : 'invite');
+        return;
+      }
+      showToast(helloV2(lang).inH);
+      return;
+    }
     // This or That v2: a pick made before sign-in is cast now and the twin row opens (the hello to the inviter waits in the bar)
     const tp = takeTotPick();
     // reveal (4 Dec): "Say hi to <name>" on the landing → the say-hi to THAT member opens now, pre-filled and editable (never sent for them).
@@ -3068,6 +3101,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const goFirstHello = () => {
     const t = fhT;
     if (!t) return;
+    // onboarding v2 C: the hello to the inviter goes straight out (m306 lets it through before the face check). If the server still
+    //   says "face check first" (m306 not applied / switched off), it waits and the face check is offered: E's sheet, else the old one.
+    if (fhV2) {
+      const body = (fhText || '').trim().slice(0, 280) || helloV2(lang).body(inviterShort(t.name), '');
+      queueHello({ id: t.id, name: t.name, photo: t.photo, body });
+      setFhText(null); setFhOpen(false); setFhV2(false); setFhBusy(true);
+      void v5Hello(t.id, body).then(() => { dropHello(); v5LogClient('onb_v2', 'hello_sent', 'inviter'); void flushHello(true); endFirstRun(); setFirstRun(false); setFhT(null);
+        triggerRingBurst(); showToast(f1(onbV2(lang).sent, inviterShort(t.name))); v5RefreshInbox(); }, (e) => {
+        if (v5ErrCode(e) === 'VERIFY_FIRST') { v5LogClient('onb_v2', 'hello_wait', 'verify_first'); if (onb2On('face')) setFaceIntro('hi'); else { markJoinFlow(!onb2On('signup')); setVerifyMode('me'); setSheet('verify'); } return; }
+        dropHello(); showToast(v5Msg(e, inviterShort(t.name)));
+      }).finally(() => setFhBusy(false));
+      return;
+    }
     const own = fhText === null ? '' : fhText.trim().slice(0, 300);
     queueHello({ id: t.id, name: t.name, photo: t.photo, body: own || fhBody(t.name) });
     setFhText(null);
@@ -4191,7 +4237,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         if (!h) { setIvNone(true); return; }
         ivCodeRef.current = h.ref;
         try { if (!localStorage.getItem('kr8_ref')) localStorage.setItem('kr8_ref', h.ref); } catch { /* private mode */ }
-        setIvInviter(h.inviter); setIvHost(h.bg);
+        setIvInviter(h.inviter); setIvHost(h.bg); setOnbCame('host');
         if (inviteSeen('host')) setIvMode('bar'); else { markInviteSeen('host'); setIvMode('card'); }
       });
       return () => { dead = true; };
@@ -4202,6 +4248,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       if (dead) return;
       if (!c || !c.name) { fallback(); return; }
       setIvInviter({ name: c.name, photo: c.photo || null, friends: (c.friends || []).filter((f) => f && f.name && f.photo).slice(0, 2), friendsN: c.friends_n || 0 });
+      setOnbCame('friend');
       if (inviteSeen(code)) setIvMode('bar'); else { markInviteSeen(code); setIvMode('card'); }
     }).catch(fallback);
     return () => { dead = true; };
@@ -4226,7 +4273,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { if (live && v5AuthReady && !signedIn && !v5Uid && otpPending() && !sheetRef.current) { setIvMode(null); setSignInEmail(true); setSheet('signin'); } }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [totPub, setTotPub] = useState<TotPublic | null>(null);
   const [twinJoin, setTwinJoin] = useState<'a' | 'b' | null>(null);
-  useEffect(() => { if (live && v5AuthReady && !signedIn && !totPub) void v5TotPublic().then(setTotPub); }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (live && v5AuthReady && !signedIn && !totPub && !(onb2.qbank && FIRST_VISIT)) void v5TotPublic().then(setTotPub); }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // onboarding v2 F: a first visit gets a light question from the bank (no couples, no fights); never cast as a vote
+  useEffect(() => { if (live && !signedIn && onb2.qbank && FIRST_VISIT && !totPub?.day.startsWith('bank')) setTotPub(bankTot()); }, [live, signedIn, onb2.qbank]);   // eslint-disable-line react-hooks/exhaustive-deps
   const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); setTimeout(() => setTwinJoin(k), 260); };
   /** reveal (4 Dec): the visitor changes the pick inside the twin sheet */
   const totRepick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'repick', k); setTwinJoin(k); };
@@ -4243,6 +4292,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => {
     if (sheet !== 'signin' || !live || escSignInAsked.current || typeof navigator === 'undefined') return;
     if (!inAppOf(navigator.userAgent) || isLiffOpen(location.search, navigator.userAgent)) return;
+    // onboarding v2 A: inside LINE the sign-in stays in LINE (LINE login works there); B: the sheet itself leads with the browser / email
+    if ((inAppOf(navigator.userAgent) === 'line' && onb2On('line')) || (inAppOf(navigator.userAgent) !== 'line' && onb2On('inapp'))) return;
     escSignInAsked.current = true;
     openEscape('signin');
   }, [sheet, live]);
@@ -5291,6 +5342,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             Reel player is open (a member's card 'persondetail', a profile, …), so their ⋯ Report/Block and close buttons are never covered */}
         {twinJoin && totPub && !signedIn ? (
           <TwinJoinSheet lang={lang} d={totPub} k={twinJoin} lineOn={travGo.lineOn} googleOn={travGo.goog} prize={onbV2(lang).prize} trust={onbV2(lang).trust}
+            v2={onb2.reveal || totPub.day.startsWith('bank') ? { invite: ivInviter && !ivHost ? { name: ivInviter.name, photo: ivInviter.photo } : null } : null} out={travGo.out} outLabel={inAppTx(lang).open}
             line={tcTx(lang).line} google={onbV2(lang).google} email={onbV2(lang).email} onClose={() => setTwinJoin(null)} onChange={totRepick}
             onJoin={(via) => { if (via === 'email') { setTwinJoin(null); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
         ) : null}
@@ -5303,8 +5355,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <TravellerJoin lang={lang} lineOn={travGo.lineOn} googleOn={travGo.goog} onClose={() => setTravJoin(false)}
             onJoin={(via) => { if (via === 'email') { setTravJoin(false); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
         ) : null}
-        {fhOpen && fhT ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(fhT.name)} photo={fhT.photo} body={fhText ?? fhBody(fhT.name)} onBody={fhText === null ? undefined : setFhText} verified={!unvRef.current} aws={fhAws} busy={fhBusy} onGo={goFirstHello} onLater={() => setFhOpen(false)} /> : null}
-        {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
+        {fhOpen && fhT ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(fhT.name)} photo={fhT.photo} body={fhText ?? fhBody(fhT.name)} onBody={fhText === null ? undefined : setFhText} verified={!unvRef.current} aws={fhAws} busy={fhBusy} onGo={goFirstHello} onLater={() => setFhOpen(false)} v2={fhV2} /> : null}
+        {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} v2={onb2.face ? { aws: fhAws } : null} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
         {(tab === 'feed' || tab === 'people') && !sheet && !goPlayer && (
           <button
             type="button"
@@ -6344,7 +6396,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <LeaderOrb lang={lang} verified={!!(meProfile?.verified || v5Card.verified)} rank={kxWeek?.gap?.rank ?? kxWeekRank ?? null} connRank={connMe?.me.n ? connMe.me.rank : null}
                   wFill={orbWeekFill(kxWeek)} cFill={orbConnFill(connMe)}
                   need={kxWeek?.gap?.target?.need ?? null} nextRank={kxWeek?.gap?.target?.rank ?? null} state={kxWeek?.gap?.state ?? null}
-                  onOpen={() => setSheet('ranking')} onFace={() => setSheet('verify')}
+                  onOpen={() => setSheet('ranking')} onFace={() => faceAt('board')}
                   onWarm={() => { void import('./V5KxRanking').catch(() => undefined); if (kxWeek) void ensureBoardPhotos(kxWeek.rows); }} />
               ) : null}
               ringsSlot={unvRef.current || adminView ? null : (
@@ -6400,7 +6452,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <LeaderOrb lang={lang} verified={!!meProfile.verified} rank={kxWeek?.gap?.rank ?? kxWeekRank ?? null} connRank={connMe?.me.n ? connMe.me.rank : null}
                   wFill={orbWeekFill(kxWeek)} cFill={orbConnFill(connMe)}
                   need={kxWeek?.gap?.target?.need ?? null} nextRank={kxWeek?.gap?.target?.rank ?? null} state={kxWeek?.gap?.state ?? null}
-                  onOpen={() => setSheet('ranking')} onFace={() => setSheet('verify')}
+                  onOpen={() => setSheet('ranking')} onFace={() => faceAt('board')}
                   onWarm={() => { void import('./V5KxRanking').catch(() => undefined); if (kxWeek) void ensureBoardPhotos(kxWeek.rows); }} />
               ) : null}
               prizesSlot={null /* rules v3 (founder pick 01 D): no extra My prizes line under the orb; the Rings chip badge + sheet lead to prizes */}
@@ -6936,7 +6988,18 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             L={L}
           />
         )}
-        {sheet === 'v5card' && live && (
+        {/* onboarding v2 D: a NEW card is two short steps (nickname → photo + one tick); editing a card is unchanged */}
+        {sheet === 'v5card' && live && onb2.signup && !v5Card && !photoFix && (
+          <OnbCardV2 L={L} Lf={Lf} uiLang={lang} toast={showToast}
+            onClose={() => setSheet(null)}
+            onSaved={(me) => { v5JoinRef.current = false; try { sessionStorage.removeItem('kr8_join'); } catch { /* ignore */ } v5ApplyMe(me); kxCardExtras().then(setKxMe).catch(() => undefined); }}
+            onAfter={(what, no) => {
+              const wasNew = !!no && !v5CardWasRef.current;
+              setSheet(null);
+              if (wasNew || what === 'verify') { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('feed'); void startFirstRun(); }
+            }} />
+        )}
+        {sheet === 'v5card' && live && !(onb2.signup && !v5Card && !photoFix) && (
           <V5MintSheet
             L={L}
             Lf={Lf}
@@ -8459,6 +8522,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   <span>{rrT.toggle}</span><span className={`sw-ctrl ${reelRepliesOn ? 'on' : ''}`} />
                 </div>
               ) : null}
+              {live && signedIn && onb2.msgfrom ? <MsgFromRow lang={lang} toast={showToast} /> : null}
               <div className="srow" role="button" tabIndex={0} id="setAppLang" onClick={() => setLangOpen((v) => !v)}>
                 <span>{L('App language')}</span><em>{({ en: 'English', th: 'ไทย', zh: '中文', hi: 'हिन्दी', ja: '日本語', ko: '한국어' } as Record<string, string>)[lang]} ›</em>
               </div>
@@ -8834,8 +8898,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {live && (!sheet || installAsking) && <A2HSBanner L={L} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage) || pushOptOpen} onClose={installAskDone} />}
         {live && <EscapeScreen L={L} lang={lang} liff={isLiffOpen(typeof location === 'undefined' ? '' : location.search, typeof navigator === 'undefined' ? '' : navigator.userAgent)} signedIn={signedIn} authReady={v5AuthReady} />}
         {live && signedIn && !!v5Card && !isGenderV(v5Card.gender) && !pplAsk && !sheet && !goPlayer && !installAsking && !pushOptOpen && !buildOpen && !photoOpen
-          && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
-          <GenderAskSheet L={L} toast={showToast}
+          && !(onb2.signup && (firstRun || fhOpen || genderSkipped() || genderLater)) && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
+          <GenderAskSheet L={L} toast={showToast} v2={onb2.signup ? { lang, women: onb2.msgfrom, onSkip: () => setGenderLater(true) } : undefined}
             onSaved={(g, sh) => setV5Card((c) => (c ? { ...c, gender: g, show_gender: sh } : c))} />
         )}
         {live && signedIn && !!v5Card && photoIntro && !ctaQuiet && !firstRun && !!(meProfile?.verified || v5Card?.verified) && isGenderV(v5Card.gender) && tab === 'feed' && !sheet && !goPlayer
@@ -8986,7 +9050,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {sheet === 'claimed' && live && (
           <ClaimedPage key={kxClaimFocus.id || 'h'} L={L} Lf={Lf} lang={lang} data={kxRewards} focus={kxClaimFocus.id} fresh={kxClaimFocus.fresh} toast={showToast}
             onClose={() => setSheet('rewards')} onChanged={() => void kxLoadRewards()}
-            needsVerify={!!meProfile && !(meProfile.verified || v5Card?.verified || faceOkNow) && !v5Ghost && !verifyPending} onVerify={() => setSheet('verify')} />
+            needsVerify={!!meProfile && !(meProfile.verified || v5Card?.verified || faceOkNow) && !v5Ghost && !verifyPending} onVerify={() => faceAt('prize')} />
         )}
         {goPlayer && live && (
           <GoReelPlayer L={L} Lf={Lf} lang={lang} reels={goPlayer.reels} start={goPlayer.start} title={goPlayer.title} viewProfile={goPlayer.viewProfile}
@@ -9056,7 +9120,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onShare={(reel) => void kxShareReelId(reel)} onShareDown={prefetchReelLink} onShareWin={openShareWin}
             onInviteFriend={() => window.dispatchEvent(new Event('kr8:conninvite'))}
             onHtw={r10On ? () => openHtw('board') : undefined} prizesSlot={null /* 30 Nov (sheet 02): no 🎁 next to Last week's winners */}
-            needsVerify={!!meProfile && !(meProfile.verified || v5Card?.verified || faceOkNow) && !v5Ghost && !verifyPending} onVerify={() => setSheet('verify')} ghost={v5Ghost} />
+            needsVerify={!!meProfile && !(meProfile.verified || v5Card?.verified || faceOkNow) && !v5Ghost && !verifyPending} onVerify={() => faceAt('board')} ghost={v5Ghost} />
         )}
         {kxCeleb && live && (
           <Celebrate lang={lang} mode={kxCeleb.mode} week={kxCeleb.week} rank={kxResult?.rank ?? null} rings={kxResult?.rings ?? null}

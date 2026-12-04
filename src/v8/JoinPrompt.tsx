@@ -10,6 +10,7 @@ import { LineLogo } from './V5Sheets';
 import { inAppBrowser } from './A2HS';
 import { liffUrl } from './lineEnv';
 import { v5LineOn, v5LogClient, v5SignInGoogle, v5SignInLine, v5StoredRef } from './v5Live';
+import { inAppJoin } from './onbJoin';
 
 type Tx = { h: string; s: string; line: string; google: string; close: string; more: string };
 const TX: Record<string, Tx> = {
@@ -52,7 +53,9 @@ export function useJoinGo(logKind: string, why: string, onFallback: () => void) 
       if (r !== 'redirect') { try { sessionStorage.removeItem(CAME); } catch { /* ignore */ } onFallback(); }
     } catch { onFallback(); } finally { setBusy(false); }
   };
-  return { busy, go, lineOn: v5LineOn(), goog: googleHere() };
+  // onboarding v2 B: no LINE web login inside Instagram / Facebook / TikTok browsers (out = Android "Open in browser")
+  const ij = inAppJoin(v5StoredRef());
+  return { busy, go, lineOn: v5LineOn() && !ij.hideLine, goog: googleHere(), out: ij.out, safari: ij.safari };
 }
 
 export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; onFallback: () => void }) {
@@ -77,7 +80,7 @@ export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; 
     } catch { p.onFallback(); } finally { setBusy(false); }
   };
   const close = () => { v5LogClient('join_prompt', 'close', p.why); p.onClose(); };
-  const lineOn = v5LineOn();
+  const lineOn = v5LineOn() && !inAppJoin(v5StoredRef()).hideLine;   // onboarding v2 B
   const goog = googleHere();
   return (
     <div className="jp" id="joinPrompt" role="dialog" aria-modal="false" aria-labelledby="jpH" lang={p.lang}

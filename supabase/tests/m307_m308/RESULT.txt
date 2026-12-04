@@ -1,0 +1,29 @@
+ n  |                                            k                                            |            v            
+  1 | T1 switch OFF: unverified invitee -> own inviter (expect VERIFY_FIRST)                  | ERR:KR8_VERIFY_FIRST
+  2 | T2 switch ON: invitee -> own inviter (expect thread)                                    | OK thread
+  3 | T3 switch ON: invitee -> stranger (expect VERIFY_FIRST)                                 | ERR:KR8_VERIFY_FIRST
+  4 | T3b switch ON: unverified member with NO inviter -> stranger (expect VERIFY_FIRST)      | ERR:KR8_VERIFY_FIRST
+  5 | T3c switch ON: unverified, no inviter -> verified man (expect VERIFY_FIRST)             | ERR:KR8_VERIFY_FIRST
+  6 | T3d switch ON: verified stranger -> unverified no-inviter member (expect NO_PERSON)     | ERR:KR8_NO_PERSON
+  7 | T3e kr8_inviter_pair never NULL (expect false)                                          | false
+  8 | T4 inviter replies (expect message id)                                                  | 27
+  9 | T5 invitee replies back (expect message id)                                             | 28
+ 10 | T6 stranger -> unverified invitee (expect NO_PERSON)                                    | ERR:KR8_NO_PERSON
+ 11 | T6b stranger raw thread insert to invitee (expect OTHER_VERIFY)                         | ERR:KR8_OTHER_VERIFY
+ 12 | T6c inviter_pair callable by anon / authenticated (expect false/false)                  | false/false
+ 13 | T6d inviter NOT verified: invitee -> inviter (expect VERIFY_FIRST)                      | ERR:KR8_VERIFY_FIRST
+ 14 | T7 verified man -> woman with "only women ✓" (expect MSG_FROM)                          | ERR:KR8_MSG_FROM
+ 15 | T7b verified woman -> same woman (expect thread)                                        | OK thread
+ 16 | T8 verified man -> "only ✓" (expect thread)                                             | OK thread
+ 17 | T8b invitee -> own inviter who set "only women ✓" (pair exempt, expect ALREADY_SAID_HI) | ERR:KR8_ALREADY_SAID_HI
+ 18 | T9a set bogus value (expect BAD_INPUT)                                                  | ERR:KR8_BAD_INPUT
+ 19 | T9b set women_verified                                                                  | women_verified
+ 20 | T9c read mine                                                                           | women_verified
+ 21 | T9d anon may set? / authenticated may call msg_from_ok? (expect false/false)            | false/false
+ 22 | T9e no session set (expect SIGN_IN)                                                     | ERR:KR8_SIGN_IN
+ 23 | T10 m308 UNDO: column gone (expect 0)                                                   | 0
+ 24 | T11 m307 UNDO: 3 functions back to live text (expect 3/3)                               | 3/3
+ 25 | T12 m307 UNDO: helper + switch row gone (expect 0/0)                                    | 0/0
+ 26 | T13 after UNDO: invitee -> inviter again blocked (expect VERIFY_FIRST)                  | ERR:KR8_VERIFY_FIRST
+             x              | count 
+ after rollback, functions: |     0

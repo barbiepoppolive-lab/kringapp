@@ -1,0 +1,36 @@
+/**
+ * Onboarding v2 B (switch onb_v2_inapp, 5 Dec). Inside Instagram / Facebook / Messenger / TikTok / other app browsers, LINE login
+ * opens LINE's web page that asks for an email + password most Thai LINE users never set (Ploy test, F4/F5). So there:
+ *  · Android: the main button is "Open in browser" (Chrome, same page + ?ref); email stays as the second way
+ *  · iPhone: the main button is email (the Safari jump needs iOS 17 and still loses the page state); "Open in Safari" is a small link
+ *  · the LINE button is never shown there
+ * Inside LINE itself nothing here applies (that is part A). Pure; the screens decide the look.
+ */
+import { escapePlan, inAppOf, osOf, safariUrl, targetUrl } from './escape';
+import { onbOn } from './onbFlags';
+
+export type InAppJoin = { hideLine: boolean; out: string | null; safari: string | null; os: 'android' | 'ios' | 'other' };
+const NONE: InAppJoin = { hideLine: false, out: null, safari: null, os: 'other' };
+
+/** pure: on = the switch, ua / href / ref as the page sees them */
+export function inAppJoinPlan(on: boolean, ua: string, href: string, ref?: string | null): InAppJoin {
+  const app = inAppOf(ua);
+  if (!on || !app || app === 'line') return NONE;
+  const os = osOf(ua);
+  if (os === 'android') {
+    const p = escapePlan(href, ua, { ref: ref || null });
+    return { hideLine: true, out: p ? p.button.url : null, safari: null, os };
+  }
+  if (os === 'ios') return { hideLine: true, out: null, safari: safariUrl(targetUrl(href, { ref: ref || null })), os };
+  return { hideLine: true, out: null, safari: null, os };
+}
+/** the page's own plan (reads the switch now) */
+export function inAppJoin(ref?: string | null): InAppJoin {
+  if (typeof navigator === 'undefined' || typeof location === 'undefined') return NONE;
+  return inAppJoinPlan(onbOn('inapp'), navigator.userAgent, location.href, ref);
+}
+export const INAPP_TX = {
+  en: { open: 'Open in browser', openTip: 'Opens Kring in Chrome: LINE and Google work there', email: 'Join with email', safari: 'or open in Safari' },
+  th: { open: 'เปิดในเบราว์เซอร์', openTip: 'เปิดกริ๊งใน Chrome แล้วสมัครด้วย LINE หรือ Google ได้เลย', email: 'สมัครด้วยอีเมล', safari: 'หรือเปิดใน Safari' },
+};
+export const inAppTx = (lang: string) => (lang === 'th' ? INAPP_TX.th : INAPP_TX.en);

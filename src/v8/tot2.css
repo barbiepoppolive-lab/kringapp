@@ -136,3 +136,10 @@
   .t2-rv-ph, .t2-rv-lb > span, .t2-rv-c.face, .t2-rv-c::after, .t2-rv-c.face::before { transition: none !important; }
 }
 .t2-nw { white-space: nowrap; }
+/* onboarding v2 C (5 Dec): the inviter instead of a stranger; a sentence only for everyone else */
+.t2-sheet.v2 .t2-line { margin-top: 6px; }
+.t2-inv { display: flex; align-items: center; gap: 12px; margin: 12px 0 14px; padding: 10px 12px; border-radius: 18px; background: rgba(255,255,255,.07); }
+.t2-inv img, .t2-inv-ph { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; box-shadow: 0 0 0 2px #D8B477; }
+.t2-inv-ph { display: grid; place-items: center; background: #5B6CFF; color: #fff; font-weight: 800; font-size: 1.25rem; }
+.t2-inv b { color: #fff; font-weight: 800; font-size: 1rem; line-height: 1.25; }
+a.t2-btn { text-decoration: none; }

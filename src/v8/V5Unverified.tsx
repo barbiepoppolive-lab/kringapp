@@ -131,8 +131,8 @@ export function UnvMeLine(props: { lang: string; onVerify: () => void }) {
 }
 
 /** 25 Nov open onboarding: what the member just reached for. The prompt names it. */
-export type UnvWhy = 'people' | 'hi' | 'chat' | 'post' | 'ask' | 'answer' | 'task' | 'likes' | 'me';
-export const UNV_WHYS: readonly UnvWhy[] = ['people', 'hi', 'chat', 'post', 'ask', 'answer', 'task', 'likes', 'me'];
+export type UnvWhy = 'people' | 'hi' | 'chat' | 'post' | 'ask' | 'answer' | 'task' | 'likes' | 'me' | 'board' | 'prize' | 'reveal' | 'onlyv';
+export const UNV_WHYS: readonly UnvWhy[] = ['people', 'hi', 'chat', 'post', 'ask', 'answer', 'task', 'likes', 'me', 'board', 'prize', 'reveal', 'onlyv'];
 export const unvWhy = (v: unknown): UnvWhy => (typeof v === 'string' && (UNV_WHYS as readonly string[]).includes(v) ? v as UnvWhy : 'people');
 /** Title + body for one reason, in the app's language only. stats: the likes prompt's real numbers. */
 export function unvCopy(lang: string, why: UnvWhy, stats?: { views: number; likes: number } | null): { title: string; body: string } {
@@ -155,7 +155,10 @@ export function unvCopy(lang: string, why: UnvWhy, stats?: { views: number; like
 }
 
 /** "Quick face check": opens when an unchecked member reaches for something social; Start goes to the real face check. */
-export function FaceIntroSheet(props: { lang: string; why?: UnvWhy; stats?: { views: number; likes: number } | null; onStart: () => void; onClose: () => void }) {
+export function FaceIntroSheet(props: { lang: string; why?: UnvWhy; stats?: { views: number; likes: number } | null; onStart: () => void; onClose: () => void;
+  /** onboarding v2 E (switch onb_v2_face): "Get your ✓", the reason for this moment, what is kept and deleted, one PDPA consent sentence.
+   *  aws = the server check opens next (its own facts); false = the on-phone check */ v2?: { aws: boolean } | null }) {
+  if (props.v2) return <FaceAskV2 lang={props.lang} why={props.why || 'people'} aws={props.v2.aws} onStart={props.onStart} onClose={props.onClose} />;
   const t = tx(props.lang);
   const why = props.why || 'people';
   const c = unvCopy(props.lang, why, props.stats);
@@ -206,4 +209,59 @@ export function fvShownToday(): boolean { try { return localStorage.getItem(FV_K
 export function fvMarkShown(): void { try { localStorage.setItem(FV_KEY, bkkToday()); } catch { /* private mode */ } }
 export function FriendVerifyNote(props: { lang: string }) {
   return <p className="go-stats-note unv-fvo" id="fvOwnerNote" data-one={props.lang === 'th' ? 'th' : 'en'}><span aria-hidden="true">♥</span>{fvText(props.lang)}</p>;
+}
+
+/** onboarding v2 E (5 Dec, Ploy test F14 + founder's "face check at payoff moments"). Every line here must stay true:
+ *  server check (face_aws_on = 1): 3 photos to AWS Rekognition (Australia), 1 photo kept for the team ~30 days, the face code until the
+ *  member deletes their face data or account; on-phone check: the face code only, a selfie to the team only when unsure (deleted ~30 days). */
+export const FACE_V2 = {
+  en: { h: 'Get your ✓ Real tick', go: 'Agree & start · under 1 minute', later: 'Later · keep using Kring as normal',
+    why: { board: 'To win up to ฿1,600 and get on the weekly board', me: 'To win up to ฿1,600 and get on the weekly board', task: 'To win up to ฿1,600 and get on the weekly board',
+      likes: 'So people can say hi to you, and your likes count fully', prize: 'To claim your prize', reveal: 'So people who pick like you can see you',
+      onlyv: 'Real ✓ people only: set who can message you', hi: 'To say hi and chat with new people', chat: 'To say hi and chat with new people',
+      people: 'To see profiles and say hi', post: 'To post your Reels', ask: 'To ask Bangkok', answer: 'To answer' } as Record<UnvWhy, string>,
+    aws: ['A 10-second selfie (3 quick photos) checks you’re a real person and match your card photo. Checked by Amazon Web Services (Australia).',
+      'We keep 1 photo for our team to check and delete it about 30 days later. Never on your profile, never used for ads.',
+      'Your face code (numbers, not a photo) stays until you delete your face data or your account.'],
+    phone: ['A 10-second selfie checked on your phone confirms you’re a real person and match your card photo.',
+      'We keep only a face code (numbers, not a photo). Never on your profile, never used for ads. If the check is unsure, 1 selfie goes to our team and is deleted about 30 days later.',
+      'The face code is deleted with your account (kept 1 year after a prize, so a prize can’t be claimed twice).'],
+    consent: 'By tapping “Agree & start” I consent to Kring using my face data, which is sensitive data under Thailand’s PDPA, only as described above; I can withdraw at any time at ops@kringapp.com.' },
+  th: { h: 'รับ ✓ ตัวจริง', go: 'ยินยอมและเริ่มเลย · ไม่ถึง 1 นาที', later: 'ไว้ทีหลัง · ใช้กริ๊งต่อได้ตามปกติ',
+    why: { board: 'เพื่อลุ้นรางวัลสูงสุด ฿1,600 และขึ้นบอร์ดประจำสัปดาห์', me: 'เพื่อลุ้นรางวัลสูงสุด ฿1,600 และขึ้นบอร์ดประจำสัปดาห์', task: 'เพื่อลุ้นรางวัลสูงสุด ฿1,600 และขึ้นบอร์ดประจำสัปดาห์',
+      likes: 'ให้คนอื่นทักคุณได้ และไลก์ของคุณนับเต็ม', prize: 'เพื่อรับรางวัลของคุณ', reveal: 'ให้คนที่เลือกเหมือนคุณได้เห็นคุณ',
+      onlyv: 'ตั้งให้เฉพาะคนมี ✓ ทักคุณได้', hi: 'เพื่อทักทายและแชตกับคนใหม่', chat: 'เพื่อทักทายและแชตกับคนใหม่',
+      people: 'เพื่อดูโปรไฟล์และทักทาย', post: 'เพื่อโพสต์รีลของคุณ', ask: 'เพื่อถามคนกรุงเทพฯ', answer: 'เพื่อตอบคำถามนี้' } as Record<UnvWhy, string>,
+    aws: ['เซลฟี่ 10 วินาที (ถ่าย 3 รูปเร็ว ๆ) เช็กว่าเป็นคนจริงและตรงกับรูปการ์ด ตรวจผ่าน Amazon Web Services (ออสเตรเลีย)',
+      'เก็บรูป 1 รูปให้ทีมตรวจ แล้วลบภายในประมาณ 30 วัน ไม่โชว์บนโปรไฟล์ ไม่ใช้ทำโฆษณา',
+      'รหัสใบหน้า (เป็นตัวเลข ไม่ใช่รูป) เก็บไว้จนกว่าคุณจะลบข้อมูลใบหน้าหรือลบบัญชี'],
+    phone: ['เซลฟี่ 10 วินาที ตรวจบนมือถือของคุณ เช็กว่าเป็นคนจริงและตรงกับรูปการ์ด',
+      'เราเก็บแค่รหัสใบหน้า (ตัวเลข ไม่ใช่รูป) ไม่โชว์บนโปรไฟล์ ไม่ใช้ทำโฆษณา ถ้าตรวจไม่ชัด จะส่งเซลฟี่ 1 รูปให้ทีมดู แล้วลบภายในประมาณ 30 วัน',
+      'รหัสใบหน้าลบไปพร้อมบัญชี (ถ้าเคยได้รางวัล เก็บ 1 ปี กันรับรางวัลซ้ำ)'],
+    consent: 'เมื่อกด “ยินยอมและเริ่มเลย” ฉันยินยอมให้กริ๊งใช้ข้อมูลใบหน้าของฉัน ซึ่งเป็นข้อมูลอ่อนไหวตาม PDPA เฉพาะตามที่เขียนไว้ข้างบน และถอนความยินยอมได้ทุกเมื่อที่ ops@kringapp.com' },
+};
+export const faceV2Tx = (lang: string) => (lang === 'th' ? FACE_V2.th : FACE_V2.en);
+/** the versions the two face checks record (V5VerifyAws FACE_AWS_CONSENT_V2; the on-phone check keeps its own) */
+const AWS_V2 = 'face-2026-12-05a';
+function FaceAskV2(p: { lang: string; why: UnvWhy; aws: boolean; onStart: () => void; onClose: () => void }) {
+  const x = faceV2Tx(p.lang);
+  const lines = p.aws ? x.aws : x.phone;
+  const start = () => {
+    try { if (p.aws) localStorage.setItem('kr8_face_aws_consent', AWS_V2); } catch { /* private: the check asks again */ }
+    p.onStart();
+  };
+  return (
+    <div className="unv-scrim" id="unvSheet" data-why={p.why} data-v2="1" role="dialog" aria-modal="true" aria-labelledby="unvTitle" lang={p.lang} onClick={p.onClose}>
+      <div className="unv-sheet unv-v2" onClick={(e) => e.stopPropagation()}>
+        <i className="unv-grab" aria-hidden="true" />
+        <span className="unv-tick" aria-hidden="true">✓</span>
+        <b id="unvTitle">{x.h}</b>
+        <p id="unvBody">{x.why[p.why] || x.why.people}</p>
+        <ul className="unv-facts" id="unvFacts">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        <p className="unv-consent" id="unvConsent">{x.consent}</p>
+        <button type="button" className="unv-go" id="unvStart" onClick={start}>{x.go}</button>
+        <button type="button" className="unv-no" id="unvNotNow" onClick={p.onClose}>{x.later}</button>
+      </div>
+    </div>
+  );
 }

@@ -184,11 +184,16 @@ export function TwinReveal(p: { lang: string; tw: TotTwin[]; open: boolean }) {
 /** After a signed-out pick. With m303 rows: the line → the reveal → "Say hi to <name>"; otherwise the plain "your twin is waiting" sheet.
  *  The visitor can change the pick (onChange). Sign-up stays LINE / Google / email. */
 export function TwinJoinSheet(p: { lang: string; d: TotPublic; k: K; lineOn: boolean; googleOn: boolean; prize: string; trust: string; line: string; google: string; email: string;
-  onJoin: (via: 'line' | 'google' | 'email') => void; onClose: () => void; onChange?: (k: K) => void }) {
+  onJoin: (via: 'line' | 'google' | 'email') => void; onClose: () => void; onChange?: (k: K) => void;
+  /** onboarding v2 C (switch onb_v2_reveal): no stranger is revealed. invite = the inviter (face + "Say hi to <inviter>"); null = a sentence only */
+  v2?: { invite: { name: string; photo: string | null } | null } | null;
+  /** onboarding v2 B: Android inside Instagram / Facebook / TikTok — the main button opens the phone's browser */
+  out?: string | null; outLabel?: string }) {
   const t = totTx(p.lang);
   const c = totLab(p.lang, p.d, p.k);
   const tw = (p.k === 'a' ? p.d.a_tw : p.d.b_tw) || [];
   const lineKey = p.k === 'a' ? p.d.a_line : p.d.b_line;
+  if (p.v2) return <TwinJoinV2 {...p} v2={p.v2} c={c} lineKey={lineKey} />;
   const rv = !!p.d.reveal && tw.length >= 3 && tw.some((x) => x.face && x.photo);
   const face = rv ? tw.find((x) => x.face) : undefined;
   const who = face ? firstName(face.name || '') : '';
@@ -281,6 +286,65 @@ export function TotUnder(p: { lang: string; d: TotPublic | null }) {
         <BlurRow blurs={p.d?.a_blur || []} cls="st" />
         <span>{p.d && p.d.n ? totVoteWord(p.lang, p.d.n) : ''}</span>
         <BlurRow blurs={p.d?.b_blur || []} cls="st" />
+      </div>
+    </div>
+  );
+}
+
+/** onboarding v2 C. A bank question (F) has no votes behind it, so it never claims "most of Bangkok". */
+export const TOT_V2 = {
+  en: { major: 'Most of Bangkok picked like you 🙌', inv: (n: string) => `${n} invited you`, hiInv: (n: string) => `Say hi to ${n}`,
+    bankH: (c: string) => `You picked ${c} 🙌`, bankP: 'Join and play today’s question. Meet people who think like you.', open: 'See who picked the same after you join' },
+  th: { major: 'คนกรุงเทพฯ ส่วนใหญ่เลือกเหมือนคุณ 🙌', inv: (n: string) => `${n} ชวนคุณมา`, hiInv: (n: string) => `ทักทาย ${n}`,
+    bankH: (c: string) => `คุณเลือก${c} 🙌`, bankP: 'สมัครแล้วมาเล่นคำถามของวันนี้ เจอคนที่คิดเหมือนคุณ', open: 'สมัครแล้วดูว่าใครเลือกเหมือนคุณ' },
+};
+export const totV2Tx = (lang: string) => (lang === 'th' ? TOT_V2.th : TOT_V2.en);
+const HI_INV = 'kr8_onb2_hi_inv';
+/** the invited visitor tapped "Say hi to <inviter>" on the landing: after sign-up the hello sheet to the inviter opens by itself */
+export function stashHiInviter(): void { try { localStorage.setItem(HI_INV, String(Date.now())); } catch { /* private */ } }
+export function takeHiInviter(): boolean { try { const t = Number(localStorage.getItem(HI_INV) || 0); localStorage.removeItem(HI_INV); return t > 0 && Date.now() - t < 6 * 3600_000; } catch { return false; } }
+
+function TwinJoinV2(p: Parameters<typeof TwinJoinSheet>[0] & { v2: { invite: { name: string; photo: string | null } | null }; c: string; lineKey?: TotLine }) {
+  const t = totTx(p.lang);
+  const x = totV2Tx(p.lang);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); });
+  const bank = p.d.day.startsWith('bank');
+  const inv = p.v2.invite;
+  const who = inv ? firstName(inv.name) || inv.name : '';
+  const main: 'line' | 'google' | 'email' = p.lineOn ? 'line' : p.googleOn ? 'google' : 'email';
+  const joinLabel = main === 'line' ? p.line : main === 'google' ? p.google : p.email;
+  const mainLabel = inv && !p.out ? x.hiInv(who) : p.out ? (p.outLabel || joinLabel) : joinLabel;
+  const join = (via: 'line' | 'google' | 'email') => { if (inv) stashHiInviter(); p.onJoin(via); };
+  const other: K = p.k === 'a' ? 'b' : 'a';
+  const head = bank || !p.lineKey ? x.bankH(p.c) : p.lineKey === 'major' ? x.major : t.line[p.lineKey];
+  return (
+    <div className="t2-scrim" id="twinJoin" data-v2={inv ? 'invite' : 'plain'} role="dialog" aria-modal="true" aria-labelledby="t2jH" lang={p.lang} onClick={p.onClose}>
+      <div className="t2-sheet v2" onClick={(e) => e.stopPropagation()}>
+        <i className="t2-grab" aria-hidden="true" />
+        <div className="t2-pickrow">
+          <span className="t2-thumb" style={{ backgroundImage: `url('${placeImg(p.k === 'a' ? p.d.a_img : p.d.b_img)}')` }} aria-hidden="true" />
+          <span className="t2-mine"><small>{t.yours}</small><b>{p.c}</b></span>
+          {p.onChange ? <button type="button" className="t2-chg" id="t2Change" onClick={() => p.onChange?.(other)}>{t.change}</button> : null}
+        </div>
+        <h2 id="t2jH" className="t2-line">{keepPhrases(head)}</h2>
+        {inv ? (
+          <div className="t2-inv" id="t2Inviter">
+            {inv.photo ? <img src={inv.photo} alt="" /> : <span className="t2-inv-ph" aria-hidden="true">{[...who][0] || '•'}</span>}
+            <b>{x.inv(who)}</b>
+          </div>
+        ) : <p className="t2-p">{bank ? x.bankP : x.open}</p>}
+        {p.out ? <a className="t2-btn" id="t2Out" href={p.out}><span>{mainLabel}</span></a>
+          : main === 'line'
+            ? <button type="button" className={`t2-btn line${inv ? ' hi' : ''}`} id="t2Line" onClick={() => join('line')}><LineMark /><span>{mainLabel}</span></button>
+            : <button type="button" className={`t2-btn${inv ? ' hi' : ''}`} id={main === 'google' ? 't2Google' : 't2Email'} onClick={() => join(main)}><span>{mainLabel}</span></button>}
+        <p className="t2-prize">{p.prize}</p>
+        {p.out || main === 'line' || main === 'google' ? (
+          <div className={`t2-alt${!p.out && main === 'line' && p.googleOn ? '' : ' one'}`}>
+            {!p.out && main === 'line' && p.googleOn ? <button type="button" id="t2Google" onClick={() => join('google')}>{p.google}</button> : null}
+            <button type="button" id="t2Email" onClick={() => join('email')}>{p.email}</button>
+          </div>
+        ) : null}
+        <p className="t2-trust">{p.trust}</p>
       </div>
     </div>
   );

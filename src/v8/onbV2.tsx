@@ -127,8 +127,10 @@ type Tx = (en: string) => string;
 /** "Say hi to <name>": who, the hello that will be sent, the face-check consent (same words as the check itself), one button. */
 export function FirstHelloSheet(p: { lang: string; L: Tx; name: string; photo: string | null; body: string; verified: boolean; busy?: boolean; onGo: () => void; onLater: () => void;
   /** reveal (4 Dec): the hello is editable (the member writes or keeps it, then sends it themselves) */ onBody?: (s: string) => void;
-  /** which face check opens next (server = AWS text, else the on-phone text): the consent words are exactly that check's own */ aws?: boolean }) {
+  /** which face check opens next (server = AWS text, else the on-phone text): the consent words are exactly that check's own */ aws?: boolean;
+  /** onboarding v2 C (5 Dec): the hello to the member's own inviter. No steps line, no face words, no tick: "Send" / "Later" */ v2?: boolean }) {
   const t = onbV2(p.lang);
+  if (p.v2) return <FirstHelloV2 {...p} />;
   return (
     <div className="fh-scrim" id="firstHello" role="dialog" aria-modal="true" aria-labelledby="fhH" lang={p.lang} onClick={p.onLater}>
       <div className="fh" onClick={(e) => e.stopPropagation()}>
@@ -191,5 +193,32 @@ export function FirstHelloBar(p: { lang: string; name: string; photo: string | n
       {p.photo ? <img src={p.photo} alt="" /> : <span className="fh-ph sm" aria-hidden="true">{[...p.name][0] || '•'}</span>}
       <span>{f1(t.bar, p.name)}</span>
     </button>
+  );
+}
+
+/** onboarding v2 C: "Say hi to Jaaaa, who invited you", pre-filled "Hi Jaaaa! Ploy is here 👋" (editable), Send / Later. */
+export const HELLO_V2 = {
+  en: { inH: 'You’re in! 🎉 Win up to ฿1,600 every week', h: (n: string) => `Say hi to ${n}, who invited you`, body: (n: string, me: string) => `Hi ${n}! ${me ? `${me} is` : 'I’m'} here 👋`, go: 'Send', later: 'Later' },
+  th: { inH: 'เข้ามาแล้ว! 🎉 ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์', h: (n: string) => `ทักทาย ${n} คนที่ชวนคุณมา`, body: (n: string, me: string) => `ฮัลโหล ${n}! ${me || 'เรา'}มาแล้วน้า 👋`, go: 'ส่งเลย', later: 'ไว้ทีหลัง' },
+};
+export const helloV2 = (lang: string) => (lang === 'th' ? HELLO_V2.th : HELLO_V2.en);
+function FirstHelloV2(p: Parameters<typeof FirstHelloSheet>[0]) {
+  const x = helloV2(p.lang);
+  return (
+    <div className="fh-scrim" id="firstHello" data-v2="1" role="dialog" aria-modal="true" aria-labelledby="fhH" lang={p.lang} onClick={p.onLater}>
+      <div className="fh fh-v2" onClick={(e) => e.stopPropagation()}>
+        <i className="fh-grab" aria-hidden="true" />
+        <p className="fh-in" id="fhIn">{x.inH}</p>
+        <div className="fh-who">
+          {p.photo ? <img src={p.photo} alt="" /> : <span className="fh-ph" aria-hidden="true">{[...p.name][0] || '•'}</span>}
+          <label className="fh-bubble fh-edit" id="fhHello">
+            <textarea id="fhHelloEdit" value={p.body} maxLength={280} rows={2} onChange={(e) => p.onBody?.(e.target.value)} aria-label={x.h(p.name)} />
+          </label>
+        </div>
+        <h2 id="fhH">{x.h(p.name)}</h2>
+        <button type="button" className="fh-go" id="fhGo" disabled={p.busy || !p.body.trim()} onClick={p.onGo}>{x.go}</button>
+        <button type="button" className="fh-later" id="fhLater" onClick={p.onLater}>{x.later}</button>
+      </div>
+    </div>
   );
 }

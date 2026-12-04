@@ -215,6 +215,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Edit my card': 'แก้ไขบัตรของฉัน',
     'Waiting for {0} to reply. Chat opens when they do.': 'รอ {0} ตอบกลับ แชตจะเปิดเมื่อเขาตอบ',
     'This person isn’t available.': 'ตอนนี้ติดต่อคนนี้ไม่ได้',
+    'This member only gets hellos from people they chose in their settings.': 'สมาชิกคนนี้ตั้งไว้ให้ทักได้เฉพาะบางคน',
     'You can’t message this person.': 'คุณส่งข้อความถึงคนนี้ไม่ได้',
     'Slow down a little and try again soon.': 'ช้าลงหน่อย แล้วลองใหม่อีกสักพัก',
     'Message not sent. Tap send to try again.': 'ส่งข้อความไม่สำเร็จ กดส่งอีกครั้ง',
@@ -963,6 +964,7 @@ export function v5ErrText(code: string, name = ''): [string, string?] {
     case 'ONE_MESSAGE_RULE': return ['Waiting for {0} to reply. Chat opens when they do.', name];
     case 'DAILY_LIMIT': return ['You have reached your daily limit of 15 hellos today. Try again tomorrow!'];
     case 'NO_PERSON': return ['This person isn’t available.'];
+    case 'MSG_FROM': return ['This member only gets hellos from people they chose in their settings.'];   // m308
     case 'BLOCKED': case 'NO_THREAD': return ['You can’t message this person.'];
     case 'SLOW_DOWN': case 'RATE': return ['Slow down a little and try again soon.'];
     case 'SOLD_OUT': return ['All claimed for now'];
