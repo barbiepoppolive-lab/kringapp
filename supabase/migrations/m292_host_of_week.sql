@@ -1,4 +1,5 @@
--- m292 (3 Dec): "host of the week" for invite landings. FILE ONLY, NOT APPLIED. Apply after the founder says go.
+-- m292 (3 Dec): "host of the week" for invite landings. Applied in release2-4dec (founder 4 Dec 17:23 "Go extras").
+-- release2 review: banned members (kr8_prize_bans scope 'all') never shown, as host or as one of the host's friends; friends also need promo_ok.
 -- A signed-out visitor with no ?ref= gets a real member as the inviter: the poster of the Reel they opened (p_post), else one of the first 5
 -- ELIGIBLE members on this week's board, rotated by p_seed (the visitor's anonymous id, so the same visitor keeps the same host).
 -- Eligible = face-verified, not ghost, not minor-held, promo_ok (consent to be shown), has a real face photo, no live amber/red protect flag,
@@ -18,6 +19,7 @@ begin
        and not public.kr8_minor_held(m.user_id)
        and length(coalesce(m.photo, '')) between 1 and 150000 and coalesce(btrim(m.first_name), '') <> ''
        and not exists (select 1 from public.kr8_protect_flags f where f.user_id = m.user_id and f.dismissed_at is null and f.severity <> 'grey')
+       and not exists (select 1 from public.kr8_prize_bans b where b.user_id = m.user_id and b.scope = 'all')
   ), reel as (
     select distinct on (p.author) p.author, p.id as post_id, p.poster_path, p.video_path
       from public.kr8_posts p
@@ -39,6 +41,7 @@ begin
     select fm.first_name, fm.photo, fm.created_at from public.kr8_members fm, pick u
      where lower(coalesce(fm.ref_code, '')) in ('k' || lpad(u.member_no::text, 5, '0'), 'host-' || u.member_no::text)
        and fm.user_id <> u.user_id and coalesce(fm.verified, false) and not coalesce(fm.ghost, false) and not public.kr8_minor_held(fm.user_id)
+       and coalesce(fm.promo_ok, false) and fm.member_no is distinct from 98 and not exists (select 1 from public.kr8_prize_bans b where b.user_id = fm.user_id and b.scope = 'all')
        and length(coalesce(fm.photo, '')) between 1 and 150000 and coalesce(btrim(fm.first_name), '') <> ''
   )
   select jsonb_build_object('member_no', u.member_no, 'name', u.first_name, 'photo', u.photo, 'ref', 'host-' || u.member_no,

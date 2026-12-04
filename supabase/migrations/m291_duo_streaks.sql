@@ -1,10 +1,11 @@
--- m291 (3 Dec): Duo streak. FILE ONLY, NOT APPLIED. Apply after the founder says go. Replaces the old "inviter gets invite points" favour line.
+-- m291 (3 Dec): Duo streak. Applied in release2-4dec (founder 4 Dec 17:23 "Go extras").
+-- release2 review: the ledger reason list keeps 'trip_booking' (m294, live) and a banned invitee/inviter never gets duo Rings (m299 rule). Replaces the old "inviter gets invite points" favour line.
 -- A new member who joined through a personal link (k<no>, host-<no> or a campaign code) and their inviter share a 3-day streak.
 -- A day counts when the INVITEE completes at least one existing daily task (kr8_rings_ledger reason 'task', ref_id '<bkk date>:<task>') on that Bangkok date.
 -- 3 different Bangkok dates within 5 days of the first one. The invitee must have passed the face check. On day 3 both get duo_rings Rings.
 begin;
 alter table public.kr8_rings_ledger drop constraint if exists kr8_rings_ledger_reason_check;
-alter table public.kr8_rings_ledger add constraint kr8_rings_ledger_reason_check check (reason = any (array['reel_place','likes_50','friend_join','friend_welcome','checkin','streak','react3','weekly_top','reel_removed','claim','invite','invite_welcome','task','ask_open','ask_award','daily_top','daily_climb','invite_post','twin_reveal','hello_reply','duo']));
+alter table public.kr8_rings_ledger add constraint kr8_rings_ledger_reason_check check (reason = any (array['reel_place','likes_50','friend_join','friend_welcome','checkin','streak','react3','weekly_top','reel_removed','claim','invite','invite_welcome','task','ask_open','ask_award','daily_top','daily_climb','invite_post','twin_reveal','hello_reply','trip_booking','duo']));
 insert into public.kr8_rings_config (key, value, note) values ('duo_rings', 10, 'confirmed by the founder 3 Dec: Rings each for a finished 3-day duo streak')
   on conflict (key) do nothing;
 insert into public.kr8_rings_config (key, value, note) values ('duo_inviter_week_max', 10, 'a member who already got duo rewards for more than this many invitees this week gets no more (anti-farm)')
@@ -16,7 +17,7 @@ create table if not exists public.kr8_duo_streaks (
   started_at timestamptz not null default now(),
   day1 date, day2 date, day3 date,                                             -- Bangkok dates; not null = that day is done
   rewarded_at timestamptz,
-  blocked text,                                                                -- 'minor' | 'second_account' | 'lookalike' | 'inviter_cap'
+  blocked text,                                                                -- 'minor' | 'banned' | 'second_account' | 'lookalike' | 'inviter_cap'
   constraint kr8_duo_not_self check (invitee <> inviter)
 );
 create index if not exists kr8_duo_inviter_idx on public.kr8_duo_streaks (inviter, rewarded_at);
@@ -64,6 +65,7 @@ begin
   if s.day3 is not null and s.rewarded_at is null then
     -- anti-farm
     if public.kr8_minor_held(uid) or public.kr8_minor_held(s.inviter) then why := 'minor';
+    elsif exists (select 1 from public.kr8_prize_bans b where b.user_id in (uid, s.inviter) and b.scope = 'all') then why := 'banned';
     elsif exists (select 1 from public.kr8_face_lookalikes x where (x.a = uid and x.b = s.inviter) or (x.b = uid and x.a = s.inviter)) then why := 'lookalike';
     elsif exists (select 1 from public.kr8_protect_flags f where f.user_id = uid and f.dismissed_at is null and f.flag_key = 'shared_signals' and f.severity <> 'grey') then why := 'second_account';
     else
