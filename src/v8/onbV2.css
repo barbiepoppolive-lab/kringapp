@@ -152,3 +152,12 @@
 .iw.iw3 .ob-alt button { background: none !important; box-shadow: none !important; color: #A9AEFF; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .iw.iw3 .ob-trav { box-shadow: none !important; border-radius: 0; text-decoration: underline; text-underline-offset: 3px; min-height: 40px; margin-top: 0; }
 .v8-app-root #sh-signin #v5GoogleBtn { background: transparent !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18) !important; }
+/* 4 Dec (visual audit bugs 8, 9, 31): sign-in messages next to the box they are about; recovery actions look tappable */
+.v8-app-root .si-slot { position: relative; padding-bottom: 22px; }
+.v8-app-root .si-slot .si-err { position: absolute; left: 4px; right: 4px; top: calc(100% - 20px); margin: 0; }
+.v8-app-root .si-err { margin: 0 4px 10px; color: #FF9DB2; font: 600 .8125rem/1.35 var(--rv-f); text-align: left; }
+.v8-app-root .si-err-code { margin-top: -2px; text-align: center; text-wrap: balance; }
+.v8-app-root .hi-box.si-bad, .v8-app-root #v5Code[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px rgba(255,120,150,.75); }
+.v8-app-root .si-info { margin: 2px 4px 8px; padding: 9px 12px; border-radius: 12px; background: rgba(91,108,255,.16); color: #EDEBFF; font: 600 .8125rem/1.4 var(--rv-f); text-align: center; }
+.v8-app-root .ob-codehelp button:disabled { color: #A9AEFF; opacity: .5; text-decoration: underline dotted; cursor: default; }
+.v8-app-root .ob-codeback { color: #A9AEFF; text-decoration: underline; text-underline-offset: 3px; }

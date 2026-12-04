@@ -4,12 +4,14 @@
 import { installChunkGuard } from '../lib/chunkGuard'
 import { startSentryLater } from '../lib/sentryLazy'
 import { installTranslateGuard } from '../v8/translateGuard'
+import { installImgRetry } from '../v8/imgRetry'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../design/fonts.css'
 import { KringAppV8 } from '../v8/KringAppV8'
 
 installTranslateGuard()   // 1 Dec: browser page-translate must not crash React (NotFoundError insertBefore/removeChild)
+installImgRetry()   // 4 Dec (visual audit bug 1): landing photos that failed on a bad connection are tried again, never a broken icon
 installChunkGuard()   // stale tab after a deploy: reload once (max 1 per 60 s), never a blank screen
 startSentryLater()
 

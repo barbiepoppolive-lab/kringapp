@@ -178,7 +178,7 @@ const EN = {
   pvLike: 'Like', pvSave: 'Save', pvSaved: 'Saved', pvComment: 'Comment', phRow: 'Today’s photo', phRowS: 'Show your vibe · +3 Rings', phTitle: 'Today’s photo', phLine: 'Show your vibe, your face is optional',
   exBack: 'Your back', exSide: 'From the side', exOutfit: 'Your outfit', phRules: 'A real Bangkok spot · no screenshots, no food-only, no photos from the internet',
   phTake: 'Take a photo', phRetake: 'Retake', phCap: 'Where are you? (optional)', phPost: 'Post · up to +5 Rings', phPosted: 'On your profile · Rings added to today’s tasks',
-  phDay: 'You posted today’s photo · see you tomorrow', phBad: 'That photo didn’t work. Try another one.', phFace: 'Do the 5-second face check first',
+  phDay: 'You posted today’s photo · see you tomorrow', phBad: 'That photo didn’t work. Try another one.', phFace: 'Do the 10-second face check first',
   // Ask BKK awards (m227)
   awHelpful: 'Most helpful', awFunny: 'Funniest', awNudge: 'Add your why to be in the running for today’s award', awOk: 'In the running for today’s award',
   kindT: 'Want to rephrase?', kindS: 'Kind words get more replies.', kindEdit: 'Edit', kindPost: 'Post anyway', fpAward: 'Ask BKK award',
@@ -246,7 +246,7 @@ const TH: Tx = {
   pvLike: 'ถูกใจ', pvSave: 'บันทึก', pvSaved: 'บันทึกแล้ว', pvComment: 'คอมเมนต์', phRow: 'รูปประจำวัน', phRowS: 'โชว์ไวบ์ของคุณ · +3 ริง', phTitle: 'รูปประจำวัน', phLine: 'โชว์ไวบ์ของคุณ ไม่ต้องเห็นหน้าก็ได้',
   exBack: 'ด้านหลัง', exSide: 'ด้านข้าง', exOutfit: 'ลุคของคุณ', phRules: 'สถานที่จริงในกรุงเทพฯ · ไม่รับภาพแคปจอ รูปอาหารล้วน หรือรูปจากเน็ต',
   phTake: 'ถ่ายรูป', phRetake: 'ถ่ายใหม่', phCap: 'ตอนนี้อยู่ที่ไหน (ไม่ใส่ก็ได้)', phPost: 'โพสต์ · สูงสุด +5 ริง', phPosted: 'ขึ้นบนโปรไฟล์แล้ว · ได้ริงในภารกิจวันนี้แล้ว',
-  phDay: 'วันนี้โพสต์รูปแล้ว · พรุ่งนี้มาใหม่นะ', phBad: 'รูปนี้ใช้ไม่ได้ ลองรูปอื่นนะ', phFace: 'ยืนยันใบหน้า 5 วินาทีก่อนนะ',
+  phDay: 'วันนี้โพสต์รูปแล้ว · พรุ่งนี้มาใหม่นะ', phBad: 'รูปนี้ใช้ไม่ได้ ลองรูปอื่นนะ', phFace: 'ยืนยันใบหน้า 10 วินาทีก่อนนะ',
   awHelpful: 'มีประโยชน์ที่สุด', awFunny: 'ฮาที่สุด', awNudge: 'เล่าเหตุผลเพิ่มอีกนิด เพื่อลุ้นรางวัลวันนี้', awOk: 'ได้ลุ้นรางวัลวันนี้แล้ว',
   kindT: 'อยากเรียบเรียงใหม่ไหม?', kindS: 'คำพูดดี ๆ ได้คำตอบกลับมากกว่า', kindEdit: 'แก้ไข', kindPost: 'โพสต์เลย', fpAward: 'รางวัล ถาม BKK',
   orbTo: 'อีก {0} ถึงอันดับ {1}', orbFloor: 'อีก {0} ริงถึงที่นั่งรางวัล', orbTop: 'อันดับ 1 ของสัปดาห์', orbJoin: 'เข้าบอร์ด', orbFace: 'ยืนยันใบหน้า', orbLabel: 'บอร์ดประจำสัปดาห์', orbNone: 'โพสต์เพื่อเข้าบอร์ด',

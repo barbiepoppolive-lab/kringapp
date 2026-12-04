@@ -142,3 +142,28 @@
 }
 .iw4 .iw2-line { position: relative; overflow: hidden; }
 @media (max-height: 720px) { .iw4-h { font-size: 1.875rem; } .iw4-side { height: 96px; } .iw4-reels { margin-top: 10px; } .iw4-tot { margin-top: 12px; } }
+/* ── public fixes (4 Dec, visual audit) ── */
+/* bug 1: the hero is never black (dusk colour + the tiny blurred skyline layer under the photo) */
+.iw4-sky { background-color: #2B2442; }
+/* bug 21: the subtitle stays readable over bright towers at 360 wide (a little more ink behind the text, a softer shadow) */
+.iw4-sky::after { background: linear-gradient(180deg, rgba(11,10,18,.42) 0%, rgba(11,10,18,.06) 20%, rgba(11,10,18,.34) 42%, rgba(11,10,18,.82) 70%, #0B0A12 96%); }
+.iw4-s { color: rgba(255,255,255,.92); text-shadow: 0 1px 12px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.5); }
+@media (max-width: 370px) { .iw4-h { font-size: 2rem; } .iw4-h:lang(th) { font-size: 1.75rem; } }
+/* bug 19: the faces strip shows the face (upper part of the portrait), not the middle of the photo */
+.iw4-rr i { background-position: 50% 20%; background-size: cover; }
+/* bug 22: the strip arrives softly instead of jumping in */
+@media (prefers-reduced-motion: no-preference) { .iw4-reels { animation: iw4fade .35s ease-out both; } @keyframes iw4fade { from { opacity: 0; } to { opacity: 1; } } }
+/* bug 5: on a computer the landing is a phone-width column over the full-bleed blurred skyline, like a mobile app on desktop */
+@media (min-width: 600px) {
+  .iw.iw4 { left: calc(50% - 220px); right: auto; width: 440px; top: max(0px, calc(50% - 460px)); bottom: auto; height: min(100%, 920px);
+    border-radius: 0; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); background: transparent; }
+  .iw.iw4::before { content: ''; position: fixed; inset: -40px; z-index: -1; pointer-events: none; background: #1B1932 url('/app/media/board/skyline.jpg') center / cover no-repeat;
+    filter: blur(28px) brightness(.45) saturate(1.1); }
+  .iw.iw4::after { content: ''; position: absolute; inset: 0; z-index: -1; background: #0B0A12; pointer-events: none; }
+  .iw4-pk { justify-content: center; }
+  .iw4-pks { max-width: 440px; }
+}
+@media (min-width: 600px) and (min-height: 940px) { .iw.iw4 { border-radius: 28px; overflow: hidden auto; } }
+.iw4-reels-wait { cursor: default; animation: none !important; }
+.iw4-reels-wait .iw4-rr i { opacity: .55; }
+.iw4-reels-wait .iw4-rt { opacity: .55; }

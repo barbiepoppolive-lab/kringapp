@@ -35,7 +35,7 @@ export function GenderRow(props: { L: Tx; value: Gender | null; show: boolean; o
         <i aria-hidden="true" /><span>{L('Show on my card')}</span>
       </label>
       {props.required
-        ? <p className={`kx-gnote${props.missing ? ' kx-gmiss' : ''}`} id="kxGenderNote" role={props.missing ? 'alert' : undefined}>{L('Required. You choose whether it shows on your card.')}</p>
+        ? <p className={`kx-gnote${props.missing ? ' kx-gmiss' : ''}`} id="kxGenderNote" role={props.missing ? 'alert' : undefined}>{props.missing ? L('Please choose Female, Male or Kathoey.') : L('Required. You choose whether it shows on your card.')}</p>
         : <p className="kx-gnote" id="kxGenderNote">{L('Optional. You choose whether it shows on your card.')}</p>}
     </div>
   );

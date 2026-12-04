@@ -480,7 +480,7 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
               ? <><p id="verifyPhotoNote">{L('We’ll send this one photo to our team to check, then delete it.')}</p><button type="button" className="kfv2-cta" id="verifySnap" onClick={takeSelfie}>{L('Take selfie')}</button></>
               : photoNote && stage === 'checking'
                 ? <p id="verifyPhotoNote" role="status">{L('We’ll send this one photo to our team to check, then delete it.')}</p>
-                : <><p>{L('Checked on your phone · about 5 seconds')}</p><PrivacyLink L={L} /></>}
+                : <><p>{L('Checked on your phone · about 10 seconds')}</p><PrivacyLink L={L} /></>}
           </div>
         </div>
       )}
@@ -494,12 +494,12 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
 
       {stage === 'intro' && (
         <Panel L={L} onClose={close} icon="intro" id="verifyIntro"
-          lead={mode === 'signup' && props.invited ? L('Verify your face in 5 sec and the friend who invited you gets 10 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
-          title={mode === 'claim' ? L('One quick step to get your prize') : props.nudge ? L('New: 5-second face check') : L('Verify in 5 seconds')}
-          text={mode === 'claim' ? L('A 5-second face check keeps every prize one person, one account.')
+          top={mode === 'signup' || inJoinFlow() ? <JoinSteps lang={funLangOf(L)} at={2} id="verifySteps" /> : undefined}
+          lead={mode === 'signup' && props.invited ? L('Verify your face in 10 sec and the friend who invited you gets 10 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
+          title={mode === 'claim' ? L('One quick step to get your prize') : props.nudge ? L('New: 10-second face check') : L('Verify in 10 seconds')}
+          text={mode === 'claim' ? L('A 10-second face check keeps every prize one person, one account.')
             : props.nudge ? L('Do it once. It keeps your ✓ and your prizes safe.')
             : L('So your and your friends’ Rings count in full. Look at the camera, turn a little, blink.')}>
-          {mode === 'signup' || inJoinFlow() ? <JoinSteps lang={funLangOf(L)} at={2} id="verifySteps" /> : null}
           {inApp && <p className="kfv2-small kfv2-inapp" id="verifyInApp" role="note">{L('You’re in an app’s built-in browser, where the camera often doesn’t work. If it doesn’t start, open this page in Chrome (or Safari).')}</p>}
           {/* face-fixes 19 Nov: inside LINE, one tap opens this check in the phone's own browser (Instagram / TikTok: camGuard help) */}
           {inApp === 'line' && <button type="button" className="kfv2-2nd kfv2-out" id="verifyOpenOutside" disabled={leaving} onClick={() => void openOutside()}>{L('Open in browser')}</button>}
@@ -619,10 +619,12 @@ function TipRow({ L }: { L: Tx }) {
   );
 }
 
-function Panel(props: { L: Tx; onClose: () => void; icon: 'photo' | 'intro' | 'pass' | 'review' | 'fail' | 'block'; lead?: string; photo?: string | null; title: string; text: string; id?: string; children?: React.ReactNode }) {
+function Panel(props: { L: Tx; onClose: () => void; icon: 'photo' | 'intro' | 'pass' | 'review' | 'fail' | 'block'; lead?: string; photo?: string | null; title: string; text: string; id?: string; children?: React.ReactNode;
+  /** 4 Dec (visual audit bug 13): the join steps sit at the top, as on every other sign-up step */ top?: React.ReactNode }) {
   return (
-    <div className={`kfv2-panel i-${props.icon}`} id={props.id}>
+    <div className={`kfv2-panel i-${props.icon}${props.top ? ' has-top' : ''}`} id={props.id}>
       <button type="button" className="kfv2-x" aria-label={props.L('Close')} onClick={props.onClose}>✕</button>
+      {props.top ? <div className="kfv2-stepstop">{props.top}</div> : null}
       <div className="kfv2-art" aria-hidden="true">
         {props.icon === 'pass' && props.photo ? <img src={props.photo} alt="" /> : <span className="kfv2-glyph" />}
         {props.icon === 'pass' && <span className="kfv2-tick">✓</span>}

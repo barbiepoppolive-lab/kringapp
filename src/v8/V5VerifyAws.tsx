@@ -272,7 +272,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
             <div className="kfv2-dots" aria-hidden="true">
               {AWS_STEPS.map((k, i) => <i key={k} className={shot > i ? 'on' : shot === i ? 'now' : ''} />)}
             </div>
-            <p>{L('Checked securely · about 5 seconds')}</p>
+            <p>{L('Checked securely · about 10 seconds')}</p>
             <PrivacyLink L={L} />
           </div>
         </div>
@@ -287,11 +287,11 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
 
       {stage === 'intro' && (
         <Panel L={L} onClose={close} icon="intro" id="verifyIntro"
-          lead={mode === 'signup' && props.invited ? L('Verify your face in 5 sec and the friend who invited you gets 10 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
-          title={mode === 'claim' ? L('One quick step to get your prize') : L('Verify in 5 seconds')}
-          text={mode === 'claim' ? L('A 5-second face check keeps every prize one person, one account.')
+          top={mode === 'signup' || inJoinFlow() ? <JoinSteps lang={funLangOf(L)} at={2} id="verifySteps" /> : undefined}
+          lead={mode === 'signup' && props.invited ? L('Verify your face in 10 sec and the friend who invited you gets 10 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
+          title={mode === 'claim' ? L('One quick step to get your prize') : L('Verify in 10 seconds')}
+          text={mode === 'claim' ? L('A 10-second face check keeps every prize one person, one account.')
             : L('So your and your friends’ Rings count in full. Look at the camera, then turn a little left and right.')}>
-          {mode === 'signup' || inJoinFlow() ? <JoinSteps lang={funLangOf(L)} at={2} id="verifySteps" /> : null}
           <details className="kfv2-consent" id="verifyConsent">
             <summary>{L('Your face data')}</summary>
             <ul>
@@ -398,10 +398,12 @@ function PrivacyLink({ L }: { L: Tx }) {
   return <a className="kfv2-privacy" id="verifyPrivacy" href={FACE_PRIVACY_URL} target="_blank" rel="noopener noreferrer">{L('How we protect your face')}</a>;
 }
 
-function Panel(props: { L: Tx; onClose: () => void; icon: 'photo' | 'intro' | 'fail' | 'block'; lead?: string; title: string; text: string; id?: string; children?: React.ReactNode }) {
+function Panel(props: { L: Tx; onClose: () => void; icon: 'photo' | 'intro' | 'fail' | 'block'; lead?: string; title: string; text: string; id?: string; children?: React.ReactNode;
+  /** 4 Dec (visual audit bug 13): the join steps sit at the top, as on every other sign-up step */ top?: React.ReactNode }) {
   return (
-    <div className={`kfv2-panel i-${props.icon}`} id={props.id}>
+    <div className={`kfv2-panel i-${props.icon}${props.top ? ' has-top' : ''}`} id={props.id}>
       <button type="button" className="kfv2-x" aria-label={props.L('Close')} onClick={props.onClose}>✕</button>
+      {props.top ? <div className="kfv2-stepstop">{props.top}</div> : null}
       <div className="kfv2-art" aria-hidden="true"><span className="kfv2-glyph" /></div>
       {props.lead ? <p className="kfv2-invited" id="verifyInvited">{props.lead}</p> : null}
       <h2>{props.title}</h2>

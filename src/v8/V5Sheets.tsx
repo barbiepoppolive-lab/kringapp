@@ -111,6 +111,10 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
     return () => window.clearInterval(id);
   }, [step]);
   const wait = Math.max(0, 60 - Math.floor((now - sentAt) / 1000));   // 30 Nov: a new code after 60 s (the mail server's own limit)
+  // 4 Dec (visual audit bugs 8, 31): where a message shows. Email problems sit under the email box, code problems under the code box,
+  // the spam tip and "New code sent" under the help line.
+  const emailBad = step === 'email' && !!notice && (notice === L('Enter a valid email first'));
+  const codeErr = step === 'code' && !!notice && notice !== H.spamTip && notice !== L('New code sent. Check your inbox and Spam.');
   const busyRef = useRef(false); // double-tap guard
   // 4 Dec: the code goes in by itself on the 6th digit (or the 8th, if the mail ever carries 8), no extra tap
   useEffect(() => {
@@ -225,9 +229,14 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
           {(emailOpen || !v5LineOn()) && <>
           {!googleHere() && !v5LineOn() && <p style={{ ...smallStyle, textAlign: 'center' }}>{L('We’ll email you a 6-digit sign-in code')}</p>}
           {!googleHere() && v5LineOn() && <p id="v5OrEmail" style={{ ...smallStyle, textAlign: 'center' }}>{L('We’ll email you a 6-digit sign-in code')}</p>}
-          <input autoFocus={emailOpen} type="email" inputMode="email" autoComplete="email" className="hi-box" id="v5Email" style={{ marginBottom: 8 }} value={email}
-            onChange={(e) => { setEmail(e.target.value); setNotice(''); }} onKeyDown={(e) => { if (e.key === 'Enter') sendCode(); }}
-            placeholder={L('Your email address')} />
+          {/* 4 Dec (visual audit bug 31): an email problem shows right under the box, in a slot that is always there (the sheet never jumps) */}
+          <div className="si-slot">
+            <input autoFocus={emailOpen} type="email" inputMode="email" autoComplete="email" className={`hi-box${emailBad ? ' si-bad' : ''}`} id="v5Email" style={{ marginBottom: 0 }} value={email}
+              aria-invalid={emailBad || undefined} aria-describedby={emailBad ? 'signinNotice' : undefined}
+              onChange={(e) => { setEmail(e.target.value); setNotice(''); }} onKeyDown={(e) => { if (e.key === 'Enter') sendCode(); }}
+              placeholder={L('Your email address')} />
+            {emailBad ? <p id="signinNotice" className="si-err" role="alert">{notice}</p> : null}
+          </div>
           <button type="button" className={v5LineOn() ? 'ghost-cta' : 'primary-cta'} id="v5SendCode" disabled={busy} onClick={() => sendCode()}
             style={v5LineOn() ? { width: '100%', background: 'none', border: '1px solid rgba(255,247,236,0.3)', borderRadius: 999, color: '#FFF7EC', fontWeight: 800, padding: 12, marginBottom: 12 } : { marginBottom: 12 }}>
             {busy ? L('Sending…') : L('Send me a code')}
@@ -240,7 +249,9 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
           <p style={smallStyle}>{Lf('Enter the 6-digit code we sent to {0}', email.trim())}</p>
           <input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" autoFocus maxLength={12} className="hi-box" id="v5Code" style={{ marginBottom: 8, letterSpacing: 6, fontSize: 20, textAlign: 'center' }}
             value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 8)); setNotice(''); }}
-            onKeyDown={(e) => { if (e.key === 'Enter') verify(); }} placeholder={L('6-digit code')} />
+            onKeyDown={(e) => { if (e.key === 'Enter') verify(); }} placeholder={L('6-digit code')} aria-invalid={codeErr || undefined} aria-describedby={codeErr ? 'signinNotice' : undefined} />
+          {/* 4 Dec (visual audit bug 8): a wrong code is said right under the code box, not at the bottom of the sheet */}
+          {codeErr ? <p id="signinNotice" className="si-err si-err-code" role="alert">{notice}</p> : null}
           <button type="button" className="primary-cta" id="v5Verify" disabled={busy} onClick={verify} style={{ marginBottom: 8 }}>
             {props.lang === 'th' ? 'เข้าสู่ระบบ · กริ๊ง!' : L('Sign in')}
           </button>
@@ -251,12 +262,13 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
             <button type="button" id="v5Resend" disabled={busy || wait > 0} onClick={() => sendCode(true)}>{H.resend}</button>{/* 4 Dec calm pass: no countdown; Resend stays grey until it can be used */}
             {googleHere() || v5LineOn() ? <><button type="button" id="v5OtherWay" disabled={busy} onClick={() => { otpClear(); if (googleHere()) void google(); else void line(); }}>{googleHere() ? H.google : H.line}</button></> : null}
           </p>
+          {notice && !codeErr ? <p id="signinNotice" role="status" aria-live="polite" className="si-info">{notice}</p> : null}
           <button type="button" className="ob-codeback" id="v5Back" disabled={busy} onClick={() => { otpClear(); setStep('email'); setNotice(''); }}>
             {L('Use a different email')}
           </button>
         </>
       )}
-      {notice && <p id="signinNotice" role="status" aria-live="polite" style={noteStyle}>{notice}</p>}
+      {notice && step === 'email' && !emailBad && <p id="signinNotice" role="status" aria-live="polite" style={noteStyle}>{notice}</p>}
       <p className="ob-trust" id="v5Trust" style={{ marginBottom: 0 }}>{ob.trust}</p>
     </div>
   );
