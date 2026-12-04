@@ -21,6 +21,7 @@ import { v5Coupons, v5EventGoing, v5EventGoingSet, v5TreasurePicks, type V5Coupo
 import demoCoupons from './tripKitCoupons.json';
 import { ASK_TX, askDemo, askSentText } from './askLocal';
 import { TreasureWallet } from './TreasureWallet';
+import { useBackLayer } from './backStack';
 import { BUILT, defaultMode, loadCatalog, okProduct, priceTxt, walletOf, type Catalog, type Product, type TreasureMode } from './treasureData';
 
 const U = {
@@ -160,6 +161,8 @@ export function DealsHome(props: DealsHomeProps) {
   /** one-tap Ask a local: signed out → close this sheet so the sign-in sheet (under it) shows; the question goes out after sign-in */
   const askDeal = (deal: string, text: string) => { if (!props.signedIn && !askDemo()) closeSheet(); props.onAskDeal?.(deal, text); };
   const closeSheet = () => { if (sel === 'kit') setTick((n) => n + 1); setSel(''); };
+  // 5 Dec (Android tester): phone Back closes an open Treasure sheet and leaves the member on Treasure (one history step per sheet)
+  useBackLayer(!!sel, closeSheet);
   useEffect(() => {
     if (!sel) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') closeSheet(); };

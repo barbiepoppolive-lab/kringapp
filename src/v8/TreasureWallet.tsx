@@ -10,6 +10,7 @@ import './treasure3d.css';
 import type { Lt } from './tripKit';
 import { CHECKED, priceTxt, type WalletItem } from './treasureData';
 import { withSubId } from './affiliateSubId';
+import { useBackLayer } from './backStack';
 
 let played = false;   // one-time per app load
 const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -33,6 +34,8 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
     const tick = () => { if (!document.getElementById('kr-boot') || n++ > 50) idle(start); else t = setTimeout(tick, 80); };
     tick(); return () => { if (t) clearTimeout(t); };
   }, [intro]);
+  // phone Back puts a lifted card back in the stack (stays on Treasure)
+  useBackLayer(!!sel, () => setSel(''));
   const ids = cards.map((c) => c.id).join(',');
   useEffect(() => { setSel(''); }, [ids]);   // switching sets restacks
   const infoRef = useRef<HTMLDivElement | null>(null);
