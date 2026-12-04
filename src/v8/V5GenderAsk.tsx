@@ -16,7 +16,10 @@ export const GENDER_V2 = {
   th: { why: 'ใช้สำหรับตัวเลือก ‘เฉพาะผู้หญิงทักได้’', whyPlain: 'ช่วยให้คนอื่นรู้จักคุณ ซ่อนจากการ์ดได้', none: 'ไม่ระบุ', later: 'ไว้ทีหลัง' },
 };
 const SKIP = 'kr8_gender_skip';
-/** "Prefer not to say" = not asked again for 90 days on this phone; "Later" = 1 day (the card keeps no gender: the database allows none) */
+/** "Prefer not to say" (the row's own chip) = not asked again for 90 days on this phone; "Later" = 1 day (the card keeps no gender: the database allows none).
+ *  Never in the tab where the card was just made (onbSignupTab): the first visit is for the hello, the asks come on a later open. */
+export const markSignupTab = () => { try { sessionStorage.setItem('kr8_onb2_signup_tab', '1'); } catch { /* private */ } };
+export const onbSignupTab = (): boolean => { try { return sessionStorage.getItem('kr8_onb2_signup_tab') === '1'; } catch { return false; } };
 export function genderSkip(days: number): void { try { localStorage.setItem(SKIP, String(Date.now() + days * 864e5)); } catch { /* private */ } }
 export function genderSkipped(now = Date.now()): boolean { try { return Number(localStorage.getItem(SKIP) || 0) > now; } catch { return false; } }
 
@@ -30,7 +33,7 @@ export function GenderAskSheet(props: { L: Tx; onSaved: (g: Gender, show: boolea
   const [miss, setMiss] = useState(false);
   const save = async () => {
     if (busy) return;
-    if (!g) { setMiss(true); return; }
+    if (!g) { if (props.v2) { genderSkip(90); props.v2.onSkip(); return; } setMiss(true); return; }   // v2: "Prefer not to say" chip + Save
     setBusy(true);
     try {
       const p = genderPayload(g, show);
@@ -54,12 +57,8 @@ export function GenderAskSheet(props: { L: Tx; onSaved: (g: Gender, show: boolea
           {busy ? L('Saving…') : L('Save')}
         </button>
         {v2x ? (
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button type="button" className="kpo-later" id="genderAskNone" style={{ flex: 1, minHeight: 44, border: 0, borderRadius: 22, background: 'rgba(255,255,255,.08)', color: '#fff', fontWeight: 700 }}
-              onClick={() => { genderSkip(90); props.v2!.onSkip(); }}>{v2x.none}</button>
-            <button type="button" className="kpo-later" id="genderAskLater" style={{ flex: 1, minHeight: 44, border: 0, borderRadius: 22, background: 'none', color: 'rgba(255,255,255,.7)', fontWeight: 700 }}
-              onClick={() => { genderSkip(1); props.v2!.onSkip(); }}>{v2x.later}</button>
-          </div>
+          <button type="button" className="kpo-later" id="genderAskLater" style={{ width: '100%', marginTop: 8, minHeight: 44, border: 0, borderRadius: 22, background: 'none', color: 'rgba(255,255,255,.7)', fontWeight: 700 }}
+            onClick={() => { genderSkip(1); props.v2!.onSkip(); }}>{v2x.later}</button>
         ) : null}
       </div>
     </div>

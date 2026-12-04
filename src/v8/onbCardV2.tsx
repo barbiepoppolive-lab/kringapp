@@ -15,6 +15,7 @@ import type { V5Card, V5Me } from './v5Live';
 import { v5ErrText } from './v5Strings';
 import { whoToSave } from './travellerLogic';
 import { PHOTO_CHILD_MSG, PHOTO_FACE_MSG } from './V5KxCard';
+import { markSignupTab } from './V5GenderAsk';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -93,6 +94,7 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
       const at = await v5AcceptTerms('signup').catch(() => null);
       if (at && me.card) me.card = { ...me.card, terms_accepted_at: at, terms_version: V5_TERMS_VERSION } as V5Card;
       v5LogClient('card_saved', 'new_v2', `s=${Math.round((Date.now() - t0.current) / 1000)} line_photo=${photo === linePic ? 1 : 0}`);
+      markSignupTab();
       props.onSaved(me);
       const no = (me.card as (V5Card & { member_no?: number }) | null)?.member_no ?? null;
       props.onAfter('verify', no);

@@ -18,7 +18,9 @@ export function inAppJoinPlan(on: boolean, ua: string, href: string, ref?: strin
   if (!on || !app || app === 'line') return NONE;
   const os = osOf(ua);
   if (os === 'android') {
-    const p = escapePlan(href, ua, { ref: ref || null });
+    // kr_via=inapp: the phone's browser then leads with Google (LINE's web login there still asks for a password)
+    const u = new URL(href); u.searchParams.set('kr_via', 'inapp');
+    const p = escapePlan(u.toString(), ua, { ref: ref || null });
     return { hideLine: true, out: p ? p.button.url : null, safari: null, os };
   }
   if (os === 'ios') return { hideLine: true, out: null, safari: safariUrl(targetUrl(href, { ref: ref || null })), os };
@@ -34,3 +36,8 @@ export const INAPP_TX = {
   th: { open: 'เปิดในเบราว์เซอร์', openTip: 'เปิดกริ๊งใน Chrome แล้วสมัครด้วย Google ได้เลย', email: 'สมัครด้วยอีเมล', safari: 'หรือเปิดใน Safari' },
 };
 export const inAppTx = (lang: string) => (lang === 'th' ? INAPP_TX.th : INAPP_TX.en);
+
+/** B: this page was opened from the "Open in browser" button inside Instagram / Facebook (Android), so Google leads (switch on only) */
+export function cameViaInApp(): boolean {
+  try { return onbOn('inapp') && typeof location !== 'undefined' && new URLSearchParams(location.search).get('kr_via') === 'inapp' && !inAppOf(navigator.userAgent); } catch { return false; }
+}

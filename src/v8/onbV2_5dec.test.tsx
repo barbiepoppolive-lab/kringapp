@@ -61,7 +61,7 @@ describe('B · Instagram / Facebook in-app browsers', () => {
   it('switch ON: Android → Chrome (same page, ?ref kept), iPhone → email first + Safari link; never the LINE button', () => {
     const a = inAppJoinPlan(true, UA.igAndroid, HREF, 'k00412');
     expect(a.hideLine).toBe(true);
-    expect(a.out).toMatch(/^intent:\/\/kringapp\.com\/app\/\?ref=k00412#Intent;scheme=https;package=com\.android\.chrome;/);
+    expect(a.out).toMatch(/^intent:\/\/kringapp\.com\/app\/\?ref=k00412&kr_via=inapp#Intent;scheme=https;package=com\.android\.chrome;/);
     const i = inAppJoinPlan(true, UA.igIos, HREF, 'k00412');
     expect(i).toMatchObject({ hideLine: true, out: null });
     expect(i.safari).toBe('x-safari-https://kringapp.com/app/?ref=k00412');

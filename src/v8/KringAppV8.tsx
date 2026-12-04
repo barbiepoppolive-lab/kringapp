@@ -120,7 +120,7 @@ import { inAppBrowser, A2HSBanner, a2hsFirstValue, a2hsMoment, a2hsSignedInVisit
 import { parsePushLink, pushConfigured, pushDisable, pushEnable, pushLikesSeen, pushMoment, pushRankSeen, pushResync, pushState, type PushLink, type PushState } from './push';
 import { PUSH_ASK_LINE, PushAskCard } from './V5Push';
 import { PushOptInHost, pushOptInAsk } from './V5PushOptIn';
-import { GenderAskSheet, genderSkipped } from './V5GenderAsk';
+import { GenderAskSheet, genderSkipped, onbSignupTab } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { inviterShort, InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
 import { loadHostLanding, loadMeetFaces } from './hostLanding';
@@ -8898,7 +8898,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {live && (!sheet || installAsking) && <A2HSBanner L={L} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage) || pushOptOpen} onClose={installAskDone} />}
         {live && <EscapeScreen L={L} lang={lang} liff={isLiffOpen(typeof location === 'undefined' ? '' : location.search, typeof navigator === 'undefined' ? '' : navigator.userAgent)} signedIn={signedIn} authReady={v5AuthReady} />}
         {live && signedIn && !!v5Card && !isGenderV(v5Card.gender) && !pplAsk && !sheet && !goPlayer && !installAsking && !pushOptOpen && !buildOpen && !photoOpen
-          && !(onb2.signup && (firstRun || fhOpen || genderSkipped() || genderLater)) && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
+          && !(onb2.signup && (firstRun || fhOpen || genderSkipped() || genderLater || onbSignupTab())) && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
           <GenderAskSheet L={L} toast={showToast} v2={onb2.signup ? { lang, women: onb2.msgfrom, onSkip: () => setGenderLater(true) } : undefined}
             onSaved={(g, sh) => setV5Card((c) => (c ? { ...c, gender: g, show_gender: sh } : c))} />
         )}

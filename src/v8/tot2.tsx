@@ -312,7 +312,7 @@ function TwinJoinV2(p: Parameters<typeof TwinJoinSheet>[0] & { v2: { invite: { n
   const inv = p.v2.invite;
   const who = inv ? firstName(inv.name) || inv.name : '';
   const main: 'line' | 'google' | 'email' = p.lineOn ? 'line' : p.googleOn ? 'google' : 'email';
-  const joinLabel = main === 'line' ? p.line : main === 'google' ? p.google : p.email;
+  const joinLabel = main === 'line' ? p.line : main === 'google' ? (p.lang === 'th' ? 'สมัครด้วย Google' : 'Join with Google') : (p.lang === 'th' ? 'สมัครด้วยอีเมล' : 'Join with email');
   const mainLabel = inv && !p.out ? x.hiInv(who) : p.out ? (p.outLabel || joinLabel) : joinLabel;
   const join = (via: 'line' | 'google' | 'email') => { if (inv) stashHiInviter(); p.onJoin(via); };
   const other: K = p.k === 'a' ? 'b' : 'a';

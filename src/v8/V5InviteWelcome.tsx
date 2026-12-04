@@ -91,7 +91,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const ob = onbV2(p.lang);
   const ia = typeof navigator === 'undefined' ? null : inAppOf(navigator.userAgent);
   const name = inviterShort(p.inviter.name);
-  const { busy, go, lineOn, goog, out, safari } = useJoinGo('invite_welcome', 'card', p.onFallback);
+  const { busy, go, lineOn, goog, out, safari, via } = useJoinGo('invite_welcome', 'card', p.onFallback);
   const it = inAppTx(p.lang);
   /** onboarding v2 C: a visitor without an invite link never gets a stranger's face or name at the top */
   const noHostFace = !!p.isHost && onbOn('reveal');
@@ -181,7 +181,9 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         {out ? (<>
           <a className="iw2-line iw4-line iw4-out" id="iwOpenBrowser" href={out} onClick={() => v5LogClient('invite_welcome', 'open_browser', 'card')}>{it.open}</a>
           <p className="iw4-outtip" id="iwOutTip">{it.openTip}</p>
-        </>) : !lineOn && p.onEmail && (out !== null || safari !== null) ? (<>
+        </>) : via ? (
+          <button type="button" className="iw2-line iw4-line iw4-mail" id="iwGoogleMain" disabled={busy} onClick={() => void go('google')}><GIcon />{p.lang === 'th' ? 'สมัครด้วย Google · ฟรี' : 'Join with Google · free'}</button>
+        ) : !lineOn && p.onEmail && (out !== null || safari !== null) ? (<>
           <button type="button" className="iw2-line iw4-line iw4-mail" id="iwEmailMain" onClick={() => { v5LogClient('invite_welcome', 'email', 'main'); p.onEmail?.(); }}><MailIcon />{it.email}</button>
           {safari ? <a className="iw4-outtip iw4-safari" id="iwSafari" href={safari}>{it.safari}</a> : null}
         </>) : (
@@ -192,7 +194,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         ) : null}
         <div className="iw4-alt">
           <span>{N.or}</span>
-          {goog ? <button type="button" id="iwGoogle" disabled={busy} onClick={() => void go('google')}><GIcon />{ob.google}</button> : null}
+          {goog && !via ? <button type="button" id="iwGoogle" disabled={busy} onClick={() => void go('google')}><GIcon />{ob.google}</button> : null}
           {p.onEmail && !(safari !== null && !lineOn) ? <button type="button" id="iwEmail" onClick={() => { v5LogClient('invite_welcome', 'email', 'card'); p.onEmail?.(); }}><MailIcon />{ob.email}</button> : null}
         </div>
         <div className="iw4-foot">
