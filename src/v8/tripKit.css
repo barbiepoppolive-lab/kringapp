@@ -94,3 +94,24 @@
 .tk-share svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .dh-kitsheet .tk-strip { padding-right: 46px; }
 .tk-deals { margin: 2px 0 6px; }
+
+/* ===== 4 Dec: Treasure polish (visual audit A17-A20) ===== */
+.dh-kitsheet .tk-strip { flex-wrap: wrap; row-gap: 2px; }
+/* the title stays on one line (Thai 'กรุงเทพฯ' must never split); on a narrow phone the 0/13 count moves under it */
+.tk-title { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* date boxes: our own text in the app's language; the real date input is invisible on top and opens the phone's picker */
+.tk-drow label { position: relative; }
+.tk-dv { display: flex; align-items: center; min-height: 40px; box-sizing: border-box; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16);
+  color: #fff; font-weight: 600; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-dv.ph { color: rgba(255,247,236,.5); font-weight: 500; }
+.tk-drow label input[type="date"] { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; width: 100%; opacity: 0; margin: 0; padding: 0; border: 0; cursor: pointer; }
+.tk-drow label input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+/* 44px tap areas, same look (A19) */
+.tk-tk, .tk-skip, .tk-chip, .tk-cc { position: relative; }
+.tk-tk::after { content: ''; position: absolute; inset: -11px; }
+.tk-skip { min-height: 44px; padding: 0 10px; }
+.tk-chip::after, .tk-cc::after { content: ''; position: absolute; inset: -9px -4px; }
+/* deal rail: two full cards and a clean peek of the third; text never runs under the next card (A20) */
+.tk-rail { grid-auto-columns: max(144px, calc((100% - 60px) / 2)); }
+.tk-tl1 { max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
+.tk-tl1:lang(th) { overflow-wrap: normal; }

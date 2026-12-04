@@ -92,7 +92,7 @@ export const EVENTS: Ev[] = [
   { id: 'xmas-festival', start: '2026-12-10', end: '2026-12-13', photo: 'media/trip/ev-tree.webp',
     title: { en: 'Christmas Festival Bangkok', th: 'เทศกาลคริสต์มาสกรุงเทพฯ' }, where: { en: 'BITEC BURI · 11:00–22:00', th: 'ไบเทค บุรี · 11:00–22:00' },
     when: { en: '10–13 Dec', th: '10–13 ธ.ค.' }, src: 'https://bkmagazine.com/things-to-do/the-big-list-of-christmas-events-in-bangkok-for-2026/' },
-  { id: '12-pubs', start: '2026-12-12', end: '2026-12-12', photo: 'media/trip/ev-pubs.webp',
+  { id: '12-pubs', start: '2026-12-12', end: '2026-12-12', photo: 'media/trip/bkk-neon.webp',
     title: { en: '12 Pubs of Christmas', th: '12 ผับคริสต์มาส' }, where: { en: 'By Christmas tuk-tuk · noon to midnight', th: 'นั่งตุ๊กตุ๊กคริสต์มาส · เที่ยงถึงเที่ยงคืน' },
     when: { en: 'Sat 12 Dec', th: 'ส. 12 ธ.ค.' }, src: 'https://bkmagazine.com/things-to-do/the-big-list-of-christmas-events-in-bangkok-for-2026/' },
   { id: 'river-countdown', start: '2026-12-31', end: '2026-12-31', photo: 'media/trip/ev-countdown.webp',

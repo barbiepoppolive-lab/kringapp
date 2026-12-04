@@ -21,7 +21,7 @@ const U = {
   copy: { en: 'Copy', th: 'คัดลอก' }, copied: { en: 'Copied', th: 'คัดลอกแล้ว' }, free: { en: 'Free codes', th: 'โค้ดฟรี' },
   gotit: { en: 'Got it', th: 'รับทราบ' }, soon: { en: 'Coming soon', th: 'เร็ว ๆ นี้' }, done: { en: 'Done', th: 'เสร็จแล้ว' },
   ask: { en: 'Is this a fair price? Ask a local', th: 'ราคานี้แฟร์ไหม? ถามคนไทย' },
-  now: { en: 'Now', th: 'ตอนนี้' }, bkk: { en: 'Bangkok deals', th: 'ดีลในกรุงเทพฯ' },
+  now: { en: 'Now', th: 'ตอนนี้' }, bkk: { en: 'Bangkok treasure', th: 'สมบัติในกรุงเทพฯ' }, pick: { en: 'Pick a date', th: 'เลือกวัน' },
   share: { en: 'Send this kit to your travel buddy', th: 'ส่งชุดนี้ให้เพื่อนร่วมทริป' },
   disc: { en: 'Kring may earn a commission. It never changes your price.', th: 'กริ๊ง! อาจได้ค่าคอมมิชชัน ราคาของคุณไม่เปลี่ยน' },
   sos: { en: 'Tourist police 1155 · Ambulance 1669', th: 'ตำรวจท่องเที่ยว 1155 · รถพยาบาล 1669' },
@@ -41,6 +41,7 @@ const IC: Record<string, JSX.Element> = {
   bag: <><rect x="5" y="7.5" width="14" height="12" rx="2.500" /><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.500 4h3A1.5 1.5 0 0 1 15 5.5v2M9 11v5M15 11v5" /></>,
 };
 const fmtD = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z').toLocaleDateString(th ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch { return s; } };
+const fmtY = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z').toLocaleDateString(th ? 'th-TH-u-ca-gregory' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch { return s; } };
 const lsGet = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
@@ -180,8 +181,12 @@ export function TripKit(props: TripKitProps) {
         <div className="tk-dates">
           <span className="tk-dq" lang={th ? 'th' : undefined}>{tx(U.when)}</span>
           <div className="tk-drow">
-            <label><span>{tx(U.arrive)}</span><input type="date" value={a} onChange={(e) => setA(e.target.value)} /></label>
-            <label><span>{tx(U.leave)}</span><input type="date" value={z} min={a || undefined} onChange={(e) => setZ(e.target.value)} /></label>
+            {/* 4 Dec (audit A17): the date shows in the app's language ("5 ธ.ค. 2026" / "5 Dec 2026"), not the phone's mm/dd/yyyy;
+                the real date input lies invisibly on top, so a tap still opens the phone's own date picker */}
+            <label><span>{tx(U.arrive)}</span><span className={`tk-dv${a ? '' : ' ph'}`} lang={th ? 'th' : undefined}>{a ? fmtY(a, th) : tx(U.pick)}</span>
+              <input type="date" value={a} aria-label={tx(U.arrive)} onChange={(e) => setA(e.target.value)} /></label>
+            <label><span>{tx(U.leave)}</span><span className={`tk-dv${z ? '' : ' ph'}`} lang={th ? 'th' : undefined}>{z ? fmtY(z, th) : tx(U.pick)}</span>
+              <input type="date" value={z} min={a || undefined} aria-label={tx(U.leave)} onChange={(e) => setZ(e.target.value)} /></label>
           </div>
           <div className="tk-dbtn">
             <button type="button" className="tk-go" disabled={!validDates({ arrive: a, depart: z })} onClick={saveDates}>{tx(U.save)}</button>

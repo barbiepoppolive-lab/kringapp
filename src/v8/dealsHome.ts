@@ -5,7 +5,7 @@
 import { KIT, type KitCard, type Lt } from './tripKit';
 
 export type Cat = 'arrive' | 'see' | 'eat' | 'around' | 'leave';
-export interface Tile { id: string; cat: Cat; photo: string; chip: Lt; title?: Lt; src?: Lt }
+export interface Tile { id: string; cat: Cat; photo: string; chip: Lt; title?: Lt; src?: Lt; /** CSS background-size / -position when the default centre crop hides the subject */ size?: string; pos?: string }
 export interface Hero { id: string; photo: string; badge: Lt; title: Lt; old?: Lt; now: Lt; src: Lt }
 
 /** Two cards that are not in the checklist: both from coupons.json (Grab HELLO, Bolt first ride). */
@@ -21,6 +21,7 @@ const EXTRA: KitCard[] = [
     title: { en: 'Bolt, first ride', th: 'Bolt เที่ยวแรก' }, chip: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' },
     what: { en: 'New Bolt account: up to ฿75 off your first ride.', th: 'บัญชี Bolt ใหม่ ลดสูงสุด ฿75 ในเที่ยวแรก' },
     price: { en: 'Look for it under Promotions in the Bolt app.', th: 'ดูได้ที่ Promotions ในแอป Bolt' },
+    cta: { label: { en: 'Get Bolt', th: 'เปิด Bolt' }, url: 'https://bolt.eu/en-th/rides/', affiliate: false },
     ask: { en: 'Hi! Is Bolt usually cheaper than Grab in Bangkok?', th: 'สวัสดี ในกรุงเทพฯ Bolt ถูกกว่า Grab ไหม' } },
   { id: 'saily', stage: 'before', icon: 'esim',
     title: { en: 'Saily eSIM', th: 'Saily eSIM' }, chip: { en: 'from US$2.99', th: 'เริ่ม US$2.99' },
@@ -36,15 +37,14 @@ const EXTRA: KitCard[] = [
     what: { en: 'A driver waits at arrivals. Book on the website.', th: 'คนขับรอที่ขาเข้า จองผ่านเว็บ' },
     cta: { label: { en: 'Book a pickup', th: 'จองรถรับ' }, url: 'https://tpk.mx/BnsZgC2u', affiliate: true } },
   { id: 'kkday', stage: 'city', icon: 'ticket',
-    title: { en: 'KKday tours and tickets', th: 'ทัวร์และตั๋ว KKday' }, chip: { en: 'Tours & tickets', th: 'ทัวร์และตั๋ว' },
+    title: { en: 'KKday tours and tickets', th: 'ทัวร์และตั๋ว KKday' }, chip: { en: 'Day trips', th: 'ทริปวันเดียว' },
     what: { en: 'Day trips, tickets and activities in Bangkok and beyond.', th: 'ทริปเช้าไปเย็นกลับ ตั๋ว และกิจกรรมในกรุงเทพฯ และที่อื่น' },
     cta: { label: { en: 'See ideas', th: 'ดูไอเดีย' }, url: 'https://kkday.tpk.mx/kuFCf55p', affiliate: true } },
   // MRT bank-card fares, verified 3 Dec 2026: https://www.nationthailand.com/news/policy/40063062 (BTS NOT verified: never claim it)
   { id: 'mrt', stage: 'city', icon: 'ticket',
-    title: { en: 'Your own bank card works on the MRT', th: 'แตะบัตรธนาคารของคุณขึ้น MRT ได้เลย' }, chip: { en: 'Tap and go', th: 'แตะแล้วไป' },
-    what: { en: 'MRT Blue, Purple, Yellow and Pink lines: tap a Visa, Mastercard or UnionPay card with the contactless symbol at the gate. No ticket, no new card.', th: 'MRT สายสีน้ำเงิน ม่วง เหลือง และชมพู แตะบัตร Visa, Mastercard หรือ UnionPay ที่มีสัญลักษณ์คอนแทกต์เลสที่ประตูได้เลย ไม่ต้องซื้อตั๋ว ไม่ต้องทำบัตรใหม่' },
-    price: { en: 'Old MRT stored-value cards stopped working on the Blue and Purple lines on 1 June 2026. Your bank may add its foreign-card fee.', th: 'บัตรเติมเงิน MRT แบบเก่าใช้กับสายสีน้ำเงินและม่วงไม่ได้แล้วตั้งแต่ 1 มิ.ย. 2026 ธนาคารของคุณอาจคิดค่าธรรมเนียมบัตรต่างประเทศ' },
-    note: { en: 'This is the MRT only. On other lines, check the gate before you tap.', th: 'ใช้กับ MRT เท่านั้น สายอื่นให้ดูที่ประตูก่อนแตะ' } },
+    title: { en: 'Your own bank card works on the MRT', th: 'แตะบัตรธนาคารขึ้น MRT ได้เลย' }, chip: { en: 'Tap and go', th: 'แตะแล้วไป' },
+    what: { en: 'Tap a contactless Visa, Mastercard or UnionPay card at the MRT gate (Blue, Purple, Yellow, Pink lines). No ticket needed.', th: 'แตะบัตร Visa, Mastercard หรือ UnionPay แบบคอนแทกต์เลสที่ประตู MRT (สายสีน้ำเงิน ม่วง เหลือง ชมพู) ไม่ต้องซื้อตั๋ว' },
+    price: { en: 'MRT only: on other lines, check the gate first. Your bank may add a foreign-card fee.', th: 'ใช้กับ MRT เท่านั้น สายอื่นให้ดูที่ประตูก่อน ธนาคารอาจคิดค่าธรรมเนียมบัตรต่างประเทศ' } },
   { id: 'nakhon', stage: 'city', icon: 'spa',
     title: { en: 'Nakhon Spa weekday code', th: 'โค้ดวันธรรมดา Nakhon Spa' }, chip: { en: 'Weekday code', th: 'โค้ดวันธรรมดา' },
     what: { en: 'A weekday discount on all treatments, Monday to Thursday, 10:00 to 14:00.', th: 'ส่วนลดวันธรรมดาทุกทรีตเมนต์ จันทร์ถึงพฤหัสบดี 10:00 ถึง 14:00' },
@@ -66,18 +66,18 @@ export const TILES: Tile[] = [
   { id: 'pickup', cat: 'arrive', photo: T + 'welcomepickups.webp', chip: { en: 'Fixed price', th: 'ราคาคงที่' } },
   { id: 'tdac', cat: 'arrive', photo: T + 'deal-tdac.webp', chip: { en: 'Free', th: 'ฟรี' } },
   { id: 'touts', cat: 'arrive', photo: T + 'deal-touts.webp', chip: { en: '฿50 surcharge', th: 'ค่าสนามบิน ฿50' } },
-  { id: 'sim', cat: 'arrive', photo: T + 'deal-sim.webp', chip: { en: 'from ฿449', th: 'เริ่ม ฿449' } },
+  { id: 'sim', cat: 'arrive', photo: T + 'deal-sim.webp', chip: { en: 'from ฿449', th: 'เริ่ม ฿449' }, size: 'auto 128%', pos: '50% 100%' },
   { id: 'money', cat: 'arrive', photo: T + 'deal-money.webp', chip: { en: 'ATM fee ฿250', th: 'ค่า ATM ฿250' } },
   { id: 'pass', cat: 'see', photo: T + 'tagthai-hero.webp', chip: { en: 'from ฿2,590', th: 'เริ่ม ฿2,590' } },
   { id: 'todo', cat: 'see', photo: T + 'deal-todo.webp', chip: { en: 'Boat ฿18', th: 'เรือ ฿18' } },
-  { id: 'kkday', cat: 'see', photo: T + 'deal-kkday.webp', chip: { en: 'Tours & tickets', th: 'ทัวร์และตั๋ว' } },
-  { id: 'buffet', cat: 'see', photo: T + 'deal-buffet.webp', chip: { en: '฿850 each', th: 'คนละ ฿850' } },
+  { id: 'kkday', cat: 'see', photo: T + 'deal-kkday.webp', chip: { en: 'Day trips', th: 'ทริปวันเดียว' } },
+  { id: 'buffet', cat: 'see', photo: T + 'bkk-rooftop.webp', chip: { en: '฿850 each', th: 'คนละ ฿850' }, pos: '50% 40%' },
   { id: 'spa', cat: 'see', photo: T + 'deal-spa.webp', chip: { en: '฿2,250', th: '฿2,250' } },
-  { id: 'nakhon', cat: 'see', photo: T + 'deal-nakhon.webp', chip: { en: 'Weekday code', th: 'โค้ดวันธรรมดา' } },
+  { id: 'nakhon', cat: 'see', photo: T + 'deal-nakhon.webp', chip: { en: 'Weekday code', th: 'โค้ดวันธรรมดา' }, title: { en: 'Nakhon Spa, EmSphere', th: 'Nakhon Spa เอ็มสเฟียร์' } },
   { id: 'mrt', cat: 'around', photo: T + 'mrt.webp', chip: { en: 'Tap and go', th: 'แตะแล้วไป' }, title: { en: 'Bank card on the MRT', th: 'แตะบัตรขึ้น MRT' } },
   { id: 'grab', cat: 'around', photo: T + 'deal-grab.webp', chip: { en: 'Up to ฿45 off', th: 'ลดสูงสุด ฿45' } },
-  { id: 'bolt', cat: 'around', photo: T + 'deal-bolt.webp', chip: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' } },
-  { id: 'pattaya', cat: 'around', photo: T + 'deal-pattaya.webp', chip: { en: 'from ฿1,000', th: 'เริ่ม ฿1,000' } },
+  { id: 'bolt', cat: 'around', photo: T + 'bkk-sukhumvit-night.webp', chip: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' } },
+  { id: 'pattaya', cat: 'around', photo: T + 'deal-pattaya.webp', chip: { en: 'Fixed fare', th: 'ราคาเหมา' } },
   { id: 'bags', cat: 'leave', photo: T + 'radicalstorage.webp', chip: { en: 'Short stay', th: 'ฝากสั้น' } },
   { id: 'ride', cat: 'leave', photo: T + 'deal-ride.webp', chip: { en: 'Fixed price', th: 'ราคาคงที่' } },
 ];
@@ -85,26 +85,25 @@ export const HEROES: Hero[] = [
   { id: 'spa', photo: T + 'deal-spa.webp', badge: { en: 'Free ฿440 ampoule', th: 'แถมแอมพูล ฿440' },
     title: { en: 'Facial and foot massage', th: 'ทรีตเมนต์หน้าและนวดเท้า' }, old: { en: '฿2,475', th: '฿2,475' }, now: { en: '฿2,250', th: '฿2,250' },
     src: { en: 'Let’s Relax Spa · until 31 Jan 2027', th: 'Let’s Relax Spa · ถึง 31 ม.ค. 2027' } },
-  { id: 'buffet', photo: T + 'deal-buffet.webp', badge: { en: 'Book for two', th: 'จอง 2 ท่าน' },
+  { id: 'buffet', photo: T + 'bkk-rooftop.webp', badge: { en: 'Book for two', th: 'จอง 2 ท่าน' },
     title: { en: 'Hotel breakfast buffet', th: 'บุฟเฟ่ต์เช้าโรงแรม' }, old: { en: '฿1,700', th: '฿1,700' }, now: { en: 'about ฿850 each', th: 'ประมาณ ฿850 ต่อคน' },
     src: { en: 'Hungry Hub · book for two', th: 'Hungry Hub · จอง 2 ท่าน' } },
   { id: 'pass', photo: T + 'tagthai-hero.webp', badge: { en: '5 spots in 3 days', th: '5 ที่ใน 3 วัน' },
-    title: { en: 'Bangkok Pass', th: 'Bangkok Pass' }, now: { en: 'from ฿2,590', th: 'เริ่ม ฿2,590' },
+    title: { en: 'Bangkok Pass', th: 'บัตรเที่ยวกรุงเทพฯ' }, now: { en: 'from ฿2,590', th: 'เริ่ม ฿2,590' },
     src: { en: 'TAGTHAi', th: 'TAGTHAi' } },
-  { id: 'bolt', photo: T + 'deal-bolt.webp', badge: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' },
+  { id: 'bolt', photo: T + 'bkk-sukhumvit-night.webp', badge: { en: 'Up to ฿75 off', th: 'ลดสูงสุด ฿75' },
     title: { en: 'Your first Bolt ride', th: 'เที่ยวแรกกับ Bolt' }, now: { en: 'up to ฿75 off', th: 'ลดสูงสุด ฿75' },
     src: { en: 'Bolt · new accounts', th: 'Bolt · บัญชีใหม่' } },
 ];
 
 /** Locals' pick: which deal a real Reel's place belongs with. Only places that truly fit; any other Reel is not shown. */
 export const PICK_FOR: { re: RegExp; tile: string }[] = [{ re: /arun|chao ?phraya|riverside/i, tile: 'todo' }];
-/** Hazy-day "Indoor picks": members' Reels at indoor places (malls, galleries, museums, cafés). */
-export const INDOOR_RE = /mall|museum|gallery|bacc|art ?cent|caf[eé]|iconsiam|paragon|emquartier|emporium|centralworld|central ?world|terminal ?21|river ?city|samyan|one ?bangkok|gaysorn/i;
-/** TEST SITE ONLY sample indoor picks (the app's own place photos), shown only when testHost() and no real Reel fits. */
-export const SAMPLE_INDOOR: { id: string; photo: string; name: Lt }[] = [
-  { id: 'bacc', photo: 'media/places/bacc.jpg', name: { en: 'BACC art centre', th: 'หอศิลป์ BACC' } },
-  { id: 'river-city', photo: 'media/places/river-city-bangkok.jpg', name: { en: 'River City Bangkok', th: 'ริเวอร์ซิตี้ แบงค็อก' } },
-  { id: 'emquartier', photo: 'media/places/emquartier.jpg', name: { en: 'EmQuartier', th: 'เอ็มควอเทียร์' } },
+/** Hazy-day indoor ideas (4 Dec, audit A1/A2): real indoor places with the app's own place photos, never a member's Reel poster.
+ *  Shown only when the air is over Thailand's limit; each opens the place in Google Maps. */
+export const INDOOR_PLACES: { id: string; photo: string; name: Lt; maps: string }[] = [
+  { id: 'bacc', photo: 'media/places/bacc.jpg', name: { en: 'BACC art centre', th: 'หอศิลป์ BACC' }, maps: 'Bangkok Art and Culture Centre' },
+  { id: 'river-city', photo: 'media/places/river-city-bangkok.jpg', name: { en: 'River City Bangkok', th: 'ริเวอร์ซิตี้ แบงค็อก' }, maps: 'River City Bangkok' },
+  { id: 'emquartier', photo: 'media/places/emquartier.jpg', name: { en: 'EmQuartier', th: 'เอ็มควอเทียร์' }, maps: 'EmQuartier Bangkok' },
 ];
 export interface Pick { post_id: string; first_name: string; caption: string; place_en: string; poster_path: string | null }
 export const cleanName = (s: string): string => (s || '').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/)[0] || '';
@@ -125,17 +124,15 @@ export const PHOTO_CREDITS: { id: string; who: string; lic: string; url: string 
   { id: 'money', who: "Chainwit.", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:ATM_machines_in_Siam_Paragon.jpg" },
   { id: 'todo', who: "Fabio Achilli from Milano, Italy", lic: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok,_Chao_Phraya_Express_Boat_(6223055781).jpg" },
   { id: 'kkday', who: "No(0)GoodNamesLeft", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:(02g)_Damnoen_Saduak_Floating_Market_(NgnL)-07549.jpg" },
-  { id: 'buffet', who: "Kim", lic: "CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Breakfast_buffet_Marriott_Hotel_Lima_05.jpg" },
   { id: 'spa', who: "Tara Angkor Hotel", lic: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Classical_Thai_Massage_at_Tara_Angkor_Hotel_(5918685202).jpg" },
   { id: 'nakhon', who: "Dharmadana", lic: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Emsphere_21-12-2023_(1).jpg" },
   { id: 'grab', who: "Chainwit.", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Grab_Delivery_Driver_on_Bangkok_Road.jpg" },
-  { id: 'bolt', who: "Андрей Романенко", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Bolt_taxi_in_Riga.jpg" },
+  { id: 'bolt', who: "Adam Jones", lic: "CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Night_Scene_along_Sukhumvit_Road.jpg" },
   { id: 'pattaya', who: "Vyacheslav Argenberg", lic: "CC BY 4.0", url: "https://commons.wikimedia.org/wiki/File:Pattaya_Beach,_Trees,_Thailand.jpg" },
   { id: 'mrt', who: "Phornlert.gp", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:MRT_BLUE_LINE_EMU-BLE.jpg" },
   { id: 'ev-gaysorn', who: "Wpcpey", lic: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Gaysorn_Atrium_Gallery_201801.jpg" },
   { id: 'ev-onebkk', who: "Magnamonkun", lic: "CC0", url: "https://commons.wikimedia.org/wiki/File:Parade_at_One_Bangkok-2024-11-23.jpg" },
   { id: 'ev-tree', who: "Jianhui67", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Christmas_Tree_outside_CentralWorld.jpg" },
-  { id: 'ev-pubs', who: "Ninara from Helsinki, Finland", lic: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:4Y1A0046_Bangkok_(32818284245).jpg" },
   { id: 'ev-countdown', who: "Nik Cyclist from Bangkok, Thailand", lic: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok_New_Year_2013_(8333497020).jpg" },
   { id: 'bkk-night', who: "Benh LIEU SONG", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Bangkok_Night_Wikimedia_Commons.jpg" },
   { id: 'ride', who: "Khaosaming", lic: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Suvarnabhumi_Airport_Terminal_Building_Departures_Level.jpg" },
@@ -146,6 +143,6 @@ export const PHOTO_CREDITS: { id: string; who: string; lic: string; url: string 
 export const MONEY: { id: string; photo: string; title: Lt; chip: Lt; cta: Lt; direct: boolean }[] = [
   { id: 'esim', photo: T + 'airalo.webp', title: { en: 'Thailand eSIM', th: 'eSIM สำหรับไทย' }, chip: { en: 'from US$2.99', th: 'เริ่ม US$2.99' }, cta: { en: 'Get eSIM', th: 'รับ eSIM' }, direct: false },
   { id: 'pickup', photo: T + 'welcomepickups.webp', title: { en: 'Airport pickup', th: 'รถรับที่สนามบิน' }, chip: { en: 'Fixed price', th: 'ราคาคงที่' }, cta: { en: 'Book pickup', th: 'จองรถรับ' }, direct: true },
-  { id: 'pass', photo: T + 'tagthai-hero.webp', title: { en: 'Bangkok Pass', th: 'Bangkok Pass' }, chip: { en: 'from ฿2,590', th: 'เริ่ม ฿2,590' }, cta: { en: 'See pass', th: 'ดูพาส' }, direct: true },
+  { id: 'pass', photo: T + 'tagthai-hero.webp', title: { en: 'Bangkok Pass', th: 'บัตรเที่ยวกรุงเทพฯ' }, chip: { en: 'from ฿2,590', th: 'เริ่ม ฿2,590' }, cta: { en: 'See pass', th: 'ดูพาส' }, direct: true },
   { id: 'spa', photo: T + 'deal-spa.webp', title: { en: 'Facial + foot massage', th: 'ทรีตเมนต์หน้า + นวดเท้า' }, chip: { en: '฿2,250 + free ampoule', th: '฿2,250 แถมแอมพูล' }, cta: { en: 'See deal', th: 'ดูดีล' }, direct: false },
 ];

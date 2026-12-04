@@ -37,7 +37,7 @@ describe('Kring 6 Nov 2026 Locked Build (v8)', () => {
     expect(document.body.textContent).not.toContain('Rohan, 29');
     expect(await screen.findByText(/People appear here as they join/i)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Deals' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Treasure' }));
     expect(document.body.textContent).not.toContain('Nana Coffee Roasters');
     expect(document.getElementById('dealsHome')).toBeTruthy();   // 4 Dec: Deals tab = photo-first Deals home (replaces 'More deals coming soon')
     expect(document.body.textContent).not.toMatch(/\bSample\b/);   // no test-site sample rows in production mode
@@ -45,7 +45,7 @@ describe('Kring 6 Nov 2026 Locked Build (v8)', () => {
 
   it('17 Nov: a browser refresh keeps the tab', () => {
     const first = render(<KringAppV8 />);
-    fireEvent.click(screen.getByRole('button', { name: 'Deals' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Treasure' }));
     first.unmount();   // = refresh
     render(<KringAppV8 />);
     expect(document.querySelector('[data-tab="deals"]')?.getAttribute('aria-current')).toBe('page');
@@ -59,11 +59,11 @@ describe('Kring 6 Nov 2026 Locked Build (v8)', () => {
     expect(window.location.search).toBe('?src=pwa');
   });
 
-  it('renders 4-tab dock (Feed, People, Deals, Me) and shows chat bubble on Feed & People only (NOT on Deals)', () => {
+  it('renders 4-tab dock (Feed, People, Treasure, Me) and shows chat bubble on Feed & People only (NOT on Treasure)', () => {
     render(<KringAppV8 />);
     expect(screen.getByRole('button', { name: 'Feed' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'People' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Deals' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Treasure' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Me' })).toBeTruthy();
 
     // Chat bubble present on Feed
@@ -74,7 +74,7 @@ describe('Kring 6 Nov 2026 Locked Build (v8)', () => {
     expect(screen.getByLabelText('Messages')).toBeTruthy();
 
     // Switch to Deals -> chat bubble MUST NOT be present
-    fireEvent.click(screen.getByRole('button', { name: 'Deals' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Treasure' }));
     expect(screen.queryByLabelText('Messages')).toBeNull();
   });
 
@@ -119,7 +119,7 @@ describe('Kring 6 Nov 2026 Locked Build (v8)', () => {
     expect(document.getElementById('readyCard')).toBeNull();
 
     // Go to Deals and claim hero deal
-    fireEvent.click(screen.getByRole('button', { name: 'Deals' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Treasure' }));
     await waitFor(() => expect(document.getElementById('heroClaim')).toBeTruthy());
     const heroClaim = document.getElementById('heroClaim')!;
     fireEvent.click(heroClaim);
@@ -234,7 +234,7 @@ describe('Kring 6 Nov 2026 Locked Build (v8)', () => {
       'Fah', 'Rohan', 'Ton,', 'Nam,', 'Pim', 'Nana', 'Porcupine', 'Thong Smith', 'Peace Oriental',
       'Warehouse 30', 'Mumbai', 'Bangkok Explorer', '฿140', 'claimed today', 'KR-4821', '6 new',
     ];
-    for (const tabName of ['Feed', 'People', 'Deals', 'Me']) {
+    for (const tabName of ['Feed', 'People', 'Treasure', 'Me']) {
       fireEvent.click(screen.getByRole('button', { name: tabName }));
       await act(async () => {});
       const text = document.body.textContent || '';

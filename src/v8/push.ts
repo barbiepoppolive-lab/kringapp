@@ -191,7 +191,8 @@ export function parsePushLink(url: string): PushLink | null {
   try { u = new URL(url, 'https://kringapp.com'); } catch { return null; }
   if (u.origin !== 'https://kringapp.com' || !u.pathname.startsWith('/app')) return null;
   const out: PushLink = {};
-  const t = u.searchParams.get('tab');
+  const t0 = u.searchParams.get('tab');
+  const t = t0 === 'treasure' ? 'deals' : t0;   // 4 Dec: Deals is called Treasure now; both links open it
   if (t && ['feed', 'people', 'deals', 'me'].includes(t)) out.tab = t as PushLink['tab'];
   if (u.searchParams.get('open') === 'rewards') out.rewards = true;
   if (u.searchParams.get('open') === 'ranking') out.ranking = true;   // rules v3: Sunday countdown → the boards

@@ -14,8 +14,8 @@ type Tx = (en: string) => string;
 type Phase = 'loading' | 'signin' | 'ready' | 'used' | 'expired' | 'error' | 'far';
 
 const ERR_TEXT: Record<string, [string, string]> = {
-  NO_VENUE: ['We can’t find this place', 'Ask the staff for the Kring stand, or open Deals'],
-  NO_TREAT: ['No treat here right now', 'This place has paused its treat. Check Deals for others nearby'],
+  NO_VENUE: ['We can’t find this place', 'Ask the staff for the Kring stand, or open Treasure'],
+  NO_TREAT: ['No treat here right now', 'This place has paused its treat. Check Treasure for others nearby'],
   DAILY_CAP: ['Today’s treats are all used', 'This place has reached its daily limit. Try again tomorrow'],
   SOLD_OUT: ['Today’s treats are all used', 'This place has reached its daily limit. Try again tomorrow'],
   USED_TODAY: ['Already used today', 'One treat per person per place each day. See you tomorrow'],
@@ -212,7 +212,7 @@ export function V5TicketSheet(props: { L: Tx; lang: string; slug: string; src: s
           <div className="ktk-big">{err === 'USED_TODAY' ? '✅' : '🙏'}</div>
           <p className="ktk-msg" id="tkErr" data-code={err}>{L((ERR_TEXT[err] || ['Something went wrong', 'Please try again'])[0])}</p>
           <small className="ktk-sub">{L((ERR_TEXT[err] || ['Something went wrong', 'Please try again'])[1])}</small>
-          <button type="button" className="ktk-ghost" onClick={props.onDeals}>{L('See other deals')}</button>
+          <button type="button" className="ktk-ghost" onClick={props.onDeals}>{L('Open Treasure')}</button>
         </div>
       )}
     </div>
