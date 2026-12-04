@@ -2352,7 +2352,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const pplLangs = useMemo(() => {
     const n = new Map<string, number>();
     for (const p of pplSrc) for (const c of p.langCodes || []) { const k = langCode(c); if (k) n.set(k, (n.get(k) || 0) + 1); }
-    return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, 10);
+    // 5 Dec (Android QA #18): the main languages are always offered, even before the list has loaded or with a narrow filter
+    const got = [...n.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    for (const k of ['TH', 'EN', 'ZH', 'JA', 'KO']) { const c = langCode(k); if (c && !got.includes(c)) got.push(c); }
+    return got.slice(0, 10);
   }, [pplSrc]);
   const pplInts = useMemo(() => {
     const n = new Map<string, number>();
