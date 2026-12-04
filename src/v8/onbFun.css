@@ -33,3 +33,11 @@
 .jf-flash { position: fixed; inset: 0; z-index: 200; background: #fff; opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .jf-flash { animation: jfFlash .5s ease-out; } @keyframes jfFlash { 0% { opacity: .85; } 100% { opacity: 0; } } }
 .jf-mint { padding: 0 16px; }
+
+/* 4 Dec 17:27 (founder): one consent line, with "rules" / "policies" links */
+.jf-rp a { color: inherit; text-decoration: underline; text-underline-offset: 2px; font-weight: 800; }
+/* card step: photo first. The Add photo spot breathes gently once a name is in; the button waits, greyed */
+.v8-app-root .kx-mint-card .kx-addph.jf-pulse .pl { animation: jf-pulse 1.8s ease-in-out infinite; }
+@keyframes jf-pulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(255, 79, 216, .18), 0 8px 28px rgba(255, 79, 216, .45); transform: scale(1); } 50% { box-shadow: 0 0 0 16px rgba(255, 79, 216, .30), 0 8px 28px rgba(255, 79, 216, .55); transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .kx-mint-card .kx-addph.jf-pulse .pl { animation: none; box-shadow: 0 0 0 4px rgba(216, 180, 119, .6); } }
+.v8-app-root .kx-btn.jf-wait:disabled { opacity: 1; background: rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .62); box-shadow: none; cursor: not-allowed; }

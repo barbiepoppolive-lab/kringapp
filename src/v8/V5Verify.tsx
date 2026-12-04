@@ -20,7 +20,7 @@ import { lineExternal, targetUrl } from './escape';
 import type { V5FaceDecision } from './v5Live';
 import { CamFixCarousel, FaceDoneScreen, OpenInBrowserGuide, guideApp } from './faceGuides';
 import './verify.css';
-import { JoinSteps, funTx, funLangOf, inJoinFlow } from './onbFun';
+import { JoinSteps, funTx, funLangOf, inJoinFlow, RulesPolicyText } from './onbFun';
 
 type Tx = (en: string) => string;
 // TEST COPY only: no card photo needed, the scan stands in for it (lets the founder test the scan in one tap)
@@ -515,7 +515,7 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
           </details>
           <label className="kfv2-agree">
             <input type="checkbox" id="verifyAgree" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-            <span>{L('I agree that Kring uses my face this way')}</span>
+            <RulesPolicyText lang={funLangOf(L)} />
           </label>
           <button type="button" className="kfv2-cta" id="verifyStart" disabled={!agree} onClick={() => { saveConsent(); void start(); }}>{L('Agree and start')}</button>
           {/* 0111: a clear second choice; skipping never blocks anything (only a prize claim asks again) */}

@@ -21,7 +21,7 @@ import { bcbpFirstName, whoToSave, type TravellerState2 } from './travellerLogic
 import { onbV2 } from './onbV2';
 import { peekTravellerProof } from './V5Traveller';
 import { BIO_MAX, BIO_MSG, bioProblem } from './bioRules';
-import { JoinSteps, FunLine, cardLine } from './onbFun';
+import { JoinSteps, FunLine, cardLine, funTx } from './onbFun';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -266,6 +266,7 @@ export function V5MintSheet(props: {
   }, []);
   const errText = (e: unknown) => { const [k, a] = v5ErrText(typeof e === 'string' ? e : v5ErrCode(e)); return a !== undefined ? Lf(k, a) : L(k); };
   const shownPhoto = photo || card?.photo || '';
+  const needPhoto = isNew && !photo;   // 4 Dec (founder): photo first, then Create card
   const pick = async (f?: File | null) => {
     if (!f) return;
     setChecking(true);
@@ -490,7 +491,7 @@ export function V5MintSheet(props: {
           ) : null} />
         {/* 16 Nov (founder): an empty card shows a big + with "Add photo" right on the card */}
         {!shownPhoto && !checking ? (
-          <label className="kx-addph" id="kxAddPhoto">
+          <label className={`kx-addph${isNew && name.trim() ? ' jf-pulse' : ''}`} id="kxAddPhoto">
             <span className="pl" aria-hidden="true">+</span>
             <b>{L('Add photo')}</b>
             <input type="file" accept="image/*" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} />
@@ -586,8 +587,9 @@ export function V5MintSheet(props: {
       <div className="kx-cta">
         {isNew ? <p className="ob-cardprize" id="obCardPrize">{ob.cardPrize}</p> : null}
         {/* audit P2-4: while the photo is being checked the button is greyed and says so (a tap used to be silently ignored) */}
-        <button type="button" className="kx-btn" id="v5SaveCard" disabled={busy || checking} aria-busy={checking || busy} onClick={() => void save()}>
-          {busy ? L('Saving…') : checking ? L('Checking photo…') : isNew ? (props.greet ? ob.createHi : ob.create) : L('Save my card')}
+        {/* 4 Dec 17:27 (founder): photo first. On a new card the button stays greyed ("Add your photo first") until a photo is in */}
+        <button type="button" className={`kx-btn${needPhoto ? ' jf-wait' : ''}`} id="v5SaveCard" disabled={busy || checking || needPhoto} aria-busy={checking || busy} onClick={() => void save()}>
+          {busy ? L('Saving…') : checking ? L('Checking photo…') : needPhoto ? funTx(props.uiLang === 'th' ? 'th' : 'en').photoFirst : isNew ? (props.greet ? ob.createHi : ob.create) : L('Save my card')}
         </button>
       </div>
       {link && <LinkSheet L={L} kind={link} value={link === 'ig' ? ig : tt} onSave={(h) => saveHandle(link, h)} onClose={() => setLink(null)} />}

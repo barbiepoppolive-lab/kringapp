@@ -11,12 +11,12 @@ type Tx = (en: string) => string;
 const W = {
   en: { steps: ['Join', 'Card', 'Face', 'Say hi'], left: (n: number) => (n <= 1 ? 'Last step, then you’re in' : `${n} quick steps and you’re in`), prize: 'Win up to ฿1,600 a week',
     signin: 'Quicker than one BTS stop 🚆', code: 'Your code is on its way, faster than a motorbike taxi 🛵',
-    name0: 'What do your Bangkok friends call you?', name1: (n: string) => `Nice to meet you, ${n} 👋 Now a photo with your smile`, name2: (n: string) => `Looking good, ${n}. Your card is ready to shine ✨`,
-    face: 'Smile, you’re about to be verified 📸', hi: (n: string) => `${n} is one tap away 👋`, inH: 'You’re in! 🎉' },
+    name0: 'What do your Bangkok friends call you?', name1: (n: string) => `Nice to meet you, ${n} 👋 Now add your photo first`, name2: (n: string) => `Looking good, ${n}. Your card is ready to shine ✨`,
+    face: 'Smile, you’re about to be verified 📸', hi: (n: string) => `${n} is one tap away 👋`, inH: 'You’re in! 🎉', photoFirst: 'Add your photo first' },
   th: { steps: ['สมัคร', 'การ์ด', 'ใบหน้า', 'ทักทาย'], left: (n: number) => (n <= 1 ? 'ขั้นสุดท้ายแล้ว เดี๋ยวก็เข้าได้' : `อีก ${n} ขั้นสั้นๆ ก็เข้าได้แล้ว`), prize: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
     signin: 'เร็วกว่านั่งบีทีเอสหนึ่งสถานี 🚆', code: 'โค้ดกำลังซิ่งไปหา เร็วกว่าวินมอไซค์ 🛵',
-    name0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 ขอรูปที่เห็นรอยยิ้มหน่อย`, name2: (n: string) => `ดูดีมาก ${n} การ์ดพร้อมเฉิดฉายแล้ว ✨`,
-    face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉' },
+    name0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 เพิ่มรูปของคุณก่อนเลย`, name2: (n: string) => `ดูดีมาก ${n} การ์ดพร้อมเฉิดฉายแล้ว ✨`,
+    face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉', photoFirst: 'เพิ่มรูปของคุณก่อน' },
 };
 export type FunTx = typeof W.en;
 export const funTx = (lang: string): FunTx => (lang === 'th' ? W.th : W.en);
@@ -36,6 +36,19 @@ export function JoinSteps(p: { lang: string; at: 0 | 1 | 2 | 3; id?: string }) {
       <p className="jf-left"><b>{t.left(4 - p.at)}</b><span>{t.prize}</span></p>
     </div>
   );
+}
+
+/** 4 Dec 17:27 (founder): ONE consent line in sign-up instead of "I agree that Kring uses my face this way" / "Use my selfie to confirm
+ *  I'm real". "rules" opens /rules/, "policies" opens /privacy.html (which says the face check uses a selfie to confirm one real person
+ *  per account). Same place, still required where the old tick was. */
+export const RULES_URL = '/rules/';
+export const POLICIES_URL = '/privacy.html';
+export function RulesPolicyText(p: { lang: string }) {
+  const a = (href: string, text: string, id: string) => (
+    <a href={href} id={id} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{text}</a>);
+  return p.lang === 'th'
+    ? <span lang="th" className="jf-rp">ฉันยอมรับ{a(RULES_URL, 'กติกา', 'rpRules')}และ{a(POLICIES_URL, 'นโยบาย', 'rpPolicies')}ของ Kring</span>
+    : <span lang="en" className="jf-rp">I agree to Kring’s {a(RULES_URL, 'rules', 'rpRules')} and {a(POLICIES_URL, 'policies', 'rpPolicies')}</span>;
 }
 
 /** One playful line (sign-in, code, card, face, say hi). */

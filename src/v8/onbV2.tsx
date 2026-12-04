@@ -9,7 +9,7 @@
  */
 import { useState } from 'react';
 import './onbV2.css';
-import { JoinSteps, FunLine, funTx } from './onbFun';
+import { JoinSteps, FunLine, funTx, RulesPolicyText } from './onbFun';
 
 const EN = {
   sentH: 'Hello sent to {0} 👋',
@@ -161,19 +161,19 @@ export function FirstHelloSheet(p: { lang: string; L: Tx; name: string; photo: s
             </details>
           </>
         )}
-        <FhGo t={t} verified={p.verified} busy={p.busy} L={p.L} onGo={p.onGo} aws={p.aws !== false} />
+        <FhGo t={t} lang={p.lang === 'th' ? 'th' : 'en'} verified={p.verified} busy={p.busy} L={p.L} onGo={p.onGo} aws={p.aws !== false} />
         <button type="button" className="fh-later" id="fhLater" onClick={p.onLater}>{t.hiLater}</button>
         <p className="fh-prize">{t.prize}</p>
       </div>
     </div>
   );
 }
-function FhGo(p: { t: D; verified: boolean; busy?: boolean; L: Tx; onGo: () => void; aws: boolean }) {
+function FhGo(p: { t: D; lang: string; verified: boolean; busy?: boolean; L: Tx; onGo: () => void; aws: boolean }) {
   const [agree, setAgree] = useState(false);
   if (p.verified) return <button type="button" className="fh-go" id="fhGo" disabled={p.busy} onClick={p.onGo}>{p.t.hiGoV}</button>;
   return (
     <>
-      <label className="fh-agree"><input type="checkbox" id="fhAgree" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>{p.t.hiTick}</span></label>
+      <label className="fh-agree"><input type="checkbox" id="fhAgree" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><RulesPolicyText lang={p.lang} /></label>
       <button type="button" className="fh-go" id="fhGo" disabled={!agree || p.busy} onClick={() => { saveFaceConsent(p.aws); p.onGo(); }}>{p.t.hiGo}</button>
     </>
   );

@@ -18,7 +18,7 @@ import { CamFixCarousel, FaceDoneScreen, OpenInBrowserGuide, guideApp } from './
 import type { VerifyMode } from './V5Verify';
 import './verify.css';
 import './verifyAws.css';
-import { JoinSteps, funTx, funLangOf, inJoinFlow } from './onbFun';
+import { JoinSteps, funTx, funLangOf, inJoinFlow, RulesPolicyText } from './onbFun';
 
 type Tx = (en: string) => string;
 type Stage = 'needphoto' | 'intro' | 'camera' | 'sending' | 'pass' | 'review' | 'retry' | 'limit' | 'error' | 'refused' | 'recover' | 'checking';
@@ -303,7 +303,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
           </details>
           <label className="kfv2-agree">
             <input type="checkbox" id="verifyAgree" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-            <span>{L('I agree that Kring uses my face this way')}</span>
+            <RulesPolicyText lang={funLangOf(L)} />
           </label>
           <button type="button" className="kfv2-cta" id="verifyStart" disabled={!agree} onClick={() => { saveConsent(); void start(); }}>{L('Agree and start')}</button>
           <button type="button" className="kfv2-2nd" id="verifyLater" onClick={close}>{mode === 'claim' ? L('Not now') : L('Do it later')}</button>
