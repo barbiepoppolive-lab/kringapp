@@ -1593,6 +1593,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [v5Uid, setV5Uid] = useState<string>('');
   const inboxUidRef = useRef('');
   inboxUidRef.current = v5Uid;
+  // 5 Dec (iPhone QA #4 / Android QA #2, #3): a sign-in is stored on this phone → Me waits (grey shapes) for the session instead of
+  // showing the visitor card; with no signal the member stays signed in (offline line) and Kring reconnects by itself
+  const [hadStoredSession] = useState<boolean>(() => { try { return !!localStorage.getItem(v5AuthKey()); } catch { return false; } });
+  const [meOffline, setMeOffline] = useState(false);
   const [deepPersonId, setDeepPersonId] = useState<string>('');
   const [v5Card, setV5Card] = useState<V5Card | null>(null);
   // ── six-step profile builder (25 Nov): which steps are done (kr8_member_coach), the flow itself, and the re-prompt ──
@@ -1718,6 +1722,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         if (next) { draftDoneRef.current = true; void clearSignInDraft(); setTimeout(() => next(), 60); }
       }
     } catch (e) {
+      // 5 Dec (Android QA #3): no signal → keep the member signed in on screen and retry when the phone is back online
+      if ((typeof navigator !== 'undefined' && navigator.onLine === false) || v5ErrCode(e) === 'OFFLINE' || v5ErrCode(e) === 'NETWORK') { setMeOffline(true); return; }
       showToast(v5Msg(e));
     }
   };
@@ -1938,7 +1944,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       const s0 = await v5Session().catch(() => null);
       if (cancelled) return;
       v5LastUid.current = s0?.user?.id || '';
-      await v5ApplySession(s0?.user?.id || null);
+      if (!s0 && hadStoredSession && typeof navigator !== 'undefined' && navigator.onLine === false) setMeOffline(true);   // 5 Dec: offline start, session kept
+      else await v5ApplySession(s0?.user?.id || null);
       setV5AuthReady(true);
       // Recruiter / invite link (?ref=… or ?join=1) and not signed in: open the join sheet straight away, LINE first (13 Nov funnel fix)
       try {
@@ -3455,6 +3462,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useBackLayer(!!kxCeleb, () => setKxCeleb(null));
   useBackLayer(placeSearchOpen, () => setPlaceSearchOpen(false));
   useBackLayer(shareWin, () => setShareWin(false));
+  // 5 Dec (Android QA #4): phone Back on Today's tasks (and these small sheets) closes the sheet, never Kring itself
+  useBackLayer(meTasks, () => setMeTasks(false));
+  useBackLayer(!!faceIntro, () => setFaceIntro(null));
+  useBackLayer(pplAsk, () => setPplAsk(false));
+  useBackLayer(lastWeekOpen, () => setLastWeekOpen(false));
   // 4 Dec: the full-screen player (profile, New in Bangkok, ranking, saved) shows the comment icon too; its counts / off state load here
   useEffect(() => {
     if (!live || !goPlayer) return undefined;
@@ -4099,8 +4111,25 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const standRef = useRef(standInit);
   const [v5AuthReady, setV5AuthReady] = useState(false);
   // 5 Dec (iPhone QA #4): a sign-in is stored on this phone → Me waits (grey shapes) for the session instead of showing the visitor card
-  const [hadStoredSession] = useState<boolean>(() => { try { return !!localStorage.getItem(v5AuthKey()); } catch { return false; } });
-  const meBoot = live && !adminView && hadStoredSession && !v5AuthReady;
+  const meBoot = live && !adminView && hadStoredSession && !signedIn && (!v5AuthReady || meOffline);
+  useEffect(() => {   // 5 Dec (Android QA #3): back online / back on screen → read the session again, no Try again tap needed
+    if (!meOffline || !live) return undefined;
+    let busy = false;
+    const again = async () => {
+      if (busy || (typeof navigator !== 'undefined' && navigator.onLine === false) || document.visibilityState === 'hidden') return;
+      busy = true;
+      try {
+        const s = await v5Session().catch(() => null);
+        if (!s && hadStoredSession && navigator.onLine === false) return;
+        setMeOffline(false);
+        v5LastUid.current = s?.user?.id || '';
+        await v5ApplySession(s?.user?.id || null);
+      } finally { busy = false; }
+    };
+    const t = window.setInterval(() => void again(), 15000);
+    window.addEventListener('online', again); document.addEventListener('visibilitychange', again);
+    return () => { window.clearInterval(t); window.removeEventListener('online', again); document.removeEventListener('visibilitychange', again); };
+  }, [meOffline, live]);   // eslint-disable-line react-hooks/exhaustive-deps
   // ── join prompt (25 Nov, test build): a signed-out visitor who opened a shared Reel sees one compact LINE / Google sheet after
   // ~3 s of watching, or on the first like / follow / swipe. Never blocks the Reel, ✕ closes it, at most once per visit. ──
   const jpCameRef = useRef<boolean>(cameFromSharedReel());
@@ -5381,7 +5410,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <NextStepCard step={nextStep} variant="pill" lang={lang} L={L} Lf={Lf} onGo={() => nextGo('feed')} onHide={nextHide} />
           ) : twinIn && tab === 'feed' && feedMode !== 'ask' && !sheet ? (
             <TwinInBar lang={lang} thumb={twinIn.twin?.thumb || null} onOpen={() => { activeThreadIdRef.current = twinIn.id; setActiveThreadId(twinIn.id); setSheet('thread'); }} />
-          ) : firstRun && fhT && !fhOpen && tab === 'feed' && feedMode !== 'ask' && !sheet ? (
+          ) : firstRun && fhT && !fhOpen && tab === 'feed' && !sheet ? (   /* 5 Dec: the hello reminder shows on Ask BKK too */
             <FirstHelloBar lang={lang} name={inviterShort(fhT.name)} photo={fhT.photo} onOpen={() => setFhOpen(true)} />
           ) : onbFeed && onb ? (
             /* m214: the first-visit steps take the ticker's place for the first 3 days (never together with a sheet).
@@ -5406,9 +5435,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               peek={feedItems.filter((f) => f.poster && !f.reelPending).map((f) => f.poster as string).filter((u, i, a) => a.indexOf(u) === i).slice(0, 5)} onTravel={() => setTravJoin(true)} onEscape={() => openEscape('signin')} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
-          ) : tab === 'feed' ? (
+          ) : tab === 'feed' ? (v5Uid ? (
+            /* 5 Dec (Thai onboarding test): signed in but the card isn't finished → finish it, never "Join free" again */
+            <div className="iwb" id="finishBar" lang={lang === 'th' ? 'th' : 'en'} onClick={(e) => e.stopPropagation()}>
+              <button type="button" className="iw-line" id="finishBarGo" onClick={() => setSheet('v5card')}>{lang === 'th' ? 'ทำการ์ดต่อ · อีกขั้นเดียว' : 'Finish your card · one step left'}</button>
+            </div>
+          ) : (
             <InviteBar lang={lang} inviter={ivInviter} onFallback={() => { setSignInNotice(''); setSheet('signin'); }} />
-          ) : null)}
+          )) : null)}
           {jpWhy && !ivMode && !signedIn && tab === 'feed' && feedMode !== 'ask' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}
@@ -6255,6 +6289,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <div className="m3-boot-hero"><i className="m3-sk ph" /><i className="m3-sk h1" /><i className="m3-sk sub" /><i className="m3-sk line" /></div>
               <div className="m3-stats"><div><b><i className="m3-sk" /></b></div><div><b><i className="m3-sk" /></b></div><div><b><i className="m3-sk" /></b></div></div>
               <div className="m3-next m3-skn"><i className="m3-sk wide" /></div>
+              {meOffline ? <p className="m3-offline" id="meOffline" role="status">{L('You’re offline · Kring reconnects by itself')}</p> : null}
             </div>
           ) : live && adminView && !v5Card ? (
             <AdminViewMe L={L} panelHref={adminPanelHref(appBasePath())} onRanking={() => setSheet('ranking')}

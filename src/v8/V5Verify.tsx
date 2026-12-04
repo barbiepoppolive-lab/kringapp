@@ -480,7 +480,7 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
               ? <><p id="verifyPhotoNote">{L('We’ll send this one photo to our team to check, then delete it.')}</p><button type="button" className="kfv2-cta" id="verifySnap" onClick={takeSelfie}>{L('Take selfie')}</button></>
               : photoNote && stage === 'checking'
                 ? <p id="verifyPhotoNote" role="status">{L('We’ll send this one photo to our team to check, then delete it.')}</p>
-                : <><p>{L('Checked on your phone · about 10 seconds')}</p><PrivacyLink L={L} /></>}
+                : <><p>{L('Quick face check · about 10 seconds')}</p><PrivacyLink L={L} /></>   /* 5 Dec: true in both paths (on the phone, or one selfie to the team) */}
           </div>
         </div>
       )}

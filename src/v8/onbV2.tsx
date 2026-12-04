@@ -9,7 +9,7 @@
  */
 import { useState } from 'react';
 import './onbV2.css';
-import { JoinSteps, FunLine, funTx, RulesPolicyText } from './onbFun';
+import { FunLine, funTx, RulesPolicyText } from './onbFun';
 
 const EN = {
   sentH: 'Hello sent to {0} 👋',
@@ -50,10 +50,10 @@ const TH: D = {
   hiH: 'ทักทาย {0}', hiP: 'เซลฟี่ 10 วินาที แล้วคำทักทายส่งทันที ทุกคนในกริ๊งเป็นคนจริง',
   hiGo: 'เซลฟี่แล้วทักเลย', hiGoV: 'ส่งคำทักทาย', hiLater: 'ไว้ทีหลัง', hiYour: 'คำทักทายของคุณ',
   sent: 'ส่งคำทักทายถึง {0} แล้ว · ส่วนใหญ่ตอบภายในไม่กี่ชั่วโมง',
-  queued: 'คำทักทายถึง {0} จะส่งทันทีที่ตรวจเสร็จครับ',
+  queued: 'คำทักทายถึง {0} จะส่งทันทีที่ตรวจเสร็จ',
   bar: 'ทักทาย {0} · ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
   travProof: '✈ บอร์ดดิ้งพาสพร้อมแล้ว · จะเพิ่มให้ตอนสร้างการ์ด', travTd: '✈ TDAC พร้อมแล้ว · จะส่งตอนสร้างการ์ด',
-  travOk: '✈ คุณเป็นนักท่องเที่ยวที่ยืนยันแล้ว · ไลก์นับ ×2', travPend: '✈ ส่ง TDAC แล้ว · จะตรวจภายใน 24 ชม. ครับ',
+  travOk: '✈ คุณเป็นนักท่องเที่ยวที่ยืนยันแล้ว · ไลก์นับ ×2', travPend: '✈ ส่ง TDAC แล้ว · จะตรวจภายใน 24 ชม.',
   hiTick: 'ยินยอมให้กริ๊งใช้เซลฟี่เพื่อยืนยันว่าเป็นคนจริง',
 };
 const ZH: D = {
@@ -133,7 +133,7 @@ export function FirstHelloSheet(p: { lang: string; L: Tx; name: string; photo: s
     <div className="fh-scrim" id="firstHello" role="dialog" aria-modal="true" aria-labelledby="fhH" lang={p.lang} onClick={p.onLater}>
       <div className="fh" onClick={(e) => e.stopPropagation()}>
         <i className="fh-grab" aria-hidden="true" />
-        <JoinSteps lang={p.lang === 'th' ? 'th' : 'en'} at={3} id="fhSteps" />
+        {/* 5 Dec (Thai onboarding test): no steps bar here; it marked "Face" done before the face check */}
         <div className="fh-who">
           {p.photo ? <img src={p.photo} alt="" /> : <span className="fh-ph" aria-hidden="true">{[...p.name][0] || '•'}</span>}
           {p.onBody

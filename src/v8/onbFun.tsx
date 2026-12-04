@@ -15,7 +15,7 @@ const W = {
     face: 'Smile, you’re about to be verified 📸', hi: (n: string) => `${n} is one tap away 👋`, inH: 'You’re in! 🎉', photoFirst: 'Add your photo first' },
   th: { steps: ['สมัคร', 'การ์ด', 'ใบหน้า', 'ทักทาย'], left: (n: number) => (n <= 1 ? 'ขั้นสุดท้ายแล้ว เดี๋ยวก็เข้าได้' : `อีก ${n} ขั้นสั้นๆ ก็เข้าได้แล้ว`), prize: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
     signin: 'เร็วกว่านั่งบีทีเอสหนึ่งสถานี 🚆', code: 'โค้ดกำลังซิ่งไปหา เร็วกว่าวินมอไซค์ 🛵',
-    name0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 เพิ่มรูปของคุณก่อนเลย`, name2: (n: string) => `ดูดีมาก ${n} การ์ดพร้อมเฉิดฉายแล้ว\u00a0✨`,
+    name0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 เพิ่มรูปของคุณก่อนเลย`, name2: (n: string) => `ปังมาก ${n} การ์ดพร้อมแล้ว\u00a0✨`,
     face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉', photoFirst: 'เพิ่มรูปของคุณก่อน' },
 };
 export type FunTx = typeof W.en;
@@ -66,8 +66,8 @@ export function cardLine(lang: string, name: string, hasPhoto: boolean): string 
  *  4 Dec (visual audit bug 6): it is the last sign-up screen now, not a toast on an empty photo: a calm card over the dimmed city with one
  *  clear next step (today's This or That, where your Bangkok twin is) and a quiet second way into the Reels. */
 const IN = {
-  en: { go: 'Play today’s This or That', feed: 'Watch Reels', next: 'Next: find your Bangkok twin' },
-  th: { go: 'เล่น อันนี้หรืออันนั้น ของวันนี้', feed: 'ดูรีล', next: 'ต่อไป: หาแฝดกรุงเทพฯ ของคุณ' },
+  en: { go: 'Play today’s This or That', feed: 'Watch Reels', next: 'Next: find your Kring twin' },
+  th: { go: 'เล่น อันนี้หรืออันนั้น ของวันนี้', feed: 'ดูรีล', next: 'ต่อไป: หาแฝดกริ๊งของคุณ' },
 };
 export function JoinedMoment(p: { lang: string; sent: string; prize: string; onTot?: () => void; onFeed?: () => void }) {
   const t = funTx(p.lang);

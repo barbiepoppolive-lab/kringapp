@@ -84,6 +84,11 @@ export function showChunkRetry(): void {
     btn.onclick = () => { try { sessionStorage.removeItem(CHUNK_RELOAD_KEY); } catch { /* blocked */ } location.reload(); };
     box.appendChild(msg); box.appendChild(btn);
     (document.body || document.documentElement).appendChild(box);
+    // 5 Dec (Android QA #3, no signal in the MRT): when the phone is back online (or Kring comes back to the screen online),
+    // reload by itself; the Try again button stays for anyone who taps first
+    const auto = () => { if (navigator.onLine === false || !document.getElementById(CHUNK_RETRY_ID)) return; try { sessionStorage.removeItem(CHUNK_RELOAD_KEY); } catch { /* blocked */ } location.reload(); };
+    window.addEventListener('online', () => setTimeout(auto, 800));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(auto, 800); });
   } catch { /* never throw from the guard */ }
 }
 

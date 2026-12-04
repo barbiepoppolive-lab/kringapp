@@ -33,3 +33,7 @@
 .v8-app-root .m3-boot .m3-sk.ph { width: 96px; height: 96px; border-radius: 50%; margin-bottom: 8px; }
 .v8-app-root .m3-boot .m3-sk.h1 { width: 46%; height: 26px; } .v8-app-root .m3-boot .m3-sk.sub { width: 34%; height: 14px; } .v8-app-root .m3-boot .m3-sk.line { width: 62%; height: 20px; margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .v8-app-root .m3-sk { animation: none; } }
+.v8-app-root .m3-offline { margin: 18px 20px 0; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.07); color: #D9D7E6; font: 500 .8125rem/1.4 var(--rv-f, system-ui); }
+
+/* iPhone #20 / Android #16: the visitor "Join free" bar (and "Finish your card") never sits on the Reel's name and caption */
+.v8-app-root:has(#inviteBar, #finishBar) #s-feed .slide .reel-meta, .v8-app-root:has(#inviteBar, #finishBar) #s-feed .slide.has-reel .rails { transform: translateY(-58px); }

@@ -197,7 +197,8 @@ export function kxWeekHook(w: { me: { rank: number; all_rank?: number; rings: nu
   const lineRow = w?.rows?.find((r) => (r.all_rank || r.rank) === paid);
   const toLine = rank && rank > paid ? (row?.to_line ?? (lineRow && me ? Math.max(1, lineRow.rings - me.rings + 1) : null)) : null;
   const flr = w?.floor ?? 25;
-  const needs = prize > 0 && me && me.rings < flr ? flr : null;
+  // 5 Dec (Android QA #7): the Rings STILL needed (floor − my Rings), the same number the board and Me say ("14 Rings to …"), never the floor itself
+  const needs = prize > 0 && me && me.rings < flr ? Math.max(1, Math.ceil(flr - me.rings)) : null;
   return { rank, prize, toLine, top: w?.prizes?.[0] || ladderTop || 0, needs, near: nearPrize(w, rank, prize, paid, flr) };
 }
 

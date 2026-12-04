@@ -229,7 +229,7 @@ export function InviteBar(p: { lang: string; inviter: Inviter; onFallback: () =>
       <button type="button" className="iw-line" id="iwbLine" disabled={busy} onClick={() => (lineOn ? void go('line') : p.onFallback())}>
         <Face inviter={p.inviter} cls="iwb-face" />{onbV2(p.lang).joinBar}
       </button>
-      <p className="iwb-s">{tx.pill(name)} · {tx.ok}</p>
+      <p className="iwb-s">{tx.pill(name)} · {tx.fine}</p>{/* 5 Dec: no "everyone is face-verified" claim (not true since open join) */}
     </div>
   );
 }

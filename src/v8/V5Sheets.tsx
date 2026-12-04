@@ -78,7 +78,7 @@ const otpSave = (email: string) => { try { localStorage.setItem(OTP_KEY, JSON.st
 const otpClear = () => { try { localStorage.removeItem(OTP_KEY); } catch { /* private */ } };
 const CODE_HELP: Record<string, { q: string; spam: string; resend: string; google: string; line: string; spamTip: string }> = {
   en: { q: 'Didn’t get the code?', spam: 'Check spam', resend: 'Resend', google: 'Use Google instead', line: 'Use LINE instead', spamTip: 'Look in Spam or Promotions for an email from Kring. It can take a minute.' },
-  th: { q: 'ไม่ได้รับโค้ด?', spam: 'เช็กอีเมลขยะ', resend: 'ส่งใหม่', google: 'ใช้ Google แทน', line: 'ใช้ LINE แทน', spamTip: 'ลองดูในอีเมลขยะหรือโปรโมชัน อีเมลจากกริ๊งอาจใช้เวลาสักนาทีครับ' },
+  th: { q: 'ไม่ได้รับรหัส?', spam: 'เช็กอีเมลขยะ', resend: 'ส่งใหม่', google: 'ใช้ Google แทน', line: 'ใช้ LINE แทน', spamTip: 'ลองดูในอีเมลขยะหรือโปรโมชัน อีเมลจากกริ๊งอาจใช้เวลาสักนาที' },
   zh: { q: '没收到验证码？', spam: '查看垃圾邮件', resend: '重新发送', google: '改用 Google', line: '改用 LINE', spamTip: '请在垃圾邮件或推广邮件中查找 Kring 的邮件，可能需要一分钟。' },
   hi: { q: 'कोड नहीं मिला?', spam: 'स्पैम देखें', resend: 'फिर से भेजें', google: 'Google इस्तेमाल करें', line: 'LINE इस्तेमाल करें', spamTip: 'Kring का ईमेल स्पैम या प्रमोशन में देखें। इसमें एक मिनट लग सकता है।' },
   ja: { q: 'コードが届かない？', spam: '迷惑メールを確認', resend: '再送信', google: 'Google を使う', line: 'LINE を使う', spamTip: '迷惑メールやプロモーションに Kring からのメールがないか確認してください。1分ほどかかることがあります。' },
@@ -249,11 +249,11 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
           <p style={smallStyle}>{Lf('Enter the 6-digit code we sent to {0}', email.trim())}</p>
           <input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" autoFocus maxLength={12} className="hi-box" id="v5Code" enterKeyHint="go" style={{ marginBottom: 8, letterSpacing: code ? 6 : 0 /* iPhone QA #12: Thai placeholder letters never pulled apart */, fontSize: 20, textAlign: 'center' }}
             value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 8)); setNotice(''); }}
-            onKeyDown={(e) => { if (e.key === 'Enter') verify(); }} placeholder={L('6-digit code')} aria-invalid={codeErr || undefined} aria-describedby={codeErr ? 'signinNotice' : undefined} />
+            onKeyDown={(e) => { if (e.key === 'Enter') verify(); }} placeholder="••••••" aria-label={L('6-digit code')} aria-invalid={codeErr || undefined} aria-describedby={codeErr ? 'signinNotice' : undefined} />
           {/* 4 Dec (visual audit bug 8): a wrong code is said right under the code box, not at the bottom of the sheet */}
           {codeErr ? <p id="signinNotice" className="si-err si-err-code" role="alert">{notice}</p> : null}
           <button type="button" className="primary-cta" id="v5Verify" disabled={busy} onClick={verify} style={{ marginBottom: 8 }}>
-            {props.lang === 'th' ? 'เข้าสู่ระบบ · กริ๊ง!' : L('Sign in')}
+            {props.lang === 'th' ? 'ยืนยันรหัส' : L('Sign in')}
           </button>
           {/* 4 Dec: one clear help line with three taps (spam tip · resend with the same 60 s wait · Google / LINE instead) */}
           <p className="ob-codehelp" id="v5CodeHelp">
