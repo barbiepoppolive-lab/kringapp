@@ -228,3 +228,27 @@ describe('Board V2: light for cheap Android', () => {
     expect(bx.match(/animation:/g)?.length ?? 0).toBe(1);
   });
 });
+
+describe('Board V2: ghost mode (founder 4 Dec)', () => {
+  it('a ghost sees the board but no "Not on the board yet · post a Reel" row, no Share & win line and no Post button; a member still sees them', async () => {
+    kx.kxRanking.mockResolvedValue(board(TOP8, { gap: gap({ state: 'off', rank: null, rings: 0 }), mine: { pending: 0, live: 0, no_place: 0 } }));
+    const g = render(<RankingPage L={en} Lf={enf} lang="en" myArea={null} myPhoto={null} myName="Ghost" myId="me" ghost
+      onBack={() => undefined} onPerson={() => undefined} onPost={() => undefined} onShare={() => undefined} onShareWin={() => undefined} />);
+    await waitFor(() => expect(document.querySelector('#kxPodium')).toBeTruthy());
+    expect(document.querySelector('#kxMeRow')).toBeNull();
+    expect(document.querySelector('#kxBoardCta')).toBeNull();
+    expect(document.querySelector('#kxShareWinOpen')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Not on the board yet/);
+    g.unmount();
+    render(<RankingPage L={en} Lf={enf} lang="en" myArea={null} myPhoto={null} myName="Ploy" myId="me"
+      onBack={() => undefined} onPerson={() => undefined} onPost={() => undefined} onShare={() => undefined} onShareWin={() => undefined} />);
+    await waitFor(() => expect(document.querySelector('#kxMeRow')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('#kxBoardCta')).toBeTruthy());
+  });
+
+  it('the app passes ghost mode into the leaderboard', () => {
+    const app = fs.readFileSync(path.join(__dirname, 'KringAppV8.tsx'), 'utf8');
+    const rp = app.slice(app.indexOf('<RankingPage '), app.indexOf('<RankingPage ') + 1600);
+    expect(rp).toMatch(/ghost=\{v5Ghost\}/);
+  });
+});

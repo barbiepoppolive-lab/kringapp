@@ -320,7 +320,10 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   /** r12: ⓘ opens the app's How to win sheet; the My prizes button on the header row */
   onHtw?: () => void; prizesSlot?: React.ReactNode;
   /** rules v3 (29 Nov): the Connectors tab's Invite a friend → the Bring your friends sheet */
-  onInviteFriend?: () => void }) {
+  onInviteFriend?: () => void;
+  /** 4 Dec (founder): ghost account (#117 via kringapp.com/ghost) is never on the board and cannot post: no "Not on the board yet · post a Reel"
+   *  row and no Post button, just the board */
+  ghost?: boolean }) {
   const { L, Lf, lang } = props;
   // 28 Nov: the last board this phone saw shows at once (same member, same open week); the fresh one replaces it a moment later
   const [data, setData] = useState<KxRanking | null>(() => kxBoardPeek(props.myId));
@@ -590,7 +593,7 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
         ) : <>
         {toast && rv ? <RingToast v={rv} lang={lang} pts={wr?.save ?? 3} who="Mint" act="save" /> : null}
         {toastMsg ? <p className="bx-toast" id="kxStoryToast" role="status" lang={lang === 'th' ? 'th' : 'en'}>{toastMsg}</p> : null}
-        {props.myId && data ? (
+        {props.ghost ? null : props.myId && data ? (
           <div className="bx-you" id="kxMeRow" data-state={own.key} role="button" tabIndex={0}
             onClick={() => { if (own.btn !== 'post' && own.key !== 'review') setMath(props.myId); }}
             onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && own.btn !== 'post') setMath(props.myId); }}>
@@ -611,18 +614,18 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
           // K-006 (18 Nov): keeps my row's place while the board loads, so the button does not jump up when it arrives (CLS)
           <div className="bx-you bx-you-wait" aria-hidden="true" />
         ) : null}
-        {props.onShareWin && props.myId && data ? (
+        {props.onShareWin && props.myId && data && !props.ghost ? (
           <button type="button" className="bx-swin" id="kxShareWinOpen" lang={lang === 'th' ? 'th' : 'en'} onClick={props.onShareWin}>
             <ShareIcon />{lang === 'th' ? 'แชร์ลุ้นริง' : 'Share & win Rings'} ›
           </button>
         ) : null}
-        <button type="button" className={`bx-cta${share ? ' share' : ' post'}`} id="kxBoardCta" data-act={share ? 'share' : 'post'} aria-busy={latest === undefined}
+        {props.ghost ? null : <button type="button" className={`bx-cta${share ? ' share' : ' post'}`} id="kxBoardCta" data-act={share ? 'share' : 'post'} aria-busy={latest === undefined}
           aria-haspopup={share && canStory ? 'dialog' : undefined}
           onPointerDown={() => { if (latest) { props.onShareDown?.(latest); if (canStory) void makeStory(); } }}
           onClick={() => { if (latest) { if (canStory) setShareOpen(true); else props.onShare(latest); } else if (latest === null) props.onPost(); }}>
           <span className="ic">{share ? <ShareIcon /> : <PlusIcon />}</span>
           <span className="tx">{share ? C.share : postLabel}</span>
-        </button>
+        </button>}
               </>}
 </div>
       {math ? <MathSheet L={L} Lf={Lf} lang={lang} user={math} onClose={() => setMath(null)} onHow={() => { setMath(null); setHow(true); }}
