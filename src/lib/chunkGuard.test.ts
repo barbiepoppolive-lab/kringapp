@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHUNK_RELOAD_KEY, isChunkError, makeReloadOnce } from './chunkGuard';
+import { handleChunkError } from './chunkGuard';
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); } }; };
 
@@ -45,5 +46,20 @@ describe('stale chunk guard', () => {
     t += 1000;
     expect(throwing()).toBe(true);   // same page: already reloading, no second reload call
     expect(reloads).toBe(2);
+  });
+  it('4 Dec: a failure right after the automatic reload shows the Try again card once (no second reload)', () => {
+    let t = 2_000_000; let reloads = 0; let cards = 0; const s = mem();
+    const deps = { now: () => t, store: () => s, reload: () => { reloads++; }, giveUp: () => { cards++; } };
+    expect(makeReloadOnce(deps)()).toBe(true);
+    t += 3_000;
+    const after = makeReloadOnce(deps);   // the reloaded page
+    expect(after()).toBe(false);
+    expect(after()).toBe(false);
+    expect(reloads).toBe(1);
+    expect(cards).toBe(1);
+  });
+  it('handleChunkError ignores errors that are not chunk loads', () => {
+    expect(handleChunkError(new Error('Cannot read properties of undefined'))).toBe(false);
+    expect(handleChunkError(null)).toBe(false);
   });
 });
