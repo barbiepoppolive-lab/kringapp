@@ -705,6 +705,8 @@ export const v5Answer = (postId: string, body: string) => rpc<string>('kr8_answe
 
 // ─────────────── hellos + chat ───────────────
 export const v5Hello = (to: string, body: string) => rpc<string>('kr8_send_hello', { p_to: to, p_body: body });
+/** m299 (4 Dec): one-tap "Ask a local" about a deal's price: the question goes to 3 Thai locals as normal hellos. Not cached (a write). */
+export const v5AskLocalPrice = (deal: string, text: string) => rpcRaw<import('./askLocal').AskRes>('kr8_ask_local_price', { p_deal: deal, p_text: text });
 // ── 3 Dec (m285, founder variant C): "Reply to this Reel" ──
 export interface ReelReplyInfoRow { ok: boolean; reason?: string; replies_on?: boolean; left?: number; limit?: number; thread?: string | null; thread_mine?: boolean | null }
 /** before the sheet opens: replies on/off, new chats left today, an existing chat with the poster */
