@@ -35,6 +35,7 @@ export const TOT_FOLD_MS = 2000;
 
 /** 4 Dec (founder): members never see percentages or vote counts. Words from the real split instead:
  *  "with most of Bangkok" (my side clearly ahead), "a rare pick" (my side clearly behind), "Bangkok is split" (close). */
+const cap1 = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 export function totPickWord<T extends string>(th: boolean, mine: T, pct: (k: T) => number, keys: T[]): string {
   const m = pct(mine), others = keys.filter((k) => k !== mine).map(pct);
   const top = Math.max(0, ...others), low = Math.min(100, ...others);
@@ -63,10 +64,11 @@ export function TotHero(p: TotHeroProps) {
         onClick={() => setFolded(false)} data-tot-strip="1">
         <span className="toth-thumb" style={{ backgroundImage: `url('${p.imgs[chosen]}')` }} aria-hidden="true" />
         <span className="toth-st">
-          <b>{p.nums ? `${p.picked} · ${totPickWord<K>(p.th, chosen, p.pct, ['a', 'b'])}` : p.picked}</b>
+          <b>{p.picked}</b>
           {/* 24 Nov audit: folded, the count vanished and a quiet day looked finished. Under 10 votes the strip says
               how it stands; from 10 the percentage is on the line above, so the question comes back. */}
-          <small>{p.nums || !p.countLine ? p.q : p.countLine}</small>
+          {/* 4 Dec (founder): the split in words first (never %), so it is never the part cut off by the "…" */}
+          <small>{p.nums ? `${cap1(totPickWord<K>(p.th, chosen, p.pct, ['a', 'b']))} · ${p.q}` : p.countLine || p.q}</small>
         </span>
         <span className="toth-chev" aria-hidden="true">⌄</span>
       </button>
