@@ -1,6 +1,6 @@
 /* m296 traveller check: Kring blue + gold on the night background, the two choices drawn as boarding-pass stubs (no pink). */
 .v8-app-root .tc { --tc-bl: #737BFF; --tc-bl2: #2A55E0; --tc-gd: #D8B477; --tc-tx: #FFFFFF; --tc-mu: #A6A4B5; --tc-sf: #1A1B2C; --tc-ln: rgba(255,255,255,.14);
-  background: linear-gradient(180deg, rgba(11,10,18,.35) 0%, rgba(11,10,18,.55) 30%, rgba(11,10,18,.9) 55%, #0B0A12 72%), #0B0A12 url('/media/board/skyline.jpg') center top / 100% auto no-repeat;
+  background: linear-gradient(180deg, rgba(11,10,18,.35) 0%, rgba(11,10,18,.55) 30%, rgba(11,10,18,.9) 55%, #0B0A12 72%), #0B0A12 url('/app/media/board/skyline.jpg') center top / 100% auto no-repeat;
   color: var(--tc-tx); }
 .v8-app-root .tc-pre { position: fixed; z-index: 75; left: 0; right: 0; max-width: 480px; margin: 0 auto; }
 .v8-app-root .tc-hd h1 { font: 800 1rem var(--rv-f); }
@@ -65,7 +65,7 @@
 .v8-app-root .tc-local, .v8-app-root .tc-link { color: #A9AEFF; font-weight: 600; }
 /* v3b: the skyline fills the top of the page; the choice sits low on its fade, no empty band */
 .v8-app-root .kx-page.tc { display: flex; flex-direction: column;
-  background: linear-gradient(180deg, rgba(11,10,18,.25) 0%, rgba(11,10,18,.45) 38%, rgba(11,10,18,.92) 62%, #0B0A12 74%), #0B0A12 url('/media/board/skyline.jpg') center top / cover no-repeat; }
+  background: linear-gradient(180deg, rgba(11,10,18,.25) 0%, rgba(11,10,18,.45) 38%, rgba(11,10,18,.92) 62%, #0B0A12 74%), #0B0A12 url('/app/media/board/skyline.jpg') center top / cover no-repeat; }
 .v8-app-root .tc .tc-body { flex: 1 0 auto; justify-content: flex-end; padding-bottom: max(28px, env(safe-area-inset-bottom)); }
 .v8-app-root .tc .tc-h, .v8-app-root .tc .tc-h.sm { margin-top: 0; }
 .v8-app-root .tc .tc-state { flex: 1 0 auto; justify-content: flex-end; padding: 0 26px 24px; }
