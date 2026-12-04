@@ -236,5 +236,147 @@
  "best": [
   "esim",
   "airport"
- ]
+ ],
+ "titles": {
+  "esim-saily-7d": {
+   "en": "Thailand eSIM · 7 days",
+   "th": "eSIM ไทย 7 วัน"
+  },
+  "transfer-bkk-city-klook": {
+   "en": "Airport → Sukhumvit",
+   "th": "สนามบิน → สุขุมวิท"
+  },
+  "transfer-bkk-pattaya": {
+   "en": "Airport → Pattaya",
+   "th": "สนามบิน → พัทยา"
+  },
+  "transfer-bkk-huahin": {
+   "en": "Airport → Hua Hin",
+   "th": "สนามบิน → หัวหิน"
+  },
+  "day-khaoyai": {
+   "en": "Khao Yai day trip",
+   "th": "เขาใหญ่ 1 วัน"
+  },
+  "day-kanchanaburi": {
+   "en": "Erawan Falls + River Kwai",
+   "th": "เอราวัณ + สะพานแม่น้ำแคว"
+  },
+  "day-ayutthaya": {
+   "en": "Ayutthaya day trip",
+   "th": "อยุธยา 1 วัน"
+  },
+  "day-floating": {
+   "en": "Floating + train market",
+   "th": "ตลาดน้ำ + ตลาดร่มหุบ"
+  },
+  "cruise-meridian": {
+   "en": "River dinner cruise",
+   "th": "ล่องเรือดินเนอร์"
+  },
+  "cruise-princess": {
+   "en": "River dinner cruise",
+   "th": "ล่องเรือดินเนอร์"
+  },
+  "skywalk-sunset": {
+   "en": "SkyWalk at sunset",
+   "th": "สกายวอล์กยามเย็น"
+  },
+  "skywalk-day": {
+   "en": "Mahanakhon SkyWalk",
+   "th": "มหานคร สกายวอล์ก"
+  },
+  "onsen-letsrelax": {
+   "en": "Onsen in Thonglor",
+   "th": "ออนเซ็นทองหล่อ"
+  },
+  "river-hoho": {
+   "en": "River boat day pass",
+   "th": "เรือเจ้าพระยาทั้งวัน"
+  },
+  "pass-tagthai": {
+   "en": "Bangkok Pass",
+   "th": "บัตรเที่ยวกรุงเทพฯ"
+  },
+  "muaythai-rajadamnern": {
+   "en": "Muay Thai at Rajadamnern",
+   "th": "มวยไทยราชดำเนิน"
+  }
+ },
+ "compare": [
+  "esim-saily-7d",
+  "muaythai-rajadamnern"
+ ],
+ "incl_th": {
+  "esim-saily-7d": [
+   "เน็ต 1 GB ใช้ได้ 7 วัน",
+   "ติดตั้งก่อนบิน เปิดใช้เมื่อถึงไทย"
+  ],
+  "transfer-bkk-city-klook": [
+   "รถเก๋ง 3 คน + กระเป๋า 3 ใบ",
+   "มีป้าย Klook รอที่ขาเข้า ประตู 3/4"
+  ],
+  "transfer-bkk-pattaya": [
+   "รถเก๋งส่วนตัวจากสุวรรณภูมิ",
+   "มีป้าย Klook รอที่ขาเข้า"
+  ],
+  "transfer-bkk-huahin": [
+   "รถส่วนตัวจากสุวรรณภูมิ",
+   "ประมาณ 3 ชม. 45 นาที 255 กม."
+  ],
+  "day-khaoyai": [
+   "กรุ๊ปเล็ก รวมค่าเข้าอุทยาน",
+   "รับที่โรงแรม หรือเจอกันที่ MBK"
+  ],
+  "day-kanchanaburi": [
+   "มีไกด์ รถแอร์",
+   "สกายวอล์กกาญจนบุรี สุสานทหาร สะพานแม่น้ำแคว น้ำตกเอราวัณ"
+  ],
+  "day-ayutthaya": [
+   "มีไกด์",
+   "รถแอร์หรือรถบัสจากกรุงเทพฯ"
+  ],
+  "day-floating": [
+   "ไกด์มีใบอนุญาต",
+   "รถแอร์รับส่ง"
+  ],
+  "cruise-meridian": [
+   "ล่องเรือ 2 ชม. รอบค่ำ 19:45–21:45 หรือรอบเย็น 16:30–18:20",
+   "บุฟเฟต์นานาชาติ มีซีฟู้ด"
+  ],
+  "cruise-princess": [
+   "ล่องเรือพร้อมดนตรีสด",
+   "ขึ้นเรือที่ไอคอนสยาม"
+  ],
+  "skywalk-sunset": [
+   "รอบพระอาทิตย์ตก พื้นกระจก ดาดฟ้า",
+   "รวม Skyverse"
+  ],
+  "skywalk-day": [
+   "จุดชมวิว พื้นกระจก ดาดฟ้าชั้น 78",
+   "รวมนิทรรศการ Skyverse"
+  ],
+  "onsen-letsrelax": [
+   "บ่อแร่ ซาวน่า ห้องอบไอน้ำ เตียงหินร้อน",
+   "แพ็กเกจออนเซ็น หรือออนเซ็น + นวดอโรมา 60 นาที"
+  ],
+  "river-hoho": [
+   "ขึ้นลงได้ไม่จำกัด 08:30–19:00 เรือทุก ๆ 30 นาที",
+   "สาทร ท่ามหาราช ท่าช้าง วัดอรุณ ราชวงศ์ ไอคอนสยาม พรานนก เอเชียทีค"
+  ],
+  "pass-tagthai": [
+   "เลือก 5 จาก 76 สิทธิ์ ใน 33 สถานที่",
+   "เช่น สกายวอล์ก วัดอรุณพร้อมชุดไทย เมืองโบราณ"
+  ],
+  "muaythai-rajadamnern": [
+   "ตั๋วทางการ",
+   "ชกประมาณ 3 ชั่วโมง"
+  ]
+ },
+ "saving": {
+  "muaythai-rajadamnern": {
+   "en": "≈ ฿100 below the stadium price",
+   "th": "ถูกกว่าซื้อที่เวที ≈ ฿100"
+  }
+ }
 }

@@ -111,3 +111,4 @@
 
 .tvx-cmp { grid-column: 1 / -1; margin: 0; font-size: .75rem; line-height: 1.45; color: rgba(233,230,242,.62); }
 .tvx-chk { line-height: 1.45; }
+.tp-buy span em small.tp-save { display: block; margin: 2px 0 0; font-size: .6875rem; line-height: 1.35; font-weight: 600; color: var(--gold, #D8B477); opacity: .9; white-space: normal; }

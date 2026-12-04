@@ -407,12 +407,12 @@ export function DealsHome(props: DealsHomeProps) {
   /** one bookable row: title + exact price (+ tangible line) + Book; the link keeps the member's sub_id */
   const buyRow = (pr: Product, lead?: string) => (
     <div className="tp-buy" lang={L}>
-      <span>{lead ? <small className="tp-lead">{lead}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}</em></span>
+      <span>{lead ? <small className="tp-lead">{lead}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}{pr.badges[0] && /below the|ถูกกว่า/.test(pr.badges[0].en + pr.badges[0].th) ? <small className="tp-save">{tx(pr.badges[0])}</small> : null}</em></span>
       <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel={pr.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(pr.book)}</a>
     </div>
   );
   const life = mode === 'life';
-  const special = cat.special.ids.map((id) => PRODUCTS[id]).filter(okProduct);
+  const special = cat.special.ids.map((id) => PRODUCTS[id]).filter((p) => okProduct(p));
   const wallet = walletOf(cat, mode);
   /** m310 says which answers are still public; a pick whose item is already on screen above (wallet / special rail) goes last */
   const above = [...wallet.flatMap((w) => (w.items ? w.items.map((x) => x.id) : [w.id])), ...(life ? special.map((p) => p.id) : [])];
@@ -485,7 +485,7 @@ export function DealsHome(props: DealsHomeProps) {
         <h3 lang={L}>{life ? tx(U.weekend) : tx(U.week)}</h3>
         <div className="dh-row ev" onScroll={(e) => setEvI(railIdx(e.currentTarget))}>
           {evs.map((e) => {
-            const pair = cat.events.pair[e.id]; const pr = pair && okProduct(PRODUCTS[pair.product]) ? PRODUCTS[pair.product] : undefined;
+            const pair = cat.events.pair[e.id]; const pr = pair && okProduct(PRODUCTS[pair.product], false) ? PRODUCTS[pair.product] : undefined;   // a row, no photo needed
             return (
               <div key={e.id} className="tp-ev">
                 <div className="dh-tile ev" style={{ backgroundImage: `url('${img(e.photo)}')` }}>

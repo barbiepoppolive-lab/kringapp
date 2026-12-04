@@ -22,8 +22,9 @@
    "bus-khaoyai"
   ]
  },
- "generated_at": "2026-12-04T20:34:21.325508+00:00",
+ "generated_at": "2026-12-04T20:45:56.726196+00:00",
  "fx": {
+  "eur_thb": 36.783,
   "usd_thb": 34.055,
   "source": "https://api.frankfurter.dev/v1/latest?from=USD&symbols=THB",
   "date": "2026-12-04",
@@ -49,7 +50,6 @@
    "audience": "traveller",
    "partner": "Saily",
    "category": "esim",
-   "rank": 1,
    "title_en": "Thailand eSIM, 1 GB · 7 days",
    "title_th": "eSIM ไทย 1 GB · 7 วัน",
    "pitch_en": "Online the moment you land, about ฿15 a day.",
@@ -98,14 +98,15 @@
     "source_date": "2026-09 (read 3 Dec 2026)"
    },
    "commission_note": "Saily via Travelpayouts (Saily lists 15% on new users, 30-day cookie)",
-   "photo_page": "https://saily.com/esim-thailand/"
+   "photo_page": "https://saily.com/esim-thailand/",
+   "photo_og": "https://saily.com/saily-meta.png",
+   "app_photo": "media/trip/airalo.webp"
   },
   {
    "id": "esim-airalo-unl",
    "audience": "traveller",
    "partner": "Airalo",
    "category": "esim",
-   "rank": null,
    "title_en": "Unlimited eSIM · 15 days",
    "title_th": "eSIM เน็ตไม่อั้น 15 วัน",
    "pitch_en": "Unlimited data for two weeks, about ฿79 a day.",
@@ -153,14 +154,15 @@
     "source_date": "2026-09 (read 3 Dec 2026)"
    },
    "commission_note": "Airalo via Travelpayouts (Airalo direct application was declined 29 Oct; TP link redirects and tracks)",
-   "photo_page": "https://www.airalo.com/thailand-esim"
+   "photo_page": "https://www.airalo.com/thailand-esim",
+   "photo_og": null,
+   "app_photo": "media/trip/airalo.webp"
   },
   {
    "id": "esim-yesim-10gb",
    "audience": "traveller",
    "partner": "Yesim",
    "category": "esim",
-   "rank": null,
    "title_en": "eSIM 10 GB · 30 days",
    "title_th": "eSIM 10 GB · 30 วัน",
    "pitch_en": "A month of data for about ฿14 a day.",
@@ -209,14 +211,15 @@
    },
    "commission_note": "Yesim via Travelpayouts (rate not checked)",
    "photo_page": "https://yesim.app/country/thailand/",
-   "note": "Yesim page shows crossed-out prices (e.g. \"was US$28.60\"); do NOT show those, they are the partner's own list prices."
+   "note": "Yesim page shows crossed-out prices (e.g. \"was US$28.60\"); do NOT show those, they are the partner's own list prices.",
+   "photo_og": "https://yesim.app/directions/countries/th.webp?v=0.2",
+   "app_photo": "media/trip/deal-sim.webp"
   },
   {
    "id": "transfer-bkk-city-klook",
    "audience": "traveller",
    "partner": "Klook",
    "category": "airport",
-   "rank": 2,
    "title_en": "Suvarnabhumi → Sukhumvit / Silom",
    "title_th": "สุวรรณภูมิ → สุขุมวิท / สีลม",
    "pitch_en": "Private car, fixed price per car, from about ฿545. No queue, no meter.",
@@ -249,14 +252,15 @@
    },
    "commission_note": "Klook via Travelpayouts (TP lists 5%)",
    "photo_page": "https://www.klook.com/en-US/airport-transfers/service/bkk-suvarnabhumi-airport/",
-   "note": "Tolls are not itemised on the page (\"all-inclusive price\"); cancellation not shown on the page."
+   "note": "Tolls are not itemised on the page (\"all-inclusive price\"); cancellation not shown on the page.",
+   "photo_og": null,
+   "app_photo": "media/trip/welcomepickups.webp"
   },
   {
    "id": "transfer-dmk-city-klook",
    "audience": "traveller",
    "partner": "Klook",
    "category": "airport",
-   "rank": null,
    "title_en": "Don Mueang → Sukhumvit / Riverside / Chinatown",
    "title_th": "ดอนเมือง → สุขุมวิท / ริมน้ำ / เยาวราช",
    "pitch_en": "Fixed price per car from about ฿613, driver tracks your flight.",
@@ -281,14 +285,15 @@
    "affiliate_short": "https://klook.tpk.mx/w8u5zsYQ",
    "comparison": null,
    "commission_note": "Klook via Travelpayouts",
-   "photo_page": "https://www.klook.com/en-US/airport-transfers/service/dmk-don-mueang-airport/"
+   "photo_page": "https://www.klook.com/en-US/airport-transfers/service/dmk-don-mueang-airport/",
+   "photo_og": null,
+   "app_photo": "media/trip/deal-ride.webp"
   },
   {
    "id": "transfer-bkk-city-kiwi",
    "audience": "traveller",
    "partner": "Kiwitaxi",
    "category": "airport",
-   "rank": null,
    "title_en": "Airport pickup with name sign",
    "title_th": "รถรับสนามบิน ถือป้ายชื่อรอ",
    "pitch_en": "Driver waits in arrivals with your name; tolls included. ฿968 per car.",
@@ -320,14 +325,56 @@
    },
    "commission_note": "Kiwitaxi via Travelpayouts",
    "photo_page": "https://kiwitaxi.com/en/thailand/suvarnabhumi-airport",
-   "note": "Earlier today another check recorded free cancellation 24 h before and 90 min free waiting; not re-seen in this read."
+   "note": "Earlier today another check recorded free cancellation 24 h before and 90 min free waiting; not re-seen in this read.",
+   "photo_og": "https://ftcdn.kiwitaxi.com/app2/assets/images/landing/cover/share.png",
+   "app_photo": "media/trip/welcomepickups.webp"
+  },
+  {
+   "id": "transfer-bkk-city-welcome",
+   "audience": "traveller",
+   "partner": "Welcome Pickups",
+   "category": "airport",
+   "title_en": "Airport → city, English-speaking driver",
+   "title_th": "สนามบิน → ในเมือง คนขับพูดอังกฤษ",
+   "pitch_en": "Driver waits outside arrivals, 1 hour free waiting, from about ฿920 per car.",
+   "pitch_th": "คนขับรอหน้าขาเข้า รอฟรี 1 ชั่วโมง เริ่มประมาณ ฿920 ต่อคัน",
+   "pitch_th_en": "Driver waits outside arrivals, 1 hour free waiting, from about ฿920 per car.",
+   "price_thb": 920,
+   "price_approx": true,
+   "price_original": "€25 daytime / €30 night, Suvarnabhumi → city centre (page also says sedan for 2 €26 = THB 1,015; SUV for 4 €31 = THB 1,211; minivan for 8 €39 = THB 1,523)",
+   "price_note_en": "per car · daytime · night ≈ ฿1,103",
+   "price_note_th": "ต่อคัน · กลางวัน · กลางคืน ≈ ฿1,103",
+   "includes": [
+    "Flight monitoring, 1 hour free waiting",
+    "English-speaking driver outside Arrivals",
+    "Driver details a few days before",
+    "\"Flexible cancellation\" (terms not detailed on the page)"
+   ],
+   "duration": "about 32 min (page)",
+   "cancellation": "\"Flexible cancellation\" per the page; terms not shown",
+   "rating": null,
+   "checked_at": "2026-12-05",
+   "source_url": "https://www.welcomepickups.com/bangkok/airport-transfer/",
+   "affiliate_url": "https://tpk.mx/BnsZgC2u",
+   "affiliate_short": "https://tpk.mx/BnsZgC2u",
+   "comparison": {
+    "text_en": "Public taxi queue: meter (starts ฿35–40) + ฿50 airport fee + expressway tolls, and you wait for a queue ticket. Roughly ฿350–500 to central Bangkok.",
+    "text_th": "แท็กซี่สาธารณะ: ค่ามิเตอร์ (เริ่ม ฿35–40) + ค่าสนามบิน ฿50 + ค่าทางด่วน และต้องรอคิว ประมาณ ฿350–500 เข้าเมือง",
+    "text_th_en": "Public taxi: meter (from ฿35–40) + ฿50 airport fee + tolls, plus the queue. About ฿350–500 into town.",
+    "source_url": "https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK",
+    "source_date": "2026-12-05 (fare rules); ฿350–500 range: https://halathai.com/guides/thailand-travel-tips-first-time-visitors (read 3 Dec 2026)"
+   },
+   "commission_note": "Welcome Pickups via Travelpayouts (8% on transfers, 45-day cookie; only website/mobile-web bookings count, not the app; no coupon codes)",
+   "photo_page": "https://www.welcomepickups.com/bangkok/airport-transfer/",
+   "note": "EUR converted at ECB 4 Dec 2026, €1 = ฿36.783. The affiliate link lands on the Bangkok page, not this exact route.",
+   "photo_og": null,
+   "app_photo": "media/trip/welcomepickups.webp"
   },
   {
    "id": "transfer-bkk-pattaya",
    "audience": "both",
    "partner": "Klook",
    "category": "getaway-ride",
-   "rank": 3,
    "title_en": "Airport → Pattaya, private car",
    "title_th": "สนามบิน → พัทยา รถส่วนตัว",
    "pitch_en": "Straight to Pattaya from about ฿1,294 per car, about ฿431 each for 3.",
@@ -336,8 +383,8 @@
    "price_thb": 1294,
    "price_approx": true,
    "price_original": "from US$38 per car (Suvarnabhumi → North Pattaya & Naklua)",
-   "price_note_en": "per car, up to 3 people",
-   "price_note_th": "ราคาต่อคัน สูงสุด 3 คน",
+   "price_note_en": "per car, up to 3 people · to North Pattaya / Naklua",
+   "price_note_th": "ราคาต่อคัน สูงสุด 3 คน · ถึงพัทยาเหนือ / นาเกลือ",
    "includes": [
     "Private sedan from Suvarnabhumi",
     "Klook sign at arrivals",
@@ -365,14 +412,15 @@
     "source_date": "2026-11-29"
    },
    "commission_note": "Klook via Travelpayouts",
-   "photo_page": null
+   "photo_page": null,
+   "photo_og": null,
+   "app_photo": "media/trip/deal-pattaya.webp"
   },
   {
    "id": "transfer-bkk-huahin",
    "audience": "traveller",
    "partner": "Kiwitaxi",
    "category": "getaway-ride",
-   "rank": null,
    "title_en": "Airport → Hua Hin, private car",
    "title_th": "สนามบิน → หัวหิน รถส่วนตัว",
    "pitch_en": "Land and go straight to the beach, about ฿727 each for 3.",
@@ -404,14 +452,15 @@
    },
    "commission_note": "Kiwitaxi via Travelpayouts",
    "photo_page": null,
-   "note": "12Go shows a cheaper private taxi (฿1,997). Honest framing: Kiwitaxi is the one Kring can link today."
+   "note": "12Go shows a cheaper private taxi (฿1,997). Honest framing: Kiwitaxi is the one Kring can link today.",
+   "photo_og": null,
+   "app_photo": "media/trip/day-huahin.webp"
   },
   {
    "id": "day-ayutthaya",
    "audience": "both",
    "partner": "Klook",
    "category": "day-trip",
-   "rank": 4,
    "title_en": "Ayutthaya temples day trip",
    "title_th": "เที่ยววัดอยุธยา 1 วัน",
    "pitch_en": "The old capital in one day with a guide and transport, about ฿848.",
@@ -446,14 +495,15 @@
     "source_date": "2026-12-05 (12Go price incl. its fee; for travel Mon 7 Dec)"
    },
    "commission_note": "Klook via Travelpayouts",
-   "photo_page": "https://www.klook.com/en-US/activity/33742-ayuthaya-must-visit-temples-tour-bangkok/"
+   "photo_page": "https://www.klook.com/en-US/activity/33742-ayuthaya-must-visit-temples-tour-bangkok/",
+   "photo_og": null,
+   "app_photo": "media/trip/day-ayutthaya.webp"
   },
   {
    "id": "day-floating",
    "audience": "traveller",
    "partner": "Klook",
    "category": "day-trip",
-   "rank": 5,
    "title_en": "Floating market + train market",
    "title_th": "ตลาดน้ำดำเนินสะดวก + ตลาดร่มหุบ",
    "pitch_en": "Boats at Damnoen Saduak and the train through Maeklong market, about ฿1,158.",
@@ -480,14 +530,15 @@
    "comparison": null,
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/3020-floating-markets-day-tour-bangkok/",
-   "note": "Price moved from US$29.40 (earlier 5 Dec read) to US$33.99 in this read; Klook prices change by date."
+   "note": "Price moved from US$29.40 (earlier 5 Dec read) to US$33.99 in this read; Klook prices change by date.",
+   "photo_og": null,
+   "app_photo": "media/trip/deal-kkday.webp"
   },
   {
    "id": "day-kanchanaburi",
    "audience": "both",
    "partner": "Klook",
    "category": "day-trip",
-   "rank": null,
    "title_en": "Erawan Falls + River Kwai day trip",
    "title_th": "น้ำตกเอราวัณ + สะพานข้ามแม่น้ำแคว 1 วัน",
    "pitch_en": "Emerald waterfalls and the River Kwai bridge in one day, about ฿1,490.",
@@ -520,14 +571,15 @@
    },
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/66922-erawan-waterfall-riverkwai-bridge-fullday/",
-   "note": "Page shows \"US$87.49 · 50% off\": do NOT show the crossed-out price. Date picker showed \"No passes found\" at read time; check availability."
+   "note": "Page shows \"US$87.49 · 50% off\": do NOT show the crossed-out price. Date picker showed \"No passes found\" at read time; check availability.",
+   "photo_og": null,
+   "app_photo": null
   },
   {
    "id": "day-khaoyai",
    "audience": "both",
    "partner": "Klook",
    "category": "day-trip",
-   "rank": null,
    "title_en": "Khao Yai National Park day trip",
    "title_th": "เที่ยวอุทยานเขาใหญ่ 1 วัน",
    "pitch_en": "Waterfalls, forest trail and wildlife, back in Bangkok by night, about ฿2,694.",
@@ -558,14 +610,15 @@
     "source_date": "2026-12-05 (for travel Mon 7 Dec)"
    },
    "commission_note": "Klook via Travelpayouts",
-   "photo_page": "https://www.klook.com/en-US/activity/78546-khao-yai-national-park-tour-from-bangkok-full-day-tour/"
+   "photo_page": "https://www.klook.com/en-US/activity/78546-khao-yai-national-park-tour-from-bangkok-full-day-tour/",
+   "photo_og": null,
+   "app_photo": "media/trip/day-khaoyai.webp"
   },
   {
    "id": "cruise-princess",
    "audience": "both",
    "partner": "Klook",
    "category": "river",
-   "rank": 6,
    "title_en": "Chao Phraya dinner cruise",
    "title_th": "ล่องเรือดินเนอร์เจ้าพระยา",
    "pitch_en": "Two hours on the river with a buffet and live band, about ฿856.",
@@ -592,14 +645,15 @@
    "comparison": null,
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/375-chao-phraya-princess-cruise-bangkok/",
-   "note": "Do not mention drinks/alcohol (Kring rule)."
+   "note": "Do not mention drinks/alcohol (Kring rule).",
+   "photo_og": null,
+   "app_photo": "media/trip/klook.webp"
   },
   {
    "id": "river-hoho",
    "audience": "both",
    "partner": "Klook",
    "category": "river",
-   "rank": null,
    "title_en": "River boat day pass",
    "title_th": "บัตรเรือเจ้าพระยา ขึ้นลงทั้งวัน",
    "pitch_en": "Hop on and off at 8 river stops all day, about ฿119.",
@@ -630,14 +684,15 @@
     "source_date": "read 3 Dec 2026; ฿16 from a Kring member answer — official fare not yet confirmed"
    },
    "commission_note": "Klook via Travelpayouts",
-   "photo_page": "https://www.klook.com/en-US/activity/12514-chao-phraya-hop-on-hop-off-day-pass-bangkok/"
+   "photo_page": "https://www.klook.com/en-US/activity/12514-chao-phraya-hop-on-hop-off-day-pass-bangkok/",
+   "photo_og": null,
+   "app_photo": "media/trip/tagthai-t-boat.webp"
   },
   {
    "id": "skywalk-day",
    "audience": "both",
    "partner": "Klook",
    "category": "sky",
-   "rank": 7,
    "title_en": "Mahanakhon SkyWalk, glass floor",
    "title_th": "มหานคร สกายวอล์ก พื้นกระจก",
    "pitch_en": "Stand on glass 314 m over Bangkok, about ฿1,000 with Skyverse.",
@@ -689,14 +744,15 @@
    },
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/16870-king-power-mahanakhon-skywalk-ticket-bangkok/",
-   "note": "Do not frame as a saving: the official range overlaps. Frame as the view + booked slot."
+   "note": "Do not frame as a saving: the official range overlaps. Frame as the view + booked slot.",
+   "photo_og": null,
+   "app_photo": "media/trip/tagthai-t-skywalk.webp"
   },
   {
    "id": "sealife",
    "audience": "traveller",
    "partner": "Klook",
    "category": "attraction",
-   "rank": null,
    "title_en": "SEA LIFE Bangkok Ocean World",
    "title_th": "ซี ไลฟ์ แบงคอก โอเชียน เวิลด์",
    "pitch_en": "400+ species and the shark tunnel under Siam Paragon, about ฿1,090.",
@@ -726,17 +782,24 @@
    "source_url": "https://www.klook.com/en-US/activity/357-sea-life-bangkok-ocean-world-bangkok/",
    "affiliate_url": "https://tp.media/r?marker=794196&p=4110&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Factivity%2F357-sea-life-bangkok-ocean-world-bangkok%2F",
    "affiliate_short": "https://klook.tpk.mx/w8u5zsYQ",
-   "comparison": null,
+   "comparison": {
+    "text_en": "SEA LIFE's own site: child (2–11) ฿799 online or ฿1,199 at the gate; adult prices appear only after choosing a date.",
+    "text_th": "เว็บซีไลฟ์เอง: เด็ก (2–11 ปี) ออนไลน์ ฿799 หน้างาน ฿1,199 ราคาผู้ใหญ่ต้องเลือกวันก่อนถึงจะเห็น",
+    "text_th_en": "SEA LIFE's own site: child ฿799 online, ฿1,199 at the gate; adult price only after picking a date.",
+    "source_url": "https://www.visitsealife.com/bangkok/en/tickets/?keyword=DAILY%20TICKETS%20EN",
+    "source_date": "2026-12-05"
+   },
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/357-sea-life-bangkok-ocean-world-bangkok/",
-   "note": "Page shows \"retail US$41.29\"; walk-in gate price not yet confirmed from the official site, so no comparison shown."
+   "note": "Klook page shows \"retail US$41.29\": do not show it. Adult gate price not confirmed, so do not claim a saving.",
+   "photo_og": null,
+   "app_photo": null
   },
   {
    "id": "safari-world",
    "audience": "traveller",
    "partner": "Klook",
    "category": "attraction",
-   "rank": null,
    "title_en": "Safari World, both parks",
    "title_th": "ซาฟารีเวิลด์ ทั้ง 2 โซน",
    "pitch_en": "Drive-through safari plus the Marine Park shows, about ฿1,022 all day.",
@@ -772,14 +835,15 @@
    "comparison": null,
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/365-safari-world-bangkok/",
-   "note": "Pass + private sedan (US$29.95) was listed at about the same price as the pass alone at read time; confirm the per-person/per-car basis on the page before using it as the headline."
+   "note": "Pass + private sedan (US$29.95) was listed at about the same price as the pass alone at read time; confirm the per-person/per-car basis on the page before using it as the headline.",
+   "photo_og": null,
+   "app_photo": null
   },
   {
    "id": "muaythai-rajadamnern",
    "audience": "both",
    "partner": "Klook",
    "category": "show",
-   "rank": 8,
    "title_en": "Muay Thai at Rajadamnern Stadium",
    "title_th": "มวยไทยเวทีราชดำเนิน",
    "pitch_en": "Live Muay Thai at the original stadium, about ฿899 a seat.",
@@ -818,17 +882,24 @@
    "source_url": "https://www.klook.com/en-US/activity/92826-muay-thai-rajadamnern-stadium-bangkok/",
    "affiliate_url": "https://tp.media/r?marker=794196&p=4110&u=https%3A%2F%2Fwww.klook.com%2Fen-US%2Factivity%2F92826-muay-thai-rajadamnern-stadium-bangkok%2F",
    "affiliate_short": "https://klook.tpk.mx/w8u5zsYQ",
-   "comparison": null,
+   "comparison": {
+    "text_en": "The stadium's own ticket page: Third Class ฿1,000, Leo ฿1,500, Club ฿1,800, Ringside ฿2,500. Klook Third Class ≈ ฿899, about ฿100 less.",
+    "text_th": "หน้าขายตั๋วของสนามเอง: ชั้น 3 ฿1,000 Leo ฿1,500 Club ฿1,800 ริงไซด์ ฿2,500 ใน Klook ชั้น 3 ≈ ฿899 ถูกกว่าราว ฿100",
+    "text_th_en": "Stadium's own page: Third Class ฿1,000; Klook ≈ ฿899, about ฿100 less.",
+    "source_url": "https://www.ticketmelon.com/raj/kiatpetch-13dec26",
+    "source_date": "2026-12-05 (fight night 13 Dec; linked from rajadamnern.com \"Get tickets\")"
+   },
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/92826-muay-thai-rajadamnern-stadium-bangkok/",
-   "note": "Show \"no cancellation\" in the detail."
+   "note": "Show \"no cancellation\" in the detail.",
+   "photo_og": null,
+   "app_photo": null
   },
   {
    "id": "spa-letsrelax-t21",
    "audience": "both",
    "partner": "Klook",
    "category": "spa",
-   "rank": null,
    "title_en": "Let's Relax Spa, Terminal 21",
    "title_th": "Let's Relax Spa เทอร์มินอล 21",
    "pitch_en": "Massage at Asok, top floor of Terminal 21, from about ฿800.",
@@ -860,14 +931,15 @@
    },
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/8376-lets-relax-spa-treatments-bangkok/",
-   "note": "The US$23.50 \"from\" price is not tied to a named package on the page; keep \"from\"."
+   "note": "The US$23.50 \"from\" price is not tied to a named package on the page; keep \"from\".",
+   "photo_og": null,
+   "app_photo": "media/trip/deal-spa.webp"
   },
   {
    "id": "bags-radical",
    "audience": "traveller",
    "partner": "Radical Storage",
    "category": "bags",
-   "rank": null,
    "title_en": "Leave your bags for the day",
    "title_th": "ฝากกระเป๋าระหว่างวัน",
    "pitch_en": "42 spots across Bangkok, insured up to ฿400,000 a bag.",
@@ -892,14 +964,15 @@
    "affiliate_short": "https://radicalstorage.tpk.mx/RsPrWtrl",
    "comparison": null,
    "commission_note": "Radical Storage via Travelpayouts (rate not checked)",
-   "photo_page": "https://radicalstorage.com/luggage-storage/bangkok"
+   "photo_page": "https://radicalstorage.com/luggage-storage/bangkok",
+   "photo_og": "https://assets.radical.storage/luggage-storage/bangkok/350x200.4876.jpg",
+   "app_photo": "media/trip/radicalstorage.webp"
   },
   {
    "id": "pass-tagthai",
    "audience": "traveller",
    "partner": "TAGTHAi",
    "category": "pass",
-   "rank": null,
    "title_en": "Bangkok Pass: 5 places in 3 days",
    "title_th": "บัตรเที่ยวกรุงเทพฯ 5 ที่ ใน 3 วัน",
    "pitch_en": "Pick any 5 of 30+ places, about ฿523 a place.",
@@ -924,14 +997,15 @@
    "affiliate_short": "https://www.tagthai.com/pass/bangkok-day-pass?affid=kringbkk&utm_campaign=kringbkk&utm_medium=affiliate&utm_source=kringbkk&utmid=54&utm_content=Kring-deals",
    "comparison": null,
    "commission_note": "TAGTHAi direct, 10% (5% when the buyer uses a discount code)",
-   "photo_page": "https://tagthai.com/pass/bangkok-day-pass"
+   "photo_page": "https://tagthai.com/pass/bangkok-day-pass",
+   "photo_og": "https://assets.tagthai.com/preset:sharp/resizing_type:fit/size:0:0/enlarge:false/gravity:ce:0:0/quality:80/Z3M6Ly90YWd0aGFpLXYyLXByZC1hc3NldHMvcGFzcy9oZXJvLzE3OTYwNDYxMTAxMzctbmgwak42LV9fX19fX19fX19fX19fX0Jhbmdrb2tfUGFzc19OZXdfLnBuZw",
+   "app_photo": "media/trip/tagthai-hero.webp"
   },
   {
    "id": "bus-khaoyai",
    "audience": "thai",
    "partner": "12Go",
    "category": "getaway-ride",
-   "rank": null,
    "title_en": "Bangkok → Khao Yai (Pak Chong) bus",
    "title_th": "รถบัส กรุงเทพฯ → เขาใหญ่ (ปากช่อง)",
    "pitch_en": "Long weekend in the hills: VIP bus ฿357, about 2 h 30.",
@@ -957,14 +1031,15 @@
    "affiliate_short": null,
    "comparison": null,
    "commission_note": "NO affiliate link in the code yet (12Go account registered; needs the 12Go partner link)",
-   "photo_page": null
+   "photo_page": null,
+   "photo_og": null,
+   "app_photo": "media/trip/day-khaoyai.webp"
   },
   {
    "id": "van-huahin",
    "audience": "thai",
    "partner": "12Go",
    "category": "getaway-ride",
-   "rank": null,
    "title_en": "Bangkok → Hua Hin van",
    "title_th": "รถตู้ กรุงเทพฯ → หัวหิน",
    "pitch_en": "Beach weekend: van from Khao San ฿422, or the train from ฿144.",
@@ -990,14 +1065,15 @@
    "affiliate_short": null,
    "comparison": null,
    "commission_note": "NO affiliate link yet (12Go)",
-   "photo_page": null
+   "photo_page": null,
+   "photo_og": null,
+   "app_photo": "media/trip/day-huahin.webp"
   },
   {
    "id": "bus-kanchanaburi",
    "audience": "thai",
    "partner": "12Go",
    "category": "getaway-ride",
-   "rank": null,
    "title_en": "Bangkok → Kanchanaburi bus",
    "title_th": "รถบัส กรุงเทพฯ → กาญจนบุรี",
    "pitch_en": "River Kwai weekend from ฿195, 16 departures a day.",
@@ -1022,14 +1098,15 @@
    "affiliate_short": null,
    "comparison": null,
    "commission_note": "NO affiliate link yet (12Go)",
-   "photo_page": null
+   "photo_page": null,
+   "photo_og": null,
+   "app_photo": null
   },
   {
    "id": "safari-thai",
    "audience": "thai",
    "partner": "Klook",
    "category": "attraction",
-   "rank": null,
    "title_en": "Safari World, Thai-resident pass",
    "title_th": "ซาฟารีเวิลด์ บัตรสำหรับคนไทย",
    "pitch_en": "A full day at Safari World for about ฿805.",
@@ -1054,14 +1131,15 @@
    "comparison": null,
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/365-safari-world-bangkok/",
-   "note": "Klook lists this pass without saying which zones it covers; check before showing \"both parks\"."
+   "note": "Klook lists this pass without saying which zones it covers; check before showing \"both parks\".",
+   "photo_og": null,
+   "app_photo": null
   },
   {
    "id": "skywalk-sunset",
    "audience": "thai",
    "partner": "Klook",
    "category": "sky",
-   "rank": null,
    "title_en": "Sunset at the SkyWalk",
    "title_th": "ชมพระอาทิตย์ตกบนสกายวอล์ก",
    "pitch_en": "Golden hour 314 m up, with a soft drink, about ฿1,207 each.",
@@ -1093,14 +1171,15 @@
    },
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/16870-king-power-mahanakhon-skywalk-ticket-bangkok/",
-   "note": "Klook also listed a plain \"Sunset Skywalk + Skyverse\" as \"on sale soon\"."
+   "note": "Klook also listed a plain \"Sunset Skywalk + Skyverse\" as \"on sale soon\".",
+   "photo_og": null,
+   "app_photo": "media/trip/bkk-rooftop.webp"
   },
   {
    "id": "grab-hello",
    "audience": "both",
    "partner": "Grab",
    "category": "ride-code",
-   "rank": null,
    "title_en": "First Grab ride: code HELLO",
    "title_th": "Grab เที่ยวแรก ใช้โค้ด HELLO",
    "pitch_en": "New to Grab? Up to ฿45 off your first ride in Bangkok.",
@@ -1125,14 +1204,15 @@
    "code": "HELLO",
    "comparison": null,
    "commission_note": "No commission (public code)",
-   "photo_page": null
+   "photo_page": null,
+   "photo_og": null,
+   "app_photo": "media/trip/deal-grab.webp"
   },
   {
    "id": "cruise-meridian",
    "audience": "both",
    "partner": "Tiqets",
    "category": "river",
-   "rank": null,
    "title_en": "Meridian dinner cruise from ICONSIAM",
    "title_th": "ล่องเรือดินเนอร์ Meridian จากไอคอนสยาม",
    "pitch_en": "Buffet, live music and a Thai classical show on the river, about ฿622 each.",
@@ -1163,14 +1243,15 @@
    "comparison": null,
    "commission_note": "Tiqets via Travelpayouts (Kring is subscribed; not yet used in the app; rate not checked)",
    "photo_page": "https://www.tiqets.com/en/bangkok-attractions-c78586/tickets-for-bangkok-meridian-dinner-cruise-p1049733/",
-   "note": "Page shows \"From $47.10 –61%\": do NOT show the crossed-out price. Only 15 reviews; Chao Phraya Princess (Klook) has 17.7K reviews."
+   "note": "Page shows \"From $47.10 –61%\": do NOT show the crossed-out price. Only 15 reviews; Chao Phraya Princess (Klook) has 17.7K reviews.",
+   "photo_og": "https://aws-tiqets-cdn.imgix.net/images/content/cd59e54cffe147d38ac3b185808120d2.png?auto=format%2Ccompress&fit=crop&h=240&q=70&w=300&s=95c678787b31aee715e08238d56158d4",
+   "app_photo": "media/trip/bkk-night.webp"
   },
   {
    "id": "onsen-letsrelax",
    "audience": "thai",
    "partner": "Klook",
    "category": "spa",
-   "rank": null,
    "title_en": "Let's Relax Onsen, Thonglor",
    "title_th": "Let's Relax Onsen ทองหล่อ",
    "pitch_en": "Japanese-style hot baths and massage in Thonglor, from about ฿799 each.",
@@ -1197,14 +1278,48 @@
    "comparison": null,
    "commission_note": "Klook via Travelpayouts",
    "photo_page": "https://www.klook.com/en-US/activity/3297-lets-relax-spa-onsen-bangkok/",
-   "note": "Tickets bought in one order share one voucher and must be used together: good for two people."
+   "note": "Tickets bought in one order share one voucher and must be used together: good for two people.",
+   "photo_og": null,
+   "app_photo": "media/trip/deal-spa.webp"
+  },
+  {
+   "id": "van-pattaya",
+   "audience": "thai",
+   "partner": "12Go",
+   "category": "getaway-ride",
+   "title_en": "Bangkok → Pattaya van",
+   "title_th": "รถตู้ กรุงเทพฯ → พัทยา",
+   "pitch_en": "Beach weekend from ฿169, 15 vans a day from Mochit.",
+   "pitch_th": "ไปทะเลพัทยาสุดสัปดาห์ เริ่ม ฿169 รถตู้วันละ 15 เที่ยว จากหมอชิต",
+   "pitch_th_en": "Beach weekend from ฿169, 15 vans a day from Mochit.",
+   "price_thb": 169,
+   "price_approx": false,
+   "price_original": "From THB 169 per adult (Saharat Pattaya van, Mochit Minibus Station → Little Walk Pattaya, 2 h 30, 15 departures from 06:00); buses from THB 153; private car from THB 1,354",
+   "price_note_en": "per person, one way",
+   "price_note_th": "ต่อคน เที่ยวเดียว",
+   "includes": [
+    "About 2 h 30 min",
+    "Private car with 12Go from ฿1,354 per car"
+   ],
+   "duration": "2 h 30 min",
+   "cancellation": null,
+   "rating": "3.8 (operator)",
+   "checked_at": "2026-12-05",
+   "travel_date": "2026-12-11 (page default date at read time)",
+   "source_url": "https://12go.asia/en/travel/bangkok/pattaya",
+   "affiliate_url": null,
+   "affiliate_short": null,
+   "comparison": null,
+   "commission_note": "NO affiliate link yet (12Go)",
+   "photo_page": null,
+   "photo_og": null,
+   "app_photo": "media/trip/deal-pattaya.webp"
   },
   {
    "id": "bus-bangsaen",
    "audience": "thai",
    "partner": "12Go",
    "category": "getaway-ride",
-   "rank": null,
    "title_en": "Bangkok → Bang Saen bus",
    "title_th": "รถบัส กรุงเทพฯ → บางแสน",
    "pitch_en": "Seaside day out from ฿163, 8 departures from 06:30.",
@@ -1229,14 +1344,15 @@
    "affiliate_short": null,
    "comparison": null,
    "commission_note": "NO affiliate link yet (12Go)",
-   "photo_page": null
+   "photo_page": null,
+   "photo_og": null,
+   "app_photo": null
   },
   {
    "id": "pool-horizon",
    "audience": "thai",
    "partner": "Megatix",
    "category": "bangkok-life",
-   "rank": null,
    "title_en": "Sky pool day pass, Langsuan",
    "title_th": "เดย์พาสสระว่ายน้ำบนตึก หลังสวน",
    "pitch_en": "18th-floor infinity pool all day for ฿1,099, with ฿700 back as food credit.",
@@ -1262,16 +1378,17 @@
    "affiliate_short": null,
    "comparison": null,
    "commission_note": "NO commission: Megatix has no public affiliate programme (organiser-only affiliate links)",
-   "photo_page": "https://megatix.in.th/events/horizon-pool-day-pass"
+   "photo_page": "https://megatix.in.th/events/horizon-pool-day-pass",
+   "photo_og": "https://media.megatix.com.au/e/38451/lgJxuQf8QjkR5qXZoGHM7vlJHAF9O2ADOptMNgMw.jpg",
+   "app_photo": null
   },
   {
    "id": "puppy-yoga",
    "audience": "thai",
    "partner": "Megatix",
    "category": "bangkok-life",
-   "rank": null,
-   "title_en": "Puppy yoga, Thonglor",
-   "title_th": "โยคะกับน้องหมา ทองหล่อ",
+   "title_en": "Puppy yoga, Sukhumvit 71",
+   "title_th": "โยคะกับน้องหมา สุขุมวิท 71",
    "pitch_en": "45 minutes of gentle yoga, then puppy playtime. ฿1,850 a person.",
    "pitch_th": "โยคะเบา ๆ 45 นาที แล้วเล่นกับน้องหมา คนละ ฿1,850",
    "pitch_th_en": "45 minutes of gentle yoga, then puppy playtime. ฿1,850 a person.",
@@ -1295,14 +1412,15 @@
    "affiliate_short": null,
    "comparison": null,
    "commission_note": "NO commission (Megatix)",
-   "photo_page": "https://megatix.in.th/events/happy-puppy-yoga-bkk"
+   "photo_page": "https://megatix.in.th/events/happy-puppy-yoga-bkk",
+   "photo_og": "https://media.megatix.com.au/e/66597/iUMcuiPSNPDas7XJJkjPIv4PXhz0dpUvDm0q48ms.jpg",
+   "app_photo": null
   },
   {
    "id": "musical-aot",
    "audience": "thai",
    "partner": "Megatix",
    "category": "event",
-   "rank": null,
    "title_en": "Attack on Titan: The Musical, ICONSIAM",
    "title_th": "ATTACK on TITAN: The Musical ที่ไอคอนสยาม",
    "pitch_en": "The original Japanese production, first time in Bangkok, seats from ฿1,600.",
@@ -1311,8 +1429,8 @@
    "price_thb": 1600,
    "price_approx": false,
    "price_original": "E Reserve ฿1,600 · D ฿2,000 · C ฿2,400 · B ฿2,800 · A ฿3,200 · VIP ฿3,600 · Premium ฿4,000",
-   "price_note_en": "per seat · May 2027",
-   "price_note_th": "ต่อที่นั่ง · พ.ค. 2570",
+   "price_note_en": "per seat · May 2027 shows (per the event page)",
+   "price_note_th": "ต่อที่นั่ง · รอบเดือน พ.ค. 2570",
    "includes": [
     "Japanese with Thai, English and Mandarin surtitles",
     "ICONSIAM Hall, 7th floor",
@@ -1327,7 +1445,9 @@
    "affiliate_short": null,
    "comparison": null,
    "commission_note": "NO commission (Megatix)",
-   "photo_page": "https://megatix.in.th/events/attack-on-titan-the-musical-may2027"
+   "photo_page": "https://megatix.in.th/events/attack-on-titan-the-musical-may2027",
+   "photo_og": "https://media.megatix.com.au/e/78377/Ws41xYRJO0k5tSBwrqqVn4FUnze9J3l5vFysQF9k.jpg",
+   "app_photo": null
   }
  ]
 }

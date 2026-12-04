@@ -47,11 +47,15 @@ interface RawProduct {
   price_thb?: number | null; price_approx?: boolean; price_original?: string; price_note_en?: string; price_note_th?: string;
   includes?: string[]; includes_th?: string[] | null; cancellation?: string | null; rating?: string | null;
   checked_at?: string; source_url?: string; affiliate_url?: string | null; affiliate_short?: string | null;
-  comparison?: { text_en?: string; text_th?: string; source_url?: string } | null;
+  comparison?: { text_en?: string; text_th?: string; source_url?: string } | null; app_photo?: string | null;
 }
 interface RawCatalog { version?: number | string; generated_at?: string; products: RawProduct[] }
 interface Layout {
   photos: Record<string, string>; pos: Record<string, string>; book: Record<string, Lt>; best?: string[];
+  /** short card titles (the catalogue's full titles stay in the partner page) */ titles?: Record<string, Lt>;
+  /** Thai 'what's included' lines matching the catalogue's first two English lines */ incl_th?: Record<string, string[]>;
+  /** a real, sourced saving shown as a badge (only Muay Thai on 5 Dec: Klook vs the stadium box office) */ saving?: Record<string, Lt>;
+  /** products whose sourced comparison is shown (only where it helps the traveller decide in our favour, honestly) */ compare?: string[];
   sets: Record<TreasureMode, { head: Lt; wallet: string[]; bundle?: Bundle; landing: string[] }>;
   special: { head: Lt; ids: string[] }; picks: LocalPick[];
   events: { pair: Record<string, { lead: Lt; product: string }>; skip: string[] };
@@ -63,11 +67,13 @@ const isLt = (x: unknown): x is Lt => !!x && typeof (x as Lt).en === 'string' &&
 const str = (x: unknown): string => (typeof x === 'string' ? x.trim() : '');
 /** only an https link to a known affiliate host (Travelpayouts, TAGTHAi) or LINE; anything else is not shown */
 export function okLink(u: string): boolean { if (!u) return false; try { const x = new URL(u); return x.protocol === 'https:' && PARTNER_HOST.test(x.hostname); } catch { return false; } }
-export function okProduct(p: Product | undefined): p is Product {
-  return !!p && isLt(p.title) && !!p.title.en && !!p.title.th && isLt(p.unit) && okLink(p.url) && !!p.photo && !!p.price && typeof p.price.approx === 'boolean'
+export function okProduct(p: Product | undefined, needPhoto = true): p is Product {
+  return !!p && isLt(p.title) && !!p.title.en && !!p.title.th && isLt(p.unit) && okLink(p.url) && (!needPhoto || !!p.photo) && !!p.price && typeof p.price.approx === 'boolean'
     && (p.price.thb === null || (typeof p.price.thb === 'number' && p.price.thb > 0 && p.price.thb < 1e6));
 }
 const NO_PCT = (s: string) => !/\d\s?%/.test(s);   // no percentages anywhere on Treasure
+/** the pitch repeats the price ("…, about ฿2,694"); the card already shows it big, so that tail is dropped */
+const noPriceTail = (s: string) => s.replace(/[,，]?\s*(?:from about|about|from|เริ่มประมาณ|ประมาณ|คนละประมาณ|เริ่ม)\s*≈?\s*฿[\d,]+[^.]*\.?\s*$/i, '').trim();
 /** "4.8 (3.5K reviews) · 30K+ booked" → "4.8 ★ · 30K+ booked"; a rating that covers other products ("all BKK transfers") is not used */
 function ratingBadge(r: string | null | undefined): Lt | null {
   const m = str(r).match(/^(\d(?:\.\d)?) \(([\d.,]+K?) reviews\)(?: · ([\d.,]+K?\+?) booked)?$/);
@@ -80,15 +86,17 @@ function toProduct(r: RawProduct, L: Layout): Product | null {
   const thb = typeof r.price_thb === 'number' && r.price_thb > 0 ? Math.round(r.price_thb) : null;
   const cat = str(r.category);
   const badges: Lt[] = [];
+  if (L.saving?.[r.id]) badges.push(L.saving[r.id]);
   const rb = ratingBadge(r.rating); if (rb) badges.push(rb);
   if (/^(free cancellation|full refund)/i.test(str(r.cancellation))) badges.push({ en: 'Free cancellation', th: 'ยกเลิกฟรี' });
   const inc = (r.includes || []).map(str).filter((x) => x && NO_PCT(x)).slice(0, 2);
-  const incTh = (r.includes_th || []).map(str).filter((x) => x && NO_PCT(x)).slice(0, 2);
-  const incl: Lt[] = inc.length ? inc.map((en, i) => ({ en, th: incTh[i] || (i === 0 && NO_PCT(str(r.pitch_th)) ? str(r.pitch_th) : '') })) : [{ en: str(r.pitch_en), th: str(r.pitch_th) }];
-  const cmp = r.comparison && str(r.comparison.text_en) && str(r.comparison.source_url) ? { en: str(r.comparison.text_en), th: str(r.comparison.text_th) } : undefined;
+  const incTh = (r.includes_th?.length ? r.includes_th : L.incl_th?.[r.id] || []).map(str).filter((x) => x && NO_PCT(x)).slice(0, 2);
+  const pth = noPriceTail(str(r.pitch_th)); const pen = noPriceTail(str(r.pitch_en));
+  const incl: Lt[] = inc.length ? inc.map((en, i) => ({ en, th: incTh[i] || '' })) : [{ en: pen, th: pth }];
+  const cmp = (L.compare || []).includes(r.id) && r.comparison && str(r.comparison.text_en) && str(r.comparison.source_url) ? { en: str(r.comparison.text_en), th: str(r.comparison.text_th) } : undefined;
   return {
-    id: r.id, partner: str(r.partner), category: cat, photo: L.photos[r.id] || '', pos: L.pos[r.id],
-    title: { en: str(r.title_en), th: str(r.title_th) }, unit: { en: str(r.price_note_en), th: str(r.price_note_th) },
+    id: r.id, partner: str(r.partner), category: cat, photo: L.photos[r.id] || (/^media\/trip\/[\w-]+\.webp$/.test(str(r.app_photo)) ? str(r.app_photo) : ''), pos: L.pos[r.id],
+    title: L.titles?.[r.id] || { en: str(r.title_en), th: str(r.title_th) }, unit: { en: str(r.price_note_en), th: str(r.price_note_th) },
     price: { thb, approx: thb != null && r.price_approx === true, orig: str(r.price_original), src: str(r.source_url), checked: str(r.checked_at) },
     incl, badges, compare: cmp && NO_PCT(cmp.en) && NO_PCT(cmp.th) ? cmp : undefined,
     url, book: L.book[cat] || { en: 'Book', th: 'จอง' }, noCommission: /line\.me/.test(url),
