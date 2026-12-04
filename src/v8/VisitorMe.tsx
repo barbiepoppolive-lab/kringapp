@@ -76,7 +76,7 @@ function useNow(): number {
   return now;
 }
 
-const Medal = ({ r }: { r: number }) => <i className={`vm-md m${r}`} aria-hidden="true">{r}</i>;
+const Medal = ({ r }: { r: number }) => <i className={`vm-md g${r}`} aria-hidden="true">{r}</i>;
 function Seat(p: { lang: string; row: BoardPeekRow | null; rank: number }) {
   const t = vmTx(p.lang);
   const name = p.row ? peekName(p.row.name) : '';
@@ -126,7 +126,7 @@ export function BoardPeekSheet(p: { lang: string; d: BoardPeek | null; loading: 
           <span className="vm-yt"><b>{t.you}</b><small>{t.youS}</small></span>
           <button type="button" className="vm-ybtn" id="vmPeekJoin" onClick={p.onJoin}>{t.youBtn}</button>
         </div>
-        <p className="vm-top8">{t.top8} · {t.prize}</p>
+        <p className="vm-top8">{t.top8}</p>
       </div>
     </div>
   );

@@ -6382,10 +6382,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 </div>
               ) : null}
             />
-          ) : !signedIn ? (
+          ) : live && !signedIn ? (
             /* visitor Me (founder 5 Dec 01:12 IST): the glowing prize orb + board peek, a live Kring card, today's This or That, one sign-up */
             <VisitorMe lang={lang} L={L} settingsLabel={t.settings} installSlot={<InstallChip L={L} id="installChipGuest" />}
-              tot={live ? totPub : null} onTotPick={totPick} onSettings={() => setSheet('settings')}
+              tot={totPub} onTotPick={totPick} onSettings={() => setSheet('settings')}
               onJoin={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }} />
           ) : (<>
           <div className="kp-me-head">

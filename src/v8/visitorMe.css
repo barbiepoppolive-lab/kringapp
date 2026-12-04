@@ -1,7 +1,9 @@
 /* Visitor Me (5 Dec): the signed-in Me v2 look for signed-out visitors. Kring blue + gold on #0B0A12, Bangkok night sky, no boxes.
    The LeaderOrb is the ONE glow on the page: the card, the This or That and the button stay calm. */
-.v8-app-root .vm { padding-bottom: 110px; }
-.v8-app-root .vm-hero { height: 268px; }
+.v8-app-root .vm { padding-bottom: 24px; }
+/* full bleed like a photo page: #s-me keeps a 14px gutter for the old layouts */
+.v8-app-root #s-me > .vm { margin-left: -14px; margin-right: -14px; }
+.v8-app-root .vm-hero { height: 236px; }
 .v8-app-root .vm-hero .m3-sky { background-position: center 55%; }
 .v8-app-root .vm-hero .m3-sky::after { background: linear-gradient(180deg, rgba(11,10,18,.45) 0%, rgba(11,10,18,.05) 34%, rgba(11,10,18,.5) 70%, #0B0A12 100%); }
 .v8-app-root .vm-hero .r10-orb { z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) + 56px); right: 12px; }
@@ -31,16 +33,16 @@
 .v8-app-root .vm-cardsec { margin: 8px 16px 0; display: flex; flex-direction: column; align-items: stretch; }
 .v8-app-root .vm-h { margin: 0 0 12px; font: 700 1.125rem/1.2 var(--rv-f); letter-spacing: -.01em; color: #fff; }
 .v8-app-root .vm-card { display: flex; justify-content: center; }
-.v8-app-root .vm-card .kx-n2 { width: 236px; height: 318px; border: 0; transform: rotate(-2deg);
+.v8-app-root .vm-card .kx-n2 { width: 200px; height: 262px; border: 0; transform: rotate(-2deg);
   background: #14131F url('/app/media/places/tot-sukhumvit-night.jpg') center 40% / cover no-repeat;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 18px 40px rgba(0,0,0,.55); }
 .v8-app-root .vm-card .kx-n2::before { background: linear-gradient(180deg, rgba(11,10,18,.35) 0, rgba(11,10,18,.1) 30%, rgba(11,10,18,.45) 55%, rgba(11,10,18,.9) 80%, #0B0A12 100%); }
-.v8-app-root .vm-card .kx-n2-ph { background: none; color: rgba(255,255,255,.88); font: 800 5.5rem/1 var(--rv-f); text-shadow: 0 4px 24px rgba(0,0,0,.45); z-index: 1; }
+.v8-app-root .vm-card .kx-n2-ph { background: none; color: rgba(255,255,255,.88); font: 800 4.5rem/1 var(--rv-f); text-shadow: 0 4px 24px rgba(0,0,0,.45); z-index: 1; padding-bottom: 72px; }
 .v8-app-root .vm-card .kx-lv { border-color: rgba(169,174,255,.8); color: #C9CCFF; box-shadow: none; background: rgba(11,10,18,.6); }
 .v8-app-root .vm-card .kx-nm { font: 800 1.375rem/1.15 var(--rv-f); text-shadow: none; }
-.v8-app-root .vm-card .kx-sub { color: #F0D7A4; font: 700 .8125rem var(--rv-f); }
+.v8-app-root .vm-card .kx-sub { color: #F0D7A4; font: 700 .8125rem/1.3 var(--rv-f); white-space: normal; overflow: visible; }
 .v8-app-root .vm-card .kx-prog-t i { background: #737BFF; box-shadow: none; }
-.v8-app-root .vm-in { display: block; margin: 18px 0 0; }
+.v8-app-root .vm-in { display: block; margin: 16px 0 0; }
 .v8-app-root .vm-in input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 18px; border: 0; border-radius: 26px; background: #1A1B2C; color: #fff;
   box-shadow: inset 0 0 0 1.5px rgba(115,123,255,.5); font: 600 1rem var(--rv-f); caret-color: #737BFF; outline: none; }
 .v8-app-root .vm-in input::placeholder { color: #8E8CA0; font-weight: 500; }
@@ -79,8 +81,8 @@
 .v8-app-root .vm-pod.load .vm-avl { background: #23243A; filter: none; }
 .v8-app-root .vm-md { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
   font: 800 .75rem/1 var(--rv-f); font-style: normal; color: #1A1206; background: #C9CCE0; box-shadow: 0 0 0 2px #14131F; }
-.v8-app-root .vm-md.m1 { background: #E8C27A; }
-.v8-app-root .vm-md.m3 { background: #D19A6A; }
+.v8-app-root .vm-md.g1 { background: #E8C27A; }
+.v8-app-root .vm-md.g3 { background: #D19A6A; }
 .v8-app-root .vm-sn { max-width: 100%; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font: 700 .9375rem/1.25 var(--rv-f); }
 .v8-app-root .vm-seat.lock .vm-sn { color: #A6A4B5; font-weight: 600; font-size: .8125rem; }
 .v8-app-root .vm-sr { color: #A6A4B5; font: 600 .75rem var(--rv-f); }
@@ -96,13 +98,17 @@
 .v8-app-root .vm-top8 { margin: 12px 0 2px; text-align: center; color: #A6A4B5; font: 500 .75rem/1.4 var(--rv-f); }
 
 @media (max-width: 370px) {
-  .v8-app-root .vm-hero { height: 252px; }
+  .v8-app-root .vm-hero { height: 220px; }
   .v8-app-root .vm-id h1 { font-size: 1.5rem; }
   .v8-app-root .vm[lang="th"] .vm-id h1 { font-size: 1.3125rem; }
-  .v8-app-root .vm-card .kx-n2 { width: 216px; height: 290px; }
+  .v8-app-root .vm-card .kx-n2 { width: 184px; height: 238px; }
+  .v8-app-root .vm-h { margin-bottom: 8px; }
   .v8-app-root .vm-av { width: 56px; height: 56px; }
   .v8-app-root .vm-seat.r1 .vm-av { width: 70px; height: 70px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .v8-app-root .vm-card .kx-n2 { transform: none; }
 }
+/* the install chip keeps its look; its tap area grows to 44px tall */
+.v8-app-root .vm #installChipGuest { position: relative; }
+.v8-app-root .vm #installChipGuest::after { content: ''; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
