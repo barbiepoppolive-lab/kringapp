@@ -12,7 +12,7 @@ import { useJoinGo } from './JoinPrompt';
 import { v5LogClient } from './v5Live';
 import { onbV2 } from './onbV2';
 import { inAppOf } from './escape';
-import { placeImg, totLab, totTx, type TotPublic } from './tot2';
+import { placeImg, totClink, totLab, totReduced, totTx, type TotPublic } from './tot2';
 
 export type Inviter = { name: string; photo: string | null; /** m270: friends who joined through this link (face-verified, first name + photo) */ friends?: { name: string; photo: string | null }[]; friendsN?: number };
 /** 12 C: "Meaw, Ari and 2 more friends joined through Nut"; 1 friend: "Meaw joined through Nut"; none: '' (the card shows just the inviter) */
@@ -81,6 +81,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   /** onboarding v2: "Visiting Bangkok?" opens the traveller check before sign-in (not in Thai mode) */ onTravel?: () => void;
   /** onboarding v2 (fix 1): inside Facebook / Instagram / TikTok browsers, offer the phone's real browser (LINE opens in 1 tap there) */ onEscape?: () => void;
   /** This or That v2: organic visitors vote first (the twin hook), then join */ tot?: TotPublic | null; onTotPick?: (k: 'a' | 'b') => void;
+  /** reveal (4 Dec): the side picked in the twin sheet (it can be changed there), so the card here follows */ totPicked?: 'a' | 'b' | null;
   /** funnel revamp (4 Dec): this week's public Reel posters from Bangkok members (the feed behind the card), the social-proof strip */ peek?: string[] }) {
   const tx = inviteTx(p.lang);
   const ob = onbV2(p.lang);
@@ -104,6 +105,19 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const pics = strip.filter(Boolean).slice(0, 5);
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
   const t2 = totTx(p.lang);
+  // reveal (founder 4 Dec 20:15): the picked card grows with a soft clink and one blue/pink ring pulse, the other fades, then the sheet
+  const [tp, setTp] = useState<'a' | 'b' | null>(null);
+  const tpAt = useRef(0);
+  useEffect(() => { if (p.totPicked) setTp(p.totPicked); }, [p.totPicked]);
+  const pickTot = (k: 'a' | 'b') => {
+    if (Date.now() - tpAt.current < 700) return;   // one pick per beat (no double sheet)
+    tpAt.current = Date.now();
+    v5LogClient('invite_welcome', 'tot', k);
+    setTp(k);
+    if (totReduced()) { p.onTotPick?.(k); return; }
+    totClink();
+    window.setTimeout(() => p.onTotPick?.(k), 420);
+  };
   return (
     <div className={`iw iw4${p.isHost ? ' iw4-host' : ''}`} id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
@@ -129,11 +143,12 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         {p.tot && p.onTotPick ? (
           <section className="iw4-tot" id="iwTot" aria-label={t2.cap}>
             <p className="iw4-tq"><span className="iw4-live" aria-hidden="true" />{p.lang === 'th' ? p.tot.q_th : p.tot.q_en}</p>
-            <div className="iw4-pair">
+            <div className={`iw4-pair${tp ? ' picked' : ''}`}>
               {(['a', 'b'] as const).map((k) => (
-                <button type="button" key={k} data-side={k} className="iw4-side" onClick={() => { v5LogClient('invite_welcome', 'tot', k); p.onTotPick?.(k); }}>
+                <button type="button" key={k} data-side={k} className={`iw4-side${tp === k ? ' mine' : tp ? ' dim' : ''}`} aria-pressed={tp === k} onClick={() => pickTot(k)}>
                   <img src={placeImg(k === 'a' ? p.tot!.a_img : p.tot!.b_img)} alt="" draggable={false} />
                   <b>{totLab(p.lang, p.tot!, k)}</b>
+                  {tp === k ? <i className="iw4-ring" key={`ring${tpAt.current}`} aria-hidden="true" /> : null}
                 </button>
               ))}
               <span className="iw4-or" aria-hidden="true">{t2.or}</span>

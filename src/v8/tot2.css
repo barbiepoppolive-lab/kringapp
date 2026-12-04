@@ -78,3 +78,49 @@
 .v8-app-root .tw-card { background: #1A1B2C !important; }
 .v8-app-root .tw-ph.none { background: radial-gradient(circle at 50% 35%, #2A2C44, #1A1B2C 70%) !important; }
 .v8-app-root .tw-tint, .v8-app-root .tw-tint2 { background: linear-gradient(180deg, rgba(11,10,18,0) 30%, rgba(11,10,18,.85)) !important; }
+/* ── Reveal (founder 4 Dec 20:15): the sheet glides up, one line, real members slide in blurred, ONE face unblurs, the button turns personal.
+      No glow except the one unblur; no heavy boxes. prefers-reduced-motion: everything shows in its final state. ── */
+@keyframes t2-scrim-in { from { background: rgba(11,10,18,0); } }
+@keyframes t2-sheet-up { from { transform: translateY(100%); } }
+@keyframes t2-fade-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes t2-card-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.t2-scrim { animation: t2-scrim-in .3s ease-out both; }
+.t2-sheet { animation: t2-sheet-up .36s cubic-bezier(.2,.8,.2,1) both; }
+.t2-line { animation: t2-fade-up .4s .12s ease-out both; text-wrap: balance; }
+.t2-chg { margin-left: auto; flex: none; min-height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+  color: #FFFFFF; font: 700 .8125rem var(--rv-f); cursor: pointer; }
+.t2-chg:active { transform: scale(.97); }
+.t2-rv { display: flex; flex-direction: column; gap: 7px; }
+.t2-rv-cap { margin: 0; color: #A6A4B5; font: 700 .75rem var(--rv-f); opacity: 0; transition: opacity .3s; }
+.t2-rv.open .t2-rv-cap { opacity: 1; }
+.t2-rv-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.t2-rv.n3 .t2-rv-row { grid-template-columns: repeat(3, 1fr); padding: 0 6%; }
+.t2-rv-c { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: #1A1B2C; }
+.t2-rv:not(.open) .t2-rv-c { opacity: 0; transform: translateY(14px) scale(.96); }
+.t2-rv.open .t2-rv-c { animation: t2-card-in .42s cubic-bezier(.2,.8,.2,1) both; }
+.t2-rv-bl { position: absolute; inset: -12%; background: center/cover; filter: blur(7px) saturate(1.05); }
+.t2-rv-c::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,0) 45%, rgba(11,10,18,.78)); pointer-events: none; }
+.t2-rv-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: blur(16px); transform: scale(1.08);
+  transition: opacity 1s ease-out, filter 1s ease-out, transform 1s ease-out; }
+.t2-sheet.st2 .t2-rv-ph, .t2-sheet.st3 .t2-rv-ph { opacity: 1; filter: blur(0); transform: none; }
+.t2-rv-c.face { transition: transform .6s ease-out, box-shadow .6s ease-out; }
+.t2-sheet.st2 .t2-rv-c.face, .t2-sheet.st3 .t2-rv-c.face { box-shadow: 0 0 0 2px #FFFFFF, 0 10px 26px rgba(115,123,255,.35); }
+.t2-rv-lb { position: absolute; z-index: 1; left: 5px; right: 5px; bottom: 6px; display: grid; min-width: 0; text-align: center;
+  color: #FFFFFF; font: 800 .8125rem/1.2 var(--rv-f); text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.t2-rv-lb > span { grid-area: 1 / 1; align-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .35s; }
+.t2-rv-lb small { color: rgba(255,255,255,.85); font: 600 .6875rem var(--rv-f); }
+.t2-rv-lb .full { display: flex; flex-direction: column; align-items: center; opacity: 0; }
+.t2-rv-lb .full .nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 800 .9375rem/1.15 var(--rv-f); }
+.t2-sheet.st3 .t2-rv-lb .ini { opacity: 0; }
+.t2-sheet.st3 .t2-rv-lb .full { opacity: 1; }
+.t2-rv.n3 .t2-rv-lb { font-size: .875rem; }
+.t2-btn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.t2-btn > span { animation: t2-fade-up .35s ease-out both; }
+.t2-lm { flex: none; }
+.t2-sheet .t2-prize { margin-top: -2px; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .t2-scrim, .t2-sheet, .t2-line, .t2-btn > span, .t2-rv.open .t2-rv-c { animation: none !important; }
+  .t2-rv-c, .t2-rv-cap { opacity: 1 !important; transform: none !important; }
+  .t2-rv-ph, .t2-rv-lb > span, .t2-rv-c.face { transition: none !important; }
+}
+.t2-nw { white-space: nowrap; }

@@ -3013,7 +3013,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     // This or That v2: a pick made before sign-in is cast now and the twin row opens (the hello to the inviter waits in the bar)
     const tp = takeTotPick();
     if (tp) {
-      try { tasksSet(await taskVote(tp.k)); } catch { void tasksRefresh(); }
+      // reveal (4 Dec): a pick on an older question (m303 fallback) is not cast as today's vote
+      if (tp.live !== false) { try { tasksSet(await taskVote(tp.k)); } catch { void tasksRefresh(); } }
       pickFeedMode('ask');
       if (t && t.id && t.id !== (v5LastUid.current || v5Uid)) setFhT(t);
       return;
@@ -4121,7 +4122,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [totPub, setTotPub] = useState<TotPublic | null>(null);
   const [twinJoin, setTwinJoin] = useState<'a' | 'b' | null>(null);
   useEffect(() => { if (live && v5AuthReady && !signedIn && !totPub) void v5TotPublic().then(setTotPub); }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k); v5LogClient('tot_public', 'pick', k); setTimeout(() => setTwinJoin(k), 260); };
+  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); setTimeout(() => setTwinJoin(k), 260); };
+  /** reveal (4 Dec): the visitor changes the pick inside the twin sheet */
+  const totRepick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'repick', k); setTwinJoin(k); };
   const travGo = useJoinGo('traveller_join', 'pre', () => { setTravJoin(false); setSignInNotice(''); setSheet('signin'); });
   // T301-019: the ?person=<member id> deep link, once we know whether this is the live app and who is signed in
   useEffect(() => {
@@ -5173,7 +5176,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             Reel player is open (a member's card 'persondetail', a profile, …), so their ⋯ Report/Block and close buttons are never covered */}
         {twinJoin && totPub && !signedIn ? (
           <TwinJoinSheet lang={lang} d={totPub} k={twinJoin} lineOn={travGo.lineOn} googleOn={travGo.goog} prize={onbV2(lang).prize} trust={onbV2(lang).trust}
-            line={tcTx(lang).line} google={onbV2(lang).google} email={onbV2(lang).email} onClose={() => setTwinJoin(null)}
+            line={tcTx(lang).line} google={onbV2(lang).google} email={onbV2(lang).email} onClose={() => setTwinJoin(null)} onChange={totRepick}
             onJoin={(via) => { if (via === 'email') { setTwinJoin(null); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
         ) : null}
         {fhSent && sheet === 'verify' ? (
@@ -5315,7 +5318,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet} isHost={!!ivHost} tot={totPub} onTotPick={totPick}
+            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet} isHost={!!ivHost} tot={totPub} onTotPick={totPick} totPicked={twinJoin}
               peek={feedItems.filter((f) => f.poster && !f.reelPending).map((f) => f.poster as string).filter((u, i, a) => a.indexOf(u) === i).slice(0, 5)} onTravel={() => setTravJoin(true)} onEscape={() => openEscape('signin')} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />

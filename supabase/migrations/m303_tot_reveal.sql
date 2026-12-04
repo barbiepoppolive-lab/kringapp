@@ -1,0 +1,107 @@
+-- m303 · This or That reveal for signed-out visitors (founder 4 Dec 2026 20:15 IST). FILE ONLY, NOT APPLIED.
+-- Undo: m303_tot_reveal_UNDO.sql
+--   kr8_tot_reveal(): the landing's This or That with a face payoff. Picks today's pair question when BOTH sides have at least
+--     3 members who may appear; otherwise the newest pair question of the last 30 days that does; otherwise today's question with
+--     reveal = false (the page then shows the plain sheet, never fake people).
+--   Per side it returns 3 or 4 members who really voted that side on that question:
+--     · one "face" card: first name, area, the real photo (the payoff) and its server blur;
+--     · the other cards: initial, area and the 12x16 px server blur only (kr8_twin_blur) — no name, no photo, no id.
+--   and one word for the line under the pick ('major' | 'minor' | 'split'), worked out from all votes. Never a count per side,
+--   never a member id. 'n' (votes today) only when the question is today's.
+--   Who may appear (kr8_tot_reveal_pool, internal): face-checked (verified), photo check ok, a real face photo (data:image, not an
+--     icon), first name set, on the public strip (promo_ok), not ghosted, not a QA account, not a minor hold, no prize ban of
+--     any scope, not a team account (kr8_team_accounts, member 44 "Kring Team"), not member 98 (same rule as kr8_meet_faces),
+--     and a current server blur exists (so a blurred card never needs the real photo).
+begin;
+
+create or replace function public.kr8_tot_reveal_pool()
+returns table (user_id uuid, first text, ini text, area text, photo text, thumb text, last_active_at timestamptz)
+language sql stable security definer set search_path = public, pg_temp as $$
+  select m.user_id,
+         left(split_part(btrim(m.first_name), ' ', 1), 18),
+         -- the initial: first letter or digit (skips symbols and a Thai leading vowel: "โอ๊ต" -> "อ")
+         coalesce(nullif(upper(left(regexp_replace(btrim(m.first_name), '^[^[:alnum:]]*[เแโใไ]?', ''), 1)), ''), '•'),
+         nullif(btrim(coalesce(m.area, '')), ''),
+         m.photo, bl.thumb, m.last_active_at
+    from public.kr8_members m
+    join public.kr8_twin_blur bl on bl.user_id = m.user_id and bl.photo_md5 = md5(coalesce(m.photo, ''))
+   where coalesce(m.verified, false)
+     and m.photo_check = 'ok'
+     and m.photo like 'data:image/%' and length(m.photo) <= 150000
+     and coalesce(btrim(m.first_name), '') <> ''
+     and coalesce(m.promo_ok, false)
+     and not coalesce(m.ghost, false)
+     and not coalesce(m.qa, false)
+     and m.member_no is distinct from 98
+     and not exists (select 1 from public.kr8_team_accounts t where t.user_id = m.user_id)
+     and not exists (select 1 from public.kr8_prize_bans b where b.user_id = m.user_id)
+     and not public.kr8_minor_held(m.user_id)
+$$;
+revoke execute on function public.kr8_tot_reveal_pool() from public, anon, authenticated;
+
+create or replace function public.kr8_tot_reveal()
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare
+  today date := public.kr8_bkk_day();
+  d date;
+  v public.kr8_task_votes;
+  pa int; pb int; n int := 0;
+  seed text := to_char(date_trunc('hour', now()), 'YYYYMMDDHH24');
+  tw jsonb := '{}'::jsonb; s text; k int;
+  line jsonb := '{}'::jsonb;
+begin
+  -- the question: today's if both sides have >= 3 members who may appear, else the newest such pair question (30 days)
+  select q.day into d from (
+    select p.day, count(*) filter (where p.pick = 'a') na, count(*) filter (where p.pick = 'b') nb
+      from public.kr8_task_vote_picks p
+      join public.kr8_tot_reveal_pool() e on e.user_id = p.member_id
+      join public.kr8_task_votes t on t.day = p.day
+     where p.day between today - 30 and today and t.kind = 'pair'
+       and coalesce(t.q_en, '') <> '' and coalesce(t.q_th, '') <> '' and coalesce(t.a_img, '') <> '' and coalesce(t.b_img, '') <> ''
+     group by p.day) q
+   where q.na >= 3 and q.nb >= 3
+   order by (q.day = today) desc, q.day desc
+   limit 1;
+
+  if d is null then
+    -- nobody to reveal: today's plain question (same shape as kr8_tot_public, reveal = false), or nothing
+    select * into v from public.kr8_task_votes where day = today;
+    if v.day is null or v.kind <> 'pair' then return null; end if;
+    select count(*)::int into n from public.kr8_task_vote_picks p where p.day = today;
+    return jsonb_build_object('day', today, 'live', true, 'reveal', false, 'q_en', v.q_en, 'q_th', v.q_th, 'a_en', v.a_en, 'a_th', v.a_th,
+      'b_en', v.b_en, 'b_th', v.b_th, 'a_img', v.a_img, 'b_img', v.b_img, 'n', n, 'a_blur', '[]'::jsonb, 'b_blur', '[]'::jsonb);
+  end if;
+
+  select * into v from public.kr8_task_votes where day = d;
+  select count(*) filter (where p.pick = 'a')::int, count(*) filter (where p.pick = 'b')::int into pa, pb
+    from public.kr8_task_vote_picks p join public.kr8_members m on m.user_id = p.member_id
+   where p.day = d and not coalesce(m.qa, false);
+  if d = today then select count(*)::int into n from public.kr8_task_vote_picks p where p.day = today; end if;
+  -- one word per side; 'split' when the smaller side has at least 40 %
+  line := jsonb_build_object(
+    'a', case when pa + pb = 0 or abs(pa - pb)::numeric / (pa + pb) <= 0.2 then 'split' when pa > pb then 'major' else 'minor' end,
+    'b', case when pa + pb = 0 or abs(pa - pb)::numeric / (pa + pb) <= 0.2 then 'split' when pb > pa then 'major' else 'minor' end);
+
+  foreach s in array array['a', 'b'] loop
+    select count(*)::int into k from public.kr8_task_vote_picks p join public.kr8_tot_reveal_pool() e on e.user_id = p.member_id
+     where p.day = d and p.pick = s;
+    k := least(k, 4);
+    tw := tw || jsonb_build_object(s, (
+      select coalesce(jsonb_agg(case when x.rn = 1
+               then jsonb_build_object('face', true, 'name', x.first, 'i', x.ini, 'area', x.area, 'photo', x.photo, 'blur', x.thumb)
+               else jsonb_build_object('face', false, 'i', x.ini, 'area', x.area, 'blur', x.thumb) end order by x.rn), '[]'::jsonb)
+        from (select e.*, row_number() over (order by (e.last_active_at > now() - interval '7 days') desc nulls last,
+                                                      md5(e.user_id::text || d::text || seed)) rn
+                from public.kr8_task_vote_picks p join public.kr8_tot_reveal_pool() e on e.user_id = p.member_id
+               where p.day = d and p.pick = s) x
+       where x.rn <= k));
+  end loop;
+
+  return jsonb_build_object('day', d, 'live', d = today, 'reveal', true, 'q_en', v.q_en, 'q_th', v.q_th, 'a_en', v.a_en, 'a_th', v.a_th,
+    'b_en', v.b_en, 'b_th', v.b_th, 'a_img', v.a_img, 'b_img', v.b_img, 'n', n, 'a_blur', '[]'::jsonb, 'b_blur', '[]'::jsonb,
+    'a_line', line->'a', 'b_line', line->'b', 'a_tw', tw->'a', 'b_tw', tw->'b');
+end $$;
+revoke execute on function public.kr8_tot_reveal() from public, anon, authenticated;
+grant execute on function public.kr8_tot_reveal() to anon;
+
+commit;
