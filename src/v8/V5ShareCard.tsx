@@ -47,7 +47,7 @@ export function V5ShareCard(props: { L: Tx; p: ShareCardPerson; onShare: () => v
         <div className="sc-top">
           <RingMark size={20} />
           <span className="sc-brand">Kring · กริ๊ง!</span>
-          <span className="sc-no" data-sc="no">{cardNo(p.no)}</span>
+          {/* 4 Dec (founder, 22:25): the shared card image is public: no member number on it (the in-app card keeps level + ID) */}
         </div>
         <div className="sc-who">
           <span className="sc-av" style={p.photo ? { backgroundImage: `url('${p.photo}')` } : undefined}>{p.photo ? null : (p.name || '?').charAt(0)}</span>
@@ -92,7 +92,7 @@ export async function saveCardImage(p: ShareCardPerson, L: Tx): Promise<boolean>
     g.fillStyle = '#fff'; g.font = '700 40px system-ui, sans-serif'; g.textBaseline = 'middle';
     g.fillText('Kring · กริ๊ง!', 220, 122);
     g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '700 40px ui-monospace, monospace';
-    g.fillText(cardNo(p.no), W - 80, 122);
+    // 4 Dec (founder, 22:25): no member number on the public share image
     g.textAlign = 'left';
     // photo + name
     const img = p.photo ? await loadImg(p.photo) : null;
@@ -116,7 +116,7 @@ export async function saveCardImage(p: ShareCardPerson, L: Tx): Promise<boolean>
     g.fillText('kringapp.com', W / 2, H - 70);
     const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
     if (!blob) return false;
-    const file = new File([blob], `kring-card-${cardNo(p.no).replace('#', '')}.png`, { type: 'image/png' });
+    const file = new File([blob], 'kring-card.png', { type: 'image/png' });
     const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
     if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
       try { await nav.share({ files: [file] }); return true; } catch { return false; }

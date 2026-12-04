@@ -58,6 +58,11 @@ function App() {
     <div className="v8-app-root" style={{ minHeight: '100dvh' }}>
       <V5MintSheet L={L} Lf={Lf} card={null} uiLang={lang} greet onSaved={noop} onClose={noop} toast={noop} onAfter={noop} />
     </div>);
+  if (view === 'minted' || view === 'minted0') return (
+    <div className="v8-app-root" style={{ minHeight: '100dvh' }}>
+      <V5MintSheet L={L} Lf={Lf} card={null} uiLang={lang} greet onSaved={noop} onClose={noop} toast={noop} onAfter={noop}
+        harnessMinted={{ no: view === 'minted' ? 822 : null, name: name, photo: c?.photo || null }} key={c ? 'c' : 'n'} />
+    </div>);
   if (view === 'face') return (
     <div className="v8-app-root" style={{ minHeight: '100dvh' }}>
       {c ? <V5VerifyAws L={L} photo={c.photo} mode="me" onClose={noop} onSent={noop} onAddPhoto={noop} errText={() => ''} /> : null}
@@ -69,7 +74,7 @@ function App() {
   const sent = onbV2(lang).sentH.replace('{0}', name);
   return (
     <div className="v8-app-root" style={{ minHeight: '100dvh' }}>{sky}
-      {Joined ? <Joined lang={lang} sent={sent} prize={onbV2(lang).prize} />
+      {Joined ? <Joined lang={lang} sent={sent} prize={onbV2(lang).prize} {...({ onTot: noop, onFeed: noop } as object)} />
         : <div className="ob-sent" id="helloSent" role="status" lang={lang}><b>{sent}</b><span>{onbV2(lang).prize}</span></div>}
     </div>);
 }

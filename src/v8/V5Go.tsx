@@ -21,7 +21,7 @@ import { rvHeroIn } from './rvMotion';
 import { RingGlyph, SocialPills } from './V5KxCard';
 import { GenderChip } from './V5Gender';
 import { OPEN_TO_LABEL, cleanOpenTo } from './V5OpenTo';
-import { AskText, useAskTr } from './askTr';
+import { AskText, useAskTrState } from './askTr';
 import { ProfileBadges } from './badges';
 import { FriendVerifyNote, fvMarkShown, fvShownToday } from './V5Unverified';
 import type { V5Profile } from './v5Live';
@@ -50,7 +50,9 @@ const IcPeople = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 /** S (15 Nov): Reel caption, 2 lines then "…more" (เพิ่มเติม); tap opens it in place. Hashtags muted (they sit in the 2 lines). */
 export function ReelCaption(props: { text: string; L: Tx; id?: string }) {
   // 29 Nov (founder: "the app is not getting auto translated"): the caption shows in the reader's app language (kr8-ask-translate, kind r)
-  const text = useAskTr('r', props.id || '', props.text) || props.text;
+  // 4 Dec (visual audit bug 18): while the translation is on its way the other-language original does not flash; a quiet line instead
+  const st = useAskTrState('r', props.id || '', props.text);
+  const text = st.tr || props.text;
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -59,6 +61,11 @@ export function ReelCaption(props: { text: string; L: Tx; id?: string }) {
     if (el && !open) setLong(el.scrollHeight > el.clientHeight + 2);
   }, [text, open]);
   if (!text) return null;
+  if (st.pending) return (
+    <div className="cap reel-cap at-skel" data-act="caption" aria-busy="true">
+      <i aria-hidden="true" style={{ display: 'block', height: '0.8em', margin: '0.35em 0', width: `${Math.min(92, 40 + props.text.length)}%`, maxWidth: 260, borderRadius: 6, background: 'rgba(255,255,255,.16)' }} />
+    </div>
+  );
   return (
     <div className={`cap reel-cap${open ? ' open' : ''}`} data-act="caption">
       <div ref={ref} className="reel-cap-t">{hlTags(text)}</div>

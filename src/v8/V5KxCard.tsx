@@ -46,8 +46,9 @@ export function levelLabel(L: Tx, n: number): string {
 
 /** "LV1 Local · 1,000 more Rings → Explorer" / "LV1 โลคอล · อีก 1,000 ริง → นักสำรวจ" */
 export function progLine(L: Tx, Lf: (en: string, a: string, b?: string) => string, lv: { n: number; key: string; nextKey: string | null; toNext: number }): string {
-  const head = `LV${lv.n} ${L(lv.key)}`;
-  return lv.nextKey ? `${head} · ${Lf('{0} more Rings → {1}', lv.toNext.toLocaleString('en-US'), L(lv.nextKey))}` : `${head} · ${L('Top level')}`;
+  // 4 Dec (visual audit bug 30): "LV1 Newcomer" and "→ Explorer" never split across lines
+  const head = `LV${lv.n}\u00a0${L(lv.key)}`;
+  return lv.nextKey ? `${head} · ${Lf('{0} more Rings → {1}', lv.toNext.toLocaleString('en-US'), L(lv.nextKey)).replace(' → ', '\u00a0→\u00a0')}` : `${head} · ${L('Top level')}`;
 }
 
 /** IG / TikTok pills. Tapping opens instagram.com/<h> or tiktok.com/@<h>; on a phone the OS hands it to the app. */
@@ -77,12 +78,14 @@ export interface NeonCardProps {
   /** I (15 Nov): level progress as ONE continuous bar + one line ("LV1 Local · 1,000 more Rings → Explorer"). Segments looked like a photo carousel. */
   prog?: { pct: number; line: string } | null;
 }
+const smoothOk = (): boolean => { try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
+
 /** The locked N2 card: photo full-bleed, neon pink frame, LV badge + #number on top, small name, 5-step bar, social pills. */
 export function NeonCard(p: NeonCardProps) {
   return (
     <div className={`kx-n2 ${p.size || 'me'}${p.tilt ? ' tilt' : ''}`} id={p.id} style={p.photo ? { backgroundImage: `url('${p.photo}')` } : undefined} data-level={p.level}>
       {!p.photo ? <span className="kx-n2-ph" aria-hidden="true">{(p.name || '?').trim().charAt(0).toUpperCase() || '?'}</span> : null}
-      <div className="kx-n2-top"><span className={`kx-lv${TH_RE.test(levelLabel(p.L, p.level)) ? ' thai' : ''}`}>⚡ {levelLabel(p.L, p.level)}</span><span className="kx-id">{memberNo(p.no)}</span></div>
+      <div className="kx-n2-top"><span className={`kx-lv${TH_RE.test(levelLabel(p.L, p.level)) ? ' thai' : ''}`}>⚡ {levelLabel(p.L, p.level)}</span>{p.no ? <span className="kx-id">{memberNo(p.no)}</span> : null}</div>
       <div className="kx-n2-b">
         {p.founding ? <div className={`kx-fl${foundingThai(p.L) ? ' thai' : ''}`} data-founding={p.founding}>{foundingBadge(p.L, p.founding)}</div> : null}
         <div className="kx-nm">{p.name || ' '}</div>
@@ -184,6 +187,8 @@ export function V5MintSheet(props: {
   loadTraveller?: () => Promise<TravellerState2 | null>;
   /** onboarding v2: a new member has someone to say hi to right after the card (inviter / this week's host) */
   greet?: boolean;
+  /** screenshot harness only (funnel-harness.html): open on the "Card minted!" screen */
+  harnessMinted?: { no: number | null; name?: string; photo?: string | null };
   /** 0183 batch: interests on the edit screen (chips + "Edit" opens the interests sheet on top) */
   interests?: string[];
   interestLabel?: (k: string) => string;
@@ -197,7 +202,7 @@ export function V5MintSheet(props: {
   const ob = onbV2(props.uiLang);
   /** onboarding v2: a boarding pass / TDAC read before sign-in waits on this phone; the pass also pre-fills the first name */
   const [travProof] = useState(() => (isNew ? peekTravellerProof() : null));
-  const [name, setName] = useState(card?.first_name || (travProof?.kind === 'bcbp' ? bcbpFirstName(travProof.raw) : ''));
+  const [name, setName] = useState(props.harnessMinted?.name || card?.first_name || (travProof?.kind === 'bcbp' ? bcbpFirstName(travProof.raw) : ''));
   const [langs, setLangs] = useState<string[]>(card?.langs?.length ? card.langs : [defaultLang]);
   const [bio, setBio] = useState(card?.bio || '');
   const [bioErr, setBioErr] = useState('');
@@ -226,7 +231,7 @@ export function V5MintSheet(props: {
     return () => { on = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNew]);
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(props.harnessMinted?.photo || null);
   /** did the face check run on `photo`? 'error' = it could not (old phone, model failed to load); 'review' = fix4 2nd refused
    *  photo, accepted anyway. Both are saved as unchecked, so the admin looks at them by eye. */
   const [photoVerdict, setPhotoVerdict] = useState<'ok' | 'error' | 'review' | null>(null);
@@ -243,7 +248,7 @@ export function V5MintSheet(props: {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [link, setLink] = useState<Social | null>(null);
-  const [minted, setMinted] = useState<{ no: number | null } | null>(null);
+  const [minted, setMinted] = useState<{ no: number | null } | null>(props.harnessMinted ? { no: props.harnessMinted.no } : null);
   const busyRef = useRef(false);
   /** 18 Nov (makecard-1): the card screen had no events, so nobody could see where new members stop. Activity only (not errors). */
   useEffect(() => { if (isNew) v5LogClient('card_open', 'new'); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
@@ -267,6 +272,13 @@ export function V5MintSheet(props: {
   const errText = (e: unknown) => { const [k, a] = v5ErrText(typeof e === 'string' ? e : v5ErrCode(e)); return a !== undefined ? Lf(k, a) : L(k); };
   const shownPhoto = photo || card?.photo || '';
   const needPhoto = isNew && !photo;   // 4 Dec (founder): photo first, then Create card
+  const [photoNudge, setPhotoNudge] = useState(0);
+  const nudgePhoto = () => {
+    setPhotoNudge((n) => n + 1);
+    const el = document.getElementById('kxAddPhoto') || document.querySelector('.kx-mint-card');
+    el?.scrollIntoView?.({ block: 'center', behavior: smoothOk() ? 'smooth' : 'auto' });
+    el?.classList.remove('jf-nudge'); void (el as HTMLElement | null)?.offsetWidth; el?.classList.add('jf-nudge');
+  };
   const pick = async (f?: File | null) => {
     if (!f) return;
     setChecking(true);
@@ -302,7 +314,8 @@ export function V5MintSheet(props: {
     if (!langs.length) return setNotice(L('Pick at least one language.'));
     // makecard-1: one tick on a new card covers both (18+ and Terms); both are still sent / recorded separately below
     // 26 Nov (founder): "I am" is required on a new card
-    if (isNew && !gender) { setGenderMiss(true); setTimeout(() => document.getElementById('kxGender')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30); return setNotice(L('Please choose Female, Male or Kathoey.')); }
+    // 4 Dec (visual audit bug 10): the message sits under the "I am" buttons (GenderRow), which scroll into view; nothing at the bottom
+    if (isNew && !gender) { setGenderMiss(true); setTimeout(() => document.getElementById('kxGender')?.scrollIntoView({ block: 'center', behavior: smoothOk() ? 'smooth' : 'auto' }), 30); return setNotice(''); }
     if (isNew && (!ageOk || !termsOk)) return setNotice(L('Please confirm you’re 18+ and agree to the Terms.'));
     busyRef.current = true;
     setBusy(true);
@@ -368,7 +381,8 @@ export function V5MintSheet(props: {
           <NeonCard L={L} photo={shownPhoto || null} name={name.trim()} level={1} no={minted.no} ig={ig} tt={tt} size="hero" tilt
             prog={{ pct: lv.pct, line: progLine(L, Lf, lv) }} />
         </div>
-        <p className="kx-mt-st">{who === 'local' ? L('You’re a Bangkok local') : L('You’re on Kring')} <b>{memberNo(minted.no)}</b></p>
+        {/* 4 Dec (visual audit bug 7): never a raw "#—": with no member number yet the line is left out */}
+        {minted.no ? <p className="kx-mt-st">{who === 'local' ? L('You’re a Bangkok local') : L('You’re on Kring')} <b>{memberNo(minted.no)}</b></p> : null}
         <div className="kx-mt-acts">
           <button type="button" className="kx-btn" id="kxFirstReel" onClick={() => props.onAfter('reel', minted.no)}>{L('Post my first Reel')}</button>
           <button type="button" className="kx-btn ghost" id="kxShareCard" onClick={() => props.onAfter('share', minted.no)}>{L('Share my card')}</button>
@@ -508,6 +522,7 @@ export function V5MintSheet(props: {
           <input type="file" accept="image/*" id="v5Photo" onChange={(e) => void pick(e.target.files?.[0])} />
         </label>
       </div>
+      {isNew && needPhoto && photoNudge && !checking ? <p className="kx-photo-line jf-nudge-line" id="kxPhotoNudge" role="alert">{L('Add a photo where your face is clearly visible.')}</p> : null}
       {isNew && !props.photoFix ? (
         // makecard-1: the empty card already says "Add photo", so a new member sees no extra box; only a short plain line when
         // the photo is being checked or was refused (no face / too small / group)
@@ -588,7 +603,9 @@ export function V5MintSheet(props: {
         {isNew ? <p className="ob-cardprize" id="obCardPrize">{ob.cardPrize}</p> : null}
         {/* audit P2-4: while the photo is being checked the button is greyed and says so (a tap used to be silently ignored) */}
         {/* 4 Dec 17:27 (founder): photo first. On a new card the button stays greyed ("Add your photo first") until a photo is in */}
-        <button type="button" className={`kx-btn${needPhoto ? ' jf-wait' : ''}`} id="v5SaveCard" disabled={busy || checking || needPhoto} aria-busy={checking || busy} onClick={() => void save()}>
+        {/* 4 Dec (visual audit bug 11): the waiting button still answers a tap: it points at the photo spot and says what is missing */}
+        <button type="button" className={`kx-btn${needPhoto ? ' jf-wait' : ''}`} id="v5SaveCard" disabled={busy || checking} aria-disabled={needPhoto || undefined} aria-busy={checking || busy}
+          onClick={() => { if (needPhoto) { nudgePhoto(); return; } void save(); }}>
           {busy ? L('Saving…') : checking ? L('Checking photo…') : needPhoto ? funTx(props.uiLang === 'th' ? 'th' : 'en').photoFirst : isNew ? (props.greet ? ob.createHi : ob.create) : L('Save my card')}
         </button>
       </div>

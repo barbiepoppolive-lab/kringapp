@@ -13,6 +13,7 @@ import { v5LogClient } from './v5Live';
 import { onbV2 } from './onbV2';
 import { inAppOf } from './escape';
 import { placeImg, totLab, totTx, type TotPublic } from './tot2';
+import { shellDone, takeShellTap } from './landingShell';
 
 export type Inviter = { name: string; photo: string | null; /** m270: friends who joined through this link (face-verified, first name + photo) */ friends?: { name: string; photo: string | null }[]; friendsN?: number };
 /** 12 C: "Meaw, Ari and 2 more friends joined through Nut"; 1 friend: "Meaw joined through Nut"; none: '' (the card shows just the inviter) */
@@ -81,7 +82,8 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   /** onboarding v2: "Visiting Bangkok?" opens the traveller check before sign-in (not in Thai mode) */ onTravel?: () => void;
   /** onboarding v2 (fix 1): inside Facebook / Instagram / TikTok browsers, offer the phone's real browser (LINE opens in 1 tap there) */ onEscape?: () => void;
   /** This or That v2: organic visitors vote first (the twin hook), then join */ tot?: TotPublic | null; onTotPick?: (k: 'a' | 'b') => void;
-  /** funnel revamp (4 Dec): this week's public Reel posters from Bangkok members (the feed behind the card), the social-proof strip */ peek?: string[] }) {
+  /** funnel revamp (4 Dec): this week's public Reel posters from Bangkok members (the feed behind the card), the social-proof strip */ peek?: string[];
+  /** 4 Dec (visual audit bug 22): the faces are still on their way: their row keeps its place (no jump when they arrive) */ meetLoading?: boolean }) {
   const tx = inviteTx(p.lang);
   const ob = onbV2(p.lang);
   const ia = typeof navigator === 'undefined' ? null : inAppOf(navigator.userAgent);
@@ -90,6 +92,17 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const logged = useRef(false);
   useEffect(() => { if (!logged.current) { logged.current = true; v5LogClient('invite_welcome', 'shown', 'card'); } }, []);
   const look = () => { v5LogClient('invite_welcome', 'look', 'card'); p.onLook(); };
+  // 4 Dec (audit bug 2): the plain-HTML landing from index.html hands over to this one; a tap made there is done here
+  useEffect(() => {
+    const t = takeShellTap();
+    shellDone();
+    if (!t) return;
+    v5LogClient('invite_welcome', 'shell_tap', t);
+    if (t === 'peek') setPeekOpen(true);
+    else if (t === 'email') p.onEmail?.();
+    else if (t === 'google' && goog) void go('google');
+    else if (lineOn) void go('line'); else p.onFallback();
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // 30 Nov (founder sheet 12 C): full-screen Bangkok skyline, the inviter's face, "Join <name> on Kring", one green LINE button, the credit line
   const lk = p.lang === 'th' ? 'th' : p.lang === 'en' ? 'en' : null;
   const V3 = { en: { line: 'Join & say hi · free' }, th: { line: 'เข้าร่วมแล้วทักทายเลย · ฟรี' } };
@@ -106,7 +119,8 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   return (
     <div className={`iw iw4${p.isHost ? ' iw4-host' : ''}`} id="inviteWelcome" role="dialog" aria-modal="true" aria-labelledby="iwH" lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-      <span className="iw4-sky" aria-hidden="true" style={{ backgroundImage: `url('${base}media/board/skyline.jpg')` }} />
+      {/* 4 Dec (audit bug 1): a tiny blurred skyline sits under the photo (never a black hero); imgRetry tries the photo again */}
+      <span className="iw4-sky" aria-hidden="true" data-bg-src={`${base}media/board/skyline.jpg`} style={{ backgroundImage: `url('${base}media/board/skyline.jpg'), var(--kr-sky-ph)` }} />
       <div className="iw4-top">
         <p className="iw4-logo" aria-hidden="true">{p.lang === 'th' ? 'กริ๊ง!' : 'กริ๊ง! Kring'}</p>
         <div className="iw4-by" id="iwStub">
@@ -121,9 +135,11 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         <p className="iw4-s" id="iwSub">{N.s}</p>
         {pics.length >= 3 ? (
           <button type="button" className="iw4-reels" id="iwReels" onClick={() => { v5LogClient('invite_welcome', 'reels_strip', 'card'); setPeekOpen(true); }}>
-            <span className="iw4-rr" aria-hidden="true">{pics.map((u, i) => <i key={i} style={{ backgroundImage: `url('${u}')` }} />)}</span>
+            <span className="iw4-rr" aria-hidden="true">{pics.map((u, i) => <i key={i} data-bg-src={u} style={{ backgroundImage: `url('${u}'), var(--kr-dusk)` }} />)}</span>
             <span className="iw4-rt">{p.meet && p.meet.length >= 3 ? N.faces : N.reels}</span>
           </button>
+        ) : p.meetLoading ? (
+          <span className="iw4-reels iw4-reels-wait" aria-hidden="true"><span className="iw4-rr">{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</span><span className="iw4-rt">{N.faces}</span></span>
         ) : null}
         {p.tot && p.onTotPick ? (
           <section className="iw4-tot" id="iwTot" aria-label={t2.cap}>
@@ -159,7 +175,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         <div className="iw4-pk" id="iwPeekSheet" role="dialog" aria-modal="true" aria-labelledby="iwPkH" onClick={() => setPeekOpen(false)}>
           <div className="iw4-pks" onClick={(e) => e.stopPropagation()}>
             <i className="iw4-grab" aria-hidden="true" />
-            {pics.length ? <span className="iw4-pkr" aria-hidden="true">{pics.slice(0, 4).map((u, i) => <i key={i} style={{ backgroundImage: `url('${u}')` }} />)}<b><LockIcon /></b></span> : null}
+            {pics.length ? <span className="iw4-pkr" aria-hidden="true">{pics.slice(0, 4).map((u, i) => <i key={i} style={{ backgroundImage: `url('${u}'), var(--kr-dusk)` }} />)}<b><LockIcon /></b></span> : null}
             <h3 id="iwPkH">{N.pkH}</h3>
             <p className="iw4-pkp">{N.pkP}</p>
             <button type="button" className="iw2-line iw4-line" id="iwPeekJoin" disabled={busy} onClick={() => { v5LogClient('invite_welcome', 'peek_join', 'card'); setPeekOpen(false); join(); }}><LineLogo />{N.pkJoin}</button>

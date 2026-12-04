@@ -126,3 +126,11 @@
 .v8-app-root .kfv2-out:disabled { opacity: .5; }
 .v8-app-root .kfv2-privacy { display: inline-block; margin-top: 6px; padding: 6px 4px; color: rgba(255, 247, 236, 0.62); font-size: .8rem;
   text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 247, 236, 0.3); }
+/* 4 Dec (visual audit bug 13): face check intro: the join steps at the top (beside the ✕), no big empty gap, a readable waiting button */
+.v8-app-root .kfv2-panel.has-top { padding-top: max(16px, env(safe-area-inset-top)); }
+.v8-app-root .kfv2-stepstop { flex: none; width: 100%; max-width: 360px; padding-left: 48px; min-height: 44px; display: flex; align-items: center; }
+.v8-app-root .kfv2-stepstop .jf-steps { width: 100%; margin: 0; }
+.v8-app-root .kfv2-panel.has-top .kfv2-art { margin-top: 22px; }
+.v8-app-root #verifyIntro .kfv2-acts { margin-top: 0; padding-top: 26px; }
+.v8-app-root #verifyIntro > * { flex-shrink: 0; }
+.v8-app-root .kfv2-cta:disabled, .v8-app-root .fh-go:disabled, .fh-go:disabled { opacity: 1 !important; background: rgba(255,255,255,.14) !important; color: rgba(255,255,255,.72) !important; box-shadow: none !important; cursor: not-allowed; }

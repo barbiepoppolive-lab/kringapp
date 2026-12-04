@@ -76,12 +76,13 @@ describe('iPhone never shows a blank Reel stage (K-003)', () => {
 });
 
 describe('Share card is a clean member pass', () => {
-  it('shows name, member no., a white QR of the profile link, and Save image + Share', () => {
+  it('shows name (no member number: the image is public, founder 4 Dec), a white QR of the profile link, and Save image + Share', () => {
     const onShare = vi.fn();
     render(<V5ShareCard L={(x) => x} p={{ name: 'Arm', no: '184', photo: null, who: 'local', link: 'https://test.kringapp.pages.dev/app/?person=u1' }} onShare={onShare} onSaved={vi.fn()} />);
     const card = document.getElementById('shareCardPass')!;
     expect(card.querySelector('[data-sc="name"]')!.textContent).toBe('Arm');
-    expect(card.querySelector('[data-sc="no"]')!.textContent).toBe('#00184');
+    expect(card.querySelector('[data-sc="no"]')).toBeNull();
+    expect(card.textContent).not.toContain('#00184');
     expect(card.querySelector('[data-qr]')!.getAttribute('data-qr')).toBe('https://test.kringapp.pages.dev/app/?person=u1');
     expect(card.textContent).toContain('Bangkok local');
     expect(document.getElementById('shareCardSave')!.textContent).toBe('Save image');

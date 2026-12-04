@@ -66,6 +66,26 @@ function kringFaceWasm(): Plugin {
   }
 }
 
+/** 4 Dec (visual audit bug 2, Slow 3G): the app's stylesheets move from <head> to the end of <body> on the app page, so the boot
+ *  screen and the plain-HTML landing (#kr-shell) paint the moment the page arrives instead of waiting for ~120 kB of CSS. The app's
+ *  script still runs only after the stylesheets loaded (a module script waits for them), so the app never shows unstyled. */
+function kringCssLate(): Plugin {
+  return {
+    name: 'kring-css-late',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!/(^|\/)index\.html$/.test(ctx.filename || '') || !html.includes('id="kr-shell"')) return html
+        const links: string[] = []
+        const out = html.replace(/\s*<link rel="stylesheet"[^>]*href="[^"]+\.css"[^>]*>/g, (m) => { links.push(m.trim()); return '' })
+        if (!links.length) return html
+        return out.replace('</body>', `    ${links.join('\n    ')}\n  </body>`)
+      },
+    },
+  }
+}
+
 /** T-398: a build must point every page at /app/assets/... and every referenced chunk must exist (the 8-minute blank site). */
 function kringVerifyAppBase(): Plugin {
   let base = '/'
@@ -97,7 +117,7 @@ function kringVerifyAppBase(): Plugin {
 
 export default defineConfig({
   define: { __KR8_RELEASE__: JSON.stringify(RELEASE) },
-  plugins: [react(), kringNoindex(), kringVersionFile(), kringFaceWasm(), kringVerifyAppBase()],
+  plugins: [react(), kringNoindex(), kringVersionFile(), kringFaceWasm(), kringVerifyAppBase(), kringCssLate()],
   server: {
     allowedHosts: ['localhost', '127.0.0.1', 'kringapp.com', 'www.kringapp.com'],
     watch: {

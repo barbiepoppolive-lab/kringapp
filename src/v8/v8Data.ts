@@ -274,7 +274,24 @@ export function weatherText(w: V8Weather, L: (en: string) => string, Lf: (en: st
   };
 }
 
+/** 4 Dec (visual audit bug 34): the weather is asked at most once per 30 min per phone (kept in localStorage), and after a refusal
+ *  (429 Too Many Requests from Open-Meteo on every load) not again for 15 min: the last good reading or the default shows. */
+const WX_KEY = 'kr8_wx', WX_FAIL = 'kr8_wx_fail', WX_TTL = 30 * 60_000, WX_PAUSE = 15 * 60_000;
+function wxCached(maxAge: number): V8Weather | null {
+  try { const c = JSON.parse(localStorage.getItem(WX_KEY) || 'null') as { at: number; w: V8Weather } | null; return c && c.w && Date.now() - c.at < maxAge ? c.w : null; } catch { return null; }
+}
 export async function fetchBangkokWeather(): Promise<V8Weather> {
+  const fresh = wxCached(WX_TTL);
+  if (fresh) return fresh;
+  try { if (Date.now() - Number(localStorage.getItem(WX_FAIL) || 0) < WX_PAUSE) return wxCached(12 * 3600_000) || DEFAULT_WEATHER; } catch { /* private mode */ }
+  const w = await fetchBangkokWeatherNow();
+  try {
+    if (w.source === 'open-meteo') { localStorage.setItem(WX_KEY, JSON.stringify({ at: Date.now(), w })); localStorage.removeItem(WX_FAIL); }
+    else { localStorage.setItem(WX_FAIL, String(Date.now())); return wxCached(12 * 3600_000) || w; }
+  } catch { /* private mode */ }
+  return w;
+}
+async function fetchBangkokWeatherNow(): Promise<V8Weather> {
   try {
     const url =
       'https://api.open-meteo.com/v1/forecast?latitude=13.7563&longitude=100.5018&current=temperature_2m,apparent_temperature,precipitation,weather_code&hourly=precipitation_probability&timezone=Asia%2FBangkok&forecast_days=1';

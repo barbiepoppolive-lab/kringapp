@@ -324,3 +324,8 @@
 /* 30 Nov (live audit): stat columns size by their label, so "กำลังติดตาม" ("Following") fits at 360 px */
 .v8-app-root .rv4-pst > * { flex: 1 1 auto; }
 @media (max-width: 380px) { .v8-app-root .rv4-pst { gap: 2px; } .v8-app-root .rv4-pst span { font-size: 0.75rem; } }
+/* 4 Dec (visual audit bug 24): bigger tap areas for the small feed controls, same look (an invisible pad around each) */
+.v8-app-root .at-sw button::before, .v8-app-root #s-feed .reel-pin::before, .v8-app-root .slide .reel-more::before, .v8-app-root .slide .rail.more::before {
+  content: ''; position: absolute; inset: -12px -10px; }
+.v8-app-root #s-feed .reel-pin, .v8-app-root .slide .reel-more, .v8-app-root .slide .rail.more { position: relative; }
+.v8-app-root .at-sw button { min-width: 44px; }

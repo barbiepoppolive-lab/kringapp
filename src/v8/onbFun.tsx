@@ -11,17 +11,17 @@ type Tx = (en: string) => string;
 const W = {
   en: { steps: ['Join', 'Card', 'Face', 'Say hi'], left: (n: number) => (n <= 1 ? 'Last step, then you’re in' : `${n} quick steps and you’re in`), prize: 'Win up to ฿1,600 a week',
     signin: 'Quicker than one BTS stop 🚆', code: 'Your code is on its way, faster than a motorbike taxi 🛵',
-    name0: 'What do your Bangkok friends call you?', name1: (n: string) => `Nice to meet you, ${n} 👋 Now add your photo first`, name2: (n: string) => `Looking good, ${n}. Your card is ready to shine ✨`,
+    name0: 'What do your Bangkok friends call you?', name1: (n: string) => `Nice to meet you, ${n} 👋 Now add your photo first`, name2: (n: string) => `Looking good, ${n}. Your card is ready to shine\u00a0✨`,
     face: 'Smile, you’re about to be verified 📸', hi: (n: string) => `${n} is one tap away 👋`, inH: 'You’re in! 🎉', photoFirst: 'Add your photo first' },
   th: { steps: ['สมัคร', 'การ์ด', 'ใบหน้า', 'ทักทาย'], left: (n: number) => (n <= 1 ? 'ขั้นสุดท้ายแล้ว เดี๋ยวก็เข้าได้' : `อีก ${n} ขั้นสั้นๆ ก็เข้าได้แล้ว`), prize: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
     signin: 'เร็วกว่านั่งบีทีเอสหนึ่งสถานี 🚆', code: 'โค้ดกำลังซิ่งไปหา เร็วกว่าวินมอไซค์ 🛵',
-    name0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 เพิ่มรูปของคุณก่อนเลย`, name2: (n: string) => `ดูดีมาก ${n} การ์ดพร้อมเฉิดฉายแล้ว ✨`,
+    name0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 เพิ่มรูปของคุณก่อนเลย`, name2: (n: string) => `ดูดีมาก ${n} การ์ดพร้อมเฉิดฉายแล้ว\u00a0✨`,
     face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉', photoFirst: 'เพิ่มรูปของคุณก่อน' },
 };
 export type FunTx = typeof W.en;
 export const funTx = (lang: string): FunTx => (lang === 'th' ? W.th : W.en);
 /** Sheets that only get the app's L(): Thai when L() turns a known English line into Thai. */
-export const funLangOf = (L: Tx): string => (L('Verify in 5 seconds') !== 'Verify in 5 seconds' && /[฀-๿]/.test(L('Verify in 5 seconds')) ? 'th' : 'en');
+export const funLangOf = (L: Tx): string => (L('Verify in 10 seconds') !== 'Verify in 10 seconds' && /[฀-๿]/.test(L('Verify in 10 seconds')) ? 'th' : 'en');
 
 /** The first-hello face check runs in 'me' mode; the app marks that hop so the check shows the join steps too (this tab only). */
 export const markJoinFlow = (on: boolean) => { try { if (on) sessionStorage.setItem('kr8_join_fun', '1'); else sessionStorage.removeItem('kr8_join_fun'); } catch { /* private */ } };
@@ -47,7 +47,7 @@ export function RulesPolicyText(p: { lang: string }) {
   const a = (href: string, text: string, id: string) => (
     <a href={href} id={id} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{text}</a>);
   return p.lang === 'th'
-    ? <span lang="th" className="jf-rp">ฉันยอมรับ{a(RULES_URL, 'กติกา', 'rpRules')}และ{a(POLICIES_URL, 'นโยบาย', 'rpPolicies')}ของ Kring</span>
+    ? <span lang="th" className="jf-rp">ฉันยอมรับ{a(RULES_URL, 'กติกา', 'rpRules')}และ{a(POLICIES_URL, 'นโยบาย', 'rpPolicies')}ของกริ๊ง!</span>
     : <span lang="en" className="jf-rp">I agree to Kring’s {a(RULES_URL, 'rules', 'rpRules')} and {a(POLICIES_URL, 'policies', 'rpPolicies')}</span>;
 }
 
@@ -62,17 +62,34 @@ export function cardLine(lang: string, name: string, hasPhoto: boolean): string 
   return !n ? t.name0 : hasPhoto ? t.name2(n) : t.name1(n);
 }
 
-/** "You're in": two Kring rings slide together and lock, the hello line, the gold prize line. Shown where the old "Hello sent" pill was. */
-export function JoinedMoment(p: { lang: string; sent: string; prize: string }) {
+/** "You're in": two Kring rings slide together and lock, the hello line, the gold prize line.
+ *  4 Dec (visual audit bug 6): it is the last sign-up screen now, not a toast on an empty photo: a calm card over the dimmed city with one
+ *  clear next step (today's This or That, where your Bangkok twin is) and a quiet second way into the Reels. */
+const IN = {
+  en: { go: 'Play today’s This or That', feed: 'Watch Reels', next: 'Next: find your Bangkok twin' },
+  th: { go: 'เล่น อันนี้หรืออันนั้น ของวันนี้', feed: 'ดูรีล', next: 'ต่อไป: หาแฝดกรุงเทพฯ ของคุณ' },
+};
+export function JoinedMoment(p: { lang: string; sent: string; prize: string; onTot?: () => void; onFeed?: () => void }) {
   const t = funTx(p.lang);
+  const x = p.lang === 'th' ? IN.th : IN.en;
+  const actions = !!(p.onTot || p.onFeed);
   return (
-    <div className="ob-sent jf-in" id="helloSent" role="status" lang={p.lang}>
-      <svg className="jf-rings" viewBox="0 0 64 40" aria-hidden="true">
-        <circle className="a" cx="22" cy="20" r="13" fill="none" stroke="#737BFF" strokeWidth="4" />
-        <circle className="b" cx="42" cy="20" r="13" fill="none" stroke="#D8B477" strokeWidth="4" />
-      </svg>
-      <span className="jf-in-t"><b>{t.inH}</b><small>{p.sent}</small><em>{p.prize}</em></span>
-      <i className="jf-spark s1" aria-hidden="true" /><i className="jf-spark s2" aria-hidden="true" /><i className="jf-spark s3" aria-hidden="true" />
+    <div className={actions ? 'jf-in-wrap' : undefined} id={actions ? 'joinedIn' : undefined} lang={p.lang}>
+      <div className={`ob-sent jf-in${actions ? ' jf-in-full' : ''}`} id="helloSent" role="status" lang={p.lang}>
+        <svg className="jf-rings" viewBox="0 0 64 40" aria-hidden="true">
+          <circle className="a" cx="22" cy="20" r="13" fill="none" stroke="#737BFF" strokeWidth="4" />
+          <circle className="b" cx="42" cy="20" r="13" fill="none" stroke="#D8B477" strokeWidth="4" />
+        </svg>
+        <span className="jf-in-t"><b>{t.inH}</b><small>{p.sent}</small><em>{p.prize}</em></span>
+        <i className="jf-spark s1" aria-hidden="true" /><i className="jf-spark s2" aria-hidden="true" /><i className="jf-spark s3" aria-hidden="true" />
+        {actions ? (
+          <div className="jf-in-acts">
+            <p className="jf-in-next">{x.next}</p>
+            {p.onTot ? <button type="button" className="jf-in-go" id="joinedTot" onClick={p.onTot}>{x.go}</button> : null}
+            {p.onFeed ? <button type="button" className="jf-in-feed" id="joinedFeed" onClick={p.onFeed}>{x.feed}</button> : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

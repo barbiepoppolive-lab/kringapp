@@ -11,81 +11,81 @@ type Lng = 'th' | 'en';
 const TX: Record<Lng, Record<string, string>> = {
   en: {
     meetT: 'Meet the people of Bangkok',
-    meetB: 'Do a 5-second face check to see profiles and say hi.',
+    meetB: 'Do a 10-second face check to see profiles and say hi.',
     meetGo: 'Verify my face',
-    foot: 'Takes 5 seconds · Your selfie is deleted within 30 days',
+    foot: 'Takes 10 seconds · Your selfie is deleted within 30 days',
     meA: 'Verify your face to join the',
     meB: 'weekly ranking & weekly prizes',
-    meGo: 'Verify · 5 sec',
+    meGo: 'Verify · 10 sec',
     shT: 'Quick face check',
-    shB: 'Kring is one real person, one account. A 5-second check unlocks People, Say hi, chat and weekly rewards.',
-    shGo: 'Start · 5 seconds',
+    shB: 'Kring is one real person, one account. A 10-second check unlocks People, Say hi, chat and weekly rewards.',
+    shGo: 'Start · 10 seconds',
     shNo: 'Not now',
     shFoot: 'Your selfie is deleted within 30 days',
     // 0182 (20 Nov): friend-verify nudge. Owner: in My Reel stats + Activity (once a day). Liker: on this sheet.
-    fvOwner: 'Your friend’s like counts fully once they do the 5-second face check.',
-    fvLiker: 'Your likes count fully for your friends after a 5-second face check.',
+    fvOwner: 'Your friend’s like counts fully once they do the 10-second face check.',
+    fvLiker: 'Your likes count fully for your friends after a 10-second face check.',
     // 25 Nov open onboarding: the face check moves to the moment they reach for something social (one prompt per reason)
     hiT: 'Want to say hi?',
-    hiB: 'A 5-second face check first, so everyone you chat with is a real person.',
+    hiB: 'A 10-second face check first, so everyone you chat with is a real person.',
     chatT: 'Want to chat?',
     postT: 'Ready to post your first Reel?',
-    postB: 'A 5-second face check first, so everything in the feed is from a real person.',
+    postB: 'A 10-second face check first, so everything in the feed is from a real person.',
     askT: 'Want to ask Bangkok?',
-    askB: 'A 5-second face check first, then your question goes up.',
+    askB: 'A 10-second face check first, then your question goes up.',
     ansT: 'Want to answer this?',
-    ansB: 'A 5-second face check first, then your answer goes up.',
+    ansB: 'A 10-second face check first, then your answer goes up.',
     taskT: 'Daily tasks pay Rings',
-    taskB: 'A 5-second face check unlocks daily tasks, Rings and the weekly ranking.',
+    taskB: 'A 10-second face check unlocks daily tasks, Rings and the weekly ranking.',
     peopleT: 'Want to see who’s here?',
-    peopleB: 'A 5-second face check opens profiles and Say hi.',
+    peopleB: 'A 10-second face check opens profiles and Say hi.',
     likesT: 'Get your ✓',
-    likesB: 'You’ve liked {l} clips. A 5-second face check lets people say hi to you, and your likes count fully.',
+    likesB: 'You’ve liked {l} clips. A 10-second face check lets people say hi to you, and your likes count fully.',
     meH: 'No ✓ yet',
-    meS: 'A 5-second face check lets people say hi to you, and unlocks chat, posting and the weekly ranking.',
+    meS: 'A 10-second face check lets people say hi to you, and unlocks chat, posting and the weekly ranking.',
     openInv: 'Friends can now join with just a name and photo, no face check to start. You both get +10 when they do it.',
   },
   th: {
     meetT: 'มาเจอผู้คนในกรุงเทพฯ',
-    meetB: 'สแกนหน้า 5 วินาที เพื่อดูโปรไฟล์และทักทายได้เลย',
+    meetB: 'สแกนหน้า 10 วินาที เพื่อดูโปรไฟล์และทักทายได้เลย',
     meetGo: 'สแกนหน้าของฉัน',
-    foot: 'ใช้เวลา 5 วินาที · เซลฟี่ของคุณจะถูกลบภายใน 30 วัน',
+    foot: 'ใช้เวลา 10 วินาที · เซลฟี่ของคุณจะถูกลบภายใน 30 วัน',
     meA: 'สแกนหน้าเพื่อเข้าร่วม',
     meB: 'อันดับประจำสัปดาห์และรางวัลทุกสัปดาห์',
-    meGo: 'ยืนยัน · 5 วิ',
+    meGo: 'ยืนยัน · 10 วิ',
     shT: 'สแกนหน้าแป๊บเดียว',
-    shB: 'กริ๊ง! คือหนึ่งคนจริง หนึ่งบัญชี สแกนหน้าแค่ 5 วินาที ก็ปลดล็อกหน้าผู้คน การทักทาย แชต และรางวัลประจำสัปดาห์',
-    shGo: 'เริ่ม · 5 วินาที',
+    shB: 'กริ๊ง! คือหนึ่งคนจริง หนึ่งบัญชี สแกนหน้าแค่ 10 วินาที ก็ปลดล็อกหน้าผู้คน การทักทาย แชต และรางวัลประจำสัปดาห์',
+    shGo: 'เริ่ม · 10 วินาที',
     shNo: 'ไว้ทีหลัง',
     shFoot: 'เซลฟี่ของคุณจะถูกลบภายใน 30 วัน',
-    fvOwner: 'ไลก์ของเพื่อนจะนับเต็มเมื่อเพื่อนสแกนหน้า 5 วินาที',
-    fvLiker: 'ไลก์ของคุณจะนับเต็มให้เพื่อน หลังสแกนหน้า 5 วินาที',
+    fvOwner: 'ไลก์ของเพื่อนจะนับเต็มเมื่อเพื่อนสแกนหน้า 10 วินาที',
+    fvLiker: 'ไลก์ของคุณจะนับเต็มให้เพื่อน หลังสแกนหน้า 10 วินาที',
     hiT: 'อยากทักคนนี้ใช่ไหม',
-    hiB: 'สแกนหน้า 5 วินาทีก่อน เพื่อให้ทุกคนที่คุณคุยด้วยเป็นคนจริง',
+    hiB: 'สแกนหน้า 10 วินาทีก่อน เพื่อให้ทุกคนที่คุณคุยด้วยเป็นคนจริง',
     chatT: 'อยากแชตใช่ไหม',
     postT: 'พร้อมโพสต์รีลแรกแล้วใช่ไหม',
-    postB: 'สแกนหน้า 5 วินาทีก่อน ทุกอย่างในฟีดจะได้มาจากคนจริง',
+    postB: 'สแกนหน้า 10 วินาทีก่อน ทุกอย่างในฟีดจะได้มาจากคนจริง',
     askT: 'อยากถามคนกรุงเทพฯ ใช่ไหม',
-    askB: 'สแกนหน้า 5 วินาทีก่อน แล้วคำถามของคุณจะขึ้นเลย',
+    askB: 'สแกนหน้า 10 วินาทีก่อน แล้วคำถามของคุณจะขึ้นเลย',
     ansT: 'อยากตอบคำถามนี้ใช่ไหม',
-    ansB: 'สแกนหน้า 5 วินาทีก่อน แล้วคำตอบของคุณจะขึ้นเลย',
+    ansB: 'สแกนหน้า 10 วินาทีก่อน แล้วคำตอบของคุณจะขึ้นเลย',
     taskT: 'ภารกิจรายวันได้ริง',
-    taskB: 'สแกนหน้า 5 วินาที ปลดล็อกภารกิจรายวัน ริง และอันดับประจำสัปดาห์',
+    taskB: 'สแกนหน้า 10 วินาที ปลดล็อกภารกิจรายวัน ริง และอันดับประจำสัปดาห์',
     peopleT: 'อยากรู้ไหมว่าใครอยู่ที่นี่',
-    peopleB: 'สแกนหน้า 5 วินาที เพื่อเปิดดูโปรไฟล์และทักทาย',
+    peopleB: 'สแกนหน้า 10 วินาที เพื่อเปิดดูโปรไฟล์และทักทาย',
     likesT: 'รับ ✓ ของคุณ',
-    likesB: 'คุณกดใจไปแล้ว {l} คลิป สแกนหน้า 5 วินาที แล้วคนอื่นจะทักคุณได้ และไลก์ของคุณจะนับเต็ม',
+    likesB: 'คุณกดใจไปแล้ว {l} คลิป สแกนหน้า 10 วินาที แล้วคนอื่นจะทักคุณได้ และไลก์ของคุณจะนับเต็ม',
     meH: 'ยังไม่มี ✓',
-    meS: 'สแกนหน้า 5 วินาที แล้วคนอื่นจะทักคุณได้ พร้อมปลดล็อกแชต การโพสต์ และอันดับประจำสัปดาห์',
+    meS: 'สแกนหน้า 10 วินาที แล้วคนอื่นจะทักคุณได้ พร้อมปลดล็อกแชต การโพสต์ และอันดับประจำสัปดาห์',
     openInv: 'ตอนนี้เพื่อนสมัครได้ด้วยชื่อกับรูปเดียว ไม่ต้องสแกนหน้าก่อน ได้ +10 ทั้งคู่เมื่อเพื่อนสแกนหน้า',
   },
 };
 /** 25 Nov: the Me status line (no ✓ yet + pill) in every app language; the rest of this file is English / Thai. */
 const ME_LINE: Record<string, { meH: string; meGo: string }> = {
-  zh: { meH: '还没有 ✓', meGo: '验证 · 5 秒' },
+  zh: { meH: '还没有 ✓', meGo: '验证 · 10 秒' },
   hi: { meH: 'अभी ✓ नहीं', meGo: 'सत्यापित करें · 5 सेकंड' },
-  ja: { meH: 'まだ ✓ なし', meGo: '認証 · 5秒' },
-  ko: { meH: '아직 ✓ 없음', meGo: '인증 · 5초' },
+  ja: { meH: 'まだ ✓ なし', meGo: '認証 · 10秒' },
+  ko: { meH: '아직 ✓ 없음', meGo: '인증 · 10초' },
 };
 const tx = (lang: string) => (ME_LINE[lang] ? { ...TX.en, ...ME_LINE[lang] } : TX[lang === 'th' ? 'th' : 'en']);
 
@@ -117,10 +117,10 @@ export function UnvPeopleWall(props: { lang: string; stills: string[]; onVerify:
 }
 
 /** Me: one line in place of the weekly ranking / daily rewards.
- *  25 Nov open onboarding (founder: unverified members stay visible, just without the ✓): "No ✓ yet · Verify (5 sec)". */
+ *  25 Nov open onboarding (founder: unverified members stay visible, just without the ✓): "No ✓ yet · Verify (10 sec)". */
 export function UnvMeLine(props: { lang: string; onVerify: () => void }) {
   const t = tx(props.lang);
-  // 25 Nov (founder): one compact line, no card, no paragraph: "🔒 No ✓ yet" + a small pink "Verify · 5 sec" pill on the right.
+  // 25 Nov (founder): one compact line, no card, no paragraph: "🔒 No ✓ yet" + a small pink "Verify · 10 sec" pill on the right.
   // The why lives in the prompt the pill opens.
   return (
     <div className="me-st1" id="unvMe" data-state="no-tick">

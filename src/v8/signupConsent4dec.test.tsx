@@ -27,7 +27,7 @@ describe('one consent line', () => {
     expect(en.container.querySelector('#rpPolicies')!.getAttribute('href')).toBe('/privacy.html');
     en.unmount();
     const th = render(<RulesPolicyText lang="th" />);
-    expect(th.container.textContent).toBe('ฉันยอมรับกติกาและนโยบายของ Kring');
+    expect(th.container.textContent).toBe('ฉันยอมรับกติกาและนโยบายของกริ๊ง!');
     expect(th.container.querySelector('#rpRules')!.textContent).toBe('กติกา');
     expect(th.container.querySelector('#rpPolicies')!.textContent).toBe('นโยบาย');
   });
@@ -37,7 +37,7 @@ describe('one consent line', () => {
       const { container, unmount } = render(<FirstHelloSheet lang={lang} L={lang === 'th' ? TH : L} name="Jaaaa" photo={null} body="Hi" verified={false} aws onGo={go} onLater={() => {}} />);
       const txt = container.textContent || '';
       expect(txt).not.toMatch(/Use my selfie|ยินยอมให้กริ๊งใช้เซลฟี่/);
-      expect(txt).toContain(lang === 'th' ? 'ฉันยอมรับกติกาและนโยบายของ Kring' : 'I agree to Kring’s rules and policies');
+      expect(txt).toContain(lang === 'th' ? 'ฉันยอมรับกติกาและนโยบายของกริ๊ง!' : 'I agree to Kring’s rules and policies');
       expect((container.querySelector('#fhGo') as HTMLButtonElement).disabled).toBe(true);
       fireEvent.click(container.querySelector('#fhAgree')!);
       expect((container.querySelector('#fhGo') as HTMLButtonElement).disabled).toBe(false);
@@ -61,15 +61,17 @@ describe('card step: photo first', () => {
   it('Create waits greyed ("Add your photo first") and Add photo pulses until a photo is in', async () => {
     render(<V5MintSheet L={L} Lf={Lf} card={null} uiLang="en" greet onSaved={() => undefined} onClose={() => undefined} toast={() => undefined} onAfter={() => undefined} />);
     const btn = () => document.getElementById('v5SaveCard') as HTMLButtonElement;
-    expect(btn().disabled).toBe(true);
+    expect(btn().getAttribute('aria-disabled')).toBe('true');   // 4 Dec (audit bug 11): greyed, but a tap nudges the photo spot
     expect(btn().textContent).toBe('Add your photo first');
+    fireEvent.click(btn());
+    expect(document.getElementById('kxPhotoNudge')!.textContent).toBe('Add a photo where your face is clearly visible.');
     expect(document.getElementById('kxAddPhoto')!.className).not.toContain('jf-pulse');
     fireEvent.change(document.getElementById('v5Name')!, { target: { value: 'Mali' } });
     expect(document.getElementById('cardFun')!.textContent).toBe('Nice to meet you, Mali 👋 Now add your photo first');
     expect(document.getElementById('kxAddPhoto')!.className).toContain('jf-pulse');
     const input = document.querySelector('#kxAddPhoto input[type=file]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'me.jpg', { type: 'image/jpeg' })] } });
-    await vi.waitFor(() => expect(btn().disabled).toBe(false));
+    await vi.waitFor(() => expect(btn().getAttribute('aria-disabled')).toBeNull());
     expect(btn().textContent).not.toBe('Add your photo first');
     expect(document.getElementById('kxAddPhoto')).toBeNull();
   });

@@ -120,6 +120,8 @@ import { GenderAskSheet } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { inviterShort, InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
 import { loadHostLanding, loadMeetFaces } from './hostLanding';
+import { shellUp, shellDone, takeShellTap } from './landingShell';
+import { retryImagesNow } from './imgRetry';
 import { DuoActivityRows, DuoCard } from './DuoCard';
 import { isGender as isGenderV } from './V5Gender';
 import { EscapeScreen } from './V5Escape';
@@ -1336,7 +1338,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [verifyMode, setVerifyMode] = useState<'signup' | 'me' | 'claim'>('me');
   /** 0111: the face check opened ON TOP of the claim screen (the claim stays underneath and goes on once verified) */
   const [claimVerify, setClaimVerify] = useState(false);
-  /** 0111: the Me "Verify your face in 5 seconds" row was hidden (×) */
+  /** 0111: the Me "Verify your face in 10 seconds" row was hidden (×) */
   const [verifyHideTick, setVerifyHideTick] = useState(0);
   /** 0092: two taps to delete face data (the page can't show confirm dialogs) */
   const [forgetArm, setForgetArm] = useState(false);
@@ -1805,13 +1807,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   }, [lang]);
 
   // Fetch live Bangkok weather from Open-Meteo
+  // 4 Dec (visual audit bug 34): asked 6 s after start (never competing with the first screen on a slow phone), and cached (v8Data)
   useEffect(() => {
     let cancelled = false;
-    fetchBangkokWeather().then((w) => {
-      if (!cancelled) setWeather(w);
-    });
+    const t = window.setTimeout(() => {
+      fetchBangkokWeather().then((w) => {
+        if (!cancelled) setWeather(w);
+      });
+    }, 6000);
     return () => {
       cancelled = true;
+      window.clearTimeout(t);
     };
   }, []);
 
@@ -3783,7 +3789,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
   };
   // 0081 asked every member ONCE (a pop-up 6 s after opening) to do the 3-second check. 0111 (founder 18 Nov): no pop-ups; the face
-  // check is only needed to claim a prize, so the gentle row on Me ("Verify your face in 5 seconds") and the claim screen ask instead.
+  // check is only needed to claim a prize, so the gentle row on Me ("Verify your face in 10 seconds") and the claim screen ask instead.
   // A ?open=verify link still opens the check.
   useEffect(() => {
     if (!live || !v5Uid || !v5Card?.photo || adminViewActive()) return;
@@ -3924,7 +3930,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     };
     verifyFirstRef.current = () => {
       // 25 Nov open onboarding: the "Ready to post your first Reel?" prompt says it; the old toast stays for gated non-OPEN_JOIN cases
-      if (!(OPEN_JOIN && unvRef.current)) showToast(L('Verify your face in 5 seconds to post and chat. One person, one account.'));
+      if (!(OPEN_JOIN && unvRef.current)) showToast(L('Verify your face in 10 seconds to post and chat. One person, one account.'));
       try { window.dispatchEvent(new CustomEvent('kr8-verify-first', { detail: 'post' })); } catch { /* ignore */ }
     };
   }
@@ -4080,20 +4086,24 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [ivInviter, setIvInviter] = useState<Inviter | null>(null);
   const [ivMode, setIvMode] = useState<'card' | 'bar' | null>(null);
   const [ivHost, setIvHost] = useState<HostBg | null>(null);
-  const [ivMeet, setIvMeet] = useState<{ photo: string; online: boolean }[]>([]);
+  const [ivMeet, setIvMeet] = useState<{ photo: string; online: boolean }[] | null>(null);   // null = still loading (4 Dec, audit bug 22)
+  /** 4 Dec (audit bug 2): known that no landing card opens this visit (no host this week, an unknown invite code, …) */
+  const [ivNone, setIvNone] = useState(false);
   useEffect(() => { if (ivMode === 'card' && !signedIn) void loadMeetFaces().then(setIvMeet); }, [ivMode, signedIn]);   // 3 Dec: a visitor with no ?ref= gets a host of the week (or the poster of the Reel they opened)
   useEffect(() => {
     const code = ivCodeRef.current;
     const sp = new URLSearchParams(location.search);
     // organic = no ?ref= at all and no place / person / venue deep link (a shared Reel is fine: its poster becomes the inviter)
     const organic = !code && !sp.get('ref') && !['u', 'place', 'v', 'so', 'person'].some((k) => sp.get(k));
-    if (duoDemo || (!code && !organic) || !live || !v5AuthReady || signedIn || v5Uid || adminWantedRef.current || mirrorActive()) return undefined;
+    if (duoDemo || (!code && !organic) || adminWantedRef.current || mirrorActive()) { setIvNone(true); return undefined; }
+    if (!live || !v5AuthReady || signedIn || v5Uid) return undefined;
     // a shared Reel / place / person link keeps its own flow for a friend's invite (the Reel first, then the join prompt)
-    if (code && ['reel', 'post', 'u', 'place', 'v', 'so', 'person'].some((k) => sp.get(k))) return undefined;
+    if (code && ['reel', 'post', 'u', 'place', 'v', 'so', 'person'].some((k) => sp.get(k))) { setIvNone(true); return undefined; }
     let dead = false;
     if (organic) {
       void loadHostLanding(sp.get('reel') || sp.get('post')).then((h) => {
-        if (dead || !h) return;
+        if (dead) return;
+        if (!h) { setIvNone(true); return; }
         ivCodeRef.current = h.ref;
         try { if (!localStorage.getItem('kr8_ref')) localStorage.setItem('kr8_ref', h.ref); } catch { /* private mode */ }
         setIvInviter(h.inviter); setIvHost(h.bg);
@@ -4102,7 +4112,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       return () => { dead = true; };
     }
     // no card for this code (unknown / not verified): the old join sheet, exactly as before (plain invite links only)
-    const fallback = () => { if (!dead && !sheetRef.current && !installAskRef.current && !['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => new URLSearchParams(location.search).get(k))) setSheet('signin'); };
+    const fallback = () => { if (!dead) setIvNone(true); if (!dead && !sheetRef.current && !installAskRef.current && !['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => new URLSearchParams(location.search).get(k))) setSheet('signin'); };
     kxRefCard(code).then((c) => {
       if (dead) return;
       if (!c || !c.name) { fallback(); return; }
@@ -4112,6 +4122,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => { dead = true; };
   }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (signedIn) setIvMode(null); }, [signedIn]);
+  // 4 Dec (visual audit bug 2): the plain-HTML landing from index.html (shown at once on slow phones) stays over the app until the app
+  // knows whether its own landing opens. The landing card takes over by itself; otherwise it fades here, and a join tap made on it
+  // opens the sign-in sheet (never a bare feed after a tap).
+  useEffect(() => {
+    if (!shellUp()) return;
+    if (ivMode === 'card' && !signedIn && !sheet) return;   // InviteWelcome takes over (and does the tap)
+    if (live && !(signedIn || v5Uid || ivMode === 'bar' || ivNone || sheet)) return;   // still finding out
+    const t = takeShellTap();
+    shellDone();
+    if (t && t !== 'peek' && live && !signedIn && !v5Uid && !sheetRef.current) { setSignInNotice(''); setSignInEmail(t === 'email'); setSheet('signin'); }
+  }, [live, signedIn, v5Uid, ivMode, ivNone, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
   // onboarding v2: someone to greet after the card (the landing showed an inviter or this week's host)
   useEffect(() => { if (ivInviter) { try { localStorage.setItem('kr8_greet', '1'); } catch { /* private */ } } }, [ivInviter]);
   useEffect(() => { if (live && signedIn && v5Card?.verified && peekHello()) void flushHello(true); }, [live, signedIn, v5Card?.verified]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -5158,9 +5179,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onClick={() => {
                 fetchBangkokWeather().then(setWeather);
                 loadLiveData();
+                retryImagesNow();   // 4 Dec (visual audit bug 1): photos that failed come back too
               }}
               style={{
-                padding: '5px 10px',
+                flex: 'none',   // 4 Dec (visual audit bug 16): "ลองใหม่" never wraps onto two lines
+                whiteSpace: 'nowrap',
+                minHeight: 32,
+                padding: '6px 12px',
                 borderRadius: 999,
                 border: 0,
                 background: '#FFC44D',
@@ -5183,7 +5208,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onJoin={(via) => { if (via === 'email') { setTwinJoin(null); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
         ) : null}
         {fhSent && sheet === 'verify' ? (
-          <JoinedMoment lang={lang} sent={f1(onbV2(lang).sentH, fhSent)} prize={onbV2(lang).prize} />
+          <JoinedMoment lang={lang} sent={f1(onbV2(lang).sentH, fhSent)} prize={onbV2(lang).prize}
+            onTot={() => { v5LogClient('joined_next', 'tot'); setSheet(null); setTab('feed'); pickFeedMode('ask'); }}
+            onFeed={() => { v5LogClient('joined_next', 'feed'); setSheet(null); setTab('feed'); pickFeedMode('reels'); }} />
         ) : null}
         {travJoin && !signedIn ? (
           <TravellerJoin lang={lang} lineOn={travGo.lineOn} googleOn={travGo.goog} onClose={() => setTravJoin(false)}
@@ -5321,7 +5348,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet} isHost={!!ivHost} tot={totPub} onTotPick={totPick}
+            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet || []} meetLoading={ivMeet === null} isHost={!!ivHost} tot={totPub} onTotPick={totPick}
               peek={feedItems.filter((f) => f.poster && !f.reelPending).map((f) => f.poster as string).filter((u, i, a) => a.indexOf(u) === i).slice(0, 5)} onTravel={() => setTravJoin(true)} onEscape={() => openEscape('signin')} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />

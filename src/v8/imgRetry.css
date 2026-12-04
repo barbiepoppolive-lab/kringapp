@@ -1,0 +1,11 @@
+/* Landing photos that come back (4 Dec, visual audit bug 1): a soft Bangkok-dusk gradient sits behind every landing photo, so a photo that
+   is still loading, or failed and is being tried again, shows the gradient, never a broken-image icon and never a black hero. */
+:root {
+  --kr-sky-ph: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAOABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAABgACBf/EAB8QAAICAgMAAwAAAAAAAAAAAAECAAMEEQUSIRMUsf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAERQQL/2gAMAwEAAhEDEQA/ACeGmPWQXA6+6P5O38vHIxUB3XrvQ8JhZslkIQjevZo5dhBbejIvRcQkus4mghzTZYmzKFPsO46E+GUI9YRYf//Z');
+  --kr-dusk: radial-gradient(120% 85% at 22% 18%, rgba(255, 150, 96, .30), rgba(255, 150, 96, 0) 62%),
+             radial-gradient(110% 90% at 82% 30%, rgba(115, 123, 255, .34), rgba(115, 123, 255, 0) 66%),
+             linear-gradient(180deg, #2B2442 0%, #1B1932 55%, #121022 100%);
+}
+img.kr-img-wait { opacity: 0 !important; }
+.iw4-side, .t2-side, .t2-thumb, .iw4-rr i, .iw4-pkr i { background-color: #1B1932; background-image: var(--kr-dusk); }
+.iw4-av, .fh-who img { background: var(--kr-dusk); }

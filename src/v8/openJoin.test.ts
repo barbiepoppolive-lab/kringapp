@@ -21,7 +21,7 @@ describe('open onboarding prompts', () => {
     expect(unvCopy('en', 'me').title).toBe('Get your ✓');
     expect(unvCopy('th', 'likes', { views: 14, likes: 9 }).body).toContain('กดใจไปแล้ว 9 คลิป');
     for (const why of ['hi', 'people', 'likes', 'me'] as const) expect(unvCopy('en', why).body).not.toMatch(/hidden|can’t see you|Everyone (on Kring|you see|here) has/);
-    expect(unvCopy('en', 'post').body).toMatch(/5-second/);
+    expect(unvCopy('en', 'post').body).toMatch(/10-second/);
     expect(unvCopy('zh', 'post').title).toBe(unvCopy('en', 'post').title);
   });
   it('unknown reasons fall back to People', () => {
