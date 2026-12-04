@@ -112,6 +112,6 @@
 .tk-skip { min-height: 44px; padding: 0 10px; }
 .tk-chip::after, .tk-cc::after { content: ''; position: absolute; inset: -9px -4px; }
 /* deal rail: two full cards and a clean peek of the third; text never runs under the next card (A20) */
-.tk-rail { grid-auto-columns: calc((100% - 60px) / 2); }
+.tk-rail { grid-auto-columns: max(144px, calc((100% - 60px) / 2)); }
 .tk-tl1 { max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
 .tk-tl1:lang(th) { overflow-wrap: normal; }
