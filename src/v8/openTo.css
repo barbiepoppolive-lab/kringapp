@@ -50,3 +50,6 @@
 .v8-app-root .rv4-ptags.kot-ptags span { color: #E9E6F2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
 .v8-app-root .rv4-ptags.kot-ptags span.kot-more { color: #fff; background: rgba(236,70,182,.14); box-shadow: inset 0 0 0 1px rgba(236,70,182,.55); }
 .v8-app-root #pplGrid .kot-moreb { grid-column: 1 / -1; justify-self: center; margin: 6px auto 10px; }
+/* m304 (5 Dec): signed-out visitor — member-only filters look softly dimmed; tapping one shows "Sign in to use this filter" */
+.v8-app-root #s-people .rv-fchips button.vlock, .v8-app-root #s-people .kot-sw button.vlock { opacity: .5; }
+.v8-app-root #s-people #pplLockNote b { color: #E9E6F2; font-weight: 500; }

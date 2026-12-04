@@ -529,7 +529,31 @@ export interface PeopleFind {
 }
 type FindRow = PersonRow & { interests: string[] | null; reels: number | null; badges: string[] | null; last_rank: number | null;
   gender: string | null; open_to: string[] | null; is_new: boolean | null; active: boolean | null; total: number | null };
+/** m304 (5 Dec): the People filters a signed-out visitor can use (kr8_people_peek). The rest are sign-in only. */
+export const PEEK_FILTERS = ['who', 'lang', 'int', 'isNew', 'q'] as const;
+type PeekRow = { user_id: string; first_name: string; photo: string | null; area: string | null; langs: string[] | null; who: 'local' | 'traveller';
+  verified: boolean | null; interests: string[] | null; gender: string | null; is_new: boolean | null };
+/** m304 (5 Dec live bug): People for signed-OUT visitors. kr8_people_find2 is members-only (401 for a visitor, so the tab stayed on
+ *  "Loading people…"); kr8_people_peek returns public card fields only (no bio, no online, no totals), face-checked members only. */
+export async function v5PeoplePeek(f: PeopleFind, offset = 0, limit = 60): Promise<{ list: V8Person[]; total: number }> {
+  const have = [...pplPhotos.keys()].slice(0, 400);
+  const rows = (await rpcRaw<PeekRow[] | null>('kr8_people_peek', {
+    p_who: f.who || null, p_lang: f.lang || null, p_int: f.int || null, p_new: !!f.isNew,
+    p_q: f.q || null, p_q_ints: f.qInts && f.qInts.length ? f.qInts.slice(0, 20) : null,
+    p_limit: Math.min(60, limit), p_offset: Math.min(600, Math.max(0, offset)), p_have: have,
+  })) || [];
+  for (const r of rows) if (r.photo) pplPhotos.set(r.user_id, r.photo);
+  const list: V8Person[] = rows.map((r) => ({
+    id: r.user_id, name: r.first_name, langs: (r.langs || []).join(' · '), langCodes: r.langs || [], who: r.who,
+    online: false, verified: r.verified === true, img: r.photo || pplPhotos.get(r.user_id) || NEUTRAL_IMG,
+    hook: '', tags: '', area: r.area || '', here: false, interests: r.interests || [], reels: 0,
+    badges: [], lastRank: null, gender: r.gender ?? null, openTo: [], isNew: r.is_new === true,
+  }));
+  // no totals for visitors: a full page means "there may be more" (the next page is asked for on scroll; offset is capped at 600)
+  return { list, total: offset + list.length + (list.length >= Math.min(60, limit) && offset + list.length < 660 ? 1 : 0) };
+}
 export async function v5PeopleFind(f: PeopleFind, offset = 0, limit = 60, only?: string[]): Promise<{ list: V8Person[]; total: number }> {
+  if (!(await v5Session().catch(() => null))) return v5PeoplePeek(f, offset, limit);   // m304: signed-out visitor
   const have = [...pplPhotos.keys()].slice(0, 400);
   // m276 (30 Nov): kr8_people_find2 = same filters, face-checked first, stable paging order; falls back to the old call
   const args = {
@@ -551,6 +575,7 @@ export async function v5PeopleFind(f: PeopleFind, offset = 0, limit = 60, only?:
 /** m277 (30 Nov): the order is frozen when the list first loads — the whole ordered id list once (no photos), then pages of it,
  *  so slow scrolling never skips or repeats anyone. null when the server is older (the caller then pages by offset). */
 export async function v5PeopleIds(f: PeopleFind): Promise<string[] | null> {
+  if (!(await v5Session().catch(() => null))) return null;   // m304: a visitor pages kr8_people_peek by offset (no frozen id list)
   const args = {
     p_show: f.show || null, p_online: !!f.online, p_more: !!f.more, p_new: !!f.isNew, p_clips: !!f.clips, p_near: !!f.near,
     p_lang: f.lang || null, p_int: f.int || null, p_q: f.q || null, p_q_ints: f.qInts && f.qInts.length ? f.qInts : null, p_who: f.who || null,

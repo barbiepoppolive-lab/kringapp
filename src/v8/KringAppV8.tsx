@@ -107,6 +107,7 @@ import {
 import { ActivitySheet, FollowSheet, INTEREST, InterestsSheet, LANG_NAME, FriendsTrips, MeView, MeRingsDoor, myChipData, kxWeekHook } from './V5Me';
 import { CommentsSheet } from './V5Comments';
 import { KC_L } from './commentStrings';
+import { PEEK_L } from './peekStrings';
 import { startSessionBeat } from './sessionBeat';
 import { v5CommentCounts } from './v5Live';
 import { v5AskLocalPrice } from './v5Live';
@@ -1234,7 +1235,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [, setStringsTick] = useState(0);
   useEffect(() => { if (!v5LangReady(lang)) void loadV5Lang(lang).then(() => setStringsTick((n) => n + 1)); }, [lang]);
   const L = (en: string): string =>
-    ((V5_L[lang] && V5_L[lang][en]) || (KX_L[lang] && KX_L[lang][en]) || (V9_L[lang] && V9_L[lang][en]) || (QA_L[lang] && QA_L[lang][en]) || (KC_L[lang] && KC_L[lang][en]) || en).replace(/&amp;/g, '&');
+    ((V5_L[lang] && V5_L[lang][en]) || (KX_L[lang] && KX_L[lang][en]) || (V9_L[lang] && V9_L[lang][en]) || (QA_L[lang] && QA_L[lang][en]) || (KC_L[lang] && KC_L[lang][en]) || (PEEK_L[lang] && PEEK_L[lang][en]) || en).replace(/&amp;/g, '&');
   const Lf = (en: string, a: string, b = ''): string => L(en).replace('{0}', a).replace('{1}', b);
   /** "TH · EN" → "ไทย · อังกฤษ" in the member's language (polish #11: no stray English codes in a Thai line) */
   const langWords = (codes: string) => codes.split(/\s*·\s*/).filter(Boolean).map((c) => L(LANG_NAME[c.toUpperCase()] || c)).join(' · ');
@@ -2248,15 +2249,23 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // 30 Nov (founder): everyone is listed — the server pages through ALL members, with or without filters (60 a page, more on scroll)
   const [pplSeen, setPplSeen] = useState(false);   // the full list is asked for once the People tab has been opened
   useEffect(() => { if (tab === 'people' && !pplSeen) setPplSeen(true); }, [tab, pplSeen]);
+  // m304 (5 Dec live bug): a signed-out visitor browses People through kr8_people_peek. Online now / Open to more / Nearby / Has clips /
+  // Show me are member-only filters: for a visitor they are ignored and their chips ask to sign in instead of toggling.
+  const pplVisitor = live && !signedIn && !adminView;
+  const [pplLockNote, setPplLockNote] = useState(false);
+  const [pplTry, setPplTry] = useState(0);   // "Try again" after a failed load
+  const vShowMe = pplVisitor ? '' : showMe, vOnline = !pplVisitor && filterOnline, vMore = !pplVisitor && fMore, vClips = !pplVisitor && fClips;
+  const vNear = !pplVisitor && pplNear;
+  const pplLocked = () => { setPplLockNote(true); setPplPanel(''); };
   const pplFindKey = live && pplSeen
-    ? JSON.stringify([showMe, filterOnline, fMore, fNew, fClips, pplNear && !!myArea, filterLang, filterInt, searchQuery.trim().toLowerCase(), filterWho])
+    ? JSON.stringify([vShowMe, vOnline, vMore, fNew, vClips, vNear && !!myArea, filterLang, filterInt, searchQuery.trim().toLowerCase(), filterWho, pplVisitor ? 'v' : 'm', pplTry])
     : '';
-  const [pplRemote, setPplRemote] = useState<{ key: string; list: V8Person[]; total: number; ids?: string[]; at?: number } | null>(null);
+  const [pplRemote, setPplRemote] = useState<{ key: string; list: V8Person[]; total: number; ids?: string[]; at?: number; failed?: boolean } | null>(null);
   const [pplMoreBusy, setPplMoreBusy] = useState(false);
   const pplFindArgs = () => {
     const q = searchQuery.trim().toLowerCase();
     const qInts = q ? Object.keys(INTEREST).filter((k) => k.replace(/_/g, ' ').includes(q) || INTEREST[k][1].toLowerCase().includes(q) || L(INTEREST[k][1]).toLowerCase().includes(q)) : [];
-    return { show: showMe || undefined, online: filterOnline, more: fMore, isNew: fNew, clips: fClips, near: pplNear && !!myArea,
+    return { show: vShowMe || undefined, online: vOnline, more: vMore, isNew: fNew, clips: vClips, near: vNear && !!myArea,
       lang: filterLang || undefined, int: filterInt || undefined, q: q || undefined, qInts, who: filterWho || undefined };
   };
   useEffect(() => {
@@ -2266,10 +2275,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       // m277: freeze the order (whole id list), then the first page of it; older server → paging by offset as before
       void (async () => {
         const a = pplFindArgs();
-        const ids = await v5PeopleIds(a);
-        const r = ids ? await v5PeopleFind(a, 0, 60, ids.slice(0, 60)) : await v5PeopleFind(a);
+        // m304: never stay on "Loading people…" — a failed or stalled call (401, network) ends in a Try again state after 15 s at most
+        const cap = <T,>(p: Promise<T>) => Promise.race([p, new Promise<T>((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]);
+        const ids = await cap(v5PeopleIds(a));
+        const r = ids ? await cap(v5PeopleFind(a, 0, 60, ids.slice(0, 60))) : await cap(v5PeopleFind(a));
         if (on) setPplRemote({ key: pplFindKey, list: r.list, total: ids ? ids.length : r.total, ...(ids ? { ids, at: 60 } : {}) });
-      })().catch(() => undefined);
+      })().catch(() => { if (on) setPplRemote({ key: pplFindKey, list: [], total: 0, failed: true }); });
     }, searchQuery ? 220 : 0);
     return () => { on = false; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2304,24 +2315,31 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => io.disconnect();
   }, [pplMoreLeft > 0, pplRemoteNow?.key, pplRemoteNow?.list.length, tab]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Variant B: interest chips suggested while typing (counts from the people already loaded, no extra call)
+  // m304: a visitor has no local member list, so the Language / Interests choices come from the people the server has shown so far
+  const [pplPool, setPplPool] = useState<V8Person[]>([]);
+  useEffect(() => {
+    if (!pplVisitor || !pplRemote?.list.length) return;
+    setPplPool((cur) => { const have = new Set(cur.map((x) => x.id)); const add = pplRemote.list.filter((x) => !have.has(x.id)); return add.length ? [...cur, ...add] : cur; });
+  }, [pplRemote, pplVisitor]);
+  const pplSrc = people.length || !pplVisitor ? people : pplPool;
   const pplIntSug = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const n = new Map<string, number>();
-    for (const p of people) for (const k of p.interests || []) if (INTEREST[k]) n.set(k, (n.get(k) || 0) + 1);
+    for (const p of pplSrc) for (const k of p.interests || []) if (INTEREST[k]) n.set(k, (n.get(k) || 0) + 1);
     const hit = (k: string) => !q || k.replace(/_/g, ' ').includes(q) || INTEREST[k][1].toLowerCase().includes(q) || L(INTEREST[k][1]).toLowerCase().includes(q);
     return [...n.entries()].filter(([k]) => hit(k)).sort((a, b) => b[1] - a[1]).slice(0, 8);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [people, searchQuery, lang]);
+  }, [pplSrc, searchQuery, lang]);
   const pplLangs = useMemo(() => {
     const n = new Map<string, number>();
-    for (const p of people) for (const c of p.langCodes || []) { const k = langCode(c); if (k) n.set(k, (n.get(k) || 0) + 1); }
+    for (const p of pplSrc) for (const c of p.langCodes || []) { const k = langCode(c); if (k) n.set(k, (n.get(k) || 0) + 1); }
     return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, 10);
-  }, [people]);
+  }, [pplSrc]);
   const pplInts = useMemo(() => {
     const n = new Map<string, number>();
-    for (const p of people) for (const k of p.interests || []) n.set(k, (n.get(k) || 0) + 1);
+    for (const p of pplSrc) for (const k of p.interests || []) n.set(k, (n.get(k) || 0) + 1);
     return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
-  }, [people]);
+  }, [pplSrc]);
 
   const filteredDeals = useMemo(() => {
     if (dealCat === 'all') return deals;
@@ -3955,6 +3973,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (live && unvRef.current) { setFaceIntro('people'); return; }
     try {
       const p = await v5Profile(id);
+      // m304: kr8_profile sends no photo to a visitor; a face-checked member listed by kr8_people_peek keeps the grid photo on the card
+      if (!p.photo && !signedIn) { const seen = (pplRemote?.list || []).find((x) => x.id === id); if (seen && seen.img !== NEUTRAL_IMG) p.photo = seen.img; }
       setOtherProfile(p);
       setOtherRank(null);
       setKxOther(null);
@@ -3967,6 +3987,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       void signPosters(p.reels.map((r) => r.poster_path));
       void rankOf(id).then(setOtherRank);
     } catch (e) {
+      // m304: a visitor still gets the public card from the People list (Say hi there asks to sign in)
+      const seen = !signedIn ? (pplRemote?.list || []).find((x) => x.id === id) : undefined;
+      if (seen) { setSelectedPerson(seen); setSheet('persondetail'); return; }
       showToast(v5Msg(e));
     }
   };
@@ -5665,8 +5688,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <span>{L('Show me')}</span>
                 <div className="kot-sw" role="radiogroup" aria-label={L('Show me')}>
                   {([['female', L('Women')], ['male', L('Men')], ['kathoey', L('Kathoey')], ['', L('Everyone')]] as const).map(([k, label]) => (
-                    <button type="button" role="radio" key={k || 'all'} data-show={k || 'all'} aria-checked={showMe === k} className={showMe === k ? 'on' : ''}
-                      onClick={() => setShowMe(k)}>{label}</button>
+                    <button type="button" role="radio" key={k || 'all'} data-show={k || 'all'} aria-checked={vShowMe === k} className={`${vShowMe === k ? 'on' : ''}${pplVisitor && k ? ' vlock' : ''}`}
+                      onClick={() => { if (pplVisitor && k) { pplLocked(); return; } setShowMe(k); }}>{label}</button>
                   ))}
                 </div>
               </div>
@@ -5681,21 +5704,21 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 </div>
               ) : (
               <div className="rv-fchips" id="pplChips" key="chips">
-                <button type="button" data-chip="online" className={filterOnline ? 'on' : ''} aria-pressed={filterOnline} onClick={() => setFilterOnline((v) => !v)}>
+                <button type="button" data-chip="online" className={pplVisitor ? 'vlock' : filterOnline ? 'on' : ''} aria-pressed={vOnline} onClick={() => (pplVisitor ? pplLocked() : setFilterOnline((v) => !v))}>
                   <em aria-hidden="true">🟢</em>{L('Online now')}
                 </button>
-                <button type="button" data-chip="more" className={fMore ? 'on' : ''} aria-pressed={fMore} onClick={() => setFMore((v) => !v)}>
+                <button type="button" data-chip="more" className={pplVisitor ? 'vlock' : fMore ? 'on' : ''} aria-pressed={vMore} onClick={() => (pplVisitor ? pplLocked() : setFMore((v) => !v))}>
                   <em aria-hidden="true">💞</em>{L('Open to more')}
                 </button>
                 <button type="button" data-chip="new" className={fNew ? 'on' : ''} aria-pressed={fNew} onClick={() => setFNew((v) => !v)}>
                   <em aria-hidden="true">✨</em>{L('New this week')}
                 </button>
-                <button type="button" data-chip="near" className={pplNear ? 'on' : ''} aria-pressed={pplNear} disabled={!myArea}
-                  onClick={() => { setPplNear((n) => !n); setPplPanel(''); }}>
+                <button type="button" data-chip="near" className={pplVisitor ? 'vlock' : pplNear ? 'on' : ''} aria-pressed={vNear} disabled={!myArea && !pplVisitor}
+                  onClick={() => { if (pplVisitor) { pplLocked(); return; } setPplNear((n) => !n); setPplPanel(''); }}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
-                  {pplNear && v5Card?.area ? rvArea(v5Card.area) : L('Nearby')}
+                  {vNear && v5Card?.area ? rvArea(v5Card.area) : L('Nearby')}
                 </button>
-                <button type="button" data-chip="clips" className={fClips ? 'on' : ''} aria-pressed={fClips} onClick={() => setFClips((v) => !v)}>
+                <button type="button" data-chip="clips" className={pplVisitor ? 'vlock' : fClips ? 'on' : ''} aria-pressed={vClips} onClick={() => (pplVisitor ? pplLocked() : setFClips((v) => !v))}>
                   <em aria-hidden="true">🎬</em>{L('Has clips')}
                 </button>
                 <button type="button" data-chip="lang" className={filterLang ? 'on' : pplPanel === 'lang' ? 'open' : ''} aria-expanded={pplPanel === 'lang'}
@@ -5725,12 +5748,18 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 </div>
               ) : null}
               {/* Variant B: what is switched on, in words, + Clear all */}
-              {!unvRef.current && (showMe || filterOnline || fMore || fNew || pplNear || fClips || filterLang || filterInt) ? (
+              {pplVisitor && pplLockNote ? (
+                <div className="kot-rl" id="pplLockNote" role="status">
+                  <b>🔒 {L('Sign in to use this filter')}</b>
+                  <button type="button" id="pplLockSignIn" onClick={() => { setPplLockNote(false); pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}>{L('Sign in')}</button>
+                </div>
+              ) : null}
+              {!unvRef.current && (vShowMe || vOnline || vMore || fNew || vNear || vClips || filterLang || filterInt) ? (
                 <div className="kot-rl" id="pplActive">
                   <b>{[
-                    showMe === 'female' ? L('Women') : showMe === 'male' ? L('Men') : showMe === 'kathoey' ? L('Kathoey') : '',
-                    filterOnline ? L('Online now') : '', fMore ? L('Open to more') : '', fNew ? L('New this week') : '',
-                    pplNear ? (v5Card?.area ? rvArea(v5Card.area) : L('Nearby')) : '', fClips ? L('Has clips') : '',
+                    vShowMe === 'female' ? L('Women') : vShowMe === 'male' ? L('Men') : vShowMe === 'kathoey' ? L('Kathoey') : '',
+                    vOnline ? L('Online now') : '', vMore ? L('Open to more') : '', fNew ? L('New this week') : '',
+                    vNear ? (v5Card?.area ? rvArea(v5Card.area) : L('Nearby')) : '', vClips ? L('Has clips') : '',
                     filterLang ? rvLangs([filterLang]) : '', filterInt && INTEREST[filterInt] ? L(INTEREST[filterInt][1]) : '',
                   ].filter(Boolean).join(' · ')}</b>
                   <button type="button" id="pplClearAll" onClick={pplClearAll}>{L('Clear all')}</button>
@@ -5841,7 +5870,20 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <div className="kp-empty-t">{L('You’re offline')}</div>
               <div className="kp-empty-s">{L('People load again when you’re back online.')}</div>
             </div>
-          ) : filteredPeople.length === 0 && live && (showMe || filterOnline) && !(fMore || fNew || fClips || pplNear || filterLang || filterInt || searchQuery) ? (
+          ) : filteredPeople.length === 0 && pplRemoteNow?.failed ? (
+            // m304: a failed People call never leaves the visitor on "Loading…"
+            <div className="kp-empty" id="pplLoadFail" style={{ paddingTop: 40 }}>
+              <div className="kp-empty-t">{L('Couldn’t load people right now')}</div>
+              <div className="kp-empty-s">{L('Please try again in a moment.')}</div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                <button type="button" className="kp-empty-btn" id="pplRetry" onClick={() => setPplTry((n) => n + 1)}>{L('Try again')}</button>
+                {!signedIn ? (
+                  <button type="button" className="kp-empty-btn pink" id="pplFailJoin"
+                    onClick={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}>{L('Join the community now')}</button>
+                ) : null}
+              </div>
+            </div>
+          ) : filteredPeople.length === 0 && live && (vShowMe || vOnline) && !(vMore || fNew || vClips || vNear || filterLang || filterInt || searchQuery) ? (
             // Variant B friendly empty states: nobody of this kind yet / nobody online right now
             <div className="kp-empty" id="pplEmptyKind">
               <div className="kp-empty-t">
