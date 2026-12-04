@@ -61,3 +61,36 @@
 .tk-foot a { color: inherit; text-decoration: underline; }
 .tk-disc { margin: 0; text-align: center; font-size: 0.625rem; line-height: 1.4; color: rgba(255,247,236,.4); }
 @media (prefers-reduced-motion: reduce) { .tk-bar i { transition: none; } }
+
+/* Funnel revamp (4 Dec, founder "wall of text"): a title, the Bangkok deals as a photo rail (one line + a baht chip, codes tap-to-copy),
+   lighter checklist rows (price as plain gold text, no outlined chips), the share line as a link. Kring blue #737BFF, gold #D8B477. */
+.tk-strip { align-items: baseline; }
+.tk-title { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -.015em; color: #fff; }
+.tk-prog { font-size: .75rem; color: rgba(255,247,236,.6); white-space: nowrap; }
+.tk-prog b { color: #D8B477; }
+.tk-bar i { background: linear-gradient(90deg, #737BFF, #D8B477); }
+.tk-deals { margin: 4px 0 2px; }
+.tk-dh { margin: 6px 0 8px; font-size: .9375rem; font-weight: 700; color: #fff; }
+.tk-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.tk-rail::-webkit-scrollbar { display: none; }
+.tk-tile { position: relative; height: 190px; border-radius: 16px; overflow: hidden; scroll-snap-align: start; background: #1A1B2C center / cover no-repeat;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 10px; }
+.tk-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,.25) 0%, rgba(11,10,18,0) 30%, rgba(11,10,18,.15) 50%, rgba(11,10,18,.86) 100%); pointer-events: none; }
+.tk-open { position: absolute; inset: 0; z-index: 2; border: 0; background: none; cursor: pointer; padding: 0; }
+.tk-price { position: absolute; z-index: 3; top: 8px; left: 8px; padding: 4px 9px; border-radius: 99px; background: rgba(11,10,18,.66);
+  color: #F0D7A4; font-size: .75rem; font-weight: 700; line-height: 1.1; white-space: nowrap; pointer-events: none; }
+.tk-tl1 { position: relative; z-index: 3; font-size: .875rem; font-weight: 700; line-height: 1.22; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.55); pointer-events: none;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tk-cc { position: relative; z-index: 4; display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; padding: 5px 9px; border-radius: 99px; cursor: pointer; font-family: inherit;
+  background: rgba(11,10,18,.55); border: 1px dashed rgba(216,180,119,.75); color: #fff; }
+.tk-cc b { font: 700 .6875rem/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .04em; }
+.tk-cc svg { width: 13px; height: 13px; fill: none; stroke: #F0D7A4; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-cc.ok { border-style: solid; border-color: #8FE3B0; }
+.tk-cc.ok b { font-family: inherit; color: #8FE3B0; }
+.tk-row { border-top-color: rgba(255,255,255,.05); }
+.tk-ph, .tk-ic { flex-basis: 38px; height: 38px; border-radius: 11px; }
+.tk-chipv { padding: 0; border: 0; border-radius: 0; color: #E6CB97; font-size: .8125rem; font-weight: 600; max-width: 40%; }
+.tk-share { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; margin-top: 6px; padding: 10px 12px; border: 0; border-radius: 99px; color: #A9AEFF; }
+.tk-share svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.dh-kitsheet .tk-strip { padding-right: 46px; }
+.tk-deals { margin: 2px 0 6px; }

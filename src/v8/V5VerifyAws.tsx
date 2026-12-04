@@ -18,6 +18,7 @@ import { CamFixCarousel, FaceDoneScreen, OpenInBrowserGuide, guideApp } from './
 import type { VerifyMode } from './V5Verify';
 import './verify.css';
 import './verifyAws.css';
+import { JoinSteps, funTx, funLangOf, inJoinFlow } from './onbFun';
 
 type Tx = (en: string) => string;
 type Stage = 'needphoto' | 'intro' | 'camera' | 'sending' | 'pass' | 'review' | 'retry' | 'limit' | 'error' | 'refused' | 'recover' | 'checking';
@@ -264,6 +265,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
           </div>
           <div className="kfv2-say" aria-live="polite">
             <b id="verifyStep" key={step}>{prompt}</b>
+            {step === 'straight' && mode !== 'claim' ? <small className="jf-face" id="verifyFun">{funTx(funLangOf(L)).face}</small> : null}
             <span className={`kfv2-hint${dark ? ' on' : ''}`} id="verifyHint" data-hint={dark ? 'light' : ''}>{dark ? L('Too dark — face a light') : ' '}</span>
           </div>
           <div className="kfv2-foot">
@@ -285,10 +287,11 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
 
       {stage === 'intro' && (
         <Panel L={L} onClose={close} icon="intro" id="verifyIntro"
-          lead={mode === 'signup' && props.invited ? L('Verify your face in 5 sec and the friend who invited you gets 10 Rings') : undefined}
+          lead={mode === 'signup' && props.invited ? L('Verify your face in 5 sec and the friend who invited you gets 10 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
           title={mode === 'claim' ? L('One quick step to get your prize') : L('Verify in 5 seconds')}
           text={mode === 'claim' ? L('A 5-second face check keeps every prize one person, one account.')
             : L('So your and your friends’ Rings count in full. Look at the camera, then turn a little left and right.')}>
+          {mode === 'signup' || inJoinFlow() ? <JoinSteps lang={funLangOf(L)} at={2} id="verifySteps" /> : null}
           <details className="kfv2-consent" id="verifyConsent">
             <summary>{L('Your face data')}</summary>
             <ul>
@@ -309,6 +312,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       )}
 
       {/* 2B (founder's pick, 19 Nov): checking → ✓ verified (most checks, 1–2 s) or "we'll notify you" (the team looks) */}
+      {stage === 'sending' ? <i className="jf-flash" aria-hidden="true" /> : null}
       {(stage === 'sending' || stage === 'pass' || stage === 'review') && (
         <FaceDoneScreen L={L} state={stage === 'pass' ? 'pass' : stage === 'review' ? 'pending' : 'checking'} selfie={selfie || props.photo} sent claim={mode === 'claim'}
           onContinue={mode === 'claim' ? close : toFeed} onClose={close} />

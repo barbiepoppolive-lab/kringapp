@@ -9,6 +9,7 @@
  */
 import { useState } from 'react';
 import './onbV2.css';
+import { JoinSteps, FunLine, funTx } from './onbFun';
 
 const EN = {
   sentH: 'Hello sent to {0} 👋',
@@ -131,11 +132,13 @@ export function FirstHelloSheet(p: { lang: string; L: Tx; name: string; photo: s
     <div className="fh-scrim" id="firstHello" role="dialog" aria-modal="true" aria-labelledby="fhH" lang={p.lang} onClick={p.onLater}>
       <div className="fh" onClick={(e) => e.stopPropagation()}>
         <i className="fh-grab" aria-hidden="true" />
+        <JoinSteps lang={p.lang === 'th' ? 'th' : 'en'} at={3} id="fhSteps" />
         <div className="fh-who">
           {p.photo ? <img src={p.photo} alt="" /> : <span className="fh-ph" aria-hidden="true">{[...p.name][0] || '•'}</span>}
           <div className="fh-bubble" id="fhHello"><small>{t.hiYour}</small>{p.body}</div>
         </div>
         <h2 id="fhH">{f1(t.hiH, p.name)}</h2>
+        <FunLine id="fhFun" tone="gold" text={funTx(p.lang).hi(p.name)} />
         {p.verified ? null : <p className="fh-p">{t.hiP}</p>}
         {p.verified ? null : (
           <>

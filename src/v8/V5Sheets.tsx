@@ -9,6 +9,7 @@ import { inAppBrowser } from './A2HS';
 import { liffUrl } from './lineEnv';
 import { onbV2 } from './onbV2';
 import { inviteTx } from './V5InviteWelcome';
+import { JoinSteps, FunLine, funTx } from './onbFun';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -193,7 +194,9 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
         <p id="v5Invite" data-kind="sticker" style={{ ...noteStyle, background: 'rgba(6,199,85,0.16)' }}>{L('You scanned a Kring sticker 👋')}</p>
       ) : null}
       {/* onboarding v2 (fix 4): the prize on every screen before the account exists, sign-in sheet and code entry included */}
-      <p className="ob-prize" id="v5Prize">{ob.signinS}</p>
+      {/* fun onboarding (4 Dec): one playful line per step + the gold steps line (it carries the ฿1,600 prize) */}
+      <FunLine id="v5Fun" text={step === 'email' ? funTx(props.lang || 'en').signin : funTx(props.lang || 'en').code} />
+      <div id="v5Prize"><JoinSteps lang={props.lang || 'en'} at={0} id="v5Steps" /></div>
       {step === 'email' ? (
         <>
           <div className="go-si" id="goSignIn">

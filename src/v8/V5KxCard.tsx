@@ -21,6 +21,7 @@ import { bcbpFirstName, whoToSave, type TravellerState2 } from './travellerLogic
 import { onbV2 } from './onbV2';
 import { peekTravellerProof } from './V5Traveller';
 import { BIO_MAX, BIO_MSG, bioProblem } from './bioRules';
+import { JoinSteps, FunLine, cardLine } from './onbFun';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -481,6 +482,7 @@ export function V5MintSheet(props: {
         <h1>{isNew ? L('Make your card') : L('Your Kring card')}</h1>
         <span className="kx-st" />
       </div>
+      {isNew ? <div className="jf-mint"><JoinSteps lang={props.uiLang === 'th' ? 'th' : 'en'} at={1} id="cardSteps" /></div> : null}
       <div className="kx-mint-card">
         <NeonCard L={L} photo={shownPhoto || null} name={name.trim()} level={lv} no={card0?.member_no ?? null} ig={ig} tt={tt} size="mint"
           slot={!ig || !tt ? (
@@ -527,6 +529,7 @@ export function V5MintSheet(props: {
           {isNew ? null : <small>{L('First name')}</small>}
           <input id="v5Name" maxLength={30} autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={L('Your first name')} aria-label={L('First name')} />
         </label>
+        {isNew ? <FunLine id="cardFun" text={cardLine(props.uiLang === 'th' ? 'th' : 'en', name, !!shownPhoto)} /> : null}
         {/* makecard-1: on a new card, Instagram / TikTok are added from the "+ Add Instagram" slot on the card itself (no rows) */}
         {isNew ? null : (['ig', 'tt'] as Social[]).map((k) => {
           const h = k === 'ig' ? ig : tt;
