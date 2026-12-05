@@ -5,6 +5,7 @@
  * Every read is null when its RPC is missing (before m314) → a quiet empty line, never an error.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { IconRail, RailStage, RI, useRail } from './IconRail';
 import { rv7Tx, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, capWord, dayColour, dayLong, dayShort, streakRun, visitorTextOk } from './revamp7';
@@ -92,7 +93,7 @@ export function V7Soi(p: SoiProps) {
   const after = useRef<null | (() => void)>(null);
   const go = useJoinGo('soi_visitor', 'ask', () => { setSheet(null); p.onJoin(); });
 
-  const loadLuck = useCallback(() => { if (member) void A.luckToday().then(setLuck); else setLuck(null); }, [member]);
+  const loadLuck = useCallback(() => { if (p.who !== 'out') void A.luckToday().then(setLuck); else setLuck(null); }, [p.who]);   // visitors get the day colour + prompt (no card fields)
   const loadFeed = useCallback(() => { void A.soiFeed().then((d) => setFeed(d ? d.items || [] : null)); }, []);
   const loadQs = useCallback(() => { void A.soiQuestions().then((d) => setQs(d ? d.items || [] : null)); }, []);
   useEffect(() => { loadLuck(); loadFeed(); loadQs(); }, [p.who, p.uid]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -214,9 +215,9 @@ export function V7Soi(p: SoiProps) {
     );
     if (s === 'thread') return (
       <div className="soi-pad">
-        {member && luck ? (
+        {luck && (member || luck.prompt_en || luck.colour) ? (
           <div className="soi-pin"><span className="soi-psw" style={{ background: colourHex }} /><span><small>{dayLong(day, p.lang)} · {th ? colourWord : capWord(colourWord)}</small><b>{pinPrompt}</b></span>
-            {flipped ? <em>{posted || luck.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1)}</em> : null}</div>
+            {member && flipped ? <em>{posted || luck.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1)}</em> : null}</div>
         ) : null}
         {member ? (
           <div className="soi-comp"><Av a={{ name: p.myName, photo: p.myPhoto }} /><button type="button" className="soi-ph" onClick={() => openComposer('post')}>{t('whatColour', colourWord)}</button>
@@ -248,7 +249,7 @@ export function V7Soi(p: SoiProps) {
       {ids.map((s) => <div key={s} className={`soi-bgl${s === sec ? ' on' : ''}`} style={{ backgroundImage: `url(${BG[s]})` }} aria-hidden="true" />)}
       <IconRail items={items} cur={sec} onPick={setSec} cls="soi" id="soiRail" />
       <RailStage cur={sec} render={render} railId="soiRail" cls="soi-stage" />
-      {sheet ? <div className="soi-shade" onClick={() => setSheet(null)} /> : null}
+      {sheet ? createPortal(<div className="soi-layer" lang={th ? 'th' : 'en'}><div className="soi-shade" onClick={() => setSheet(null)} />
       {sheet === 'signin' ? (
         <div className="soi-sheet" id="soiSignin" role="dialog" aria-label={why === 'ask' ? t('askNoJoinH') : t('heartNoJoinH')}>
           <h3>{why === 'ask' ? t('askNoJoinH') : t('heartNoJoinH')}</h3><p>{why === 'ask' ? t('askNoJoinP') : t('heartNoJoinP')}</p>
@@ -266,7 +267,7 @@ export function V7Soi(p: SoiProps) {
           ) : null}
           <button type="button" className="soi-btn send" id="soiSend" disabled={busy} onClick={send}>{sheet === 'ask' ? t('ask') : t('post')}</button>
         </div>
-      ) : null}
+      ) : null}</div>, document.body) : null}
     </div>
   );
 }
