@@ -9,6 +9,7 @@
 --   4. cron: visitor first-question auto check every 2 minutes
 -- Everything else (v3 numbers) is already in kr8_rings_config as rv_* rows from m314.
 -- Rollback: m314_UNDO.sql (or just: update kr8_rings_config set value = 0 where key = 'revamp_7dec';)
+-- Then run help_answers_v3.sql (the help bot's answers to Rings v3; it refuses to run before this file). Undo: help_answers_v3_UNDO.sql.
 -- =====================================================================================================
 begin;
 
