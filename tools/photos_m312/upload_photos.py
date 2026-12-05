@@ -89,9 +89,25 @@ def sql(q, timeout=120):
         raise RuntimeError(f'SQL failed HTTP {code}: {data[:300].decode("utf-8", "replace")}')
     return json.loads(data or b'[]')
 
+def service_key_file():
+    # fallback: the service key in ~/mnt/explore/.env.local (the file mint.py reads); never printed
+    for p in (os.path.expanduser('~/mnt/explore/.env.local'),):
+        try:
+            for line in open(p, encoding='utf-8'):
+                m = re.match(r'\s*(?:export\s+)?(SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY)\s*=\s*["\']?([^"\'\s]+)', line)
+                if m: return m.group(2)
+        except OSError:
+            pass
+    return None
+
 def service_key():
-    code, data = http('GET', f'https://api.supabase.com/v1/projects/{REF}/api-keys?reveal=true', None, {'Authorization': 'Bearer ' + MGMT})
+    try:
+        code, data = http('GET', f'https://api.supabase.com/v1/projects/{REF}/api-keys?reveal=true', None, {'Authorization': 'Bearer ' + MGMT})
+    except Exception:
+        code, data = 0, b''
     if code != 200:
+        k = service_key_file()
+        if k: return k
         raise RuntimeError(f'could not read the project keys (HTTP {code})')
     for k in json.loads(data):
         if k.get('name') == 'service_role' and k.get('api_key'):
@@ -99,6 +115,8 @@ def service_key():
     for k in json.loads(data):   # new-style secret key
         if k.get('type') == 'secret' and k.get('api_key'):
             return k['api_key']
+    k = service_key_file()
+    if k: return k
     raise RuntimeError('no service_role key in the project keys')
 
 def lit(s):
