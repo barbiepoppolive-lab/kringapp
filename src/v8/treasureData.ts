@@ -55,7 +55,7 @@ interface RawProduct {
 interface RawCatalog { version?: number | string; generated_at?: string; products: RawProduct[] }
 interface Layout {
   photos: Record<string, string>; pos: Record<string, string>; book: Record<string, Lt>; best?: string[];
-  per?: Record<string, Lt>; tag?: string[];
+  per?: Record<string, Lt>; tag?: string[]; units?: Record<string, Lt>;
   alias?: Record<string, { of: string; title: Lt; unit?: Lt }>;
   options?: Record<string, { head: Lt; ids: string[]; labels: Record<string, Lt> }>;
   /** short card titles (the catalogue's full titles stay in the partner page) */ titles?: Record<string, Lt>;
@@ -102,7 +102,7 @@ function toProduct(r: RawProduct, L: Layout): Product | null {
   const cmp = (L.compare || []).includes(r.id) && r.comparison && str(r.comparison.text_en) && str(r.comparison.source_url) ? { en: str(r.comparison.text_en), th: str(r.comparison.text_th) } : undefined;
   return {
     id: r.id, partner: str(r.partner), category: cat, photo: L.photos[r.id] || (/^media\/trip\/[\w-]+\.webp$/.test(str(r.app_photo)) ? str(r.app_photo) : ''), pos: L.pos[r.id],
-    title: L.titles?.[r.id] || { en: str(r.title_en), th: str(r.title_th) }, unit: { en: str(r.price_note_en), th: str(r.price_note_th) },
+    title: L.titles?.[r.id] || { en: str(r.title_en), th: str(r.title_th) }, unit: L.units?.[r.id] || { en: str(r.price_note_en), th: str(r.price_note_th) },
     price: { thb, approx: thb != null && r.price_approx === true, orig: str(r.price_original), src: str(r.source_url), checked: str(r.checked_at) },
     incl, badges, compare: cmp && NO_PCT(cmp.en) && NO_PCT(cmp.th) ? cmp : undefined,
     url, book: L.book[cat] || { en: 'Book', th: 'จอง' }, noCommission: /line\.me/.test(url),
