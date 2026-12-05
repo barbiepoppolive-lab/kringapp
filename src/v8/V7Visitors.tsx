@@ -11,7 +11,7 @@ import { isMissingRpc } from './revamp7';
 import { v5Client } from './v5Live';
 
 /** RPC names (API.md, profile visitors) */
-export const PV_RPC = { record: 'kr8_profile_view', list: 'kr8_my_profile_visitors', seen: 'kr8_profile_visitors_seen' } as const;
+export const PV_RPC = { record: 'kr8_profile_view', list: 'kr8_profile_visitors', seen: 'kr8_profile_visitors_seen' } as const;
 
 export interface PVisitor { id: string | null; name: string; photo: string | null; verified: boolean; visits: number; last_at: string | null; isNew: boolean }
 export interface PVisitors { total: number; fresh: number; items: PVisitor[] }
@@ -33,24 +33,24 @@ export function normVisitors(raw: unknown): PVisitors | null {
   const o = raw as Record<string, unknown>;
   const list = (Array.isArray(raw) ? raw : Array.isArray(o.items) ? o.items : Array.isArray(o.visitors) ? o.visitors : []) as Record<string, unknown>[];
   const items: PVisitor[] = list.map((v) => {
-    const verified = v.verified !== false && v.unverified !== true;
+    const verified = v.verified !== false && (v.user_id ?? v.id) != null;   // API v4: unverified viewers come with user_id null
     return {
-      id: verified ? String(v.id ?? v.user_id ?? v.viewer_id ?? '') || null : null,
+      id: verified ? String(v.user_id ?? v.id ?? '') || null : null,
       name: verified ? String(v.name ?? v.first_name ?? '') : '',
       photo: verified ? ((v.photo as string) || null) : null,
       verified,
-      visits: Math.max(1, Number(v.visits ?? v.views ?? v.n ?? 1) || 1),
+      visits: Math.max(1, Number(v.times ?? v.visits ?? v.views ?? 1) || 1),
       last_at: (v.last_at as string) || (v.at as string) || null,
       isNew: v.new === true || v.is_new === true || v.unseen === true,
     };
   });
-  const fresh = typeof o.new === 'number' ? o.new : typeof o.unseen === 'number' ? o.unseen : items.filter((x) => x.isNew).length;
+  const fresh = typeof o.new_count === 'number' ? o.new_count : typeof o.new === 'number' ? o.new : items.filter((x) => x.isNew).length;
   const total = typeof o.total === 'number' ? o.total : items.length;
   return { total, fresh: Math.max(0, fresh), items };
 }
 
 /** once per profile open (never for your own card; the app checks that before calling) */
-export const recordProfileView = (user: string) => { void rpc(PV_RPC.record, { p_user: user }); };
+export const recordProfileView = (user: string) => { void rpc(PV_RPC.record, { p_viewed: user }); };
 
 const TX = {
   en: { btn: 'Who visited your profile', h: 'Visited you this week', visits: (n: number) => (n === 1 ? '1 visit' : `${n} visits`), hi: 'Say hi', someone: 'Someone new',
@@ -65,13 +65,17 @@ export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisito
   const t = props.lang === 'th' ? TX.th : TX.en;
   const [d, setD] = useState<PVisitors | null>(null);
   const [open, setOpen] = useState(false);
+  const [wantOpen, setWantOpen] = useState(() => { try { return new URLSearchParams(location.search).get('open') === 'visitors'; } catch { return false; } });
   const load = useCallback(() => { void rpc<unknown>(PV_RPC.list).then((r) => setD(normVisitors(r))); }, []);
   useEffect(() => { load(); const f = () => { if (document.visibilityState === 'visible') load(); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, [load, props.uid]);
-  if (!d || d.items.length === 0) return null;
   const show = () => {
+    if (!d) return;
     setOpen(true);
     if (d.fresh > 0) { void rpc(PV_RPC.seen); setD({ ...d, fresh: 0, items: d.items.map((x) => ({ ...x, isNew: false })) }); }
   };
+  // push "3 people checked out your card" opens /app/?tab=me&open=visitors
+  useEffect(() => { if (wantOpen && d && d.items.length) { setWantOpen(false); show(); } });   // eslint-disable-line react-hooks/exhaustive-deps
+  if (!d || d.items.length === 0) return null;
   return (
     <>
       <button type="button" className="pv7-btn" id="meVisitors" aria-label={`${t.btn}${d.fresh ? ` (${d.fresh})` : ''}`} onClick={show}>

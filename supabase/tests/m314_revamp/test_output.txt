@@ -1,0 +1,145 @@
+m314 test run · 2026-12-05 20:32 UTC · live project pedxoxpammnyfnizljyj · run through tools/kq.py (Supabase SQL API) on the founder's laptop.
+Every file ran inside ONE transaction that was rolled back (begin … rollback, plus the deliberate final ERROR that carries the report). Nothing was applied; checked afterwards (no kr8_profile_views table, no kr8_rv_* functions, no m314 users).
+This run adds 'Who visited your profile' (13 new tests: 100 -> 113). File md5: tests.sql f15349bf…, tests_lifecycle.sql f844f2a2…
+
+=== tests.sql (re-run after: unverified viewers return no user_id) ===
+Failed to run sql query: ERROR:  P0001: M314_TESTS
+113 passed, 0 failed of 113
+PASS 01 posts: 5 photos today -> only 2 pay, 3 Rings each (=6)  [2 rows, 6 Rings]
+PASS 02 posts: photo-of-the-day +2 no longer paid
+PASS 03 posts: Reel with you in it = 5  [5]
+PASS 04 posts: scenery-only Reel = photo rate 3  [3]
+PASS 05 heart: same giver -> same author counts 3 a day (5 given: 3 counted, 2 pair_cap)  [3/2]
+PASS 06 heart: same phone (device id) as author = held same_phone  [same_phone]
+PASS 07 heart: same network (ip_hash) as author = held same_phone  [same_phone]
+PASS 08 heart: 20 hearts from one giver within 1 minute = all 20 held (burst)  [20/20]
+PASS 09 heart: same giver 20 minutes later (outside the burst) counts  [true:-]
+PASS 10 heart: member without face check = 0 Rings, 1 race point (outsider)  [outsider:false:no_face_check:0:1]
+PASS 11 no account-age gate: a member who joined minutes ago gives counted hearts  [B joined 00:00:00]
+PASS 12 visitor like: liked + counted  [{"liked": true, "hearts": 1, "counted": true, "visitor": true}]
+PASS 13 visitor like: 1 per device per post (2nd account, same device -> not liked)  [{"liked": false, "hearts": 1, "counted": false, "visitor": true, "device_used": true}]
+PASS 14 visitor like: toggles off and on  [{"liked": false, "hearts": 0, "counted": false, "visitor": true} {"liked": true, "hearts": 1, "counted": true, "visitor": true}]
+PASS 15 visitor cannot use the member like (KR8_VISITOR_LIKE)  [KR8_VISITOR_LIKE]
+PASS 16 visitor like: device id is bounded  [KR8_DEVICE]
+PASS 17 member cannot use the visitor like  [KR8_MEMBERS_USE_TOGGLE]
+PASS 18 outsider hearts: max 30 counted per post per day (31 given)  [30 counted, 1 post_cap]
+PASS 19 visitors never give Rings (outsider rows pay 0)  [0]
+PASS 20 visitor cannot say hello (existing gate)  [KR8_NO_CARD]
+PASS 21 visitor cannot flip the luck card  [KR8_NO_CARD]
+PASS 22 visitor cannot post in the Soi thread  [KR8_NO_CARD]
+PASS 23 visitor has no saved balance  [KR8_NO_CARD]
+PASS 24 visitor ask: first question is held for the auto check (not public yet)  [{"id": "ee82c2d2-a744-4d80-8ae0-010cff56a0af", "status": "pending", "left_today": 2}]
+PASS 25 visitor ask: links refused  [KR8_LINK]
+PASS 26 visitor ask: phone numbers refused  [KR8_BAD_TEXT]
+PASS 27 visitor ask: max 3 a day  [KR8_DAY_LIMIT]
+PASS 28 pending question is not visible to others
+PASS 29 pending question is visible to its visitor
+PASS 30 auto check: clean visitor questions go live, rude one hidden  [{"hidden": 1, "approved": 3}]
+PASS 31 visitor question: not public while held, public once released by the check, rude one stays private
+PASS 32 questions feed shows the Visitor flag  [{"id": "60aa7248-3b5f-4b7b-b3c1-8716827c6009", "me": false, "name": "Lena", "photo": null, "visitor": true}]
+PASS 33 visitor gets ONE ping when members answer (2 answers -> 1 message)  [1 msg, kind=friend]
+PASS 34 member ask: live and public (ask_public) at once, asking pays 0  [{"id": "6b4f361e-c1c6-4c5a-a895-a538d7ca0d64", "status": "approved", "left_today": 2}]
+PASS 35 question with 1 answer: asker not paid yet
+PASS 36 question gets 2+ answers -> asker +2 (once)  [2]
+PASS 37 answer backs: +2 each, max 10 per answer (11 backers -> 20 Rings)  [10 backs, 20 Rings]
+PASS 38 un-back takes the +2 away (append-only -2), back again restores it, still max 10  [18 -> 20 -> 20]
+PASS 39 answers under 30 characters cannot be backed  [KR8_SHORT_ANSWER]
+PASS 40 visitor cannot back answers  [KR8_NO_CARD]
+PASS 41 B answered a visitor question (backed day) counts for B's streak  [{"days": 1, "dots": [{"on": false, "day": "2026-11-30"}, {"on": false, "day": "2026-12-01"}, {"on": false, "day": "2026-12-02"}, {"on": false, "day": "2026-12-0]
+PASS 42 luck odds: boundaries 74.9999->1, 75->3, 96.9999->3, 97->10
+PASS 43 luck odds: 100,000 draws ~ 75 / 22 / 3 %  [74.79 / 22.20 / 3.01]
+PASS 44 luck today before flip: no boost leaked, day colour = Thai weekday  [red]
+PASS 45 luck: one draw per day (2nd flip returns the same draw, already=true)  [{"day": "2026-12-06", "paid": false, "boost": 3, "colour": "red", "golden": false, "posted": false, "already": false, "colour_th": "แดง", "prompt_en": "What mad]
+PASS 46 luck: not paid before posting in the Soi thread
+PASS 47 Soi post: links refused  [KR8_LINK]
+PASS 48 luck: paid when the member posts in today's Soi (+boost)  [{"id": "1a924b96-76b6-4efb-b945-a31408167420", "day": "2026-12-06", "status": "approved", "luck_paid": 3, "first_today": true}]
+PASS 49 Soi post: 2 a day  [KR8_DAY_LIMIT]
+PASS 50 Soi photo without the automatic photo check is refused  [KR8_PHOTO_CHECK]
+PASS 51 Soi photo that passed the automatic check goes live at once (no hand review)  [{"id": "4537a806-7279-49c5-a45d-5dfe394d793a", "day": "2026-12-06", "status": "approved", "luck_paid": 0, "first_today": true}]
+PASS 52 week of luck: 7 dots, today flipped + paid  [{"on": true, "days": [{"day": "2026-11-30", "paid": false, "boost": null, "colour": "yellow", "golden": false, "flipped": false, "colour_hex": "#f5c400"}, {"day]
+PASS 53 Soi feed (another member): newest first, member author, hearts + liked  [{"id": "1a924b96-76b6-4efb-b945-a31408167420", "day": "2026-12-06", "top": true, "body": "Yellow umbrellas everywhere on my soi this morning", "kind": "soi", "l]
+PASS 54 daily set: not paid after 2 hearts
+PASS 55 daily set: flip + vote + heart 3 = +5 once a day  [{"on": true, "day": "2026-12-06", "done": true, "flip": true, "paid": true, "vote": true, "rings": 5, "hearts": 4, "streak": {"days": 1, "dots": [{"on": false, ]
+PASS 56 streak: 6 past days, nothing paid yet
+PASS 57 streak: 7 days in a row -> +10  [10]
+PASS 58 streak: 3 days (Soi posts count) -> +3  [3]
+PASS 59 old small tasks and opens pay 0 under the switch
+PASS 60 vote-twin reveal pays 0 under the switch (not in the v3 table)
+PASS 61 race points: member heart 2 + outsider heart 1 (5 member, 32 outsider -> 42)  [42 pts, 5 m, 32 v, rank 1]
+PASS 62 today board: my row + reward pills  [{"me": {"thb": 60, "rank": 1, "rings": 10, "points": 42, "to_next": null, "next_rank": null}, "on": true, "day": "2026-12-06", "rows": [{"me": true, "thb": 60, ]
+PASS 63 today board for a visitor: rows, no my row
+PASS 64 race payout: top 10 Rings 10/6/3/3/3/2/2/1/1/1 (+5 climber) and ฿60/30/20 saved  [top1=10 top2=6 top3=3 ]
+PASS 65 race payout runs once a day  [{"day": "2026-12-06", "skipped": "done"}]
+PASS 66 today board after the payout is final
+PASS 67 saved balance = race baht  [60]
+PASS 68 cash-out under ฿100 refused  [KR8_BALANCE_LOW]
+PASS 69 cash-out at ฿110: prize row kind saved, status won, full amount; balance 0  [{"prize_id": "a69bd638-24f8-4894-b623-00e1611409ab", "amount_thb": 110, "balance_thb": 0}]
+PASS 70 existing claim flow accepts the saved prize (gets past prize/Reel checks)  [no error]
+PASS 71 cancelled saved prize goes back to the balance  [110]
+PASS 72 weekly board = counted hearts + post/daily set/luck/backs/question/streak/race Rings  [31 vs 31]
+PASS 73 saves pay 0 on the v3 board  [31 -> 31]
+PASS 74 prize gate 50 with my progress  [{"pct": 62, "left": 19, "need": 50, "unlocked": false, "rings_week": 31}]
+PASS 75 fair play: 5 counted, 5 held (2 pair cap, 2 same phone, 1 no face check)  [Today: 5 hearts counted · 5 held (same phone)]
+PASS 76 fair play: burst shown  [Today: 1 hearts counted · 20 held (too fast)]
+PASS 77 invite: inviter +20 after the face check, 5 a day; friend +10  [5 invites, 100 Rings, welcomes 6]
+PASS 78 invite: friend's first post +5 to inviter  [5]
+PASS 79 invite Rings on the v3 board (no 5-a-week cap)  [105]
+PASS 80 visitor question shows on the public /q/ page and in the public list  [{"n": 1, "q": "Where can I watch a quiet sunset near Asok tonight?", "at": "2026-12-05T20:31:26.0504+00:00", "id": "ee82]
+PASS 81 profile view: recorded once per viewer per profile per day  [{"on": true, "recorded": true} {"on": true, "why": "today", "recorded": false}]
+PASS 82 profile view ignored: self, visitor, test card, under-18 hold, blocked pair, viewing a test card  [false,false,false,false,false,false]
+PASS 83 2 visitors today: no nudge yet
+PASS 84 3rd visitor of the day queues ONE push (4 visitors -> 1), phone only, no LINE  [1 วันนี้มี 3 คนแวะดูการ์ดของคุณ 👀]
+PASS 85 views of an under-18 card are not recorded (no list, no nudge)
+PASS 86 my visitors: last 7 days, newest first, X times this week, unverified = Someone new with no id/name/photo  [{"on": true, "items": [{"new": true, "name": "Win2", "photo": "https://kringapp.com/m/18de59a6-08b9-49a1-81d0-548ef137ba34.jpg", "times": 1, "last_at": "2026-12]
+PASS 87 my visitors: someone now blocked or hidden (ghost) drops out  [2]
+PASS 88 mark seen: new count goes to 0
+PASS 89 new count = visitors since I last opened the list  [1]
+PASS 90 rate limit: 60 profiles per viewer per hour  [{"on": true, "why": "rate", "recorded": false}]
+PASS 91 profile views give no Rings  [0 -> 0]
+PASS 92 switch off: views not recorded, list says on=false
+PASS 93 profile visitor RPCs: no session -> KR8_SIGN_IN  [KR8_SIGN_IN,KR8_SIGN_IN,KR8_SIGN_IN]
+PASS 94 Connectors: no prizes made under the switch  [{"week": "2026-11-23", "pushes_tried": 0, "weekly50_made": 0, "connectors_made": 0}]
+PASS 95 Thai weekday colours Sun red .. Sat purple
+PASS 96 19 app RPCs: SECURITY DEFINER, authenticated only, never anon  []
+PASS 97 internal helpers: no execute for anon/authenticated  []
+PASS 98 new tables: RLS on, no anon/authenticated access
+PASS 99 no session -> KR8_SIGN_IN  [KR8_SIGN_IN,KR8_SIGN_IN,KR8_SIGN_IN]
+PASS 10 inputs bounded (race day range)  [KR8_BAD_DAY]
+PASS 10 inputs bounded (feed limit max 50)
+PASS 10 switch off: new write RPCs refuse (KR8_OFF)  [KR8_OFF]
+PASS 10 switch off: reads say on=false
+PASS 10 preview: admin reads say on=true while the switch is off (rules, luck, feed, questions, race, visitor_me)  [true/true/true]
+PASS 10 preview: admin writes still refuse while the switch is off (KR8_OFF)  [KR8_OFF,KR8_OFF,KR8_OFF]
+PASS 10 preview: the admin daily-set read pays nothing  [{"on": true, "day": "2026-12-06", "done": false, "flip": false, "paid": false, "vote": false, "rings": 5, "hearts": 0, "streak": {"days": 0, "dots": [{"on": fal]
+PASS 10 preview: a non-admin member still reads on=false
+PASS 10 preview: a visitor still reads on=false
+PASS 10 preview: kr8_rv_view is not callable by app users
+PASS 11 switch off: board uses the old Reel scoring
+PASS 11 switch off: old like behaviour for card-less users  [no error]
+PASS 11 switch off: ledger guard inactive
+PASS 11 switch off: posts pay the old way (task_photo, :post ref)  [old autopay skips test cards]
+CONTEXT:  PL/pgSQL function inline_code_block line 5 at RAISE
+
+=== tests_lifecycle.sql ===
+Failed to run sql query: ERROR:  P0001: M314_TESTS
+16 passed, 0 failed of 16
+PASS 01 apply: switch is 0
+PASS 02 apply: this week's live board unchanged (rows/rings/ranks)  [19 rows]
+PASS 03 apply: last week's live board unchanged  [39 rows]
+PASS 04 apply: today's daily top-3 pick unchanged
+PASS 05 seed: 14 Soi days, colours = Thai weekday
+PASS 06 go: switch on
+PASS 07 go: gate stays 25 until last week is closed; cron waits for the close  [25]
+PASS 08 go: auto-check cron scheduled
+PASS 09 go: last week (30 Nov) still scored the old way at close
+PASS 10 go: after the close the cron sets the gate to 50 and removes itself
+PASS 11 undo: switch 0 and gate back to 25
+PASS 12 undo: every kr8 function md5 identical to before m314 (patched ones restored exactly)  [854 functions]
+PASS 13 undo: no m314 function left
+PASS 14 undo: constraints back to their 5 Dec text
+PASS 15 undo: triggers and cron jobs gone
+PASS 16 undo: live board identical to before m314
+CONTEXT:  PL/pgSQL function inline_code_block line 5 at RAISE
+
+
+=== help_answers_v3.sql: unchanged since the 6 Dec audit run (see git history of this file for that result) ===

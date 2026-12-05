@@ -3,9 +3,9 @@ import { normVisitors } from './V7Visitors';
 
 describe('profile visitors', () => {
   it('unverified viewers lose name, id and photo; counts kept', () => {
-    const d = normVisitors({ total: 2, new: 1, items: [
-      { id: 'a', name: 'Nut', photo: 'p.jpg', verified: true, visits: 2, new: true },
-      { id: 'b', name: 'Secret', photo: 'x.jpg', verified: false, visits: 1 } ] })!;
+    const d = normVisitors({ on: true, new_count: 1, items: [
+      { user_id: 'a', name: 'Nut', photo: 'p.jpg', verified: true, times: 2, new: true },
+      { user_id: null, name: null, photo: null, verified: false, label_en: 'Someone new', times: 1 } ] })!;
     expect(d.fresh).toBe(1); expect(d.total).toBe(2);
     expect(d.items[0]).toMatchObject({ id: 'a', name: 'Nut', photo: 'p.jpg', visits: 2, isNew: true });
     expect(d.items[1]).toMatchObject({ id: null, name: '', photo: null, verified: false });

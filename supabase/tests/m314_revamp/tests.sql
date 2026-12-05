@@ -1139,6 +1139,107 @@ begin
     'first_question_held', not card and not exists (select 1 from public.kr8_posts where author = uid and kind = 'ask' and status = 'approved'));
 end $$;
 
+-- ---------- 8b. "Who visited your profile" (founder 6 Dec) · behind the same switch · gives no Rings ----------
+create table if not exists public.kr8_profile_views (
+  viewer uuid not null references public.kr8_members(user_id) on delete cascade,
+  viewed uuid not null references public.kr8_members(user_id) on delete cascade,
+  day date not null,                                   -- Bangkok date of the view
+  first_at timestamptz not null default now(), last_at timestamptz not null default now(),
+  constraint kr8_profile_views_one unique (viewer, viewed, day),
+  constraint kr8_profile_views_not_self check (viewer <> viewed));
+create index if not exists kr8_profile_views_viewed on public.kr8_profile_views (viewed, last_at desc);
+create index if not exists kr8_profile_views_viewer on public.kr8_profile_views (viewer, last_at desc);
+create table if not exists public.kr8_profile_views_seen (
+  member_id uuid primary key references public.kr8_members(user_id) on delete cascade, seen_at timestamptz not null default now());
+do $$ declare t text; begin
+  foreach t in array array['kr8_profile_views', 'kr8_profile_views_seen'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from public, anon, authenticated', t);
+  end loop;
+end $$;
+
+-- may this account appear in / receive profile views? (card, not ghost, not test, not under-18 hold, not mirror)
+create or replace function public.kr8_pv_ok(p_uid uuid) returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $$
+  select p_uid is not null and exists (select 1 from public.kr8_members m where m.user_id = p_uid and not coalesce(m.ghost, false))
+     and not public.kr8_is_test_member(p_uid) and not public.kr8_minor_held(p_uid) and not public.kr8_is_mirror(p_uid) $$;
+
+create or replace function public.kr8_profile_view(p_viewed uuid) returns jsonb
+language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
+declare uid uuid := auth.uid(); d date := public.kr8_bkk_day(); n int;
+begin
+  if uid is null then raise exception 'KR8_SIGN_IN'; end if;
+  if p_viewed is null then raise exception 'KR8_NOT_FOUND'; end if;
+  if not public.kr8_rv_for(uid) then return jsonb_build_object('on', false, 'recorded', false); end if;
+  -- ignored (no error, nothing stored): self, visitors (no card), ghost/test/minor/mirror on either side, blocked pairs
+  if p_viewed = uid or not public.kr8_pv_ok(uid) or not public.kr8_pv_ok(p_viewed) or public.kr8_is_blocked(uid, p_viewed) then
+    return jsonb_build_object('on', true, 'recorded', false, 'why', 'ignored');
+  end if;
+  update public.kr8_profile_views set last_at = now() where viewer = uid and viewed = p_viewed and day = d;
+  if found then return jsonb_build_object('on', true, 'recorded', false, 'why', 'today'); end if;
+  select count(*) into n from public.kr8_profile_views where viewer = uid and last_at > now() - interval '1 hour';
+  if n >= 60 then return jsonb_build_object('on', true, 'recorded', false, 'why', 'rate'); end if;   -- 60 profiles an hour
+  insert into public.kr8_profile_views (viewer, viewed, day) values (uid, p_viewed, d) on conflict (viewer, viewed, day) do update set last_at = now();
+  return jsonb_build_object('on', true, 'recorded', true);
+end $$;
+
+create or replace function public.kr8_profile_visitors() returns jsonb
+language plpgsql stable security definer set search_path to 'public', 'pg_temp' as $$
+declare uid uuid := auth.uid(); seen timestamptz; items jsonb; newn int;
+begin
+  if uid is null then raise exception 'KR8_SIGN_IN'; end if;
+  if not exists (select 1 from public.kr8_members where user_id = uid) then raise exception 'KR8_NO_CARD'; end if;
+  if not public.kr8_rv_view(uid) then return jsonb_build_object('on', false, 'items', '[]'::jsonb, 'new_count', 0); end if;
+  select s.seen_at into seen from public.kr8_profile_views_seen s where s.member_id = uid;
+  with v as (select p.viewer, max(p.last_at) last_at, count(*)::int times from public.kr8_profile_views p
+              where p.viewed = uid and p.day > public.kr8_bkk_day() - 7
+                and public.kr8_pv_ok(p.viewer) and not public.kr8_is_blocked(uid, p.viewer) and public.kr8_fake_level(p.viewer) <> 'red'
+              group by p.viewer)
+  select coalesce(jsonb_agg(jsonb_build_object('user_id', case when coalesce(m.verified, false) then v.viewer end,   -- unverified: fully anonymous
+           'verified', coalesce(m.verified, false),
+           'name', case when coalesce(m.verified, false) then m.first_name end,
+           'photo', case when coalesce(m.verified, false) then m.photo end,
+           'label_en', case when coalesce(m.verified, false) then m.first_name else 'Someone new' end,
+           'label_th', case when coalesce(m.verified, false) then m.first_name else 'คนใหม่' end,
+           'times', v.times, 'last_at', v.last_at, 'new', seen is null or v.last_at > seen) order by v.last_at desc), '[]'::jsonb),
+         count(*) filter (where seen is null or v.last_at > seen)
+    into items, newn
+    from (select * from v order by v.last_at desc limit 30) v join public.kr8_members m on m.user_id = v.viewer;
+  return jsonb_build_object('on', true, 'items', items, 'new_count', coalesce(newn, 0), 'seen_at', seen);
+end $$;
+
+create or replace function public.kr8_profile_visitors_seen() returns jsonb
+language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'KR8_SIGN_IN'; end if;
+  if not exists (select 1 from public.kr8_members where user_id = uid) then raise exception 'KR8_NO_CARD'; end if;
+  insert into public.kr8_profile_views_seen (member_id, seen_at) values (uid, now())
+    on conflict (member_id) do update set seen_at = excluded.seen_at;
+  return jsonb_build_object('seen_at', now(), 'new_count', 0);
+end $$;
+
+-- one nudge a Bangkok day when 3+ people viewed your card that day (phone push only, never LINE; never minors/ghosts)
+create or replace function public.kr8_rv_profile_view_trg() returns trigger
+language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
+declare n int; th boolean; ref uuid;
+begin
+  if not public.kr8_rv_for(new.viewed) or not public.kr8_pv_ok(new.viewed) then return null; end if;
+  select count(*) into n from public.kr8_profile_views where viewed = new.viewed and day = new.day;
+  if n < 3 then return null; end if;
+  ref := md5('kr8_pv_nudge:' || new.viewed || ':' || new.day)::uuid;   -- one per member per day (kr8_push_msgs_once)
+  if exists (select 1 from public.kr8_push_msgs where kind = 'friend' and ref_id = ref) then return null; end if;
+  begin
+    th := public.kr8_push_lang(new.viewed) = 'th';
+    perform public.kr8_push_queue('friend', new.viewed, false,
+      case when th then 'วันนี้มี ' || n || ' คนแวะดูการ์ดของคุณ 👀' else n || ' people checked out your card today 👀' end,
+      case when th then 'แตะเพื่อดูว่าใครแวะมา' else 'Tap to see who stopped by.' end,
+      '/app/?tab=me&open=visitors', ref, false);
+  exception when others then raise warning 'kr8_rv_profile_view_trg: %', sqlerrm; end;
+  return null;
+end $$;
+drop trigger if exists kr8_rv_profile_view on public.kr8_profile_views;
+create trigger kr8_rv_profile_view after insert on public.kr8_profile_views for each row execute function public.kr8_rv_profile_view_trg();
+
 -- ---------- 9. grants: app RPCs -> authenticated only; everything else -> nobody but the owner/cron ----------
 do $$ declare f text; begin
   foreach f in array array[
@@ -1148,14 +1249,15 @@ do $$ declare f text; begin
     'kr8_rv_race_pick(date,boolean,timestamp with time zone)', 'kr8_rv_post_pay(uuid)', 'kr8_rv_luck_pay(uuid,date)', 'kr8_rv_daily_set_try(uuid,date)',
     'kr8_rv_streak(uuid)', 'kr8_rv_streak_try(uuid)', 'kr8_rv_back_pay(uuid,uuid)', 'kr8_rv_back_undo(uuid,uuid)', 'kr8_rv_ledger_guard()', 'kr8_rv_like_trg()', 'kr8_rv_vote_pick_trg()',
     'kr8_rv_post_trg()', 'kr8_rv_back_trg()', 'kr8_rv_answer_trg()', 'kr8_rv_prize_refund_trg()', 'kr8_rv_prompt(date)', 'kr8_luck_week_of(uuid)',
-    'kr8_rv_q_autocheck_run()', 'kr8_saved_balance_of(uuid)', 'kr8_rv_luck_boost(numeric)'] loop
+    'kr8_rv_q_autocheck_run()', 'kr8_saved_balance_of(uuid)', 'kr8_rv_luck_boost(numeric)', 'kr8_pv_ok(uuid)', 'kr8_rv_profile_view_trg()'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
   foreach f in array array[
     'kr8_rv_rules()', 'kr8_luck_today()', 'kr8_luck_flip()', 'kr8_luck_week()', 'kr8_daily_set()', 'kr8_soi_post(text,text)',
     'kr8_soi_feed(timestamp with time zone,integer)', 'kr8_visitor_like(uuid,text)', 'kr8_soi_ask(text,text)',
     'kr8_soi_questions(timestamp with time zone,integer)', 'kr8_race_today(date)', 'kr8_saved_balance()', 'kr8_saved_cashout()',
-    'kr8_gate_me()', 'kr8_fair_play_me(date)', 'kr8_visitor_me()'] loop
+    'kr8_gate_me()', 'kr8_fair_play_me(date)', 'kr8_visitor_me()',
+    'kr8_profile_view(uuid)', 'kr8_profile_visitors()', 'kr8_profile_visitors_seen()'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
@@ -1206,7 +1308,7 @@ do $T$
 declare
   d date := public.kr8_bkk_day(); d0 timestamptz := (public.kr8_bkk_day()::timestamp at time zone 'Asia/Bangkok'); w0 timestamptz := public.kr8_week_start(now());
   A uuid; B uuid; Cc uuid; Dd uuid; Ev uuid; F uuid; H uuid; S7 uuid; S3 uuid; V1 uuid; V2 uuid; K uuid[] := '{}'; I uuid; Gs uuid[] := '{}';
-  pA uuid[] := '{}'; pH uuid[] := '{}'; pB uuid[] := '{}'; x uuid; q1 uuid; qA uuid; aB uuid; aShort uuid; pid uuid; vr uuid;
+  pA uuid[] := '{}'; pH uuid[] := '{}'; pB uuid[] := '{}'; x uuid; q1 uuid; qA uuid; aB uuid; aShort uuid; pid uuid; vr uuid; PV uuid; PW uuid[] := '{}'; PU uuid; PM uuid;
   j jsonb; j2 jsonb; n int; n2 int; bb int; s text; r record; ok boolean; rkA int; ptsA int; balA int; e1 int; e2 int; e3 int;
 begin
   -- switch ON for the test, v3 from Mon 23 Nov so the current week/day is a v3 week/day
@@ -1536,6 +1638,88 @@ begin
   perform pg_temp.t('visitor question shows on the public /q/ page and in the public list', public.kr8_ask_public_page(q1) is not null
     and exists (select 1 from jsonb_array_elements(public.kr8_ask_public_list()) e where (e->>'id')::uuid = q1), left(public.kr8_ask_public_page(q1)::text, 120));
 
+  -- ===== who visited your profile (real-style cards: test cards are never recorded) =====
+  perform pg_temp.as_user(null);
+  PV := pg_temp.mk('Ploy', 'm314.ploy@m314mail.com', true);
+  for n in 1..4 loop PW := PW || pg_temp.mk('Win' || n, 'm314.win' || n || '@m314mail.com', true); end loop;
+  PU := pg_temp.mk('Nan', 'm314.nan@m314mail.com', false);
+  PM := pg_temp.mk('Mint', 'm314.mint@m314mail.com', true);
+  insert into public.kr8_minor_holds (user_id, reason) values (PM, 'm314 test');
+  insert into public.kr8_blocks (blocker, blocked) values (PV, PW[4]);
+  select count(*) into e1 from public.kr8_rings_ledger where member_id = PV or member_id = any (PW);
+  perform pg_temp.as_user(PW[1]);
+  j := public.kr8_profile_view(PV); j2 := public.kr8_profile_view(PV);
+  perform pg_temp.t('profile view: recorded once per viewer per profile per day', (j->>'recorded')::boolean and not (j2->>'recorded')::boolean
+    and (select count(*) from public.kr8_profile_views where viewer = PW[1] and viewed = PV) = 1, j::text || ' ' || j2::text);
+  perform pg_temp.as_user(PV);   s := public.kr8_profile_view(PV)->>'recorded';
+  perform pg_temp.as_user(V1);   s := s || ',' || (public.kr8_profile_view(PV)->>'recorded');
+  perform pg_temp.as_user(A);    s := s || ',' || (public.kr8_profile_view(PV)->>'recorded');
+  perform pg_temp.as_user(PM);   s := s || ',' || (public.kr8_profile_view(PV)->>'recorded');
+  perform pg_temp.as_user(PW[4]); s := s || ',' || (public.kr8_profile_view(PV)->>'recorded');
+  perform pg_temp.as_user(PW[1]); s := s || ',' || (public.kr8_profile_view(A)->>'recorded');
+  perform pg_temp.t('profile view ignored: self, visitor, test card, under-18 hold, blocked pair, viewing a test card',
+    s = 'false,false,false,false,false,false' and (select count(*) from public.kr8_profile_views where viewed = PV) = 1, s);
+  perform pg_temp.as_user(PU);   perform public.kr8_profile_view(PV);
+  perform pg_temp.t('2 visitors today: no nudge yet', not exists (select 1 from public.kr8_push_msgs where to_user = PV), null);
+  perform pg_temp.as_user(PW[2]); perform public.kr8_profile_view(PV);
+  perform pg_temp.as_user(PW[3]); perform public.kr8_profile_view(PV);
+  select count(*), min(m.title), bool_and(not m.line) into n, s, ok from public.kr8_push_msgs m where m.to_user = PV and m.ref_id = md5('kr8_pv_nudge:' || PV || ':' || d)::uuid;
+  perform pg_temp.t('3rd visitor of the day queues ONE push (4 visitors -> 1), phone only, no LINE', n = 1 and ok
+    and not exists (select 1 from public.kr8_push_outbox o join public.kr8_push_msgs m on m.id = o.msg_id where m.to_user = PV and o.channel = 'line'), n || ' ' || s);
+  -- a minor never gets the nudge
+  perform pg_temp.as_user(PW[1]); perform public.kr8_profile_view(PM);
+  perform pg_temp.t('views of an under-18 card are not recorded (no list, no nudge)', not exists (select 1 from public.kr8_profile_views where viewed = PM)
+    and not exists (select 1 from public.kr8_push_msgs where to_user = PM), null);
+  -- earlier days
+  insert into public.kr8_profile_views (viewer, viewed, day, first_at, last_at) values
+    (PW[1], PV, d - 1, now() - interval '1 day', now() - interval '1 day'), (PW[1], PV, d - 3, now() - interval '3 days', now() - interval '3 days'),
+    (PW[2], PV, d - 8, now() - interval '8 days', now() - interval '8 days');
+  update public.kr8_profile_views set last_at = now() - interval '10 minutes' where viewed = PV and day = d and viewer = PW[1];
+  perform pg_temp.as_user(PV);
+  j := public.kr8_profile_visitors();
+  perform pg_temp.t('my visitors: last 7 days, newest first, X times this week, unverified = Someone new with no id/name/photo',
+    jsonb_array_length(j->'items') = 4 and (j->>'new_count')::int = 4
+    and (j->'items'->(jsonb_array_length(j->'items') - 1)->>'user_id')::uuid = PW[1]
+    and (select (e->>'times')::int from jsonb_array_elements(j->'items') e where (e->>'user_id')::uuid = PW[1]) = 3
+    and (select (e->>'times')::int from jsonb_array_elements(j->'items') e where (e->>'user_id')::uuid = PW[2]) = 1
+    and (select count(*) = 1 and bool_and(e->>'label_en' = 'Someone new' and e->'name' = 'null'::jsonb and e->'photo' = 'null'::jsonb and e->'user_id' = 'null'::jsonb)
+           from jsonb_array_elements(j->'items') e where not (e->>'verified')::boolean)
+    and not exists (select 1 from jsonb_array_elements(j->'items') e where e->>'user_id' = PU::text)
+    and (select e->>'name' = 'Win2' and e->>'photo' is not null from jsonb_array_elements(j->'items') e where (e->>'user_id')::uuid = PW[2]), left(j::text, 300));
+  insert into public.kr8_blocks (blocker, blocked) values (PW[3], PV);
+  perform set_config('kr8.ghost_set', '1', true); update public.kr8_members set ghost = true where user_id = PW[2]; perform set_config('kr8.ghost_set', '', true);
+  j := public.kr8_profile_visitors();
+  perform pg_temp.t('my visitors: someone now blocked or hidden (ghost) drops out', jsonb_array_length(j->'items') = 2
+    and not exists (select 1 from jsonb_array_elements(j->'items') e where (e->>'user_id')::uuid in (PW[2], PW[3])), jsonb_array_length(j->'items')::text);
+  j := public.kr8_profile_visitors_seen();
+  perform pg_temp.t('mark seen: new count goes to 0', (public.kr8_profile_visitors()->>'new_count')::int = 0, null);
+  update public.kr8_profile_views set last_at = now() - interval '10 minutes' where viewed = PV;
+  update public.kr8_profile_views_seen set seen_at = now() - interval '5 minutes' where member_id = PV;
+  perform pg_temp.as_user(PU); perform public.kr8_profile_view(PV);
+  perform pg_temp.as_user(PV);
+  perform pg_temp.t('new count = visitors since I last opened the list', (public.kr8_profile_visitors()->>'new_count')::int = 1, public.kr8_profile_visitors()->>'new_count');
+  -- rate limit: 60 profiles an hour
+  insert into public.kr8_profile_views (viewer, viewed, day, first_at, last_at)
+  select PW[1], m.user_id, d - 2, now(), now() from public.kr8_members m
+   where m.user_id <> PW[1] and m.user_id <> PV and not exists (select 1 from public.kr8_profile_views z where z.viewer = PW[1] and z.viewed = m.user_id and z.day = d - 2) limit 60;
+  vr := pg_temp.mk('Fah', 'm314.fah@m314mail.com', true);
+  perform pg_temp.as_user(PW[1]);
+  j := public.kr8_profile_view(vr);
+  perform pg_temp.t('rate limit: 60 profiles per viewer per hour', j->>'why' = 'rate', j::text);
+  select count(*) into e2 from public.kr8_rings_ledger where member_id = PV or member_id = any (PW);
+  perform pg_temp.t('profile views give no Rings', e1 = e2, e1 || ' -> ' || e2);
+  update public.kr8_rings_config set value = 0 where key = 'revamp_7dec';
+  perform pg_temp.as_user(PW[1]);
+  j := public.kr8_profile_view(PU);
+  perform pg_temp.as_user(PV);
+  j2 := public.kr8_profile_visitors();
+  perform pg_temp.t('switch off: views not recorded, list says on=false', not (j->>'on')::boolean and not (j2->>'on')::boolean
+    and not exists (select 1 from public.kr8_profile_views where viewer = PW[1] and viewed = PU), null);
+  update public.kr8_rings_config set value = 1 where key = 'revamp_7dec';
+  perform pg_temp.as_user(null);
+  s := pg_temp.err('select public.kr8_profile_view(''' || PV || ''')') || ',' || pg_temp.err('select public.kr8_profile_visitors()') || ',' || pg_temp.err('select public.kr8_profile_visitors_seen()');
+  perform pg_temp.t('profile visitor RPCs: no session -> KR8_SIGN_IN', s = 'KR8_SIGN_IN,KR8_SIGN_IN,KR8_SIGN_IN', s);
+
   -- ===== Connectors closed =====
   update public.kr8_rings_config set value = 1795366800 where key in ('rv_conn_off_from', 'rules_v3_from');
   delete from public.kr8_conn_closed where week = '2026-11-23' and is_test;
@@ -1553,19 +1737,20 @@ begin
   ok := true; s := '';
   for r in select p.oid, p.proname, p.prosecdef from pg_proc p where p.pronamespace = 'public'::regnamespace
             and p.proname in ('kr8_rv_rules', 'kr8_luck_today', 'kr8_luck_flip', 'kr8_luck_week', 'kr8_daily_set', 'kr8_soi_post', 'kr8_soi_feed', 'kr8_visitor_like',
-                              'kr8_soi_ask', 'kr8_soi_questions', 'kr8_race_today', 'kr8_saved_balance', 'kr8_saved_cashout', 'kr8_gate_me', 'kr8_fair_play_me', 'kr8_visitor_me') loop
+                              'kr8_soi_ask', 'kr8_soi_questions', 'kr8_race_today', 'kr8_saved_balance', 'kr8_saved_cashout', 'kr8_gate_me', 'kr8_fair_play_me', 'kr8_visitor_me',
+                              'kr8_profile_view', 'kr8_profile_visitors', 'kr8_profile_visitors_seen') loop
     if not r.prosecdef or has_function_privilege('anon', r.oid, 'execute') or not has_function_privilege('authenticated', r.oid, 'execute') then ok := false; s := s || r.proname || ' '; end if;
   end loop;
-  perform pg_temp.t('16 app RPCs: SECURITY DEFINER, authenticated only, never anon', ok, s);
+  perform pg_temp.t('19 app RPCs: SECURITY DEFINER, authenticated only, never anon', ok, s);
   ok := true; s := '';
   for r in select p.oid, p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace
-            and (p.proname like 'kr8_rv\_%' or p.proname in ('kr8_luck_week_of', 'kr8_saved_balance_of')) and p.proname <> 'kr8_rv_rules' loop
+            and (p.proname like 'kr8_rv\_%' or p.proname in ('kr8_luck_week_of', 'kr8_saved_balance_of', 'kr8_pv_ok')) and p.proname <> 'kr8_rv_rules' loop
     if has_function_privilege('anon', r.oid, 'execute') or has_function_privilege('authenticated', r.oid, 'execute') then ok := false; s := s || r.proname || ' '; end if;
   end loop;
   perform pg_temp.t('internal helpers: no execute for anon/authenticated', ok, s);
   perform pg_temp.t('new tables: RLS on, no anon/authenticated access',
     (select bool_and(c.relrowsecurity and not has_table_privilege('anon', c.oid, 'select') and not has_table_privilege('authenticated', c.oid, 'select'))
-       from pg_class c where c.relname in ('kr8_soi_prompts', 'kr8_luck_draws', 'kr8_visitor_hearts', 'kr8_saved_ledger', 'kr8_m314_undo')), null);
+       from pg_class c where c.relname in ('kr8_soi_prompts', 'kr8_luck_draws', 'kr8_visitor_hearts', 'kr8_saved_ledger', 'kr8_m314_undo', 'kr8_profile_views', 'kr8_profile_views_seen')), null);
   perform pg_temp.as_user(null);
   s := pg_temp.err('select public.kr8_luck_today()') || ',' || pg_temp.err('select public.kr8_race_today()') || ',' || pg_temp.err('select public.kr8_visitor_like(gen_random_uuid(), ''abcdefgh1'')');
   perform pg_temp.t('no session -> KR8_SIGN_IN', s = 'KR8_SIGN_IN,KR8_SIGN_IN,KR8_SIGN_IN', s);

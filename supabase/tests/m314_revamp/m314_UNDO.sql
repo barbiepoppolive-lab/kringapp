@@ -7,7 +7,7 @@
 --   4. the 16 patched functions are restored from kr8_m314_undo and md5-checked against the 5 Dec md5s
 --   5. the new functions are dropped
 --   6. the widened check constraints go back only where no new rows need them (else a NOTICE says why)
--- KEPT (data): kr8_luck_draws, kr8_saved_ledger (members' saved baht!), kr8_visitor_hearts, kr8_soi_prompts,
+-- KEPT (data): kr8_profile_views, kr8_profile_views_seen, kr8_luck_draws, kr8_saved_ledger (members' saved baht!), kr8_visitor_hearts, kr8_soi_prompts,
 --   kr8_m314_undo, kr8_m314_go_backup, Soi posts, saved prizes, new kr8_rings_config rows (inert with the switch off).
 -- =====================================================================================================
 begin;
@@ -37,6 +37,7 @@ drop trigger if exists kr8_rv_post on public.kr8_posts;
 drop trigger if exists kr8_rv_back on public.kr8_ask_votes;
 drop trigger if exists kr8_rv_answer on public.kr8_ask_answers;
 drop trigger if exists kr8_rv_prize_refund on public.kr8_prizes;
+drop trigger if exists kr8_rv_profile_view on public.kr8_profile_views;
 
 -- 4. restore the exact 5 Dec text of every patched function, md5-checked twice (backup row + the md5 read on 5 Dec)
 do $$ declare r record; want text; got text; n int := 0;
@@ -82,7 +83,8 @@ drop function if exists public.kr8_rv_rules(), public.kr8_luck_today(), public.k
   public.kr8_rv_post_pay(uuid), public.kr8_rv_race_pick(date, boolean, timestamptz), public.kr8_rv_race(date, boolean, timestamptz),
   public.kr8_rv_board_hearts(timestamptz, timestamptz, boolean), public.kr8_rv_hearts(timestamptz, timestamptz, boolean, uuid),
   public.kr8_rv_author(uuid, uuid), public.kr8_rv_colour(date), public.kr8_rv_ok_member(uuid), public.kr8_rv_for(uuid), public.kr8_rv_day(date),
-  public.kr8_rv_week(timestamptz), public.kr8_rv_from(), public.kr8_rv_view(uuid), public.kr8_rv_on();
+  public.kr8_rv_week(timestamptz), public.kr8_rv_from(), public.kr8_rv_view(uuid), public.kr8_rv_on(),
+  public.kr8_profile_view(uuid), public.kr8_profile_visitors(), public.kr8_profile_visitors_seen(), public.kr8_rv_profile_view_trg(), public.kr8_pv_ok(uuid);
 drop index if exists public.kr8_post_likes_user_at;
 drop index if exists public.kr8_posts_kind_created;
 
