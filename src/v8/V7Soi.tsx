@@ -10,6 +10,8 @@ import { rv7Tx, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, capWord, dayColour, dayLong, dayShort, streakRun, visitorTextOk } from './revamp7';
 import * as A from './soiApi';
 import { useJoinGo } from './JoinPrompt';
+import { v5CompressImage, v5DailyPhotoCheck } from './v5Live';
+import { r10Tx } from './ret10';
 import bgLuck from './art/rv7/soi-luck.webp';
 import bgThread from './art/rv7/soi-thread.webp';
 import bgQs from './art/rv7/soi-qs.webp';
@@ -29,24 +31,6 @@ export interface SoiProps {
 }
 
 const BG: Record<string, string> = { luck: bgLuck, thread: bgThread, qs: bgQs };
-
-function resizePhoto(f: File): Promise<string> {
-  return new Promise((ok, no) => {
-    const url = URL.createObjectURL(f);
-    const im = new Image();
-    im.onload = () => {
-      const m = 1080, s = Math.min(1, m / Math.max(im.width, im.height));
-      const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-      const x = c.getContext('2d'); if (!x) { no(new Error('canvas')); return; }
-      x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      let q = 0.82, d = c.toDataURL('image/jpeg', q);
-      while (d.length > 700000 && q > 0.4) { q -= 0.12; d = c.toDataURL('image/jpeg', q); }
-      ok(d);
-    };
-    im.onerror = () => no(new Error('img'));
-    im.src = url;
-  });
-}
 
 const Av: React.FC<{ a: { name: string; photo: string | null }; s?: number }> = ({ a, s }) => (
   <span className="soi-av" style={{ ...(a.photo ? { backgroundImage: `url('${a.photo}')` } : {}), ...(s ? { width: s, height: s } : {}) }}>{a.photo ? '' : (a.name || '?').charAt(0).toUpperCase()}</span>
@@ -168,17 +152,25 @@ export function V7Soi(p: SoiProps) {
     } else if (v.length < 3 && !photo) { p.toast(t('writeMore')); return; }
     setBusy(true);
     const k = sheet;
-    (k === 'ask' ? A.soiAsk(v).then((r) => {
+    const rt = r10Tx(p.lang);
+    // API v3: a Soi photo needs the same automatic photo check as every post photo (m242 daily-photo check), sent as exactly that data URL
+    const checked: Promise<boolean> = k === 'post' && photo ? v5DailyPhotoCheck(photo).then((v) => {
+      if (v === 'ok') return true;
+      p.toast(v === 'noperson' ? rt.phNoPerson : v === 'notyou' || v === 'other' ? rt.phNotYou : v === 'text' ? rt.phText : v === 'child' ? rt.phChild : rt.phCheckErr);
+      return false;
+    }, () => { p.toast(rt.phCheckErr); return false; }) : Promise.resolve(true);
+    void checked.then((ok) => { if (!ok) { setBusy(false); return; } return (k === 'ask' ? A.soiAsk(v).then((r) => {
       setSheet(null); loadQs();
       p.toast(r.status === 'pending' ? t('qHeld') : member ? t('qPosted') : t('qPostedV'));
     }) : A.soiPost(v, photo).then((r) => {
       setSheet(null); loadFeed(); loadLuck();
       if (r.luck_paid > 0) p.toast(t('ringsCollected', r.luck_paid));
     })).catch((e: A.SoiError) => {
-      p.toast(e.code === 'DAY_LIMIT' ? t('dayLimit') : e.code === 'LINK' || e.code === 'BAD_TEXT' ? t('noLinks') : e.code === 'VERIFY_FIRST' ? t('verifyFirst') : e.code === 'NO_CARD' || e.code === 'MEMBERS_ONLY' ? t('membersOnly') : t('tryAgain'));
-    }).finally(() => setBusy(false));
+      p.toast(e.code === 'DAY_LIMIT' ? t('dayLimit') : e.code === 'LINK' || e.code === 'BAD_TEXT' ? t('noLinks') : e.code === 'VERIFY_FIRST' ? t('verifyFirst') : e.code === 'NO_CARD' || e.code === 'MEMBERS_ONLY' ? t('membersOnly')
+        : e.code === 'PHOTO_CHECK' || e.code === 'BAD_PHOTO' ? rt.phCheckErr : t('tryAgain'));
+    }).finally(() => setBusy(false)); });
   };
-  const pickPhoto = (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) void resizePhoto(f).then(setPhoto).catch(() => p.toast(t('tryAgain'))); e.target.value = ''; };
+  const pickPhoto = (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) void v5CompressImage(f, 1080, 520000).then(setPhoto).catch(() => p.toast(t('tryAgain'))); e.target.value = ''; };
 
   const week = luck?.week || [];
   const run = streakRun(week.map((w) => ({ on: w.flipped })));
