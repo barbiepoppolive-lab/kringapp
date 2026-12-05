@@ -69,7 +69,7 @@ describe('Ask BKK local store (no table yet / demo)', () => {
 describe('Ask BKK screens', () => {
   beforeEach(() => resetAskLocal());
   it('switch: Reels is the default, tapping Ask BKK switches', () => {
-    let mode: 'reels' | 'ask' = 'reels';
+    let mode: 'reels' | 'ask' | 'soi' = 'reels';
     const { rerender } = render(<div className="v8-app-root"><AskSwitch L={L} mode={mode} onMode={(m) => { mode = m; }} dot /></div>);
     expect(screen.getByRole('tab', { name: 'Reels' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: /Ask BKK/ }));

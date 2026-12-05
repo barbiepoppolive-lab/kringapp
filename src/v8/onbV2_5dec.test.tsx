@@ -98,7 +98,7 @@ describe('C · the reveal never shows a stranger', () => {
     expect(r.container.querySelectorAll('img').length).toBe(0);
     expect(r.container.textContent).not.toContain('Reaper');
     expect(r.container.querySelector('#t2Line')!.textContent).toBe(base.line);
-    expect(r.container.textContent).toContain('คนกรุงเทพฯ ส่วนใหญ่เลือกเหมือนคุณ 🙌');
+    expect(r.container.textContent).toContain('คนไทยส่วนใหญ่เลือกเหมือนคุณ 🙌');
   });
   it('the hello to the inviter: "ฮัลโหล {inviter}! {name}มาแล้วน้า 👋", Send / Later, no face words, no tick', () => {
     expect(HELLO_V2.th.body('Jaaaa', 'พลอย')).toBe('ฮัลโหล Jaaaa! พลอยมาแล้วน้า 👋');

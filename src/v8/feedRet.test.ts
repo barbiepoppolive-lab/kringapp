@@ -12,7 +12,7 @@ describe('feed vote card result line (m212)', () => {
   });
   it('shows a percentage only when the server sent one from 10+ voters', () => {
     expect(voteLine(en, { others: 13, same: 8, pct: 62 }).main).toBe('You agree with 62% of Bangkok');
-    expect(voteLine(th, { others: 13, same: 8, pct: 62 }).main).toBe('คุณคิดเหมือนคนกรุงเทพฯ 62%');
+    expect(voteLine(th, { others: 13, same: 8, pct: 62 }).main).toBe('คุณคิดเหมือนคนไทย 62%');
   });
   it('below 10 voters: a count, never a %', () => {
     const l = voteLine(en, { others: 5, same: 1, pct: null });

@@ -9,6 +9,8 @@ import { TotHero, totPickWord } from './totHero';
 import { TotReasons, TotStreak } from './totReasons';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './tasks.css';
+import { useRv7 } from './revamp7';
+import { V7DailySet } from './V7DailySet';
 import { RoastCard } from './V5Roast';
 import { B5TaskRow, openPhotoSheet, PhotoTaskRow, WelcomeCard } from './V5Ret10';
 import { extraStore } from './ret10';
@@ -275,7 +277,13 @@ export function BonusSection(props: { lang: string; tx: TaskTx; tasks: number; m
   );
 }
 
-export function TasksSheet(props: { lang: string; onClose: () => void; onAsk: (q: string | null) => void; onFace: () => void }) {
+type TasksSheetProps = { lang: string; onClose: () => void; onAsk: (q: string | null) => void; onFace: () => void };
+/** Revamp 7 Dec: with the switch on, the same sheet (same places it opens from) is the Daily set */
+export function TasksSheet(props: TasksSheetProps) {
+  const on = useRv7();
+  return on ? <V7DailySet lang={props.lang} onClose={props.onClose} vote={(close) => <VoteSheet lang={props.lang} onClose={close} />} /> : <TasksSheetV5 {...props} />;
+}
+function TasksSheetV5(props: TasksSheetProps) {
   const L = tLang(props.lang);
   const tx = TX[L];
   const { data, err } = useTasks();

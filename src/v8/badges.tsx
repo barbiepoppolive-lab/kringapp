@@ -9,10 +9,10 @@ import './badges.css';
 
 export interface V5LastWeek { rank: number; week: string; week_no?: number | null }
 
-// m214: 'local' = the "Bangkok Local ✓" tag (first-visit steps done); 'streak' = days in a row with an Ask answer or vote
+// m214: 'local' = the "Kring Local ✓" tag (first-visit steps done); 'streak' = days in a row with an Ask answer or vote
 const TX: Record<string, { week: string; founding: string; local: string; streak: string; rising: string }> = {
-  en: { week: '#{0} · Week {1}', founding: 'Founding Local', local: 'Bangkok Local ✓', streak: '{0} days', rising: 'Rising Local' },
-  th: { week: 'อันดับ {0} · สัปดาห์ที่ {1}', founding: 'รุ่นบุกเบิก', local: 'คนกรุงเทพฯ ตัวจริง ✓', streak: '{0} วันติด', rising: 'ดาวรุ่ง' },
+  en: { week: '#{0} · Week {1}', founding: 'Founding Local', local: 'Kring Local ✓', streak: '{0} days', rising: 'Rising Local' },
+  th: { week: 'อันดับ {0} · สัปดาห์ที่ {1}', founding: 'รุ่นบุกเบิก', local: 'คนไทยตัวจริง ✓', streak: '{0} วันติด', rising: 'ดาวรุ่ง' },
   zh: { week: '第 {0} 名 · 第 {1} 周', founding: '创始会员', local: '曼谷本地人 ✓', streak: '连续 {0} 天', rising: '新星本地人' },
   hi: { week: '#{0} · सप्ताह {1}', founding: 'फ़ाउंडिंग लोकल', local: 'बैंकॉक लोकल ✓', streak: '{0} दिन', rising: 'राइज़िंग लोकल' },
   ja: { week: '{0}位 · 第{1}週', founding: '創設メンバー', local: 'バンコク・ローカル ✓', streak: '{0}日連続', rising: 'ライジング・ローカル' },

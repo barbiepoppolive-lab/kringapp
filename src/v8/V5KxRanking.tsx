@@ -24,6 +24,8 @@ import { lineOut, refCode } from './invite';
 import { ConnBoard, ConnHowSheet, connTx, riseOld, risingName, Rising50Board, useConn, useRising50 } from './V5Conn';
 import { connLine, partsText, riseLine, weeklyLine, type RankLine, type RankPart } from './rankLine';
 import './rankB.css';
+import { useRv7 } from './revamp7';
+import { V7Board } from './V7Board';
 import { boardMoment, displayCode, cardBlob, cardCaption, cardLink, linkCopiedToast, shareCard, storyButtonLabel, storyFileName, type ShareCard } from './rankStory';
 
 type Tx = (en: string) => string;
@@ -363,7 +365,7 @@ function BoardSkeleton() {
  * "Share my Reel" (newest approved Reel, the app's share flow) or "Post a Reel" when there is none. Empty spots say "Your spot?".
  * Every number comes from the server (kr8_weekly_ranking, kr8_seats_left, kr8_rings_rules); nothing is computed here but the display.
  */
-export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: string | null; myPhoto: string | null; myName: string; myId: string | null;
+type RankingProps = { L: Tx; Lf: Txf; lang: string; myArea: string | null; myPhoto: string | null; myName: string; myId: string | null;
   onBack: () => void; onPerson: (id: string) => void; onPost: () => void; onShare: (reel: string) => void;
   /** audit 18 Nov: finger down on "Share my Reel" → fetch the /r/ link early, so the tap opens the share sheet at once */
   onShareDown?: (reel: string) => void;
@@ -377,7 +379,13 @@ export function RankingPage(props: { L: Tx; Lf: Txf; lang: string; myArea: strin
   onInviteFriend?: () => void;
   /** 4 Dec (founder): ghost account (#117 via kringapp.com/ghost) is never on the board and cannot post: no "Not on the board yet · post a Reel"
    *  row and no Post button, just the board */
-  ghost?: boolean }) {
+  ghost?: boolean };
+/** Revamp 7 Dec: with the switch on, the board is V7Board (icon rail Today · This week · How to win · Fair play) */
+export function RankingPage(props: RankingProps) {
+  const on = useRv7();
+  return on ? <V7Board lang={props.lang} myId={props.myId} myName={props.myName} myPhoto={props.myPhoto} ghost={props.ghost} onBack={props.onBack} onPerson={props.onPerson} onPost={props.onPost} onShareWin={props.onShareWin} /> : <RankingPageV5 {...props} />;
+}
+function RankingPageV5(props: RankingProps) {
   const { L, Lf, lang } = props;
   // 28 Nov: the last board this phone saw shows at once (same member, same open week); the fresh one replaces it a moment later
   const [data, setData] = useState<KxRanking | null>(() => kxBoardPeek(props.myId));

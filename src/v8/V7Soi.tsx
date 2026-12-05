@@ -1,0 +1,279 @@
+/**
+ * Revamp 7 Dec: Feed → Soi (3rd top tab, Thai ซอย). Exactly the founder-approved prototype (soi_proto, Version 5):
+ * Luck (flip card, day colour, fortune, +N seal, Post to collect, "Your week of luck" dots) · Thread (X/Threads-style feed with
+ * heart / comment / share) · Questions (open to visitors). Members see 3 sections, visitors and signed-out people 2.
+ * Every read is null when its RPC is missing (before m314) → a quiet empty line, never an error.
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { IconRail, RailStage, RI, useRail } from './IconRail';
+import { rv7Tx, type Rv7T } from './rv7Strings';
+import { ago, bkkDay, capWord, dayColour, dayLong, dayShort, streakRun, visitorTextOk } from './revamp7';
+import * as A from './soiApi';
+import { useJoinGo } from './JoinPrompt';
+import bgLuck from './art/rv7/soi-luck.webp';
+import bgThread from './art/rv7/soi-thread.webp';
+import bgQs from './art/rv7/soi-qs.webp';
+
+export type SoiWho = 'member' | 'visitor' | 'out';
+export interface SoiProps {
+  lang: string; uid: string | null; who: SoiWho; verified: boolean;
+  myName: string; myPhoto: string | null;
+  toast: (m: string) => void;
+  onJoin: () => void;                 // signed-out "Join free" (the existing join sheet)
+  onVerify: () => void;               // face check
+  onComments: (postId: string) => void;
+  onQuestion: (qid: string) => void;  // opens the question in Ask BKK (answers)
+  onShare: (text: string, q?: string) => void;
+  onVisitorGo: () => void;            // before a LINE / Google tap from the visitor sheet
+  open?: 'luck' | 'thread' | 'qs' | null;
+}
+
+const BG: Record<string, string> = { luck: bgLuck, thread: bgThread, qs: bgQs };
+
+function resizePhoto(f: File): Promise<string> {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = () => {
+      const m = 1080, s = Math.min(1, m / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      const x = c.getContext('2d'); if (!x) { no(new Error('canvas')); return; }
+      x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let q = 0.82, d = c.toDataURL('image/jpeg', q);
+      while (d.length > 700000 && q > 0.4) { q -= 0.12; d = c.toDataURL('image/jpeg', q); }
+      ok(d);
+    };
+    im.onerror = () => no(new Error('img'));
+    im.src = url;
+  });
+}
+
+const Av: React.FC<{ a: { name: string; photo: string | null }; s?: number }> = ({ a, s }) => (
+  <span className="soi-av" style={{ ...(a.photo ? { backgroundImage: `url('${a.photo}')` } : {}), ...(s ? { width: s, height: s } : {}) }}>{a.photo ? '' : (a.name || '?').charAt(0).toUpperCase()}</span>
+);
+
+function Post(p: { it: A.SoiItem; t: Rv7T; lang: string; onHeart: () => void; onRep: () => void; onShare: () => void }) {
+  const { it, t } = p;
+  return (
+    <article className="soi-tw" data-post={it.id}>
+      <Av a={it.author} />
+      <div className="soi-body">
+        <div className="soi-hd"><b>{it.author.me ? t('you') : it.author.name}</b>{it.top ? <span aria-label="#1"> 🏆</span> : null}
+          {it.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : it.author.me ? <span className="soi-tag">{t('you')}</span> : null}<span>· {ago(it.created_at, Date.now(), p.lang)}</span></div>
+        <p>{it.body}</p>
+        {it.photo ? <div className="soi-media" style={{ backgroundImage: `url('${it.photo}')` }} /> : null}
+        <div className="soi-acts">
+          <button type="button" className={`lk${it.liked ? ' on' : ''}`} aria-pressed={it.liked} aria-label="♥" onClick={p.onHeart}>{RI.heart}{it.hearts}</button>
+          <button type="button" aria-label={t('replyOpen')} onClick={p.onRep}>{RI.rep}{it.replies || 0}</button>
+          <button type="button" aria-label={t('share')} onClick={p.onShare}>{RI.share}</button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Question(p: { q: A.SoiQ; t: Rv7T; lang: string; member: boolean; onOpen: () => void; onBack: () => void; onShare: () => void }) {
+  const { q, t } = p; const a = q.top_answer;
+  return (
+    <article className="soi-tw q" data-q={q.id}>
+      <Av a={q.author} />
+      <div className="soi-body">
+        <div className="soi-hd"><b>{q.author.me ? t('you') : q.author.name}</b>{q.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : null}
+          <span>· {q.status === 'pending' ? t('pending') : ago(q.created_at, Date.now(), p.lang)}</span></div>
+        <p>{q.body}</p>
+        <div className="soi-acts">
+          <button type="button" aria-label={t('replyOpen')} onClick={p.onOpen}>{RI.rep}{q.answers}</button>
+          {a && a.can_back !== false && !a.author.me ? <button type="button" className={a.backed ? 'on' : ''} aria-pressed={a.backed} aria-label="▲" onClick={p.onBack}>{RI.up}{a.backs}</button> : null}
+          <button type="button" aria-label={t('share')} onClick={p.onShare}>{RI.share}</button>
+        </div>
+        {a ? <button type="button" className="soi-reply" onClick={p.onOpen}><Av a={a.author} s={26} /><span><b>{a.author.name}</b> {a.body}</span></button> : null}
+      </div>
+    </article>
+  );
+}
+
+export function V7Soi(p: SoiProps) {
+  const t = rv7Tx(p.lang); const th = p.lang === 'th';
+  const member = p.who === 'member';
+  const ids = member ? ['luck', 'thread', 'qs'] : ['thread', 'qs'];
+  const [sec, setSec] = useRail('soi', p.uid, ids, member ? 'luck' : 'thread');
+  useEffect(() => { if (p.open && ids.includes(p.open)) setSec(p.open); }, [p.open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [luck, setLuck] = useState<A.LuckToday | null | undefined>(undefined);
+  const [feed, setFeed] = useState<A.SoiItem[] | null | undefined>(undefined);
+  const [qs, setQs] = useState<A.SoiQ[] | null | undefined>(undefined);
+  const [flipping, setFlipping] = useState(false);
+  const [sheet, setSheet] = useState<null | 'post' | 'ask' | 'signin'>(null);
+  const [text, setText] = useState(''); const [photo, setPhoto] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const after = useRef<null | (() => void)>(null);
+  const go = useJoinGo('soi_visitor', 'ask', () => { setSheet(null); p.onJoin(); });
+
+  const loadLuck = useCallback(() => { if (member) void A.luckToday().then(setLuck); else setLuck(null); }, [member]);
+  const loadFeed = useCallback(() => { void A.soiFeed().then((d) => setFeed(d ? d.items || [] : null)); }, []);
+  const loadQs = useCallback(() => { void A.soiQuestions().then((d) => setQs(d ? d.items || [] : null)); }, []);
+  useEffect(() => { loadLuck(); loadFeed(); loadQs(); }, [p.who, p.uid]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const day = luck?.day || bkkDay();
+  const dc = dayColour(day);
+  const colourWord = th ? (luck?.colour_th || dc.th) : (luck?.colour || dc.en).toLowerCase();
+  const colourHex = luck?.colour_hex || dc.hex;
+  const boost = luck?.boost ?? null;
+  const flipped = !!luck?.flipped;
+  const posted = !!luck?.posted;
+  const pinPrompt = th ? (luck?.prompt_th || t('showColour', colourWord)) : (luck?.prompt_en || t('showColour', colourWord));
+
+  const flip = () => {
+    if (!member || flipped || flipping) return;
+    if (!p.verified) { p.toast(t('verifyFirst')); p.onVerify(); return; }
+    setFlipping(true);
+    A.luckFlip().then((r) => setLuck((l) => (l ? { ...l, flipped: true, boost: r.boost, golden: r.golden, colour: r.colour || l.colour, colour_hex: r.colour_hex || l.colour_hex,
+      fortune_en: r.fortune_en || l.fortune_en, fortune_th: r.fortune_th || l.fortune_th, paid: r.paid, posted: r.posted,
+      week: (l.week || []).map((w) => (w.day === r.day ? { ...w, flipped: true, boost: r.boost, golden: r.golden, paid: r.paid } : w)) } : l)))
+      .catch((e: A.SoiError) => { if (e.code === 'VERIFY_FIRST') p.onVerify(); else p.toast(t('tryAgain')); })
+      .finally(() => setFlipping(false));
+  };
+
+  const needSignIn = (then: () => void) => { if (p.who === 'out') { after.current = then; setSheet('signin'); return true; } return false; };
+  const heart = (it: A.SoiItem) => {
+    if (needSignIn(() => undefined)) return;
+    const on = !it.liked;
+    setFeed((f) => (f || []).map((x) => (x.id === it.id ? { ...x, liked: on, hearts: Math.max(0, x.hearts + (on ? 1 : -1)) } : x)));
+    if (on) p.toast(member ? t('liked') : t('likedV'));
+    const fn = member ? A.memberHeart(it.id).then((r) => ({ liked: r.liked, n: r.likes })) : A.visitorHeart(it.id).then((r) => ({ liked: r.liked, n: r.hearts }));
+    fn.then((r) => setFeed((f) => (f || []).map((x) => (x.id === it.id ? { ...x, liked: r.liked, hearts: typeof r.n === 'number' ? r.n : x.hearts } : x))))
+      .catch((e: A.SoiError) => {
+        setFeed((f) => (f || []).map((x) => (x.id === it.id ? { ...x, liked: it.liked, hearts: it.hearts } : x)));
+        p.toast(e.code === 'VERIFY_FIRST' ? t('verifyFirst') : t('tryAgain'));
+      });
+  };
+  const back = (q: A.SoiQ) => {
+    const a = q.top_answer; if (!a) return;
+    if (!member) { p.toast(t('backOnly')); return; }
+    const on = !a.backed;
+    const set = (b: boolean, n: number) => setQs((l) => (l || []).map((x) => (x.id === q.id && x.top_answer ? { ...x, top_answer: { ...x.top_answer, backed: b, backs: n } } : x)));
+    set(on, Math.max(0, a.backs + (on ? 1 : -1)));
+    A.backAnswer(a.id, on).then((n) => { if (typeof n === 'number') set(on, n); }).catch(() => { set(a.backed, a.backs); p.toast(t('tryAgain')); });
+  };
+  const openComposer = (k: 'post' | 'ask') => {
+    if (k === 'ask' && p.who === 'out') { after.current = () => openComposer('ask'); setSheet('signin'); return; }
+    if (k === 'post' && !member) { p.toast(t('membersOnly')); return; }
+    if (k === 'post' && !p.verified) { p.toast(t('verifyFirst')); p.onVerify(); return; }
+    setText(''); setPhoto(null); setSheet(k);
+  };
+  const send = () => {
+    const v = text.trim();
+    if (sheet === 'ask') {
+      const ok = visitorTextOk(v);
+      if (!ok.ok) { p.toast(ok.why === 'short' ? t('writeMore') : ok.why === 'long' ? t('writeMore') : t('noLinks')); return; }
+    } else if (v.length < 3 && !photo) { p.toast(t('writeMore')); return; }
+    setBusy(true);
+    const k = sheet;
+    (k === 'ask' ? A.soiAsk(v).then((r) => {
+      setSheet(null); loadQs();
+      p.toast(r.status === 'pending' ? t('qHeld') : member ? t('qPosted') : t('qPostedV'));
+    }) : A.soiPost(v, photo).then((r) => {
+      setSheet(null); loadFeed(); loadLuck();
+      if (r.luck_paid > 0) p.toast(t('ringsCollected', r.luck_paid));
+    })).catch((e: A.SoiError) => {
+      p.toast(e.code === 'DAY_LIMIT' ? t('dayLimit') : e.code === 'LINK' || e.code === 'BAD_TEXT' ? t('noLinks') : e.code === 'VERIFY_FIRST' ? t('verifyFirst') : e.code === 'NO_CARD' || e.code === 'MEMBERS_ONLY' ? t('membersOnly') : t('tryAgain'));
+    }).finally(() => setBusy(false));
+  };
+  const pickPhoto = (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) void resizePhoto(f).then(setPhoto).catch(() => p.toast(t('tryAgain'))); e.target.value = ''; };
+
+  const week = luck?.week || [];
+  const run = streakRun(week.map((w) => ({ on: w.flipped })));
+  const items = [
+    ...(member ? [{ id: 'luck', label: t('luck'), icon: RI.luck, done: flipped }] : []),
+    { id: 'thread', label: t('thread'), icon: RI.thread, dot: member && flipped && !posted, done: member && posted },
+    { id: 'qs', label: t('questions'), icon: RI.qs },
+  ];
+  const empty = (soon: boolean) => <div className="soi-empty"><b>{t('quiet')}</b><span>{soon ? t('soon') : t('quietP')}</span></div>;
+
+  const render = (s: string) => {
+    if (s === 'luck') return (
+      <div className="soi-pad">
+        <div className={`soi-flip${flipped ? ' done' : ''}`} id="soiFlip" role="button" tabIndex={0} aria-label={t('todaysCard')} onClick={flip}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') flip(); }}>
+          <div className="soi-card">
+            <div className="soi-face soi-front"><div><div className="soi-rings"><svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><circle cx="14" cy="13" r="10" fill="none" stroke="#6d6cff" strokeWidth="4" /><circle cx="26" cy="13" r="10" fill="none" stroke="#e25aa8" strokeWidth="4" /></svg></div>
+              <b>{t('todaysCard')}</b><span className="soi-hint">{luck === null ? t('soon') : t('tapFlip')}</span></div></div>
+            <div className="soi-face soi-back">
+              <div className="soi-lktop"><span>{dayLong(day, p.lang)}</span><span>{t('luckyColour')}</span></div>
+              <div><div className="soi-sw" style={{ background: colourHex }} /><div className="soi-big">{th ? colourWord : capWord(colourWord)}</div>
+                <p className="soi-fort">{th ? luck?.fortune_th : luck?.fortune_en}</p></div>
+              <div className="soi-lkbot">
+                <span className={`soi-seal${luck?.golden ? ' gold' : ''}`}><b>+{boost ?? 1}</b><small>{t('rings')}</small></span>
+                {posted || luck?.paid ? <span className="soi-go done">{t('collected')}</span>
+                  : <button type="button" className="soi-go" id="soiGo" onClick={(e) => { e.stopPropagation(); setSec('thread'); }}>{t('postCollect')}</button>}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="soi-week">
+          <div className="soi-wkh"><b>{t('weekLuck')}</b>{run > 0 ? <span>{run === 1 ? t('inRow1') : t('inRow', run)}</span> : null}</div>
+          <div className="soi-dots">
+            {(week.length ? week : Array.from({ length: 7 }, (_, i) => ({ day: bkkDay(Date.now() - (6 - i) * 864e5), flipped: false } as A.LuckDay))).map((w) => (
+              <span key={w.day} className={`d${w.flipped ? ' done' : ''}${w.day === day && !w.flipped ? ' now' : ''}`}><i />{dayShort(w.day, p.lang)}</span>
+            ))}
+          </div>
+          <p className="soi-fine">{t('weekFine', 3, 10)}</p>
+        </div>
+      </div>
+    );
+    if (s === 'thread') return (
+      <div className="soi-pad">
+        {member && luck ? (
+          <div className="soi-pin"><span className="soi-psw" style={{ background: colourHex }} /><span><small>{dayLong(day, p.lang)} · {th ? colourWord : capWord(colourWord)}</small><b>{pinPrompt}</b></span>
+            {flipped ? <em>{posted || luck.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1)}</em> : null}</div>
+        ) : null}
+        {member ? (
+          <div className="soi-comp"><Av a={{ name: p.myName, photo: p.myPhoto }} /><button type="button" className="soi-ph" onClick={() => openComposer('post')}>{t('whatColour', colourWord)}</button>
+            <button type="button" className="soi-pill" id="soiPostBtn" onClick={() => openComposer('post')}>{t('post')}</button></div>
+        ) : null}
+        {feed === undefined ? <div className="soi-skel" /> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
+          <Post key={it.id} it={it} t={t} lang={p.lang} onHeart={() => heart(it)} onRep={() => (p.who === 'out' ? needSignIn(() => undefined) : p.onComments(it.id))}
+            onShare={() => p.onShare(it.body)} />
+        ))}
+        {feed && feed.length ? <div className="soi-end">{t('caughtUp')}</div> : null}
+      </div>
+    );
+    return (
+      <div className="soi-pad">
+        <div className="soi-comp"><Av a={{ name: member ? p.myName : p.who === 'visitor' ? 'V' : '?', photo: member ? p.myPhoto : null }} />
+          <button type="button" className="soi-ph" onClick={() => openComposer('ask')}>{t('askAnything')}</button>
+          <button type="button" className="soi-pill" id="soiAskBtn" onClick={() => openComposer('ask')}>{t('ask')}</button></div>
+        <p className="soi-fine top">{member ? t('visitorsAsk') : p.who === 'visitor' ? t('youVisitor') : t('askNoJoin')}</p>
+        {qs === undefined ? <div className="soi-skel" /> : qs === null || !qs.length ? empty(qs === null) : qs.map((q) => (
+          <Question key={q.id} q={q} t={t} lang={p.lang} member={member} onOpen={() => p.onQuestion(q.id)} onBack={() => back(q)} onShare={() => p.onShare(q.body, q.id)} />
+        ))}
+        {qs && qs.length ? <div className="soi-end">{t('caughtUp2')}</div> : null}
+      </div>
+    );
+  };
+
+  return (
+    <div className="soi" id="soiView" lang={th ? 'th' : 'en'}>
+      {ids.map((s) => <div key={s} className={`soi-bgl${s === sec ? ' on' : ''}`} style={{ backgroundImage: `url(${BG[s]})` }} aria-hidden="true" />)}
+      <IconRail items={items} cur={sec} onPick={setSec} cls="soi" id="soiRail" />
+      <RailStage cur={sec} render={render} railId="soiRail" cls="soi-stage" />
+      {sheet ? <div className="soi-shade" onClick={() => setSheet(null)} /> : null}
+      {sheet === 'signin' ? (
+        <div className="soi-sheet" id="soiSignin" role="dialog" aria-label={t('askNoJoinH')}>
+          <h3>{t('askNoJoinH')}</h3><p>{t('askNoJoinP')}</p>
+          {go.lineOn ? <button type="button" className="soi-btn line" id="soiLine" disabled={go.busy} onClick={() => { p.onVisitorGo(); void go.go('line'); }}>{t('line')}</button> : null}
+          {go.goog || !go.lineOn ? <button type="button" className="soi-btn goog" id="soiGoogle" disabled={go.busy} onClick={() => { p.onVisitorGo(); void go.go('google'); }}>{t('google')}</button> : null}
+        </div>
+      ) : sheet ? (
+        <div className="soi-sheet" id="soiCompose" role="dialog" aria-label={sheet === 'ask' ? t('askQ') : t('postThread')}>
+          <h3>{sheet === 'ask' ? t('askQ') : t('postThread')}</h3>
+          <p>{sheet === 'ask' ? (member ? t('qPublic') : t('qVisitor')) : flipped && !posted ? t('luckArrive', boost ?? 1) : t('qPublic')}</p>
+          <textarea id="soiText" value={text} maxLength={sheet === 'ask' ? 200 : 280} placeholder={sheet === 'ask' ? t('askAnything') : t('whatColour', colourWord)} onChange={(e) => setText(e.target.value)} />
+          {sheet === 'post' ? (
+            <label className="soi-photo">{photo ? <span className="soi-thumb" style={{ backgroundImage: `url('${photo}')` }} /> : RI.cam}<span>{t('addPhoto')}</span>
+              <input type="file" accept="image/*" onChange={pickPhoto} hidden /></label>
+          ) : null}
+          <button type="button" className="soi-btn send" id="soiSend" disabled={busy} onClick={send}>{sheet === 'ask' ? t('ask') : t('post')}</button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

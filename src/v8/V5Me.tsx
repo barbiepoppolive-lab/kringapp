@@ -219,7 +219,7 @@ export function nearPrize(w: { me: { rings: number } | null; rows?: { all_rank?:
 
 /**
  * 20 Nov founder ("Remove those 0 of 50. We need put something catchy instead"): Founding Local seats are gone, so Me sells this
- * week's board in one tappable line. Not on the board: "Be Bangkok's face of the week · #1 wins ฿1,500". On the board but outside the
+ * week's board in one tappable line. Not on the board: "Be Kring's face of the week · #1 wins ฿1,500". On the board but outside the
  * prizes: "You're #14 · 23 Rings to the prize line". In the prizes: "You're #3 · ฿600 this week 🏆". Tapping opens the weekly ranking.
  */
 export function WeekHook(props: { L: Tx; Lf: Txf; hook: WeekHookData; onRanking?: () => void; onPost: () => void }) {
@@ -230,7 +230,7 @@ export function WeekHook(props: { L: Tx; Lf: Txf; hook: WeekHookData; onRanking?
   const onBoard = !!h.rank;
   const line = inPrize ? (h.needs ? `${Lf('You’re #{0} · {1}', String(h.rank), baht(h.prize))} · ${Lf('{0} Rings to unlock', fmtN(h.needs))}` : Lf('You’re #{0} · {1} this week 🏆', String(h.rank), baht(h.prize)))
     : onBoard && h.toLine ? Lf('You’re #{0} · {1} Rings to the prize line', String(h.rank), fmtN(h.toLine))
-    : h.top ? Lf('Be Bangkok’s face of the week · #1 wins {0}', baht(h.top)) : L('Climb this week’s board');
+    : h.top ? Lf('Be Kring’s face of the week · #1 wins {0}', baht(h.top)) : L('Climb this week’s board');
   return (
     <div className={`kx-hook${inPrize && !locked ? ' won' : locked ? ' locked' : ''}`} id="kxWeekHook" data-state={inPrize ? 'prize' : onBoard ? 'board' : 'off'}>
       <button type="button" className="kx-hook-t" id="kxWeekHookOpen" onClick={props.onRanking || props.onPost}>

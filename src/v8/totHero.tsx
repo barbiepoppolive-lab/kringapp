@@ -34,14 +34,14 @@ export interface TotHeroProps {
 export const TOT_FOLD_MS = 2000;
 
 /** 4 Dec (founder): members never see percentages or vote counts. Words from the real split instead:
- *  "with most of Bangkok" (my side clearly ahead), "a rare pick" (my side clearly behind), "Bangkok is split" (close). */
+ *  "with most of Bangkok" (my side clearly ahead), "a rare pick" (my side clearly behind), "Kring is split" (close). */
 const cap1 = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 export function totPickWord<T extends string>(th: boolean, mine: T, pct: (k: T) => number, keys: T[]): string {
   const m = pct(mine), others = keys.filter((k) => k !== mine).map(pct);
   const top = Math.max(0, ...others), low = Math.min(100, ...others);
   const w = m >= top + 10 ? 'major' : m <= low - 10 || (others.length === 1 && m <= 40) ? 'minor' : 'split';
-  if (th) return w === 'major' ? 'เหมือนคนกรุงเทพฯ ส่วนใหญ่' : w === 'minor' ? 'เลือกไม่ซ้ำใคร' : 'คนกรุงเทพฯ เสียงแตก';
-  return w === 'major' ? 'with most of Bangkok' : w === 'minor' ? 'a rare pick' : 'Bangkok is split';
+  if (th) return w === 'major' ? 'เหมือนคนไทยส่วนใหญ่' : w === 'minor' ? 'เลือกไม่ซ้ำใคร' : 'คนไทยเสียงแตก';
+  return w === 'major' ? 'with most of Bangkok' : w === 'minor' ? 'a rare pick' : 'Kring is split';
 }
 
 export function TotHero(p: TotHeroProps) {

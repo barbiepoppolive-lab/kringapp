@@ -202,7 +202,7 @@ describe('m296 member screens: boarding pass / TDAC, one language, every string 
     cleanup();
     const l = render(<TravellerJoin lang="th" lineOn googleOn={false} onClose={() => {}} onJoin={onJoin} />);
     fireEvent.click(l.container.querySelector('#tcLocal')!);
-    expect(l.container.querySelector('#tcLocalBody')!.textContent).toContain('สมัครเป็นคนกรุงเทพฯ');
+    expect(l.container.querySelector('#tcLocalBody')!.textContent).toContain('สมัครเป็นคนไทย');
     expect(l.container.querySelector('#tcLocalGoogle')).toBeNull();
     fireEvent.click(l.container.querySelector('#tcLocalLine')!);
     expect(onJoin).toHaveBeenLastCalledWith('line', false);

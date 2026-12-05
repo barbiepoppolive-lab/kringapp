@@ -571,6 +571,7 @@ const T: Record<string, string> = {
     // Ask BKK (16 Nov)
     "Feed": "动态",
     "Ask BKK": "问 BKK",
+    "Soi": "巷子",
     "Block this person": "屏蔽此人",
     "Thanks · we’ll check it. You won’t see it again.": "谢谢 · 我们会核查。你不会再看到它。",
     "Ask": "提问",
@@ -856,7 +857,7 @@ const T: Record<string, string> = {
   'Ask Kring to check my account': '请 Kring 核查我的账号',
   'Couldn’t send. Check your connection and try again.': '发送失败。请检查网络后重试。',
   // 20 Nov: board / review lines
-  "Be Bangkok’s face of the week · #1 wins {0}": "成为本周曼谷之星 · 第1名赢得 {0}",
+  "Be Kring’s face of the week · #1 wins {0}": "成为本周曼谷之星 · 第1名赢得 {0}",
   "You’re #{0} · {1} Rings to the prize line": "你排第 #{0} · 距奖励线还差 {1} 个 Ring",
   "You’re #{0} · {1} this week 🏆": "你排第 #{0} · 本周 {1} 🏆",
   "You’re #{0} · {1}": "你排第 #{0} · {1}",

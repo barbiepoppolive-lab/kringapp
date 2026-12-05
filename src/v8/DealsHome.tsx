@@ -7,6 +7,8 @@
  * Facts and sources: dealsLocals.ts, tripKit.ts, dealsHome.ts. Sample rows (who's going, price checks, scam reports, locals online) show ONLY on
  * the test site, marked "Sample", until m295 is applied; production hides those three tools until then.
  */
+import { useRv7 } from './revamp7';
+import { IconRail } from './IconRail';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './dealsHome.css';
 import { TripKit, type TripKitProps } from './TripKit';
@@ -23,6 +25,9 @@ import { ASK_TX, askDemo, askSentText } from './askLocal';
 import { TreasureWallet } from './TreasureWallet';
 import { useBackLayer } from './backStack';
 import { BUILT, defaultMode, loadCatalog, okProduct, priceTxt, walletOf, type Catalog, type Product, type TreasureMode } from './treasureData';
+/** revamp 7 Dec: Treasure set icons (line, white) for the round rail */
+const TR7_LIFE = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /></svg>;
+const TR7_VISIT = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l18-7-5 13-4-5-4 2z" /><path d="M12 15l4-5" /></svg>;
 
 const U = {
   week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ' },
@@ -116,6 +121,8 @@ export function DealsHome(props: DealsHomeProps) {
     return defaultMode({ isTraveller: !!props.isTraveller, signedIn: props.signedIn, th });
   });
   const setMode = (m: TreasureMode) => { setModeS(m); lsSet('kr8_treasure_set', m); };
+  const rv7 = useRv7();
+  const trTap = useRef(false);
   /** the catalogue (5 Dec): built-in copy first, then public/treasure/catalog.json when it is valid, so cards change without a code change */
   const [cat, setCat] = useState<Catalog>(BUILT);
   const PRODUCTS = cat.products; const LOCAL_PICKS = cat.picks;
@@ -428,12 +435,20 @@ export function DealsHome(props: DealsHomeProps) {
         <h2 className="dh-top" lang={L}>{tx(U.top)}</h2>
         <button type="button" className="dh-sic" aria-label={tx(U.askLocal)} onClick={() => setSel('local')}><Ico d={I.chat} /></button>
       </div>
+      {rv7 ? (
+        /* revamp 7 Dec: the two sets as the round icon rail (the wallet grows from the tapped icon) */
+        <IconRail id="trRail" cls="tr7" cur={mode} onPick={(m) => { trTap.current = true; setMode(m as TreasureMode); }}
+          items={[{ id: 'life', label: tx(U.life), icon: TR7_LIFE }, { id: 'visit', label: tx(U.visit), icon: TR7_VISIT }]} />
+      ) : (
       <div className="tr-seg" role="group" aria-label={th ? 'เลือกชุด' : 'Choose a set'}>
         <button type="button" aria-pressed={life} onClick={() => setMode('life')} lang={L}>{tx(U.life)}</button>
         <button type="button" aria-pressed={!life} onClick={() => setMode('visit')} lang={L}>{tx(U.visit)}</button>
       </div>
+      )}
 
+      <div key={`g-${mode}`} className={rv7 && trTap.current ? 'rv7-grow' : ''} style={rv7 ? { ['--rv-o' as string]: mode === 'life' ? '50px' : '130px' } : undefined}>
       <TreasureWallet key={`w-${mode}`} th={th} sub={sub} img={img} cards={wallet} head={cat.sets[mode].head} />
+      </div>
 
       <div className="dh-chips" role="list">
         {arriving && !life ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}

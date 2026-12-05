@@ -31,7 +31,7 @@ const TX: Record<string, Tx> = {
   en: { k: (n) => `An invitation from ${n}`, h: 'Come be friends on Kring!', s: 'The app for new friends in Bangkok. Watch Reels from real Bangkok people and say hi to people who like the same spots.',
     ok: 'Everyone is face-verified', line: 'Accept the invitation with LINE', google: 'Continue with Google', look: 'Watch Reels first', fine: 'Free · 18+ · takes 1 minute',
     bar: 'Join with LINE · free', close: 'Close', pill: (n) => `${n} invited you` },
-  th: { k: (n) => `คำเชิญจาก ${n}`, h: 'มาเป็นเพื่อนกันในกริ๊ง!', s: 'แอปหาเพื่อนใหม่ในกรุงเทพฯ ดูรีลจากคนกรุงเทพฯ ตัวจริง แล้วทักทายคนที่ชอบที่เดียวกัน',
+  th: { k: (n) => `คำเชิญจาก ${n}`, h: 'มาเป็นเพื่อนกันในกริ๊ง!', s: 'แอปหาเพื่อนใหม่ในกรุงเทพฯ ดูรีลจากคนไทยตัวจริง แล้วทักทายคนที่ชอบที่เดียวกัน',
     ok: 'ทุกคนยืนยันใบหน้าแล้ว', line: 'รับคำเชิญด้วย LINE', google: 'ดำเนินการต่อด้วย Google', look: 'ดูรีลก่อน', fine: 'ฟรี · 18+ · ใช้เวลา 1 นาที',
     bar: 'เข้าร่วมด้วย LINE · ฟรี', close: 'ปิด', pill: (n) => `${n} ชวนคุณมา` },
   zh: { k: (n) => `来自 ${n} 的邀请`, h: '来 Kring 做朋友吧！', s: '在曼谷结识新朋友的应用。看真实曼谷人的短视频，和喜欢同样地方的人打招呼。',
@@ -225,11 +225,11 @@ const LockIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidd
  *  EN + TH only; other languages read the English lines. The "Explore" sheet is cheeky, never mocking.
  *  No face-check talk before sign-up (3 Dec rule, hostInvite.test). */
 const NEW = {
-  en: { by: (n: string) => `${n} invited you`, h: 'Find your Kring twin', s: 'Pick this or that, meet who picked the same, say hi. Real Bangkok people only.',
+  en: { by: (n: string) => `${n} invited you`, h: 'Find your Kring twin', s: 'Pick this or that, meet who picked the same, say hi. Real people across Thailand.',
     reels: 'This week on Kring: Reels from Bangkok members', faces: 'Real Bangkok members on Kring', tap: 'Tap one. See who in Bangkok voted like you', or: 'or',
     peek: 'Explore Kring first', pkH: 'Peeking is free 👀', pkP: 'Winning ฿1,600 needs a name 😉', pkJoin: 'Join in 1 minute', pkKeep: 'Keep peeking' },
-  th: { by: (n: string) => `${n} ชวนคุณมา`, h: 'หาแฝดกริ๊งของคุณ', s: 'เลือกอันนี้หรืออันนั้น เจอคนที่เลือกเหมือนกัน แล้วทักทาย คนกรุงเทพฯ ตัวจริงทั้งนั้น',
-    reels: 'สัปดาห์นี้ในกริ๊ง: รีลจากคนกรุงเทพฯ', faces: 'คนกรุงเทพฯ ตัวจริงบนกริ๊ง', tap: 'แตะเลือกหนึ่งข้อ แล้วดูว่าใครในกรุงเทพฯ เลือกเหมือนคุณ', or: 'หรือ',
+  th: { by: (n: string) => `${n} ชวนคุณมา`, h: 'หาแฝดกริ๊งของคุณ', s: 'เลือกอันนี้หรืออันนั้น เจอคนที่เลือกเหมือนกัน แล้วทักทาย คนไทยตัวจริงทั้งนั้น',
+    reels: 'สัปดาห์นี้ในกริ๊ง: รีลจากคนไทย', faces: 'คนไทยตัวจริงบนกริ๊ง', tap: 'แตะเลือกหนึ่งข้อ แล้วดูว่าใครในกรุงเทพฯ เลือกเหมือนคุณ', or: 'หรือ',
     peek: 'ขอส่องก่อน 👀', pkH: 'ส่องฟรีจ้า 👀', pkP: 'แต่จะลุ้น ฿1,600 ต้องมีชื่อก่อนนะ 😉', pkJoin: 'สมัครใน 1 นาที', pkKeep: 'ขอส่องต่อ' },
 };
 

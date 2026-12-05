@@ -571,6 +571,7 @@ const T: Record<string, string> = {
     // Ask BKK (16 Nov)
     "Feed": "피드",
     "Ask BKK": "BKK에 묻기",
+    "Soi": "소이",
     "Block this person": "이 사람 차단",
     "Thanks · we’ll check it. You won’t see it again.": "감사합니다 · 확인할게요. 다시 보이지 않아요.",
     "Ask": "질문하기",
@@ -856,7 +857,7 @@ const T: Record<string, string> = {
   'Ask Kring to check my account': 'Kring에 계정 확인 요청하기',
   'Couldn’t send. Check your connection and try again.': '보내지 못했어요. 연결을 확인하고 다시 시도해 주세요.',
   // 20 Nov: board / review lines
-  "Be Bangkok’s face of the week · #1 wins {0}": "이번 주 방콕의 얼굴이 되세요 · 1위 상금 {0}",
+  "Be Kring’s face of the week · #1 wins {0}": "이번 주 방콕의 얼굴이 되세요 · 1위 상금 {0}",
   "You’re #{0} · {1} Rings to the prize line": "현재 #{0} · 상금 라인까지 {1} Ring",
   "You’re #{0} · {1} this week 🏆": "현재 #{0} · 이번 주 {1} 🏆",
   "You’re #{0} · {1}": "현재 #{0} · {1}",

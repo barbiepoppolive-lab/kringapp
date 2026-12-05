@@ -46,12 +46,12 @@ describe('This or That reveal', () => {
   it('Thai: one language only, natural lines and ทักทาย <name>', () => {
     vi.useFakeTimers();
     const { container } = sheet(D, 'b', 'th');
-    expect(container.querySelector('#t2jH')!.textContent).toBe('คุณเลือกเหมือนคนกรุงเทพฯ ส่วนใหญ่ 🙌');
+    expect(container.querySelector('#t2jH')!.textContent).toBe('คุณเลือกเหมือนคนไทยส่วนใหญ่ 🙌');
     act(() => { vi.advanceTimersByTime(2100); });
     expect(container.querySelector('#t2Line')!.textContent).toBe('ทักทาย Wtest');
     expect(container.textContent).toContain('สาทร');
     expect(container.textContent).not.toMatch(/Picked|Change|Say hi/);
-    expect(totTx('th').line.split).toBe('คนกรุงเทพฯ เสียงแตกกันเลยข้อนี้ 🤝');
+    expect(totTx('th').line.split).toBe('คนไทยเสียงแตกกันเลยข้อนี้ 🤝');
   });
   it('after a change the new side replays from the start (no flash of the old face)', () => {
     vi.useFakeTimers();

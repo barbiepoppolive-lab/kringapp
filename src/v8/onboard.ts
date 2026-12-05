@@ -1,7 +1,7 @@
 /**
  * m214 (25 Nov 2026) first-visit steps + "answered like you". Retention push: new members left within a minute or two.
  *  · kr8_onb_state(): the first-visit steps. m216 (founder 25 Nov): four, in this order: 1 This-or-That vote (no face check)
- *    · 1 Ask BKK answer · 3 Reel likes · first clip; all four give the "Bangkok Local ✓" profile tag (a badge only: no Rings)
+ *    · 1 Ask BKK answer · 3 Reel likes · first clip; all four give the "Kring Local ✓" profile tag (a badge only: no Rings)
  *  · kr8_onb_alike(kind, ref): members who answered the same way (after 2+ answers/votes), for Follow
  * One small store; any like / answer / vote / Reel post fires 'kr8-onb-poke' (v5Live, askThai, v5Tasks) and the store re-reads.
  */

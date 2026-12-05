@@ -3,6 +3,7 @@
  * the Coming soon teaser (variant B) and the profile "Brought X friends" card. Every number comes from the server
  * (kr8_rules_v3_me / kr8_conn_profile / kr8_last_week_winners, m261). One language at a time: Thai mode = Thai, every other mode = English.
  */
+import { useRv7 } from './revamp7';
 import React, { useEffect, useState } from 'react';
 import './conn.css';
 import { kxConnMe, kxConnProfile, kxLastWeekWinners, kxRising50, type KxConnMe, type KxConnProfile, type KxConnRow, type KxFace, type KxLastWin, type KxRising50, type KxRiseRow } from './v5Kx';
@@ -446,12 +447,14 @@ export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: n
   const wk = props.ladder.filter((x) => x > 0);
   const cp = d?.prizes || [400, 250, 150, 100];
   const w50 = d?.w50 || { target: 50, slots: 10, amount: 50, left: 10, mine: false };
-  const total = wk.reduce((s, n) => s + n, 0) + cp.reduce((s, n) => s + n, 0) + w50.slots * w50.amount;
+  // revamp 7 Dec: Connectors closed (no tab, not in the total)
+  const rv7 = useRv7();
+  const total = wk.reduce((s, n) => s + n, 0) + (rv7 ? 0 : cp.reduce((s, n) => s + n, 0)) + w50.slots * w50.amount;
   return (
     <div className="cn-prizes" id="cnPrizes">
-      <div className="kx-sec"><h2>{T.prizes}</h2><span>{T.total(total, wk.length + cp.length + w50.slots)}</span></div>
-      <Tabs a={T.weeklyTop(wk.length)} b={T.connTop} v={v} on={setV} id="cnPrizeTabs" />
-      {v === 0 ? (
+      <div className="kx-sec"><h2>{T.prizes}</h2><span>{T.total(total, wk.length + (rv7 ? 0 : cp.length) + w50.slots)}</span></div>
+      {rv7 ? null : <Tabs a={T.weeklyTop(wk.length)} b={T.connTop} v={v} on={setV} id="cnPrizeTabs" />}
+      {v === 0 || rv7 ? (
         <>
           <div className="kx-ladder" id="kxLadder">
             {wk.map((amt, i) => <span key={i} className={props.myRank === i + 1 ? 'me' : ''} data-rank={i + 1} data-amount={amt}><i>#{i + 1}</i><b>{baht(amt)}</b></span>)}

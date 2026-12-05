@@ -4,6 +4,8 @@
  * Rings are a score, never money: prizes are baht. Every prize and every code is decided by the server (kr8_close_week / kr8_claim_prize).
  */
 import { BackIcon } from './BoardArt';
+import { useRv7 } from './revamp7';
+import { V7Saved } from './V7Saved';
 import { ComingSoon, PrizesBlock, useConn } from './V5Conn';
 import { RISING_NAME } from './risingName';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -76,10 +78,11 @@ function LiveRow(props: { L: Tx; Lf: Txf; r: KxRecent; chip?: boolean }) {
 }
 
 /** "#4 this week" / "Founding Local #14" for a prize or a claim. */
-export function prizeTitle(L: Tx, Lf: Txf, lang: string, p: { kind: 'weekly' | 'founding' | 'connectors' | 'weekly50' | null; rank: number | null; founding_no: number | null; week: string | null }, short = false): string {
+export function prizeTitle(L: Tx, Lf: Txf, lang: string, p: { kind: 'weekly' | 'founding' | 'connectors' | 'weekly50' | 'saved' | null; rank: number | null; founding_no: number | null; week: string | null }, short = false): string {
   // rules v3 (29 Nov): Kring Connectors top 4 and Weekly 50 prizes
   if (p.kind === 'connectors') return `${lang === 'th' ? `คอนเนคเตอร์ อันดับ ${p.rank ?? ''}` : `Kring Connectors #${p.rank ?? ''}`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
   if (p.kind === 'weekly50') return `${lang === 'th' ? `${RISING_NAME.th} · โค้ด Grab` : `${RISING_NAME.en} · Grab code`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
+  if (p.kind === 'saved') return lang === 'th' ? 'เงินรางวัลที่เก็บไว้' : 'Saved prize money';
   if (p.kind === 'founding') return `${L('Founding Local')} #${String(p.founding_no ?? '').padStart(2, '0')}`;
   if (p.kind === 'weekly') return `${Lf('#{0} of the week', String(p.rank ?? ''))}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
   return L('KRING REWARD');
@@ -98,8 +101,11 @@ export function weekLabel(lang: string, week: string): string {
  * No task list, no invite card, no balance: Rings are a score.
  */
 export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewards | null; fallbackWeek?: number | null; myId?: string | null;
-  onBack: () => void; onClaim: (p: KxPrize) => void; onCode: (claimId: string | null) => void; onHistory: () => void; onRanking: () => void; onMath: () => void }) {
+  onBack: () => void; onClaim: (p: KxPrize) => void; onCode: (claimId: string | null) => void; onHistory: () => void; onRanking: () => void; onMath: () => void;
+  /** revamp 7 Dec: after a saved-balance cash-out, reload the rewards so the new prize shows in My prizes */
+  onCashed?: () => void }) {
   const { L, Lf, data } = props;
+  const rv7 = useRv7();
   const R = ringsRules(data?.rules);
   const live = useRecentClaims(true);
   const ladder = data?.ladder?.length ? data.ladder : Array.from({ length: 10 }, (_, i) => (R as unknown as Record<string, number>)[`prize_${i + 1}`] || 0);
@@ -133,6 +139,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         {data && data.streak >= 2 ? <i className="kx-stk" id="kxStreak">🔥 {Lf('{0} days in a row', String(data.streak))}</i> : null}
         <div className="v" id="kxWeekNext">{data ? own.l2 : ''}</div>
       </div>
+      {rv7 ? <V7Saved lang={props.lang} onCashed={() => props.onCashed?.()} /> : null}
       <div className="kx-sec"><h2>{L('My prizes')}</h2><span>{L('One tap to claim')}</span></div>
       <div className="kx-pzs" id="kxPrizes">
         {inSeat ? (

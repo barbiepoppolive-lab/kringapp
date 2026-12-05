@@ -1,0 +1,73 @@
+/**
+ * Revamp 7 Dec (API m314): calls for Soi, Luck, Daily set, Daily race, Saved balance, Prize gate, Fair play and visitors.
+ * Every read answers null when the RPC is missing on this database (42883 / PGRST202) or answers {on:false}, so each new
+ * screen shows a quiet empty state before the switch; writes throw an Error whose .code is the KR8_ code (without KR8_).
+ */
+import { v5Client } from './v5Live';
+import { kr8DeviceId } from './deviceId';
+import { isMissingRpc } from './revamp7';
+
+export class SoiError extends Error { code: string; constructor(code: string) { super(code); this.code = code; } }
+
+const missing = new Set<string>();
+async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  if (missing.has(fn)) throw new SoiError('MISSING');
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new SoiError('OFFLINE');
+  const c = await v5Client();
+  let res: { data: unknown; error: unknown };
+  try { res = await c.rpc(fn, args); } catch (e) { throw new SoiError(isMissingRpc(e) ? 'MISSING' : 'NETWORK'); }
+  if (res.error) {
+    if (isMissingRpc(res.error)) { missing.add(fn); throw new SoiError('MISSING'); }
+    const msg = String((res.error as { message?: string }).message || '');
+    const m = msg.match(/KR8_([A-Z_]+)/);
+    throw new SoiError(m ? m[1] : /JWT|not authenticated/i.test(msg) ? 'SIGN_IN' : 'UNKNOWN');
+  }
+  return res.data as T;
+}
+/** read: null when missing / off / failed */
+async function read<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | null> {
+  try {
+    const d = await call<T>(fn, args);
+    if (d && typeof d === 'object' && (d as { on?: unknown }).on === false) return null;
+    return d ?? null;
+  } catch { return null; }
+}
+/** test aid */
+export const soiMissingReset = () => missing.clear();
+
+export interface SoiAuthor { id: string; name: string; photo: string | null; visitor: boolean; me: boolean }
+export interface LuckDay { day: string; colour: string; colour_hex: string; flipped: boolean; boost: number | null; golden: boolean; paid: boolean }
+export interface LuckToday { on: boolean; visitor?: boolean; day: string; colour: string; colour_hex: string; colour_th: string; prompt_th: string; prompt_en: string;
+  fortune_th: string; fortune_en: string; flipped: boolean; boost: number | null; golden: boolean; posted: boolean; paid: boolean; week: LuckDay[] }
+export interface LuckFlip { day: string; boost: number; golden: boolean; colour: string; colour_hex: string; fortune_th: string; fortune_en: string; already: boolean; posted: boolean; paid: boolean }
+export interface SoiItem { id: string; kind: string; author: SoiAuthor; body: string; photo: string | null; created_at: string; day: string; colour?: string; hearts: number; liked: boolean; replies: number; top?: boolean }
+export interface SoiQ { id: string; author: SoiAuthor; body: string; details: string | null; created_at: string; status: 'approved' | 'pending'; answers: number; backs: number; backed: boolean;
+  top_answer: { id: string; author: SoiAuthor; body: string; backs: number; backed: boolean; can_back: boolean } | null }
+export interface DailySet { on: boolean; day: string; flip: boolean; vote: boolean; hearts: number; hearts_goal: number; done: boolean; paid: boolean; rings: number; posted_today: boolean;
+  streak: { days: number; today_counts: boolean; next_at: number; next_rings: number; dots: { day: string; on: boolean }[] } }
+export interface RaceMember { id: string; name: string; photo: string | null }
+export interface RaceRow { rank: number; member: RaceMember; points: number; member_hearts: number; visitor_hearts: number; rings: number; thb: number; me: boolean }
+export interface RaceToday { on: boolean; day: string; closes_at: string; final: boolean; rows: RaceRow[]; climber: { member: RaceMember; points: number; rings: number } | null;
+  me: { rank: number; points: number; next_rank: number | null; to_next: number | null; rings: number; thb: number } | null }
+export interface SavedBalance { balance_thb: number; cashout_min_thb: number; can_cash_out: boolean; history: { at: string; kind: string; day?: string; rank?: number; thb: number; prize_id?: string; status?: string }[] }
+export interface GateMe { rings_week: number; need: number; left: number; unlocked: boolean; pct: number }
+export interface FairMe { day: string; counted: number; held: number; held_by: { pair_cap: number; same_phone: number; burst: number; no_face_check: number }; visitor_hearts: number; visitor_held: number; line_en: string; line_th: string }
+export interface VisitorMe { signed_in: boolean; member: boolean; visitor: boolean; line: boolean; questions_left_today: number; first_question_held: boolean }
+
+export const v3Rules = () => read<Record<string, unknown>>('kr8_rv_rules');
+export const luckToday = () => read<LuckToday>('kr8_luck_today');
+export const luckFlip = () => call<LuckFlip>('kr8_luck_flip');
+export const soiFeed = (before?: string | null) => read<{ items: SoiItem[]; next: string | null }>('kr8_soi_feed', { p_before: before || null, p_limit: 30 });
+export const soiPost = (body: string, photo?: string | null) => call<{ id: string; status: string; day: string; luck_paid: number; first_today: boolean }>('kr8_soi_post', { p_body: body, p_photo: photo || null });
+export const soiAsk = (body: string) => call<{ id: string; status: 'approved' | 'pending'; left_today: number }>('kr8_soi_ask', { p_body: body, p_details: null });
+export const soiQuestions = (before?: string | null) => read<{ items: SoiQ[]; next: string | null }>('kr8_soi_questions', { p_before: before || null, p_limit: 30 });
+export const memberHeart = (post: string) => call<{ liked: boolean; likes: number }>('kr8_toggle_like', { p_post: post });
+export const visitorHeart = (post: string) => call<{ liked: boolean; hearts: number; visitor: true; counted: boolean }>('kr8_visitor_like', { p_post: post, p_did: kr8DeviceId() || 'unknown-device' });
+export const backAnswer = (answer: string, on: boolean) => call<number>('kr8_ask_vote', { p_kind: 'a', p_id: answer, p_value: on ? 1 : 0 });
+export const dailySet = () => read<DailySet>('kr8_daily_set');
+export const raceToday = (day?: string | null) => read<RaceToday>('kr8_race_today', { p_day: day || null });
+export const savedBalance = () => read<SavedBalance>('kr8_saved_balance');
+export const savedCashout = () => call<{ prize_id: string; amount_thb: number; balance_thb: number }>('kr8_saved_cashout');
+export const gateMe = () => read<GateMe>('kr8_gate_me');
+export const fairMe = () => read<FairMe>('kr8_fair_play_me');
+export const visitorMe = () => read<VisitorMe>('kr8_visitor_me');

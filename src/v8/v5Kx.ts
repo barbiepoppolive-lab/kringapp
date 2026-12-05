@@ -46,7 +46,7 @@ export interface KxGap { state: GapState; rank: number | null; rings: number; fl
   above: { rank: number; name: string; need: number } | null; behind: { rank: number; diff: number } | null; top10_need: number | null }
 
 // ───────────── rewards ─────────────
-export interface KxPrize { id: string; kind: 'weekly' | 'founding' | 'connectors' | 'weekly50'; week: string | null; rank: number | null; founding_no: number | null; amount: number; rings: number | null;
+export interface KxPrize { id: string; kind: 'weekly' | 'founding' | 'connectors' | 'weekly50' | 'saved'; week: string | null; rank: number | null; founding_no: number | null; amount: number; rings: number | null;
   status: 'won' | 'claimed'; claim_id: string | null; created_at: string;
   /** 0066: a weekly prize waiting for the founder's check opens at this time (null = claimable now) */
   opens_at?: string | null }

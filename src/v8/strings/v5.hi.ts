@@ -571,6 +571,7 @@ const T: Record<string, string> = {
     // Ask BKK (16 Nov)
     "Feed": "फ़ीड",
     "Ask BKK": "BKK से पूछें",
+    "Soi": "सोई",
     "Block this person": "इस व्यक्ति को ब्लॉक करें",
     "Thanks · we’ll check it. You won’t see it again.": "धन्यवाद · हम इसे जाँचेंगे। यह आपको फिर नहीं दिखेगा।",
     "Ask": "पूछें",
@@ -856,7 +857,7 @@ const T: Record<string, string> = {
   'Ask Kring to check my account': 'Kring से मेरा अकाउंट जाँचने को कहें',
   'Couldn’t send. Check your connection and try again.': 'भेज नहीं पाए। कनेक्शन जाँचकर फिर कोशिश करें।',
   // 20 Nov: board / review lines
-  "Be Bangkok’s face of the week · #1 wins {0}": "इस हफ़्ते बैंकॉक का चेहरा बनें · #1 जीतता है {0}",
+  "Be Kring’s face of the week · #1 wins {0}": "इस हफ़्ते बैंकॉक का चेहरा बनें · #1 जीतता है {0}",
   "You’re #{0} · {1} Rings to the prize line": "आप #{0} पर हैं · इनाम लाइन तक {1} Ring",
   "You’re #{0} · {1} this week 🏆": "आप #{0} पर हैं · इस हफ़्ते {1} 🏆",
   "You’re #{0} · {1}": "आप #{0} पर हैं · {1}",

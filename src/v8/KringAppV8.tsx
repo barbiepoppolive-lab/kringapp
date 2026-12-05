@@ -198,7 +198,9 @@ import { TasksFeed, TasksFromMe, tasksClaimReady, tasksRefresh, ThisOrThatCard, 
 import { FaceIntroSheet, LockIc, UnvMeLine, openInviteLine, unvLikeShown, unvLikeTick, unvWhy, type UnvWhy } from './V5Unverified';
 import { startOpenBeacon } from './openBeacon';
 import { restoredTab, rememberTab } from './tabMemory';
-import { AskSwitch } from './V5AskSwitch';
+import { AskSwitch, type FeedMode } from './V5AskSwitch';
+import { rv7On, useRv7 } from './revamp7';
+import { V7Soi } from './V7Soi';
 import { createAskApi, type AskPerson } from './askThai';
 import { lazyPart, prefetchParts } from './lazyPart';
 import { PrizeBanner } from './V5PrizeBanner';
@@ -274,6 +276,7 @@ import { DeletePostHost, delTx, openDelPost, type DelKind } from './delPost';
 import './glass.css';   // 20 Nov: light glass on every sheet; last so it wins
 import './appFix4dec.css';   // 4 Dec: signed-in visual audit fixes (after glass so they win)
 import './qaFix5dec.css';   // 5 Dec: overnight iPhone QA fixes (last so they win)
+import './revamp7.css';   // revamp 7 Dec: the new skin, scoped under html.rv7 (the revamp_7dec switch); after everything so it wins
 
 const V9_L: Record<string, Record<string, string>> = {
   th: {
@@ -1580,15 +1583,33 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // Ask BKK (16 Nov, founder-approved Screen 2): Feed top switch. Reels stays the default.
   // 0185: /q/<short> "Join Kring to answer" → /app/?ask=<question id> opens that Ask BKK thread
   const askLink = (() => { try { const v = new URLSearchParams(location.search).get('ask'); return v && /^[0-9a-f-]{36}$/.test(v) ? v : null; } catch { return null; } })();
-  const [feedMode, setFeedMode] = useState<'reels' | 'ask'>(() => (typeof location !== 'undefined' && (/[?&]feed=ask\b/.test(location.search) || /[?&]go=(ask|vote)\b/.test(location.search) || !!askLink) ? 'ask' : 'reels'));   // 30 Nov: /rules → Ask opens on Ask, no Reels flash
+  const [feedMode, setFeedMode] = useState<FeedMode>(() => (typeof location !== 'undefined' && (/[?&]feed=ask\b/.test(location.search) || /[?&]go=(ask|vote)\b/.test(location.search) || !!askLink) ? 'ask'
+    : typeof location !== 'undefined' && /[?&]feed=soi\b/.test(location.search) && rv7On() ? 'soi' : 'reels'));   // 30 Nov: /rules → Ask opens on Ask, no Reels flash
+  // revamp 7 Dec: the kr8_rings_config 'revamp_7dec' switch (Soi tab, new board, Daily set, skin); a visitor coming back from the Soi sign-in
+  // lands on Soi again (kr8_soi_return), never on "Make your card"
+  const rv7 = useRv7();
+  const [soiOpen, setSoiOpen] = useState<{ s: 'luck' | 'thread' | 'qs' | null; n: number }>({ s: null, n: 0 });
+  useEffect(() => { if (!rv7 && feedMode === 'soi') setFeedMode('reels'); }, [rv7, feedMode]);
+  useEffect(() => {
+    const f = (e: Event) => {
+      const d = (e as CustomEvent).detail as string;
+      setTab('feed'); setFeedMode('soi');
+      setSoiOpen((o) => ({ s: d === 'post' ? 'thread' : (d as 'luck' | 'thread' | 'qs'), n: o.n + 1 }));
+    };
+    window.addEventListener('kr8:soi', f);
+    return () => window.removeEventListener('kr8:soi', f);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    try { if (rv7 && localStorage.getItem('kr8_soi_return')) { localStorage.removeItem('kr8_soi_return'); setFeedMode('soi'); setSoiOpen((o) => ({ s: 'qs', n: o.n + 1 })); } } catch { /* private */ }
+  }, [rv7]);
   // 0171 daily tasks: the Ask BKK question to open from the task sheet, and the sheet opened from Me
   const [askOpenThread, setAskOpenThread] = useState<string | null>(askLink);
   const [askAnswerFor, setAskAnswerFor] = useState<string | null>(null);   // r13: How to win → today's question opens with the answer box
   const [meTasks, setMeTasks] = useState(false);
-  useEffect(() => { if (feedMode !== 'ask') setAskOpenThread(null); }, [feedMode]);
+  useEffect(() => { if (feedMode === 'reels') setAskOpenThread(null); }, [feedMode]);
   const askMeRef = useRef<AskPerson | null>(null);
   const [askSeen, setAskSeen] = useState<boolean>(() => { try { return localStorage.getItem('kr8_ask_seen') === '1'; } catch { return true; } });
-  const pickFeedMode = (m: 'reels' | 'ask') => {
+  const pickFeedMode = (m: FeedMode) => {
     setFeedMode(m);
     if (m === 'ask' && !askSeen) { setAskSeen(true); try { localStorage.setItem('kr8_ask_seen', '1'); } catch { /* private mode */ } }
   };
@@ -1714,7 +1735,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       }
       if (me.card) void v5SyncAttribution();   // signed in on a phone that opened a ?ref= / ?src= link
       if (!me.card) {
-        if (installAskRef.current) cardAfterInstallRef.current = true;   // after the install step, never before it
+        // revamp 7 Dec: signed in from the Soi "Ask without joining" sheet = a visitor (no card, no face check): stay on Soi
+        let visitorIntent = false;
+        try { const v = Number(localStorage.getItem('kr8_visitor_intent') || 0); visitorIntent = rv7On() && v > 0 && Date.now() - v < 30 * 864e5; } catch { /* private */ }
+        if (visitorIntent) { if (sheetRef.current === 'signin' || sheetRef.current === 'v5card') setSheetRaw(null); }
+        else if (installAskRef.current) cardAfterInstallRef.current = true;   // after the install step, never before it
         else setSheet('v5card');
       } else if (v5JoinRef.current) {
         // 13 Nov: a website "Join the community" tap from someone already in: their card on Me, plus the first-Reel nudge if they have no Reel yet
@@ -3612,7 +3637,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }, 5 * 60_000);
     return () => clearInterval(t);
   }, [r10On]);
-  const b5BanOn = r10On && tab === 'feed' && feedMode !== 'ask' && !sheet && !!extra10 && !extra10.gated && !!extra10.b5?.open && !extra10.b5?.clip && !b5Hidden(extra10.day || '');
+  const b5BanOn = r10On && tab === 'feed' && feedMode === 'reels' && !sheet && !!extra10 && !extra10.gated && !!extra10.b5?.open && !extra10.b5?.clip && !b5Hidden(extra10.day || '');
   void b5Tick;
   // ── retention push, Feed part (25 Nov): "New in Bangkok" row + Ask BKK vote cards (feedRet.tsx, m212) ──
   const [newFaces, setNewFaces] = useState<NewFace[]>([]);
@@ -3678,7 +3703,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       el.removeEventListener('pointerdown', down); el.removeEventListener('scroll', onScroll);
     };
   }, [nfOn, feedSettled, feedItems.length]);
-  const nfShow = nfOn && !nfAway && tab === 'feed' && feedMode !== 'ask' && !postedShare;   // Retention 10: never stacked under the share pill
+  const nfShow = nfOn && !nfAway && tab === 'feed' && feedMode === 'reels' && !postedShare;   // Retention 10: never stacked under the share pill
   /** after every VOTE_EVERY-th slide, the next Ask BKK vote card (each card once; none for guests / admin view) */
   const withVoteCards = (slides: React.ReactNode[]): React.ReactNode[] => {
     if (!voteCards.length || !live || !signedIn || adminView) return slides;
@@ -3975,7 +4000,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [onbTick, setOnbTick] = useState(0);
   void onbTick;
   const onbOn = live && signedIn && !!v5Card && !adminView && onbActive(onb, v5Uid);
-  const onbFeed = onbOn && !!onb && feedMode !== 'ask' && tab === 'feed' && !sheet && !buildOpen && !faceIntro && !postedShare && !firstRun;
+  const onbFeed = onbOn && !!onb && feedMode === 'reels' && tab === 'feed' && !sheet && !buildOpen && !faceIntro && !postedShare && !firstRun;
   const onbPrev = useRef<{ uid: string; n: number; done: boolean } | null>(null);
   useEffect(() => {
     if (!onb || !onb.on || !v5Uid) return;
@@ -4193,7 +4218,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return true;
   };
   useEffect(() => {
-    if (!jpOk || joinPromptSeen() || tab !== 'feed' || feedMode === 'ask' || !feedItems.length || sheet) return undefined;
+    if (!jpOk || joinPromptSeen() || tab !== 'feed' || feedMode !== 'reels' || !feedItems.length || sheet) return undefined;
     const t = setTimeout(() => { if (!sheetRef.current) jpShowRef.current('watch'); }, 3000);
     // a swipe counts only after the visitor's own touch / wheel (the ?reel= link scrolls the feed to the shared Reel by itself)
     const el = feedScrollRef.current;
@@ -5369,7 +5394,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {(tab === 'feed' || tab === 'people') && !sheet && !goPlayer && (
           <button
             type="button"
-            className={`chat-fab${tab === 'feed' && feedMode === 'ask' ? ' at-solid' : ''}`}
+            className={`chat-fab${tab === 'feed' && feedMode !== 'reels' ? ' at-solid' : ''}`}
             id="chatFab"
             aria-label={L('Messages')}
             onClick={() => setSheet('inbox')}
@@ -5384,11 +5409,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
 
         {/* ==================== 1. FEED SCREEN ==================== */}
         <section
-          className={`v8-screen ${tab === 'feed' ? 'active' : ''} at-has-sw${feedMode === 'ask' ? ' at-on' : ''}${feedMode !== 'ask' && nextStep ? ' nx-on' : ''}${postedShare ? ' posted-on' : ''}${nfShow ? ' nf-on' : ''}${onbFeed ? ' onb-on' : ''}`}
+          className={`v8-screen ${tab === 'feed' ? 'active' : ''} at-has-sw${feedMode !== 'reels' ? ' at-on' : ''}${feedMode === 'soi' ? ' soi-on' : ''}${feedMode === 'reels' && nextStep ? ' nx-on' : ''}${postedShare ? ' posted-on' : ''}${nfShow ? ' nf-on' : ''}${onbFeed ? ' onb-on' : ''}`}
           id="s-feed"
           aria-label={L('Feed')}
         >
-          {((live && signedIn) || duoDemo) && tab === 'feed' && feedMode !== 'ask' && !sheet ? <DuoCard lang={lang} signedIn={signedIn} myName={v5Card?.first_name || ''} myPhoto={meProfile?.photo || null} onAsk={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
+          {((live && signedIn) || duoDemo) && tab === 'feed' && feedMode === 'reels' && !sheet ? <DuoCard lang={lang} signedIn={signedIn} myName={v5Card?.first_name || ''} myPhoto={meProfile?.photo || null} onAsk={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
           {newPillVisible && newRowsCount > 0 && feedItems.length > 0 && (
             <button
               type="button"
@@ -5461,19 +5486,27 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               {weather.conditionIcon} {weather.tempC}°
             </button>
           )}
-          <AskSwitch L={L} mode={feedMode} onMode={pickFeedMode} dot={!askSeen} />
+          <AskSwitch L={L} mode={feedMode} onMode={pickFeedMode} dot={!askSeen} soi={rv7} />
           {feedMode === 'ask' && (
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
               topSlot={live && !signedIn && totPub ? <TotTeaser lang={lang} d={totPub} onPick={totPick} /> : live && signedIn && v5Card && !adminView ? <ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} /> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
-              defaultArea={(live && v5Card?.area) || 'Bangkok'} need={requireSignInForAction} toast={showToast} refCode={getMyRef()}
+              defaultArea={(live && v5Card?.area) || 'Bangkok'} need={rv7 && live && !v5Card ? () => { setSoiOpen((o) => ({ s: 'qs', n: o.n + 1 })); pickFeedMode('soi'); } : requireSignInForAction} toast={showToast} refCode={getMyRef()}
               shareLink={(url, text) => void shareNow(url, text)}
               onPerson={(p) => (p.official ? setSheet('official') : void openProfile(p.id))} />
           )}
+          {rv7 && feedMode === 'soi' ? (
+            <V7Soi key={`soi-${soiOpen.n}`} lang={lang} uid={v5Uid || null} who={live && signedIn && v5Card ? 'member' : live && v5Uid ? 'visitor' : 'out'} verified={!unvRef.current}
+              myName={v5Card?.first_name || user.name || ''} myPhoto={meProfile?.photo || v5Card?.photo || null} toast={showToast} open={soiOpen.s}
+              onJoin={() => requireSignInForAction(() => undefined)} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }}
+              onComments={(id) => openComments(id)} onQuestion={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }}
+              onShare={(text, q) => void shareNow(withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=${q ? 'ask&ask=' + q : 'soi'}`, getMyRef()), text)}
+              onVisitorGo={() => { try { localStorage.setItem('kr8_visitor_intent', String(Date.now())); localStorage.setItem('kr8_soi_return', '1'); } catch { /* private */ } }} />
+          ) : null}
           {/* rv4 (founder pick Feed A): no floating "next step" pill over the Reel (e.g. "We're checking your Reel"); that status lives on Me */}
-          {postedShare && tab === 'feed' ? null /* audit 18 Nov: the post-success share takes this spot (it overlapped the pill) */ : RV4_FEED_PILL && feedMode !== 'ask' && nextStep ? (
+          {postedShare && tab === 'feed' ? null /* audit 18 Nov: the post-success share takes this spot (it overlapped the pill) */ : RV4_FEED_PILL && feedMode === 'reels' && nextStep ? (
             <NextStepCard step={nextStep} variant="pill" lang={lang} L={L} Lf={Lf} onGo={() => nextGo('feed')} onHide={nextHide} />
-          ) : twinIn && tab === 'feed' && feedMode !== 'ask' && !sheet ? (
+          ) : twinIn && tab === 'feed' && feedMode === 'reels' && !sheet ? (
             <TwinInBar lang={lang} thumb={twinIn.twin?.thumb || null} onOpen={() => { activeThreadIdRef.current = twinIn.id; setActiveThreadId(twinIn.id); setSheet('thread'); }} />
           ) : firstRun && fhT && !fhOpen && tab === 'feed' && !sheet ? (   /* 5 Dec: the hello reminder shows on Ask BKK too */
             <FirstHelloBar lang={lang} name={inviterShort(fhT.name)} photo={fhT.photo} onOpen={() => setFhOpen(true)} />
@@ -5484,13 +5517,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           ) : b5BanOn && !attnBubble ? (
             /* Retention 10: 17:00–19:00 Bangkok the "Bangkok at 5" banner takes the ticker's place (in-app only, no push) */
             <B5Banner lang={lang} onOpen={() => setB5Open(true)} onHidden={() => setB5Tick((n) => n + 1)} />
-          ) : PRIZE_TICKER_ON_FEED && !nextStep && feedMode !== 'ask' && live && signedIn && v5Card && v5Uid && kxWeek ? (
+          ) : PRIZE_TICKER_ON_FEED && !nextStep && feedMode === 'reels' && live && signedIn && v5Card && v5Uid && kxWeek ? (
             <PrizeBanner variant="ticker" lang={lang} uid={v5Uid} week={kxWeek} hideTick={prizeHideTick} onHide={() => setPrizeHideTick((n) => n + 1)}
               onOpen={() => { setTab('me'); setSheet('ranking'); }} />
           ) : null}
 
           {/* 0171 daily tasks (founder 20 Nov): orb A on the left edge, check-in toast, watch-3 bar, reminder bubble; signed-in members only */}
-          {tab === 'feed' && feedMode !== 'ask' && live && signedIn && v5Card && v5Uid && !adminView && !sheet && !unvRef.current && (
+          {tab === 'feed' && feedMode === 'reels' && live && signedIn && v5Card && v5Uid && !adminView && !sheet && !unvRef.current && (
             <TasksFeed lang={lang} quiet={!!(onbFeed && onb)} name={v5Card.first_name || ''} verified={!!(meProfile?.verified || v5Card.verified || faceOkNow)} scrollEl={feedScrollRef.current}
               onAsk={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }}
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
@@ -5508,10 +5541,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           ) : (
             <InviteBar lang={lang} inviter={ivInviter} onFallback={() => { setSignInNotice(''); setSheet('signin'); }} />
           )) : null)}
-          {jpWhy && !ivMode && !signedIn && tab === 'feed' && feedMode !== 'ask' && !sheet && (
+          {jpWhy && !ivMode && !signedIn && tab === 'feed' && feedMode === 'reels' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}
-          {nfOn && tab === 'feed' && feedMode !== 'ask' ? (
+          {nfOn && tab === 'feed' && feedMode === 'reels' ? (
             <NewFacesRow L={L} items={newFaces} away={!nfShow} onReel={openNewFaceReel}
               lead={b5Row10?.items?.length ? <B5Tile lang={lang} onOpen={() => setB5Open(true)} /> : null}
               onAnswer={(f) => { v5LogClient('newfaces_open', 'ans'); if (f.post_id) { setAskOpenThread(f.post_id); pickFeedMode('ask'); } }} />

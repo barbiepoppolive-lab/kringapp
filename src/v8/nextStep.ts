@@ -17,7 +17,7 @@ export interface NextStepInput {
   /** Founding Local: seats left and the amount (the first-Reel line shows the amount only while seats are open) */
   foundingLeft?: number | null;
   foundingThb?: number | null;
-  /** 20 Nov (Founding closed): this week's #1 prize, for the "Be Bangkok's face of the week" hook */
+  /** 20 Nov (Founding closed): this week's #1 prize, for the "Be Kring's face of the week" hook */
   topPrize?: number | null;
   /** this week's Rings and the prize-seat floor (25) */
   rings?: number | null;

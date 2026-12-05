@@ -3,9 +3,9 @@ import { badgePills, STREAK_MIN } from './badges';
 import { ONB_N, ONB_STEPS, onbActive, onbCount, onbNext } from './onboard';
 
 describe('m214 tags', () => {
-  it('Bangkok Local ✓ shows from the badge, one language at a time', () => {
-    expect(badgePills('en', ['bangkok_local'], null).map((p) => p.text)).toEqual(['Bangkok Local ✓']);
-    expect(badgePills('th', ['bangkok_local'], null).map((p) => p.text)).toEqual(['คนกรุงเทพฯ ตัวจริง ✓']);
+  it('Kring Local ✓ shows from the badge, one language at a time', () => {
+    expect(badgePills('en', ['bangkok_local'], null).map((p) => p.text)).toEqual(['Kring Local ✓']);
+    expect(badgePills('th', ['bangkok_local'], null).map((p) => p.text)).toEqual(['คนไทยตัวจริง ✓']);
   });
   it('streak tag only from 2 days', () => {
     expect(STREAK_MIN).toBe(2);

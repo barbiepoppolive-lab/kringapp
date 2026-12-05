@@ -7,7 +7,9 @@
  * muted #A6A4B5. No pink. One primary action: "Post a Reel" (no Reels yet) or the board line (active members).
  * Every old function stays reachable: edit, share card, my code, settings, install, aura, traveller tag, opening question, activity, help.
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useRv7 } from './revamp7';
+import { dailySet, type DailySet } from './soiApi';
 import './meV2.css';
 import type { V5Profile } from './v5Live';
 import type { KxCardExtras, KxRanking } from './v5Kx';
@@ -18,13 +20,13 @@ type Tx = (en: string) => string;
 const T = {
   en: { since: 'since {0}', board: 'You’re #{0} this week', boardNo: 'Post a Reel to get on this week’s board', toPrize: '{0} Rings to a prize', prize: 'Win up to ฿1,600',
     rings: 'Rings this week', reels: 'Reels', friends: 'Friends', tasks: 'Today’s tasks', tasksN: '{0} of {1} done', tasksGo: 'Do them',
-    first: 'Post your first Reel', firstP: 'A short clip of your Bangkok. Likes and saves become Rings.', firstBtn: 'Post a Reel', example: 'Like this one',
+    first: 'Post your first Reel', firstP: 'A short clip of your city. Likes and saves become Rings.', firstBtn: 'Post a Reel', example: 'Like this one',
     edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', settings: 'Settings', verified: 'Verified', saved: 'Saved',
     invite: 'Invite a friend', inviteS: 'Earn Rings when they verify', post: 'Post a Reel', postS: 'Likes and saves become Rings',
     ghost: 'Ghost mode · nobody can see you', ghostSee: 'See this week’s leaderboard' },
   th: { since: 'ตั้งแต่ {0}', board: 'คุณอยู่อันดับ {0} สัปดาห์นี้', boardNo: 'ลงรีลเพื่อขึ้นบอร์ดสัปดาห์นี้', toPrize: 'อีก {0} ริงได้รางวัล', prize: 'ลุ้นสูงสุด ฿1,600',
     rings: 'ริงสัปดาห์นี้', reels: 'รีล', friends: 'เพื่อน', tasks: 'ภารกิจวันนี้', tasksN: 'ทำแล้ว {0} จาก {1}', tasksGo: 'ไปทำเลย',
-    first: 'ลงรีลแรกของคุณ', firstP: 'คลิปสั้นๆ จากกรุงเทพฯ ของคุณ ไลก์และเซฟกลายเป็นริง', firstBtn: 'ลงรีล', example: 'แบบนี้เลย',
+    first: 'ลงรีลแรกของคุณ', firstP: 'คลิปสั้นๆ จากเมืองของคุณ ไลก์และเซฟกลายเป็นริง', firstBtn: 'ลงรีล', example: 'แบบนี้เลย',
     edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้',
     invite: 'ชวนเพื่อน', inviteS: 'ได้ริงเมื่อเพื่อนยืนยันหน้า', post: 'ลงรีล', postS: 'ไลก์และเซฟกลายเป็นริง',
     ghost: 'โหมดล่องหน · ไม่มีใครเห็นคุณ', ghostSee: 'ดูอันดับสัปดาห์นี้' },
@@ -80,7 +82,12 @@ export function MeV2(p: MeV2Props) {
     <button type="button" className="m2-row" id={id} onClick={on}><span>{label}{dot ? <i className="m2-dot" aria-hidden="true" /> : null}</span>{Ic.chev}</button>
   );
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
-  const tasksOf = p.tasks && p.tasks.of > 0 ? p.tasks : null;
+  // revamp 7 Dec: the same row opens the Daily set (3 dots: flip · vote · heart 3)
+  const rv7 = useRv7();
+  const [ds, setDs] = useState<DailySet | null>(null);
+  useEffect(() => { if (rv7) void dailySet().then(setDs); }, [rv7]);
+  const dsOf = rv7 && ds ? { done: [ds.flip, ds.vote, ds.hearts >= (ds.hearts_goal || 3)].filter(Boolean).length, of: 3 } : null;
+  const tasksOf = dsOf || (p.tasks && p.tasks.of > 0 ? p.tasks : null);
   // funnel revamp (4 Dec, founder: "huge portrait, grey pills, opaque boxes"): a short hero where the photo melts into the Bangkok sky,
   // this week's standing + the gold prize as the headline, three clean numbers, a slim tasks line and ONE clear next action. No boxes.
   return (
@@ -129,7 +136,7 @@ export function MeV2(p: MeV2Props) {
       </div>
       {tasksOf ? (
         <button type="button" className="m3-tasks" id="meTasks" onClick={p.onTasks}>
-          <span className="m3-tl"><b>{t.tasks}</b><small>{fmt(t.tasksN, tasksOf.done, tasksOf.of)}</small></span>
+          <span className="m3-tl"><b>{dsOf ? (p.lang === 'th' ? 'ภารกิจรายวัน' : 'Daily set') : t.tasks}</b><small>{fmt(t.tasksN, tasksOf.done, tasksOf.of)}</small></span>
           <span className="m3-bar" aria-hidden="true">{Array.from({ length: tasksOf.of }, (_, i) => <i key={i} className={i < tasksOf.done ? 'on' : ''} />)}</span>
           <span className="m3-go">{t.tasksGo}{Ic.chev}</span>
         </button>

@@ -14,7 +14,7 @@ import { askTarget, useAskTr } from './askTr';
 type LFn = (en: string) => string;
 
 const TH: Record<string, string> = {
-  'Ask BKK': 'ถาม BKK', 'BKK Local': 'คนกรุงเทพฯ', 'Answer on Kring': 'มาตอบบนกริ๊ง!', 'Share this answer': 'แชร์คำตอบนี้',
+  'Ask BKK': 'ถาม BKK', 'BKK Local': 'คนไทย', 'Answer on Kring': 'มาตอบบนกริ๊ง!', 'Share this answer': 'แชร์คำตอบนี้',
   'Story': 'สตอรี่', 'Post': 'โพสต์', 'Share': 'แชร์', 'Save image': 'บันทึกรูป', 'Link copied': 'คัดลอกลิงก์แล้ว',
   'Link copied · add it as a link sticker': 'คัดลอกลิงก์แล้ว · ใส่เป็นสติกเกอร์ลิงก์ได้เลย', 'Checking photo…': 'กำลังตรวจรูป…',
   'Photo not allowed': 'ใช้รูปนี้ไม่ได้', 'React': 'แสดงความรู้สึก', 'Close': 'ปิด', 'Making your card…': 'กำลังทำการ์ด…',
