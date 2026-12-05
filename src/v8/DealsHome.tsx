@@ -410,7 +410,7 @@ export function DealsHome(props: DealsHomeProps) {
   /** one bookable row: title + exact price (+ tangible line) + Book; the link keeps the member's sub_id */
   const buyRow = (pr: Product, lead?: string) => (
     <div className="tp-buy" lang={L}>
-      <span>{lead ? <small className="tp-lead">{lead}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}{pr.badges[0] && /below the|ถูกกว่า/.test(pr.badges[0].en + pr.badges[0].th) ? <small className="tp-save">{tx(pr.badges[0])}</small> : null}</em></span>
+      <span>{lead ? <small className="tp-lead">{lead}</small> : null}{pr.tag ? <small className="tp-partner">{pr.tag}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}{pr.badges[0] && /below the|ถูกกว่า/.test(pr.badges[0].en + pr.badges[0].th) ? <small className="tp-save">{tx(pr.badges[0])}</small> : null}</em></span>
       <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel={pr.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(pr.book)}</a>
     </div>
   );

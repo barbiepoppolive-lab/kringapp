@@ -112,3 +112,8 @@
 .tvx-cmp { grid-column: 1 / -1; margin: 0; font-size: .75rem; line-height: 1.45; color: rgba(233,230,242,.62); }
 .tvx-chk { line-height: 1.45; }
 .tp-buy span em small.tp-save { display: block; margin: 2px 0 0; font-size: .6875rem; line-height: 1.35; font-weight: 600; color: var(--gold, #D8B477); opacity: .9; white-space: normal; }
+
+/* partner tag (TAGTHAi): small, quiet, bottom-left of the card photo */
+.tvx-tag { position: absolute; z-index: 2; left: 12px; bottom: 10px; padding: 3px 8px; border-radius: 9px; background: rgba(12,12,22,.72); color: #fff; font-size: .6875rem; font-weight: 700; letter-spacing: .02em; line-height: 1.3; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); pointer-events: none; }
+.tvx-oh { grid-column: 1 / -1; margin: 4px 0 0; font-size: .75rem; font-weight: 600; color: rgba(233,230,242,.66); }
+.tp-buy span small.tp-partner { font-size: .6875rem; font-weight: 700; letter-spacing: .02em; color: rgba(233,230,242,.6); }

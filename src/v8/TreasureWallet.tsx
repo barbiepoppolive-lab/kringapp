@@ -67,6 +67,7 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
               <button type="button" className="tvx-hit" aria-expanded={c.id === sel} aria-label={`${tx(c.title)} · ${priceTxt(c.price, th)}`}
                 onClick={() => setSel(c.id === sel ? '' : c.id)} />
               <span className="tvx-dim" aria-hidden="true" />
+              {c.tag ? <span className="tvx-tag" aria-hidden="true">{c.tag}</span> : null}
               <span className="tvx-top" lang={L}>
                 <b>{tx(c.title)}</b>
                 <em>{priceTxt(c.price, th)}</em>
@@ -76,7 +77,7 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
         ))}
         {cur ? (
           <div className={`tvx-info${cur.items ? ' bundle' : ''}`} key={cur.id} lang={L} ref={infoRef}>
-            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : `all-in · ${tx(cur.unit)}`) : tx(cur.unit)}</span></p>
+            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : `all-in · ${tx(cur.unit)}`) : tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
             {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(cur.book)}</a>}
             {cur.badges.length ? <p className="tvx-badges">{cur.badges.map((b, k) => <span key={k}>{tx(b)}</span>)}</p> : null}
             {cur.items ? (
@@ -90,7 +91,19 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
             ) : null}
             {!cur.items && cur.incl.some((x) => tx(x)) ? <ul className="tvx-incl">{cur.incl.filter((x) => tx(x)).map((x, k) => <li key={k}>{tx(x)}</li>)}</ul> : null}
             {!cur.items && cur.compare && tx(cur.compare) ? <p className="tvx-cmp">{tx(cur.compare)}</p> : null}
-            <p className="tvx-chk">{cur.items ? (th ? `จอง ${cur.items.length} รายการ แยกกับแต่ละเจ้า` : `${cur.items.length} bookings, each with its partner`) : <>{cur.partner}{cur.price.orig ? ` · ${cur.price.orig}` : ''}</>} · {tx(CHECKED)}</p>
+            {cur.opts ? (
+              <>
+                <p className="tvx-oh">{tx(cur.opts.head)}</p>
+                <ul className="tvx-items">{cur.opts.items.map(({ label, p: it }) => (
+                  <li key={it.id}>
+                    <span><b>{tx(label)}</b><small>{it.partner}{it.per ? ` · ${tx(it.per)}` : ''}</small></span>
+                    <em>{priceTxt(it.price, th)}</em>
+                    <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(label)} · ${th ? 'จอง' : 'Book'}`}>{th ? 'จอง' : 'Book'}</a>
+                  </li>))}
+                </ul>
+              </>
+            ) : null}
+            <p className="tvx-chk">{cur.items ? (th ? `จอง ${cur.items.length} รายการ แยกกับแต่ละเจ้า` : `${cur.items.length} bookings, each with its partner`) : <>{cur.partner}{cur.price.orig ? ` · ${cur.price.orig}` : ''}{cur.fine ? ` · ${tx(cur.fine)}` : ''}</>} · {tx(CHECKED)}</p>
           </div>
         ) : null}
         {introOn ? (

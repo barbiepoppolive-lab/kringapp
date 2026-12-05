@@ -26,6 +26,9 @@ export interface Product {
   /** short lines: what's included (a line may exist in one language only; empty lines are not shown) */ incl: Lt[];
   /** true badges only */ badges: Lt[]; /** a sourced comparison, shown small in the detail */ compare?: Lt;
   url: string; book: Lt; noCommission?: boolean;
+  /** tangible line ("≈ ฿523 a place") */ per?: Lt; /** small partner tag on the card (TAGTHAi) */ tag?: string;
+  /** "Non-refundable" etc., shown small in the detail */ fine?: Lt;
+  /** choices inside the detail sheet, each with its own price and Book (1-day / 3-day pass, Pattaya Pass on the Pattaya ride) */ opts?: { head: Lt; items: { label: Lt; p: Product }[] };
 }
 export interface LocalPick { answerId: string; postId: string; name: Lt; quote: Lt; translated: boolean; product: string; photo?: string }
 export interface Bundle { id: string; photo: string; pos?: string; title: Lt; unit: Lt; badges: Lt[]; items: string[]; note?: string }
@@ -52,6 +55,9 @@ interface RawProduct {
 interface RawCatalog { version?: number | string; generated_at?: string; products: RawProduct[] }
 interface Layout {
   photos: Record<string, string>; pos: Record<string, string>; book: Record<string, Lt>; best?: string[];
+  per?: Record<string, Lt>; tag?: string[];
+  alias?: Record<string, { of: string; title: Lt; unit?: Lt }>;
+  options?: Record<string, { head: Lt; ids: string[]; labels: Record<string, Lt> }>;
   /** short card titles (the catalogue's full titles stay in the partner page) */ titles?: Record<string, Lt>;
   /** Thai 'what's included' lines matching the catalogue's first two English lines */ incl_th?: Record<string, string[]>;
   /** a real, sourced saving shown as a badge (only Muay Thai on 5 Dec: Klook vs the stadium box office) */ saving?: Record<string, Lt>;
@@ -100,6 +106,8 @@ function toProduct(r: RawProduct, L: Layout): Product | null {
     price: { thb, approx: thb != null && r.price_approx === true, orig: str(r.price_original), src: str(r.source_url), checked: str(r.checked_at) },
     incl, badges, compare: cmp && NO_PCT(cmp.en) && NO_PCT(cmp.th) ? cmp : undefined,
     url, book: L.book[cat] || { en: 'Book', th: 'จอง' }, noCommission: /line\.me/.test(url),
+    per: L.per?.[r.id], tag: (L.tag || []).includes(str(r.partner)) ? str(r.partner) : undefined,
+    fine: /^non-refundable|^no cancellation/i.test(str(r.cancellation)) ? { en: 'Non-refundable', th: 'ไม่คืนเงิน' } : undefined,
   };
 }
 /** "Best price we found": the lowest confirmed price in a category that has at least two products in the catalogue */
@@ -121,6 +129,14 @@ export function buildCatalog(raw: RawCatalog, L: Layout = LAYOUT): Catalog {
   const products: Record<string, Product> = {};
   for (const r of raw.products) { const p = toProduct(r, L); if (p) products[p.id] = p; }
   bestBadges(Object.values(products), L.best || []);
+  for (const [id, a] of Object.entries(L.alias || {})) {   // the same product shown with another angle (e.g. "Friend visiting?" in Bangkok life)
+    const p = products[a.of]; if (p) products[id] = { ...p, id, title: a.title, unit: a.unit || p.unit, photo: L.photos[id] || p.photo, per: L.per?.[id] || p.per };
+  }
+  for (const [id, o] of Object.entries(L.options || {})) {
+    const p = products[id]; if (!p) continue;
+    const items = o.ids.map((x) => ({ label: o.labels[x] || products[x]?.title, p: products[x] })).filter((x) => okProduct(x.p, false) && x.label) as { label: Lt; p: Product }[];
+    if (items.length) p.opts = { head: o.head, items };
+  }
   for (const id of L.sets.visit.wallet) {   // "Book before you land" on the arrival essentials in the Visiting set
     const p = products[id]; if (p && L.sets.visit.landing.includes(p.category)) p.badges = [...p.badges, { en: 'Book before you land', th: 'จองก่อนบินถึง' }];
   }
