@@ -216,3 +216,10 @@ html.rv7 .at-tw.rv4-q .rva-vote.on::before { -webkit-mask: url("data:image/svg+x
 html.rv7 .at-tw.rv4-q .rva-ans { background: linear-gradient(135deg, #6d6cff, #e25aa8) !important; border: 0 !important; color: #fff !important; }
 
 .bv7-hint { margin: 8px 0 0; text-align: center; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .7); }
+html.rv7 .at-tw.rv4-q { padding: 14px 14px 10px !important; }
+html.rv7 .rv4-q::before { display: none !important; }
+html.rv7 .rv4-q .at-tw-q { margin-top: 6px !important; font: 500 15px/1.45 Inter, system-ui, sans-serif !important; letter-spacing: 0; }
+html.rv7 .rv4-q .rva-who .rva-meta { font-size: 13px !important; color: rgba(255, 255, 255, .62) !important; }
+html.rv7 .rv4-bub .t { font-size: 14px !important; }
+/* SPEC §1: never a live blur on scrolling content (pre-darkened photos instead) */
+html.rv7 .v8-screen *, html.rv7 .v8-screen { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
