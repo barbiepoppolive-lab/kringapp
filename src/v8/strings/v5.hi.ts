@@ -148,6 +148,7 @@ const T: Record<string, string> = {
     'LINE sign-in was cancelled. Try again, or use email.': 'LINE साइन-इन रद्द हो गया। फिर कोशिश करें, या ईमेल इस्तेमाल करें।',
     'That LINE sign-in link has expired. Tap Continue with LINE again.': 'LINE साइन-इन लिंक की समय-सीमा खत्म हो गई। फिर से "LINE से जारी रखें" दबाएँ।',
     'LINE sign-in didn’t work this time. Try again, or use email.': 'इस बार LINE साइन-इन नहीं हुआ। फिर कोशिश करें, या ईमेल इस्तेमाल करें।',
+    'Google sign-in didn’t work this time. Tap Continue with Google, or use email.': 'इस बार Google साइन-इन नहीं हुआ। Google से जारी रखें पर टैप करें, या ईमेल इस्तेमाल करें।',
     'This LINE is already used by another Kring account. One person, one account.': 'यह LINE पहले से किसी दूसरे Kring अकाउंट पर है। एक व्यक्ति, एक अकाउंट।',
     'This account already has a different LINE linked.': 'इस अकाउंट से पहले से कोई दूसरा LINE जुड़ा है।',
     '1 reward': '1 इनाम',

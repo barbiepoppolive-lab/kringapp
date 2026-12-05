@@ -182,7 +182,7 @@ import { ShareWinSheet, closesWhen, facebookShareUrl, shareWinHead, shareWinText
 import { kxMyInvites, kxBreakdown, kxGenderShown, kxMemberReels, kxReelPeople, kxTagPeople, type KxGridReel, type KxMemberReels, type KxTagPerson } from './v5Kx';
 import { kxRules, kxSetWebReels, kxWebReelsGet, type KxWebReels } from './v5Kx';
 import { facePassedHere, markFacePassed, skipClaimFace } from './faceSkip';
-import { lineShareUrl, lineOut, invitedByMember, liveSeen, markLiveSeen, oneTapShare, pickLiveReel, refCode, shareText, withRef, type ShareKind, type ShareResult } from './invite';
+import { lineShareUrl, lineOut, lineInviteUrl, invitedByMember, liveSeen, markLiveSeen, oneTapShare, pickLiveReel, refCode, shareText, withRef, type ShareKind, type ShareResult } from './invite';
 import { InviteHint } from './V5Invite';
 import { copyText } from './camGuard';
 import { PlacePage, PlacePickRow, PlaceSearchPage, rememberPlaces, SavedReelsPage, type PickedPlace } from './V5KxPlaces';
@@ -260,7 +260,8 @@ import { tcTx } from './travStrings';
 import { otpPending } from './V5Sheets';
 import { MeV2 } from './MeV2';
 import { JoinedMoment, markJoinFlow } from './onbFun';
-import { takeHiInviter, takeTotHi, takeTotPick, stashTotPick, totHiBody, TotTeaser, TwinInBar, TwinJoinSheet, type TotPublic } from './tot2';
+import { takeHiInviter, takeTotHi, takeTotPick, stashTotPick, totHiBody, TotTeaser, TwinInBar, TwinJoinSheet, twinJoinStash, type TotPublic } from './tot2';
+import { useGoogleOneTap } from './googleOneTap';
 import { VisitorMe } from './VisitorMe';
 import { tasksSet } from './V5Tasks';
 import { taskVote } from './v5Tasks';
@@ -4279,6 +4280,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); setTimeout(() => setTwinJoin(k), 260); };
   /** reveal (4 Dec): the visitor changes the pick inside the twin sheet */
   const totRepick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'repick', k); setTwinJoin(k); };
+  // signin-1tap-5dec (founder: ask at a happy moment): right after the This or That vote, once the pick sheet has settled, Google One Tap
+  // offers "Continue as …" (real browsers only; never in LINE / LIFF / Instagram). The sheet's own buttons stay. The same stash as its Join.
+  const twinV2 = !!totPub && (onb2.reveal || totPub.day.startsWith('bank')) ? { invite: ivInviter && !ivHost ? { name: ivInviter.name, photo: ivInviter.photo } : null } : null;
+  // a One Tap sign-in stays on this page (no redirect): once the session is there, the pick sheet makes way for the card sheet
+  useEffect(() => { if (v5Uid && twinJoin) setTwinJoin(null); }, [v5Uid]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useGoogleOneTap('tot', live && !signedIn && !!twinJoin && !!totPub, twinV2 || !totPub?.reveal ? 1200 : 2600,
+    () => { if (totPub && twinJoin) twinJoinStash(lang, totPub, twinJoin, twinV2); });
   const travGo = useJoinGo('traveller_join', 'pre', () => { setTravJoin(false); setSignInNotice(''); setSheet('signin'); });
   // T301-019: the ?person=<member id> deep link, once we know whether this is the live app and who is signed in
   useEffect(() => {
@@ -4676,7 +4684,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     openShareWin();
   }, [live, signedIn, v5Uid, !!v5Card, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
   // 30 Nov (founder): kringapp.com/rules → every rule opens its task in the app: /app/?go=reel|photo|ask|vote|tasks|invite|feed|weekly|conn|rising
-  const goOpenRef = useRef<HtwAct | null>((() => { try { const g = new URLSearchParams(location.search).get('go') || ''; return (['reel', 'photo', 'ask', 'vote', 'tasks', 'invite', 'feed', 'weekly', 'conn', 'rising'] as const).includes(g as never) ? g as HtwAct : null; } catch { return null; } })());
+  // signin-1tap-5dec: also read inside LIFF's ?liff.state= (liff.line.me/<id>?go=invite), in case the LIFF hop keeps the page
+  const goOpenRef = useRef<HtwAct | null>((() => { try { const q0 = new URLSearchParams(location.search); const st0 = q0.get('liff.state') || ''; const g = q0.get('go') || (st0 ? new URLSearchParams(decodeURIComponent(st0).replace(/^[^?]*\?/, '')).get('go') : '') || ''; return (['reel', 'photo', 'ask', 'vote', 'tasks', 'invite', 'feed', 'weekly', 'conn', 'rising'] as const).includes(g as never) ? g as HtwAct : null; } catch { return null; } })());
   useEffect(() => {
     if (!goOpenRef.current || !live || !signedIn || !v5Uid || !v5Card || adminViewActive()) return;
     const g = goOpenRef.current;
@@ -9093,7 +9102,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onPost={() => { setShareWin(false); requireSignInForAction(() => kxPostAt()); }}
             onClose={() => setShareWin(false)}
             onShare={() => { void shareNow(shareWinUrl(), shareWinText(shareLang)); }}
-            onLine={() => { const u = lineOut(shareWinUrl()); openOut(lineShareUrl(shareWinText(shareLang), u)); }}
+            onLine={() => { const u = lineOut(lineInviteUrl(shareWinUrl(), shareLang)); openOut(lineShareUrl(shareWinText(shareLang), u)); }}
             onFacebook={() => openOut(facebookShareUrl(shareWinUrl()))}
             onCopy={() => { void copyText(shareWinUrl()).then((ok) => showToast(ok ? L('Link copied') : shareWinUrl())).catch(() => showToast(shareWinUrl())); }}
             onReel={() => { if (shareWinReel) void kxShareReelId(shareWinReel); }}
@@ -9102,7 +9111,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {connInvite && live && v5Uid && (
           <ConnInviteSheet lang={lang} d={connMe} onClose={() => setConnInvite(false)}
             onShare={() => { void shareNow(shareWinUrl(), shareText(shareLang, 'invite')); }}
-            onLine={() => { const u = lineOut(shareWinUrl()); openOut(lineShareUrl(shareText(shareLang, 'invite'), u)); }}
+            onLine={() => { const u = lineOut(lineInviteUrl(shareWinUrl(), shareLang)); openOut(lineShareUrl(shareText(shareLang, 'invite'), u)); }}
             onFacebook={() => openOut(facebookShareUrl(shareWinUrl()))}
             onCopy={() => { void copyText(shareWinUrl()).then((ok) => showToast(ok ? L('Link copied') : shareWinUrl())).catch(() => showToast(shareWinUrl())); }}
             onReel={() => { if (shareWinReel) void kxShareReelId(shareWinReel); else { setConnInvite(false); requireSignInForAction(() => kxPostAt()); } }}

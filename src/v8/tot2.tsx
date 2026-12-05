@@ -304,6 +304,16 @@ const HI_INV = 'kr8_onb2_hi_inv';
 export function stashHiInviter(): void { try { localStorage.setItem(HI_INV, String(Date.now())); } catch { /* private */ } }
 export function takeHiInviter(): boolean { try { const t = Number(localStorage.getItem(HI_INV) || 0); localStorage.removeItem(HI_INV); return t > 0 && Date.now() - t < 6 * 3600_000; } catch { return false; } }
 
+/** signin-1tap-5dec: what the join sheet's own Join button stashes before sign-in (the inviter hello in v2, else the revealed face),
+ *  so a Google One Tap sign-in from the same sheet carries the same follow-up. Same rules as join() in TwinJoinSheet / TwinJoinV2. */
+export function twinJoinStash(lang: string, d: TotPublic, k: K, v2: { invite: { name: string; photo: string | null } | null } | null | undefined): void {
+  if (v2) { if (v2.invite) stashHiInviter(); return; }
+  const tw = (k === 'a' ? d.a_tw : d.b_tw) || [];
+  const rv = !!d.reveal && tw.length >= 3 && tw.some((x) => x.face && x.photo);
+  const face = rv ? tw.find((x) => x.face) : undefined;
+  if (face && face.k) stashTotHi({ k: face.k, name: firstName(face.name || ''), choice: totLab(lang, d, k) });
+}
+
 function TwinJoinV2(p: Parameters<typeof TwinJoinSheet>[0] & { v2: { invite: { name: string; photo: string | null } | null }; c: string; lineKey?: TotLine }) {
   const t = totTx(p.lang);
   const x = totV2Tx(p.lang);

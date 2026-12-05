@@ -12,6 +12,7 @@ import { inviteTx } from './V5InviteWelcome';
 import { JoinSteps, FunLine, funTx } from './onbFun';
 import { inAppJoin, inAppTx } from './onbJoin';
 import { onbOn } from './onbFlags';
+import { useGoogleOneTap } from './googleOneTap';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -147,6 +148,8 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       setBusy(false);
     }
   };
+  // signin-1tap-5dec: Google One Tap ("Continue as …") a moment after the join sheet opens; the Google button below stays as the fallback
+  useGoogleOneTap('join', step === 'email', 1500, undefined, (c) => setNotice(errText(c)));
   const google = () =>
     run(async () => {
       const r = await v5SignInGoogle();

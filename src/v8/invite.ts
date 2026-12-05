@@ -8,6 +8,7 @@
  * When the friend joins with the link and their first Reel is approved, both get +X Rings on the week's board (0109, rule changed in 0111_kr8_face_later.sql).
  */
 import { inAppBrowser } from './A2HS';
+import { appBase, liffUrl } from './lineEnv';
 
 export const INVITE_RINGS_DEFAULT = 10;
 const CODE_RE = /^k[0-9]{5,7}$/;
@@ -46,6 +47,22 @@ export function lineOut(url: string, ua: string = typeof navigator === 'undefine
     if (!/^https?:$/.test(u.protocol) || /(^|\.)line\.me$/i.test(u.hostname)) return url;
     u.searchParams.set('openExternalBrowser', '1');
     return u.toString();
+  } catch { return url; }
+}
+
+/** signin-1tap-5dec (founder): a Thai member sharing an INVITE into LINE sends https://liff.line.me/<LIFF_ID>?ref=<code>, so the friend
+ *  taps it in the LINE chat and Kring opens inside LINE already signed in (no password page). Only the plain invite link
+ *  (<app>/?ref=<member code>) is swapped: a link to something (a Reel, a profile, a place) stays a web link, other languages keep the
+ *  web link, and a build without VITE_LIFF_ID (liffUrl → '') keeps the kringapp.com link exactly as before. */
+export function lineInviteUrl(url: string, lang: string, liff: (ref: string) => string = (r) => liffUrl(r)): string {
+  if (lang !== 'th' || !url) return url;
+  try {
+    const u = new URL(url);
+    if (!/(^|\.)kringapp\.com$/i.test(u.hostname) && (typeof location === 'undefined' || u.origin !== location.origin)) return url;
+    if (u.pathname.replace(/\/?$/, '/') !== appBase() || u.hash) return url;
+    const ref = (u.searchParams.get('ref') || '').toLowerCase();
+    if (!CODE_RE.test(ref) || [...u.searchParams.keys()].some((k) => k !== 'ref')) return url;
+    return liff(ref) || url;
   } catch { return url; }
 }
 
@@ -139,8 +156,9 @@ export type ShareResult = ShareChannel | 'cancelled';
 
 /** ONE tap. Must be called straight from the tap (no awaits before it), so the phone allows the share sheet / copy. */
 export async function oneTapShare(p0: SharePayload, d: ShareDeps): Promise<ShareResult> {
-  const p = { ...p0, url: lineOut(p0.url, d.ua) };
   const ch = pickChannel(d.ua, typeof d.share === 'function');
+  // inside LINE the share goes to LINE's own picker: a Thai invite there becomes the liff.line.me link (lineInviteUrl)
+  const p = { ...p0, url: lineOut(ch === 'line' ? lineInviteUrl(p0.url, d.lang) : p0.url, d.ua) };
   const copied = d.copied || (isTh(d.lang) ? 'คัดลอกลิงก์แล้ว' : 'Link copied');
   if (ch === 'line') { d.open(lineShareUrl(p.text, p.url)); return 'line'; }
   if (ch === 'native' && d.share) {

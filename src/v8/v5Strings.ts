@@ -143,6 +143,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'LINE sign-in was cancelled. Try again, or use email.': 'ยกเลิกการเข้าสู่ระบบด้วย LINE แล้ว ลองอีกครั้ง หรือใช้อีเมล',
     'That LINE sign-in link has expired. Tap Continue with LINE again.': 'ลิงก์เข้าสู่ระบบด้วย LINE หมดอายุแล้ว แตะ "เข้าสู่ระบบด้วย LINE" อีกครั้ง',
     'LINE sign-in didn’t work this time. Try again, or use email.': 'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ ลองอีกครั้ง หรือใช้อีเมล',
+    'Google sign-in didn’t work this time. Tap Continue with Google, or use email.': 'เข้าใช้ด้วย Google ไม่สำเร็จ กด ดำเนินการต่อด้วย Google อีกครั้ง หรือใช้อีเมล',
     'This LINE is already used by another Kring account. One person, one account.': 'LINE นี้ใช้กับบัญชี กริ๊ง! อื่นอยู่แล้ว หนึ่งคน หนึ่งบัญชีนะ',
     'This account already has a different LINE linked.': 'บัญชีนี้เชื่อมกับ LINE อื่นอยู่แล้ว',
     '1 reward': 'รางวัล 1 ครั้ง',
@@ -995,6 +996,7 @@ export function v5ErrText(code: string, name = ''): [string, string?] {
     case 'LINE_OTHER': return ['This account already has a different LINE linked.'];
     case 'OTP_SEND': return ['We couldn’t send the email. Check the address and try again.'];
     case 'GOOGLE_OFF': return ['Google sign-in isn’t switched on yet. Use an email code for now.'];
+    case 'GOOGLE_1TAP': return ['Google sign-in didn’t work this time. Tap Continue with Google, or use email.'];
     case 'GHOST': return ['This account is paused. Please use your main Kring account.'];
     case 'PHOTO_NEEDED': return ['Add a photo where your face is clearly visible.'];   // 0070: a new card needs an uploaded photo
     case 'PHOTO_FACE': return ['Use a clear photo of your face 🙂'];   // 20 Nov: the server only takes a face-checked photo

@@ -148,6 +148,7 @@ const T: Record<string, string> = {
     'LINE sign-in was cancelled. Try again, or use email.': 'LINE 로그인이 취소됐어요. 다시 시도하거나 이메일을 사용하세요.',
     'That LINE sign-in link has expired. Tap Continue with LINE again.': 'LINE 로그인 링크가 만료됐어요. "LINE으로 계속하기"를 다시 누르세요.',
     'LINE sign-in didn’t work this time. Try again, or use email.': '이번에는 LINE 로그인이 되지 않았어요. 다시 시도하거나 이메일을 사용하세요.',
+    'Google sign-in didn’t work this time. Tap Continue with Google, or use email.': '이번에는 Google 로그인이 되지 않았어요. Google로 계속하기를 누르거나 이메일을 사용하세요.',
     'This LINE is already used by another Kring account. One person, one account.': '이 LINE은 이미 다른 Kring 계정에서 쓰고 있어요. 한 사람, 한 계정이에요.',
     'This account already has a different LINE linked.': '이 계정에는 이미 다른 LINE이 연결되어 있어요.',
     '1 reward': '보상 1개',
