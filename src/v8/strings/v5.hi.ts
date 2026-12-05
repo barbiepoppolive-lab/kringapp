@@ -572,6 +572,7 @@ const T: Record<string, string> = {
     "Feed": "फ़ीड",
     "Ask BKK": "BKK से पूछें",
     "Soi": "सोई",
+    "Visited your profile": "आपकी प्रोफ़ाइल देखी",
     "Block this person": "इस व्यक्ति को ब्लॉक करें",
     "Thanks · we’ll check it. You won’t see it again.": "धन्यवाद · हम इसे जाँचेंगे। यह आपको फिर नहीं दिखेगा।",
     "Ask": "पूछें",

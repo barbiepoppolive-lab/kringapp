@@ -616,6 +616,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Feed': 'ฟีด',
     'Ask BKK': 'ถาม BKK',
     'Soi': 'ซอย',
+    'Visited your profile': 'เข้ามาดูโปรไฟล์คุณ',
     'Block this person': 'บล็อกคนนี้',
     'Thanks · we’ll check it. You won’t see it again.': 'ขอบคุณ · เราจะตรวจสอบ คุณจะไม่เห็นโพสต์นี้อีก',
     'Ask': 'ถาม',

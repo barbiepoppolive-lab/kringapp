@@ -572,6 +572,7 @@ const T: Record<string, string> = {
     "Feed": "피드",
     "Ask BKK": "BKK에 묻기",
     "Soi": "소이",
+    "Visited your profile": "프로필을 방문했어요",
     "Block this person": "이 사람 차단",
     "Thanks · we’ll check it. You won’t see it again.": "감사합니다 · 확인할게요. 다시 보이지 않아요.",
     "Ask": "질문하기",

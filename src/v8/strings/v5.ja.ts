@@ -572,6 +572,7 @@ const T: Record<string, string> = {
     "Feed": "フィード",
     "Ask BKK": "BKKに聞く",
     "Soi": "ソイ",
+    "Visited your profile": "プロフィールを見に来た人",
     "Block this person": "この人をブロック",
     "Thanks · we’ll check it. You won’t see it again.": "ありがとうございます · 確認します。今後は表示されません。",
     "Ask": "質問する",

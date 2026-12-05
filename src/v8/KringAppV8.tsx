@@ -201,6 +201,7 @@ import { restoredTab, rememberTab } from './tabMemory';
 import { AskSwitch, type FeedMode } from './V5AskSwitch';
 import { railSet, reloadRv7, RV7_HOW, rv7On, rvPreviewWanted, useRv7 } from './revamp7';
 import { V7Soi } from './V7Soi';
+import { recordProfileView, V7Visitors } from './V7Visitors';
 import { createAskApi, type AskPerson } from './askThai';
 import { lazyPart, prefetchParts } from './lazyPart';
 import { PrizeBanner } from './V5PrizeBanner';
@@ -4091,6 +4092,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       setGoOtherReels(null);
       kxMemberReels(id).then(setGoOtherReels).catch(() => setGoOtherReels({ user_id: id, mine: false, best: null, reels: [] }));
       setSheet('profile');
+      if (rv7On() && live && signedIn && v5Card && v5Uid && id !== v5Uid) recordProfileView(id);   // revamp 7 Dec: once per open, never my own card
       void signPosters(p.reels.map((r) => r.poster_path));
       void rankOf(id).then(setOtherRank);
     } catch (e) {
@@ -5397,6 +5399,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         ) : null}
         {fhOpen && fhT ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(fhT.name)} photo={fhT.photo} body={fhText ?? fhBody(fhT.name)} onBody={fhText === null ? undefined : setFhText} verified={!unvRef.current} aws={fhAws} busy={fhBusy} onGo={goFirstHello} onLater={() => setFhOpen(false)} v2={fhV2} /> : null}
         {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} v2={onb2.face ? { aws: fhAws } : null} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
+        {/* revamp 7 Dec: Who visited your profile (Me, bottom-right above the tabs; hidden with 0 visitors in 7 days) */}
+        {rv7 && live && signedIn && v5Card && v5Uid && tab === 'me' && !sheet && !goPlayer && !adminView ? (
+          <V7Visitors lang={lang} uid={v5Uid} onPerson={(id) => void openProfile(id)}
+            onHi={(v) => { if (v.id) openSayHi(v.name, v.photo || initialAvatar(v.name), L('Visited your profile'), v.id); }} />
+        ) : null}
         {(tab === 'feed' || tab === 'people') && !sheet && !goPlayer && (
           <button
             type="button"

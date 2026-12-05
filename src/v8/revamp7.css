@@ -244,3 +244,28 @@ html.rv7 .v8-screen *, html.rv7 .v8-screen { -webkit-backdrop-filter: none !impo
 .soi-read span { display: block; max-width: 30ch; margin: 0 auto; }
 html.rv7 .at-tw.rv4-q .rva-vote, html.rv7 .at-tw.rv4-q .rva-cnt, html.rv7 .at-tw.rv4-q .rva-share { min-height: 44px; min-width: 44px; box-sizing: border-box; justify-content: center; }
 html.rv7 .at-tw.rv4-q .rva-ans { min-height: 44px; box-sizing: border-box; }
+
+/* ───────── Who visited your profile (Me) ───────── */
+.pv7-btn { all: unset; box-sizing: border-box; cursor: pointer; position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); z-index: 55; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; background: linear-gradient(135deg, #6d6cff, #e25aa8); box-shadow: 0 8px 22px rgba(0, 0, 0, .45); -webkit-tap-highlight-color: transparent; }
+.pv7-btn svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pv7-btn:active { opacity: .8; }
+.pv7-n { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: #e25aa8; color: #fff;
+  font: 800 11px/19px Inter, system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #0c0d16; }
+.pv7-layer { position: fixed; inset: 0; z-index: 9000; color: #fff; font: 15px/1.45 Inter, system-ui, sans-serif; }
+.pv7-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+.pv7-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 640px; margin: 0 auto; max-height: 78vh; overflow-y: auto; box-sizing: border-box; background: #161722;
+  border-radius: 24px 24px 0 0; padding: 22px 18px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 60px rgba(0, 0, 0, .5); --rv-o: calc(100% - 38px); transform-origin: calc(100% - 38px) 100%; }
+.pv7-sheet h3 { margin: 0 0 12px; font-size: 20px; }
+.pv7-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.pv7-who { all: unset; cursor: pointer; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.pv7-who[disabled] { cursor: default; }
+.pv7-av { width: 44px; height: 44px; border-radius: 50%; flex: none; background: #3a3350 center/cover; display: grid; place-items: center; font-weight: 800; }
+.pv7-av.none { background: #262842; color: rgba(255, 255, 255, .7); }
+.pv7-nm { min-width: 0; } .pv7-nm b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pv7-nm small { color: rgba(255, 255, 255, .62); font-size: 13px; }
+.pv7-hi { all: unset; cursor: pointer; flex: none; padding: 10px 16px; border-radius: 999px; background: linear-gradient(135deg, #6d6cff, #e25aa8); font-weight: 800; font-size: 14px; }
+.pv7-hi:active { opacity: .8; }
+.pv7-note { margin: 14px 0 0; text-align: center; color: rgba(255, 255, 255, .5); font-size: 12px; }
+@keyframes pv7grow { from { opacity: 0; transform: scale(.35); } }
+.pv7-sheet.rv7-grow { animation: pv7grow .32s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .pv7-sheet.rv7-grow { animation: none; } }

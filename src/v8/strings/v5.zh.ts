@@ -572,6 +572,7 @@ const T: Record<string, string> = {
     "Feed": "动态",
     "Ask BKK": "问 BKK",
     "Soi": "巷子",
+    "Visited your profile": "访问了你的主页",
     "Block this person": "屏蔽此人",
     "Thanks · we’ll check it. You won’t see it again.": "谢谢 · 我们会核查。你不会再看到它。",
     "Ask": "提问",

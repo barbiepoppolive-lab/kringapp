@@ -1,0 +1,101 @@
+/**
+ * Revamp 7 Dec (founder, 6 Dec): "Who visited your profile" in Me, behind the revamp_7dec switch.
+ * A 44 px round gradient button bottom-right (above the tabs) with an eye and a pink count of NEW visitors; hidden with 0 visitors in
+ * 7 days. Tap → a sheet that grows from the button: "Visited you this week" (photo, name, "2 visits", Say hi through the app's own
+ * hello flow and face gate). Viewers without a face check show as "Someone new" with no photo. Opening the sheet marks them seen.
+ * Every call answers null when its RPC is missing (before the migration) → the button simply never shows.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { isMissingRpc } from './revamp7';
+import { v5Client } from './v5Live';
+
+/** RPC names (API.md, profile visitors) */
+export const PV_RPC = { record: 'kr8_profile_view', list: 'kr8_my_profile_visitors', seen: 'kr8_profile_visitors_seen' } as const;
+
+export interface PVisitor { id: string | null; name: string; photo: string | null; verified: boolean; visits: number; last_at: string | null; isNew: boolean }
+export interface PVisitors { total: number; fresh: number; items: PVisitor[] }
+
+async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | null> {
+  try {
+    const c = await v5Client();
+    const r = await c.rpc(fn, args);
+    if (r.error) return null;
+    const d = r.data as T;
+    if (d && typeof d === 'object' && (d as { on?: unknown }).on === false) return null;
+    return d ?? null;
+  } catch (e) { void isMissingRpc(e); return null; }
+}
+
+/** server answer (any reasonable shape) → visitors; unverified viewers lose name and photo */
+export function normVisitors(raw: unknown): PVisitors | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  const list = (Array.isArray(raw) ? raw : Array.isArray(o.items) ? o.items : Array.isArray(o.visitors) ? o.visitors : []) as Record<string, unknown>[];
+  const items: PVisitor[] = list.map((v) => {
+    const verified = v.verified !== false && v.unverified !== true;
+    return {
+      id: verified ? String(v.id ?? v.user_id ?? v.viewer_id ?? '') || null : null,
+      name: verified ? String(v.name ?? v.first_name ?? '') : '',
+      photo: verified ? ((v.photo as string) || null) : null,
+      verified,
+      visits: Math.max(1, Number(v.visits ?? v.views ?? v.n ?? 1) || 1),
+      last_at: (v.last_at as string) || (v.at as string) || null,
+      isNew: v.new === true || v.is_new === true || v.unseen === true,
+    };
+  });
+  const fresh = typeof o.new === 'number' ? o.new : typeof o.unseen === 'number' ? o.unseen : items.filter((x) => x.isNew).length;
+  const total = typeof o.total === 'number' ? o.total : items.length;
+  return { total, fresh: Math.max(0, fresh), items };
+}
+
+/** once per profile open (never for your own card; the app checks that before calling) */
+export const recordProfileView = (user: string) => { void rpc(PV_RPC.record, { p_user: user }); };
+
+const TX = {
+  en: { btn: 'Who visited your profile', h: 'Visited you this week', visits: (n: number) => (n === 1 ? '1 visit' : `${n} visits`), hi: 'Say hi', someone: 'Someone new',
+    note: 'Members can see who visited their card in the last 7 days', close: 'Close' },
+  th: { btn: 'ใครเข้ามาดูโปรไฟล์คุณ', h: 'เข้ามาดูคุณสัปดาห์นี้', visits: (n: number) => `ดู ${n} ครั้ง`, hi: 'ทักทาย', someone: 'คนใหม่',
+    note: 'สมาชิกจะเห็นว่าใครเข้ามาดูการ์ดในช่วง 7 วันที่ผ่านมา', close: 'ปิด' },
+};
+
+const Eye = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></svg>;
+
+export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisitor) => void; onPerson: (id: string) => void }) {
+  const t = props.lang === 'th' ? TX.th : TX.en;
+  const [d, setD] = useState<PVisitors | null>(null);
+  const [open, setOpen] = useState(false);
+  const load = useCallback(() => { void rpc<unknown>(PV_RPC.list).then((r) => setD(normVisitors(r))); }, []);
+  useEffect(() => { load(); const f = () => { if (document.visibilityState === 'visible') load(); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, [load, props.uid]);
+  if (!d || d.items.length === 0) return null;
+  const show = () => {
+    setOpen(true);
+    if (d.fresh > 0) { void rpc(PV_RPC.seen); setD({ ...d, fresh: 0, items: d.items.map((x) => ({ ...x, isNew: false })) }); }
+  };
+  return (
+    <>
+      <button type="button" className="pv7-btn" id="meVisitors" aria-label={`${t.btn}${d.fresh ? ` (${d.fresh})` : ''}`} onClick={show}>
+        <Eye />{d.fresh > 0 ? <span className="pv7-n">{d.fresh > 9 ? '9+' : d.fresh}</span> : null}
+      </button>
+      {open ? createPortal(
+        <div className="pv7-layer" lang={props.lang === 'th' ? 'th' : 'en'}>
+          <div className="pv7-shade" onClick={() => setOpen(false)} />
+          <div className="pv7-sheet rv7-grow" id="meVisitorsSheet" role="dialog" aria-label={t.h}>
+            <h3>{t.h}</h3>
+            <div className="pv7-list">
+              {d.items.map((v, i) => (
+                <div className="pv7-row" key={(v.id || 'x') + i} data-verified={v.verified ? '1' : '0'}>
+                  <button type="button" className="pv7-who" disabled={!v.id} onClick={() => { if (v.id) { setOpen(false); props.onPerson(v.id); } }}>
+                    <span className={`pv7-av${v.photo ? '' : ' none'}`} style={v.photo ? { backgroundImage: `url('${v.photo}')` } : undefined}>{v.photo ? '' : v.verified ? (v.name || '?').charAt(0).toUpperCase() : '?'}</span>
+                    <span className="pv7-nm"><b>{v.verified ? v.name : t.someone}</b><small>{t.visits(v.visits)}</small></span>
+                  </button>
+                  {v.verified && v.id ? <button type="button" className="pv7-hi" onClick={() => { setOpen(false); props.onHi(v); }}>{t.hi}</button> : null}
+                </div>
+              ))}
+            </div>
+            <p className="pv7-note">{t.note}</p>
+          </div>
+        </div>, document.body) : null}
+    </>
+  );
+}
