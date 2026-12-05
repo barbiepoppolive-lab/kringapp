@@ -238,6 +238,8 @@ html.rv7 .v8-screen *, html.rv7 .v8-screen { -webkit-backdrop-filter: none !impo
 .soi-row.x { justify-content: center; margin-top: 8px; border-radius: 14px; background: rgba(255, 255, 255, .08); color: #fff; }
 .soi-row:active { opacity: .7; }
 .soi-read { min-height: 44vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.soi-read > b, .soi-read > span { background: rgba(10, 10, 18, .62); padding: 4px 12px; border-radius: 12px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.soi-read > b { margin-bottom: 6px; }
 .soi-read .soi-pill { margin-top: 16px; }
 .soi-read span { display: block; max-width: 30ch; margin: 0 auto; }
 html.rv7 .at-tw.rv4-q .rva-vote, html.rv7 .at-tw.rv4-q .rva-cnt, html.rv7 .at-tw.rv4-q .rva-share { min-height: 44px; min-width: 44px; box-sizing: border-box; justify-content: center; }
