@@ -88,7 +88,7 @@ export function V7Soi(p: SoiProps) {
   const t = rv7Tx(p.lang); const th = p.lang === 'th';
   const member = p.who === 'member';
   const ids = member ? ['luck', 'thread', 'qs'] : ['thread', 'qs'];
-  const [sec, setSec] = useRail('soi', p.uid, ids, member ? 'luck' : 'thread');
+  const [sec, setSec] = useRail('soi', p.uid, ids, member ? 'luck' : p.who === 'out' ? 'qs' : 'thread');   // signed out: Questions first (it has public content)
   useEffect(() => { if (p.open && ids.includes(p.open)) setSec(p.open); }, [p.open]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [luck, setLuck] = useState<A.LuckToday | null | undefined>(undefined);
   const [feed, setFeed] = useState<A.SoiItem[] | null | undefined>(undefined);
@@ -103,7 +103,7 @@ export function V7Soi(p: SoiProps) {
 
   const loadLuck = useCallback(() => { if (p.who !== 'out') void A.luckToday().then(setLuck); else setLuck(null); }, [p.who]);   // visitors get the day colour + prompt (no card fields)
   const loadFeed = useCallback(() => { void A.soiFeed().then((d) => setFeed(d ? d.items || [] : null)); }, []);
-  const loadQs = useCallback(() => { void A.soiQuestions().then((d) => setQs(d ? d.items || [] : null)); }, []);
+  const loadQs = useCallback(() => { if (p.who === 'out') void A.publicQuestions().then(setQs); else void A.soiQuestions().then((d) => setQs(d ? d.items || [] : null)); }, [p.who]);
   useEffect(() => { loadLuck(); loadFeed(); loadQs(); }, [p.who, p.uid]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const day = luck?.day || bkkDay();
@@ -242,9 +242,9 @@ export function V7Soi(p: SoiProps) {
     );
     if (s === 'thread') return (
       <div className="soi-pad">
-        {luck && (member || luck.prompt_en || luck.colour) ? (
+        {(luck && (member || luck.prompt_en || luck.colour)) || p.who === 'out' ? (
           <div className="soi-pin"><span className="soi-psw" style={{ background: colourHex }} /><span><small>{dayLong(day, p.lang)} · {th ? colourWord : capWord(colourWord)}</small><b>{pinPrompt}</b></span>
-            {member && flipped ? <em>{posted || luck.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1)}</em> : null}</div>
+            {member && flipped ? <em>{posted || luck?.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1)}</em> : null}</div>
         ) : null}
         {member ? (
           <div className="soi-comp"><Av a={{ name: p.myName, photo: p.myPhoto }} /><button type="button" className="soi-ph" onClick={() => openComposer('post')}>{t('whatColour', colourWord)}</button>
