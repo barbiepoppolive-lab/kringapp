@@ -4,18 +4,24 @@
  * db/revamp_go.sql at 22:30 IST Sun 6 Dec (= 00:00 Mon 7 Dec Bangkok). Until then the app looks and works exactly as before.
  *
  * Where the switch is read (first match wins):
- *  1. ?rv7=1 / ?rv7=0 in the address (team test only, kept for this tab)
- *  2. live rules: revamp_7dec = 1, or revamp_7dec_qa = 1 for a test member whose kr8_rv_rules() answers on:true
- *  3. the last live answer kept on this phone (so the second visit paints at once); else off
+ *  1. ?rv7=0 in the address forces it off for this tab (anyone); ?rv7=1 forces it on, but only off kringapp.com (local QA)
+ *  2. live rules: revamp_7dec = 1
+ *  3. founder preview: ?rv=preview + the signed-in account passes the app's admin check (kr8_admin_view_ok) → on for that tab
+ *     even while revamp_7dec = 0; everyone else sees nothing new (never cached on the phone)
+ *  4. the last live answer kept on this phone (so the second visit paints at once); else off
  * Pure helpers for the new screens live here too (tested in revamp7.test.ts).
  */
 import { useEffect, useState } from 'react';
 import { kxRules } from './v5Kx';
 import { withTimeout } from './camGuard';
+import { v5AdminViewOk } from './v5Live';
 
 export const RV7_KEY = 'revamp_7dec';
 const CACHE = 'kr8_rv7';
 const TAB = 'kr8_rv7_tab';
+const PREVIEW = 'kr8_rv_preview';
+/** ?rv=preview was opened in this tab (the admin check still decides) */
+export const rvPreviewWanted = (): boolean => { try { return ss()?.getItem(PREVIEW) === '1'; } catch { return false; } };
 const ss = () => { try { return sessionStorage; } catch { return null; } };
 const ls = () => { try { return localStorage; } catch { return null; } };
 
@@ -31,10 +37,14 @@ export const rv7FromRules = (r: Record<string, unknown> | null | undefined): boo
 function forced(): boolean | null {
   try {
     if (typeof location !== 'undefined') {
-      const q = new URLSearchParams(location.search).get('rv7');
+      const u = new URLSearchParams(location.search);
+      const q = u.get('rv7');
       if (q !== null) ss()?.setItem(TAB, q);
+      if (u.get('rv') === 'preview') ss()?.setItem(PREVIEW, '1');
     }
-    return parseRv7(ss()?.getItem(TAB));
+    const f = parseRv7(ss()?.getItem(TAB));
+    if (f === true && typeof location !== 'undefined' && /(^|\.)kringapp\.com$/i.test(location.hostname)) return null;   // never forced on for real members
+    return f;
   } catch { return null; }
 }
 function cached(): boolean { try { return ls()?.getItem(CACHE) === '1'; } catch { return false; } }
@@ -54,11 +64,12 @@ export function loadRv7(ms = 2500): Promise<boolean> {
   const f = forced();
   if (f !== null) { now = f; apply(f); return Promise.resolve(f); }
   if (!live) {
-    live = withTimeout(kxRules(), ms).then((r) => rv7FromRules(r as Record<string, unknown>), () => cached()).then((x) => {
-      now = x; apply(x);
+    live = withTimeout(kxRules(), ms).then((r) => rv7FromRules(r as Record<string, unknown>), () => cached()).then(async (x) => {
       try { ls()?.setItem(CACHE, x ? '1' : '0'); } catch { /* private */ }
-      subs.forEach((fn) => fn(x));
-      return x;
+      const y = x || (rvPreviewWanted() && await withTimeout(v5AdminViewOk(), 4000).catch(() => false) === true);
+      now = y; apply(y);
+      subs.forEach((fn) => fn(y));
+      return y;
     });
   }
   return live;

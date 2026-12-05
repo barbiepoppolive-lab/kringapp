@@ -199,7 +199,7 @@ import { FaceIntroSheet, LockIc, UnvMeLine, openInviteLine, unvLikeShown, unvLik
 import { startOpenBeacon } from './openBeacon';
 import { restoredTab, rememberTab } from './tabMemory';
 import { AskSwitch, type FeedMode } from './V5AskSwitch';
-import { rv7On, useRv7 } from './revamp7';
+import { reloadRv7, rv7On, rvPreviewWanted, useRv7 } from './revamp7';
 import { V7Soi } from './V7Soi';
 import { createAskApi, type AskPerson } from './askThai';
 import { lazyPart, prefetchParts } from './lazyPart';
@@ -1618,6 +1618,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     gate: (why) => { if (!faceGateRef.current) return false; try { window.dispatchEvent(new CustomEvent('kr8-verify-first', { detail: why || 'answer' })); } catch { /* ignore */ } return true; },
     base: ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.BASE_URL) || '/' }), [live, isDemo]);
   const [v5Uid, setV5Uid] = useState<string>('');
+  // founder preview (?rv=preview + admin): the admin check needs the session, so read again once signed in
+  useEffect(() => { if (v5Uid && rvPreviewWanted() && !rv7On()) void reloadRv7(); }, [v5Uid]);   // eslint-disable-line react-hooks/exhaustive-deps
   const inboxUidRef = useRef('');
   inboxUidRef.current = v5Uid;
   // 5 Dec (iPhone QA #4 / Android QA #2, #3): a sign-in is stored on this phone → Me waits (grey shapes) for the session instead of

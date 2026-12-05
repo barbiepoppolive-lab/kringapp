@@ -14,7 +14,7 @@ const I = {
 
 /** [key, Thai title, English title, Thai line, English line, short Thai, short English] */
 export const PERKS: readonly (readonly [keyof typeof I, string, string, string, string, string, string])[] = [
-  ['seen', 'ให้คนเห็น', 'Be seen', 'นักท่องเที่ยวและคนไทย เห็นที่ของคุณบนฟีด', 'Travellers and locals see your Bangkok spots in the feed', 'คนเห็น', 'Be seen'],
+  ['seen', 'ให้คนเห็น', 'Be seen', 'นักท่องเที่ยวและคนไทยเห็นที่ของคุณบนฟีด', 'Travellers and locals see your Bangkok spots in the feed', 'คนเห็น', 'Be seen'],
   ['grow', 'ฟอลโลว์เพิ่ม', 'Grow your following', 'IG และ TikTok อยู่บนโปรไฟล์ แตะเดียวถึง', 'Your IG and TikTok are on your profile, one tap away', 'ฟอลโลว์เพิ่ม', 'Followers'],
   ['badge', 'ป้ายโลคอล + เลเวล', 'Kring Local badge', 'เลเวลขึ้นเมื่อคุณโพสต์', 'Levels that rise as you post', 'ป้ายโลคอล', 'Badge'],
   ['featured', 'ได้ขึ้นโชว์', 'Featured', 'รีลเด่นได้ลง IG กริ๊ง! และเว็บไซต์', 'The best Reels get reposted on Kring’s Instagram and the website', 'ได้ลง IG', 'Featured'],

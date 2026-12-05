@@ -103,6 +103,7 @@ export function V7Soi(p: SoiProps) {
   const [qs, setQs] = useState<A.SoiQ[] | null | undefined>(undefined);
   const [flipping, setFlipping] = useState(false);
   const [sheet, setSheet] = useState<null | 'post' | 'ask' | 'signin'>(null);
+  const [why, setWhy] = useState<'ask' | 'heart'>('ask');
   const [text, setText] = useState(''); const [photo, setPhoto] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const after = useRef<null | (() => void)>(null);
   const go = useJoinGo('soi_visitor', 'ask', () => { setSheet(null); p.onJoin(); });
@@ -132,7 +133,7 @@ export function V7Soi(p: SoiProps) {
       .finally(() => setFlipping(false));
   };
 
-  const needSignIn = (then: () => void) => { if (p.who === 'out') { after.current = then; setSheet('signin'); return true; } return false; };
+  const needSignIn = (then: () => void, w: 'ask' | 'heart' = 'heart') => { if (p.who === 'out') { after.current = then; setWhy(w); setSheet('signin'); return true; } return false; };
   const heart = (it: A.SoiItem) => {
     if (needSignIn(() => undefined)) return;
     const on = !it.liked;
@@ -154,7 +155,7 @@ export function V7Soi(p: SoiProps) {
     A.backAnswer(a.id, on).then((n) => { if (typeof n === 'number') set(on, n); }).catch(() => { set(a.backed, a.backs); p.toast(t('tryAgain')); });
   };
   const openComposer = (k: 'post' | 'ask') => {
-    if (k === 'ask' && p.who === 'out') { after.current = () => openComposer('ask'); setSheet('signin'); return; }
+    if (k === 'ask' && p.who === 'out') { after.current = () => openComposer('ask'); setWhy('ask'); setSheet('signin'); return; }
     if (k === 'post' && !member) { p.toast(t('membersOnly')); return; }
     if (k === 'post' && !p.verified) { p.toast(t('verifyFirst')); p.onVerify(); return; }
     setText(''); setPhoto(null); setSheet(k);
@@ -231,7 +232,7 @@ export function V7Soi(p: SoiProps) {
         ) : null}
         {feed === undefined ? <div className="soi-skel" /> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
           <Post key={it.id} it={it} t={t} lang={p.lang} onHeart={() => heart(it)} onRep={() => (p.who === 'out' ? needSignIn(() => undefined) : p.onComments(it.id))}
-            onShare={() => p.onShare(it.body)} />
+            onShare={() => { if (!needSignIn(() => undefined)) p.onShare(it.body); }} />
         ))}
         {feed && feed.length ? <div className="soi-end">{t('caughtUp')}</div> : null}
       </div>
@@ -257,8 +258,8 @@ export function V7Soi(p: SoiProps) {
       <RailStage cur={sec} render={render} railId="soiRail" cls="soi-stage" />
       {sheet ? <div className="soi-shade" onClick={() => setSheet(null)} /> : null}
       {sheet === 'signin' ? (
-        <div className="soi-sheet" id="soiSignin" role="dialog" aria-label={t('askNoJoinH')}>
-          <h3>{t('askNoJoinH')}</h3><p>{t('askNoJoinP')}</p>
+        <div className="soi-sheet" id="soiSignin" role="dialog" aria-label={why === 'ask' ? t('askNoJoinH') : t('heartNoJoinH')}>
+          <h3>{why === 'ask' ? t('askNoJoinH') : t('heartNoJoinH')}</h3><p>{why === 'ask' ? t('askNoJoinP') : t('heartNoJoinP')}</p>
           {go.lineOn ? <button type="button" className="soi-btn line" id="soiLine" disabled={go.busy} onClick={() => { p.onVisitorGo(); void go.go('line'); }}>{t('line')}</button> : null}
           {go.goog || !go.lineOn ? <button type="button" className="soi-btn goog" id="soiGoogle" disabled={go.busy} onClick={() => { p.onVisitorGo(); void go.go('google'); }}>{t('google')}</button> : null}
         </div>
