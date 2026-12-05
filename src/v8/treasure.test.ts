@@ -125,3 +125,19 @@ describe('Treasure 3D: catalogue-driven cards with real prices', async () => {
     expect(defaultMode({ isTraveller: false, signedIn: false, th: false })).toBe('visit');
   });
 });
+
+describe('Treasure: TAGTHAi lead (founder 5 Dec 08:02 IST)', async () => {
+  const { BUILT, walletOf } = await import('./treasureData');
+  it('the TAGTHAi Bangkok Pass is the card right after First 24 hours, with a partner tag and 3-day / 24-hour choices', () => {
+    const w = walletOf(BUILT, 'visit');
+    expect(w[0].id).toBe('first24'); expect(w[1].id).toBe('pass-tagthai'); expect(w[1].tag).toBe('TAGTHAi');
+    expect(w[1].opts?.items.map((x) => x.p.id)).toEqual(['pass-tagthai', 'pass-tagthai-premium']);
+    for (const x of w[1].opts!.items) expect(x.p.url).toMatch(/^https:\/\/www\.tagthai\.com\/pass\/[a-z-]+\?affid=kringbkk&/);
+    expect(w[1].per?.en).toBe(`≈ ฿${Math.round(w[1].price.thb! / 5)} a place`);
+  });
+  it('Pattaya ride offers the Pattaya Pass; Bangkok life has the friend-visiting pass', () => {
+    expect(BUILT.products['transfer-bkk-pattaya'].opts?.items[0].p.id).toBe('pass-tagthai-pattaya');
+    const life = walletOf(BUILT, 'life');
+    expect(life.find((x) => x.id === 'pass-tagthai-friend')?.tag).toBe('TAGTHAi');
+  });
+});

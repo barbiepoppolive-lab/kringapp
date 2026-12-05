@@ -981,12 +981,11 @@
    "price_thb": 2617,
    "price_approx": true,
    "price_original": "US$76.85",
-   "price_note_en": "per pass · 72 h once activated",
-   "price_note_th": "ต่อใบ · ใช้ได้ 72 ชม. หลังเปิดใช้",
+   "price_note_en": "per pass · pick 5 · 72 h after you start",
+   "price_note_th": "ต่อใบ · เลือก 5 ที่ · ใช้ได้ 72 ชม. หลังเปิดใช้",
    "includes": [
-    "Choose 5 of 76 benefits at 33 places",
-    "e.g. Mahanakhon SkyWalk, Wat Arun with Thai costume, Ancient City",
-    "Valid 365 days before activation"
+    "Pick 5 of 30+ places in 3 days; start any time within a year",
+    "SkyWalk, Wat Arun with Thai costume, Ancient City, MuvMi rides, Thai massage"
    ],
    "duration": "3 days",
    "cancellation": "Non-refundable",
@@ -1448,6 +1447,58 @@
    "photo_page": "https://megatix.in.th/events/attack-on-titan-the-musical-may2027",
    "photo_og": "https://media.megatix.com.au/e/78377/Ws41xYRJO0k5tSBwrqqVn4FUnze9J3l5vFysQF9k.jpg",
    "app_photo": null
+  },
+  {
+   "id": "pass-tagthai-premium",
+   "audience": "traveller",
+   "partner": "TAGTHAi",
+   "category": "pass",
+   "title_en": "Bangkok Premium Pass, 24 hours",
+   "title_th": "บัตรเที่ยวกรุงเทพฯ พรีเมียม 24 ชม.",
+   "pitch_en": "One day, one QR code: SkyWalk, Grand Palace, Muay Thai at Rajadamnern, onsen and more.",
+   "pitch_th": "วันเดียว QR เดียว: สกายวอล์ก วัดพระแก้ว มวยไทยราชดำเนิน ออนเซ็น และอื่น ๆ",
+   "price_thb": 3394,
+   "price_approx": true,
+   "price_original": "US$99.66",
+   "price_note_en": "per pass · 24 h after you start",
+   "price_note_th": "ต่อใบ · ใช้ได้ 24 ชม. หลังเปิดใช้",
+   "includes": [
+    "48 benefits, one use per place, within 24 hours",
+    "SkyWalk, Grand Palace, Rajadamnern Muay Thai, Panpuri onsen, VIP airport taxi"
+   ],
+   "cancellation": "Non-refundable",
+   "rating": null,
+   "checked_at": "2026-12-05",
+   "source_url": "https://tagthai.com/pass/bangkok-premium-pass",
+   "affiliate_url": "https://www.tagthai.com/pass/bangkok-premium-pass?affid=kringbkk&utm_campaign=kringbkk&utm_medium=affiliate&utm_source=kringbkk&utmid=54&utm_content=Kring-deals",
+   "affiliate_short": null,
+   "app_photo": "media/trip/tagthai-t-skywalk.webp"
+  },
+  {
+   "id": "pass-tagthai-pattaya",
+   "audience": "traveller",
+   "partner": "TAGTHAi",
+   "category": "pass",
+   "title_en": "Pattaya Pass, 5 places",
+   "title_th": "บัตรเที่ยวพัทยา 5 ที่",
+   "pitch_en": "Sanctuary of Truth, the dolphin show, Colosseum show and more, 5 places in 3 days.",
+   "pitch_th": "ปราสาทสัจธรรม โชว์โลมา โคลอสเซียมโชว์ และอื่น ๆ 5 ที่ใน 3 วัน",
+   "price_thb": 2640,
+   "price_approx": true,
+   "price_original": "US$77.53",
+   "price_note_en": "per pass · pick 5 · 72 h after you start",
+   "price_note_th": "ต่อใบ · เลือก 5 ที่ · ใช้ได้ 72 ชม. หลังเปิดใช้",
+   "includes": [
+    "Pick 5 of 21+ places in 3 days",
+    "Sanctuary of Truth, Dolphinarium, Colosseum Show, Kanenoyu hot-stone spa"
+   ],
+   "cancellation": "Non-refundable",
+   "rating": null,
+   "checked_at": "2026-12-05",
+   "source_url": "https://www.tagthai.com/pass/pattaya-day-pass",
+   "affiliate_url": "https://www.tagthai.com/pass/pattaya-day-pass?affid=kringbkk&utm_campaign=kringbkk&utm_medium=affiliate&utm_source=kringbkk&utmid=54&utm_content=Kring-deals",
+   "affiliate_short": null,
+   "app_photo": "media/trip/deal-pattaya.webp"
   }
  ]
 }

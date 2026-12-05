@@ -19,7 +19,8 @@
   "pass-tagthai": "media/trip/tagthai-hero.webp",
   "bags-radical": "media/trip/radicalstorage.webp",
   "cruise-meridian": "media/trip/klook.webp",
-  "onsen-letsrelax": "media/trip/deal-spa.webp"
+  "onsen-letsrelax": "media/trip/deal-spa.webp",
+  "pass-tagthai-friend": "media/trip/tagthai-hero.webp"
  },
  "pos": {
   "esim-saily-7d": "50% 30%",
@@ -37,10 +38,10 @@
     "th": "ของจำเป็นสำหรับทริป"
    },
    "wallet": [
+    "pass-tagthai",
     "esim-saily-7d",
     "transfer-bkk-city-klook",
-    "transfer-bkk-pattaya",
-    "transfer-bkk-huahin"
+    "transfer-bkk-pattaya"
    ],
    "bundle": {
     "id": "first24",
@@ -79,7 +80,8 @@
    "wallet": [
     "day-khaoyai",
     "day-kanchanaburi",
-    "day-ayutthaya"
+    "day-ayutthaya",
+    "pass-tagthai-friend"
    ],
    "bundle": {
     "id": "weekend",
@@ -295,12 +297,20 @@
    "th": "เรือเจ้าพระยาทั้งวัน"
   },
   "pass-tagthai": {
-   "en": "Bangkok Pass",
-   "th": "บัตรเที่ยวกรุงเทพฯ"
+   "en": "5 Bangkok sights, 1 pass",
+   "th": "กรุงเทพฯ 5 ที่ พาสเดียว"
   },
   "muaythai-rajadamnern": {
    "en": "Muay Thai at Rajadamnern",
    "th": "มวยไทยราชดำเนิน"
+  },
+  "pass-tagthai-premium": {
+   "en": "Premium Pass · 24 hours",
+   "th": "พาสพรีเมียม 24 ชม."
+  },
+  "pass-tagthai-pattaya": {
+   "en": "Pattaya Pass · 5 places",
+   "th": "พาสพัทยา 5 ที่"
   }
  },
  "compare": [
@@ -365,12 +375,20 @@
    "สาทร ท่ามหาราช ท่าช้าง วัดอรุณ ราชวงศ์ ไอคอนสยาม พรานนก เอเชียทีค"
   ],
   "pass-tagthai": [
-   "เลือก 5 จาก 76 สิทธิ์ ใน 33 สถานที่",
-   "เช่น สกายวอล์ก วัดอรุณพร้อมชุดไทย เมืองโบราณ"
+   "เลือก 5 จาก 30+ ที่ ใน 3 วัน เริ่มใช้เมื่อไหร่ก็ได้ภายใน 1 ปี",
+   "สกายวอล์ก วัดอรุณพร้อมชุดไทย เมืองโบราณ MuvMi นวดไทย"
   ],
   "muaythai-rajadamnern": [
    "ตั๋วทางการ",
    "ชกประมาณ 3 ชั่วโมง"
+  ],
+  "pass-tagthai-premium": [
+   "48 สิทธิ์ ที่ละ 1 ครั้ง ภายใน 24 ชม.",
+   "สกายวอล์ก วัดพระแก้ว มวยไทยราชดำเนิน ออนเซ็น Panpuri แท็กซี่ VIP สนามบิน"
+  ],
+  "pass-tagthai-pattaya": [
+   "เลือก 5 จาก 21+ ที่ ใน 3 วัน",
+   "ปราสาทสัจธรรม โลมา โคลอสเซียมโชว์ สปาหินร้อน"
   ]
  },
  "saving": {
@@ -378,5 +396,92 @@
    "en": "≈ ฿100 below the stadium price",
    "th": "ถูกกว่าซื้อที่เวที ≈ ฿100"
   }
- }
+ },
+ "alias": {
+  "pass-tagthai-friend": {
+   "of": "pass-tagthai",
+   "title": {
+    "en": "Friend visiting? 1 pass",
+    "th": "เพื่อนมาเที่ยว? พาสเดียวจบ"
+   },
+   "unit": {
+    "en": "5 Bangkok places in 3 days · per pass",
+    "th": "เที่ยวกรุงเทพฯ 5 ที่ใน 3 วัน · ต่อใบ"
+   }
+  }
+ },
+ "per": {
+  "pass-tagthai": {
+   "en": "≈ ฿523 a place",
+   "th": "ที่ละ ≈ ฿523"
+  },
+  "pass-tagthai-friend": {
+   "en": "≈ ฿523 a place",
+   "th": "ที่ละ ≈ ฿523"
+  },
+  "pass-tagthai-pattaya": {
+   "en": "≈ ฿528 a place",
+   "th": "ที่ละ ≈ ฿528"
+  }
+ },
+ "options": {
+  "pass-tagthai": {
+   "head": {
+    "en": "Choose your pass",
+    "th": "เลือกพาส"
+   },
+   "ids": [
+    "pass-tagthai",
+    "pass-tagthai-premium"
+   ],
+   "labels": {
+    "pass-tagthai": {
+     "en": "5 places · 3 days",
+     "th": "5 ที่ · 3 วัน"
+    },
+    "pass-tagthai-premium": {
+     "en": "48 places · 24 hours",
+     "th": "48 ที่ · 24 ชม."
+    }
+   }
+  },
+  "pass-tagthai-friend": {
+   "head": {
+    "en": "Choose a pass",
+    "th": "เลือกพาส"
+   },
+   "ids": [
+    "pass-tagthai",
+    "pass-tagthai-premium"
+   ],
+   "labels": {
+    "pass-tagthai": {
+     "en": "5 places · 3 days",
+     "th": "5 ที่ · 3 วัน"
+    },
+    "pass-tagthai-premium": {
+     "en": "48 places · 24 hours",
+     "th": "48 ที่ · 24 ชม."
+    }
+   }
+  },
+  "transfer-bkk-pattaya": {
+   "head": {
+    "en": "In Pattaya",
+    "th": "ที่พัทยา"
+   },
+   "ids": [
+    "pass-tagthai-pattaya"
+   ],
+   "labels": {
+    "pass-tagthai-pattaya": {
+     "en": "Pattaya Pass · 5 places, 3 days",
+     "th": "พาสพัทยา · 5 ที่ 3 วัน"
+    }
+   }
+  }
+ },
+ "tag": [
+  "TAGTHAi"
+ ]
 }
