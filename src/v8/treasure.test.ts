@@ -133,7 +133,7 @@ describe('Treasure: TAGTHAi lead (founder 5 Dec 08:02 IST)', async () => {
     expect(w[0].id).toBe('first24'); expect(w[1].id).toBe('pass-tagthai'); expect(w[1].tag).toBe('TAGTHAi');
     expect(w[1].opts?.items.map((x) => x.p.id)).toEqual(['pass-tagthai', 'pass-tagthai-premium']);
     for (const x of w[1].opts!.items) expect(x.p.url).toMatch(/^https:\/\/www\.tagthai\.com\/pass\/[a-z-]+\?affid=kringbkk&/);
-    expect(w[1].per?.en).toBe(`≈ ฿${Math.round(w[1].price.thb! / 5)} a place`);
+    expect(w[1].per?.en.replace(/\u00a0/g, ' ')).toBe(`≈ ฿${Math.round(w[1].price.thb! / 5)} a place`);
   });
   it('Pattaya ride offers the Pattaya Pass; Bangkok life has the friend-visiting pass', () => {
     expect(BUILT.products['transfer-bkk-pattaya'].opts?.items[0].p.id).toBe('pass-tagthai-pattaya');

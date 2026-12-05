@@ -412,16 +412,16 @@
  },
  "per": {
   "pass-tagthai": {
-   "en": "≈ ฿523 a place",
-   "th": "ที่ละ ≈ ฿523"
+   "en": "≈ ฿523 a place",
+   "th": "ที่ละ ≈ ฿523"
   },
   "pass-tagthai-friend": {
-   "en": "≈ ฿523 a place",
-   "th": "ที่ละ ≈ ฿523"
+   "en": "≈ ฿523 a place",
+   "th": "ที่ละ ≈ ฿523"
   },
   "pass-tagthai-pattaya": {
-   "en": "≈ ฿528 a place",
-   "th": "ที่ละ ≈ ฿528"
+   "en": "≈ ฿528 a place",
+   "th": "ที่ละ ≈ ฿528"
   }
  },
  "options": {
@@ -475,13 +475,27 @@
    ],
    "labels": {
     "pass-tagthai-pattaya": {
-     "en": "Pattaya Pass · 5 places, 3 days",
-     "th": "พาสพัทยา · 5 ที่ 3 วัน"
+     "en": "Pattaya Pass · 5 places",
+     "th": "พาสพัทยา 5 ที่"
     }
    }
   }
  },
  "tag": [
   "TAGTHAi"
- ]
+ ],
+ "units": {
+  "pass-tagthai": {
+   "en": "per pass · 72 h once started",
+   "th": "ต่อใบ · ใช้ได้ 72 ชม. หลังเริ่ม"
+  },
+  "pass-tagthai-pattaya": {
+   "en": "per pass · 72 h once started",
+   "th": "ต่อใบ · ใช้ได้ 72 ชม. หลังเริ่ม"
+  },
+  "pass-tagthai-premium": {
+   "en": "per pass · 24 h once started",
+   "th": "ต่อใบ · ใช้ได้ 24 ชม. หลังเริ่ม"
+  }
+ }
 }
