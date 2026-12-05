@@ -164,8 +164,9 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           <div className="bv7-gate" id="bv7Gate"><small><span>{g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)}</span></small><div className="bv7-bar"><b style={{ width: `${g.pct}%` }} /></div></div>
           <div className="bv7-acts">
             <button type="button" className="bv7-cta" id="kxBoardCta" onClick={props.onPost}>{th ? 'โพสต์' : 'Post'}</button>
-            {props.onShareWin ? <button type="button" className="bv7-cta sec" id="kxShareWinOpen" aria-label={t('shareRow')} title={t('shareRow')} onClick={props.onShareWin}>{t('share')}</button> : null}
+            {props.onShareWin ? <button type="button" className="bv7-cta sec" id="kxShareWinOpen" aria-label={t('shareRow')} onClick={props.onShareWin}>{t('share')}</button> : null}
           </div>
+          {props.onShareWin ? <p className="bv7-hint">{t('shareRow')}</p> : null}
         </div>
       )}
     </div>
