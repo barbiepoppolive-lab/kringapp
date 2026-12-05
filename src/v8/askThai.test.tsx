@@ -89,7 +89,7 @@ describe('Ask BKK screens', () => {
     expect(document.querySelector('.rv4-bub .at-tr')).toBeNull();
     fireEvent.click(screen.getByText(/Best time to visit So Heng Tai/));
     await screen.findByText('★ Best');
-    expect(screen.getAllByText('BKK Local').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Kring Local').length).toBeGreaterThan(0);
     expect(screen.getByPlaceholderText('Add an answer')).toBeTruthy();
     expect(screen.getByLabelText('GIF')).toBeTruthy();
   });
@@ -145,7 +145,7 @@ describe('Ask BKK report (⋯ → Report → reason)', () => {
 
 describe('Ask BKK copy rules', () => {
   const read = (f: string) => fs.readFileSync(path.join(__dirname, f), 'utf8');
-  const keys = ['Ask BKK', 'Ask', 'BKK Local', 'traveller', 'Upvote', 'Downvote', 'Answers', '1 answer', '{0} answers', '★ Best', 'Reply', 'Replying to {0}',
+  const keys = ['Ask BKK', 'Ask', 'BKK Local', 'Kring Local', 'traveller', 'Upvote', 'Downvote', 'Answers', '1 answer', '{0} answers', '★ Best', 'Reply', 'Replying to {0}',
     'Add an answer', 'Your question', 'Add details (optional)', 'Emoji', 'GIF', 'Remove photo', 'Photo is too big · up to 5 MB', 'Use a photo or GIF',
     'Couldn’t post · try again', 'No questions yet', 'Now', '{0}m', '{0}h', '{0}d', 'Reels', 'Photo', 'Post', 'Share', 'Back', 'Close', 'Try again',
     'Something went wrong', 'Link copied', 'Area', 'Feed', 'More', 'Report', 'Why are you reporting it?', 'Spam or scam', 'Unsafe, adult or harassment',

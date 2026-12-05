@@ -48,9 +48,9 @@ const U = {
   life: { en: 'Bangkok life', th: 'ชีวิตในกรุงเทพฯ' }, visit: { en: 'Visiting', th: 'มาเที่ยว' },
   weekend: { en: 'Weekend in Bangkok', th: 'เสาร์อาทิตย์ในกรุงเทพฯ' }, translated: { en: 'translated from Thai', th: '' },
   // tools
-  tools: { en: 'Ask Bangkok locals', th: 'ถามคนกรุงเทพฯ' },
+  tools: { en: 'Ask a local', th: 'ถามคนไทย' },
   fair: { en: 'Is this price fair?', th: 'ราคานี้แฟร์ไหม?' },
-  fairSub: { en: 'Snap a taxi, tuk-tuk or tailor quote. Bangkok locals tell you if it’s fair or too high.', th: 'ถ่ายรูปราคาแท็กซี่ ตุ๊กตุ๊ก หรือร้านตัดสูท ให้คนกรุงเทพฯ ช่วยดูว่าแฟร์หรือแพงไป' },
+  fairSub: { en: 'Snap a taxi, tuk-tuk or tailor quote. Locals tell you if it’s fair or too high.', th: 'ถ่ายรูปราคาแท็กซี่ ตุ๊กตุ๊ก หรือร้านตัดสูท ให้คนไทยช่วยดูว่าแฟร์หรือแพงไป' },
   scam: { en: 'Scam radar', th: 'เรดาร์กลโกง' }, scamSub: { en: 'Reported by members · gone after 48 hours', th: 'สมาชิกแจ้งเข้ามา · หายไปเองใน 48 ชั่วโมง' },
   report: { en: 'Report a scam', th: 'แจ้งกลโกง' }, sawToo: { en: 'I saw this too', th: 'ฉันเจอเหมือนกัน' },
   none48: { en: 'No reports in the last 48 hours.', th: 'ไม่มีรายงานใน 48 ชั่วโมงที่ผ่านมา' },
@@ -315,7 +315,7 @@ export function DealsHome(props: DealsHomeProps) {
       if (!ok) return;
       setChecks((c) => [{ id: 'm' + Date.now(), kind: qKind, what: { en: qWhat.trim(), th: qWhat.trim() }, thb, fair: 0, high: 0, at: Date.now() }, ...c]);
       setQWhat(''); setQThb(''); setQPhoto(''); setSel('');
-      flash(th ? 'ส่งให้คนกรุงเทพฯ แล้ว' : 'Sent to Bangkok locals');
+      flash(th ? 'ส่งให้คนไทยดูแล้ว' : 'Sent to locals');
     };
     return (
       <div className="dh-spb pad" lang={L}>
@@ -331,7 +331,7 @@ export function DealsHome(props: DealsHomeProps) {
         </label>
         <input className="dh-in" value={qWhat} maxLength={120} onChange={(e) => setQWhat(e.target.value)} placeholder={th ? 'เช่น ตุ๊กตุ๊ก ข้าวสาร ไป ไอคอนสยาม' : 'e.g. Tuk-tuk, Khao San to Iconsiam'} aria-label={th ? 'ราคานี้สำหรับอะไร' : 'What is the quote for'} />
         <div className="dh-thb"><span>฿</span><input className="dh-in" inputMode="numeric" value={qThb} maxLength={7} onChange={(e) => setQThb(e.target.value)} placeholder={th ? 'ราคาที่เขาบอก' : 'Price they asked'} aria-label={th ? 'ราคา' : 'Price in baht'} /></div>
-        <button type="button" className="dh-go" disabled={!ok} onClick={send}>{th ? 'ถามคนกรุงเทพฯ' : 'Ask Bangkok locals'}</button>
+        <button type="button" className="dh-go" disabled={!ok} onClick={send}>{th ? 'ถามคนไทย' : 'Ask locals'}</button>
         <p className="dh-fine">{th ? 'อย่าใส่เบอร์โทรหรือชื่อร้านในรูป' : 'Leave phone numbers and faces out of the photo.'}</p>
         {checks.length ? <div className="dh-list"><p className="dh-when">{tx(U.recent)} <Sample /></p>{checks.slice(0, 4).map((c) => {
           const v = verdict(c); const n = v === 'fair' ? c.fair : c.high;

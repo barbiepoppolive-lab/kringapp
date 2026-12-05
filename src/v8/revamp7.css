@@ -80,8 +80,8 @@ html.rv7 .at-sw { gap: 22px; }
 .rv7-vtag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; display: inline-block; }
 .soi-tw p { margin: 3px 0 8px; font-size: 15px; text-shadow: var(--rv-shadow); overflow-wrap: anywhere; }
 .soi-media { height: 190px; border-radius: 16px; background: #222 center/cover; margin-bottom: 8px; }
-.soi-acts { display: flex; gap: 22px; color: var(--rv-mute); font-size: 13px; font-weight: 600; }
-.soi-acts button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; min-width: 32px; margin: -6px 0; }
+.soi-acts { display: flex; gap: 10px; color: var(--rv-mute); font-size: 13px; font-weight: 600; }
+.soi-acts button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; margin: -6px 0; }
 .soi-acts svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 .soi-acts .on { color: #ff7ac0; } .soi-acts .lk.on { color: var(--rv-pink); } .soi-acts .lk.on svg { fill: var(--rv-pink); stroke: var(--rv-pink); }
 .soi-reply { all: unset; cursor: pointer; display: flex; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(10, 10, 18, .62); font-size: 14px; }
@@ -129,7 +129,7 @@ html.rv7 #dealsHome .dh-sky { display: none; }
 .bv7-pill.thb { background: var(--rv-grad); }
 .bv7-pill.dim { opacity: .55; }
 .bv7-line { text-align: center; color: var(--rv-mute); font-size: 12px; font-weight: 700; letter-spacing: .06em; margin: 12px 0 8px; text-shadow: var(--rv-shadow); }
-.bv7-pin { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 26px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(12, 13, 22, 0), rgba(12, 13, 22, .97) 22px); }
+.bv7-pin { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 26px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(12, 13, 22, 0), #0c0d16 20px); }
 .bv7-you { display: flex; align-items: center; gap: 10px; }
 .bv7-you .bv7-av { width: 44px; height: 44px; }
 .bv7-you b { font-size: 16px; } .bv7-you span { display: block; color: rgba(255, 255, 255, .8); font-size: 13px; font-weight: 600; }
@@ -223,3 +223,21 @@ html.rv7 .rv4-q .rva-who .rva-meta { font-size: 13px !important; color: rgba(255
 html.rv7 .rv4-bub .t { font-size: 14px !important; }
 /* SPEC §1: never a live blur on scrolling content (pre-darkened photos instead) */
 html.rv7 .v8-screen *, html.rv7 .v8-screen { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ───────── audit 6 Dec: 44 px tap targets, Report / Block (Google Play UGC rule), signed-out read invite ───────── */
+.soi-pill { min-height: 44px; box-sizing: border-box; padding: 0 16px; justify-content: center; }
+.soi-ph { min-height: 44px; display: flex; align-items: center; }
+.soi-photo { min-height: 44px; }
+.soi-more { all: unset; cursor: pointer; width: 44px; height: 44px; margin: -12px -10px -12px auto; display: grid; place-items: center; color: var(--rv-mute); flex: none; }
+.soi-more svg { width: 20px; height: 20px; stroke: currentColor; fill: none; }
+.soi-more:active { opacity: .6; }
+.soi-menu { padding-top: 14px; }
+.soi-menu h3 { margin: 6px 0 6px; font-size: 17px; }
+.soi-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; width: 100%; min-height: 52px; padding: 0 6px; font-weight: 600; font-size: 16px; color: #fff; }
+.soi-row.danger { color: #ff7ac0; }
+.soi-row.x { justify-content: center; margin-top: 8px; border-radius: 14px; background: rgba(255, 255, 255, .08); color: #fff; }
+.soi-row:active { opacity: .7; }
+.soi-read .soi-pill { margin-top: 16px; }
+.soi-read span { display: block; max-width: 30ch; margin: 0 auto; }
+html.rv7 .at-tw.rv4-q .rva-vote, html.rv7 .at-tw.rv4-q .rva-cnt, html.rv7 .at-tw.rv4-q .rva-share { min-height: 44px; min-width: 44px; box-sizing: border-box; justify-content: center; }
+html.rv7 .at-tw.rv4-q .rva-ans { min-height: 44px; box-sizing: border-box; }

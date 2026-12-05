@@ -7,6 +7,7 @@
 import { RISING_NAME } from './risingName';
 import { connRuleV2 } from './connRule';
 import { RINGS, fmtBaht, ringsRules, sumBaht, weeklyLadder, type RingsRules } from './rewardsConfig';
+import { rv7On } from './revamp7';
 
 export type HelpCat = 'start' | 'rings' | 'codes' | 'safe' | 'acct';
 export interface HelpFaq {
@@ -181,6 +182,41 @@ export const HELP_CHIPS = ['face_why', 'rings_what', 'claim_how', 'code_late', '
 export const faqById = (id: string) => HELP_FAQS.find((f) => f.id === id);
 
 /**
+ * Revamp 7 Dec (Rings v3, SPEC §2–3): the answers that change when the revamp_7dec switch is on. Same ids, same questions; only the
+ * answer text. The help bot's copy (ob_kb, db/help_answers_v3.sql) says the same. Rising 50 = the native-reviewed answer (6 Dec).
+ */
+export const RV7_FAQ: Record<string, { aTh: string; aEn: string }> = {
+  face_why: {
+    aTh: 'ทำไมต้องสแกนหน้า? เพื่อกันแอคปลอมและการสวมรอย · 1 คน 1 บัญชี ใช้เวลาแค่ราว 10 วินาที สแกนผ่านแล้วหัวใจที่คุณกดให้ริงได้ และโพสต์ แชท รับรางวัลได้ทันที ไม่ต้องรอวันครับ',
+    aEn: 'Why scan your face? To stop fake accounts and impersonation · 1 person, 1 account. It takes about 10 seconds. Right after it, your hearts give Rings and you can post, chat and win prizes. No waiting days.' },
+  rings_what: {
+    aTh: 'ริงคือคะแนนประจำสัปดาห์ของคุณ (จันทร์ 00:00 ถึงอาทิตย์ 23:59 เวลาไทย) โพสต์รีล +5 หรือรูป +3 (นับวันละ 2 โพสต์) · หัวใจจากสมาชิกที่สแกนหน้าแล้ว +1 (คนเดิมนับได้วันละ 3) · ภารกิจรายวัน (เปิดการ์ดดวง + โหวต อันนี้หรืออันนั้น + กดหัวใจ 3 โพสต์) +5 วันละครั้ง · การ์ดดวง +1 +3 หรือใบทอง +10 ได้เมื่อโพสต์ในเธรดซอยวันนี้ · มีสมาชิกโหวตคำตอบของคุณ +2 (สูงสุด 10 โหวตต่อคำตอบ คำตอบยาว 30 ตัวอักษรขึ้นไป) · คำถามของคุณมีสมาชิกตอบ 2 คนขึ้นไป +2 · สตรีค 3 วัน +3 · 7 วัน +10 · ชวนเพื่อน +20 เมื่อเพื่อนสแกนหน้าผ่าน +5 เมื่อเพื่อนโพสต์แรก (เพื่อนได้ +10) · ตอบคำทักทาย +2 (วันละ 3) คอมเมนต์ เปิดดู เซฟ เลื่อนดู และการถาม ได้ 0 ริง หัวใจจากผู้เยี่ยมชมไม่ให้ริง นับเป็นแต้มแข่งรายวันอย่างเดียวครับ',
+    aEn: 'Rings are your weekly score (Monday 00:00 to Sunday 23:59 Bangkok time). Post a Reel +5 or a photo +3 (2 posts a day count) · a heart from a face-checked member +1 (the same person counts up to 3 a day) · Daily set (flip the luck card + vote This or That + heart 3 posts) +5 once a day · luck card +1, +3 or a golden +10, paid when you post in today’s Soi thread · your answer backed by a member +2 (max 10 backs per answer, answers of 30+ characters) · your question answered by 2+ members +2 · streak 3 days +3, 7 days +10 · invite +20 when your friend passes the face check, +5 at their first post (your friend gets +10) · reply to a hello +2 (3 a day). Comments, opens, saves, scrolling and asking give 0. Visitor hearts give no Rings, only daily race points.' },
+  friend_rings: {
+    aTh: 'แชร์ลิงก์ส่วนตัวของคุณ (กด ชวนเพื่อน) เมื่อเพื่อนสแกนหน้าผ่าน คุณได้ +20 ริง และอีก +5 เมื่อเพื่อนโพสต์แรก เพื่อนได้ +10 ริงต้อนรับ นับได้วันละ 5 คน ลิงก์จากแคมเปญที่จ้างไม่นับครับ',
+    aEn: 'Share your personal link (tap Invite a friend). When a friend passes the face check you get +20 Rings, and +5 more at their first post. Your friend gets +10 welcome Rings. Up to 5 invites a day count. Paid campaign links don’t count.' },
+  connectors: {
+    aTh: 'คอนเนคเตอร์ปิดแล้วตั้งแต่วันจันทร์ที่ 7 ธ.ค. ตอนนี้การชวนเพื่อนได้ริงเข้าคะแนนประจำสัปดาห์โดยตรง: +20 เมื่อเพื่อนสแกนหน้าผ่าน และ +5 เมื่อเพื่อนโพสต์แรกครับ',
+    aEn: 'Kring Connectors closed on Monday 7 Dec. Inviting friends now pays straight into your weekly Rings: +20 when a friend passes the face check and +5 at their first post.' },
+  photo_task: {
+    aTh: 'โพสต์รูปคุณจากที่จริงวันละรูป รับ +3 ริง (นับวันละ 2 โพสต์ ทั้งรีลและรูป) ไม่ต้องเห็นหน้าก็ได้ ถ่ายด้านหลัง ด้านข้าง หรือลุคของคุณ (ไม่รับภาพแคปจอ รูปอาหารล้วน หรือรูปจากเน็ต) หัวใจจากสมาชิกได้อีกหัวใจละ +1 ครับ',
+    aEn: 'Post one photo of you at a real spot each day and get +3 Rings (2 posts a day count, Reels or photos). Your face is optional: your back, your side or your outfit (no screenshots, food-only or internet photos). Each heart from a member adds +1.' },
+  ask_award: {
+    aTh: 'ตั้งแต่วันจันทร์ที่ 7 ธ.ค. รางวัลคำตอบรายวันเปลี่ยนเป็นโหวต: สมาชิกที่สแกนหน้าแล้วโหวตคำตอบของคุณ ได้โหวตละ +2 ริง (สูงสุด 10 โหวตต่อคำตอบ คำตอบต้องยาว 30 ตัวอักษรขึ้นไป) และถ้าคำถามของคุณมีสมาชิกตอบ 2 คนขึ้นไป รับ +2 ครับ',
+    aEn: 'From Monday 7 Dec the daily Ask BKK awards are replaced by backs: each face-checked member who backs your answer gives you +2 Rings (up to 10 backs per answer; answers need 30+ characters). Your question earns +2 when 2 or more members answer it.' },
+  b5: {
+    aTh: 'ทุกวัน 5 โมงเย็นถึง 1 ทุ่ม โพสต์คลิป 10 วินาทีว่าตอนนี้อยู่ที่ไหน ไม่ต้องเห็นหน้า ไม่ต้องตัดต่อ เมื่อผ่านการตรวจจะขึ้นแถว 5 โมงเย็น ริงตอนนี้มาจากโพสต์ หัวใจ ภารกิจรายวัน และการ์ดดวงครับ',
+    aEn: 'Every day from 5 to 7pm, post a 10-second clip of where you are, with no face needed and no editing. Once it passes the check it joins the 5pm row. Rings now come from posts, hearts, the Daily set and the luck card.' },
+  rings_line: {
+    aTh: 'ตอนนี้การเปิดลิงก์ไม่ได้ริงแล้ว แต่แชร์ไว้คุ้ม เพื่อนกดหัวใจได้โดยไม่ต้องสมัคร (แตะครั้งเดียวด้วย LINE หรือ Google) หัวใจของเขาเป็นแต้มแข่งรายวัน ส่วนหัวใจจากสมาชิกที่สแกนหน้าแล้วได้ริงครับ',
+    aEn: 'Link opens give no Rings now. Share anyway: friends can heart your post without joining (one tap with LINE or Google). Their hearts are daily race points, and hearts from face-checked members give Rings.' },
+  prize_win: {
+    aTh: 'ทุกสัปดาห์ {seats} อันดับแรกบนบอร์ดแบ่งกัน {total} (อันดับ 1 ได้ {first}) ต้องมีอย่างน้อย {floor} ริงในสัปดาห์นั้น (ดูแถบบนบอร์ดได้) ทุกวัน 3 อันดับแรกของแข่งรายวันได้ ฿60 / ฿30 / ฿20 เข้ายอดสะสม ครบ ฿100 แลกเป็นโค้ด TrueMoney ได้ สมาชิกใหม่ยังมี ล่า 50 ริง ด้วยครับ',
+    aEn: 'Every week the top {seats} on the board share {total} ({first} for #1). You need at least {floor} Rings that week (the bar on the board shows it). Every day the top 3 of the daily race also get ฿60 / ฿30 / ฿20 into a saved balance you can cash out from ฿100 as a TrueMoney code. New members also race for Rising 50.' },
+};
+const rv7Faq = (f: HelpFaq): HelpFaq => (rv7On() && RV7_FAQ[f.id] ? { ...f, ...RV7_FAQ[f.id] } : f);
+
+/**
  * An FAQ answer with its {tokens} filled from the rules (server kr8_rings_config over the defaults), so a config change
  * (best_reels, prizes, the Rings floor, Founding Local) changes the Help answer without a code edit. One language at a time.
  */
@@ -199,7 +235,8 @@ export function faqAnswer(f: HelpFaq, thai: boolean, server?: Record<string, num
     founding_th: founding ? ` ส่วน ${r.founding_slots} คนแรกที่มีรีลผ่านการตรวจ รับเพิ่ม ${fmtBaht(r.founding_thb)} (Founding Local)` : '',
     founding_en: founding ? ` The first ${r.founding_slots} members with an approved Reel also get ${fmtBaht(r.founding_thb)} (Founding Local).` : '',
   };
-  return (thai ? f.aTh : f.aEn).replace(/\{([a-z_]+)\}/g, (m, k: string) => (k in tok ? tok[k] : m));
+  const g = rv7Faq(f);
+  return (thai ? g.aTh : g.aEn).replace(/\{([a-z_]+)\}/g, (m, k: string) => (k in tok ? tok[k] : m));
 }
 
 /** lower case, NFC, curly quotes → straight, punctuation → space, one space between words */

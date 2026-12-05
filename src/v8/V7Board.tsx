@@ -85,7 +85,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       <div className="bv7-pad">
         <p className="bv7-sub">{t('todayRaceP')}</p>
         {race === undefined ? <div className="soi-skel" /> : !race || !race.rows.length ? <p className="bv7-empty">{race ? t('raceEmpty') : t('soon')}</p> : race.rows.map((r) => {
-          const pl = r.rings || r.thb ? { rings: r.rings, thb: r.thb } : racePills(r.rank, rules);
+          // the server's own reward per row (0 under the 2-point minimum); the rules table only when an old answer has no fields
+          const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
           return (
             <div key={r.member.id} className={`bv7-row${r.me ? ' me' : ''}`} data-rank={r.rank}>
               <span className="n">{r.rank}</span>
@@ -160,7 +161,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       {props.ghost || !props.myId ? null : (
         <div className="bv7-pin" id="kxPin">
           <div className="bv7-you" id="kxMeRow"><Av photo={props.myPhoto} name={props.myName} />
-            <div><b>{sec === 'today' && meR ? `#${meR.rank}` : meW ? `#${meW.rank}` : t('you')}</b><span className="bv7-near">{myLine}</span></div></div>
+            <div><b>{sec === 'today' ? (meR && meR.rank ? `#${meR.rank}` : t('you')) : meW ? `#${meW.rank}` : t('you')}</b><span className="bv7-near">{myLine}</span></div></div>
           <div className="bv7-gate" id="bv7Gate"><small><span>{g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)}</span></small><div className="bv7-bar"><b style={{ width: `${g.pct}%` }} /></div></div>
           <div className="bv7-acts">
             <button type="button" className="bv7-cta" id="kxBoardCta" onClick={props.onPost}>{th ? 'โพสต์' : 'Post'}</button>

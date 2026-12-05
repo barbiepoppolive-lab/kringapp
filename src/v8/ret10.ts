@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { v5Client } from './v5Live';
+import { rv7On } from './revamp7';
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const c = await v5Client();
@@ -295,7 +296,14 @@ const TH: Tx = {
   ncEmpty: 'สัปดาห์นี้ยังไม่มีน้องใหม่บนบอร์ด', ncYou: 'คุณ',
 };
 export type R10Tx = Tx;
-export const r10Tx = (lang: string): Tx => (lang === 'th' ? TH : EN);
+/** Revamp 7 Dec (Rings v3): photo = +3 (no photo-of-the-day +2), Ask BKK answers earn by member backs (+2 each, 30+ characters),
+ *  Thailand-wide wording. Only these lines change, and only while the revamp_7dec switch is on. */
+const RV7_EN: Partial<Tx> = { piLine: 'Post one photo of you each day and get +3 Rings. Your face is optional.', phPost: 'Post · +3 Rings',
+  awNudge: 'Write 30+ characters so members can back it (+2 Rings each)', awOk: 'Members can back it: +2 Rings each' };
+const RV7_TH: Partial<Tx> = { piLine: 'โพสต์รูปคุณวันละรูป รับ +3 ริง ไม่ต้องเห็นหน้าก็ได้', phPost: 'โพสต์ · +3 ริง',
+  awNudge: 'เขียน 30 ตัวอักษรขึ้นไป ให้สมาชิกโหวตได้ (โหวตละ +2 ริง)', awOk: 'สมาชิกโหวตคำตอบนี้ได้แล้ว โหวตละ +2 ริง' };
+const EN_RV7 = { ...EN, ...RV7_EN } as Tx; const TH_RV7 = { ...TH, ...RV7_TH } as Tx;
+export const r10Tx = (lang: string): Tx => (rv7On() ? (lang === 'th' ? TH_RV7 : EN_RV7) : (lang === 'th' ? TH : EN));
 export const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.split(`{${i}}`).join(String(v)), s);
 
 /** profile-only reasons (m220 kr8_profile_only_reasons): title + one plain tip, in the member's language */

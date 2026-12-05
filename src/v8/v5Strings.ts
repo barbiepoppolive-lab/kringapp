@@ -621,6 +621,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Ask': 'ถาม',
     'Now': 'เมื่อกี้',
     'BKK Local': 'คนไทย',
+    'Kring Local': 'คนไทย',
     'Translated': 'แปลแล้ว',
     'See original': 'ดูต้นฉบับ',
     'See translation': 'ดูคำแปล',

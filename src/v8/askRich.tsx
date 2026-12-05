@@ -14,7 +14,7 @@ import { askTarget, useAskTr } from './askTr';
 type LFn = (en: string) => string;
 
 const TH: Record<string, string> = {
-  'Ask BKK': 'ถาม BKK', 'BKK Local': 'คนไทย', 'Answer on Kring': 'มาตอบบนกริ๊ง!', 'Share this answer': 'แชร์คำตอบนี้',
+  'Ask BKK': 'ถาม BKK', 'BKK Local': 'คนไทย', 'Kring Local': 'คนไทย', 'Answer on Kring': 'มาตอบบนกริ๊ง!', 'Share this answer': 'แชร์คำตอบนี้',
   'Story': 'สตอรี่', 'Post': 'โพสต์', 'Share': 'แชร์', 'Save image': 'บันทึกรูป', 'Link copied': 'คัดลอกลิงก์แล้ว',
   'Link copied · add it as a link sticker': 'คัดลอกลิงก์แล้ว · ใส่เป็นสติกเกอร์ลิงก์ได้เลย', 'Checking photo…': 'กำลังตรวจรูป…',
   'Photo not allowed': 'ใช้รูปนี้ไม่ได้', 'React': 'แสดงความรู้สึก', 'Close': 'ปิด', 'Making your card…': 'กำลังทำการ์ด…',
@@ -355,7 +355,7 @@ export const AnswerShareSheet: React.FC<{
   useEffect(() => { let gone = false; getLink().then((l) => { if (!gone) setLink(l); }).catch(() => { if (!gone) toast(tr(L, 'Couldn’t make the card · try again')); }); return () => { gone = true; }; }, [getLink, L, toast]);
   const input = useMemo<CardInput | null>(() => (link ? {
     q: qT, a: aT, name: a.by.name, photo: a.by.photo || null, local: a.by.local, link, size, bg: `${base}media/places/rv4-me-sky.jpg`,
-    labels: { brand: 'Kring · กริ๊ง!', ask: tr(L, 'Ask BKK'), local: tr(L, 'BKK Local'), traveller: tr(L, 'Traveller'), cta: tr(L, 'Answer on Kring') },
+    labels: { brand: 'Kring · กริ๊ง!', ask: tr(L, 'Ask BKK'), local: tr(L, 'Kring Local'), traveller: tr(L, 'Traveller'), cta: tr(L, 'Answer on Kring') },
   } : null), [link, size, qT, aT, a.by, base, L]);
   useEffect(() => {
     if (!input) return;

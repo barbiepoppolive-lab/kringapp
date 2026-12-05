@@ -11,11 +11,11 @@ type Tx = (en: string) => string;
 const W = {
   en: { steps: ['Join', 'Card', 'Face', 'Say hi'], left: (n: number) => (n <= 1 ? 'Last step, then you’re in' : `${n} quick steps and you’re in`), prize: 'Win up to ฿1,600 a week',
     signin: 'Quicker than one BTS stop 🚆', code: 'Your code is on its way, faster than a motorbike taxi 🛵',
-    name0: 'What do your Bangkok friends call you?', name1: (n: string) => `Nice to meet you, ${n} 👋 Now add your photo first`, name2: (n: string) => `Looking good, ${n}. Your card is ready to shine\u00a0✨`,
+    name0: 'What do your friends call you?', name1: (n: string) => `Nice to meet you, ${n} 👋 Now add your photo first`, name2: (n: string) => `Looking good, ${n}. Your card is ready to shine\u00a0✨`,
     face: 'Smile, you’re about to be verified 📸', hi: (n: string) => `${n} is one tap away 👋`, inH: 'You’re in! 🎉', photoFirst: 'Add your photo first' },
   th: { steps: ['สมัคร', 'การ์ด', 'ใบหน้า', 'ทักทาย'], left: (n: number) => (n <= 1 ? 'ขั้นสุดท้ายแล้ว เดี๋ยวก็เข้าได้' : `อีก ${n} ขั้นสั้นๆ ก็เข้าได้แล้ว`), prize: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
     signin: 'เร็วกว่านั่งบีทีเอสหนึ่งสถานี 🚆', code: 'โค้ดกำลังซิ่งไปหา เร็วกว่าวินมอไซค์ 🛵',
-    name0: 'เพื่อนๆ ในกรุงเทพฯ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 เพิ่มรูปของคุณก่อนเลย`, name2: (n: string) => `ปังมาก ${n} การ์ดพร้อมแล้ว\u00a0✨`,
+    name0: 'เพื่อน ๆ เรียกคุณว่าอะไร?', name1: (n: string) => `ยินดีที่ได้รู้จัก ${n} 👋 เพิ่มรูปของคุณก่อนเลย`, name2: (n: string) => `ปังมาก ${n} การ์ดพร้อมแล้ว\u00a0✨`,
     face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉', photoFirst: 'เพิ่มรูปของคุณก่อน' },
 };
 export type FunTx = typeof W.en;

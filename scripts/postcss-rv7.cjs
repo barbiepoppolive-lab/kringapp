@@ -13,7 +13,8 @@ function classify(r, g, b) {
   const max = Math.max(r, g, b), min = Math.min(r, g, b);
   if (max - min < 40) return null;                                  // greys / white / black
   // gold, yellow, amber, orange: red high, blue low
-  if (r >= 170 && g >= 90 && b <= 150 && r - b >= 80 && g - b >= 30) return 'warm';
+  // (audit 6 Dec: pale golds such as #F0D7A4 / #ffe9b0 on Me and Rewards slipped through at r-b >= 80; 60 catches them, peach/skin stays)
+  if (r >= 170 && g >= 90 && b <= 185 && r - b >= 60 && g - b >= 25 && r >= g) return 'warm';
   // green: green clearly highest
   if (g >= 120 && g - r >= 50 && g - b >= 30) return 'green';
   return null;

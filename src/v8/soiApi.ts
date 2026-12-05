@@ -71,3 +71,9 @@ export const savedCashout = () => call<{ prize_id: string; amount_thb: number; b
 export const gateMe = () => read<GateMe>('kr8_gate_me');
 export const fairMe = () => read<FairMe>('kr8_fair_play_me');
 export const visitorMe = () => read<VisitorMe>('kr8_visitor_me');
+/** Google Play UGC rule: every Soi post and question can be reported and its author blocked (members and visitors alike).
+ *  Report also hides it for the reporter at once (kr8_post_hidden); 3 reporters hide it for everyone until the team checks. */
+export type SoiReportReason = 'spam' | 'unsafe';
+export const reportPost = (post: string, reason: SoiReportReason) => call<null>('kr8_report_reel', { p_post: post, p_reason: reason, p_note: null });
+export const reportQuestion = (q: string, reason: SoiReportReason) => call<null>('kr8_ask_report', { p_kind: 'q', p_id: q, p_reason: reason });
+export const blockUser = (user: string) => call<null>('kr8_block', { p_user: user });

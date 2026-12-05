@@ -577,6 +577,7 @@ const T: Record<string, string> = {
     "Ask": "質問する",
     "Now": "たった今",
     "BKK Local": "バンコクの地元民",
+    "Kring Local": "地元民",
     'Translated': '翻訳済み',
     'See original': '原文を見る',
     'See translation': '翻訳を見る',

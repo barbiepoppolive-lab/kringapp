@@ -28,6 +28,12 @@ const ASK_LAST_KEY = 'kr8_ask_last_v1';
 export const askChars = (s: string) => [...s.trim()].length;
 const askNorm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 export function askTaskHint(th: boolean, n: number, min: number): string {
+  // revamp 7 Dec (Rings v3): an answer itself pays 0; each member back pays +2 (30+ characters, max 10 backs)
+  if (rv7On()) {
+    const m = 30;
+    return n >= m ? (th ? '✓ สมาชิกโหวตคำตอบนี้ได้ โหวตละ +2 ริง' : '✓ Members can back it: +2 Rings each')
+      : (th ? `เขียนอย่างน้อย ${m} ตัวอักษร ให้สมาชิกโหวตได้ (โหวตละ +2 ริง) (${n}/${m})` : `Write at least ${m} characters so members can back it (+2 Rings each) (${n}/${m})`);
+  }
   // m227: 15+ counts for the task; 40+ is in the running for today's Ask BKK award
   if (n >= AWARD_MIN) return th ? `✓ นับภารกิจ +3 ริง · ${r10Tx('th').awOk}` : `✓ Counts for +3 Rings · ${r10Tx('en').awOk}`;
   if (n >= min) return th ? `✓ นับภารกิจ +3 ริง · ${r10Tx('th').awNudge}` : `✓ Counts for +3 Rings · ${r10Tx('en').awNudge}`;
@@ -36,6 +42,7 @@ export function askTaskHint(th: boolean, n: number, min: number): string {
 
 import { askRude, awardStore, AWARD_MIN, r10Tx } from './ret10';
 import { AskAwardLine } from './V5Ret10';
+import { rv7On } from './revamp7';
 type LFn = (en: string) => string;
 /** A server refusal the member can act on (ghost mode, too many posts, banned words, no card) gets its own message;
  *  anything else keeps the plain fallback. */
@@ -128,7 +135,7 @@ const Media: React.FC<{ m: { url: string; gif?: boolean }; cls: string }> = ({ m
   const ok = useImgOk(m.url);
   return ok ? <div className={`${cls}${m.gif ? ' gif' : ''}`} style={{ backgroundImage: `url("${ok}")` }} /> : null;
 };
-const Badge: React.FC<{ L: LFn }> = ({ L }) => <span className="at-badge">{L('BKK Local')}</span>;
+const Badge: React.FC<{ L: LFn }> = ({ L }) => <span className="at-badge">{L('Kring Local')}</span>;
 /** 0073: the Kring Team account: "Kring Team · Official" instead of the BKK Local badge */
 const Official: React.FC<{ L: LFn }> = ({ L }) => <span className="at-badge at-official" data-official="1">{L('Official')}</span>;
 const who = (p: AskPerson, L: LFn) => (p.official ? <Official L={L} /> : p.local ? <Badge L={L} /> : null);
@@ -183,7 +190,7 @@ const Post: React.FC<{ q: AskQuestion; L: LFn; onOpen: () => void; onAnswer: () 
     <span className="rv4-scene" aria-hidden="true" style={{ backgroundImage: `url('${RV4_BASE}media/places/${pick.scene}.jpg')` }} />
     <div className="rva-who rv4-qwho">
       <PersonBtn p={q.by} className="at-pq"><Av p={q.by} s={22} /><b className="at-pnm">{q.by.name}</b></PersonBtn>
-      <span className="rva-meta">{dots([q.by.official ? <Official L={L} /> : q.by.local ? <em>{L('BKK Local')}</em> : null, areaLabel(q.area), askTime(L, q.at)])}</span>
+      <span className="rva-meta">{dots([q.by.official ? <Official L={L} /> : q.by.local ? <em>{L('Kring Local')}</em> : null, areaLabel(q.area), askTime(L, q.at)])}</span>
     </div>
     <button type="button" className="at-tw-open" onClick={onOpen}>
       <AskText L={L} kind="q" id={q.id} text={q.body} className="at-tw-q" />

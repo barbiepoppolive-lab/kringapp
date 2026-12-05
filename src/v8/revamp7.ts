@@ -230,6 +230,9 @@ export function visitorTextOk(s: string): { ok: boolean; why?: 'short' | 'long' 
 export function railGet(key: string, uid: string | null | undefined, allowed: string[], d: string): string {
   try { const v = localStorage.getItem(`kr8_rail_${key}_${uid || 'x'}`); return v && allowed.includes(v) ? v : d; } catch { return d; }
 }
+/** revamp 7 Dec: every old "How it works" / "How to win" entry opens the new board on its How to win section */
+export const RV7_HOW = 'kr8:rv7how';
+export function openRv7How(): void { try { window.dispatchEvent(new CustomEvent(RV7_HOW)); } catch { /* old browser */ } }
 export function railSet(key: string, uid: string | null | undefined, v: string): void {
   try { localStorage.setItem(`kr8_rail_${key}_${uid || 'x'}`, v); } catch { /* private */ }
 }

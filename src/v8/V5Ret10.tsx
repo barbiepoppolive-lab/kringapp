@@ -19,6 +19,7 @@ import {
 import { v5CompressImage, v5DailyPhotoCheck, v5ToggleLike, v5ToggleSave } from './v5Live';
 import { tasksRefresh, useTasks } from './V5Tasks';
 import './ret10.css';
+import { openRv7How, rv7On } from './revamp7';
 import { DEL_DONE, delTx, openDelPost } from './delPost';
 
 export const R10_PLAY = 'kr8:r10-play';
@@ -927,7 +928,7 @@ export function DailyTopStrip(props: { lang: string; onPerson: (id: string) => v
 export function HowItWorksHost(props: { lang: string; onWin?: () => void }) {
   const [open, setOpen] = useState('');
   useEffect(() => {
-    const f = (e: Event) => setOpen((e as CustomEvent<string>).detail || 'x');
+    const f = (e: Event) => { if (rv7On()) { openRv7How(); return; } setOpen((e as CustomEvent<string>).detail || 'x'); };   // revamp 7 Dec: the board's How to win
     window.addEventListener(HOW_OPEN, f);
     return () => window.removeEventListener(HOW_OPEN, f);
   }, []);
@@ -964,7 +965,7 @@ export function HowItWorksSheet(props: { lang: string; from?: string; onClose: (
 export function AskAwardLine(props: { lang: string }) {
   const tx = r10Tx(props.lang);
   const cfg = rulesStore.use(true);
-  if (!cfg || (cfg.ask_awards_on ?? 0) !== 1) return null;
+  if (!cfg || (cfg.ask_awards_on ?? 0) !== 1 || rv7On()) return null;   // revamp 7 Dec: answer backs replace the Ask awards
   return (
     <button type="button" className="r10-awl" id="askAwardRule" lang={props.lang === 'th' ? 'th' : 'en'} onClick={() => openHowItWorks('ask')}>
       <span aria-hidden="true">🏆</span><b>{tx.askAwLine}</b><small>{tx.askAwHow} ›</small>
@@ -1047,7 +1048,8 @@ const thb = (n: number) => `฿${n.toLocaleString('en-US')}`;
 export function HowToWinHost(props: { lang: string; uid: string | null; latestReel: string | null; onOpen?: () => void; onAct: (a: HtwAct, arg?: string | null) => void }) {
   const [open, setOpen] = useState('');
   useEffect(() => {
-    const f = (e: Event) => { setOpen((e as CustomEvent<string>).detail || 'x'); props.onOpen?.(); };
+    // revamp 7 Dec: with the switch on, "How to win" is the new board's How to win section (Rings v3), never this old sheet
+    const f = (e: Event) => { if (rv7On()) { openRv7How(); return; } setOpen((e as CustomEvent<string>).detail || 'x'); props.onOpen?.(); };
     window.addEventListener(HTW_OPEN, f);
     return () => window.removeEventListener(HTW_OPEN, f);
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps

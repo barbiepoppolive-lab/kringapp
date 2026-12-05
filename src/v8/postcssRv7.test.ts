@@ -12,6 +12,10 @@ describe('postcss-rv7: no gold / yellow / green / borders under html.rv7', () =>
     expect(mapColours('#c98b1e')).toBe('#e25aa8');
     expect(mapColours('rgba(255,211,107,.6)')).toBe('rgba(255, 122, 192, .6)');
     expect(mapColours('#22c55e')).toBe('#6d6cff');
+    expect(mapColours('#F0D7A4')).toBe('#ff7ac0');   // pale gold (Me "Win up to")
+    expect(mapColours('#ffe9b0')).toBe('#ff7ac0');
+    expect(mapColours('#ffd6c0')).toBeNull();          // peach stays
+    expect(mapColours('#fff7ec')).toBeNull();          // cream stays
     expect(mapColours('#06C755')).toBeNull();
     expect(mapColours('#ffffff')).toBeNull();
     expect(mapColours('#6d6cff')).toBeNull();

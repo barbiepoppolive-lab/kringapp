@@ -88,5 +88,6 @@ export const RI = {
   share: S(<path d="M12 4v11M7 9l5-5 5 5M5 14v5h14v-5" />),
   rep: S(<path d="M4 5h16v11H9l-5 4z" />),
   up: S(<path d="M6 14l6-6 6 6" />),
+  more: <svg viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: 2.6, strokeLinecap: 'round' }}><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>,
   cam: S(<><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>),
 };

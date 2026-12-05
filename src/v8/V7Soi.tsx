@@ -37,14 +37,20 @@ const Av: React.FC<{ a: { name: string; photo: string | null }; s?: number }> = 
   <span className="soi-av" style={{ ...(a.photo ? { backgroundImage: `url('${a.photo}')` } : {}), ...(s ? { width: s, height: s } : {}) }}>{a.photo ? '' : (a.name || '?').charAt(0).toUpperCase()}</span>
 );
 
-function Post(p: { it: A.SoiItem; t: Rv7T; lang: string; onHeart: () => void; onRep: () => void; onShare: () => void }) {
+/** ⋯ on every post / question that is not mine: Report (spam · unsafe) and Block (Google Play UGC rule) */
+const More: React.FC<{ t: Rv7T; onClick: () => void }> = ({ t, onClick }) => (
+  <button type="button" className="soi-more" aria-label={t('more')} onClick={onClick}>{RI.more}</button>
+);
+
+function Post(p: { it: A.SoiItem; t: Rv7T; lang: string; onHeart: () => void; onRep: () => void; onShare: () => void; onMore: () => void }) {
   const { it, t } = p;
   return (
     <article className="soi-tw" data-post={it.id}>
       <Av a={it.author} />
       <div className="soi-body">
         <div className="soi-hd"><b>{it.author.me ? t('you') : it.author.name}</b>{it.top ? <span aria-label="#1"> 🏆</span> : null}
-          {it.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : it.author.me ? <span className="soi-tag">{t('you')}</span> : null}<span>· {ago(it.created_at, Date.now(), p.lang)}</span></div>
+          {it.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : it.author.me ? <span className="soi-tag">{t('you')}</span> : null}<span>· {ago(it.created_at, Date.now(), p.lang)}</span>
+          {it.author.me ? null : <More t={t} onClick={p.onMore} />}</div>
         <p>{it.body}</p>
         {it.photo ? <div className="soi-media" style={{ backgroundImage: `url('${it.photo}')` }} /> : null}
         <div className="soi-acts">
@@ -57,14 +63,15 @@ function Post(p: { it: A.SoiItem; t: Rv7T; lang: string; onHeart: () => void; on
   );
 }
 
-function Question(p: { q: A.SoiQ; t: Rv7T; lang: string; member: boolean; onOpen: () => void; onBack: () => void; onShare: () => void }) {
+function Question(p: { q: A.SoiQ; t: Rv7T; lang: string; member: boolean; onOpen: () => void; onBack: () => void; onShare: () => void; onMore: () => void }) {
   const { q, t } = p; const a = q.top_answer;
   return (
     <article className="soi-tw q" data-q={q.id}>
       <Av a={q.author} />
       <div className="soi-body">
         <div className="soi-hd"><b>{q.author.me ? t('you') : q.author.name}</b>{q.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : null}
-          <span>· {q.status === 'pending' ? t('pending') : ago(q.created_at, Date.now(), p.lang)}</span></div>
+          <span>· {q.status === 'pending' ? t('pending') : ago(q.created_at, Date.now(), p.lang)}</span>
+          {q.author.me ? null : <More t={t} onClick={p.onMore} />}</div>
         <p>{q.body}</p>
         <div className="soi-acts">
           <button type="button" aria-label={t('replyOpen')} onClick={p.onOpen}>{RI.rep}{q.answers}</button>
@@ -87,8 +94,9 @@ export function V7Soi(p: SoiProps) {
   const [feed, setFeed] = useState<A.SoiItem[] | null | undefined>(undefined);
   const [qs, setQs] = useState<A.SoiQ[] | null | undefined>(undefined);
   const [flipping, setFlipping] = useState(false);
-  const [sheet, setSheet] = useState<null | 'post' | 'ask' | 'signin'>(null);
-  const [why, setWhy] = useState<'ask' | 'heart'>('ask');
+  const [sheet, setSheet] = useState<null | 'post' | 'ask' | 'signin' | 'more'>(null);
+  const [why, setWhy] = useState<'ask' | 'heart' | 'report' | 'read'>('ask');
+  const [menu, setMenu] = useState<null | { kind: 'post' | 'q'; id: string; author: A.SoiAuthor; step: 'menu' | 'why' }>(null);
   const [text, setText] = useState(''); const [photo, setPhoto] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const after = useRef<null | (() => void)>(null);
   const go = useJoinGo('soi_visitor', 'ask', () => { setSheet(null); p.onJoin(); });
@@ -118,7 +126,7 @@ export function V7Soi(p: SoiProps) {
       .finally(() => setFlipping(false));
   };
 
-  const needSignIn = (then: () => void, w: 'ask' | 'heart' = 'heart') => { if (p.who === 'out') { after.current = then; setWhy(w); setSheet('signin'); return true; } return false; };
+  const needSignIn = (then: () => void, w: 'ask' | 'heart' | 'report' | 'read' = 'heart') => { if (p.who === 'out') { after.current = then; setWhy(w); setSheet('signin'); return true; } return false; };
   const heart = (it: A.SoiItem) => {
     if (needSignIn(() => undefined)) return;
     const on = !it.liked;
@@ -138,6 +146,21 @@ export function V7Soi(p: SoiProps) {
     const set = (b: boolean, n: number) => setQs((l) => (l || []).map((x) => (x.id === q.id && x.top_answer ? { ...x, top_answer: { ...x.top_answer, backed: b, backs: n } } : x)));
     set(on, Math.max(0, a.backs + (on ? 1 : -1)));
     A.backAnswer(a.id, on).then((n) => { if (typeof n === 'number') set(on, n); }).catch(() => { set(a.backed, a.backs); p.toast(t('tryAgain')); });
+  };
+  const openMore = (kind: 'post' | 'q', id: string, author: A.SoiAuthor) => { setMenu({ kind, id, author, step: 'menu' }); setSheet('more'); };
+  const dropAuthor = (uid: string) => { setFeed((f) => (f ? f.filter((x) => x.author.id !== uid) : f)); setQs((l) => (l ? l.filter((x) => x.author.id !== uid) : l)); };
+  const doReport = (reason: A.SoiReportReason) => {
+    const m = menu; setSheet(null); setMenu(null); if (!m) return;
+    if (needSignIn(() => undefined, 'report')) return;
+    (m.kind === 'post' ? A.reportPost(m.id, reason) : A.reportQuestion(m.id, reason)).then(() => {
+      if (m.kind === 'post') setFeed((f) => (f ? f.filter((x) => x.id !== m.id) : f)); else setQs((l) => (l ? l.filter((x) => x.id !== m.id) : l));
+      p.toast(t('reported'));
+    }).catch(() => p.toast(t('tryAgain')));
+  };
+  const doBlock = () => {
+    const m = menu; setSheet(null); setMenu(null); if (!m) return;
+    if (needSignIn(() => undefined, 'report')) return;
+    A.blockUser(m.author.id).then(() => { dropAuthor(m.author.id); p.toast(t('blocked')); }).catch(() => p.toast(t('tryAgain')));
   };
   const openComposer = (k: 'post' | 'ask') => {
     if (k === 'ask' && p.who === 'out') { after.current = () => openComposer('ask'); setWhy('ask'); setSheet('signin'); return; }
@@ -180,7 +203,11 @@ export function V7Soi(p: SoiProps) {
     { id: 'thread', label: t('thread'), icon: RI.thread, dot: member && flipped && !posted, done: member && posted },
     { id: 'qs', label: t('questions'), icon: RI.qs },
   ];
-  const empty = (soon: boolean) => <div className="soi-empty"><b>{t('quiet')}</b><span>{soon ? t('soon') : t('quietP')}</span></div>;
+  const empty = (soon: boolean) => (p.who === 'out' && soon
+    // signed out: the Soi feeds need a session (never anon) → a one-tap sign-in invite, not "opens Monday"
+    ? <div className="soi-empty soi-read"><b>{t('readH')}</b><span>{t('readP')}</span>
+        <button type="button" className="soi-pill" id="soiReadGo" onClick={() => { setWhy('read'); setSheet('signin'); }}>{t('readGo')}</button></div>
+    : <div className="soi-empty"><b>{t('quiet')}</b><span>{soon ? t('soon') : t('quietP')}</span></div>);
 
   const render = (s: string) => {
     if (s === 'luck') return (
@@ -225,7 +252,7 @@ export function V7Soi(p: SoiProps) {
         ) : null}
         {feed === undefined ? <div className="soi-skel" /> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
           <Post key={it.id} it={it} t={t} lang={p.lang} onHeart={() => heart(it)} onRep={() => (p.who === 'out' ? needSignIn(() => undefined) : p.onComments(it.id))}
-            onShare={() => { if (!needSignIn(() => undefined)) p.onShare(it.body); }} />
+            onShare={() => { if (!needSignIn(() => undefined)) p.onShare(it.body); }} onMore={() => openMore('post', it.id, it.author)} />
         ))}
         {feed && feed.length ? <div className="soi-end">{t('caughtUp')}</div> : null}
       </div>
@@ -237,7 +264,7 @@ export function V7Soi(p: SoiProps) {
           <button type="button" className="soi-pill" id="soiAskBtn" onClick={() => openComposer('ask')}>{t('ask')}</button></div>
         <p className="soi-fine top">{member ? t('visitorsAsk') : p.who === 'visitor' ? t('youVisitor') : t('askNoJoin')}</p>
         {qs === undefined ? <div className="soi-skel" /> : qs === null || !qs.length ? empty(qs === null) : qs.map((q) => (
-          <Question key={q.id} q={q} t={t} lang={p.lang} member={member} onOpen={() => p.onQuestion(q.id)} onBack={() => back(q)} onShare={() => p.onShare(q.body, q.id)} />
+          <Question key={q.id} q={q} t={t} lang={p.lang} member={member} onOpen={() => p.onQuestion(q.id)} onBack={() => back(q)} onShare={() => p.onShare(q.body, q.id)} onMore={() => openMore('q', q.id, q.author)} />
         ))}
         {qs && qs.length ? <div className="soi-end">{t('caughtUp2')}</div> : null}
       </div>
@@ -251,10 +278,23 @@ export function V7Soi(p: SoiProps) {
       <RailStage cur={sec} render={render} railId="soiRail" cls="soi-stage" />
       {sheet ? createPortal(<div className="soi-layer" lang={th ? 'th' : 'en'}><div className="soi-shade" onClick={() => setSheet(null)} />
       {sheet === 'signin' ? (
-        <div className="soi-sheet" id="soiSignin" role="dialog" aria-label={why === 'ask' ? t('askNoJoinH') : t('heartNoJoinH')}>
-          <h3>{why === 'ask' ? t('askNoJoinH') : t('heartNoJoinH')}</h3><p>{why === 'ask' ? t('askNoJoinP') : t('heartNoJoinP')}</p>
+        <div className="soi-sheet" id="soiSignin" role="dialog" aria-label={why === 'ask' ? t('askNoJoinH') : why === 'report' ? t('repH') : why === 'read' ? t('readH') : t('heartNoJoinH')}>
+          <h3>{why === 'ask' ? t('askNoJoinH') : why === 'report' ? t('repH') : why === 'read' ? t('readH') : t('heartNoJoinH')}</h3>
+          <p>{why === 'ask' ? t('askNoJoinP') : why === 'report' ? t('repP') : why === 'read' ? t('readP') : t('heartNoJoinP')}</p>
           {go.lineOn ? <button type="button" className="soi-btn line" id="soiLine" disabled={go.busy} onClick={() => { p.onVisitorGo(); void go.go('line'); }}>{t('line')}</button> : null}
           {go.goog || !go.lineOn ? <button type="button" className="soi-btn goog" id="soiGoogle" disabled={go.busy} onClick={() => { p.onVisitorGo(); void go.go('google'); }}>{t('google')}</button> : null}
+        </div>
+      ) : sheet === 'more' && menu ? (
+        <div className="soi-sheet soi-menu" id="soiMore" role="dialog" aria-label={menu.step === 'menu' ? t('more') : t('report')}>
+          {menu.step === 'menu' ? (<>
+            <button type="button" className="soi-row danger" id="soiReport" onClick={() => setMenu({ ...menu, step: 'why' })}>{t('report')}</button>
+            <button type="button" className="soi-row danger" id="soiBlock" onClick={doBlock}>{t('blockX', menu.author.name || '')}</button>
+          </>) : (<>
+            <h3>{t('reportWhy')}</h3>
+            <button type="button" className="soi-row" data-reason="spam" onClick={() => doReport('spam')}>{t('rSpam')}</button>
+            <button type="button" className="soi-row" data-reason="unsafe" onClick={() => doReport('unsafe')}>{t('rUnsafe')}</button>
+          </>)}
+          <button type="button" className="soi-row x" onClick={() => { setSheet(null); setMenu(null); }}>{t('close')}</button>
         </div>
       ) : sheet ? (
         <div className="soi-sheet" id="soiCompose" role="dialog" aria-label={sheet === 'ask' ? t('askQ') : t('postThread')}>
