@@ -38,7 +38,7 @@ describe('optional gender: the row', () => {
   });
   it('Thai labels: ชาย · หญิง · กะเทย · ไม่ระบุ, with the privacy line', () => {
     render(<GenderRow L={TH} value={null} show={false} onChange={() => undefined} />);
-    expect([...document.querySelectorAll('#kxGender [data-gender]')].map((b) => b.textContent)).toEqual(['ชาย', 'หญิง', 'กะเทย', 'ไม่ระบุ']);
+    expect([...document.querySelectorAll('#kxGender [data-gender]')].map((b) => b.textContent)).toEqual(['ชาย', 'หญิง', 'LGBTQ+', 'ไม่ระบุ']);
     expect(document.getElementById('kxGenderLab')!.textContent).toBe('ฉันเป็น');
     expect(document.getElementById('kxGenderNote')!.textContent).toBe('ไม่ใส่ก็ได้ คุณเลือกเองว่าจะโชว์บนการ์ดไหม');
     expect(document.querySelector('.kx-gshow span')!.textContent).toBe('โชว์บนการ์ดของฉัน');
@@ -86,7 +86,7 @@ describe('optional gender: what is sent and what is shown', () => {
     expect(document.querySelector('[data-gender-chip]')).toBeNull();
     expect(document.querySelector('.kx-grow')).toBeNull();
     rerender(<GenderChip L={TH} gender="kathoey" />);
-    expect(document.querySelector('[data-gender-chip]')!.textContent).toBe('กะเทย');
+    expect(document.querySelector('[data-gender-chip]')!.textContent).toBe('LGBTQ+');
     rerender(<GenderChip L={L} gender="anything" />);
     expect(document.querySelector('[data-gender-chip]')).toBeNull();
   });

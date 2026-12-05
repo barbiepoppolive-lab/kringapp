@@ -227,7 +227,8 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
               <span className="lg" aria-hidden="true"><LineLogo /></span>
               <span className="lt">{L('Continue with LINE')}</span>
             </button>
-            <p className="go-linenudge" id="v5LineNudge">{L('Fastest · 1 tap, no email code to wait for')}</p>
+            {/* 6 Dec (Thai reviewer): this line is English only; Thai mode shows nothing here */}
+            {props.lang === 'th' ? null : <p className="go-linenudge" id="v5LineNudge">{L('Fastest · 1 tap, no email code to wait for')}</p>}
           </>)}
           {googleHere() && !onlyEmail && (
             <button type="button" className="go-sib goog" id="v5GoogleBtn" disabled={busy} onClick={google}>

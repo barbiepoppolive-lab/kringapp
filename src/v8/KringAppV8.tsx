@@ -338,7 +338,7 @@ const V9_L: Record<string, Record<string, string>> = {
     "Fill your quiet hours. Free during launch.": "เติมลูกค้าช่วงร้านโล่ง เข้าร่วมฟรีช่วงเปิดตัว",
     "Join": "เข้าร่วม",
     "YOUR KRING CARD": "บัตร กริ๊ง! ของคุณ",
-    "Explore Bangkok, make new friends": "มาเที่ยว ได้เพื่อนใหม่",
+    "Explore Bangkok, make new friends": "แชร์ที่เที่ยว หาเพื่อนใหม่",
     "New friends in Bangkok": "เพื่อนใหม่ ในกรุงเทพฯ",
     "People into the same things": "คนที่ชอบเหมือนกัน",
     "Say hi to people heading the same way": "ทักทายคนที่กำลังไปทางเดียวกัน",
