@@ -46,6 +46,16 @@ function mapColours(value) {
     hit = true; const [R, G, B] = pick(k, r, g, b);
     return '#' + hex2(R) + hex2(G) + hex2(B) + (s.length === 8 ? s.slice(6, 8) : '');
   });
+  // audit 6 Dec: colours inside url-encoded SVG data URIs (%23rrggbb), e.g. the gold ring of the Rewards "33" mark
+  out = out.replace(/%23([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g, (m, h) => {
+    let s = h.toLowerCase();
+    if (LINE_GREENS.has(s)) return m;
+    if (s.length === 3) s = s.split('').map((c) => c + c).join('');
+    const r = parseInt(s.slice(0, 2), 16), g = parseInt(s.slice(2, 4), 16), b = parseInt(s.slice(4, 6), 16);
+    const k = classify(r, g, b); if (!k) return m;
+    hit = true; const [R, G, B] = pick(k, r, g, b);
+    return '%23' + hex2(R) + hex2(G) + hex2(B);
+  });
   out = out.replace(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*(?:[,/]\s*([\d.]+%?))?\s*\)/g, (m, r, g, b, a) => {
     const k = classify(+r, +g, +b); if (!k) return m;
     if (LINE_GREENS.has(hex2(+r) + hex2(+g) + hex2(+b))) return m;

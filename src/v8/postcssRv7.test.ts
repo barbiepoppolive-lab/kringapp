@@ -16,6 +16,8 @@ describe('postcss-rv7: no gold / yellow / green / borders under html.rv7', () =>
     expect(mapColours('#ffe9b0')).toBe('#ff7ac0');
     expect(mapColours('#ffd6c0')).toBeNull();          // peach stays
     expect(mapColours('#fff7ec')).toBeNull();          // cream stays
+    expect(mapColours("url(\"data:image/svg+xml,%3Ccircle stroke='%23ffd36b'/%3E\")")).toBe("url(\"data:image/svg+xml,%3Ccircle stroke='%23ff7ac0'/%3E\")");   // SVG data URI gold
+    expect(mapColours("url(data:image/svg+xml,%3Csvg fill='%23ffffff'/%3E)")).toBeNull();
     expect(mapColours('#06C755')).toBeNull();
     expect(mapColours('#ffffff')).toBeNull();
     expect(mapColours('#6d6cff')).toBeNull();

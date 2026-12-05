@@ -1214,6 +1214,7 @@ language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
 declare n int; th boolean; ref uuid;
 begin
   if not public.kr8_rv_for(new.viewed) or not public.kr8_pv_ok(new.viewed) then return null; end if;
+  perform pg_advisory_xact_lock(hashtext('kr8_pv_nudge:' || new.viewed::text));   -- audit 6 Dec: two views at the same moment never send two nudges
   select count(*) into n from public.kr8_profile_views where viewed = new.viewed and day = new.day;
   if n < 3 then return null; end if;
   ref := md5('kr8_pv_nudge:' || new.viewed || ':' || new.day)::uuid;   -- one per member per day (kr8_push_msgs_once)

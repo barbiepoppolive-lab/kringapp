@@ -75,6 +75,9 @@ export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisito
   };
   // push "3 people checked out your card" opens /app/?tab=me&open=visitors
   useEffect(() => { if (wantOpen && d && d.items.length) { setWantOpen(false); show(); } });   // eslint-disable-line react-hooks/exhaustive-deps
+  const btnOn = !!d && d.items.length > 0;
+  // Me keeps its text clear of the button and gets room at the end while the button shows (revamp7.css html.pv7-on)
+  useEffect(() => { try { document.documentElement.classList.toggle('pv7-on', btnOn); } catch { /* ignore */ } return () => { try { document.documentElement.classList.remove('pv7-on'); } catch { /* ignore */ } }; }, [btnOn]);
   if (!d || d.items.length === 0) return null;
   return (
     <>
@@ -98,6 +101,7 @@ export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisito
               ))}
             </div>
             <p className="pv7-note">{t.note}</p>
+            <button type="button" className="pv7-x" id="meVisitorsClose" onClick={() => setOpen(false)}>{t.close}</button>
           </div>
         </div>, document.body) : null}
     </>

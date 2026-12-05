@@ -1224,6 +1224,7 @@ language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
 declare n int; th boolean; ref uuid;
 begin
   if not public.kr8_rv_for(new.viewed) or not public.kr8_pv_ok(new.viewed) then return null; end if;
+  perform pg_advisory_xact_lock(hashtext('kr8_pv_nudge:' || new.viewed::text));   -- audit 6 Dec: two views at the same moment never send two nudges
   select count(*) into n from public.kr8_profile_views where viewed = new.viewed and day = new.day;
   if n < 3 then return null; end if;
   ref := md5('kr8_pv_nudge:' || new.viewed || ':' || new.day)::uuid;   -- one per member per day (kr8_push_msgs_once)
@@ -1780,6 +1781,13 @@ begin
   select count(*) into n2 from public.kr8_rings_ledger where member_id = vr and reason in ('daily_set', 'luck', 'rv_streak');
   perform pg_temp.t('preview: the admin daily-set read pays nothing', (j->>'on')::boolean and n2 = n, j::text);
   perform pg_temp.as_user(A);
+  perform pg_temp.as_user(vr);
+  perform pg_temp.t('preview: admin sees the visitors list while the switch is off', (public.kr8_profile_visitors()->>'on')::boolean, null);
+  perform pg_temp.as_user(A);
+  select count(*) into n from public.kr8_profile_views;
+  perform pg_temp.t('switch off: profile views record nothing and the list is off for members',
+    not (public.kr8_profile_view(B)->>'on')::boolean and not (public.kr8_profile_visitors()->>'on')::boolean
+    and (select count(*) from public.kr8_profile_views) = n, null);
   perform pg_temp.t('preview: a non-admin member still reads on=false', not (public.kr8_rv_rules()->>'on')::boolean and not (public.kr8_luck_today()->>'on')::boolean
     and not (public.kr8_soi_questions()->>'on')::boolean and not (public.kr8_visitor_me()->>'on')::boolean, null);
   perform pg_temp.as_user(V2);
