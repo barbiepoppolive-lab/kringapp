@@ -11,7 +11,7 @@
 --   4. kr8_pic(user, photo, size) / kr8_post_pic(post, photo, size): the link for the CURRENT photo (md5 must match) or, when
 --      there is none yet, the old data: URL (so nothing ever shows empty). The viewer's own photo always stays the data: URL
 --      (edit card / face check round-trips stay exactly as today). Switch: kr8_settings photo_urls = '0' -> data: URLs everywhere.
---   5. 34 read RPCs send links instead of data (People/peek/find = card, Feed avatars = thumb, profile = card (same size as the original; the People photo is reused, no second download), boards = thumb...).
+--   5. 35 read RPCs send links instead of data (People/peek/find = card, Feed avatars = thumb, profile = card (same size as the original; the People photo is reused, no second download), boards = thumb...).
 --      Same output columns and names; pv keys stay md5 of the stored photo, filters still read the stored photo.
 --   6. new photos from now on: robot kr8-photo-store (edge function, cron every 10 min, same robot key as kr8-twin-blur) stores
 --      photos saved after this migration; the one-off script upload_photos.py does everything older (re-runnable).
@@ -168,7 +168,8 @@ do $guard$ declare r record; cur text; begin
     ('kr8_profile', 'ad764b7b8f126ca888e8d7430d681a0a'),
     ('kr8_member_photos', '04b57e0a4ac7593247ee943f910f8134'),
     ('kr8_meet_faces', '25374615b27545631a8fa81bae90a0c4'),
-    ('kr8_tot_reveal_pool', '6a22d2f64e0a479d7629309905c822b3'),
+    ('kr8_tot_reveal', '965cb896820e193124d76d92e995c709'),
+    ('kr8_tot_hello_target', 'f75f69bc8e1da6df180ce67425ff31dd'),
     ('kr8_board_peek', '456e738a7777af26a0237b432e4a51b2'),
     ('kr8_host_of_week', '645447e69f9615a2e6d959b6b48d249d'),
     ('kr8_ref_card', '7a32ada460e0c3595ead3d910b377029'),
@@ -683,35 +684,97 @@ AS $function$
   select coalesce(jsonb_agg(jsonb_build_object('photo', photo, 'online', coalesce(online, false)) order by random()), '[]'::jsonb) from five
 $function$;
 
--- kr8_tot_reveal_pool
-CREATE OR REPLACE FUNCTION public.kr8_tot_reveal_pool()
- RETURNS TABLE(user_id uuid, first text, ini text, area text, photo text, thumb text, last_active_at timestamp with time zone, q real, fm numeric)
- LANGUAGE sql
+-- kr8_tot_reveal
+CREATE OR REPLACE FUNCTION public.kr8_tot_reveal()
+ RETURNS jsonb
+ LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
 AS $function$
-  select m.user_id,
-         left(split_part(btrim(m.first_name), ' ', 1), 18),
-         -- the initial: first letter or digit (skips symbols and a Thai leading vowel: "โอ๊ต" -> "อ")
-         coalesce(nullif(upper(left(regexp_replace(btrim(m.first_name), '^[^[:alnum:]]*[เแโใไ]?', ''), 1)), ''), '•'),
-         nullif(btrim(coalesce(m.area, '')), ''),
-         public.kr8_pic(m.user_id, m.photo, 'card'), bl.thumb, m.last_active_at, bl.q,
-         (select least(d.match, 1) from public.kr8_face_decisions d
-           where d.user_id = m.user_id and d.decision in ('pass', 'review') and d.match is not null order by d.created_at desc limit 1)
-    from public.kr8_members m
-    join public.kr8_twin_blur bl on bl.user_id = m.user_id and bl.photo_md5 = md5(coalesce(m.photo, ''))
-   where coalesce(m.verified, false)
-     and m.photo_check = 'ok'
-     and m.photo like 'data:image/%' and length(m.photo) <= 150000
-     and coalesce(btrim(m.first_name), '') <> ''
-     and coalesce(m.promo_ok, false)
-     and not coalesce(m.ghost, false)
-     and not coalesce(m.qa, false)
-     and m.member_no is distinct from 98
-     and not exists (select 1 from public.kr8_team_accounts t where t.user_id = m.user_id)
-     and not exists (select 1 from public.kr8_prize_bans b where b.user_id = m.user_id)
-     and not public.kr8_minor_held(m.user_id)
-$function$;
+declare
+  today date := public.kr8_bkk_day();
+  d date;
+  v public.kr8_task_votes;
+  pa int; pb int; n int := 0;
+  seed text := to_char(date_trunc('hour', now()), 'YYYYMMDDHH24');
+  tw jsonb := '{}'::jsonb; s text; k int;
+  line jsonb := '{}'::jsonb;
+begin
+  -- the question: today's if both sides have >= 3 members who may appear, else the newest such pair question (30 days)
+  select q.day into d from (
+    select p.day, count(*) filter (where p.pick = 'a') na, count(*) filter (where p.pick = 'b') nb
+      from public.kr8_task_vote_picks p
+      join public.kr8_tot_reveal_pool() e on e.user_id = p.member_id
+      join public.kr8_task_votes t on t.day = p.day
+     where p.day between today - 30 and today and t.kind = 'pair'
+       and coalesce(t.q_en, '') <> '' and coalesce(t.q_th, '') <> '' and coalesce(t.a_img, '') <> '' and coalesce(t.b_img, '') <> ''
+     group by p.day) q
+   where q.na >= 3 and q.nb >= 3
+   order by (q.day = today) desc, q.day desc
+   limit 1;
+
+  if d is null then
+    -- nobody to reveal: today's plain question (same shape as kr8_tot_public, reveal = false), or nothing
+    select * into v from public.kr8_task_votes where day = today;
+    if v.day is null or v.kind <> 'pair' then return null; end if;
+    select count(*)::int into n from public.kr8_task_vote_picks p where p.day = today;
+    return jsonb_build_object('day', today, 'live', true, 'reveal', false, 'q_en', v.q_en, 'q_th', v.q_th, 'a_en', v.a_en, 'a_th', v.a_th,
+      'b_en', v.b_en, 'b_th', v.b_th, 'a_img', v.a_img, 'b_img', v.b_img, 'n', n, 'a_blur', '[]'::jsonb, 'b_blur', '[]'::jsonb);
+  end if;
+
+  select * into v from public.kr8_task_votes where day = d;
+  select count(*) filter (where p.pick = 'a')::int, count(*) filter (where p.pick = 'b')::int into pa, pb
+    from public.kr8_task_vote_picks p join public.kr8_members m on m.user_id = p.member_id
+   where p.day = d and not coalesce(m.qa, false);
+  if d = today then select count(*)::int into n from public.kr8_task_vote_picks p where p.day = today; end if;
+  -- one word per side; 'split' when the smaller side has at least 40 %
+  line := jsonb_build_object(
+    'a', case when pa + pb = 0 or abs(pa - pb)::numeric / (pa + pb) <= 0.2 then 'split' when pa > pb then 'major' else 'minor' end,
+    'b', case when pa + pb = 0 or abs(pa - pb)::numeric / (pa + pb) <= 0.2 then 'split' when pb > pa then 'major' else 'minor' end);
+
+  foreach s in array array['a', 'b'] loop
+    select count(*)::int into k from public.kr8_task_vote_picks p join public.kr8_tot_reveal_pool() e on e.user_id = p.member_id
+     where p.day = d and p.pick = s;
+    k := least(k, 4);
+    tw := tw || jsonb_build_object(s, (
+      select coalesce(jsonb_agg(case when x.rn = 1
+               then jsonb_build_object('face', true, 'name', x.first, 'i', x.ini, 'area', x.area, 'photo', public.kr8_pic(x.user_id, x.photo, 'card'), 'blur', x.thumb,
+                                       'k', md5(x.user_id::text || ':kr8tot:' || d::text))
+               else jsonb_build_object('face', false, 'i', x.ini, 'area', x.area, 'blur', x.thumb) end order by x.rn), '[]'::jsonb)
+        from (select e.*, row_number() over (order by
+                  0.45 * coalesce(e.q, 0.5) + 0.40 * coalesce(e.fm, 0.6) + 0.15 * (e.last_active_at > now() - interval '7 days')::int
+                  + 0.06 * get_byte(decode(md5(e.user_id::text || d::text || seed), 'hex'), 0) / 255.0 desc) rn
+                from public.kr8_task_vote_picks p join public.kr8_tot_reveal_pool() e on e.user_id = p.member_id
+               where p.day = d and p.pick = s) x
+       where x.rn <= k));
+  end loop;
+
+  return jsonb_build_object('day', d, 'live', d = today, 'reveal', true, 'q_en', v.q_en, 'q_th', v.q_th, 'a_en', v.a_en, 'a_th', v.a_th,
+    'b_en', v.b_en, 'b_th', v.b_th, 'a_img', v.a_img, 'b_img', v.b_img, 'n', n, 'a_blur', '[]'::jsonb, 'b_blur', '[]'::jsonb,
+    'a_line', line->'a', 'b_line', line->'b', 'a_tw', tw->'a', 'b_tw', tw->'b');
+end $function$;
+
+-- kr8_tot_hello_target
+CREATE OR REPLACE FUNCTION public.kr8_tot_hello_target(p_k text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare uid uuid := auth.uid(); r record;
+begin
+  if uid is null then raise exception 'unauthenticated'; end if;
+  if p_k is null or length(p_k) <> 32 or p_k !~ '^[0-9a-f]{32}$' then return null; end if;
+  select e.user_id, e.first, e.photo into r
+    from public.kr8_task_vote_picks p join public.kr8_tot_reveal_pool() e on e.user_id = p.member_id
+   where p.day between public.kr8_bkk_day() - 31 and public.kr8_bkk_day()
+     and md5(e.user_id::text || ':kr8tot:' || p.day::text) = p_k
+     and e.user_id is distinct from uid
+     and not exists (select 1 from public.kr8_blocks b where (b.blocker = uid and b.blocked = e.user_id) or (b.blocker = e.user_id and b.blocked = uid))
+   limit 1;
+  if r.user_id is null then return null; end if;
+  return jsonb_build_object('id', r.user_id, 'name', r.first, 'photo', public.kr8_pic(r.user_id, r.photo, 'card'));
+end $function$;
 
 -- kr8_board_peek
 CREATE OR REPLACE FUNCTION public.kr8_board_peek()

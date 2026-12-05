@@ -19,7 +19,7 @@ head = r"""-- m312_photos_storage (5 Dec 2026, founder-approved speed fix; apply
 --   4. kr8_pic(user, photo, size) / kr8_post_pic(post, photo, size): the link for the CURRENT photo (md5 must match) or, when
 --      there is none yet, the old data: URL (so nothing ever shows empty). The viewer's own photo always stays the data: URL
 --      (edit card / face check round-trips stay exactly as today). Switch: kr8_settings photo_urls = '0' -> data: URLs everywhere.
---   5. 34 read RPCs send links instead of data (People/peek/find = card, Feed avatars = thumb, profile = card (same size as the original; the People photo is reused, no second download), boards = thumb...).
+--   5. 35 read RPCs send links instead of data (People/peek/find = card, Feed avatars = thumb, profile = card (same size as the original; the People photo is reused, no second download), boards = thumb...).
 --      Same output columns and names; pv keys stay md5 of the stored photo, filters still read the stored photo.
 --   6. new photos from now on: robot kr8-photo-store (edge function, cron every 10 min, same robot key as kr8-twin-blur) stores
 --      photos saved after this migration; the one-off script upload_photos.py does everything older (re-runnable).

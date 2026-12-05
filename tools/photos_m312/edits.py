@@ -19,7 +19,9 @@ E = [
  ('kr8_member_photos', "'photo', p.photo, 'body'", "'photo', public.kr8_post_pic(p.id, p.photo, 'full'), 'body'", 1),
  # landing / invite / reveal faces
  ('kr8_meet_faces', "select m.photo, m.gender, m.last_active_at,", f"select {P('m.user_id','m.photo','card')} as photo, m.gender, m.last_active_at,", 1),
- ('kr8_tot_reveal_pool', "m.photo, bl.thumb, m.last_active_at, bl.q,", f"{P('m.user_id','m.photo','card')}, bl.thumb, m.last_active_at, bl.q,", 1),
+ # tot reveal: the pool keeps the stored photo (it is read 3 times per call); only the one face shown per side is turned into a link
+ ('kr8_tot_reveal', "'area', x.area, 'photo', x.photo, 'blur', x.thumb,", f"'area', x.area, 'photo', {P('x.user_id','x.photo','card')}, 'blur', x.thumb,", 1),
+ ('kr8_tot_hello_target', "return jsonb_build_object('id', r.user_id, 'name', r.first, 'photo', r.photo);", f"return jsonb_build_object('id', r.user_id, 'name', r.first, 'photo', {P('r.user_id','r.photo','card')});", 1),
  ('kr8_board_peek', "from (select b.rk, b.rings, m.first_name, m.photo,", f"from (select b.rk, b.rings, m.first_name, {P('m.user_id','m.photo','thumb')} as photo,", 1),
  ('kr8_host_of_week', "select m.user_id, m.member_no, m.first_name, m.photo\n", f"select m.user_id, m.member_no, m.first_name, {P('m.user_id','m.photo','card')} as photo\n", 1),
  ('kr8_host_of_week', "select fm.first_name, fm.photo, fm.created_at from public.kr8_members fm, pick u", f"select fm.first_name, {P('fm.user_id','fm.photo','thumb')} as photo, fm.created_at from public.kr8_members fm, pick u", 1),
