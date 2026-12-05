@@ -275,6 +275,7 @@ html.rv7 .v8-app-root .kx-rg.wh { background-image: url("data:image/svg+xml,%3Cs
 /* audit 6 Dec: while the "Who visited" eye button shows (html.pv7-on), nothing important sits under it: text in the first-Reel card
    keeps clear of the button's column, and Me gets room at the end so its last row scrolls above the button */
 html.rv7.pv7-on #s-me .m2-fc h2, html.rv7.pv7-on #s-me .m2-fc p { padding-right: 56px; }
+html.rv7.pv7-on #s-me .m2-fc .m2-btn { width: calc(100% - 56px); }
 html.rv7.pv7-on #s-me .m2::after { content: ""; display: block; height: 76px; }
 .pv7-hi { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
 .pv7-x { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); font-weight: 700; }
