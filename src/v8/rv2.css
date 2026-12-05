@@ -239,3 +239,7 @@ html[lang="th"] .v8-app-root #s-me .rv-found .rv-fk { letter-spacing: 0; text-tr
 .v8-app-root #s-people .pcard[data-verified="0"] .rv-ph { opacity: .6; filter: saturate(.45) brightness(.9); }
 .v8-app-root #s-people .pcard[data-verified="0"] .info { opacity: .7; }
 .v8-app-root #s-people .pcard[data-verified="0"] .hibtn { opacity: .85; }
+
+/* m312 (5 Dec): People card photo is a lazy <img> (was a CSS background, which downloaded all 60 at once) */
+.v8-app-root .pcard .img > img.kph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border: 0; }
+.v8-app-root #pplGrid .rv-pc .rv-ph .img > img.kph { object-position: center 30%; }

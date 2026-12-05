@@ -20,10 +20,10 @@ import './feedRet.css';
 type LFn = (en: string) => string;
 const lib = () => import('./v5Live');
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
-  const c = await (await lib()).v5Client();
-  const r = await c.rpc(fn, args);
+  const m = await lib();
+  const r = await (await m.v5Client()).rpc(fn, args);
   if (r.error) throw r.error;
-  return r.data as T;
+  return m.viaEdgeUrls(r.data) as T;   // m312: member photo links through the edge cache
 }
 
 // ───────────────────────────── 1. New in Bangkok ─────────────────────────────

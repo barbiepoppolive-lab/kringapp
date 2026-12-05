@@ -154,13 +154,13 @@ async function rpcRaw<T>(fn: string, args: Record<string, unknown> = {}): Promis
   onbPokeAfter(fn);
   return viaEdgeUrls(res.data) as T;
 }
-/** Public bucket photos (partner/venue pictures) are shown through kringapp.com/media/pub/ (Cloudflare cache), never straight
- *  from Supabase storage (16 Nov egress fix). Only on kringapp.com / preview hosts, where that route exists. */
+/** Public bucket photos (partner/venue pictures, and member photos since m312) are shown through kringapp.com/media/pub/ (Cloudflare
+ *  cache), never straight from Supabase storage (16 Nov egress fix). Only on kringapp.com / preview hosts, where that route exists. */
 const PUB_PREFIX = `${SUPA_URL.replace(/\/$/, '')}/storage/v1/object/public/`;
 const EDGE_HOST = typeof location !== 'undefined' && /(^|\.)kringapp\.com$|\.pages\.dev$/.test(location.hostname);
 export function viaEdgeUrls<T>(v: T): T {
   if (!EDGE_HOST || v == null) return v;
-  if (typeof v === 'string') return (v.startsWith(PUB_PREFIX) && /^kr8-venue-photos\//.test(v.slice(PUB_PREFIX.length)) ? `/media/pub/${v.slice(PUB_PREFIX.length)}` : v) as T;
+  if (typeof v === 'string') return (v.startsWith(PUB_PREFIX) && /^(kr8-venue-photos|kr8-avatars)\//.test(v.slice(PUB_PREFIX.length)) ? `/media/pub/${v.slice(PUB_PREFIX.length)}` : v) as T;
   if (Array.isArray(v)) return v.map((x) => viaEdgeUrls(x)) as T;
   if (typeof v === 'object') { const o: Record<string, unknown> = {}; for (const [k, x] of Object.entries(v as Record<string, unknown>)) o[k] = typeof x === 'string' && x.length > 300 ? x : viaEdgeUrls(x); return o as T; }
   return v;

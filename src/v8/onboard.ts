@@ -6,7 +6,7 @@
  * One small store; any like / answer / vote / Reel post fires 'kr8-onb-poke' (v5Live, askThai, v5Tasks) and the store re-reads.
  */
 import { useEffect, useSyncExternalStore } from 'react';
-import { v5Client } from './v5Live';
+import { v5Client, viaEdgeUrls } from './v5Live';
 
 export interface OnbState {
   on: boolean; new?: boolean; ends_at?: string; vote?: boolean; ask?: boolean; likes?: number; clip?: boolean;
@@ -22,7 +22,7 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<
   const c = await v5Client();
   const res = await c.rpc(fn, args);
   if (res.error) throw res.error;
-  return res.data as T;
+  return viaEdgeUrls(res.data) as T;   // m312: member photo links through the edge cache
 }
 
 let cur: OnbState | null = null;

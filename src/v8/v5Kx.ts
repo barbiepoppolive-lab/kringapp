@@ -1,5 +1,5 @@
 /** Live calls for Card + Rings + Ranking + Places (migration 0044). Every Ring is decided on the server. */
-import { v5Client, V5Error, v5ErrCode } from './v5Live';
+import { v5Client, V5Error, v5ErrCode, viaEdgeUrls } from './v5Live';
 import { sharedRead } from './rpcShare';
 import { kr8DeviceId } from './deviceId';
 import { areaCentre, BKK_BBOX, inBangkok, type Brand, type GapState } from './kxLogic';
@@ -14,7 +14,7 @@ async function rpcRaw<T>(fn: string, args: Record<string, unknown> = {}): Promis
   let res;
   try { res = await c.rpc(fn, args); } catch (e) { throw new V5Error(v5ErrCode(e)); }
   if (res.error) throw new V5Error(v5ErrCode(res.error));
-  return res.data as T;
+  return viaEdgeUrls(res.data) as T;   // m312: member photo links through the edge cache
 }
 
 // ───────────── 0078: "Show my Reels on the web" (off until the member says yes; public pages on kringapp.com) ─────────────

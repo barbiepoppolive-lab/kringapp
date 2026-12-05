@@ -251,6 +251,7 @@ const appBasePath = () => ((import.meta as unknown as { env?: Record<string, str
 import { AdminViewMe, AdminViewPill } from './V5AdminView';
 import { HELP_UI, HelpSheet } from './V5Help';
 import { v5HelpEvent, v5HelpOpen } from './v5Live';
+import { onPhotoError } from './photoUrl';   // m312: stored member photos (links) with a fallback
 import { bkkClock, bkkDay, dayLabel, postAgo } from './postTime';
 import { FirstHelloBar, FirstHelloSheet, dropHello, endFirstRun, f1, firstRunOn, helloV2, markFirstRun, onbV2, peekHello, queueHello } from './onbV2';
 import { onbCame, onbOn as onb2On, setOnbCame, useOnbFlags } from './onbFlags';
@@ -6105,7 +6106,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 >
                   {/* revamp Phase 1: a natural portrait with nothing printed on it; the words sit under the photo */}
                   <div className="rv-ph">
-                    <div className="img" style={{ backgroundImage: `url('${p.img}')` }} />
+                    {/* m312: a real <img> so the phone only downloads the photos near the screen (60 cards, one small file each) */}
+                    <div className="img"><img className="kph" src={p.img} alt="" loading="lazy" decoding="async" onError={onPhotoError} /></div>
                     {p.online ? <span className="odot" aria-label={L('Online')} /> : null}
                     {p.isNew ? <span className="kot-new">{L('New')}</span> : null}
                   </div>

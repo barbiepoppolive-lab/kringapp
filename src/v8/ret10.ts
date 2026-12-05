@@ -4,13 +4,13 @@
  * No push / LINE / email from anything here: in-app only.
  */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { v5Client } from './v5Live';
+import { v5Client, viaEdgeUrls } from './v5Live';
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const c = await v5Client();
   const res = await c.rpc(fn, args);
   if (res.error) throw res.error;
-  return res.data as T;
+  return viaEdgeUrls(res.data) as T;   // m312: member photo links through the edge cache
 }
 export const errCode = (e: unknown): string => {
   const m = String((e as { message?: string })?.message ?? e ?? '').match(/KR8_([A-Z_0-9]+)/);
