@@ -279,3 +279,98 @@ html.rv7.pv7-on #s-me .m2-fc .m2-btn { width: calc(100% - 56px); }
 html.rv7.pv7-on #s-me .m2::after { content: ""; display: block; height: 76px; }
 .pv7-hi { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
 .pv7-x { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); font-weight: 700; }
+
+/* ───────── Me (founder 6 Dec): one night photo, text on it, line icons, no boxes ───────── */
+.v8-app-root .m7 { min-height: 100%; color: #fff; font: 15px/1.45 Inter, system-ui, sans-serif; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); background: linear-gradient(rgba(10, 10, 18, .35), rgba(10, 10, 18, .1) 30%, rgba(10, 10, 18, .55) 62%, rgba(10, 10, 18, .85)); }
+.m7 .m7-top { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 0; }
+.m7 .m7-top .m2-inst { margin-right: auto; }
+.m7-tic { all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 11, 20, .55); color: #fff; }
+.m7-id { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 20px 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .75); }
+.m7-ring { width: 96px; height: 96px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #6d6cff, #e25aa8); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.m7-ring img, .m7-ini { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #262842; font: 800 34px Inter, sans-serif; box-shadow: 0 0 0 3px #0c0d16; }
+.m7-id h1 { margin: 12px 0 0; font: 800 28px/1.15 Inter, system-ui, sans-serif; display: flex; align-items: center; gap: 6px; }
+.m7-v svg { width: 20px; height: 20px; }
+.m7-v svg circle { fill: #6d6cff; }
+.m7-sub { margin: 2px 0 0; color: rgba(255, 255, 255, .72); font-size: 14px; }
+.m7-rank { all: unset; cursor: pointer; margin-top: 12px; font: 700 17px/1.3 Inter, system-ui, sans-serif; }
+.m7-win { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.m7-prize { color: #ff7ac0; font-weight: 800; font-size: 15px; }
+.m7-myp { all: unset; cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; background: rgba(10, 11, 20, .6); font: 700 13px Inter, sans-serif; text-shadow: none; }
+.m7-myp svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m7-myp .dot { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: #e25aa8; }
+.m7-acts { display: flex; justify-content: center; gap: 26px; margin: 18px 0 0; }
+.m7-acts button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 72px; font: 600 12px Inter, sans-serif; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 8px rgba(0, 0, 0, .75); text-align: center; }
+.m7-acts i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 11, 20, .55); }
+.m7-acts svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m7-acts button:active i { opacity: .75; }
+.m7-stats { display: flex; margin: 18px 0 0; padding: 12px 16px; background: linear-gradient(90deg, rgba(10, 10, 18, 0), rgba(10, 10, 18, .78) 14%, rgba(10, 10, 18, .78) 86%, rgba(10, 10, 18, 0)); }
+.m7-stats > * { all: unset; flex: 1; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.m7-stats b { font: 800 22px Inter, sans-serif; } .m7-stats span { font-size: 12px; color: rgba(255, 255, 255, .7); }
+.m7 .m7-tasks { border-bottom: 0 !important; margin-top: 6px; text-shadow: 0 1px 8px rgba(0, 0, 0, .75); }
+.m7-first { display: flex; align-items: center; gap: 12px; height: 96px; box-sizing: border-box; margin: 10px 16px 0; padding: 12px; border-radius: 18px; background: rgba(10, 10, 18, .6); }
+.m7-first img { width: 56px; height: 72px; border-radius: 12px; object-fit: cover; flex: none; }
+.m7-ft { flex: 1; min-width: 0; } .m7-ft b { display: block; font-size: 15px; } .m7-ft small { color: rgba(255, 255, 255, .7); font-size: 12.5px; }
+.m7-post { all: unset; cursor: pointer; flex: none; padding: 11px 18px; border-radius: 999px; background: linear-gradient(135deg, #6d6cff, #e25aa8); font: 800 14px Inter, sans-serif; }
+.m7 .m7-next { margin-top: 10px; }
+.m7-more { margin: 14px 16px 0; }
+.m7-more .m2-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 4px; font: 500 15px Inter, sans-serif; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .75); }
+html.rv7 #s-me.v8-screen { background-attachment: scroll; }
+
+/* ───────── Board (founder 6 Dec): rows on the photo, only my row washed; one slim bottom bar ───────── */
+.bv7 .bv7-row { background: transparent !important; padding: 7px 6px; margin-bottom: 4px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7 .bv7-row.me { background: linear-gradient(90deg, rgba(109, 108, 255, .42), rgba(226, 90, 168, .42)) !important; border-radius: 16px; }
+.bv7 .bv7-pill { text-shadow: none; }
+.bv7 .bv7-pill:not(.thb) { background: rgba(10, 10, 18, .55); }
+.bv7 .bv7-pad { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.bv7 .bv7-pin { padding: 22px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(12, 13, 22, 0), rgba(12, 13, 22, .96) 20px); }
+.bv7 .bv7-you { gap: 10px; align-items: center; }
+.bv7-yt { flex: 1; min-width: 0; font-size: 15px; } .bv7-yt b { font-weight: 800; } .bv7-yt .bv7-near { font-weight: 700; color: #ff9fd0; }
+.bv7-yt .bv7-bar { height: 4px; margin-top: 7px; }
+.bv7-gl { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .6); }
+.bv7-ri { all: unset; cursor: pointer; flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+.bv7-ri.sec { background: rgba(255, 255, 255, .12); }
+.bv7-ri svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bv7-ri:active { opacity: .78; }
+.bv7 .bv7-tbl { background: transparent; padding: 0; gap: 0 12px; margin: 4px 0 10px; }
+.bv7 .bv7-tbl > span, .bv7 .bv7-tbl > b { padding: 6px 0; font-size: 15px; }
+.bv7-lines { list-style: none; margin: 0; padding: 0; } .bv7-lines li { padding: 5px 0; font-size: 14px; font-weight: 600; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7-lines li.dim { color: rgba(255, 255, 255, .6); font-weight: 500; }
+.bv7 .bv7-fp { display: block; padding: 6px 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7 .bv7-fp b { display: block; font-size: 14.5px; } .bv7 .bv7-fp span { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .62); }
+.bv7 .bv7-sub { margin-bottom: 8px; }
+
+/* ───────── Audit addendum (6 Dec) ───────── */
+/* A. Ask BKK like the Soi thread: rows on the photo, the best answer indented with its avatar, no boxes */
+html.rv7 .at-tw.rv4-q { background: transparent !important; border-radius: 0 !important; margin: 0 4px 6px !important; padding: 12px 12px 14px !important; }
+html.rv7 .at-tw.rv4-q .rv4-bub { background: transparent !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+html.rv7 .at-tw.rv4-q .at-tw-ans { margin-left: 14px !important; background: transparent !important; box-shadow: none !important; padding: 8px 0 0 !important; }
+html.rv7 .at-tw.rv4-q .rv4-bub .t, html.rv7 .at-tw.rv4-q .rv4-bub .h { text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 .at-tw.rv4-q .at-tw-f button { text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+/* B. People: just the rounded photo with a bottom gradient for the name */
+html.rv7 #pplGrid .pcard.rv-pc, html.rv7 #s-people .pcard.rv-pc { background: transparent !important; box-shadow: none !important; border: 0 !important; outline: 0 !important; }
+html.rv7 #s-people .rv-pc .rv-ph, html.rv7 #s-people .rv-pc .img { box-shadow: none !important; border: 0 !important; }
+/* C. Treasure: rows on the photo, pink prices, no pills or panels */
+html.rv7 #dealsHome .tvx-ci { box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .9) !important; }
+html.rv7 #dealsHome .tvx-ci::before { display: none !important; }
+html.rv7 #dealsHome .tvx-card.on .tvx-ci { box-shadow: 0 30px 44px -18px rgba(0, 0, 0, .95) !important; }
+html.rv7 #dealsHome .tvx-top em, html.rv7 #dealsHome .tvx-tag { background: transparent !important; box-shadow: none !important; border: 0 !important; color: #ff9fd0 !important; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); padding-left: 0; padding-right: 0; }
+html.rv7 #dealsHome .tvx-price b { color: #ff9fd0 !important; }
+html.rv7 #dealsHome .tp-pick, html.rv7 #dealsHome .tp-ev { background: transparent !important; box-shadow: none !important; }
+html.rv7 #dealsHome .tp-pick .tp-ph, html.rv7 #dealsHome .tp-ev .dh-tile.ev { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+html.rv7 #dealsHome .tp-q p, html.rv7 #dealsHome .tp-q small, html.rv7 #dealsHome .tp-buy { text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+html.rv7 #dealsHome .tp-buy { border-top: 0 !important; }
+html.rv7 #dealsHome .dh-tile { background-color: transparent !important; }
+html.rv7 #dealsHome .dh-pill { background: transparent !important; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); padding-left: 0; }
+html.rv7 #dealsHome { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px) !important; }
+/* D. Me lower list: on the dark lower part, line icons, 44px rows */
+.m7-more .m2-row { min-height: 48px; gap: 12px; justify-content: flex-start !important; }
+.m7-more .m2-row > span { flex: 1; display: flex; align-items: center; gap: 12px; }
+.m7-ri { width: 22px; height: 22px; flex: none; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m7-more { margin: 18px 0 0; padding: 6px 16px 10px; background: linear-gradient(rgba(10, 10, 18, 0), rgba(10, 10, 18, .9) 22px); }
+/* E. Soi luck card: shorter, blue → pink face like the approved prototype */
+html.rv7 .soi-flip { height: 260px; }
+html.rv7 .soi-front { background: linear-gradient(150deg, #1b1c4a, #4b3fc4 55%, #c2479b) !important; }
+html.rv7 .soi-front::before { opacity: .05; }
+html.rv7 .soi-back .soi-big { font-size: 44px; }
+html.rv7 .soi-back { padding: 18px; }
+html.rv7 .soi-seal { width: 62px; height: 62px; }

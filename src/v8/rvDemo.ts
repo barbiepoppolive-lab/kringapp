@@ -71,17 +71,26 @@ export function rvDemoInstall(): void {
     if (Object.prototype.hasOwnProperty.call(M, fn)) { const v = M[fn]; return json(typeof v === 'function' ? v(args, M) : v); }
     return json(null);
   };
-  // the view switch
+  // the view switch: one 28px dot top-left; a tap opens the three choices, a choice reloads (and the dot is all that shows again)
   const mount = () => {
     if (document.getElementById('rvDemoSw')) return;
+    let th = false; try { th = localStorage.getItem('kr8_lang') === 'th'; } catch { /* */ }
+    const names: [Who, string][] = th ? [['member', 'สมาชิก'], ['visitor', 'ผู้เยี่ยมชม'], ['out', 'ออกจากระบบ']] : [['member', 'Member'], ['visitor', 'Visitor'], ['out', 'Signed out']];
     const d = document.createElement('div'); d.id = 'rvDemoSw';
-    d.setAttribute('style', 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:10px;z-index:8000;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(12,13,22,.88);font:600 11px Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)');
-    for (const [k, l] of [['member', 'Member'], ['visitor', 'Visitor'], ['out', 'Signed out']] as [Who, string][]) {
+    d.setAttribute('style', 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:8px;z-index:8000;display:flex;align-items:center;gap:2px;font:600 12px Inter,system-ui,sans-serif');
+    const dot = document.createElement('button'); dot.type = 'button'; dot.setAttribute('aria-label', 'Demo view');
+    dot.setAttribute('style', 'all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6d6cff,#e25aa8);box-shadow:0 3px 10px rgba(0,0,0,.5);display:grid;place-items:center;color:#fff;font:800 12px Inter,sans-serif');
+    dot.textContent = who === 'member' ? 'M' : who === 'visitor' ? 'V' : '–';
+    const menu = document.createElement('div');
+    menu.setAttribute('style', 'display:none;gap:2px;padding:3px;margin-left:6px;border-radius:999px;background:rgba(12,13,22,.92);box-shadow:0 4px 14px rgba(0,0,0,.5)');
+    for (const [k, l] of names) {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = l;
-      b.setAttribute('style', `all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;color:#fff;${k === who ? 'background:linear-gradient(135deg,#6d6cff,#e25aa8)' : 'opacity:.7'}`);
-      b.onclick = () => { if (k === who) return; try { localStorage.setItem(KEY, k); sessionStorage.clear(); } catch { /* */ } location.reload(); };
-      d.appendChild(b);
+      b.setAttribute('style', `all:unset;cursor:pointer;padding:7px 11px;border-radius:999px;color:#fff;${k === who ? 'background:linear-gradient(135deg,#6d6cff,#e25aa8)' : 'opacity:.75'}`);
+      b.onclick = () => { menu.style.display = 'none'; if (k === who) return; try { localStorage.setItem(KEY, k); sessionStorage.clear(); } catch { /* */ } location.reload(); };
+      menu.appendChild(b);
     }
+    dot.onclick = () => { menu.style.display = menu.style.display === 'none' ? 'flex' : 'none'; };
+    d.appendChild(dot); d.appendChild(menu);
     document.body.appendChild(d);
   };
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);

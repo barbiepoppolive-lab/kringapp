@@ -18,7 +18,7 @@ import './build.css';
 import { v5SaveCard, v5SetBio, v5SetInterests, v5SetQa, V5_AREAS, V5_INTERESTS } from './v5Live';
 import type { V5Card, V5Me } from './v5Live';
 import { kxCoachSeen, kxSetGender } from './v5Kx';
-import { GENDER_LABEL, genderPayload, isGender, type Gender } from './V5Gender';
+import { genderLabel, genderPayload, isGender, type Gender } from './V5Gender';
 import { INTEREST, QA_QUESTIONS } from './V5Me';
 
 type Tx = (en: string) => string;
@@ -146,7 +146,7 @@ export function V5Build(props: V5BuildProps) {
   /** The meta line under the name on the live card, built from whatever is answered so far. */
   const previewBits = (): string[] => {
     const out: string[] = [];
-    if (gender && showGender) out.push(L(GENDER_LABEL[gender]));
+    if (gender && showGender) out.push(genderLabel(L, gender));
     if (area) out.push(AL(area));
     for (const k of likes.slice(0, 2)) out.push(L(INTEREST[k]?.[1] || k));
     return out;
@@ -312,7 +312,7 @@ export function V5Build(props: V5BuildProps) {
             {GENDER_TILES.map((g) => (
               <button type="button" key={g.v} data-gender={g.v} aria-pressed={gender === g.v}
                 className={gender === g.v ? 'on' : ''} onClick={() => setGender(g.v)}>
-                <span className="kpb-em">{g.em}</span>{L(GENDER_LABEL[g.v])}
+                <span className="kpb-em">{g.em}</span>{genderLabel(L, g.v)}
               </button>
             ))}
           </div>

@@ -5,9 +5,12 @@ const QA = BASE + 'demo/';
 export const UIDM = '0b1e7a11-5a1d-4c0e-9a77-00000000a10e';
 export const UIDV = '0b1e7a11-5a1d-4c0e-9a77-00000000b20f';
 const P = (n) => QA + n;
-const PEOPLE = [['Nut', 'nut.jpg', 'Ari'], ['Jasmines', 'jas.jpg', 'Thonglor'], ['Ploy', 'ploy.jpg', 'Siam'], ['Mint', 'mint.jpg', 'Sukhumvit'], ['Nat', 'nat.jpg', 'Silom'], ['Yui', 'yui.jpg', 'Ari'], ['Ton', 'ton.jpg', 'Bang Rak'], ['Aom', 'aom.jpg', 'Thonglor'], ['Lena', 'lena.jpg', 'Sukhumvit'], ['Em', 'em.jpg', 'Silom']];
+const PL = (n) => '../media/places/' + n + '.jpg';   // demo: a different photo per member
+const PEOPLE = [['Nut', 'nut.jpg', 'Ari'], ['Jasmines', 'jas.jpg', 'Thonglor'], ['Ploy', 'q1.jpg', 'Siam'], ['Mint', PL('siam-square'), 'Sukhumvit'], ['Nat', PL('silom-road'), 'Silom'], ['Yui', PL('lumphini-park'), 'Ari'], ['Ton', PL('charoen-krung'), 'Bang Rak'], ['Aom', PL('thonglor'), 'Thonglor'], ['Lena', 'p_field.jpg', 'Sukhumvit'], ['Em', 'em.jpg', 'Silom']];
 const uid = (i) => `6f1c2b1e-0000-4000-8000-${String(100000000000 + i)}`;
 const now = Date.now();
+const TH = (() => { try { return localStorage.getItem('kr8_lang') === 'th'; } catch { return false; } })();
+const tx = (en, th) => (TH ? th : en);   // demo: sample posts in the viewer's language (the real app translates)
 const weekEnd = (() => { const d = new Date(now + 7 * 3600e3); const dow = (d.getUTCDay() + 6) % 7; const e = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (6 - dow), 23, 59, 59) - 7 * 3600e3; return new Date(e).toISOString(); })();
 function ranking(meIn) {
   const rings = [142, 118, 96, 81, 64, 52, 47, 41, 33, 28, 22, 15];
@@ -22,18 +25,18 @@ export function mocks(who, flag, opts) {
   const member = who === 'member';
   const card = { first_name: member ? 'Fah' : 'Lena', photo: P(member ? 'me.jpg' : 'lena.jpg'), langs: ['th', 'en'], bio: 'Sunsets, canals and good coffee', area: 'Ari', who: 'local', here_until: null, verified: true, terms_accepted_at: '2026-11-20T10:00:00Z', terms_version: 'member-2026-11-17', interests: ['coffee', 'music'], open_to: ['friends'] };
   const rules = { revamp_7dec: flag ? 1 : 0, onb_v2_line: 1, onb_v2_reveal: 1, onb_v2_signup: 1, prize_1: 1200, prize_2: 550, prize_3: 400, prize_4: 300, prize_5: 200, prize_6: 150, prize_7: 100, prize_8: 100, floor: 50, gate: 50, ...(opts.rules || {}) };
-  const feed = PEOPLE.slice(0, 6).map((p, i) => ({ id: `7e000000-0000-4000-8000-00000000000${i}`, kind: 'photo', author_id: uid(i), author_name: p[0], author_photo: P(p[1]), caption: 'Evening in ' + p[2], area: p[2], photo: P(['p_canal.jpg', 'p_field.jpg', 'p_sun.jpg', 'q1.jpg', 'q2.jpg', 'jas.jpg'][i]), created_at: new Date(now - (i + 1) * 3600e3).toISOString(), likes: 10 + i, liked: false }));
+  const feed = PEOPLE.slice(0, 6).map((p, i) => ({ id: `7e000000-0000-4000-8000-00000000000${i}`, kind: 'photo', author_id: uid(i), author_name: p[0], author_photo: P(p[1]), caption: tx('Evening in ' + p[2], 'ยามเย็นที่' + p[2]), area: p[2], photo: P(['p_canal.jpg', 'p_field.jpg', 'p_sun.jpg', 'q1.jpg', 'q2.jpg', 'jas.jpg'][i]), created_at: new Date(now - (i + 1) * 3600e3).toISOString(), likes: 10 + i, liked: false }));
   const people = PEOPLE.map((p, i) => ({ user_id: uid(i), first_name: p[0], photo: P(p[1]), langs: ['th', 'en'], bio: 'Coffee, canals, sunsets', area: p[2], who: i === 8 ? 'traveller' : 'local', here: i % 3 === 0, verified: true }));
   const ask = [
-    { id: 'a1000000-0000-4000-8000-000000000001', author_id: uid(8), author_name: 'Lena', author_photo: P('lena.jpg'), visitor: true, body: 'First time in Bangkok. Motorbike taxi or GrabBike from Asok at night, which is safer?', area: 'Sukhumvit', created_at: new Date(now - 3600e3).toISOString(), answers: 3, hearts: 9, hearted: false, top: { name: 'Nut', photo: P('nut.jpg'), body: 'GrabBike. Price is fixed and the trip is tracked. Orange-vest taxis are fine for short hops too.' } },
-    { id: 'a1000000-0000-4000-8000-000000000002', author_id: uid(6), author_name: 'Boss', author_photo: null, visitor: false, body: 'A friend visits for one day. Where would you take them that isn\'t a tourist spot?', area: 'Bangkok', created_at: new Date(now - 2 * 3600e3).toISOString(), answers: 14, hearts: 7, hearted: true, top: { name: 'Jasmines', photo: P('jas.jpg'), body: 'Talat Noi in the morning, then the river ferry to Nonthaburi market. Cheap and very local.' } },
+    { id: 'a1000000-0000-4000-8000-000000000001', author_id: uid(8), author_name: 'Lena', author_photo: P('p_field.jpg'), visitor: true, body: tx('First time in Bangkok. Motorbike taxi or GrabBike from Asok at night, which is safer?', 'มากรุงเทพฯ ครั้งแรก กลางคืนจากอโศก วินมอเตอร์ไซค์หรือ GrabBike ปลอดภัยกว่ากัน?'), area: 'Sukhumvit', created_at: new Date(now - 3600e3).toISOString(), answers: 3, hearts: 9, hearted: false, top: { name: 'Nut', photo: P('nut.jpg'), body: tx('GrabBike. Price is fixed and the trip is tracked. Orange-vest taxis are fine for short hops too.', 'GrabBike ราคาตายตัวและดูเส้นทางได้ วินเสื้อส้มก็โอเคสำหรับระยะสั้น') } },
+    { id: 'a1000000-0000-4000-8000-000000000002', author_id: uid(6), author_name: 'Boss', author_photo: null, visitor: false, body: tx('A friend visits for one day. Where would you take them that isn\'t a tourist spot?', 'เพื่อนมาเที่ยวแค่วันเดียว จะพาไปไหนที่ไม่ใช่ที่เที่ยวของนักท่องเที่ยว?'), area: 'Bangkok', created_at: new Date(now - 2 * 3600e3).toISOString(), answers: 14, hearts: 7, hearted: true, top: { name: 'Jasmines', photo: P('jas.jpg'), body: tx('Talat Noi in the morning, then the river ferry to Nonthaburi market. Cheap and very local.', 'ตลาดน้อยตอนเช้า แล้วนั่งเรือไปตลาดนนทบุรี ถูกและได้ฟีลท้องถิ่นมาก') } },
   ];
   const day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
   const soiPosts = [
-    { id: 's1', author_id: uid(0), name: 'Nut', photo: P('av_nut.jpg'), visitor: false, body: 'Reservoir at 5 PM. Everything turned gold for ten minutes', media: P('nut.jpg'), created_at: new Date(now - 2 * 3600e3).toISOString(), hearts: 24, hearted: false, comments: 6, top_today: true },
-    { id: 's2', author_id: uid(1), name: 'Jasmines', photo: P('av_jas.jpg'), visitor: false, body: 'Gold everywhere at Wat Kanlayanamit. Quiet in the morning, go before 9.', media: P('jas.jpg'), created_at: new Date(now - 3 * 3600e3).toISOString(), hearts: 17, hearted: true, comments: 3 },
-    { id: 's3', author_id: uid(2), name: 'Ploy', photo: null, visitor: false, body: 'My Grab driver wore a yellow shirt that matched my umbrella exactly. We both laughed for a whole soi', media: null, created_at: new Date(now - 3.5 * 3600e3).toISOString(), hearts: 12, hearted: false, comments: 4 },
-    { id: 's4', author_id: uid(9), name: 'Em', photo: null, visitor: false, body: 'Yellow lights at the show last night', media: P('em.jpg'), created_at: new Date(now - 4 * 3600e3).toISOString(), hearts: 6, hearted: false, comments: 1 },
+    { id: 's1', author_id: uid(0), name: 'Nut', photo: P('av_nut.jpg'), visitor: false, body: tx('Reservoir at 5 PM. Everything turned gold for ten minutes', 'อ่างเก็บน้ำตอนห้าโมงเย็น ทุกอย่างกลายเป็นสีทองอยู่สิบนาที'), media: P('nut.jpg'), created_at: new Date(now - 2 * 3600e3).toISOString(), hearts: 24, hearted: false, comments: 6, top_today: true },
+    { id: 's2', author_id: uid(1), name: 'Jasmines', photo: P('av_jas.jpg'), visitor: false, body: tx('Gold everywhere at Wat Kanlayanamit. Quiet in the morning, go before 9.', 'ทองทั้งวัดที่วัดกัลยาณมิตร ช่วงเช้าเงียบมาก ไปก่อนเก้าโมงนะ'), media: P('jas.jpg'), created_at: new Date(now - 3 * 3600e3).toISOString(), hearts: 17, hearted: true, comments: 3 },
+    { id: 's3', author_id: uid(2), name: 'Ploy', photo: null, visitor: false, body: tx('My Grab driver wore a yellow shirt that matched my umbrella exactly. We both laughed for a whole soi', 'คนขับแกร็บใส่เสื้อเหลืองเข้ากับร่มฉันพอดีเป๊ะ ขำกันไปทั้งซอย'), media: null, created_at: new Date(now - 3.5 * 3600e3).toISOString(), hearts: 12, hearted: false, comments: 4 },
+    { id: 's4', author_id: uid(9), name: 'Em', photo: null, visitor: false, body: tx('Yellow lights at the show last night', 'ไฟสีเหลืองที่โชว์เมื่อคืน'), media: P('em.jpg'), created_at: new Date(now - 4 * 3600e3).toISOString(), hearts: 6, hearted: false, comments: 1 },
   ];
   const M = {
     kr8_me: member || who === 'visitor' ? { card: member ? card : null, hellos_today: 0, posts: 3, answers_today: 0, blocked: [], visitor: who === 'visitor' } : null,
@@ -48,7 +51,9 @@ export function mocks(who, flag, opts) {
     kr8_ask_feed: { items: ask.map((q, i) => ({ id: q.id, author_id: q.author_id, area: q.area, body: q.body, details: null, media_path: null, media_kind: null, score: q.hearts, my_vote: q.hearted ? 1 : 0, answers: q.answers, created_at: q.created_at,
       top: { id: q.id.slice(0, -1) + '9', parent_id: null, author_id: uid(i), body: q.top.body, media_path: null, media_kind: null, score: 5, my_vote: 0, created_at: q.created_at } })),
       people: Object.fromEntries([...ask.map((q) => [q.author_id, { name: q.author_name, photo: q.author_photo, local: !q.visitor }]), ...ask.map((q, i) => [uid(i), { name: q.top.name, photo: q.top.photo, local: true }])]) },
-    kr8_feed_ranked: [], kr8_feed: [],
+    kr8_feed_ranked: feed.map((f) => ({ id: f.id, kind: 'photo', area: f.area, body: f.caption, photo: f.photo, event_id: null, here: false, created_at: f.created_at, video_path: null, poster_path: null, reel_status: null,
+      author_id: f.author_id, author_name: f.author_name, author_photo: f.author_photo, author_langs: ['th', 'en'], author_who: 'local', mine: false, answers: [], likes: f.likes, liked: false, saved: false, views: 40 + f.likes })),
+    get kr8_feed() { return this.kr8_feed_ranked; },
     kr8_tot_public: { day, live: true, reveal: false, n: 31, q_en: 'Weekend plan: rooftop bar or night market?', q_th: 'เสาร์นี้: รูฟท็อปบาร์ หรือ ตลาดนัดกลางคืน?', a_en: 'Rooftop bar', a_th: 'รูฟท็อปบาร์', b_en: 'Night market', b_th: 'ตลาดนัดกลางคืน', a_img: 'tot-kring-forgive.jpg', b_img: 'tot-mall-night.jpg', a_blur: [], b_blur: [], a_line: 'major', b_line: 'minor', a_tw: [], b_tw: [] },
     kr8_my_rewards: { week: 33, rank: 9, lifetime: 410, level: 3, gap: null, ends_at: weekEnd, member_no: 1203, founding_no: null, founding_left: 0, floor: 50, ladder: [1200, 550, 400, 300, 200, 150, 100, 100], streak: 2, checked_in_today: true, prizes: [], claims: [], line_linked: true },
     kr8_member_reels: { reels: [], best: null },
@@ -74,9 +79,9 @@ export function mocks(who, flag, opts) {
     kr8_visitor_me: { signed_in: who !== 'out', member: who === 'member', visitor: who === 'visitor', line: true, questions_left_today: 3, first_question_held: true },
     kr8_profile_visitors: { on: true, new_count: 2, seen_at: null, items: [
       { user_id: uid(0), verified: true, name: 'Nut', photo: P('nut.jpg'), label_en: 'Nut', label_th: 'Nut', times: 2, new: true, last_at: new Date(now - 3600e3).toISOString() },
-      { user_id: uid(3), verified: true, name: 'Mint', photo: P('mint.jpg'), label_en: 'Mint', label_th: 'Mint', times: 1, new: true, last_at: new Date(now - 5 * 3600e3).toISOString() },
+      { user_id: uid(3), verified: true, name: 'Mint', photo: P(PL('siam-square')), label_en: 'Mint', label_th: 'Mint', times: 1, new: true, last_at: new Date(now - 5 * 3600e3).toISOString() },
       { user_id: null, verified: false, name: null, photo: null, label_en: 'Someone new', label_th: 'คนใหม่', times: 1, new: false, last_at: new Date(now - 864e5).toISOString() },
-      { user_id: uid(6), verified: true, name: 'Ton', photo: P('ton.jpg'), label_en: 'Ton', label_th: 'Ton', times: 3, new: false, last_at: new Date(now - 2 * 864e5).toISOString() } ] },
+      { user_id: uid(6), verified: true, name: 'Ton', photo: P(PL('charoen-krung')), label_en: 'Ton', label_th: 'Ton', times: 3, new: false, last_at: new Date(now - 2 * 864e5).toISOString() } ] },
     kr8_profile_visitors_seen: { seen_at: new Date(now).toISOString(), new_count: 0 }, kr8_profile_view: { on: true, recorded: true },
     _st: { flipped: false },
     ...(opts.soi || {}),

@@ -48,7 +48,7 @@ function Post(p: { it: A.SoiItem; t: Rv7T; lang: string; onHeart: () => void; on
     <article className="soi-tw" data-post={it.id}>
       <Av a={it.author} />
       <div className="soi-body">
-        <div className="soi-hd"><b>{it.author.me ? t('you') : it.author.name}</b>{it.top ? <span aria-label="#1"> 🏆</span> : null}
+        <div className="soi-hd"><b>{it.author.me ? t('you') : it.author.name}</b>{it.top ? <span className="soi-top" aria-label="#1">#1</span> : null}
           {it.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : it.author.me ? <span className="soi-tag">{t('you')}</span> : null}<span>· {ago(it.created_at, Date.now(), p.lang)}</span>
           {it.author.me ? null : <More t={t} onClick={p.onMore} />}</div>
         <p>{it.body}</p>

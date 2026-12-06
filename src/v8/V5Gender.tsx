@@ -3,10 +3,13 @@
  * Never pre-filled, never needed to make a card, shown to others only when the member switches "Show on my card" on.
  * Not used for ranking, rewards, People or the feed. The database keeps those rules (migration 0050).
  */
+import { rv7On } from './revamp7';
 export type Gender = 'male' | 'female' | 'kathoey';
 export const GENDERS: readonly Gender[] = ['male', 'female', 'kathoey'] as const;
 /** English is the key; Thai is in KX_L (ชาย · หญิง · กะเทย). */
 export const GENDER_LABEL: Record<Gender, string> = { male: 'Male', female: 'Female', kathoey: 'Kathoey' };
+/** revamp 7 Dec: the kathoey label reads LGBTQ+ (label only; the stored value stays 'kathoey') */
+export const genderLabel = (L: (en: string) => string, g: Gender): string => (g === 'kathoey' && rv7On() ? 'LGBTQ+' : genderLabel(L, g));
 export const isGender = (g: unknown): g is Gender => typeof g === 'string' && (GENDERS as readonly string[]).includes(g);
 /** What goes to the server: no gender means "show" is off too. */
 export const genderPayload = (g: Gender | null, show: boolean): { gender: Gender | null; show: boolean } => ({ gender: g, show: !!g && show });
@@ -25,7 +28,7 @@ export function GenderRow(props: { L: Tx; value: Gender | null; show: boolean; o
       <div className="kx-chips kx-gchips">
         {GENDERS.map((g) => (
           <button key={g} type="button" data-gender={g} aria-pressed={value === g} className={value === g ? 'on' : ''} disabled={props.disabled}
-            onClick={() => props.onChange(value === g && !props.required ? null : g, value === g && !props.required ? false : show)}>{L(GENDER_LABEL[g])}</button>
+            onClick={() => props.onChange(value === g && !props.required ? null : g, value === g && !props.required ? false : show)}>{genderLabel(L, g)}</button>
         ))}
         {props.required ? null : <button type="button" data-gender="none" aria-pressed={value === null} className={value === null ? 'on' : ''} disabled={props.disabled}
           onClick={() => props.onChange(null, false)}>{L('Prefer not to say')}</button>}
@@ -43,5 +46,5 @@ export function GenderRow(props: { L: Tx; value: Gender | null; show: boolean; o
 
 /** The small chip on a card / profile. Renders nothing unless there is a value to show. */
 export function GenderChip(props: { L: Tx; gender: string | null | undefined }) {
-  return isGender(props.gender) ? <span className="kx-gchip" data-gender-chip={props.gender}>{props.L(GENDER_LABEL[props.gender])}</span> : null;
+  return isGender(props.gender) ? <span className="kx-gchip" data-gender-chip={props.gender}>{genderLabel(props.L, props.gender)}</span> : null;
 }

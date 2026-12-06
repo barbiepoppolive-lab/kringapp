@@ -91,7 +91,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
             <div key={r.member.id} className={`bv7-row${r.me ? ' me' : ''}`} data-rank={r.rank}>
               <span className="n">{r.rank}</span>
               <button type="button" className="who" onClick={() => props.onPerson(r.member.id)}><Av photo={r.member.photo} name={r.member.name} />
-                <span className="bv7-nm"><b>{r.me ? t('you') : r.member.name}</b><small>{t('pts', r.points)}</small></span></button>
+                <span className="bv7-nm"><b>{r.me ? t('you') : r.member.name}</b><small>{t('hearts', (r.member_hearts || 0) + (r.visitor_hearts || 0))}</small></span></button>
               <span className="bv7-pills">{pl.thb ? <i className="bv7-pill thb">{baht(pl.thb)} {t('saved')}</i> : null}{pl.rings ? <i className="bv7-pill">+{pl.rings}</i> : null}</span>
             </div>
           );
@@ -124,30 +124,32 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     if (s === 'how') return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('hwSub')}</p>
-        <div className="bv7-tbl">{tbl.map(([a, b, c]) => <React.Fragment key={a}><span>{a}{c ? <small>{c}</small> : null}</span><b>{b}</b></React.Fragment>)}</div>
-        <p className="bv7-sub">{t('hwZero')}</p>
-        <div className="bv7-card"><h3>{t('hwGate', rules.seat_min_rings)}</h3>
-          <p>{t('hwDailyPr', rules.race.top_thb.map(baht).join(' / '))}</p></div>
-        <div className="bv7-card"><h3>{t('hwWeekPr')}</h3>
-          <div className="bv7-prz">{rules.weekly_prizes.map((p, i) => <i key={i} className="bv7-pill thb">#{i + 1} {baht(p)}</i>)}</div>
-          <p style={{ marginTop: 8 }}>{t('hwRising', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div>
-        <p className="bv7-sub">{t('hwCloses')}</p>
+        <div className="bv7-tbl">{tbl.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{b}</b></React.Fragment>)}</div>
+        <ul className="bv7-lines">
+          <li>{t('hwGate', rules.seat_min_rings)}</li>
+          <li>{t('hwDailyS', rules.race.top_thb.map(baht).join(' / '))}</li>
+          <li>{t('hwWeekS', rules.weekly_prizes.map(baht).join(' · '))}</li>
+          <li>{t('hwRising', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</li>
+          <li>{t('hwClosesS')}</li>
+          <li className="dim">{t('hwZero')}</li>
+        </ul>
       </div>
     );
+    // founder audit 6 Dec: rows of action left, the value right (tabular), no bullets
     const fp: [string, string][] = [
-      [t('fp1'), t('fp1w')], [t('fp2', rules.heart.pair_cap_day), t('fp2w')], [t('fp3'), t('fp3w')], [t('fp4', rules.heart.burst_n), t('fp4w')],
-      [t('fp5', rules.race.visitor_cap_per_post_day), t('fp5w')], [t('fp6', rules.answer_back.min_chars), t('fp6w')], [t('fp7'), t('fp7w')],
+      [t('fq1'), `+${rules.heart.member}`], [t('fq2'), t('fqMax', rules.heart.pair_cap_day)], [t('fq3'), '0'], [t('fq4', rules.heart.burst_n), t('fqHeld')],
+      [t('fq5'), t('fqRace')], [t('fq6'), t('fqMax', rules.race.visitor_cap_per_post_day)], [t('fq7', rules.answer_back.min_chars), t('fqNoBack')], [t('fq8'), t('fqMon')],
     ];
     return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('fpSub')}</p>
         {fair ? <div className="bv7-mine" id="bv7FairMe"><small>{t('fpMine')}</small><b>{th ? fair.line_th : fair.line_en}</b></div> : null}
-        {fp.map(([a, b], i) => <div key={i} className="bv7-fp"><i>{i + 1}</i><div><b>{a}</b><span>{b}</span></div></div>)}
+        <div className="bv7-tbl">{fp.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{b}</b></React.Fragment>)}</div>
       </div>
     );
   };
   const myLine = sec === 'today'
-    ? (meR ? (meR.to_next && meR.next_rank ? t('ptsTo', meR.to_next, meR.next_rank) : t('pts', meR.points)) : race ? t('notYet') : '')
+    ? (meR ? (meR.to_next && meR.next_rank ? t('heartsTo', Math.max(1, Math.ceil(meR.to_next / 2)), meR.next_rank) : t('hearts', Math.ceil(meR.points / 2))) : race ? t('notYet') : '')
     : (nmW ? t('ringsTo', nmW.need, nmW.rank) : meW ? `${meW.rings} ${th ? 'ริง' : 'Rings'}` : '');
   return (
     <div className="bv7" id="kxRanking" lang={th ? 'th' : 'en'} data-rv7="1">
@@ -160,14 +162,13 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       <RailStage cur={sec} render={render} railId="bv7Rail" />
       {props.ghost || !props.myId ? null : (
         <div className="bv7-pin" id="kxPin">
-          <div className="bv7-you" id="kxMeRow"><Av photo={props.myPhoto} name={props.myName} />
-            <div><b>{sec === 'today' ? (meR && meR.rank ? `#${meR.rank}` : t('you')) : meW ? `#${meW.rank}` : t('you')}</b><span className="bv7-near">{myLine}</span></div></div>
-          <div className="bv7-gate" id="bv7Gate"><small><span>{g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)}</span></small><div className="bv7-bar"><b style={{ width: `${g.pct}%` }} /></div></div>
-          <div className="bv7-acts">
-            <button type="button" className="bv7-cta" id="kxBoardCta" onClick={props.onPost}>{th ? 'โพสต์' : 'Post'}</button>
-            {props.onShareWin ? <button type="button" className="bv7-cta sec" id="kxShareWinOpen" aria-label={t('shareRow')} onClick={props.onShareWin}>{t('share')}</button> : null}
+          <div className="bv7-you" id="kxMeRow">
+            <div className="bv7-yt"><b>{sec === 'today' ? (meR && meR.rank ? `#${meR.rank}` : t('you')) : meW ? `#${meW.rank}` : t('you')}</b>{myLine ? <span className="bv7-near"> · {myLine}</span> : null}
+              <div className="bv7-bar" id="bv7Gate" title={g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)} aria-label={g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)}><b style={{ width: `${g.pct}%` }} /></div>
+              <small className="bv7-gl">{g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)}</small></div>
+            <button type="button" className="bv7-ri" id="kxBoardCta" aria-label={th ? 'โพสต์' : 'Post'} onClick={props.onPost}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+            {props.onShareWin ? <button type="button" className="bv7-ri sec" id="kxShareWinOpen" aria-label={t('shareRow')} onClick={props.onShareWin}>{RI.share}</button> : null}
           </div>
-          {props.onShareWin ? <p className="bv7-hint">{t('shareRow')}</p> : null}
         </div>
       )}
     </div>

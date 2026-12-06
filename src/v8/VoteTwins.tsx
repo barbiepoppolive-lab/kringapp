@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { INTEREST } from './V5Me';
 import { kxSetGender } from './v5Kx';
-import { GENDERS, GENDER_LABEL, type Gender } from './V5Gender';
+import { GENDERS, genderLabel, type Gender } from './V5Gender';
 import { v5MyAura, v5VoteTwins, type MyAura, type TwinThread, type VoteTwin, type VoteTwins } from './v5Live';
 import './twins.css';
 import { TwinPromise } from './tot2';
@@ -131,7 +131,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
         <div className="tw-sub">{props.L('One quick thing for your card')}</div>
         <div className="tw-gpick" role="group" aria-label={props.L('I am')}>
           <span>{props.L('I am')}</span>
-          {GENDERS.map((g) => <button key={g} type="button" data-gender={g} disabled={busy} onClick={() => void pickGender(g)}>{props.L(GENDER_LABEL[g])}</button>)}
+          {GENDERS.map((g) => <button key={g} type="button" data-gender={g} disabled={busy} onClick={() => void pickGender(g)}>{genderLabel(props.L, g)}</button>)}
         </div>
       </section>
     );

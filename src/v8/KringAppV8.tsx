@@ -5880,13 +5880,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               ) : (
               <div className="rv-fchips" id="pplChips" key="chips">
                 <button type="button" data-chip="online" className={pplVisitor ? 'vlock' : filterOnline ? 'on' : ''} aria-pressed={vOnline} onClick={() => (pplVisitor ? pplLocked() : setFilterOnline((v) => !v))}>
-                  <em aria-hidden="true">🟢</em>{L('Online now')}
+                  {rv7 ? null : <em aria-hidden="true">🟢</em>}{L('Online now')}
                 </button>
                 <button type="button" data-chip="more" className={pplVisitor ? 'vlock' : fMore ? 'on' : ''} aria-pressed={vMore} onClick={() => (pplVisitor ? pplLocked() : setFMore((v) => !v))}>
-                  <em aria-hidden="true">💞</em>{L('Open to more')}
+                  {rv7 ? null : <em aria-hidden="true">💞</em>}{L('Open to more')}
                 </button>
                 <button type="button" data-chip="new" className={fNew ? 'on' : ''} aria-pressed={fNew} onClick={() => setFNew((v) => !v)}>
-                  <em aria-hidden="true">✨</em>{L('New this week')}
+                  {rv7 ? null : <em aria-hidden="true">✨</em>}{L('New this week')}
                 </button>
                 <button type="button" data-chip="near" className={pplVisitor ? 'vlock' : pplNear ? 'on' : ''} aria-pressed={vNear} disabled={!myArea && !pplVisitor}
                   onClick={() => { if (pplVisitor) { pplLocked(); return; } setPplNear((n) => !n); setPplPanel(''); }}>
@@ -8952,7 +8952,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         )}
         {live && (!sheet || installAsking) && <A2HSBanner L={L} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage) || pushOptOpen} onClose={installAskDone} />}
         {live && <EscapeScreen L={L} lang={lang} liff={isLiffOpen(typeof location === 'undefined' ? '' : location.search, typeof navigator === 'undefined' ? '' : navigator.userAgent)} signedIn={signedIn} authReady={v5AuthReady} />}
-        {live && signedIn && !!v5Card && !isGenderV(v5Card.gender) && !pplAsk && !sheet && !goPlayer && !installAsking && !pushOptOpen && !buildOpen && !photoOpen
+        {import.meta.env.VITE_RV_DEMO !== '1' && live && signedIn && !!v5Card && !isGenderV(v5Card.gender) && !pplAsk && !sheet && !goPlayer && !installAsking && !pushOptOpen && !buildOpen && !photoOpen
           && !(onb2.signup && (firstRun || fhOpen || genderSkipped() || genderLater || onbSignupTab())) && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
           <GenderAskSheet L={L} toast={showToast} v2={onb2.signup ? { lang, women: onb2.msgfrom, onSkip: () => setGenderLater(true) } : undefined}
             onSaved={(g, sh) => setV5Card((c) => (c ? { ...c, gender: g, show_gender: sh } : c))} />
