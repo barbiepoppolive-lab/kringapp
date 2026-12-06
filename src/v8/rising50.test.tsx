@@ -44,7 +44,7 @@ describe('Rising 50 board (30 Nov)', () => {
   });
   it('older member: friendly line instead of progress, seats say "Open seat", taps invite', () => {
     expect(risePin('en', newOnly(false))).toBe('For members who joined this week · invite a friend to race');
-    expect(risePin('th', newOnly(false))).toBe('สมัครสัปดาห์นี้แล้วเก็บครบ 50 ริง รับโค้ด Grab ฿50 ทันที (จำกัด 10 คนแรก)');
+    expect(risePin('th', newOnly(false))).toBe('สมัครสัปดาห์นี้แล้วเก็บครบ 50 ริง รับโค้ดรางวัล ฿50 ทันที (จำกัด 10 คนแรก)');
     let invited = 0;
     const { container } = render(<Rising50Board lang="en" d={newOnly(false)} onPerson={() => undefined} onPost={() => { invited++; }} />);
     expect(container.textContent).toContain('Open seat');

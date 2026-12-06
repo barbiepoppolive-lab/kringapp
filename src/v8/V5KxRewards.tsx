@@ -84,7 +84,7 @@ function LiveRow(props: { L: Tx; Lf: Txf; r: KxRecent; chip?: boolean }) {
 export function prizeTitle(L: Tx, Lf: Txf, lang: string, p: { kind: 'weekly' | 'founding' | 'connectors' | 'weekly50' | 'saved' | null; rank: number | null; founding_no: number | null; week: string | null }, short = false): string {
   // rules v3 (29 Nov): Kring Connectors top 4 and Weekly 50 prizes
   if (p.kind === 'connectors') return `${lang === 'th' ? `คอนเนคเตอร์ อันดับ ${p.rank ?? ''}` : `Kring Connectors #${p.rank ?? ''}`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
-  if (p.kind === 'weekly50') return `${lang === 'th' ? `${RISING_NAME.th} · โค้ด Grab` : `${RISING_NAME.en} · Grab code`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
+  if (p.kind === 'weekly50') return `${lang === 'th' ? `${RISING_NAME.th} · โค้ดรางวัล` : `${RISING_NAME.en} · prize code`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
   if (p.kind === 'saved') return rv7Tx(lang)('raceWinnings');
   if (p.kind === 'founding') return `${L('Founding Local')} #${String(p.founding_no ?? '').padStart(2, '0')}`;
   if (p.kind === 'weekly') return `${Lf('#{0} of the week', String(p.rank ?? ''))}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;

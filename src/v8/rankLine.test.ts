@@ -95,30 +95,30 @@ const rise = (me: Partial<KxRising50['me']>, extra: Partial<KxRising50> = {}): K
   me: { rings: 18, won: false, on_board: true, is_new: true, ...me }, ...extra });
 
 describe('Rising 50 rank line', () => {
-  it('(a) seat won: "Seat #1 · ฿50 Grab code won", gold bar', () => {
+  it('(a) seat won: "Seat #1 · ฿50 prize code won", gold bar', () => {
     const d = rise({ won: true, rings: 52 }, { seats: [{ rank: 1, user_id: 'me', first_name: 'Ploy', pv: null, rings: 52, is_me: true }] });
     const l = riseLine('en', d);
-    expect(txt(l)).toEqual(['Seat #1 · ฿50 Grab code won', 'You reached 50 Rings']);
-    expect(gold(l)).toEqual(['฿50 Grab']); expect(l!.gold).toBe(true); expect(l!.coin).toBe(1);
-    expect(txt(riseLine('th', d))).toEqual(['ได้ที่นั่ง 1 · โค้ด Grab ฿50', 'ถึง 50 ริงแล้ว']);
+    expect(txt(l)).toEqual(['Seat #1 · ฿50 prize code won', 'You reached 50 Rings']);
+    expect(gold(l)).toEqual(['฿50 prize']); expect(l!.gold).toBe(true); expect(l!.coin).toBe(1);
+    expect(txt(riseLine('th', d))).toEqual(['ได้ที่นั่ง 1 · โค้ดรางวัล ฿50', 'ถึง 50 ริงแล้ว']);
   });
-  it('(b) racing: "You’re #2 racing · 18/50 Rings" + "32 Rings to a ฿50 Grab code"', () => {
+  it('(b) racing: "You’re #2 racing · 18/50 Rings" + "32 Rings to a ฿50 prize code"', () => {
     const l = riseLine('en', rise({}));
-    expect(txt(l)).toEqual(['You’re #2 racing · 18/50 Rings', '32 Rings to a ฿50 Grab code']);
+    expect(txt(l)).toEqual(['You’re #2 racing · 18/50 Rings', '32 Rings to a ฿50 prize code']);
     expect(l!.coin).toBe(2); expect(l!.tone).toBe('mid'); expect(l!.pct).toBe(36);
-    expect(txt(riseLine('th', rise({})))).toEqual(['คุณอยู่อันดับ 2 · 18/50 ริง', 'อีก 32 ริงรับ โค้ด Grab ฿50']);
+    expect(txt(riseLine('th', rise({})))).toEqual(['คุณอยู่อันดับ 2 · 18/50 ริง', 'อีก 32 ริงรับ โค้ดรางวัล ฿50']);
   });
   it('(b) not in the 60-row list: the racing count without a rank; all seats taken', () => {
-    expect(txt(riseLine('en', rise({}, { racers: [] })))).toEqual(['Racing · 18/50 Rings', '32 Rings to a ฿50 Grab code']);
+    expect(txt(riseLine('en', rise({}, { racers: [] })))).toEqual(['Racing · 18/50 Rings', '32 Rings to a ฿50 prize code']);
     expect(riseLine('en', rise({}, { racers: [] }))!.coin).toBeNull();
     expect(txt(riseLine('en', rise({}, { full: true })))).toEqual(['You’re #2 racing · 18/50 Rings', 'All seats taken this week']);
   });
   it('(c) not racing: first Reel, or not a new member', () => {
-    expect(txt(riseLine('en', rise({ rings: 0 }, { racers: [] })))).toEqual(['Not racing yet', 'Your first Reel gets you in · ฿50 Grab code']);
-    expect(txt(riseLine('th', rise({ rings: 0 }, { racers: [] })))).toEqual(['ยังไม่ได้เริ่มล่า', 'โพสต์คลิปแรกก็เริ่มได้เลย · โค้ด Grab ฿50']);
-    expect(txt(riseLine('en', rise({ is_new: false, rings: 6 })))).toEqual(['Not racing yet', 'New members only · ฿50 Grab code']);
-    expect(txt(riseLine('th', rise({ is_new: false, rings: 6 })))).toEqual(['ยังไม่ได้เริ่มล่า', 'สำหรับสมาชิกใหม่ · โค้ด Grab ฿50']);
-    expect(gold(riseLine('en', rise({ is_new: false, rings: 6, amount: 80 } as never, { amount: 80 })))).toEqual(['฿80 Grab']);   // amount from kr8_rising50, not hard-coded
+    expect(txt(riseLine('en', rise({ rings: 0 }, { racers: [] })))).toEqual(['Not racing yet', 'Your first Reel gets you in · ฿50 prize code']);
+    expect(txt(riseLine('th', rise({ rings: 0 }, { racers: [] })))).toEqual(['ยังไม่ได้เริ่มล่า', 'โพสต์คลิปแรกก็เริ่มได้เลย · โค้ดรางวัล ฿50']);
+    expect(txt(riseLine('en', rise({ is_new: false, rings: 6 })))).toEqual(['Not racing yet', 'New members only · ฿50 prize code']);
+    expect(txt(riseLine('th', rise({ is_new: false, rings: 6 })))).toEqual(['ยังไม่ได้เริ่มล่า', 'สำหรับสมาชิกใหม่ · โค้ดรางวัล ฿50']);
+    expect(gold(riseLine('en', rise({ is_new: false, rings: 6, amount: 80 } as never, { amount: 80 })))).toEqual(['฿80 prize']);   // amount from kr8_rising50, not hard-coded
     expect(riseLine('en', null)).toBeNull();
   });
 });

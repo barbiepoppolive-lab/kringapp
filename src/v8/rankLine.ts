@@ -116,11 +116,11 @@ export function connLine(lang: string, d: KxConnMe | null | undefined): RankLine
 }
 
 // ───────────── Rising 50 ─────────────
-/** Rising 50 (kr8_rising50): the first N new members to reach the target win a Grab code. The racers list stops at 60. */
+/** Rising 50 (kr8_rising50): the first N new members to reach the target win a prize code (Grab or TrueMoney). The racers list stops at 60. */
 export function riseLine(lang: string, d: KxRising50 | null | undefined): RankLine | null {
   if (!d) return null;
   const T = th(lang);
-  const grab: RankPart = { pz: T ? `โค้ด Grab ${baht(d.amount)}` : `${baht(d.amount)} Grab` };
+  const grab: RankPart = { pz: T ? `โค้ดรางวัล ${baht(d.amount)}` : `${baht(d.amount)} prize` };
   if (d.me.won) {
     const seat = d.seats.find((r) => r.is_me);
     const sr = seat ? (seat.rank ?? d.seats.indexOf(seat) + 1) : null;
