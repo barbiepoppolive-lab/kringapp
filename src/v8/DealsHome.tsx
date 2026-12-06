@@ -93,6 +93,14 @@ export function DealsHome(props: DealsHomeProps) {
   const th = props.lang === 'th';
   const tx = (x: LtX) => (th ? x.th : (x as Record<string, string | undefined>)[props.lang] ?? x.en);
   const r7 = rv7Tx(props.lang);   // round 6: the revamp lines here read in all six languages
+  // round 7: the big set icons collapse into a sticky pill once they leave the screen
+  const trRailBox = useRef<HTMLDivElement>(null);
+  const [trMini, setTrMini] = useState(false);
+  useEffect(() => {
+    const el = trRailBox.current; if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([e]) => setTrMini(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el); return () => io.disconnect();
+  }, [props.lang]);   // eslint-disable-line react-hooks/exhaustive-deps
   const L = th ? 'th' : undefined;
   const demo = kitDemo();
   const test = testHost();
@@ -441,8 +449,19 @@ export function DealsHome(props: DealsHomeProps) {
       </div>
       {rv7 ? (
         /* revamp 7 Dec: the two sets as the round icon rail (the wallet grows from the tapped icon) */
+        <>
+        <div ref={trRailBox}>
         <IconRail id="trRail" cls="tr7" cur={mode} onPick={(m) => { trTap.current = true; setMode(m as TreasureMode); }}
           items={[{ id: 'life', label: r7('trLife'), icon: TR7_LIFE }, { id: 'visit', label: r7('trVisit'), icon: TR7_VISIT }]} />
+        </div>
+        {/* round 7 (founder): once the big icons scroll away, a compact pill switch sticks at the top (small icon + label); tap still switches */}
+        <div className={`tr7-pill${trMini ? ' on' : ''}`} id="trPill" role="tablist" aria-hidden={!trMini}>
+          {([['life', r7('trLife'), TR7_LIFE], ['visit', r7('trVisit'), TR7_VISIT]] as const).map(([k, lb, ic]) => (
+            <button key={k} type="button" role="tab" tabIndex={trMini ? 0 : -1} aria-selected={mode === k} className={mode === k ? 'on' : ''} data-s={k}
+              onClick={() => { trTap.current = true; setMode(k as TreasureMode); }}><i>{ic}</i>{lb}</button>
+          ))}
+        </div>
+        </>
       ) : (
       <div className="tr-seg" role="group" aria-label={th ? 'เลือกชุด' : 'Choose a set'}>
         <button type="button" aria-pressed={life} onClick={() => setMode('life')} lang={L}>{tx(U.life)}</button>
