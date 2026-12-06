@@ -398,3 +398,6 @@ html.rv7 .soi-sheet, html.rv7 .pv7-sheet, html.rv7 .ds7-sh { border-radius: 22px
 .soi-skel { background: linear-gradient(90deg, rgba(255, 255, 255, .05) 0, rgba(255, 255, 255, .11) 40%, rgba(255, 255, 255, .05) 80%) 0 0 / 600px 100% no-repeat, rgba(255, 255, 255, .05); animation: rv7sh 1.3s linear infinite; height: 64px; margin-top: 8px; }
 .soi-skel + .soi-skel { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .soi-skel { animation: none; } }
+.m7 .m7-tasks { background: transparent !important; color: #fff; border: 0 !important; -webkit-appearance: none; appearance: none; font: inherit; cursor: pointer; }
+.m7 .m7-tasks .m3-go { color: #c9c8ff; }
+.bv7 .bv7-yt .bv7-near { display: inline !important; }

@@ -69,7 +69,7 @@ export const RailStage: React.FC<{ cur: string; render: (id: string) => React.Re
   return (
     <div className={`rv7-stage ${cls}`} ref={stage}>
       {prev && prev !== cur ? <section className="rv7-sec leaving" data-sec={prev} aria-hidden="true">{render(prev)}</section> : null}
-      <section className="rv7-sec" data-sec={cur}>{render(cur)}</section>
+      <section key={cur} className="rv7-sec" data-sec={cur}>{render(cur)}</section>
     </div>
   );
 };
