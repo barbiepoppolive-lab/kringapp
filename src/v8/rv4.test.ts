@@ -16,3 +16,17 @@ describe('round 9: outside growth rules from the server (m317)', () => {
     expect(sql).toContain("'reach_spike'");
   });
 });
+
+describe('round 10: reach wins it (m318)', () => {
+  it('reach points come from config keys; LINE opens count in rv5 weeks; UNDO restores the old race', () => {
+    const sql = readFileSync('supabase/migrations/m318_reach_wins.sql', 'utf8');
+    for (const k of ['rv5_on', 'rv5_from', 'rv5_pts_view', 'rv5_pts_vheart', 'rv5_pts_friend']) expect(sql).toContain(`('${k}',`);
+    expect(sql).toContain("if v_src = 'line' and not public.kr8_rv5_on()");
+    const undo = readFileSync('supabase/migrations/m318_reach_wins_UNDO.sql', 'utf8');
+    expect(undo).toContain('create or replace function public.kr8_rv_race(p_day date');
+  });
+  it('the rules feed turns the reach board on', () => {
+    expect(mergeRules(null).rv5.on).toBe(false);
+    expect(mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5).toEqual({ on: true, view: 1, vheart: 2, friend: 25 });
+  });
+});
