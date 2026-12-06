@@ -233,8 +233,7 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
         <button type="button" className="hp-back" id="helpBack" aria-label={thai ? HELP_UI.back[0] : HELP_UI.back[1]} onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
         </button>
-        <span className="hp-av duo" aria-hidden="true"><ParrotAv p="mango" size={30} /><ParrotAv p="kaew" size={30} /></span>
-        <span className="hp-who"><b>{thai ? HELP_UI.title[0] : HELP_UI.title[1]}</b><small><i>●</i> {thai ? <span className="th">{HELP_UI.sub[0]}</span> : HELP_UI.sub[1]}</small></span>
+        <span className="hp-who"><b><span className="hp-duo-in" aria-hidden="true"><ParrotAv p="mango" size={26} /><ParrotAv p="kaew" size={26} /></span>{thai ? HELP_UI.title[0] : HELP_UI.title[1]}</b><small><i>●</i> {thai ? <span className="th">{HELP_UI.sub[0]}</span> : HELP_UI.sub[1]}</small></span>
       </div>
       <div className="hp-body" ref={body} id="helpBody" aria-live="polite">
         <span className="hp-day">{thai ? HELP_UI.today[0] : HELP_UI.today[1]}</span>

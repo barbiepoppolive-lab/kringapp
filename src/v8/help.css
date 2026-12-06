@@ -81,3 +81,5 @@
 .v8-app-root .hp-row .hp-av.duo { display: flex; align-items: center; width: auto; }
 .v8-app-root .hp-row .hp-av.duo .hp-pav { position: static; width: 30px; height: 30px; }
 .v8-app-root .hp-row .hp-av.duo .hp-pav + .hp-pav { margin-left: -10px; }
+.v8-app-root .hp-duo-in { display: inline-flex; align-items: center; vertical-align: middle; margin-right: 8px; }
+.v8-app-root .hp-duo-in .hp-pav { width: 26px; height: 26px; } .v8-app-root .hp-duo-in .hp-pav + .hp-pav { margin-left: -8px; }
