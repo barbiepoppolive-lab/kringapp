@@ -1,13 +1,5 @@
 /* V5_L hi: loaded only when this language is chosen (16 Nov perf 2: the app no longer downloads all six languages). */
 const T: Record<string, string> = {
-    'THIS WEEK': 'इस हफ़्ते',   // round 6
-    'Ranking': 'रैंकिंग',   // round 6
-    '{0} days in a row': 'लगातार {0} दिन',   // round 6
-    'My prizes': 'मेरे इनाम',   // round 6
-    'One tap to claim': 'एक टैप में लें',   // round 6
-    'No prizes yet. Finish the week in the top 8 and yours shows up here.': 'अभी कोई इनाम नहीं। हफ़्ता टॉप 8 में खत्म करें, आपका इनाम यहाँ दिखेगा।',   // round 6
-    'People': 'लोग',   // round 6
-    'Install app': 'ऐप इंस्टॉल करें',   // round 6
     // ── Me: Rings chip, its sheet, question bubble (25 Nov 2026) ──
     'My soi’s go-to': 'मेरी गली की पसंदीदा दुकान',
     'Your soi’s go-to shop?': 'आपकी गली की पसंदीदा दुकान कौन-सी है?',

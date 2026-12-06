@@ -1488,6 +1488,50 @@ export const KX_L: Record<string, Record<string, string>> = {
     '+{0} this week': '+{0} สัปดาห์นี้',
     'Rings this week': 'ริงสัปดาห์นี้',
   },
+  // round 6: the Rewards page, People title and Install app in zh (L() reads KX_L after V5_L)
+  zh: {
+      'THIS WEEK': '本周',
+      'Ranking': '排名',
+      '{0} days in a row': '连续 {0} 天',
+      'My prizes': '我的奖品',
+      'One tap to claim': '一键领取',
+      'No prizes yet. Finish the week in the top 8 and yours shows up here.': '还没有奖品。本周进前 8 名，奖品就会出现在这里。',
+      'People': '新朋友',
+      'Install app': '安装 App',
+  },
+  // round 6: the Rewards page, People title and Install app in hi (L() reads KX_L after V5_L)
+  hi: {
+      'THIS WEEK': 'इस हफ़्ते',
+      'Ranking': 'रैंकिंग',
+      '{0} days in a row': 'लगातार {0} दिन',
+      'My prizes': 'मेरे इनाम',
+      'One tap to claim': 'एक टैप में लें',
+      'No prizes yet. Finish the week in the top 8 and yours shows up here.': 'अभी कोई इनाम नहीं। हफ़्ता टॉप 8 में खत्म करें, आपका इनाम यहाँ दिखेगा।',
+      'People': 'लोग',
+      'Install app': 'ऐप इंस्टॉल करें',
+  },
+  // round 6: the Rewards page, People title and Install app in ja (L() reads KX_L after V5_L)
+  ja: {
+      'THIS WEEK': '今週',
+      'Ranking': 'ランキング',
+      '{0} days in a row': '{0}日連続',
+      'My prizes': 'マイ賞品',
+      'One tap to claim': 'ワンタップで受け取り',
+      'No prizes yet. Finish the week in the top 8 and yours shows up here.': 'まだ賞品はありません。今週トップ8に入ると、ここに表示されます。',
+      'People': 'ピープル',
+      'Install app': 'アプリをインストール',
+  },
+  // round 6: the Rewards page, People title and Install app in ko (L() reads KX_L after V5_L)
+  ko: {
+      'THIS WEEK': '이번 주',
+      'Ranking': '순위',
+      '{0} days in a row': '{0}일 연속',
+      'My prizes': '내 상품',
+      'One tap to claim': '한 번 탭으로 받기',
+      'No prizes yet. Finish the week in the top 8 and yours shows up here.': '아직 상품이 없어요. 이번 주 톱 8에 들면 여기에 보여요.',
+      'People': '사람들',
+      'Install app': '앱 설치',
+  },
 };
 
 /** Thai names for districts / areas shown on the new place and ranking screens only (other screens are unchanged). */
