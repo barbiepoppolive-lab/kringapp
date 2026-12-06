@@ -5862,7 +5862,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <div className="kot-sm" id="pplShowMe">
                 <span>{L('Show me')}</span>
                 <div className="kot-sw" role="radiogroup" aria-label={L('Show me')}>
-                  {([['female', L('Women')], ['male', L('Men')], ['kathoey', L('Kathoey')], ['', L('Everyone')]] as const).map(([k, label]) => (
+                  {([['female', L('Women')], ['male', L('Men')], ['kathoey', rv7 ? 'LGBTQ+' : L('Kathoey')], ['', L('Everyone')]] as const).map(([k, label]) => (
                     <button type="button" role="radio" key={k || 'all'} data-show={k || 'all'} aria-checked={vShowMe === k} className={`${vShowMe === k ? 'on' : ''}${pplVisitor && k ? ' vlock' : ''}`}
                       onClick={() => { if (pplVisitor && k) { pplLocked(); return; } setShowMe(k); }}>{label}</button>
                   ))}
@@ -5932,7 +5932,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               {!unvRef.current && (vShowMe || vOnline || vMore || fNew || vNear || vClips || filterLang || filterInt) ? (
                 <div className="kot-rl" id="pplActive">
                   <b>{[
-                    vShowMe === 'female' ? L('Women') : vShowMe === 'male' ? L('Men') : vShowMe === 'kathoey' ? L('Kathoey') : '',
+                    vShowMe === 'female' ? L('Women') : vShowMe === 'male' ? L('Men') : vShowMe === 'kathoey' ? (rv7 ? 'LGBTQ+' : L('Kathoey')) : '',
                     vOnline ? L('Online now') : '', vMore ? L('Open to more') : '', fNew ? L('New this week') : '',
                     vNear ? (v5Card?.area ? rvArea(v5Card.area) : L('Nearby')) : '', vClips ? L('Has clips') : '',
                     filterLang ? rvLangs([filterLang]) : '', filterInt && INTEREST[filterInt] ? L(INTEREST[filterInt][1]) : '',

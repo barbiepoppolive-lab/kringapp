@@ -1,6 +1,7 @@
 /* Kring entry (since 10 Nov): the v8 app, or the one-screen partner sign-up. The retired v6 app ("Host mode", old café
  * form with raw string keys) is no longer reachable or bundled: every old partner link lands on #apply. */
 // K-006 (18 Nov): Sentry loads after the first screen (errors before that are kept and sent then), not in the eager bundle
+import '../v8/rvDemo'   // demo site only: does nothing unless the build sets VITE_RV_DEMO=1
 import { installChunkGuard } from '../lib/chunkGuard'
 import { startSentryLater } from '../lib/sentryLazy'
 import { installTranslateGuard } from '../v8/translateGuard'

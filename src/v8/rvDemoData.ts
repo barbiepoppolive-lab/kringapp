@@ -1,0 +1,86 @@
+// @ts-nocheck
+/* Revamp demo (VITE_RV_DEMO=1 builds only): the QA mock data from revamp_7dec/qa/lib.cjs, matching API.md v4. Never in a normal build. */
+const BASE = (import.meta.env.BASE_URL || '/');
+const QA = BASE + 'demo/';
+export const UIDM = '0b1e7a11-5a1d-4c0e-9a77-00000000a10e';
+export const UIDV = '0b1e7a11-5a1d-4c0e-9a77-00000000b20f';
+const P = (n) => QA + n;
+const PEOPLE = [['Nut', 'nut.jpg', 'Ari'], ['Jasmines', 'jas.jpg', 'Thonglor'], ['Ploy', 'ploy.jpg', 'Siam'], ['Mint', 'mint.jpg', 'Sukhumvit'], ['Nat', 'nat.jpg', 'Silom'], ['Yui', 'yui.jpg', 'Ari'], ['Ton', 'ton.jpg', 'Bang Rak'], ['Aom', 'aom.jpg', 'Thonglor'], ['Lena', 'lena.jpg', 'Sukhumvit'], ['Em', 'em.jpg', 'Silom']];
+const uid = (i) => `6f1c2b1e-0000-4000-8000-${String(100000000000 + i)}`;
+const now = Date.now();
+const weekEnd = (() => { const d = new Date(now + 7 * 3600e3); const dow = (d.getUTCDay() + 6) % 7; const e = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (6 - dow), 23, 59, 59) - 7 * 3600e3; return new Date(e).toISOString(); })();
+function ranking(meIn) {
+  const rings = [142, 118, 96, 81, 64, 52, 47, 41, 33, 28, 22, 15];
+  const prizes = [1200, 550, 400, 300, 200, 150, 100, 100];
+  const rows = rings.map((r, i) => { const p = PEOPLE[i % PEOPLE.length]; const me = meIn && i === 8; return { rank: i + 1, all_rank: i + 1, rings: r, prize: prizes[i] || 0, paid: false, needs: r < 50 ? 50 : null, to_line: null, is_new: i === 10, user_id: me ? UIDM : uid(i), first_name: me ? 'Fah' : p[0], photo: P(p[1]), area: p[2], move: i % 3 === 0 ? 1 : null, is_me: me }; });
+  return { week_start: '2026-11-30', ends_at: weekEnd, scope: 'all', area: null, total: rows.length, paid_ranks: 8, floor: 50, posters: 12, min_posters: 5, payout_on: true, open_seats: 0, prizes, rows,
+    me: meIn ? { rank: 9, all_rank: 9, rings: 33, prize: 0, move: 1 } : null,
+    gap: meIn ? { state: 'below', rank: 9, rings: 33, floor: 50, prize_now: 0, target: { rank: 8, need: 9, prize: 100, open: false }, above: { rank: 8, name: 'Aom', need: 9 }, behind: { rank: 10, diff: 5 }, top10_need: null } : null,
+    mine: meIn ? { pending: 0, live: 2, no_place: 0 } : null };
+}
+export function mocks(who, flag, opts) {
+  const member = who === 'member';
+  const card = { first_name: member ? 'Fah' : 'Lena', photo: P(member ? 'me.jpg' : 'lena.jpg'), langs: ['th', 'en'], bio: 'Sunsets, canals and good coffee', area: 'Ari', who: 'local', here_until: null, verified: true, terms_accepted_at: '2026-11-20T10:00:00Z', terms_version: 'member-2026-11-17', interests: ['coffee', 'music'], open_to: ['friends'] };
+  const rules = { revamp_7dec: flag ? 1 : 0, onb_v2_line: 1, onb_v2_reveal: 1, onb_v2_signup: 1, prize_1: 1200, prize_2: 550, prize_3: 400, prize_4: 300, prize_5: 200, prize_6: 150, prize_7: 100, prize_8: 100, floor: 50, gate: 50, ...(opts.rules || {}) };
+  const feed = PEOPLE.slice(0, 6).map((p, i) => ({ id: `7e000000-0000-4000-8000-00000000000${i}`, kind: 'photo', author_id: uid(i), author_name: p[0], author_photo: P(p[1]), caption: 'Evening in ' + p[2], area: p[2], photo: P(['p_canal.jpg', 'p_field.jpg', 'p_sun.jpg', 'q1.jpg', 'q2.jpg', 'jas.jpg'][i]), created_at: new Date(now - (i + 1) * 3600e3).toISOString(), likes: 10 + i, liked: false }));
+  const people = PEOPLE.map((p, i) => ({ user_id: uid(i), first_name: p[0], photo: P(p[1]), langs: ['th', 'en'], bio: 'Coffee, canals, sunsets', area: p[2], who: i === 8 ? 'traveller' : 'local', here: i % 3 === 0, verified: true }));
+  const ask = [
+    { id: 'a1000000-0000-4000-8000-000000000001', author_id: uid(8), author_name: 'Lena', author_photo: P('lena.jpg'), visitor: true, body: 'First time in Bangkok. Motorbike taxi or GrabBike from Asok at night, which is safer?', area: 'Sukhumvit', created_at: new Date(now - 3600e3).toISOString(), answers: 3, hearts: 9, hearted: false, top: { name: 'Nut', photo: P('nut.jpg'), body: 'GrabBike. Price is fixed and the trip is tracked. Orange-vest taxis are fine for short hops too.' } },
+    { id: 'a1000000-0000-4000-8000-000000000002', author_id: uid(6), author_name: 'Boss', author_photo: null, visitor: false, body: 'A friend visits for one day. Where would you take them that isn\'t a tourist spot?', area: 'Bangkok', created_at: new Date(now - 2 * 3600e3).toISOString(), answers: 14, hearts: 7, hearted: true, top: { name: 'Jasmines', photo: P('jas.jpg'), body: 'Talat Noi in the morning, then the river ferry to Nonthaburi market. Cheap and very local.' } },
+  ];
+  const day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
+  const soiPosts = [
+    { id: 's1', author_id: uid(0), name: 'Nut', photo: P('av_nut.jpg'), visitor: false, body: 'Reservoir at 5 PM. Everything turned gold for ten minutes', media: P('nut.jpg'), created_at: new Date(now - 2 * 3600e3).toISOString(), hearts: 24, hearted: false, comments: 6, top_today: true },
+    { id: 's2', author_id: uid(1), name: 'Jasmines', photo: P('av_jas.jpg'), visitor: false, body: 'Gold everywhere at Wat Kanlayanamit. Quiet in the morning, go before 9.', media: P('jas.jpg'), created_at: new Date(now - 3 * 3600e3).toISOString(), hearts: 17, hearted: true, comments: 3 },
+    { id: 's3', author_id: uid(2), name: 'Ploy', photo: null, visitor: false, body: 'My Grab driver wore a yellow shirt that matched my umbrella exactly. We both laughed for a whole soi', media: null, created_at: new Date(now - 3.5 * 3600e3).toISOString(), hearts: 12, hearted: false, comments: 4 },
+    { id: 's4', author_id: uid(9), name: 'Em', photo: null, visitor: false, body: 'Yellow lights at the show last night', media: P('em.jpg'), created_at: new Date(now - 4 * 3600e3).toISOString(), hearts: 6, hearted: false, comments: 1 },
+  ];
+  const M = {
+    kr8_me: member || who === 'visitor' ? { card: member ? card : null, hellos_today: 0, posts: 3, answers_today: 0, blocked: [], visitor: who === 'visitor' } : null,
+    kr8_rings_rules: rules,
+    kr8_card_extras: { member_no: 1203, ig_handle: null, tiktok_handle: null, lifetime: 410, level: 3, week: 33, week_rank: 9, founding_no: null, has_reel: true, prizes: 1 },
+    kr8_my_face_status: { verified: true, new_check: false, pending: false, blocked: false, tries_left: 3 },
+    kr8_weekly_ranking_lite: ranking(member), kr8_weekly_ranking: ranking(member),
+    kr8_board_photos: [],
+    kr8_people: people, kr8_people_extras2: people.map((p, i) => ({ user_id: p.user_id, interests: ['coffee', 'music'], reels: i % 3, badges: [], last_rank: null, gender: null, open_to: ['friends'], is_new: i === 2, active: i % 2 === 0 })),
+    kr8_people_find2: people.map((p, i) => ({ ...p, interests: ['coffee', 'music'], reels: i % 3, badges: [], last_rank: null, gender: i % 2 ? 'male' : 'female', open_to: ['friends'], is_new: i === 2, active: i % 2 === 0, total: people.length })),
+    kr8_people_peek: people.map((p, i) => ({ user_id: p.user_id, first_name: p.first_name, photo: p.photo, area: p.area, langs: p.langs, who: p.who, verified: true, interests: ['coffee'], gender: null, is_new: i === 2 })),
+    kr8_ask_feed: { items: ask.map((q, i) => ({ id: q.id, author_id: q.author_id, area: q.area, body: q.body, details: null, media_path: null, media_kind: null, score: q.hearts, my_vote: q.hearted ? 1 : 0, answers: q.answers, created_at: q.created_at,
+      top: { id: q.id.slice(0, -1) + '9', parent_id: null, author_id: uid(i), body: q.top.body, media_path: null, media_kind: null, score: 5, my_vote: 0, created_at: q.created_at } })),
+      people: Object.fromEntries([...ask.map((q) => [q.author_id, { name: q.author_name, photo: q.author_photo, local: !q.visitor }]), ...ask.map((q, i) => [uid(i), { name: q.top.name, photo: q.top.photo, local: true }])]) },
+    kr8_feed_ranked: [], kr8_feed: [],
+    kr8_tot_public: { day, live: true, reveal: false, n: 31, q_en: 'Weekend plan: rooftop bar or night market?', q_th: 'เสาร์นี้: รูฟท็อปบาร์ หรือ ตลาดนัดกลางคืน?', a_en: 'Rooftop bar', a_th: 'รูฟท็อปบาร์', b_en: 'Night market', b_th: 'ตลาดนัดกลางคืน', a_img: 'tot-kring-forgive.jpg', b_img: 'tot-mall-night.jpg', a_blur: [], b_blur: [], a_line: 'major', b_line: 'minor', a_tw: [], b_tw: [] },
+    kr8_my_rewards: { week: 33, rank: 9, lifetime: 410, level: 3, gap: null, ends_at: weekEnd, member_no: 1203, founding_no: null, founding_left: 0, floor: 50, ladder: [1200, 550, 400, 300, 200, 150, 100, 100], streak: 2, checked_in_today: true, prizes: [], claims: [], line_linked: true },
+    kr8_member_reels: { reels: [], best: null },
+    kr8_meet_faces: PEOPLE.slice(0, 5).map((p, i) => ({ photo: P(p[1]), online: i % 2 === 0 })),
+    kr8_seats_left: null,
+    kr8_reward_start: '2026-11-17T00:00:00+07:00',
+    // ── revamp 7 Dec RPCs (API.md); opts.missing=true → 42883 like the live DB before the switch ──
+    kr8_rv_rules: { on: true, from: '2026-12-07T00:00:00+07:00', post: { reel: 5, photo: 3, per_day: 2 }, heart: { member: 1, pair_cap_day: 3, burst_n: 20, burst_secs: 60, same_phone_or_network: 0, visitor: 0 }, daily_set: 5, luck: { p1: 75, p3: 22, p10: 3 }, answer_back: { rings: 2, max_per_answer: 10, min_chars: 30 }, question_answers: { min_answers: 2, rings: 2 }, streak: { d3: 3, d7: 10 }, invite: { inviter: 20, friend: 10, first_post: 5, per_day: 5 }, hello_reply: { rings: 2, per_day: 3 }, race: { member_heart_pts: 2, visitor_heart_pts: 1, visitor_cap_per_post_day: 30, top_rings: [10, 6, 3, 3, 3, 2, 2, 1, 1, 1], climber_rings: 5, top_thb: [60, 30, 20] }, weekly_prizes: [1200, 550, 400, 300, 200, 150, 100, 100], rising: { thb: 50, slots: 10, rings: 50 }, seat_min_rings: 50, cashout_min_thb: 100, connectors_open: false, week_closes: 'Sunday 23:59 Bangkok' },
+    kr8_luck_today: (a, M) => (who === 'member' ? { on: true, day, colour: 'yellow', colour_hex: '#f5c400', colour_th: 'เหลือง', prompt_th: 'โชว์อะไรสีเหลืองในวันของคุณ', prompt_en: 'Show something yellow from your day', fortune_th: 'วันนี้จะมีคนใกล้ตัวทำให้คุณยิ้ม', fortune_en: 'Someone near you will make you smile today.', flipped: M._st.flipped, boost: M._st.flipped ? 3 : null, golden: false, posted: false, paid: false,
+      week: [6, 5, 4, 3, 2, 1, 0].map((k) => { const d = new Date(now + 7 * 3600e3 - k * 864e5).toISOString().slice(0, 10); return { day: d, colour: 'red', colour_hex: '#e53935', flipped: k === 0 ? M._st.flipped : k <= 2, boost: k <= 2 ? 1 : null, golden: false, paid: k <= 2 && k > 0 }; }) } : { on: true, visitor: true, day, colour: 'yellow', colour_hex: '#f5c400', colour_th: 'เหลือง', prompt_th: 'โชว์อะไรสีเหลืองในวันของคุณ', prompt_en: 'Show something yellow from your day' }),
+    kr8_luck_flip: (a, M) => { M._st.flipped = true; return { day, boost: 3, golden: false, colour: 'yellow', colour_hex: '#f5c400', fortune_th: 'วันนี้จะมีคนใกล้ตัวทำให้คุณยิ้ม', fortune_en: 'Someone near you will make you smile today.', already: false, posted: false, paid: false }; },
+    kr8_soi_feed: () => ({ items: soiPosts.map((x) => ({ id: x.id, kind: 'soi', author: { id: x.author_id, name: x.name, photo: x.photo, visitor: x.visitor, me: false }, body: x.body, photo: x.media, created_at: x.created_at, day, colour: 'yellow', hearts: x.hearts, liked: x.hearted, replies: x.comments, top: !!x.top_today })), next: null }),
+    kr8_soi_questions: () => ({ items: ask.map((q) => ({ id: q.id, author: { id: q.author_id, name: q.author_name, photo: q.author_photo, visitor: q.visitor, me: false }, body: q.body, details: null, created_at: q.created_at, status: 'approved', answers: q.answers, backs: q.hearts, backed: q.hearted, top_answer: { id: q.id + 'a', author: { id: 'x', name: q.top.name, photo: q.top.photo, visitor: false, me: false }, body: q.top.body, backs: 5, backed: false, can_back: who === 'member' } })), next: null }),
+    kr8_soi_ask: () => ({ id: 'n1', status: who === 'visitor' ? 'pending' : 'approved', left_today: 2 }),
+    kr8_soi_post: () => ({ id: 'n2', status: 'approved', day, luck_paid: 3, first_today: true }),
+    kr8_daily_set: () => ({ on: true, day, flip: true, vote: true, hearts: 2, hearts_goal: 3, done: false, paid: false, rings: 5, posted_today: false, streak: { days: 2, today_counts: false, next_at: 3, next_rings: 3, dots: [6, 5, 4, 3, 2, 1, 0].map((k) => ({ day: new Date(now + 7 * 3600e3 - k * 864e5).toISOString().slice(0, 10), on: k === 1 || k === 2 })) } }),
+    kr8_race_today: () => ({ on: true, day, closes_at: new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), 16, 59, 59)).toISOString(), final: false,
+      rows: [48, 40, 31, 22, 18, 15, 12, 10, 9, 7].map((pt, i) => { const pp = PEOPLE[i]; const me = who === 'member' && i === 7; return { rank: i + 1, member: { id: me ? UIDM : uid(i), name: me ? 'Fah' : pp[0], photo: P(pp[1]) }, points: pt, member_hearts: Math.floor(pt / 2.4), visitor_hearts: pt % 5, rings: [10, 6, 3, 3, 3, 2, 2, 1, 1, 1][i], thb: [60, 30, 20][i] || 0, me }; }),
+      climber: { member: { id: uid(5), name: 'Yui', photo: P('yui.jpg') }, points: 22, rings: 5 }, me: who === 'member' ? { rank: 8, points: 10, next_rank: 7, to_next: 3, rings: 1, thb: 0 } : null }),
+    kr8_saved_balance: { balance_thb: 90, cashout_min_thb: 100, can_cash_out: false, history: [{ at: new Date(now - 864e5).toISOString(), kind: 'race', day, rank: 1, thb: 60 }, { at: new Date(now - 3 * 864e5).toISOString(), kind: 'race', day, rank: 2, thb: 30 }] },
+    kr8_gate_me: { rings_week: 33, need: 50, left: 17, unlocked: false, pct: 66 },
+    kr8_fair_play_me: { day, counted: 18, held: 2, held_by: { pair_cap: 0, same_phone: 2, burst: 0, no_face_check: 0 }, visitor_hearts: 6, visitor_held: 0, line_en: 'Today: 18 hearts counted · 2 held (same phone)', line_th: 'วันนี้: นับ 18 หัวใจ · พัก 2 (เครื่องเดียวกัน)' },
+    kr8_visitor_me: { signed_in: who !== 'out', member: who === 'member', visitor: who === 'visitor', line: true, questions_left_today: 3, first_question_held: true },
+    kr8_profile_visitors: { on: true, new_count: 2, seen_at: null, items: [
+      { user_id: uid(0), verified: true, name: 'Nut', photo: P('nut.jpg'), label_en: 'Nut', label_th: 'Nut', times: 2, new: true, last_at: new Date(now - 3600e3).toISOString() },
+      { user_id: uid(3), verified: true, name: 'Mint', photo: P('mint.jpg'), label_en: 'Mint', label_th: 'Mint', times: 1, new: true, last_at: new Date(now - 5 * 3600e3).toISOString() },
+      { user_id: null, verified: false, name: null, photo: null, label_en: 'Someone new', label_th: 'คนใหม่', times: 1, new: false, last_at: new Date(now - 864e5).toISOString() },
+      { user_id: uid(6), verified: true, name: 'Ton', photo: P('ton.jpg'), label_en: 'Ton', label_th: 'Ton', times: 3, new: false, last_at: new Date(now - 2 * 864e5).toISOString() } ] },
+    kr8_profile_visitors_seen: { seen_at: new Date(now).toISOString(), new_count: 0 }, kr8_profile_view: { on: true, recorded: true },
+    _st: { flipped: false },
+    ...(opts.soi || {}),
+    _soiPosts: soiPosts, _ask: ask, _day: day,
+  };
+  return M;
+}

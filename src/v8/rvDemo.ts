@@ -1,0 +1,91 @@
+// @ts-nocheck
+/**
+ * Revamp demo site (VITE_RV_DEMO=1 builds only, never production): a fetch interceptor that answers every Supabase call from the QA
+ * mock data (API.md v4) with the revamp switch on, plus a floating "Member · Visitor · Signed out" toggle. Writes succeed locally.
+ * Nothing leaves the phone: every non-same-origin fetch gets an empty answer.
+ */
+import { mocks, UIDM, UIDV } from './rvDemoData';
+
+const KEY = 'rvdemo_who';
+type Who = 'member' | 'visitor' | 'out';
+
+function b64(o: unknown) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_'); }
+function session(uid: string, provider: string, name: string) {
+  const exp = Math.floor(Date.now() / 1000) + 86400 * 30;
+  const jwt = b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: uid, role: 'authenticated', aud: 'authenticated', exp, email: 'demo@kringapp.com', session_id: 'demo' }) + '.DEMO';
+  const user = { id: uid, aud: 'authenticated', role: 'authenticated', email: 'demo@kringapp.com', email_confirmed_at: '2026-11-20T10:00:00Z', app_metadata: { provider }, user_metadata: { full_name: name }, created_at: '2026-11-20T10:00:00Z', identities: [] };
+  return { access_token: jwt, token_type: 'bearer', expires_in: 86400 * 30, expires_at: exp, refresh_token: 'demo', user };
+}
+const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
+
+export function rvDemoInstall(): void {
+  let who: Who = 'member';
+  try { const w = localStorage.getItem(KEY); if (w === 'visitor' || w === 'out') who = w; } catch { /* */ }
+  const S = who === 'member' ? session(UIDM, 'google', 'Fah') : who === 'visitor' ? session(UIDV, 'line', 'Lena') : null;
+  try {
+    if (S) localStorage.setItem('kr8-v5-auth', JSON.stringify(S)); else localStorage.removeItem('kr8-v5-auth');
+    if (who === 'visitor') localStorage.setItem('kr8_visitor_intent', String(Date.now()));
+    localStorage.setItem('kr8_rv7', '1'); localStorage.setItem('kr8_ask_seen', '1');
+    localStorage.setItem('kr8_onb2', JSON.stringify({ line: true, reveal: true, signup: true }));
+  } catch { /* */ }
+  const M = mocks(who, true, {});
+  const st = M._st; const posts = M._soiPosts; const ask = M._ask; const day = M._day;
+  const liked: Record<string, boolean> = {}; const backed: Record<string, boolean> = {};
+  let soiN = 0;
+  const me = who === 'member' ? { name: 'Fah', photo: (import.meta.env.BASE_URL || '/') + 'demo/me.jpg' } : { name: 'Lena', photo: null };
+  const W: Record<string, (a: any) => unknown> = {
+    kr8_toggle_like: (a) => { liked[a.p_post] = !liked[a.p_post]; const p = posts.find((x) => x.id === a.p_post); if (p) { p.hearted = liked[a.p_post]; p.hearts += p.hearted ? 1 : -1; } return { liked: liked[a.p_post], likes: p ? p.hearts : 1 }; },
+    kr8_visitor_like: (a) => { const r = W.kr8_toggle_like(a) as any; return { liked: r.liked, hearts: r.likes, visitor: true, counted: true }; },
+    kr8_soi_post: (a) => { soiN++; posts.unshift({ id: 'demo-soi-' + soiN, author_id: who === 'member' ? UIDM : UIDV, name: me.name, photo: me.photo, visitor: false, body: a.p_body, media: a.p_photo || null, created_at: new Date().toISOString(), hearts: 0, hearted: false, comments: 0, me: true });
+      const paid = st.flipped && !st.paid ? 3 : 0; st.paid = true; st.posted = true; return { id: 'demo-soi-' + soiN, status: 'approved', day, luck_paid: paid, first_today: soiN === 1 }; },
+    kr8_soi_ask: (a) => { ask.unshift({ id: 'a1000000-0000-4000-8000-00000000d' + String(100 + soiN++).slice(-3), author_id: who === 'member' ? UIDM : UIDV, author_name: me.name, author_photo: me.photo, visitor: who !== 'member', body: a.p_body, area: 'Bangkok', created_at: new Date().toISOString(), answers: 0, hearts: 0, hearted: false, top: null, me: true });
+      return { id: ask[0].id, status: 'approved', left_today: 2 }; },
+    kr8_ask_vote: (a) => { backed[a.p_id] = a.p_value === 1; return backed[a.p_id] ? 6 : 5; },
+    kr8_send_hello: () => '7a7a7a7a-0000-4000-8000-' + String(Date.now()).slice(-12),
+    kr8_saved_cashout: () => ({ prize_id: 'demo-prize', amount_thb: 90, balance_thb: 0 }),
+  };
+  // soi feed/questions reflect the local writes
+  M.kr8_soi_feed = () => ({ items: posts.map((x) => ({ id: x.id, kind: 'soi', author: { id: x.author_id, name: x.name, photo: x.photo, visitor: !!x.visitor, me: !!x.me }, body: x.body, photo: x.media, created_at: x.created_at, day, colour: 'yellow', hearts: x.hearts, liked: !!x.hearted, replies: x.comments, top: !!x.top_today })), next: null });
+  M.kr8_soi_questions = () => ({ items: ask.map((q) => ({ id: q.id, author: { id: q.author_id, name: q.author_name, photo: q.author_photo, visitor: q.visitor, me: !!q.me }, body: q.body, details: null, created_at: q.created_at, status: 'approved', answers: q.answers, backs: q.hearts, backed: q.hearted,
+    top_answer: q.top ? { id: q.id + 'a', author: { id: 'x', name: q.top.name, photo: q.top.photo, visitor: false, me: false }, body: q.top.body, backs: 5 + (backed[q.id + 'a'] ? 1 : 0), backed: !!backed[q.id + 'a'], can_back: who === 'member' } : null })), next: null });
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.href);
+    if (url.origin === location.origin) return realFetch(input, init);
+    if (!/supabase\.co$/.test(url.hostname)) return new Response('', { status: 200 });   // weather, Sentry, analytics: quiet
+    const method = (init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    if (method === 'OPTIONS') return new Response('', { status: 200 });
+    let args: any = {}; try { args = JSON.parse(typeof init?.body === 'string' ? init.body : '{}'); } catch { /* */ }
+    const p = url.pathname;
+    if (p.startsWith('/auth/v1/')) {
+      const k = p.slice(9);
+      if (k === 'token' || k === 'user') return S ? json(k === 'token' ? S : S.user) : json({ error: 'invalid_grant' }, 400);
+      if (k === 'settings') return json({ external: { google: true, email: true } });
+      return json({});
+    }
+    if (p.startsWith('/storage/v1/object/sign')) return json((args.paths || []).map((x: string) => ({ path: x, signedURL: null, error: 'demo' })));
+    if (p.startsWith('/storage/') || p.startsWith('/functions/')) return json(null);
+    const fn = p.includes('/rpc/') ? p.split('/rpc/')[1] : null;
+    if (!fn) return json([]);
+    if (W[fn]) return json(W[fn](args));
+    if (Object.prototype.hasOwnProperty.call(M, fn)) { const v = M[fn]; return json(typeof v === 'function' ? v(args, M) : v); }
+    return json(null);
+  };
+  // the view switch
+  const mount = () => {
+    if (document.getElementById('rvDemoSw')) return;
+    const d = document.createElement('div'); d.id = 'rvDemoSw';
+    d.setAttribute('style', 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:10px;z-index:8000;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(12,13,22,.88);font:600 11px Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)');
+    for (const [k, l] of [['member', 'Member'], ['visitor', 'Visitor'], ['out', 'Signed out']] as [Who, string][]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = l;
+      b.setAttribute('style', `all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;color:#fff;${k === who ? 'background:linear-gradient(135deg,#6d6cff,#e25aa8)' : 'opacity:.7'}`);
+      b.onclick = () => { if (k === who) return; try { localStorage.setItem(KEY, k); sessionStorage.clear(); } catch { /* */ } location.reload(); };
+      d.appendChild(b);
+    }
+    document.body.appendChild(d);
+  };
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+}
+
+// runs as soon as this module is evaluated (main.tsx imports it first), before the app's own modules read the switch cache
+if (import.meta.env.VITE_RV_DEMO === '1') rvDemoInstall();

@@ -84,6 +84,7 @@ export function MeV2(p: MeV2Props) {
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
   // revamp 7 Dec: the same row opens the Daily set (3 dots: flip · vote · heart 3)
   const rv7 = useRv7();
+  const [exOk, setExOk] = useState(true);
   const [ds, setDs] = useState<DailySet | null>(null);
   useEffect(() => { if (rv7) void dailySet().then(setDs); }, [rv7]);
   const dsOf = rv7 && ds ? { done: [ds.flip, ds.vote, ds.hearts >= (ds.hearts_goal || 3)].filter(Boolean).length, of: 3 } : null;
@@ -145,7 +146,8 @@ export function MeV2(p: MeV2Props) {
         <div className="m3-next m3-skn" id="meNextWait" aria-busy="true"><i className="m3-sk wide" aria-hidden="true" /></div>
       ) : reels === 0 ? (
         <section className="m2-first" id="meFirstReel">
-          {p.examplePoster ? <img src={p.examplePoster} alt="" /> : null}
+          {/* 6 Dec: a broken or missing example photo falls back to a Kring night photo (never an empty dark box) */}
+          <img src={p.examplePoster && exOk ? p.examplePoster : `${base}media/trip/bkk-rooftop.webp`} alt="" onError={() => setExOk(false)} />
           <span className="m2-ex">{t.example}</span>
           <div className="m2-fc">
             <h2>{t.first}</h2>
