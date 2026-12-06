@@ -107,6 +107,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const render = (s: string) => {
     if (s === 'today') return (
       <div className="bv7-pad">
+        <AlertsCard lang={lang} uid={props.myId} where="board" />
         <p className="bv7-sub">{t('todayRaceP')}</p>
         {/* round 9: Reach of the day — top 3 by real views from outside Kring today, and my own count */}
         {reach?.on ? (
@@ -144,6 +145,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     );
     if (s === 'week') return (
       <div className="bv7-pad">
+        <AlertsCard lang={lang} uid={props.myId} where="board" />
         {week === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !week || !rows.length ? <p className="bv7-empty">{t('weekEmpty')}</p> : (
           <>
             <Podium onPerson={props.onPerson} items={rows.filter((r) => r.rank <= 3).map((r) => ({ id: r.user_id, rank: r.rank, name: r.is_me ? t('you') : r.first_name, photo: r.photo,
@@ -204,7 +206,6 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{hms((sec === 'today' ? dEnd : wEnd) - now)}</b></span>
       </div>
       <IconRail items={items} cur={sec} onPick={setSec} cls="bv7" id="bv7Rail" />
-      <AlertsCard lang={lang} uid={props.myId} where="board" />
       <RailStage cur={sec} render={render} railId="bv7Rail" />
       {props.ghost || !props.myId ? null : (
         <div className="bv7-pin" id="kxPin">

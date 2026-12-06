@@ -669,7 +669,7 @@ html.rv7 .vh7 span { flex: 1; min-width: 0; }
 html.rv7 .vh7-go { all: unset; cursor: pointer; flex: none; height: 32px; padding: 0 14px; border-radius: 999px; font: 700 13px Inter, system-ui, sans-serif; color: #fff; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
 /* round 8 (founder): one-tap "Get prize & friend alerts" — slim card (Me, Ranking) + small sheet after a post / prize */
 html.rv7 .al7 { display: flex; align-items: center; gap: 12px; margin: 10px 16px; padding: 10px 10px 10px 12px; border-radius: 18px; background: linear-gradient(120deg, rgba(109, 108, 255, .3), rgba(226, 90, 168, .26)); }
-html.rv7 .bv7 .al7 { margin: 6px 14px 4px; }
+html.rv7 .bv7 .al7 { margin: 2px 0 12px; }
 html.rv7 .al7-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 10, 18, .45); }
 html.rv7 .al7 svg, html.rv7 .al7-sh svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 html.rv7 .al7-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
