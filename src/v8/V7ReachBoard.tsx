@@ -24,7 +24,9 @@ const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number; lineLabel: string; onPerson: (id: string) => void;
   me: ReachRow | null; emptyText: string; onShare: () => void; loading?: boolean;
   /** my Rings this week for the pinned row; need = the weekly gate (Rings turn pink at it) */
-  myRings?: { have: number; need: number; full: boolean } | null; need: number }) {
+  myRings?: { have: number; need: number; full: boolean } | null; need: number;
+  /** hotfix A (6 Dec, live): fewer than 3 on the board → an empty podium with the prizes, how to get points, last week's real winners */
+  seatThb?: number[]; pts?: { view: number; vheart: number; friend: number }; lastWin?: { id: string; name: string; photo: string | null; thb: number }[] | null }) {
   const t = rv7Tx(props.lang);
   const { rows, paid, need } = props;
   const at = (r: number) => rows.find((x) => x.rank === r);
@@ -54,9 +56,50 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
     );
   };
   const mr = props.myRings;
+  const Sil = () => <svg className="rb7-sil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7" /><path d="M7 36c1.5-7.5 6.8-11 13-11s11.5 3.5 13 11z" /></svg>;
+  const pt = props.pts || { view: 1, vheart: 2, friend: 25 };
+  const fewRows = !props.loading && rows.length < 3;
+  const emptyBoard = (
+    <div className="rb7-empty" id="bv7EmptyBoard">
+      <div className="rb7-pod" id="bv7Podium">
+        {[2, 1, 3].map((r) => { const x = at(r); const thb = (props.seatThb || [])[r - 1] || 0; return (
+          <div key={r} className={`rb7-pc p${r}${x?.me ? ' me' : ''}${x ? '' : ' open'}`}>
+            {r === 1 ? <Crown /> : null}
+            {x ? (
+              <button type="button" className="rb7-ph" onClick={() => props.onPerson(x.id)} aria-label={x.name}
+                style={x.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()}<i>{r}</i></button>
+            ) : <span className="rb7-ph sil"><Sil /><i>{r}</i></span>}
+            <b className="rb7-pn">{x ? (x.me ? t('you') : x.name) : r === 1 ? t('bdYourSpot') : '—'}</b>
+            {x ? stats(x) : null}
+            {thb ? <em className="rb7-pz">{baht(thb)}</em> : null}
+          </div>
+        ); })}
+      </div>
+      <div className="rb7-how" id="bv7HowPts">
+        <h4>{t('bdHowPts')}</h4>
+        {([[t('bdP1'), pt.view, 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1'],
+          [t('bdP2'), pt.vheart, 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z'],
+          [t('bdP3'), pt.friend, 'M9 11.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6']] as [string, number, string][]).map(([l, n, d]) => (
+          <div key={l} className="rb7-hr"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg></i><span>{l}</span><b>+{n}</b>
+            <button type="button" className="rb7-hs" onClick={props.onShare}><ShareIc />{t('share')}</button></div>
+        ))}
+      </div>
+      {props.lastWin && props.lastWin.length ? (
+        <div className="rb7-last" id="bv7LastWeek">
+          <h4>{t('bdLastWeek')}</h4>
+          <div className="rb7-lw">{props.lastWin.slice(0, 3).map((w, i) => (
+            <button type="button" key={w.id} className="rb7-lwp" onClick={() => props.onPerson(w.id)}>
+              <span className="rb7-av sm" style={w.photo ? { backgroundImage: `url('${w.photo}')` } : undefined}>{w.photo ? '' : (w.name || '?').charAt(0).toUpperCase()}</span>
+              <span className="rb7-lwt"><b>#{i + 1} {w.name}</b><small>{baht(w.thb)}</small></span>
+            </button>
+          ))}</div>
+        </div>
+      ) : null}
+    </div>
+  );
   return (
     <div className="rb7" id="bv7Board">
-      {props.loading ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !rows.length ? <p className="bv7-empty">{props.emptyText}</p> : (
+      {props.loading ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : fewRows ? emptyBoard : (
         <>
           <div className="rb7-pod" id="bv7Podium">
             {[2, 1, 3].map((r) => { const x = at(r); return (

@@ -21,12 +21,14 @@ export function demoLang(): string {
   } catch { return 'en'; }
 }
 const TH = demoLang() === 'th';
+/** hotfix A demo: ?board=empty shows the start-of-day boards (Daily empty, This week with 1 person) */
+const EMPTY = (() => { try { return new URLSearchParams(location.search).get('board') === 'empty'; } catch { return false; } })();
 const tx = (en, th) => (TH ? th : en);   // demo: sample posts in the viewer's language (the real app translates)
 const weekEnd = (() => { const d = new Date(now + 7 * 3600e3); const dow = (d.getUTCDay() + 6) % 7; const e = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (6 - dow), 23, 59, 59) - 7 * 3600e3; return new Date(e).toISOString(); })();
 function ranking(meIn) {
   const rings = [142, 118, 96, 81, 64, 52, 47, 41, 33, 28, 22, 15];
   const prizes = [1200, 550, 400, 300, 200, 150, 100, 100];
-  const rows = rings.map((r, i) => { const p = PEOPLE[i % PEOPLE.length]; const me = meIn && i === 8; return { rank: i + 1, all_rank: i + 1, rings: r, prize: prizes[i] || 0, paid: false, needs: r < 50 ? 50 : null, to_line: null, is_new: i === 10, user_id: me ? UIDM : uid(i), first_name: me ? 'Fah' : p[0], photo: P(p[1]), area: p[2], move: i % 3 === 0 ? 1 : null, is_me: me }; });
+  const rows = (EMPTY ? rings.slice(0, 1) : rings).map((r, i) => { const p = PEOPLE[i % PEOPLE.length]; const me = meIn && i === 8; return { rank: i + 1, all_rank: i + 1, rings: r, prize: prizes[i] || 0, paid: false, needs: r < 50 ? 50 : null, to_line: null, is_new: i === 10, user_id: me ? UIDM : uid(i), first_name: me ? 'Fah' : p[0], photo: P(p[1]), area: p[2], move: i % 3 === 0 ? 1 : null, is_me: me }; });
   return { week_start: '2026-11-30', ends_at: weekEnd, scope: 'all', area: null, total: rows.length, paid_ranks: 8, floor: 50, posters: 12, min_posters: 5, payout_on: true, open_seats: 0, prizes, rows,
     me: meIn ? { rank: 9, all_rank: 9, rings: 33, prize: 0, move: 1 } : null,
     gap: meIn ? { state: 'below', rank: 9, rings: 33, floor: 50, prize_now: 0, target: { rank: 8, need: 8, prize: 100, open: false }, above: { rank: 8, name: 'Aom', need: 8 }, behind: { rank: 10, diff: 5 }, top10_need: null } : null,
@@ -91,8 +93,9 @@ export function mocks(who, flag, opts) {
     kr8_soi_ask: () => ({ id: 'n1', status: who === 'visitor' ? 'pending' : 'approved', left_today: 2 }),
     kr8_soi_post: () => ({ id: 'n2', status: 'approved', day, luck_paid: 3, first_today: true }),
     kr8_daily_set: () => ({ on: true, day, flip: true, vote: true, hearts: 2, hearts_goal: 3, done: false, paid: false, rings: 5, posted_today: false, streak: { days: 2, today_counts: false, next_at: 3, next_rings: 3, dots: [6, 5, 4, 3, 2, 1, 0].map((k) => ({ day: new Date(now + 7 * 3600e3 - k * 864e5).toISOString().slice(0, 10), on: k === 1 || k === 2 })) } }),
+    kr8_last_week_winners: { week: '2026-11-30', weekly: [[0, 1200], [1, 550], [2, 400]].map(([i, a]) => ({ rank: i + 1, user_id: uid(i), pv: null, first_name: PEOPLE[i][0], amount: a, both: false })), connectors: [] },
     kr8_race_today: () => ({ on: true, day, closes_at: new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), 16, 59, 59)).toISOString(), final: false,
-      rows: [48, 40, 31, 22, 18, 15, 12, 10, 9, 7].map((pt, i) => { const pp = PEOPLE[i]; const me = false; return { rank: i + 1, member: { id: me ? UIDM : uid(i), name: me ? 'Fah' : pp[0], photo: P(pp[1]) }, points: pt, member_hearts: Math.floor(pt / 2.4), visitor_hearts: pt % 5, rings: [10, 6, 3, 3, 3, 2, 2, 1, 1, 1][i], thb: [60, 30, 20][i] || 0, me }; }),
+      rows: (EMPTY ? [] : [48, 40, 31, 22, 18, 15, 12, 10, 9, 7]).map((pt, i) => { const pp = PEOPLE[i]; const me = false; return { rank: i + 1, member: { id: me ? UIDM : uid(i), name: me ? 'Fah' : pp[0], photo: P(pp[1]) }, points: pt, member_hearts: Math.floor(pt / 2.4), visitor_hearts: pt % 5, rings: [10, 6, 3, 3, 3, 2, 2, 1, 1, 1][i], thb: [60, 30, 20][i] || 0, me }; }),
       climber: { member: { id: uid(5), name: 'Yui', photo: P('yui.jpg') }, points: 22, rings: 5 }, me: who === 'member' ? { rank: 12, points: 2, next_rank: 11, to_next: 1, rings: 0, thb: 0 } : null }),
     kr8_saved_balance: { balance_thb: 90, cashout_min_thb: 100, step_thb: 50, auto: true, next_pay_thb: 0, can_cash_out: false, history: [{ at: new Date(now - 864e5).toISOString(), kind: 'race', day, rank: 1, thb: 60 }, { at: new Date(now - 3 * 864e5).toISOString(), kind: 'race', day, rank: 2, thb: 30 }] },
     kr8_gate_me: { rings_week: 33, need: 50, left: 17, unlocked: false, pct: 66 },
