@@ -10,7 +10,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRv7 } from './revamp7';
 import { dailySet, type DailySet } from './soiApi';
-import { goalLine } from './rv7Strings';
+import { goalLine, rv7Tx } from './rv7Strings';
 import { usePosters, type GoReel } from './V5Go';
 import { memberPhotos, type MemberPhoto } from './ret10';
 import { PHOTO_VIEW } from './V5Ret10';
@@ -34,6 +34,31 @@ const T = {
     edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้',
     invite: 'ชวนเพื่อน', inviteS: 'ได้ริงเมื่อเพื่อนยืนยันหน้า', post: 'ลงรีล', postS: 'ไลก์และเซฟกลายเป็นริง',
     ghost: 'โหมดล่องหน · ไม่มีใครเห็นคุณ', ghostSee: 'ดูอันดับสัปดาห์นี้' },
+  // round 6 (the whole revamp in all six app languages)
+  zh: { since: '{0} 加入', board: '本周第 {0} 名', boardNo: '发一条 Reel 就能上本周榜单', toPrize: '再 {0} 个 Ring 拿奖品', prize: '最高赢 ฿1,600',
+    rings: '本周 Ring', reels: 'Reels', friends: '好友', tasks: '今日任务', tasksN: '已完成 {0}/{1}', tasksGo: '去完成',
+    first: '发你的第一条 Reel', firstP: '拍一段你城市的短片。点赞和收藏都会变成 Ring。', firstBtn: '发 Reel', example: '比如这条',
+    edit: '编辑资料', share: '分享名片', code: '我的码', more: '更多', trav: '旅行者标签', qa: '今日问题', act: '动态', help: '帮助', settings: '设置', verified: '已验证', saved: '收藏',
+    invite: '邀请好友', inviteS: '好友完成验证后你得 Ring', post: '发 Reel', postS: '点赞和收藏都会变成 Ring',
+    ghost: '隐身模式 · 没人看得到你', ghostSee: '看本周排行榜' },
+  hi: { since: '{0} से', board: 'इस हफ़्ते आप #{0} हैं', boardNo: 'इस हफ़्ते की रैंकिंग में आने के लिए Reel पोस्ट करें', toPrize: 'इनाम तक {0} Rings', prize: '฿1,600 तक जीतें',
+    rings: 'इस हफ़्ते के Rings', reels: 'Reels', friends: 'दोस्त', tasks: 'आज के टास्क', tasksN: '{1} में से {0} पूरे', tasksGo: 'करें',
+    first: 'अपनी पहली Reel पोस्ट करें', firstP: 'अपने शहर की एक छोटी क्लिप। लाइक और सेव Rings बनते हैं।', firstBtn: 'Reel पोस्ट करें', example: 'जैसे यह',
+    edit: 'प्रोफ़ाइल बदलें', share: 'कार्ड शेयर करें', code: 'मेरा कोड', more: 'और', trav: 'ट्रैवलर टैग', qa: 'आज का सवाल', act: 'गतिविधि', help: 'मदद', settings: 'सेटिंग्स', verified: 'वेरिफ़ाइड', saved: 'सेव किए',
+    invite: 'दोस्त को बुलाएँ', inviteS: 'उनके वेरिफ़ाई करने पर Rings पाएँ', post: 'Reel पोस्ट करें', postS: 'लाइक और सेव Rings बनते हैं',
+    ghost: 'घोस्ट मोड · आपको कोई नहीं देख सकता', ghostSee: 'इस हफ़्ते की रैंकिंग देखें' },
+  ja: { since: '{0}から', board: '今週{0}位', boardNo: 'Reelを投稿して今週のランキングに入ろう', toPrize: 'あと{0} Ringで賞品', prize: '最大฿1,600',
+    rings: '今週のRing', reels: 'Reels', friends: '友だち', tasks: '今日のタスク', tasksN: '{0}/{1} 完了', tasksGo: 'やる',
+    first: '最初のReelを投稿', firstP: '街の短いクリップを。いいねと保存がRingになります。', firstBtn: 'Reelを投稿', example: 'こんな感じ',
+    edit: 'プロフィール編集', share: 'カードをシェア', code: 'マイコード', more: 'その他', trav: '旅行者タグ', qa: '今日の質問', act: 'アクティビティ', help: 'ヘルプ', settings: '設定', verified: '認証済み', saved: '保存済み',
+    invite: '友だちを招待', inviteS: '友だちが認証するとRingがもらえる', post: 'Reelを投稿', postS: 'いいねと保存がRingになります',
+    ghost: 'ゴーストモード · 誰にも見えません', ghostSee: '今週のランキングを見る' },
+  ko: { since: '{0}부터', board: '이번 주 {0}위', boardNo: 'Reel을 올리고 이번 주 순위에 들어가요', toPrize: '상품까지 {0}링', prize: '최대 ฿1,600',
+    rings: '이번 주 링', reels: '릴스', friends: '친구', tasks: '오늘의 미션', tasksN: '{1}개 중 {0}개 완료', tasksGo: '하러 가기',
+    first: '첫 Reel 올리기', firstP: '내 도시의 짧은 클립. 좋아요와 저장이 링이 돼요.', firstBtn: 'Reel 올리기', example: '이런 느낌',
+    edit: '프로필 수정', share: '카드 공유', code: '내 코드', more: '더보기', trav: '여행자 태그', qa: '오늘의 질문', act: '활동', help: '도움말', settings: '설정', verified: '인증됨', saved: '저장됨',
+    invite: '친구 초대', inviteS: '친구가 인증하면 링을 받아요', post: 'Reel 올리기', postS: '좋아요와 저장이 링이 돼요',
+    ghost: '고스트 모드 · 아무도 나를 못 봐요', ghostSee: '이번 주 순위 보기' },
 };
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), s);
 const Ic = {
@@ -73,7 +98,7 @@ export function meBoardAction(onBoard: boolean, ghost: boolean): 'ranking' | 'po
 }
 
 export function MeV2(p: MeV2Props) {
-  const t = p.lang === 'th' ? T.th : T.en;
+  const t = (T as Record<string, typeof T.en>)[p.lang] || T.en;
   // 5 Dec (iPhone QA #4): unknown numbers show as grey shapes (no "0", no "Post your first Reel") until they arrive
   const reels: number | null = p.reelCount ?? (p.pReady === false ? null : p.p.reels.length);
   const ringsKnown = !!(p.week || p.kx);
@@ -81,7 +106,7 @@ export function MeV2(p: MeV2Props) {
   const me = p.week?.me || null;
   const gap = p.week?.gap?.target?.need ?? null;
   const weekRings = me?.rings ?? p.kx?.week ?? 0;
-  const since = (() => { try { return p.joinedAt ? new Date(p.joinedAt).toLocaleDateString(p.lang === 'th' ? 'th-TH' : 'en-GB', { month: 'short', year: 'numeric' }) : ''; } catch { return ''; } })();
+  const since = (() => { try { return p.joinedAt ? new Date(p.joinedAt).toLocaleDateString(({ th: 'th-TH', zh: 'zh-CN', hi: 'hi-IN', ja: 'ja-JP', ko: 'ko-KR' } as Record<string, string>)[p.lang] || 'en-GB', { month: 'short', year: 'numeric' }) : ''; } catch { return ''; } })();
   const area = p.p.area && p.p.area !== 'Bangkok' ? p.L(p.p.area) : p.L('Bangkok');
   const sub = [area, since ? fmt(t.since, since) : (p.kx?.member_no ? `#${p.kx.member_no}` : '')].filter(Boolean).join(' · ');
   const row = (id: string, label: string, on: () => void, dot = false) => (
@@ -101,7 +126,6 @@ export function MeV2(p: MeV2Props) {
   useEffect(() => { if (rv7 && p.p.user_id) void memberPhotos(p.p.user_id).then((x) => setPhotos7(x || []), () => setPhotos7([])); }, [rv7, p.p.user_id]);
   const posters7 = usePosters(rv7 ? (p.gridReels || []).map((r) => r.poster_path) : []);
   if (rv7) {
-    const th = p.lang === 'th';
     const tiles = [
       ...(p.gridReels || []).map((r, i) => ({ key: 'r' + r.id, img: posters7[r.poster_path] || '', reel: true, open: () => p.onOpenReel?.(i) })),
       ...(photos7 || []).map((ph) => ({ key: 'p' + ph.id, img: ph.photo, reel: false, open: () => { try { window.dispatchEvent(new CustomEvent(PHOTO_VIEW, { detail: { ...ph, mine: true, user: p.p.user_id } })); } catch { /* */ } } })),
@@ -114,7 +138,7 @@ export function MeV2(p: MeV2Props) {
       : me ? (() => {
         const rk = me.all_rank || me.rank; const up = (p.week?.rows || []).find((r) => r.rank === rk - 1);
         const goal = goalLine(p.lang, me.rings, p.week?.floor || 50, up ? { rings: up.rings, rank: up.rank } : null);
-        return `${th ? `อันดับ ${rk} สัปดาห์นี้` : `#${rk} this week`}${goal ? ` · ${goal}` : ''}`;
+        return `${rv7Tx(p.lang)('meRank', rk)}${goal ? ` · ${goal}` : ''}`;
       })() : t.boardNo;
     const friends = p.pReady === false && p.p.followers == null ? sk : (Number(p.p.followers) || 0);
     return (
@@ -134,7 +158,7 @@ export function MeV2(p: MeV2Props) {
             {p.onPrizes ? (
               <button type="button" className="m7-myp" id="mePrizes" data-dot={(p.kx?.prizes ?? 0) > 0 ? '1' : '0'} onClick={p.onPrizes}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 13h16M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z" /></svg>
-                {th ? 'รางวัลของฉัน' : 'My prizes'}{(p.kx?.prizes ?? 0) > 0 ? <i className="dot" /> : null}
+                {rv7Tx(p.lang)('myPrizes')}{(p.kx?.prizes ?? 0) > 0 ? <i className="dot" /> : null}
               </button>
             ) : null}
           </div>
@@ -152,7 +176,7 @@ export function MeV2(p: MeV2Props) {
         </div>
         {tasksOf ? (
           <button type="button" className="m3-tasks m7-tasks" id="meTasks" onClick={p.onTasks}>
-            <span className="m3-tl"><b>{dsOf ? (th ? 'ภารกิจรายวัน' : 'Daily set') : t.tasks}</b><small>{fmt(t.tasksN, tasksOf.done, tasksOf.of)}</small></span>
+            <span className="m3-tl"><b>{dsOf ? rv7Tx(p.lang)('hwDaily') : t.tasks}</b><small>{fmt(t.tasksN, tasksOf.done, tasksOf.of)}</small></span>
             <span className="m3-bar" aria-hidden="true">{Array.from({ length: tasksOf.of }, (_, i) => <i key={i} className={i < tasksOf.done ? 'on' : ''} />)}</span>
             <span className="m3-go">{t.tasksGo}{Ic.chev}</span>
           </button>
@@ -228,7 +252,7 @@ export function MeV2(p: MeV2Props) {
       </div>
       {tasksOf ? (
         <button type="button" className="m3-tasks" id="meTasks" onClick={p.onTasks}>
-          <span className="m3-tl"><b>{dsOf ? (p.lang === 'th' ? 'ภารกิจรายวัน' : 'Daily set') : t.tasks}</b><small>{fmt(t.tasksN, tasksOf.done, tasksOf.of)}</small></span>
+          <span className="m3-tl"><b>{dsOf ? rv7Tx(p.lang)('hwDaily') : t.tasks}</b><small>{fmt(t.tasksN, tasksOf.done, tasksOf.of)}</small></span>
           <span className="m3-bar" aria-hidden="true">{Array.from({ length: tasksOf.of }, (_, i) => <i key={i} className={i < tasksOf.done ? 'on' : ''} />)}</span>
           <span className="m3-go">{t.tasksGo}{Ic.chev}</span>
         </button>
