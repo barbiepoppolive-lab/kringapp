@@ -70,7 +70,7 @@ describe('Kring Helper FAQ matcher', () => {
     expect(`${HELP_TEAM_PROMISE.th} ${HELP_TEAM_PROMISE.en}`).toMatch(/1 ชั่วโมง.*1 hour/);   // founder 18 Nov: reply within an hour
     const all = [...HELP_FAQS.flatMap((f) => [f.aTh, f.qTh]), ...Object.values(HELP_UI).map((v) => v[0])].join(' ');
     expect(all).not.toMatch(/ค่ะ|คะ(\s|$)/);
-    expect(HELP_UI.greet[0]).toMatch(/ครับ$/);
+    expect(HELP_UI.greet[0]).toBe('ฮูก ฮูก 🦉 น้องฮูกเอง มีอะไรให้ช่วยถามได้เลย');   // round 16: Hoo the owl
     expect(HELP_UI.notSure[0]).toMatch(/ครับ$/);
   });
   it('no banned words anywhere member-facing (FAQs, chips, helper UI)', () => {
