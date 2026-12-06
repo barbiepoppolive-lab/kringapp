@@ -137,3 +137,24 @@ describe('round 17: weekly gate 50 Rings + 4 friends (m320), prize ranges end at
     expect(sql).toContain('and public.kr8_week_qualifies(r.rings, public.kr8_week_friends(r.member_id, w0), flr, w0)');
   });
 });
+
+describe('round 19: in-app FAQ answers match the live rules', () => {
+  it('numbers come from the rules config; no old rules left', async () => {
+    const rv = await import('./revamp7');
+    const spy = (rv as unknown as { rv7On: () => boolean });
+    const { faqAnswer, HELP_FAQS, RV7_FAQ } = await import('./helpFaq');
+    void spy;
+    const ids = Object.keys(RV7_FAQ);
+    const all = ids.map((id) => `${RV7_FAQ[id].aEn} ${RV7_FAQ[id].aTh}`).join(' ');
+    expect(all).not.toMatch(/Connector|คอนเนค|ลุ้น|฿1,600|cash out|link opens give no Rings/i);
+    const f = { ...HELP_FAQS[0], id: 'prize_win', aEn: RV7_FAQ.prize_win.aEn, aTh: RV7_FAQ.prize_win.aTh };
+    const en = faqAnswer(f, false, { prize_1: 1200, prize_2: 550, prize_3: 400, prize_4: 300, prize_5: 200, prize_6: 150, prize_7: 100, prize_8: 100, prize_9: 0, prize_10: 0, min_rings_for_paid_seat: 50 });
+    expect(en).toContain('most points wins ฿60 / ฿30 / ฿20');
+    expect(en).toContain('฿1,200 → ฿100');
+    expect(en).toContain('50+ Rings and 4 friends joined');
+    expect(en).toContain('from ฿100, in ฿50 steps');
+    const r = { ...HELP_FAQS[0], id: 'rings_what', aEn: RV7_FAQ.rings_what.aEn, aTh: RV7_FAQ.rings_what.aTh };
+    const t = faqAnswer(r, false, { rv_post_photo: 2, rv_daily_set: 3 });
+    expect(t).toContain('a photo +2'); expect(t).toContain('+3 once a day'); expect(t).toContain('+20 after their face check (they get +10)');
+  });
+});

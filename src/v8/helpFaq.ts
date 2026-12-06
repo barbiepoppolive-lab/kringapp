@@ -190,17 +190,20 @@ export const RV7_FAQ: Record<string, { aTh: string; aEn: string }> = {
     aTh: 'ทำไมต้องสแกนหน้า? เพื่อกันแอคปลอมและการสวมรอย · 1 คน 1 บัญชี ใช้เวลาแค่ราว 10 วินาที สแกนผ่านแล้วหัวใจที่คุณกดให้ริงได้ และโพสต์ แชท รับรางวัลได้ทันที ไม่ต้องรอวันครับ',
     aEn: 'Why scan your face? To stop fake accounts and impersonation · 1 person, 1 account. It takes about 10 seconds. Right after it, your hearts give Rings and you can post, chat and win prizes. No waiting days.' },
   rings_what: {
-    aTh: 'ริงคือคะแนนประจำสัปดาห์ของคุณ (จันทร์ 00:00 ถึงอาทิตย์ 23:59 เวลาไทย) โพสต์รีล +5 หรือรูป +3 (นับวันละ 2 โพสต์) · หัวใจจากสมาชิกที่สแกนหน้าแล้ว +1 (คนเดิมนับได้วันละ 3) · ภารกิจรายวัน (เปิดการ์ดดวง + โหวต อันนี้หรืออันนั้น + กดหัวใจ 3 โพสต์) +5 วันละครั้ง · การ์ดดวง +1 +3 หรือใบทอง +10 ได้เมื่อโพสต์ในเธรดซอยวันนี้ · มีสมาชิกโหวตคำตอบของคุณ +2 (สูงสุด 10 โหวตต่อคำตอบ คำตอบยาว 30 ตัวอักษรขึ้นไป) · คำถามของคุณมีสมาชิกตอบ 2 คนขึ้นไป +2 · สตรีค 3 วัน +3 · 7 วัน +10 · ชวนเพื่อน +20 เมื่อเพื่อนสแกนหน้าผ่าน +5 เมื่อเพื่อนโพสต์แรก (เพื่อนได้ +10) · ตอบคำทักทาย +2 (วันละ 3) คอมเมนต์ เปิดดู เซฟ เลื่อนดู และการถาม ได้ 0 ริง หัวใจจากผู้เยี่ยมชมไม่ให้ริง นับเป็นแต้มแข่งรายวันอย่างเดียวครับ',
-    aEn: 'Rings are your weekly score (Monday 00:00 to Sunday 23:59 Bangkok time). Post a Reel +5 or a photo +3 (2 posts a day count) · a heart from a face-checked member +1 (the same person counts up to 3 a day) · Daily set (flip the luck card + vote This or That + heart 3 posts) +5 once a day · luck card +1, +3 or a golden +10, paid when you post in today’s Soi thread · your answer backed by a member +2 (max 10 backs per answer, answers of 30+ characters) · your question answered by 2+ members +2 · streak 3 days +3, 7 days +10 · invite +20 when your friend passes the face check, +5 at their first post (your friend gets +10) · reply to a hello +2 (3 a day). Comments, opens, saves, scrolling and asking give 0. Visitor hearts give no Rings, only daily race points.' },
+    aTh: 'ริงคือคะแนนประจำสัปดาห์ของคุณ (จันทร์ 00:00 ถึงอาทิตย์ 23:59 เวลาไทย) โพสต์รีล +{reel} หรือรูป +{photo} (นับวันละ 2 โพสต์) · หัวใจจากสมาชิกที่สแกนหน้าแล้ว +{heart} (คนเดิมนับได้วันละ {pair}) · ภารกิจรายวัน (เปิดการ์ดดวง + โหวต This or That + กดหัวใจ 3 โพสต์) +{daily} วันละครั้ง · การ์ดดวง +1, +3 หรือ +10 (นาน ๆ ที) เมื่อโพสต์ในเธรดซอยวันนี้ · คำตอบที่มีสมาชิกโหวต +{back} (สูงสุด {backmax} ต่อคำตอบ) · คำถามของคุณมีคนตอบ +{qans} · สตรีค 3 วัน +{s3} · 7 วัน +{s7} · ชวนเพื่อน +{inv} เมื่อเพื่อนสแกนหน้าผ่าน (เพื่อนได้ +{invf}) · โพสต์แรกของเพื่อน +{fpost} · เพื่อน {f3n} คนในสัปดาห์เดียว +{f3} ริงทำให้ผ่านเกณฑ์รางวัลรายสัปดาห์ ({floor} ริงขึ้นไป ไม่มีเพดาน) ส่วนอันดับบนบอร์ดนับจากแต้ม',
+    aEn: 'Rings are your weekly score (Monday 00:00 to Sunday 23:59 Bangkok time). Post a Reel +{reel} or a photo +{photo} (2 posts a day count) · a heart from a face-checked member +{heart} (the same person counts up to {pair} a day) · Daily set (flip the luck card + vote This or That + heart 3 posts) +{daily} once a day · luck card +1, +3 or a rare +10 when you post in today’s Soi thread · your answer backed by a member +{back} (up to {backmax} per answer) · your question answered +{qans} · streak 3 days +{s3}, 7 days +{s7} · invite a friend +{inv} after their face check (they get +{invf}) · their first post +{fpost} · {f3n} friends in a week +{f3}. Rings qualify you for the weekly prizes ({floor}+ a week, no limit); the boards rank points.' },
   friend_rings: {
-    aTh: 'แชร์ลิงก์ส่วนตัวของคุณ (กด ชวนเพื่อน) เมื่อเพื่อนสแกนหน้าผ่าน คุณได้ +20 ริง และอีก +5 เมื่อเพื่อนโพสต์แรก เพื่อนได้ +10 ริงต้อนรับ นับได้วันละ 5 คน ลิงก์จากแคมเปญที่จ้างไม่นับครับ',
-    aEn: 'Share your personal link (tap Invite a friend). When a friend passes the face check you get +20 Rings, and +5 more at their first post. Your friend gets +10 welcome Rings. Up to 5 invites a day count. Paid campaign links don’t count.' },
+    aTh: 'แชร์ลิงก์ส่วนตัวของคุณ (กด ชวนเพื่อน) เมื่อเพื่อนสแกนหน้าผ่าน คุณได้ +{inv} ริง และอีก +{fpost} เมื่อเพื่อนโพสต์แรก เพื่อนได้ +{invf} ริงต้อนรับ เพื่อน {f3n} คนในสัปดาห์เดียว ได้เพิ่ม +{f3} เพื่อนที่สมัครแต่ละคนยังให้คุณ {friend} แต้ม และการชวนเพื่อนสมัคร {minf} คนในสัปดาห์เป็นเกณฑ์หนึ่งของรางวัลรายสัปดาห์ นับได้วันละ 5 คน ลิงก์แคมเปญแบบจ้างไม่นับ',
+    aEn: 'Share your personal link (tap Invite a friend). When a friend passes the face check you get +{inv} Rings and +{fpost} more at their first post; your friend gets +{invf} welcome Rings. {f3n} friends in a week add +{f3}. Each friend who joins also gives you {friend} points, and {minf} friends joined in a week is part of qualifying for the weekly prizes. Up to 5 invites a day count. Paid campaign links don’t count.' },
   connectors: {
-    aTh: 'คอนเนคเตอร์ปิดแล้วตั้งแต่วันจันทร์ที่ 7 ธ.ค. ตอนนี้การชวนเพื่อนได้ริงเข้าคะแนนประจำสัปดาห์โดยตรง: +20 เมื่อเพื่อนสแกนหน้าผ่าน และ +5 เมื่อเพื่อนโพสต์แรกครับ',
-    aEn: 'Kring Connectors closed on Monday 7 Dec. Inviting friends now pays straight into your weekly Rings: +20 when a friend passes the face check and +5 at their first post.' },
+    aTh: 'การชวนเพื่อนได้ริงเข้าคะแนนประจำสัปดาห์โดยตรง: +{inv} เมื่อเพื่อนสแกนหน้าผ่าน และ +{fpost} เมื่อเพื่อนโพสต์แรก เพื่อนที่สมัครแต่ละคนยังให้คุณ {friend} แต้ม และการชวนเพื่อนสมัคร {minf} คนในสัปดาห์เป็นเกณฑ์หนึ่งของรางวัลรายสัปดาห์',
+    aEn: 'Inviting friends pays straight into your weekly Rings: +{inv} when a friend passes the face check and +{fpost} at their first post. Each friend who joins also gives you {friend} points, and {minf} friends joined in a week is part of qualifying for the weekly prizes.' },
   photo_task: {
-    aTh: 'โพสต์รูปคุณจากที่จริงวันละรูป รับ +3 ริง (นับวันละ 2 โพสต์ ทั้งรีลและรูป) ไม่ต้องเห็นหน้าก็ได้ ถ่ายด้านหลัง ด้านข้าง หรือลุคของคุณ (ไม่รับภาพแคปจอ รูปอาหารล้วน หรือรูปจากเน็ต) หัวใจจากสมาชิกได้อีกหัวใจละ +1 ครับ',
-    aEn: 'Post one photo of you at a real spot each day and get +3 Rings (2 posts a day count, Reels or photos). Your face is optional: your back, your side or your outfit (no screenshots, food-only or internet photos). Each heart from a member adds +1.' },
+    aTh: 'โพสต์รูปคุณจากที่จริงวันละรูป รับ +{photo} ริง (นับวันละ 2 โพสต์ ทั้งรีลและรูป) ไม่ต้องเห็นหน้าก็ได้ ถ่ายด้านหลัง ด้านข้าง หรือลุคของคุณ (ไม่รับภาพแคปจอ รูปอาหารล้วน หรือรูปจากเน็ต) หัวใจจากสมาชิกได้อีกหัวใจละ +1 ครับ',
+    aEn: 'Post one photo of you at a real spot each day and get +{photo} Rings (2 posts a day count, Reels or photos). Your face is optional: your back, your side or your outfit (no screenshots, food-only or internet photos). Each heart from a member adds +{heart}.' },
+  reel_face: {
+    aTh: 'ไม่ต้องโชว์หน้าเต็มก็ได้ครับ แค่ให้มีตัวคุณอยู่ในรีลสักนิด เช่น ด้านหลัง มือที่ถือแก้วโปรด ชุดที่ใส่ ภาพในกระจก หรือเสียงคุณพูดเล่าในคลิป โพสต์รีลได้ +{reel} ริง (นับวันละ 2 โพสต์) และหัวใจจากสมาชิกที่สแกนหน้าแล้วได้ +{heart} ต่อหัวใจครับ',
+    aEn: 'You don’t have to show your full face. Just have a bit of you in the Reel: your back, your hand holding your drink, your outfit, a mirror shot, or your voice over the clip. A Reel earns +{reel} (2 posts a day count), and each heart from a face-checked member adds +{heart}.' },
   ask_award: {
     aTh: 'ตั้งแต่วันจันทร์ที่ 7 ธ.ค. รางวัลคำตอบรายวันเปลี่ยนเป็นโหวต: สมาชิกที่สแกนหน้าแล้วโหวตคำตอบของคุณ ได้โหวตละ +2 ริง (สูงสุด 10 โหวตต่อคำตอบ คำตอบต้องยาว 30 ตัวอักษรขึ้นไป) และถ้าคำถามของคุณมีสมาชิกตอบ 2 คนขึ้นไป รับ +2 ครับ',
     aEn: 'From Monday 7 Dec the daily Ask BKK awards are replaced by backs: each face-checked member who backs your answer gives you +2 Rings (up to 10 backs per answer; answers need 30+ characters). Your question earns +2 when 2 or more members answer it.' },
@@ -208,11 +211,11 @@ export const RV7_FAQ: Record<string, { aTh: string; aEn: string }> = {
     aTh: 'ทุกวัน 5 โมงเย็นถึง 1 ทุ่ม โพสต์คลิป 10 วินาทีว่าตอนนี้อยู่ที่ไหน ไม่ต้องเห็นหน้า ไม่ต้องตัดต่อ เมื่อผ่านการตรวจจะขึ้นแถว 5 โมงเย็น ริงตอนนี้มาจากโพสต์ หัวใจ ภารกิจรายวัน และการ์ดดวงครับ',
     aEn: 'Every day from 5 to 7pm, post a 10-second clip of where you are, with no face needed and no editing. Once it passes the check it joins the 5pm row. Rings now come from posts, hearts, the Daily set and the luck card.' },
   rings_line: {
-    aTh: 'ตอนนี้การเปิดลิงก์ไม่ได้ริงแล้ว แต่แชร์ไว้คุ้ม เพื่อนกดหัวใจได้โดยไม่ต้องสมัคร (แตะครั้งเดียวด้วย LINE หรือ Google) หัวใจของเขาเป็นแต้มแข่งรายวัน ส่วนหัวใจจากสมาชิกที่สแกนหน้าแล้วได้ริงครับ',
-    aEn: 'Link opens give no Rings now. Share anyway: friends can heart your post without joining (one tap with LINE or Google). Their hearts are daily race points, and hearts from face-checked members give Rings.' },
+    aTh: 'เพื่อนเปิดลิงก์กริ๊งของคุณ ได้ {view} แต้ม (เพื่อนแต่ละคนนับวันละครั้ง เปิดจาก LINE ก็นับ) และเพื่อนกดหัวใจโพสต์ได้โดยไม่ต้องสมัคร (แตะครั้งเดียวด้วย LINE หรือ Google) หัวใจละ {vheart} แต้ม แต้มใช้จัดอันดับบอร์ดรายวันและรายสัปดาห์ ส่วนริงได้จากโพสต์ หัวใจจากสมาชิกที่สแกนหน้าแล้ว ภารกิจรายวัน และอื่น ๆ',
+    aEn: 'A friend opening your Kring link gives you {view} point (each friend once a day; opens from LINE count too). Friends can also heart your post without joining (one tap with LINE or Google), and each heart is {vheart} points. Points rank the daily and weekly boards; Rings come from posts, hearts from face-checked members, the Daily set and more.' },
   prize_win: {
-    aTh: 'ทุกสัปดาห์ {seats} อันดับแรกบนบอร์ดแบ่งกัน {total} (อันดับ 1 ได้ {first}) ต้องมีอย่างน้อย {floor} ริงในสัปดาห์นั้น (ดูแถบบนบอร์ดได้) ทุกวัน 3 อันดับแรกของแข่งรายวันได้ ฿60 / ฿30 / ฿20 เข้ายอดสะสม ครบ ฿100 แลกเป็นโค้ด TrueMoney ได้ สมาชิกใหม่ยังมี ล่า 50 ริง ด้วยครับ',
-    aEn: 'Every week the top {seats} on the board share {total} ({first} for #1). You need at least {floor} Rings that week (the bar on the board shows it). Every day the top 3 of the daily race also get ฿60 / ฿30 / ฿20 into a saved balance you can cash out from ฿100 as a TrueMoney code. New members also race for Rising 50.' },
+    aTh: 'รายวัน: แต้มมากที่สุดได้ {d1} / {d2} / {d3} (เพื่อนเปิดลิงก์ของคุณ = {view} แต้ม · กดหัวใจ = {vheart} · สมัครกริ๊ง = {friend}) สัปดาห์นี้: แต้มมากที่สุดได้ {first} → {last} ({seats} อันดับ) ผ่านเกณฑ์เมื่อมี {floor} ริงขึ้นไป และชวนเพื่อนสมัคร {minf} คนในสัปดาห์นั้น (ไม่มีเพดาน) ถ้าติดท็อป {seats} แต่ไม่ครบเกณฑ์จะไม่ได้รางวัล และรางวัลไม่เลื่อนไปให้อันดับถัดไป เงินรางวัลรายวันเก็บไว้ให้ และโอนเป็นโค้ด TrueMoney ทุกคืนวันอาทิตย์ · ครบ {cashmin} รับทีละ {step} สมาชิกใหม่ยังแข่งล่า 50 ริงได้ด้วย',
+    aEn: 'Daily: most points wins {d1} / {d2} / {d3} (a friend opens your link = {view} point · hearts it = {vheart} · joins Kring = {friend}). This week: most points wins {first} → {last} (top {seats}); to qualify you need {floor}+ Rings and {minf} friends joined that week (no limit). A top-{seats} member who misses either gets no prize, and it does not pass down. Daily wins are saved and paid as a TrueMoney code every Sunday night, from {cashmin}, in {step} steps. New members also race for Rising 50.' },
 };
 const rv7Faq = (f: HelpFaq): HelpFaq => (rv7On() && RV7_FAQ[f.id] ? { ...f, ...RV7_FAQ[f.id] } : f);
 
@@ -235,8 +238,20 @@ export function faqAnswer(f: HelpFaq, thai: boolean, server?: Record<string, num
     founding_th: founding ? ` ส่วน ${r.founding_slots} คนแรกที่มีรีลผ่านการตรวจ รับเพิ่ม ${fmtBaht(r.founding_thb)} (Founding Local)` : '',
     founding_en: founding ? ` The first ${r.founding_slots} members with an approved Reel also get ${fmtBaht(r.founding_thb)} (Founding Local).` : '',
   };
+  // round 19: every number in the revamp answers comes from the rules config (kr8_rings_rules), live values as defaults
+  const c = (k: string, d: number) => { const v = server?.[k]; return String(typeof v === 'number' && Number.isFinite(v) ? v : d); };
+  const paid = ladder.filter((x) => x > 0);
+  Object.assign(tok, {
+    reel: c('rv_post_reel', 5), photo: c('rv_post_photo', 2), daily: c('rv_daily_set', 3), heart: c('rv_heart', 1), pair: c('rv_pair_day', 3),
+    back: c('rv_answer_back', 2), backmax: c('rv_answer_back_max', 10), qans: c('rv_q_answers_rings', 2), s3: c('rv_streak3', 3), s7: c('rv_streak7', 10),
+    inv: c('rv_invite_inviter', 20), invf: c('rv_invite_friend', 10), fpost: c('rv_friend_post', 5), f3: c('rv4_friends3_bonus', 30), f3n: c('rv4_friends3_n', 3),
+    view: c('rv5_pts_view', 1), vheart: c('rv5_pts_vheart', 2), friend: c('rv5_pts_friend', 25), minf: c('rv_week_min_friends', 4),
+    d1: fmtBaht(Number(c('rv_race_thb1', 60))), d2: fmtBaht(Number(c('rv_race_thb2', 30))), d3: fmtBaht(Number(c('rv_race_thb3', 20))),
+    cashmin: fmtBaht(Number(c('rv_cashout_min', 100))), step: fmtBaht(Number(c('rv_cashout_step', 50))),
+    seats: String(paid.length || ladder.length), first: fmtBaht(paid[0] ?? ladder[0] ?? 0), last: fmtBaht(paid[paid.length - 1] ?? 0),
+  });
   const g = rv7Faq(f);
-  return (thai ? g.aTh : g.aEn).replace(/\{([a-z_]+)\}/g, (m, k: string) => (k in tok ? tok[k] : m));
+  return (thai ? g.aTh : g.aEn).replace(/\{([a-z0-9_]+)\}/g, (m, k: string) => (k in tok ? tok[k] : m));
 }
 
 /** lower case, NFC, curly quotes → straight, punctuation → space, one space between words */
