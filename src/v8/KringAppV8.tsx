@@ -5814,7 +5814,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                             {p.at ? <span className="kr-pt" data-post-time="1">{postAgo(p.at)}</span> : null}
                           </div>
                           {/* S (15 Nov): handles + languages left the Reel overlay (they are on the profile, one tap on the name) */}
-                          {!p.video ? <div className="langs">{p.langs}</div> : null}
+                          {!p.video ? <div className="langs">{rvLangs(String(p.langs || "").split(/\s*·\s*/).filter(Boolean))}</div> : null}
                         </div>
                         {p.video && !(p as V5FeedItem).mine && !p.reelPending ? (
                           <button type="button" className={`rv4-hi${unvRef.current ? ' locked' : ''}`} data-act="hi" aria-label={t.sayHi}
@@ -9351,8 +9351,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <img src={kringTeamLogo()} alt="" className="kt-logo big" />
               <div>
                 <b>Kring Team</b> <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : 'Official'}</span>
-                <p lang="th">บัญชีทางการของ กริ๊ง! สำหรับส่งข่าวและตอบแชท</p>
-                <p lang="en" className="en">Kring’s official account for news and chat replies.</p>
+                {/* round 14 (phone audit): one language per mode */}
+                {lang === 'th' ? <p lang="th">บัญชีทางการของ กริ๊ง! สำหรับส่งข่าวและตอบแชท</p>
+                  : <p lang="en" className="en">Kring’s official account for news and chat replies.</p>}
               </div>
             </div>
           </div>

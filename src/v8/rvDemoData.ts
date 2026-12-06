@@ -104,6 +104,11 @@ export function mocks(who, flag, opts) {
       top: [{ rk: 1, name: 'Nut', photo: P('nut.jpg'), views: 14, me: false, rings: 10 }, { rk: 2, name: 'Jasmines', photo: P('jas.jpg'), views: 9, me: false, rings: 6 }, { rk: 3, name: 'Ploy', photo: P('q1.jpg'), views: 6, me: false, rings: 3 }] },
     kr8_reach_me: { member: true, push: false, line: false, line_linked: false, male: false, need: true },   // round 8 (m316) alerts button
     kr8_visitor_hearts_me: { on: true, week: 12, today: 3, accepted_week: 0 },   // round 7 (m315) Me line
+    // round 14 (phone audit #2): the demo had no kr8_profile, so tapping a person showed "Something went wrong" (live has kr8_profile(uuid))
+    kr8_profile: (a) => { const id = String((a && a.p_user) || ''); const i = Math.max(0, Array.from({ length: 12 }, (_, k) => uid(k)).indexOf(id)); const pp = PEOPLE[i % PEOPLE.length];
+      return { user_id: id || uid(i), first_name: pp[0], photo: P(pp[1]), langs: ['th', 'en'], bio: '', area: pp[2], who: 'local', verified: true, ig_handle: null, interests: [],
+        member_no: String(100 + i), online: i % 3 === 0, here: false, mine: false, level: { level: 'anchan', posts: 3, visits: 0, points: 12, next: 'tea', need_points: 20, pct: 40 },
+        followers: 12 + i, following: 8, likes: 40, gifts: 0, i_follow: false, follows_me: false, reels: [] }; },
     kr8_profile_visitors: { on: true, new_count: 2, seen_at: null, items: [
       { user_id: uid(0), verified: true, name: 'Nut', photo: P('nut.jpg'), label_en: 'Nut', label_th: 'Nut', times: 2, new: true, last_at: new Date(now - 3600e3).toISOString() },
       { user_id: uid(3), verified: true, name: 'Mint', photo: P(PL('siam-square')), label_en: 'Mint', label_th: 'Mint', times: 1, new: true, last_at: new Date(now - 5 * 3600e3).toISOString() },

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './tasks.css';
 import { useRv7 } from './revamp7';
 import { V7DailySet } from './V7DailySet';
+import { dailySet, type DailySet } from './soiApi';
 import { RoastCard } from './V5Roast';
 import { B5TaskRow, openPhotoSheet, PhotoTaskRow, WelcomeCard } from './V5Ret10';
 import { extraStore } from './ret10';
@@ -174,12 +175,17 @@ export function TasksFeed(props: TasksFeedProps) {
   useEffect(() => { if (!bubble) return; const t = window.setTimeout(() => setBubble(false), 6500); return () => window.clearTimeout(t); }, [bubble]);
   // the 5pm banner (lower in the attention order) waits while this reminder is up
   useEffect(() => { try { window.dispatchEvent(new CustomEvent('kr8:attn-bubble', { detail: bubble })); } catch { /* old browser */ } }, [bubble]);
+  // round 14 (phone audit): in the revamp the orb and the "N tasks left" pill count the same Daily set as Today's quests (flip · vote · heart 3)
+  const rv7t = useRv7();
+  const [ds, setDs] = useState<DailySet | null>(null);
+  useEffect(() => { if (rv7t) void dailySet().then((x) => setDs(x || null)).catch(() => undefined); }, [rv7t, open, data]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(false), 9000); return () => window.clearTimeout(t); }, [toast]);
   if (!data?.on || !data.tasks) return null;
-  const n = doable(data).length;
-  const c = claimedCount(data);
+  const dsDone = rv7t && ds ? [!!ds.flip, !!ds.vote, (ds.hearts ?? 0) >= (ds.hearts_goal || 3)].filter(Boolean).length : null;
+  const n = dsDone !== null ? 3 : doable(data).length;
+  const c = dsDone !== null ? dsDone : claimedCount(data);
   const ready = readyCount(data);
-  const left = leftCount(data);
+  const left = dsDone !== null ? 3 - dsDone : leftCount(data);
   const w = data.tasks.find((t) => t.id === 'watch');
   const showBar = !!w && !w.claimed && !w.done && (w.progress ?? 0) > 0;
   const streak = streakDays(data.streak);
