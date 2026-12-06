@@ -85,7 +85,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
             <span className="rb7-yr">#{props.me.rank}</span>
             <span className="rb7-av sm" style={props.me.photo ? { backgroundImage: `url('${props.me.photo}')` } : undefined} />
             <span className="rb7-yt"><b className="rb7-ys">{t('you')} · <i className="rb7-sp">{IcPeople}{props.me.people}</i>
-              {mr ? <> · <i className={`rb7-sr${mr.full ? ' ok' : ''}`}><RingsMark />{mr.have}/{mr.need}</i></> : null}</b></span>
+              {mr ? <> · <i className={`rb7-sr${mr.full ? ' ok' : ''}`}><RingsMark />{mr.full ? mr.have : `${mr.have}/${mr.need}`}</i></> : null}</b></span>
           </div>
         ) : null}
         <button type="button" className="rb7-share" id="bv7ShareBring" onClick={props.onShare}><ShareIc />{t('bdShare')}</button>

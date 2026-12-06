@@ -851,3 +851,8 @@ html.rv7 .tk12-l > svg.rg7-ic { width: 34px; height: 22px; }
 html.rv7 .rb7-sr svg.rg7-ic { width: 20px; height: 13px; }
 html.rv7 .rb7-ys .rb7-sr svg.rg7-ic { width: 24px; height: 16px; }
 html.rv7 .tk7-hi svg.rg7-ic { width: 46px; height: 30px; }
+/* round 13: payout line + How to win card 3 second line */
+html.rv7 .tk7-hl { position: relative; display: flex; flex-direction: column; gap: 4px; padding-right: 26px; }
+html.rv7 .tk7-hl b { padding-right: 0 !important; }
+html.rv7 .tk7-hl small { font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, .88); }
+html.rv7 .tk7-pl li.pay { color: #ffc2e1; }

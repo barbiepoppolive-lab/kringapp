@@ -12,6 +12,8 @@ import { rv7Tx } from './rv7Strings';
 import { RingsMark } from './IconRail';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
+/** m319: the Sunday payout pays the prize balance in steps of this many baht (kr8_rings_config rv_cashout_step) */
+export const PAY_STEP = 50;
 const S = (d: React.ReactNode, vb = '0 0 24 24') => <svg viewBox={vb} aria-hidden="true">{d}</svg>;
 
 export const IcPeople = S(<><circle cx="9" cy="8.5" r="3.2" /><circle cx="16.5" cy="9.5" r="2.6" /><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14.5 14c3 0 5.5 1.8 5.5 5" /></>);
@@ -19,7 +21,8 @@ const IcWin = S(<><path d="M7 4h10v4a5 5 0 01-10 0z" /><path d="M7 6H4v1.5A3.5 3
 
 /** round 12: the weekly Rings toward the prize gate (shown as "33/50 Rings this week", pink when full) */
 export const ringsOf = (rings: number | null | undefined, need: number) => {
-  const have = Math.max(0, Math.round(rings ?? 0)); return { have: Math.min(have, need), need, full: have >= need, pct: Math.min(100, Math.round((have * 100) / Math.max(1, need))) };
+  // round 13 (founder): 50 is a minimum to qualify, never a limit — `have` is the true number; the bar fills at `need` and stays full
+  const have = Math.max(0, Math.round(rings ?? 0)); return { have, need, full: have >= need, pct: Math.min(100, Math.round((have * 100) / Math.max(1, need))) };
 };
 
 /** the one plain line that explains "people" everywhere it appears */
@@ -42,7 +45,9 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
         <ul className="tk7-pl">
           <li>{t('tkPzDay', r.race.top_thb.map(baht).join(' · '))}</li>
           <li className="dim">{t('tkPzDay10')}</li>
+          <li className="pay" id="tkPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</li>
           <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`, r.seat_min_rings || 50)}</li>
+          <li className="dim">{t('tkH1', r.seat_min_rings || 50)}</li>
           <li>{t('tkPzNew', r.rising.slots, baht(r.rising.thb), r.rising.rings)}</li>
         </ul>
       ) : null}
@@ -65,7 +70,8 @@ export function HowCards(props: { lang: string; rules: V3Rules }) {
     <>
       <div className="tk7-how" id="tkHow">
         {cards.map(([n, ic, line]) => (
-          <div key={n} className={`tk7-hc c${n}`}><i className="tk7-hi">{ic}</i><span className="tk7-hn">{n}</span><b>{line}</b></div>
+          <div key={n} className={`tk7-hc c${n}`}><i className="tk7-hi">{ic}</i><span className="tk7-hn">{n}</span>
+            <span className="tk7-hl"><b>{line}</b>{n === '3' ? <small id="tkHowPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</small> : null}</span></div>
         ))}
       </div>
       <p className="tk7-ex" id="tkExample">{t('tkEx', opened, hearted, opened * v.view + hearted * v.vheart, baht(r.race.top_thb[1] || 0), r.seat_min_rings || 50)}</p>

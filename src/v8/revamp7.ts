@@ -112,6 +112,11 @@ export interface V3Rules {
   /** round 10 (m318): reach points rank the boards; on = false before m318 */
   rv5: { on: boolean; view: number; vheart: number; friend: number };
 }
+/** m319 (round 13): the Sunday payout — floor(balance / step) * step once the balance is >= min; the rest stays saved */
+export function payoutSplit(balance: number | null | undefined, min = 100, step = 50): { pay: number; keep: number } {
+  const b = Math.max(0, Math.floor(balance ?? 0)); const st = Math.max(1, step);
+  const pay = b >= min ? Math.floor(b / st) * st : 0; return { pay, keep: b - pay };
+}
 export const V3_DEFAULTS: V3Rules = {
   on: false,
   post: { reel: 5, photo: 3, per_day: 2 },

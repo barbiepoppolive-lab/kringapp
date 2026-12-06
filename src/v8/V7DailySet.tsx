@@ -109,7 +109,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
           {d === null ? <p className="qs7-soon">{q.soon}</p> : (
             <>
               <section className="tk7 tk7-card tk12" id="tkTop">
-                <div className={`tk12-l rg${tk.full ? ' full' : ''}`}><RingsMark /><b>{tk.full ? t('tkFull', tk.have, tk.need) : t('tkBar', tk.have, tk.need)}</b></div>
+                <div className={`tk12-l rg${tk.full ? ' full' : ''}`}><RingsMark /><b>{tk.full ? t('tkFull', tk.have) : t('tkBar', tk.have, tk.need)}</b></div>
                 <div className="tk7-bar" aria-hidden="true"><i style={{ width: `${tk.pct}%` }} /></div>
                 <div className="tk12-l"><i className="tk7-pi">{IcPeople}</i><b>{myRank ? t('tkPeopleL', myPeople ?? 0, myRank) : t('tkPeopleL0', myPeople ?? 0)}</b></div>
                 <button type="button" className="tk7-share" id="tkShare" onClick={() => go(shareMyLink)}>{IcShareUp}{t('bdShare')}</button>

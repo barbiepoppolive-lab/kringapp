@@ -35,19 +35,49 @@ describe('round 12: Rings back, no "prize ticket" term', () => {
   it('the weekly Rings fill toward the gate and turn full at it', async () => {
     const { ringsOf } = await import('./V7Earn');
     expect(ringsOf(33, 50)).toEqual({ have: 33, need: 50, full: false, pct: 66 });
-    expect(ringsOf(72, 50)).toMatchObject({ have: 50, full: true, pct: 100 });
+    expect(ringsOf(72, 50)).toMatchObject({ have: 72, full: true, pct: 100 });   // round 13: 50 is a minimum, never a cap
     expect(ringsOf(null, 50)).toMatchObject({ have: 0, full: false });
   });
   it('member wording: Rings by name, never ticket / reach / views / visitor / outside', async () => {
     const { RV7_EN, RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO, rv7Tx } = await import('./rv7Strings');
     const keys = (Object.keys(RV7_EN) as (keyof typeof RV7_EN)[]).filter((k) => /^tk|^vhMe|^bd/.test(k) && k !== 'bdMeNext');
-    expect(keys.filter((k) => /\b(reach|views?|visitors?|outside|bonus|tickets?)\b|unlock prizes/i.test(RV7_EN[k]))).toEqual([]);
+    expect(keys.filter((k) => /\b(views?|visitors?|outside|bonus|tickets?)\b|unlock prizes|give no Rings|don’t earn/i.test(RV7_EN[k]))).toEqual([]);
     for (const d of [RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO]) expect(keys.filter((k) => /ตั๋ว|ลุ้น|票|टिकट|チケット|티켓/.test(d[k]))).toEqual([]);
     const t = rv7Tx('en');
-    expect(t('tkBar', 33, 50)).toBe('33/50 Rings this week');
-    expect(t('tkFull', 50, 50)).toBe('50/50 Rings ✓ you can win prizes');
+    expect(t('tkBar', 33, 50)).toBe('33 Rings this week · 50 to qualify');
+    expect(t('tkFull', 62)).toBe('62 Rings ✓ qualified · keep going');
+    expect(t('tkH1', 50)).toBe('Reach 50 Rings this week to qualify — no limit, every Ring counts');
+    expect(t('bdToday')).toBe('Daily'); expect(rv7Tx('th')('bdToday')).toBe('รายวัน');
+    expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most people wins ฿60 · ฿30 · ฿20');
     expect(rv7Tx('th')('tkBar', 33, 50)).toContain('ริง');
     const r = mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5;
     expect(t('tkLine', r.view, r.vheart, r.friend)).toBe('Friend opens your link = 1 · hearts it = 2 · joins Kring = 25');
+  });
+});
+
+describe('round 13: the Sunday payout in ฿50 steps (m319)', () => {
+  it('pays floor(balance / 50) * 50 once the balance is ฿100+, the rest stays saved', async () => {
+    const { payoutSplit } = await import('./revamp7');
+    expect(payoutSplit(130)).toEqual({ pay: 100, keep: 30 });
+    expect(payoutSplit(170)).toEqual({ pay: 150, keep: 20 });
+    expect(payoutSplit(90)).toEqual({ pay: 0, keep: 90 });
+    expect(payoutSplit(100)).toEqual({ pay: 100, keep: 0 });
+  });
+  it('m319: config keys, one payout per member per Sunday, the Sunday job, member cash-out closed; UNDO restores m314', () => {
+    const sql = readFileSync('supabase/migrations/m319_saved_payout_steps.sql', 'utf8');
+    for (const k of ['rv_cashout_step', 'rv_payout_on']) expect(sql).toContain(`('${k}',`);
+    expect(sql).toContain('amt := (bal / st) * st;');
+    expect(sql).toContain("where kind = 'cashout' and day is not null");
+    expect(sql).toContain("cron.schedule('kr8_saved_payout', '9 17 * * 0'");
+    expect(sql).toContain("raise exception 'KR8_AUTO_PAYOUT'");
+    const undo = readFileSync('supabase/migrations/m319_saved_payout_steps_UNDO.sql', 'utf8');
+    expect(undo).toContain("insert into public.kr8_saved_ledger (member_id, delta_thb, kind, prize_id, is_test) values (uid, -bal, 'cashout', pid, t);");
+    expect(undo).toContain("cron.unschedule('kr8_saved_payout')");
+  });
+  it('member wording: no "doesn\'t earn Rings" lines (visitor rule lives in Fair play)', async () => {
+    const { RV7_EN } = await import('./rv7Strings');
+    expect(RV7_EN.backOnly).toBe('Only members can back answers');
+    const soi = readFileSync('src/v8/V7Soi.tsx', 'utf8');
+    expect(soi).not.toContain("t('visitorsAsk')"); expect(soi).not.toContain("t('likedV')");
   });
 });

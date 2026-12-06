@@ -159,7 +159,7 @@ export function V7Soi(p: SoiProps) {
     if (needSignIn(() => undefined)) return;
     const on = !it.liked;
     setFeed((f) => (f || []).map((x) => (x.id === it.id ? { ...x, liked: on, hearts: Math.max(0, x.hearts + (on ? 1 : -1)) } : x)));
-    if (on) p.toast(member ? t('liked') : t('likedV'));
+    if (on) p.toast(t('liked'));
     const fn = member ? A.memberHeart(it.id).then((r) => ({ liked: r.liked, n: r.likes })) : A.visitorHeart(it.id, Date.now() - (SEEN_AT.get(it.id) || Date.now())).then((r) => ({ liked: r.liked, n: r.hearts }));
     fn.then((r) => setFeed((f) => (f || []).map((x) => (x.id === it.id ? { ...x, liked: r.liked, hearts: typeof r.n === 'number' ? r.n : x.hearts } : x))))
       .catch((e: A.SoiError) => {
@@ -318,7 +318,8 @@ export function V7Soi(p: SoiProps) {
         <div className="soi-comp"><Av a={{ name: member ? p.myName : p.who === 'visitor' ? 'V' : '?', photo: member ? p.myPhoto : null }} />
           <button type="button" className="soi-ph" onClick={() => openComposer('ask')}>{t('askAnything')}</button>
           <button type="button" className="soi-pill" id="soiAskBtn" onClick={() => openComposer('ask')}>{t('ask')}</button></div>
-        <p className="soi-fine top">{member ? t('visitorsAsk') : p.who === 'visitor' ? t('youVisitor') : t('askNoJoin')}</p>
+        {/* round 13 (founder): no "doesn't earn Rings" lines on member screens; that rule lives in How to win > Fair play */}
+        {member ? null : <p className="soi-fine top">{p.who === 'visitor' ? t('youVisitor') : t('askNoJoin')}</p>}
         {qs === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : qs === null || !qs.length ? empty(qs === null) : qs.map((q) => (
           <Question key={q.id} q={q} t={t} lang={p.lang} member={member} onOpen={() => p.onQuestion(q.id)} onBack={() => back(q)} onShare={() => p.onShare(q.body, q.id)} onMore={() => openMore('q', q.id, q.author)} />
         ))}
