@@ -84,7 +84,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     if (s === 'today') return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('todayRaceP')}</p>
-        {race === undefined ? <div className="soi-skel" /> : !race || !race.rows.length ? <p className="bv7-empty">{race ? t('raceEmpty') : t('soon')}</p> : race.rows.map((r) => {
+        {race === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !race || !race.rows.length ? <p className="bv7-empty">{race ? t('raceEmpty') : t('soon')}</p> : race.rows.map((r) => {
           // the server's own reward per row (0 under the 2-point minimum); the rules table only when an old answer has no fields
           const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
           return (
@@ -104,7 +104,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     );
     if (s === 'week') return (
       <div className="bv7-pad">
-        {week === undefined ? <div className="soi-skel" /> : !week || !rows.length ? <p className="bv7-empty">{t('weekEmpty')}</p> : (
+        {week === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !week || !rows.length ? <p className="bv7-empty">{t('weekEmpty')}</p> : (
           <>
             {rows.map((r, i) => (
               <React.Fragment key={r.user_id}>

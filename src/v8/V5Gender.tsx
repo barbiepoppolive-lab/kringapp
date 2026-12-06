@@ -9,7 +9,7 @@ export const GENDERS: readonly Gender[] = ['male', 'female', 'kathoey'] as const
 /** English is the key; Thai is in KX_L (ชาย · หญิง · กะเทย). */
 export const GENDER_LABEL: Record<Gender, string> = { male: 'Male', female: 'Female', kathoey: 'Kathoey' };
 /** revamp 7 Dec: the kathoey label reads LGBTQ+ (label only; the stored value stays 'kathoey') */
-export const genderLabel = (L: (en: string) => string, g: Gender): string => (g === 'kathoey' && rv7On() ? 'LGBTQ+' : genderLabel(L, g));
+export const genderLabel = (L: (en: string) => string, g: Gender): string => (g === 'kathoey' && rv7On() ? 'LGBTQ+' : L(GENDER_LABEL[g]));
 export const isGender = (g: unknown): g is Gender => typeof g === 'string' && (GENDERS as readonly string[]).includes(g);
 /** What goes to the server: no gender means "show" is off too. */
 export const genderPayload = (g: Gender | null, show: boolean): { gender: Gender | null; show: boolean } => ({ gender: g, show: !!g && show });

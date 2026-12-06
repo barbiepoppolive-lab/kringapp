@@ -136,7 +136,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
           <button type="button" className="kx-rankchip" id="kxWeekRank" onClick={props.onRanking}>{data?.rank ? `#${data.rank}` : '#—'} <small>{L('Ranking')} ›</small></button>
         </div>
         <button type="button" className={`n${data ? '' : ' wait'}`} id="kxWeekMath" aria-label={L('See the math')} onClick={props.onMath}><span id="kxWeekN">{fmtN(data ? data.week ?? 0 : props.fallbackWeek ?? 0)}</span><RingGlyph white size={40} /></button>
-        {data && data.streak >= 2 ? <i className="kx-stk" id="kxStreak">🔥 {Lf('{0} days in a row', String(data.streak))}</i> : null}
+        {data && data.streak >= 2 ? <i className="kx-stk" id="kxStreak">{rv7 ? null : '🔥 '}{Lf('{0} days in a row', String(data.streak))}</i> : null}
         <div className="v" id="kxWeekNext">{data ? own.l2 : ''}</div>
       </div>
       {rv7 ? <V7Saved lang={props.lang} onCashed={() => props.onCashed?.()} /> : null}
@@ -151,7 +151,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
           const c = claimOf(p);
           return (
             <div className={`kx-pzc ${p.status}${c?.used_at ? ' used' : ''}`} key={p.id} data-prize-id={p.id} data-status={p.status} data-kind={p.kind}>
-              <span className="ic" aria-hidden="true">{p.kind === 'founding' ? '★' : p.kind === 'connectors' ? '🤝' : p.kind === 'weekly50' ? '⚡' : '🏆'}</span>
+              <span className="ic" aria-hidden="true">{rv7 ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 13h16" /></svg> : p.kind === 'founding' ? '★' : p.kind === 'connectors' ? '🤝' : p.kind === 'weekly50' ? '⚡' : '🏆'}</span>
               <span className="t">{prizeTitle(L, Lf, props.lang, p, true)}<small>{p.status === 'won' ? <b className="amt">{baht(p.amount)}</b> : c?.status === 'pending' ? L('Your prize is saved 🎉 Coupons arrive at weekly rewards time') : c ? brandAmt(L, c.brand, c.amount) : L('Claimed')}
                 {p.kind !== 'founding' && p.week ? ` · ${weekLabel(props.lang, p.week)}` : ''}
                 {c?.used_at ? <> · <span className="kx-used">{props.lang === 'th' ? `ใช้แล้ว ${usedOn(c)}` : `Used ${usedOn(c)}`}</span></> : null}</small></span>

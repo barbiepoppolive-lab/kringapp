@@ -250,7 +250,7 @@ export function V7Soi(p: SoiProps) {
           <div className="soi-comp"><Av a={{ name: p.myName, photo: p.myPhoto }} /><button type="button" className="soi-ph" onClick={() => openComposer('post')}>{t('whatColour', colourWord)}</button>
             <button type="button" className="soi-pill" id="soiPostBtn" onClick={() => openComposer('post')}>{t('post')}</button></div>
         ) : null}
-        {feed === undefined ? <div className="soi-skel" /> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
+        {feed === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
           <Post key={it.id} it={it} t={t} lang={p.lang} onHeart={() => heart(it)} onRep={() => (p.who === 'out' ? needSignIn(() => undefined) : p.onComments(it.id))}
             onShare={() => { if (!needSignIn(() => undefined)) p.onShare(it.body); }} onMore={() => openMore('post', it.id, it.author)} />
         ))}
@@ -263,7 +263,7 @@ export function V7Soi(p: SoiProps) {
           <button type="button" className="soi-ph" onClick={() => openComposer('ask')}>{t('askAnything')}</button>
           <button type="button" className="soi-pill" id="soiAskBtn" onClick={() => openComposer('ask')}>{t('ask')}</button></div>
         <p className="soi-fine top">{member ? t('visitorsAsk') : p.who === 'visitor' ? t('youVisitor') : t('askNoJoin')}</p>
-        {qs === undefined ? <div className="soi-skel" /> : qs === null || !qs.length ? empty(qs === null) : qs.map((q) => (
+        {qs === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : qs === null || !qs.length ? empty(qs === null) : qs.map((q) => (
           <Question key={q.id} q={q} t={t} lang={p.lang} member={member} onOpen={() => p.onQuestion(q.id)} onBack={() => back(q)} onShare={() => p.onShare(q.body, q.id)} onMore={() => openMore('q', q.id, q.author)} />
         ))}
         {qs && qs.length ? <div className="soi-end">{t('caughtUp2')}</div> : null}

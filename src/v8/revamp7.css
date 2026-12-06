@@ -374,3 +374,27 @@ html.rv7 .soi-front::before { opacity: .05; }
 html.rv7 .soi-back .soi-big { font-size: 44px; }
 html.rv7 .soi-back { padding: 18px; }
 html.rv7 .soi-seal { width: 62px; height: 62px; }
+
+/* ───────── G. "Looks vibecoded" pass (founder's reference, 6 Dec) ───────── */
+/* no glass, no glows, no drop shadows on boxes inside the revamped pages (the tab bar and sheets keep theirs) */
+html.rv7 :is(#s-me, #s-people, #s-deals, #s-feed.at-on, .bv7) :is(div, section, article, span, button, a, i, img, nav, header):not(.soi-face):not(.rv7-ok):not(.rv7-dot):not(.pv7-n) { box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.rv7 .soi .soi-pin, html.rv7 .soi .soi-tw, html.rv7 .soi .soi-reply { box-shadow: none !important; }
+/* no sparkle in the tab bar */
+html.rv7 .dock .tr-spark { display: none; }
+/* gradient only on the one active thing per screen (the rail circle, or the floating eye on Me): other buttons are flat */
+html.rv7 .soi-pill, html.rv7 .soi-btn.send, html.rv7 .at-tw.rv4-q .rva-ans { background: #6d6cff !important; }
+html.rv7 .bv7 .bv7-pill.thb { background: transparent !important; color: #ff9fd0; padding-left: 0; padding-right: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 .bv7-ri { background: #e25aa8; }
+html.rv7 .m7-ring { background: #6d6cff; }
+html.rv7 .m7-post, html.rv7 .pv7-hi, html.rv7 .ds7-post em, html.rv7 .bv7-cta { background: #6d6cff !important; }
+html.rv7 .bv7-bar b, html.rv7 .sv7-bar b { background: #e25aa8 !important; }
+/* radii: photos 14px, pills round, sheets 22px on top, rail circles */
+html.rv7 .soi-media, html.rv7 .m7-first img, html.rv7 #dealsHome .tp-ph { border-radius: 14px; }
+html.rv7 .soi-sheet, html.rv7 .pv7-sheet, html.rv7 .ds7-sh { border-radius: 22px 22px 0 0; }
+/* Soi #1 marker, no trophy emoji */
+.soi-top { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(226, 90, 168, .25); color: #ff9fd0; text-shadow: none; }
+/* skeleton loaders shimmer (board, Soi, Daily set) */
+@keyframes rv7sh { from { background-position: -200px 0; } to { background-position: 400px 0; } }
+.soi-skel { background: linear-gradient(90deg, rgba(255, 255, 255, .05) 0, rgba(255, 255, 255, .11) 40%, rgba(255, 255, 255, .05) 80%) 0 0 / 600px 100% no-repeat, rgba(255, 255, 255, .05); animation: rv7sh 1.3s linear infinite; height: 64px; margin-top: 8px; }
+.soi-skel + .soi-skel { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .soi-skel { animation: none; } }
