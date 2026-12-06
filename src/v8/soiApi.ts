@@ -104,3 +104,6 @@ export interface ReachToday { on: boolean; day: string; views: number; reach1: n
 export const reachToday = () => read<ReachToday>('kr8_reach_today');
 /** round 9 (m317): this phone's site visit id belongs to a signed-in person (its visits never count as outside views) */
 export const vidMe = (vid: string) => read<null>('kr8_vid_me', { p_vid: vid });
+/** round 10 (m318): reach points ("people") per member for the weekly / daily board; null before m318 */
+export interface Rv5People { on: boolean; scope: 'day' | 'week'; me?: number; rows: { user_id: string; people: number; views: number; vhearts: number; friends: number }[] }
+export const rv5People = (scope: 'day' | 'week') => read<Rv5People>('kr8_rv5_people', { p_scope: scope });

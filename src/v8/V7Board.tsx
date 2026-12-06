@@ -5,6 +5,9 @@
  * prizes" + Share ("friends can heart without joining"). How to win = the Rings v3 table in 10 seconds. Fair play = every anti-farm
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
+import { ReachBoard, type ReachRow } from './V7ReachBoard';
+import { EarnBonuses, EarnPeople, EarnRingChips, EarnRingsHead } from './V7Earn';
+import { shareMyLink } from './V7DailySet';
 import { AlertsCard } from './V7Alerts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { IconRail, RailStage, RI, ringsNode, RingsN, useRail } from './IconRail';
@@ -53,6 +56,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [now, setNow] = useState(Date.now());
   const [shareOpen, setShareOpen] = useState(false);
   const [reach, setReach] = useState<A.ReachToday | null>(null);   // round 9: Reach of the day
+  const [people, setPeople] = useState<Record<string, number>>({});   // round 10: weekly reach per member
   const phv = useBoardPhotosVer();
   useEffect(() => {
     let dead = false;
@@ -61,6 +65,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     void A.gateMe().then((g) => { if (!dead) setGate(g); });
     void A.fairMe().then((f) => { if (!dead) setFair(f); });
     void A.reachToday().then((r) => { if (!dead) setReach(r); });
+    void A.rv5People('week').then((r) => { if (!dead && r) setPeople(Object.fromEntries(r.rows.map((x) => [x.user_id, x.people]))); });
     kxRankingLite('all').then((d) => { if (dead) return; setWeek(d); kxBoardSave(props.myId, d); void ensureBoardPhotos(d.rows); }).catch(() => { if (!dead) setWeek((w) => w || null); });
     const tk = window.setInterval(() => setNow(Date.now()), 1000);
     return () => { dead = true; window.clearInterval(tk); };
@@ -104,7 +109,38 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       [t('hwFriends3', rules.reach.friends3_n), `+${rules.reach.friends3}`, t('hwFriends3V')],
     ] as [string, string, string?][] : []),
   ];
+  const rv5 = rules.rv5.on;
+  const share5 = () => shareMyLink();
+  const render5 = (s: string): React.ReactNode => {
+    if (s === 'today') {
+      const rr: ReachRow[] = (race?.rows || []).map((r) => { const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
+        return { id: r.member.id, rank: r.rank, name: r.member.name, photo: r.member.photo, people: r.points, thb: pl.thb, rings: pl.rings, me: r.me }; });
+      const me = rr.find((x) => x.me) || (race?.me && race.me.rank ? { id: props.myId || 'me', rank: race.me.rank, name: props.myName, photo: props.myPhoto, people: race.me.points, thb: 0, rings: 0, me: true } : null);
+      return <div className="bv7-pad rb7-pad"><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} onPerson={props.onPerson} me={props.ghost ? null : me}
+        emptyText={t('bdEmpty')} onShare={share5} loading={race === undefined} /></div>;
+    }
+    if (s === 'week') {
+      const wr: ReachRow[] = rows.map((r) => ({ id: r.user_id, rank: r.rank, name: r.first_name, photo: r.photo, people: people[r.user_id] ?? 0,
+        thb: r.rank <= paid ? (prizes[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new }));
+      const me = wr.find((x) => x.me) || null;
+      return <div className="bv7-pad rb7-pad"><ReachBoard lang={lang} rows={wr} paid={paid} lineLabel={t('bdLineWeek', paid)} onPerson={props.onPerson} me={props.ghost ? null : me}
+        emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} /></div>;
+    }
+    const fp5: string[] = [t('fs1', rules.heart.member), t('fs2', rules.heart.pair_cap_day), t('fs3'), t('fs4', rules.heart.burst_n), t('fs7', rules.answer_back.min_chars), t('fs8')];
+    return (
+      <div className="bv7-pad">
+        <p className="er7-how">{t('ernHow1')}</p>
+        <EarnPeople lang={lang} rules={rules} onShare={share5} />
+        <EarnRingsHead lang={lang} rules={rules} rings={g.rings} />
+        <EarnRingChips lang={lang} rules={rules} />
+        <EarnBonuses lang={lang} rules={rules} open />
+        <h4 className="er7-fph">{t('fair')}</h4>
+        <ul className="bv7-fs" id="bv7FairRules">{fp5.map((a) => <li key={a}>{ringsNode(a)}</li>)}</ul>
+      </div>
+    );
+  };
   const render = (s: string) => {
+    if (rv5) return render5(s);
     if (s === 'today') return (
       <div className="bv7-pad">
         <AlertsCard lang={lang} uid={props.myId} where="board" />
@@ -195,6 +231,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       </div>
     );
   };
+  const sec5 = sec === 'fair' ? 'how' : sec;
   const myLine = sec === 'today'
     ? (meR ? (meR.to_next && meR.next_rank ? t('heartsTo', Math.max(1, Math.ceil(meR.to_next / 2)), meR.next_rank) : t('hearts', Math.ceil(meR.points / 2))) : race ? t('notYet') : '')
     : (meW ? goalLine(lang, meW.rings, g.need, aboveW ? { rings: aboveW.rings, rank: aboveW.rank } : null) || t('ringsU', meW.rings) : '');
@@ -205,9 +242,21 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         <h1>{t('rankingH')}</h1>
         <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{hms((sec === 'today' ? dEnd : wEnd) - now)}</b></span>
       </div>
+      {rv5 ? (
+        /* round 10 (founder-approved top): Today · This week · How to win */
+        <>
+          <div className="rb7-tabs" role="tablist" id="bv7Rail">
+            {([['today', t('bdToday')], ['week', t('bdWeek')], ['how', t('howWin')]] as const).map(([k, l]) => (
+              <button type="button" key={k} role="tab" data-s={k} aria-selected={sec5 === k} className={sec5 === k ? 'on' : ''} onClick={() => setSec(k)}>{l}</button>
+            ))}
+          </div>
+          <div className="rb7-stage" key={sec5}>{render(sec5)}</div>
+        </>
+      ) : <>
       <IconRail items={items} cur={sec} onPick={setSec} cls="bv7" id="bv7Rail" />
       <RailStage cur={sec} render={render} railId="bv7Rail" />
-      {props.ghost || !props.myId ? null : (
+      </>}
+      {props.ghost || !props.myId || rv5 ? null : (
         <div className="bv7-pin" id="kxPin">
           <div className="bv7-you" id="kxMeRow">
             <div className="bv7-yt"><b>{sec === 'today' ? (meR && meR.rank ? `#${meR.rank}` : t('you')) : meW ? `#${meW.rank}` : t('you')}</b>{myLine ? <span className="bv7-near"> · {myLine}</span> : null}
