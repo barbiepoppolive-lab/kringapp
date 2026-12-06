@@ -581,6 +581,8 @@ export interface AskThaiViewProps {
   openAnswer?: boolean;
   openCompose?: boolean;
   composeText?: string;
+  /** revamp round 4 (founder): Ask BKK = Kring asks, members answer. Only the Kring team's questions show here (Soi has the open Questions) */
+  officialOnly?: boolean;
 }
 export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
   const { L, api, me, areas, areaLabel, defaultArea = 'Bangkok', need, toast, openThread, openCompose, composeText, refCode, shareLink, topSlot, alikeSlot } = props;
@@ -669,7 +671,7 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
             <span>{L('Be the first to ask Bangkok.')}</span>
           </div>
         )}
-        {items && items.map((q) => (
+        {items && (props.officialOnly ? items.filter((q) => q.by.official) : items).map((q) => (
           <Post key={q.id} q={q} L={L} areaLabel={areaLabel} onOpen={() => { setAnswerNow(false); setThread(q.id); }}
             onAnswer={() => need(() => { setAnswerNow(true); setThread(q.id); })} onVote={() => vote(q)} onShare={() => void share(q)} />
         ))}

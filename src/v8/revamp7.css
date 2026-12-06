@@ -477,3 +477,70 @@ html.rv7 #s-people .rv-pc .hibtn, html.rv7 #s-people .rv-pc .rv-tags, html.rv7 #
 .tot7-i svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
 .tot7-row { margin: 0 0 10px; font-size: 14.5px; color: rgba(255, 255, 255, .88); }
 .tot7-close { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center; padding: 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); font-weight: 700; margin-top: 8px; }
+/* round 4: the Rings mark before +N */
+.rg7 { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rg7-ic { width: 1.35em; height: .9em; flex: none; }
+html.rv7 .soi-seal b { font-size: 18px; }
+
+/* ───────── Round 4 ───────── */
+/* Ask BKK: no flat band behind the top row; the list runs under it with the same top gradient as the other tabs */
+html.rv7 .v8-app-root #s-feed.at-on .at-list { top: 0 !important; padding-top: calc(var(--at-top, 0px) + 52px); }
+html.rv7 .v8-app-root #s-feed.at-on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--at-top, 0px) + 96px); background: linear-gradient(rgba(10, 10, 18, .82), rgba(10, 10, 18, 0)); pointer-events: none; z-index: 41; }
+/* the floating board button: a levitating glossy rings mark with a ground shadow (no circle) */
+.kr7-ring { background: none !important; width: 56px !important; height: 64px !important; right: 12px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important; border-radius: 0 !important; perspective: 300px; display: block !important; overflow: visible; }
+.kr7-ring.up { bottom: calc(env(safe-area-inset-bottom, 0px) + 142px) !important; }
+.kr7-ring.top { top: calc(env(safe-area-inset-top, 0px) + 58px) !important; bottom: auto !important; }
+.kr7-float { position: absolute; left: 0; top: 4px; width: 56px; height: 38px; animation: kr7bob 3s ease-in-out infinite; transform-style: preserve-3d; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.kr7-float svg { width: 56px; height: 38px; display: block; }
+.kr7-shadow { position: absolute; left: 10px; bottom: 2px; width: 36px; height: 7px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 70%); animation: kr7sh 3s ease-in-out infinite; }
+@keyframes kr7bob { 0%, 100% { transform: translateY(0) rotateY(-8deg); } 50% { transform: translateY(-6px) rotateY(8deg); } }
+@keyframes kr7sh { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.7); opacity: .5; } }
+.kr7-ring.pop .kr7-float { animation: kr7pop .32s cubic-bezier(.3, 1.6, .5, 1) 1, kr7bob 3s ease-in-out .32s infinite; }
+@keyframes kr7pop { 0% { transform: scale(1, 1); } 35% { transform: scale(1.15, .78) translateY(3px); } 70% { transform: scale(.92, 1.12) translateY(-5px); } 100% { transform: scale(1, 1); } }
+@media (prefers-reduced-motion: reduce) { .kr7-float, .kr7-shadow, .kr7-ring.pop .kr7-float { animation: none !important; } }
+/* Treasure (round 4 audit): calm skyline behind, one hero, quiet rows, one card size per row, one Book style, one price style */
+.tvx7-hero { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; align-items: flex-end; width: 100%; height: 180px; border-radius: 14px; overflow: hidden; background: #1a1b2c center / cover no-repeat; }
+.tvx7-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10, 10, 18, 0) 40%, rgba(10, 10, 18, .85)); }
+.tvx7-hero .tvx7-t { position: relative; padding: 12px 14px; }
+.tvx7-hero .tvx7-t b { font-size: 17px; }
+.tvx7-li { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; }
+.tvx7-th { width: 52px; height: 52px; border-radius: 12px; flex: none; background: #1a1b2c center / cover no-repeat; }
+.tvx7-li .tvx7-t { flex: 1; min-width: 0; padding: 0; }
+.tvx7-li .tvx7-t b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvx7-chev { width: 18px; height: 18px; stroke: rgba(255, 255, 255, .55); fill: none; stroke-width: 2; stroke-linecap: round; flex: none; }
+.tvx7-hero.on .tvx7-t b, .tvx7-li.on .tvx7-t b { color: #ff9fd0; }
+html.rv7 #dealsHome .dh-row { gap: 10px !important; scroll-padding-left: 16px; }
+html.rv7 #dealsHome .dh-row > :is(.tp-pick, .tp-ev, .tp-prod) { flex: 0 0 calc(100vw - 50px) !important; max-width: 380px; position: relative; }
+html.rv7 #dealsHome .dh-row > :is(.tp-pick, .tp-ev, .tp-prod) > :first-child { height: 160px !important; border-radius: 14px !important; -webkit-mask-image: none !important; mask-image: none !important; }
+html.rv7 #dealsHome .tp-q { margin: 10px 2px 0 !important; }
+html.rv7 #dealsHome .dh-tile.ev::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10, 10, 18, 0) 30%, rgba(10, 10, 18, .85)); z-index: 0; pointer-events: none; }
+html.rv7 #dealsHome .dh-tile.ev > * { position: relative; z-index: 1; }
+html.rv7 #dealsHome .dh-tt { color: #fff !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 84px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 #dealsHome .tp-go { position: absolute; top: 112px; right: 12px; z-index: 3; height: 36px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; background: #6d6cff !important; color: #fff !important; font: 700 14px Inter, sans-serif; box-shadow: none !important; border: 0 !important; }
+html.rv7 #dealsHome :is(.tp-buy em, .tvx7-t em, .tvx-items em, .tvx-price b) { font-size: 15px !important; font-weight: 800; color: #ff9fd0 !important; font-style: normal; }
+/* Today's quests (round 4): rows on the dark sheet, no boxes; done rows collapse with a ✓ */
+.qs7 { max-height: 86vh; overflow-y: auto; scrollbar-width: none; }
+.qs7 h3 { margin: 0 0 6px !important; }
+.qs7-sum { margin: 0 0 8px; font-weight: 700; font-size: 14px; color: rgba(255, 255, 255, .85); }
+.qs7-bar { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .12); overflow: hidden; margin-bottom: 14px; }
+.qs7-bar b { display: block; height: 100%; background: #e25aa8; border-radius: 99px; transition: width .6s ease; }
+.qs7-set, .qs7-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; transition: padding .3s, opacity .3s; }
+.qs7-ring { width: 48px; height: 48px; flex: none; }
+.qs7-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); flex: none; font-style: normal; }
+.qs7-ic svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.qs7-t { flex: 1; min-width: 0; } .qs7-t b { display: block; font-size: 15px; } .qs7-t small { display: block; color: rgba(255, 255, 255, .62); font-size: 12.5px; }
+.qs7-rw { font-weight: 800; font-size: 14px; white-space: nowrap; } .qs7-each { font-weight: 500; color: rgba(255, 255, 255, .6); }
+.qs7-go { all: unset; box-sizing: border-box; cursor: pointer; min-width: 52px; height: 36px; padding: 0 14px; border-radius: 999px; background: #6d6cff; color: #fff; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+.qs7-go.ghost { background: transparent; }
+.qs7-row.done, .qs7-set.done { padding: 4px 0; opacity: .75; }
+.qs7-row.done .qs7-ic { width: 30px; height: 30px; background: #6d6cff; animation: qs7fill .5s ease; }
+.qs7-ok { font-weight: 800; font-size: 14px; }
+@keyframes qs7fill { from { transform: scale(.4); background: rgba(255, 255, 255, .08); } }
+@media (prefers-reduced-motion: reduce) { .qs7-row.done .qs7-ic { animation: none; } }
+.qs7-sub { display: flex; gap: 8px; margin: -2px 0 8px 60px; }
+.qs7-sub button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px 6px 6px; border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: 12px; font-weight: 700; }
+.qs7-sub button i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .1); }
+.qs7-sub button i svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.qs7-sub button.on i { background: #e25aa8; }
+.qs7-dots { margin-top: 10px; }
+.qs7-soon { color: rgba(255, 255, 255, .7); }

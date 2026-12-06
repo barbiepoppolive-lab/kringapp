@@ -6,7 +6,7 @@
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { IconRail, RailStage, RI, useRail } from './IconRail';
+import { IconRail, RailStage, RI, ringsNode, RingsN, useRail } from './IconRail';
 import { goalLine, rv7Tx } from './rv7Strings';
 import { gateView, mergeRules, racePills, type V3Rules } from './revamp7';
 import * as A from './soiApi';
@@ -21,7 +21,7 @@ const Av: React.FC<{ photo: string | null; name: string }> = ({ photo, name }) =
 );
 
 /** founder round 3: the top 3 on a podium, #1 in the middle and raised */
-function Podium(props: { items: { id: string; rank: number; name: string; photo: string | null; value: string; prize: string; me: boolean }[]; onPerson: (id: string) => void }) {
+function Podium(props: { items: { id: string; rank: number; name: string; photo: string | null; value: React.ReactNode; prize: React.ReactNode; me: boolean }[]; onPerson: (id: string) => void }) {
   const at = (r: number) => props.items.find((x) => x.rank === r);
   return (
     <div className="bv7-pod" id="bv7Podium">
@@ -102,20 +102,20 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           const hearts = (r: A.RaceRow) => t('hearts', (r.member_hearts || 0) + (r.visitor_hearts || 0));
           return (<>
             <Podium onPerson={props.onPerson} items={race.rows.filter((r) => r.rank <= 3).map((r) => ({ id: r.member.id, rank: r.rank, name: r.me ? t('you') : r.member.name, photo: r.member.photo, value: hearts(r),
-              prize: [pill(r).thb ? t('wonRow', pill(r).thb) : '', pill(r).rings ? `+${pill(r).rings}` : ''].filter(Boolean).join(' · '), me: r.me }))} />
+              prize: <>{pill(r).thb ? t('wonRow', pill(r).thb) : null}{pill(r).thb && pill(r).rings ? ' · ' : null}{pill(r).rings ? <RingsN n={pill(r).rings} /> : null}</>, me: r.me }))} />
             {race.rows.filter((r) => r.rank > 3).map((r) => { const pl = pill(r); return (
               <div key={r.member.id} className={`bv7-row${r.me ? ' me' : ''}`} data-rank={r.rank}>
                 <span className="n">{r.rank}</span>
                 <button type="button" className="who" onClick={() => props.onPerson(r.member.id)}><Av photo={r.member.photo} name={r.member.name} />
                   <span className="bv7-nm"><b>{r.me ? t('you') : r.member.name}</b><small>{hearts(r)}</small></span></button>
-                <span className="bv7-pills">{pl.thb ? <i className="bv7-pill thb">{t('wonRow', pl.thb)}</i> : null}{pl.rings ? <i className="bv7-pill">+{pl.rings}</i> : null}</span>
+                <span className="bv7-pills">{pl.thb ? <i className="bv7-pill thb">{t('wonRow', pl.thb)}</i> : null}{pl.rings ? <i className="bv7-pill"><RingsN n={pl.rings} /></i> : null}</span>
               </div>
             ); })}
           </>);
         })()}
         {race?.climber ? (
           <div className="bv7-row"><span className="n">↑</span><button type="button" className="who" onClick={() => props.onPerson(race.climber!.member.id)}><Av photo={race.climber.member.photo} name={race.climber.member.name} />
-            <span className="bv7-nm"><b>{race.climber.member.name}</b><small>{t('climber')}</small></span></button><span className="bv7-pills"><i className="bv7-pill">+{race.climber.rings}</i></span></div>
+            <span className="bv7-nm"><b>{race.climber.member.name}</b><small>{t('climber')}</small></span></button><span className="bv7-pills"><i className="bv7-pill"><RingsN n={race.climber.rings} /></i></span></div>
         ) : null}
       </div>
     );
@@ -124,14 +124,14 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         {week === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !week || !rows.length ? <p className="bv7-empty">{t('weekEmpty')}</p> : (
           <>
             <Podium onPerson={props.onPerson} items={rows.filter((r) => r.rank <= 3).map((r) => ({ id: r.user_id, rank: r.rank, name: r.is_me ? t('you') : r.first_name, photo: r.photo,
-              value: `${r.rings} ${th ? 'ริง' : 'Rings'}`, prize: prizes[r.rank - 1] ? baht(prizes[r.rank - 1]) : '', me: r.is_me }))} />
+              value: <RingsN n={r.rings} plus={false} />, prize: prizes[r.rank - 1] ? baht(prizes[r.rank - 1]) : '', me: r.is_me }))} />
             {rows.map((r, i) => r.rank <= 3 ? null : (
               <React.Fragment key={r.user_id}>
                 {i > 0 && rows[i - 1].rank <= paid && r.rank > paid ? <div className="bv7-line">{th ? 'เส้นรางวัล' : 'PRIZE LINE'}</div> : null}
                 <div className={`bv7-row${r.is_me ? ' me' : ''}`} data-rank={r.rank}>
                   <span className="n">{r.rank}</span>
                   <button type="button" className="who" onClick={() => props.onPerson(r.user_id)}><Av photo={r.photo} name={r.first_name} />
-                    <span className="bv7-nm"><b>{r.is_me ? t('you') : r.first_name}</b><small>{r.rings} {th ? 'ริง' : 'Rings'}</small></span></button>
+                    <span className="bv7-nm"><b>{r.is_me ? t('you') : r.first_name}</b><small><RingsN n={r.rings} plus={false} /></small></span></button>
                   {r.rank <= paid && prizes[r.rank - 1] ? <span className="bv7-pills"><i className={`bv7-pill thb${r.rings < rules.seat_min_rings ? ' dim' : ''}`}>{baht(prizes[r.rank - 1])}</i></span> : null}
                 </div>
               </React.Fragment>
@@ -143,7 +143,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     if (s === 'how') return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('hwSub')}</p>
-        <div className="bv7-tbl">{tbl.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{b}</b></React.Fragment>)}</div>
+        <div className="bv7-tbl">{tbl.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
         <ul className="bv7-lines">
           <li>{t('hwGate', rules.seat_min_rings)}</li>
           <li>{t('hwDailyS', rules.race.top_thb.map(baht).join(' / '))}</li>
@@ -163,7 +163,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       <div className="bv7-pad">
         <p className="bv7-sub">{t('fpSub')}</p>
         {fair ? <p className="bv7-mine7" id="bv7FairMe">{(th ? fair.line_th : fair.line_en).split(/(\d+)/).map((x, i) => (/^\d+$/.test(x) ? <b key={i}>{x}</b> : x))}</p> : null}
-        <div className="bv7-tbl">{fp.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{b}</b></React.Fragment>)}</div>
+        <div className="bv7-tbl">{fp.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
       </div>
     );
   };

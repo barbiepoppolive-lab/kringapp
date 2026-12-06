@@ -48,9 +48,19 @@ export function mocks(who, flag, opts) {
     kr8_people: people, kr8_people_extras2: people.map((p, i) => ({ user_id: p.user_id, interests: ['coffee', 'music'], reels: i % 3, badges: [], last_rank: null, gender: null, open_to: ['friends'], is_new: i === 2, active: i % 2 === 0 })),
     kr8_people_find2: people.map((p, i) => ({ ...p, interests: ['coffee', 'music'], reels: i % 3, badges: [], last_rank: null, gender: i % 2 ? 'male' : 'female', open_to: ['friends'], is_new: i === 2, active: i % 2 === 0, total: people.length })),
     kr8_people_peek: people.map((p, i) => ({ user_id: p.user_id, first_name: p.first_name, photo: p.photo, area: p.area, langs: p.langs, who: p.who, verified: true, interests: ['coffee'], gender: null, is_new: i === 2 })),
-    kr8_ask_feed: { items: ask.map((q, i) => ({ id: q.id, author_id: q.author_id, area: q.area, body: q.body, details: null, media_path: null, media_kind: null, score: q.hearts, my_vote: q.hearted ? 1 : 0, answers: q.answers, created_at: q.created_at,
-      top: { id: q.id.slice(0, -1) + '9', parent_id: null, author_id: uid(i), body: q.top.body, media_path: null, media_kind: null, score: 5, my_vote: 0, created_at: q.created_at } })),
-      people: Object.fromEntries([...ask.map((q) => [q.author_id, { name: q.author_name, photo: q.author_photo, local: !q.visitor }]), ...ask.map((q, i) => [uid(i), { name: q.top.name, photo: q.top.photo, local: true }])]) },
+    // round 4: Ask BKK = Kring asks, members answer (the Kring team's daily questions)
+    kr8_ask_feed: (() => {
+      const K = '6f1c2b1e-0000-4000-8000-0000000000ee';
+      const qs = [
+        { id: 'a1000000-0000-4000-8000-0000000000k1', body: tx('Where do you take a friend for the best mango sticky rice, and why there?', 'พาเพื่อนไปกินข้าวเหนียวมะม่วงที่ไหนอร่อยสุด แล้วทำไมต้องร้านนี้?'), ans: 12, score: 18,
+          top: { by: 0, body: tx('Kor Panich on Tanao Road. Same family since 1932 and the rice is still warm.', 'ก.พานิช ถนนตะนาว ครอบครัวเดียวกันตั้งแต่ปี 2475 ข้าวเหนียวยังอุ่นอยู่เลย') } },
+        { id: 'a1000000-0000-4000-8000-0000000000k2', body: tx('Your favourite free view of the city at night? Tell us how to get there.', 'จุดชมวิวเมืองยามค่ำแบบฟรีที่ชอบที่สุด? บอกวิธีไปด้วย'), ans: 9, score: 11,
+          top: { by: 1, body: tx('Rama VIII Bridge park after 7 pm. Walk from Phra Athit pier, the bridge lights up gold.', 'สวนใต้สะพานพระราม 8 หลังหนึ่งทุ่ม เดินจากท่าพระอาทิตย์ สะพานเปิดไฟสีทองสวยมาก') } },
+      ];
+      return { items: qs.map((q, i) => ({ id: q.id, author_id: K, area: 'Bangkok', body: q.body, details: null, media_path: null, media_kind: null, score: q.score, my_vote: 0, answers: q.ans, created_at: new Date(now - (i + 1) * 3 * 3600e3).toISOString(),
+          top: { id: q.id.slice(0, -2) + 'a' + i, parent_id: null, author_id: uid(q.top.by), body: q.top.body, media_path: null, media_kind: null, score: 7 - i, my_vote: 0, created_at: new Date(now - 3600e3).toISOString() } })),
+        people: { [K]: { name: 'Kring', photo: null, local: true, official: true }, [uid(0)]: { name: 'Nut', photo: P('nut.jpg'), local: true }, [uid(1)]: { name: 'Jasmines', photo: P('jas.jpg'), local: true } } };
+    })(),
     kr8_feed_ranked: feed.map((f) => ({ id: f.id, kind: 'photo', area: f.area, body: f.caption, photo: f.photo, event_id: null, here: false, created_at: f.created_at, video_path: null, poster_path: null, reel_status: null,
       author_id: f.author_id, author_name: f.author_name, author_photo: f.author_photo, author_langs: ['th', 'en'], author_who: 'local', mine: false, answers: [], likes: f.likes, liked: false, saved: false, views: 40 + f.likes })),
     get kr8_feed() { return this.kr8_feed_ranked; },

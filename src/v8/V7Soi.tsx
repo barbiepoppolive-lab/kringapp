@@ -6,7 +6,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { IconRail, RailStage, RI, useRail } from './IconRail';
+import { IconRail, RailStage, RI, ringsNode, RingsN, useRail } from './IconRail';
 import { rv7Tx, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, capWord, dayColour, dayLong, dayShort, streakRun, visitorTextOk } from './revamp7';
 import * as A from './soiApi';
@@ -222,7 +222,7 @@ export function V7Soi(p: SoiProps) {
               <div><div className="soi-sw" style={{ background: colourHex }} /><div className="soi-big">{th ? colourWord : capWord(colourWord)}</div>
                 <p className="soi-fort">{th ? luck?.fortune_th : luck?.fortune_en}</p></div>
               <div className="soi-lkbot">
-                <span className={`soi-seal${luck?.golden ? ' gold' : ''}`}><b>+{boost ?? 1}</b><small>{t('rings')}</small></span>
+                <span className={`soi-seal${luck?.golden ? ' gold' : ''}`}><b><RingsN n={boost ?? 1} /></b></span>
                 {posted || luck?.paid ? <span className="soi-go done">{t('collected')}</span>
                   : <button type="button" className="soi-go" id="soiGo" onClick={(e) => { e.stopPropagation(); setSec('thread'); }}>{t('postCollect')}</button>}
               </div>
@@ -244,7 +244,7 @@ export function V7Soi(p: SoiProps) {
       <div className="soi-pad">
         {(luck && (member || luck.prompt_en || luck.colour)) || p.who === 'out' ? (
           <div className="soi-pin"><span className="soi-psw" style={{ background: colourHex }} /><span><small>{dayLong(day, p.lang)} · {th ? colourWord : capWord(colourWord)}</small><b>{pinPrompt}</b></span>
-            {member && flipped ? <em>{posted || luck?.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1)}</em> : null}</div>
+            {member && flipped ? <em>{ringsNode(posted || luck?.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1))}</em> : null}</div>
         ) : null}
         {member ? (
           <div className="soi-comp"><Av a={{ name: p.myName, photo: p.myPhoto }} /><button type="button" className="soi-ph" onClick={() => openComposer('post')}>{t('whatColour', colourWord)}</button>

@@ -62,14 +62,15 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
   if (rv7) return (
     <section className="tvx tvx7" aria-label={tx(head)}>
       <h3 className="tvx-head" lang={L}>{tx(head)}</h3>
-      <div className="tvx7-row">
-        {cards.map((c) => (
-          <button type="button" key={c.id} className={`tvx7-card${c.id === sel ? ' on' : ''}`} aria-expanded={c.id === sel} lang={L}
-            onClick={() => setSel(c.id === sel ? '' : c.id)} style={{ backgroundImage: `url('${img(c.photo)}')`, backgroundPosition: c.pos || 'center' }}>
-            <span className="tvx7-t"><b>{tx(c.title)}</b><em>{priceTxt(c.price, th)}</em></span>
-          </button>
-        ))}
-      </div>
+      {/* round 4: ONE hero (the first card), the rest as quiet rows with a small photo */}
+      {cards.map((c, i) => (
+        <button type="button" key={c.id} className={`${i === 0 ? 'tvx7-hero' : 'tvx7-li'}${c.id === sel ? ' on' : ''}`} aria-expanded={c.id === sel} lang={L}
+          onClick={() => setSel(c.id === sel ? '' : c.id)} style={i === 0 ? { backgroundImage: `url('${img(c.photo)}')`, backgroundPosition: c.pos || 'center' } : undefined}>
+          {i === 0 ? null : <span className="tvx7-th" style={{ backgroundImage: `url('${img(c.photo)}')`, backgroundPosition: c.pos || 'center' }} />}
+          <span className="tvx7-t"><b>{tx(c.title)}</b><em>{priceTxt(c.price, th)}</em></span>
+          {i === 0 ? null : <svg className="tvx7-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>}
+        </button>
+      ))}
       <div className="tvx7-info">
         {cur ? (
           <div className={`tvx-info${cur.items ? ' bundle' : ''}`} key={cur.id} lang={L} ref={infoRef}>

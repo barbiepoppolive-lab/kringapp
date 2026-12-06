@@ -203,6 +203,7 @@ import { railSet, reloadRv7, RV7_HOW, rv7On, rvPreviewWanted, useRv7 } from './r
 import { V7Soi } from './V7Soi';
 import { rv7Tx } from './rv7Strings';
 import { V7TotRule } from './V7TotRule';
+import { Kr7Rings } from './Kr7Rings';
 import { recordProfileView, V7Visitors } from './V7Visitors';
 import { createAskApi, type AskPerson } from './askThai';
 import { lazyPart, prefetchParts } from './lazyPart';
@@ -1602,6 +1603,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     window.addEventListener('kr8:soi', f);
     return () => window.removeEventListener('kr8:soi', f);
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // round 4: Today's quests → the action itself
+  const questRef = useRef<(k: string) => void>(() => undefined);
+  questRef.current = (k: string) => {
+    if (k === 'reel') { setTab('me'); kxPostAt(); }
+    else if (k === 'photo') { setTab('me'); openPhotoSheet(); }
+    else if (k === 'ask') { setTab('feed'); pickFeedMode('ask'); }
+    else if (k === 'invite') window.dispatchEvent(new Event('kr8:conninvite'));
+  };
+  useEffect(() => { const f = (e: Event) => questRef.current(String((e as CustomEvent).detail)); window.addEventListener('kr8:quest', f); return () => window.removeEventListener('kr8:quest', f); }, []);
   // revamp 7 Dec: the old How it works / How to win sheets (old Ring numbers) open the new board's How to win section instead
   const rv7HowRef = useRef<() => void>(() => undefined);
   rv7HowRef.current = () => { railSet('board', v5Card ? v5Uid || null : null, 'how'); setSheet('ranking'); };
@@ -5403,8 +5413,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} v2={onb2.face ? { aws: fhAws } : null} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
         {/* revamp round 3: the Kring rings button opens the board from every main tab (on Me it sits above the eye) */}
         {rv7 && live && signedIn && v5Card && v5Uid && !sheet && !goPlayer && !adminView ? (
-          <button type="button" className={`kr7-ring${tab === 'me' ? ' up' : ''}${tab === 'feed' && feedMode === 'reels' ? ' top' : ''}`} id="kr7Ring" aria-label={lang === 'th' ? 'อันดับประจำสัปดาห์' : 'Weekly Ranking'} onClick={() => setSheet('ranking')}>
-            <svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="14" cy="13" r="9.5" fill="none" stroke="#fff" strokeWidth="3.4" /><circle cx="26" cy="13" r="9.5" fill="none" stroke="#fff" strokeWidth="3.4" /></svg>
+          <button type="button" className={`kr7-ring${tab === 'me' ? ' up' : ''}${tab === 'feed' && feedMode === 'reels' ? ' top' : ''}`} id="kr7Ring" aria-label={lang === 'th' ? 'อันดับ' : 'Ranking'}
+            onClick={(e) => { const el = e.currentTarget; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); window.setTimeout(() => setSheet('ranking'), 200); }}>
+            <span className="kr7-float"><Kr7Rings /></span><i className="kr7-shadow" aria-hidden="true" />
           </button>
         ) : null}
         {/* revamp 7 Dec: Who visited your profile (Me, bottom-right above the tabs; hidden with 0 visitors in 7 days) */}
@@ -5512,7 +5523,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
               topSlot={live && !signedIn && totPub ? <TotTeaser lang={lang} d={totPub} onPick={totPick} /> : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
-              defaultArea={(live && v5Card?.area) || 'Bangkok'} need={rv7 && live && !v5Card ? () => { setSoiOpen((o) => ({ s: 'qs', n: o.n + 1 })); pickFeedMode('soi'); } : requireSignInForAction} toast={showToast} refCode={getMyRef()}
+              defaultArea={(live && v5Card?.area) || 'Bangkok'} need={requireSignInForAction} officialOnly={rv7} toast={showToast} refCode={getMyRef()}
               shareLink={(url, text) => void shareNow(url, text)}
               onPerson={(p) => (p.official ? setSheet('official') : void openProfile(p.id))} />
           )}

@@ -47,7 +47,7 @@ export function rvDemoInstall(): void {
   // round 3: today's This or That + daily tasks (the Reels daily orb, Ask BKK card), vote → result → twins
   const vote = { kind: 'pair', q_en: 'Friday night: rooftop bar or night market?', q_th: 'คืนวันศุกร์: รูฟท็อปบาร์ หรือ ตลาดนัดกลางคืน?', a_en: 'Rooftop bar', a_th: 'รูฟท็อปบาร์', a_img: 'tot-kring-forgive.jpg',
     b_en: 'Night market', b_th: 'ตลาดนัดกลางคืน', b_img: 'tot-jodd-fairs.jpg', c_en: null, c_th: null, img: null, pick: null as null | string, pct: null as null | Record<string, number> };
-  const tasks = () => ({ on: true, day, resets_at: new Date(Date.now() + 6 * 3600e3).toISOString(), verified: true, max: 12, rings_today: 3, streak: [true, true, false, false, false, false, false],
+  const tasks = () => ({ on: true, day, resets_at: new Date(Date.now() + 6 * 3600e3).toISOString(), verified: true, max: 12, rings_today: 18, streak: [true, true, false, false, false, false, false],
     tasks: [{ id: 'vote', rings: 0, done: !!vote.pick, claimed: !!vote.pick, vote }, { id: 'post', rings: 0, done: false }, { id: 'watch', rings: 0, done: false, progress: 1, goal: 3 }] });
   M.kr8_tasks_today = tasks;
   W.kr8_task_vote = (a) => { vote.pick = a.p_pick; vote.pct = { a: 62, b: 38, n: 41 }; return tasks(); };

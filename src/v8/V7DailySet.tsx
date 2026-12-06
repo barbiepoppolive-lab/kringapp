@@ -1,51 +1,107 @@
 /**
- * Revamp 7 Dec: the daily tasks sheet becomes the "Daily set" (SPEC §4): 3 dots (flip today's card · vote This or That · heart 3
- * posts) = +5 Rings once a day, then "Post today" (keeps the streak), with the streak dots under. Opens from the same places as
- * before. kr8_daily_set() pays the +5 by itself when the three are done (safe to call any time); missing before m314 → a quiet line.
+ * Revamp round 4 (founder): the daily tasks sheet is "Today's quests": EVERY way to earn today as a row (icon, name, progress,
+ * rings-mark +N, Go). The Daily set bundle first (flip · vote · heart 3, one progress ring, +5), then post a Reel, post a photo,
+ * answer Ask BKK, invite a friend, the streak. Done rows collapse with a ✓. Top: "Today: [rings] 18 earned · 22 more possible".
+ * Opens from the same places as before. Missing RPCs (before m314) → a quiet line.
  */
 import React, { useEffect, useState } from 'react';
-import { RI } from './IconRail';
+import { RI, RingsMark, RingsN } from './IconRail';
 import { rv7Tx } from './rv7Strings';
-import { dayShort } from './revamp7';
+import { dayShort, mergeRules, type V3Rules } from './revamp7';
 import * as A from './soiApi';
+import { useTasks, tasksRefresh } from './V5Tasks';
 
 /** the app opens Feed → Soi on this event (detail = 'luck' | 'thread' | 'qs' | 'post') */
 export const openSoi = (s: 'luck' | 'thread' | 'qs' | 'post') => { try { window.dispatchEvent(new CustomEvent('kr8:soi', { detail: s })); } catch { /* old browser */ } };
+/** round 4: the other quest actions (the app listens: reel / photo / ask / invite) */
+export const openQuest = (k: 'reel' | 'photo' | 'ask' | 'invite') => { try { window.dispatchEvent(new CustomEvent('kr8:quest', { detail: k })); } catch { /* old browser */ } };
+
+const QX = {
+  en: { title: 'Today’s quests', today: 'Today:', earned: '{0} earned', more: '{0} more possible', set: 'Daily set', setS: 'Flip · vote · heart 3', reel: 'Post a Reel', photo: 'Post a photo',
+    perDay: '{0}/{1} today', ask: 'Answer Ask BKK', askS: 'each back from a member', invite: 'Invite a friend', inviteS: 'after their face check', streak: 'Streak', streakS: '{0} days · next at {1}',
+    go: 'Go', done: 'Done', each: 'each', flip: 'Flip card', vote: 'Vote', hearts: 'Hearts {0}/{1}', soon: 'Quests start Monday.' },
+  th: { title: 'ภารกิจวันนี้', today: 'วันนี้:', earned: 'ได้แล้ว {0}', more: 'ยังเก็บได้อีก {0}', set: 'ภารกิจรายวัน', setS: 'เปิดการ์ด · โหวต · กดหัวใจ 3', reel: 'โพสต์รีล', photo: 'โพสต์รูป',
+    perDay: 'วันนี้ {0}/{1}', ask: 'ตอบถาม BKK', askS: 'ทุกครั้งที่สมาชิกหนุนคำตอบ', invite: 'ชวนเพื่อน', inviteS: 'หลังเพื่อนยืนยันใบหน้า', streak: 'ต่อเนื่อง', streakS: '{0} วัน · ถัดไปที่ {1} วัน',
+    go: 'ไป', done: 'เสร็จแล้ว', each: 'ต่อครั้ง', flip: 'เปิดการ์ด', vote: 'โหวต', hearts: 'หัวใจ {0}/{1}', soon: 'ภารกิจเริ่มวันจันทร์' },
+};
+const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((x, v, i) => x.split(`{${i}}`).join(String(v)), s);
 
 const VoteIc = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h7M13 12h7M8 8l-4 4 4 4M16 8l4 4-4 4" /></svg>;
+const S = (d: React.ReactNode) => <svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>;
+const IcReel = S(<><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M10 9l5 3-5 3z" /></>);
+const IcPhoto = S(<><rect x="4" y="6" width="16" height="13" rx="2.5" /><circle cx="12" cy="12.5" r="3.2" /><path d="M9 6l1.2-2h3.6L15 6" /></>);
+const IcInvite = S(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6" /></>);
+const IcFire = S(<path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.1 2-5.2 3.6-7 .4 1.7 1.4 2.7 2.4 3.1C11 7 12.5 4.6 15 3c-.3 2.7.8 4.6 2.2 6.2C18.4 10.6 19 12.2 19 14.4 19 18.2 15.9 21 12 21z" />);
+
+function Ring({ done, of }: { done: number; of: number }) {
+  const r = 20, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, done / of));
+  return (
+    <svg className="qs7-ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r={r} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="5" />
+      <circle cx="24" cy="24" r={r} fill="none" stroke="#e25aa8" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c * f} ${c}`} transform="rotate(-90 24 24)" />
+      <text x="24" y="28.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">{done}/{of}</text>
+    </svg>
+  );
+}
 
 export function V7DailySet(props: { lang: string; onClose: () => void; vote: (close: () => void) => React.ReactNode }) {
-  const t = rv7Tx(props.lang);
+  const t = rv7Tx(props.lang); const q = props.lang === 'th' ? QX.th : QX.en;
   const [d, setD] = useState<A.DailySet | null | undefined>(undefined);
+  const [rules, setRules] = useState<V3Rules>(() => mergeRules(null));
   const [voting, setVoting] = useState(false);
-  const load = () => { void A.dailySet().then(setD); };
-  useEffect(load, []);
-  const go = (s: 'luck' | 'thread' | 'post') => { props.onClose(); openSoi(s); };
+  const { data: tasks } = useTasks();
+  const load = () => { void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
+  useEffect(() => { load(); void tasksRefresh(); }, []);
+  const go = (fn: () => void) => { props.onClose(); fn(); };
   if (voting) return <>{props.vote(() => { setVoting(false); load(); })}</>;
-  const dots = d?.streak?.dots || [];
   const today = d?.day || '';
   const hearts = Math.min(d?.hearts ?? 0, d?.hearts_goal ?? 3);
+  const setDone = [!!d?.flip, !!d?.vote, !!d && hearts >= (d.hearts_goal || 3)].filter(Boolean).length;
+  const posted = d?.posted_today ? 1 : 0;
+  const streak = d?.streak;
+  const earned = typeof tasks?.rings_today === 'number' ? tasks.rings_today : (d?.paid ? rules.daily_set : 0);
+  const possible = (d?.paid ? 0 : rules.daily_set) + (posted ? 0 : rules.post.reel) + rules.post.photo + (streak && !streak.today_counts ? streak.next_rings : 0);
+  const pct = Math.round((earned * 100) / Math.max(1, earned + possible));
+  const row = (k: string, ic: React.ReactNode, name: string, sub: string, reward: React.ReactNode, done: boolean, onGo?: () => void) => (
+    <div className={`qs7-row${done ? ' done' : ''}`} data-q={k} key={k}>
+      <i className="qs7-ic">{done ? <span className="qs7-ok">✓</span> : ic}</i>
+      <span className="qs7-t"><b>{name}</b>{done ? null : <small>{sub}</small>}</span>
+      <span className="qs7-rw">{reward}</span>
+      {done ? null : onGo ? <button type="button" className="qs7-go" onClick={onGo}>{q.go}</button> : <span className="qs7-go ghost" />}
+    </div>
+  );
   return (
-    <div className="ds7" id="tasksSheet" role="dialog" aria-label={t('dsTitle')} lang={props.lang === 'th' ? 'th' : 'en'}>
+    <div className="ds7" id="tasksSheet" role="dialog" aria-label={q.title} lang={props.lang === 'th' ? 'th' : 'en'}>
       <div className="ds7-shade" onClick={props.onClose} />
-      <div className="ds7-sh">
-        <h3>{t('dsTitle')}</h3>
-        <p>{d === null ? t('dsSoon') : t('dsSub', d?.rings ?? 5)}</p>
-        {d && d.paid ? <p className="ds7-done">{t('dsDone', d.rings)}</p> : null}
-        <div className="ds7-dots">
-          <button type="button" className={`ds7-dot${d?.flip ? ' on' : ''}`} id="dsFlip" onClick={() => go('luck')}><i>{RI.luck}</i>{t('dsFlip')}</button>
-          <button type="button" className={`ds7-dot${d?.vote ? ' on' : ''}`} id="dsVote" onClick={() => setVoting(true)}><i>{VoteIc}</i>{t('dsVote')}</button>
-          <button type="button" className={`ds7-dot${d && hearts >= (d.hearts_goal || 3) ? ' on' : ''}`} id="dsHeart" onClick={() => go('thread')}><i>{RI.heart}</i>{t('dsHeart', hearts, d?.hearts_goal ?? 3)}</button>
-        </div>
-        <button type="button" className="ds7-post" id="dsPost" onClick={() => go('post')}>
-          <span><b>{t('dsPost')}</b><small>{t('dsPostP')}</small></span><em>{d?.posted_today ? '✓' : t('dsGo')}</em>
-        </button>
-        {dots.length ? (
-          <div className="ds7-st">
-            <small><span>{t('dsStreak')}</span><span>{t('dsStreakN', d!.streak.days, Math.max(0, d!.streak.next_at - d!.streak.days), d!.streak.next_rings)}</span></small>
-            <div className="ds7-sd">{dots.map((x) => <span key={x.day} className={`${x.on ? 'on' : ''}${x.day === today && !x.on ? ' now' : ''}`}><i />{dayShort(x.day, props.lang)}</span>)}</div>
-          </div>
-        ) : null}
+      <div className="ds7-sh qs7">
+        <h3>{q.title}</h3>
+        {d === null ? <p className="qs7-soon">{q.soon}</p> : (
+          <>
+            <p className="qs7-sum"><span>{q.today} <span className="rg7"><RingsMark />{fmt(q.earned, earned)}</span> · {fmt(q.more, possible)}</span></p>
+            <div className="qs7-bar" aria-hidden="true"><b style={{ width: `${pct}%` }} /></div>
+            {/* the Daily set bundle */}
+            <div className={`qs7-set${d?.paid ? ' done' : ''}`} id="qsSet">
+              <Ring done={setDone} of={3} />
+              <span className="qs7-t"><b>{q.set}</b><small>{d?.paid ? t('dsDone', rules.daily_set) : q.setS}</small></span>
+              <span className="qs7-rw"><RingsN n={rules.daily_set} /></span>
+            </div>
+            {d?.paid ? null : (
+              <div className="qs7-sub">
+                <button type="button" className={d?.flip ? 'on' : ''} id="dsFlip" onClick={() => go(() => openSoi('luck'))}><i>{RI.luck}</i>{q.flip}</button>
+                <button type="button" className={d?.vote ? 'on' : ''} id="dsVote" onClick={() => setVoting(true)}><i>{VoteIc}</i>{q.vote}</button>
+                <button type="button" className={hearts >= (d?.hearts_goal ?? 3) ? 'on' : ''} id="dsHeart" onClick={() => go(() => openSoi('thread'))}><i>{RI.heart}</i>{fmt(q.hearts, hearts, d?.hearts_goal ?? 3)}</button>
+              </div>
+            )}
+            {row('reel', IcReel, q.reel, fmt(q.perDay, posted, rules.post.per_day), <RingsN n={rules.post.reel} />, false, () => go(() => openQuest('reel')))}
+            {row('photo', IcPhoto, q.photo, fmt(q.perDay, posted, rules.post.per_day), <RingsN n={rules.post.photo} />, false, () => go(() => openQuest('photo')))}
+            {row('ask', RI.qs, q.ask, q.askS, <><RingsN n={rules.answer_back.rings} /><small className="qs7-each"> {q.each}</small></>, false, () => go(() => openQuest('ask')))}
+            {row('invite', IcInvite, q.invite, q.inviteS, <RingsN n={rules.invite.inviter} />, false, () => go(() => openQuest('invite')))}
+            {streak ? row('streak', IcFire, q.streak, fmt(q.streakS, streak.days, streak.next_at), <RingsN n={streak.next_rings || rules.streak.d3} />, false, () => go(() => openSoi('thread'))) : null}
+            {streak?.dots?.length ? (
+              <div className="ds7-sd qs7-dots">{streak.dots.map((x) => <span key={x.day} className={`${x.on ? 'on' : ''}${x.day === today && !x.on ? ' now' : ''}`}><i />{dayShort(x.day, props.lang)}</span>)}</div>
+            ) : null}
+          </>
+        )}
       </div>
     </div>
   );

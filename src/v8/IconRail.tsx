@@ -91,3 +91,14 @@ export const RI = {
   more: <svg viewBox="0 0 24 24" aria-hidden="true" style={{ strokeWidth: 2.6, strokeLinecap: 'round' }}><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>,
   cam: S(<><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>),
 };
+
+/** round 4 (founder): Rings rewards show as the small Kring rings mark + the number, never the word */
+export const RingsMark = () => (
+  <svg className="rg7-ic" viewBox="0 0 40 26" aria-hidden="true"><circle cx="14" cy="13" r="9" fill="none" stroke="#8f8eff" strokeWidth="4" /><circle cx="26" cy="13" r="9" fill="none" stroke="#ff7ac0" strokeWidth="4" /></svg>
+);
+export const RingsN = ({ n, plus = true }: { n: number | string; plus?: boolean }) => <span className="rg7"><RingsMark />{plus && typeof n === 'number' ? `+${n}` : n}</span>;
+/** "+3 · +10" → [mark]+3 · [mark]+10 (every +N in the text gets the mark) */
+export function ringsNode(text: string): React.ReactNode {
+  const parts = String(text).split(/(\+\d+)/);
+  return parts.length === 1 ? text : parts.map((x, i) => (/^\+\d+$/.test(x) ? <span key={i} className="rg7"><RingsMark />{x}</span> : x));
+}
