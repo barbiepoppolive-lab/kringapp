@@ -1615,12 +1615,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   };
   useEffect(() => { const f = (e: Event) => questRef.current(String((e as CustomEvent).detail)); window.addEventListener('kr8:quest', f); return () => window.removeEventListener('kr8:quest', f); }, []);
   // round 7: Me "people outside Kring hearted your Reels" → Share my latest Reel (same as the board's share sheet)
-  const shareReelRef = useRef<() => void>(() => undefined);
-  shareReelRef.current = () => {
+  const meReelShareRef = useRef<() => void>(() => undefined);
+  meReelShareRef.current = () => {
     if (!v5Uid) return;
     void kxMemberReels(v5Uid).then((m) => { const id = (m?.reels || []).find((r) => r.status === 'approved')?.id; if (id) void kxShareReelId(id); else showToast(rv7Tx(lang)('shNone')); }).catch(() => showToast(rv7Tx(lang)('shNone')));
   };
-  useEffect(() => { const f = () => shareReelRef.current(); window.addEventListener('kr8:sharereel', f); return () => window.removeEventListener('kr8:sharereel', f); }, []);
+  useEffect(() => { const f = () => meReelShareRef.current(); window.addEventListener('kr8:sharereel', f); return () => window.removeEventListener('kr8:sharereel', f); }, []);
   // revamp 7 Dec: the old How it works / How to win sheets (old Ring numbers) open the new board's How to win section instead
   const rv7HowRef = useRef<() => void>(() => undefined);
   rv7HowRef.current = () => { railSet('board', v5Card ? v5Uid || null : null, 'how'); setSheet('ranking'); };
