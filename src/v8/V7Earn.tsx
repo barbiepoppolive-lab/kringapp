@@ -48,7 +48,8 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
           <li className="dim">{t('tkPzDay10')}</li>
           <li className="pay" id="tkPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</li>
           <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`, r.seat_min_rings || 50, mf)}</li>
-          <li className="dim">{t('tkH1', r.seat_min_rings || 50, mf)}</li>
+          <li className="dim">{t('tkH1', r.seat_min_rings || 50, mf, r.rv5.active_days || 3)}</li>
+          <li className="dim">{t('tkActLine', r.rv5.active_days || 3)}</li>
           <li>{t('tkPzNew', r.rising.slots, baht(r.rising.thb), r.rising.rings)}</li>
         </ul>
       ) : null}
@@ -62,7 +63,7 @@ export function HowCards(props: { lang: string; rules: V3Rules }) {
   const day = r.race.top_thb.length ? `${baht(r.race.top_thb[0])}/${r.race.top_thb.slice(1).map((x) => Math.round(x)).join('/')}` : '';
   const week = `${baht(wp[0] || 0)}→${baht(wp[wp.length - 1] || 0)}`;
   const cards: [string, React.ReactNode, string][] = [
-    ['1', <RingsMark key="r" />, t('tkH1', r.seat_min_rings || 50, v.min_friends || 4)],
+    ['1', <RingsMark key="r" />, t('tkH1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3)],
     ['2', IcPeople, t('tkH2', v.view, v.vheart, v.friend)],
     ['3', IcWin, t('tkH3', day, week)],
   ];

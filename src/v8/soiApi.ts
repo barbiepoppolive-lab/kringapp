@@ -50,7 +50,7 @@ export interface RaceRow { rank: number; member: RaceMember; points: number; mem
 export interface RaceToday { on: boolean; day: string; closes_at: string; final: boolean; rows: RaceRow[]; climber: { member: RaceMember; points: number; rings: number } | null;
   me: { rank: number; points: number; next_rank: number | null; to_next: number | null; rings: number; thb: number } | null }
 export interface SavedBalance { balance_thb: number; cashout_min_thb: number; can_cash_out: boolean; step_thb?: number; auto?: boolean; next_pay_thb?: number; history: { at: string; kind: string; day?: string; rank?: number; thb: number; prize_id?: string; status?: string }[] }
-export interface GateMe { rings_week: number; need: number; left: number; unlocked: boolean; pct: number; friends_week?: number; min_friends?: number }
+export interface GateMe { rings_week: number; need: number; left: number; unlocked: boolean; pct: number; friends_week?: number; min_friends?: number; friends_pending?: number; active_days?: number }
 export interface FairMe { day: string; counted: number; held: number; held_by: { pair_cap: number; same_phone: number; burst: number; no_face_check: number }; visitor_hearts: number; visitor_held: number; line_en: string; line_th: string }
 export interface VisitorMe { signed_in: boolean; member: boolean; visitor: boolean; line: boolean; questions_left_today: number; first_question_held: boolean }
 

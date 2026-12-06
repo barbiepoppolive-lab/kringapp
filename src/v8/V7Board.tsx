@@ -145,7 +145,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         needText: r.rank <= paidN ? missing(r.rings || 0, r.is_me ? myF : friends[r.user_id] ?? 0) : null }));
       for (const x of wr) x.needs = !!x.needText;
       const me = wr.find((x) => x.me) || null;
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me}
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><p className="rb7-one-sub">{t('tkActLine', rules.rv5.active_days || 3)}</p><ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}
         seatThb={wp5} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }

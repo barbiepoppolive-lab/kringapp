@@ -110,7 +110,7 @@ export interface V3Rules {
   /** round 9 (m317): reach quests, reach of the day, 3 friends in; on = false before m317 */
   reach: { on: boolean; r1: number; r5: number; n5: number; cap: number; top: number[]; friends3_n: number; friends3: number };
   /** round 10 (m318): reach points rank the boards; on = false before m318 */
-  rv5: { on: boolean; view: number; vheart: number; friend: number; min_friends: number };
+  rv5: { on: boolean; view: number; vheart: number; friend: number; min_friends: number; active_days: number };
 }
 /** m319 (round 13): the Sunday payout — floor(balance / step) * step once the balance is >= min; the rest stays saved */
 export function payoutSplit(balance: number | null | undefined, min = 100, step = 50): { pay: number; keep: number } {
@@ -133,7 +133,7 @@ export const V3_DEFAULTS: V3Rules = {
   weekly_prizes: [1200, 550, 400, 300, 200, 150, 100, 100], rising: { thb: 50, slots: 10, rings: 50 },
   seat_min_rings: 50, cashout_min_thb: 100,
   reach: { on: false, r1: 3, r5: 5, n5: 5, cap: 0, top: [10, 6, 3], friends3_n: 3, friends3: 30 },
-  rv5: { on: false, view: 1, vheart: 2, friend: 25, min_friends: 4 },
+  rv5: { on: false, view: 1, vheart: 2, friend: 25, min_friends: 4, active_days: 3 },
 };
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const nums = (v: unknown, d: number[]) => (Array.isArray(v) && v.length && v.every((x) => typeof x === 'number') ? (v as number[]) : d);
@@ -154,7 +154,7 @@ export function mergeRules(r: unknown): V3Rules {
     seat_min_rings: num(s.seat_min_rings, D.seat_min_rings), cashout_min_thb: num(s.cashout_min_thb, D.cashout_min_thb),
     reach: { ...pick('reach', { r1: D.reach.r1, r5: D.reach.r5, n5: D.reach.n5, cap: D.reach.cap, friends3_n: D.reach.friends3_n, friends3: D.reach.friends3 }),
       on: g('reach').on === true, top: nums(g('reach').top, D.reach.top) },
-    rv5: { ...pick('rv5', { view: D.rv5.view, vheart: D.rv5.vheart, friend: D.rv5.friend, min_friends: D.rv5.min_friends }), on: g('rv5').on === true },
+    rv5: { ...pick('rv5', { view: D.rv5.view, vheart: D.rv5.vheart, friend: D.rv5.friend, min_friends: D.rv5.min_friends, active_days: D.rv5.active_days }), on: g('rv5').on === true },
   };
 }
 
