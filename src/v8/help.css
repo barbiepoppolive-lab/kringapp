@@ -67,6 +67,3 @@
 .v8-app-root .hp-send { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--pink); display: grid; place-items: center; cursor: pointer; }
 .v8-app-root .hp-send svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .v8-app-root .hp-send:disabled { opacity: .55; }
-/* round 16: Hoo the owl avatar: round photo, no ring/border */
-.v8-app-root .hp-av.hoo { background: transparent; box-shadow: none; overflow: hidden; }
-.v8-app-root .hp-av.hoo .hp-hoo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }

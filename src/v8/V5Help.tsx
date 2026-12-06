@@ -10,12 +10,12 @@ import './help.css';
 
 /** helper UI copy: [Thai, English] */
 export const HELP_UI = {
-  rowMain: ['มีคำถาม? ถามน้องฮูก', 'Questions? Ask Hoo'],
+  rowMain: ['มีคำถาม? ถามผู้ช่วยกริ๊ง!', 'Questions? Ask Kring Helper'],
   instant: ['ตอบทันที', 'instant'],
-  title: ['น้องฮูก', 'Hoo'],   // round 16: the help bot is Hoo, the Kring owl
+  title: ['ผู้ช่วยกริ๊ง!', 'Kring Helper'],
   sub: ['ตอบทันที', 'replies instantly'],
   today: ['วันนี้', 'Today'],
-  greet: ['ฮูก ฮูก 🦉 น้องฮูกเอง มีอะไรให้ช่วยถามได้เลย', 'Hoo hoo 🦉 I’m Hoo, Kring’s owl. Ask me anything.'],
+  greet: ['สวัสดีครับ {0} 👋 ผมคือผู้ช่วยกริ๊ง! เลือกคำถามด้านล่าง หรือพิมพ์ถามได้เลยครับ', 'Hi {0} 👋 I’m Kring Helper. Pick a question below or type your own.'],
   anyTime: ['ถ้าคำตอบยังไม่ใช่ กด “คุยกับทีมงาน” ได้ทุกเมื่อครับ', 'Not the answer? Tap “Talk to the team” any time.'],
   fromFaq: ['คำตอบจากคำถามที่พบบ่อย', 'From the FAQ'],
   answered: ['ได้คำตอบแล้ว', 'Answered'],
@@ -44,19 +44,6 @@ function Bi({ k, th, en, thai, name = '', cls }: { k?: UiKey; th?: string; en?: 
     : <span className={`hp-bi ${cls || ''}`}><span lang="en">{e}</span></span>;
 }
 
-/** round 16: Hoo's greeting in the other four app languages (same tone); everything else in those modes stays as before */
-export const HOO_GREET: Record<string, string> = {
-  zh: '咕咕 🦉 我是 Kring 的猫头鹰 Hoo，有什么尽管问我。',
-  hi: 'हू हू 🦉 मैं Hoo हूँ, Kring का उल्लू। कुछ भी पूछिए।',
-  ja: 'ホーホー 🦉 Kringのフクロウ、Hooだよ。なんでも聞いてね。',
-  ko: '부엉부엉 🦉 Kring의 부엉이 Hoo예요. 뭐든 물어보세요.',
-};
-const HOO_BASE = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/');
-/** round 16: Hoo the Kring owl (founder-approved art), small and round, no border */
-export function HooAvatar() {
-  return <img className="hp-hoo" src={`${HOO_BASE}media/bot/hoo-owl-192.webp`} alt="" width={44} height={44} decoding="async" />;
-}
-
 export function RingsMark({ size = 30 }: { size?: number }) {
   return (
     <svg className="hp-rings" viewBox="0 0 40 24" width={size} aria-hidden="true">
@@ -72,7 +59,7 @@ export function HelpMeRow({ lang, onOpen }: { lang: string; onOpen: () => void }
   return (
     <button type="button" className="hp-row" id="meHelpRow" onClick={onOpen}
       aria-label={thai ? HELP_UI.rowMain[0] : HELP_UI.rowMain[1]}>
-      <span className="hp-av hoo" aria-hidden="true"><HooAvatar /></span>
+      <span className="hp-av" aria-hidden="true"><RingsMark /></span>
       <Bi k="rowMain" thai={thai} cls="grow" />
       <span className="hp-live" aria-hidden="true"><i>●</i> {thai ? <span className="th">{HELP_UI.instant[0]}</span> : HELP_UI.instant[1]}</span>
       <svg className="hp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" /></svg>
@@ -185,7 +172,7 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
         <button type="button" className="hp-back" id="helpBack" aria-label={thai ? HELP_UI.back[0] : HELP_UI.back[1]} onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
         </button>
-        <span className="hp-av hoo" aria-hidden="true"><HooAvatar /></span>
+        <span className="hp-av" aria-hidden="true"><RingsMark /></span>
         <span className="hp-who"><b>{thai ? HELP_UI.title[0] : HELP_UI.title[1]}</b><small><i>●</i> {thai ? <span className="th">{HELP_UI.sub[0]}</span> : HELP_UI.sub[1]}</small></span>
       </div>
       <div className="hp-body" ref={body} id="helpBody" aria-live="polite">
@@ -193,7 +180,7 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
         {msgs.map((m) => {
           if (m.kind === 'greet') return (
             <React.Fragment key={m.id}>
-              <div className="hp-bub bot" id="helpGreet">{!thai && HOO_GREET[lang] ? <span className="hp-bi"><span lang={lang}>{HOO_GREET[lang]}</span></span> : <Bi k="greet" name={name} thai={thai} />}</div>
+              <div className="hp-bub bot" id="helpGreet"><Bi k="greet" name={name} thai={thai} /></div>
               <Chips list={HELP_CHIPS.map((id) => faqById(id)!)} id="helpChips" />
               <div className="hp-bub bot sm"><Bi k="anyTime" thai={thai} /></div>
             </React.Fragment>
