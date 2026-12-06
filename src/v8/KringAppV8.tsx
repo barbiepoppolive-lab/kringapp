@@ -5413,7 +5413,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} v2={onb2.face ? { aws: fhAws } : null} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
         {/* revamp round 3: the Kring rings button opens the board from every main tab (on Me it sits above the eye) */}
         {rv7 && live && signedIn && v5Card && v5Uid && !sheet && !goPlayer && !adminView ? (
-          <button type="button" className={`kr7-ring${tab === 'me' ? ' up' : ''}${tab === 'feed' && feedMode === 'reels' ? ' top' : ''}`} id="kr7Ring" aria-label={lang === 'th' ? 'อันดับ' : 'Ranking'}
+          <button type="button" className={`kr7-ring${tab === 'me' ? ' up' : ''}${tab === 'feed' && feedMode === 'reels' ? ' top' : ''}`} id="kr7Ring" aria-label={rv7Tx(lang)('rankingH')}
             onClick={(e) => { const el = e.currentTarget; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); window.setTimeout(() => setSheet('ranking'), 200); }}>
             <span className="kr7-float"><Kr7Rings /></span><i className="kr7-shadow" aria-hidden="true" />
           </button>

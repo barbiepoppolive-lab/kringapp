@@ -5,6 +5,7 @@
  * Nothing leaves the phone: every non-same-origin fetch gets an empty answer.
  */
 import { mocks, UIDM, UIDV, demoLang } from './rvDemoData';
+import { rv7Tx } from './rv7Strings';
 
 const KEY = 'rvdemo_who';
 type Who = 'member' | 'visitor' | 'out';
@@ -85,8 +86,8 @@ export function rvDemoInstall(): void {
   // the view switch: one 28px dot top-left; a tap opens the three choices, a choice reloads (and the dot is all that shows again)
   const mount = () => {
     if (document.getElementById('rvDemoSw')) return;
-    const th = demoLang() === 'th';
-    const names: [Who, string][] = th ? [['member', 'สมาชิก'], ['visitor', 'ผู้เยี่ยมชม'], ['out', 'ออกจากระบบ']] : [['member', 'Member'], ['visitor', 'Visitor'], ['out', 'Signed out']];
+    const dt = rv7Tx(demoLang());   // round 6: the switch reads in all six app languages
+    const names: [Who, string][] = [['member', dt('dmMember')], ['visitor', dt('dmVisitor')], ['out', dt('dmOut')]];
     const d = document.createElement('div'); d.id = 'rvDemoSw';
     d.setAttribute('style', 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);left:8px;z-index:8000;display:flex;align-items:center;gap:2px;font:600 12px Inter,system-ui,sans-serif');
     const dot = document.createElement('button'); dot.type = 'button'; dot.setAttribute('aria-label', 'Demo view');

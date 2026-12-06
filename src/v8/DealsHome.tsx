@@ -8,6 +8,7 @@
  * the test site, marked "Sample", until m295 is applied; production hides those three tools until then.
  */
 import { useRv7 } from './revamp7';
+import { rv7Tx } from './rv7Strings';
 import { IconRail } from './IconRail';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import './dealsHome.css';
@@ -29,7 +30,6 @@ import { BUILT, defaultMode, loadCatalog, okProduct, priceTxt, walletOf, type Ca
 const TR7_LIFE = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /></svg>;
 const TR7_VISIT = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l18-7-5 13-4-5-4 2z" /><path d="M12 15l4-5" /></svg>;
 
-const fmtN = (x: string, n: number) => x.split('{0}').join(String(n));
 const U = {
   week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ' },
   kit: { en: 'Your trip kit', th: 'ชุดทริปของคุณ' }, ready: { en: 'ready', th: 'พร้อมแล้ว' }, of: { en: 'of', th: 'จาก' },
@@ -61,8 +61,6 @@ const U = {
   indoor: { en: 'Hazy today: indoor picks', th: 'ฝุ่นเยอะวันนี้: ที่เที่ยวในร่ม' },
   top: { en: 'Treasure', th: 'สมบัติ' },
   askLocal: { en: 'Ask a local', th: 'ถามคนท้องถิ่น' }, fairChip: { en: 'Fair price?', th: 'ราคาแฟร์ไหม?' },
-  fairChipS: { en: 'Locals check your quote', th: 'ให้คนไทยช่วยดูว่าราคาโอเคไหม' },
-  scamChipS: { en: '{0} scams members just reported', th: 'สมาชิกเพิ่งแจ้งกลโกง {0} เรื่อง' }, scamChipS0: { en: 'Tourist scams members report', th: 'กลโกงนักท่องเที่ยวที่สมาชิกแจ้ง' },
   recent: { en: 'Recent checks', th: 'เช็กล่าสุด' },
 } satisfies Record<string, Lt>;
 
@@ -92,6 +90,7 @@ const calUrl = (e: { title: Lt; where: Lt; start: string; end: string; src: stri
 export function DealsHome(props: DealsHomeProps) {
   const th = props.lang === 'th';
   const tx = (x: Lt) => (th ? x.th : x.en);
+  const r7 = rv7Tx(props.lang);   // round 6: the revamp lines here read in all six languages
   const L = th ? 'th' : undefined;
   const demo = kitDemo();
   const test = testHost();
@@ -441,7 +440,7 @@ export function DealsHome(props: DealsHomeProps) {
       {rv7 ? (
         /* revamp 7 Dec: the two sets as the round icon rail (the wallet grows from the tapped icon) */
         <IconRail id="trRail" cls="tr7" cur={mode} onPick={(m) => { trTap.current = true; setMode(m as TreasureMode); }}
-          items={[{ id: 'life', label: tx(U.life), icon: TR7_LIFE }, { id: 'visit', label: tx(U.visit), icon: TR7_VISIT }]} />
+          items={[{ id: 'life', label: r7('trLife'), icon: TR7_LIFE }, { id: 'visit', label: r7('trVisit'), icon: TR7_VISIT }]} />
       ) : (
       <div className="tr-seg" role="group" aria-label={th ? 'เลือกชุด' : 'Choose a set'}>
         <button type="button" aria-pressed={life} onClick={() => setMode('life')} lang={L}>{tx(U.life)}</button>
@@ -462,8 +461,8 @@ export function DealsHome(props: DealsHomeProps) {
           stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '', 'dates') : null}
         {!life ? chip('kit', null, th ? `ชุดทริป ${nDone}/${actionable.length}` : `Trip kit ${nDone}/${actionable.length}`) : null}
         {/* round 5 (Thai user test): under the switch each tool chip says what it does in a short second line */}
-        {toolsOn ? chip('price', <Ico d={I.cam} />, rv7 ? <span className="dh-cl"><b>{tx(U.fairChip)}</b><small>{tx(U.fairChipS)}</small></span> : tx(U.fairChip), rv7 ? 'two' : '') : null}
-        {toolsOn ? chip('scam', <Ico d={I.radar} />, rv7 ? <span className="dh-cl"><b>{tx(U.scam)}</b><small>{scamN ? fmtN(tx(U.scamChipS), scamN) : tx(U.scamChipS0)}</small></span>
+        {toolsOn ? chip('price', <Ico d={I.cam} />, rv7 ? <span className="dh-cl"><b>{r7('chFair')}</b><small>{r7('chFairS')}</small></span> : tx(U.fairChip), rv7 ? 'two' : '') : null}
+        {toolsOn ? chip('scam', <Ico d={I.radar} />, rv7 ? <span className="dh-cl"><b>{r7('chScam')}</b><small>{scamN ? r7('chScamS', scamN) : r7('chScamS0')}</small></span>
           : scamN ? `${tx(U.scam)} · ${scamN}` : tx(U.scam), rv7 ? 'two' : '') : null}
       </div>
 
