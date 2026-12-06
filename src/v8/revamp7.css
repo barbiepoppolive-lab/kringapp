@@ -604,3 +604,8 @@ html.rv7 .bv7-pc b, html.rv7 .bv7-pc small, html.rv7 .bv7-sub, html.rv7 .m7 .m7-
 /* round 6 contrast pass: small headings and the visitor line clear 4.5:1 on the new photos */
 html.rv7 .bv7-sb h4, html.rv7 .soi-rules h5 { color: #ffc2e1; }
 html.rv7 .soi-fine.top { color: rgba(255, 255, 255, .86); }
+/* round 7 (founder): Today's quests sits on a Bangkok photo like the other pages (sharp top, blurred, dimmed and tinted lower part); rows on the photo, no slab */
+html.rv7 .ds7-sh.qs7 { background: #0c0d16 url('./art/rv7/quests.webp') center top / cover no-repeat; max-height: 88vh; overflow-y: auto; }
+html.rv7 .ds7-sh.qs7 :is(h3, .qs7-t b, .qs7-sum, .qs7-rw) { text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .6); }
+html.rv7 .ds7-sh.qs7 .qs7-t small { color: rgba(255, 255, 255, .82); text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
+html.rv7 .ds7-sh.qs7 .qs7-sub button { background: rgba(10, 10, 18, .55); }
