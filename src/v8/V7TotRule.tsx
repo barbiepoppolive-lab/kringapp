@@ -4,9 +4,9 @@ import { createPortal } from 'react-dom';
 
 const TX = {
   en: { line: 'One vote a day · meet who picked the same', h: 'How This or That works',
-    rows: ['One vote a day. The result shows right after you vote.', 'Your twins are people who picked the same as you.', 'Say hi to a twin in a private chat. Faces show once you both reply.', 'Your vote fills one Daily set dot. All three dots give +5 Rings.'], close: 'Close', info: 'How it works' },
+    rows: ['One vote a day. The result shows right after you vote.', 'Your twins are people who picked the same as you.', 'Say hi to a twin in a private chat. When you and your twin each send 5 messages, you see each other’s face and name.', 'Your vote fills one Daily set dot. All three dots give +5 Rings.'], close: 'Close', info: 'How it works' },
   th: { line: 'โหวตวันละครั้ง · เจอคนที่เลือกเหมือนคุณ', h: 'This or That เล่นยังไง',
-    rows: ['โหวตได้วันละครั้ง เห็นผลทันทีหลังโหวต', 'แฝดของคุณคือคนที่เลือกเหมือนคุณ', 'ทักแฝดในแชตส่วนตัว เห็นหน้ากันเมื่อทั้งคู่ตอบกลับ', 'การโหวตนับเป็นหนึ่งจุดในภารกิจรายวัน ครบสามจุดรับ +5 ริง'], close: 'ปิด', info: 'วิธีเล่น' },
+    rows: ['โหวตได้วันละครั้ง เห็นผลทันทีหลังโหวต', 'แฝดของคุณคือคนที่เลือกเหมือนคุณ', 'ทักแฝดในแชตส่วนตัว เมื่อคุณกับแฝดคุยครบคนละ 5 ข้อความ จะเห็นหน้าและชื่อกัน', 'การโหวตนับเป็นหนึ่งจุดในภารกิจรายวัน ครบสามจุดรับ +5 ริง'], close: 'ปิด', info: 'วิธีเล่น' },
 };
 
 export function V7TotRule(props: { lang: string }) {
