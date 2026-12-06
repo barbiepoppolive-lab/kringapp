@@ -98,7 +98,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
             ) : <span className="rb7-ph sil"><Sil /><i>{r}</i></span>}
             <b className="rb7-pn">{x ? (x.me ? t('you') : x.name) : r === 1 ? t('bdYourSpot') : '—'}</b>
             {x ? stats(x) : null}
-            {thb ? <em className="rb7-pz">{baht(thb)}</em> : null}
+            {x && x.needs ? needs(x) : thb ? <em className="rb7-pz">{baht(thb)}</em> : null}
           </div>
         ); })}
       </div>

@@ -67,3 +67,11 @@
 .v8-app-root .hp-send { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--pink); display: grid; place-items: center; cursor: pointer; }
 .v8-app-root .hp-send svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .v8-app-root .hp-send:disabled { opacity: .55; }
+/* round 18: Kaew & Mango, the help parrots: round photos, no borders */
+.v8-app-root .hp-av.duo { background: transparent; box-shadow: none; width: 52px; position: relative; display: block; }
+.v8-app-root .hp-av.duo .hp-pav { position: absolute; top: 6px; width: 30px; height: 30px; }
+.v8-app-root .hp-av.duo .hp-pav:first-child { left: 0; } .v8-app-root .hp-av.duo .hp-pav:last-child { left: 20px; }
+.v8-app-root .hp-pav { border-radius: 50%; object-fit: cover; display: block; flex: none; }
+.v8-app-root .hp-said { display: flex; align-items: center; gap: 6px; margin: 8px 0 3px; font-size: 12px; color: rgba(255, 255, 255, .78); }
+.v8-app-root .hp-said b { font-weight: 800; }
+.v8-app-root .hp-said[data-parrot="kaew"] b { color: #ff9fd0; } .v8-app-root .hp-said[data-parrot="mango"] b { color: #9fa6ff; }

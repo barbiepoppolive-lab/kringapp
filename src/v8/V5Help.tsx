@@ -7,12 +7,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FAQ_GO, FAQ_GO_LABEL, HELP_CHIPS, HELP_EMAIL, HELP_TEAM_PROMISE, faqAnswer, faqById, matchHelp, type FaqGo, type HelpFaq } from './helpFaq';
 import './help.css';
+import { luckToday } from './soiApi';
 
 /** helper UI copy: [Thai, English] */
 export const HELP_UI = {
-  rowMain: ['มีคำถาม? ถามผู้ช่วยกริ๊ง!', 'Questions? Ask Kring Helper'],
+  rowMain: ['มีคำถาม? ถามน้องแก้วกับมะม่วง', 'Questions? Ask Kaew & Mango'],
   instant: ['ตอบทันที', 'instant'],
-  title: ['ผู้ช่วยกริ๊ง!', 'Kring Helper'],
+  title: ['น้องแก้ว & มะม่วง', 'Kaew & Mango'],   // round 18: the help bots are two ringneck parrots
   sub: ['ตอบทันที', 'replies instantly'],
   today: ['วันนี้', 'Today'],
   greet: ['สวัสดีครับ {0} 👋 ผมคือผู้ช่วยกริ๊ง! เลือกคำถามด้านล่าง หรือพิมพ์ถามได้เลยครับ', 'Hi {0} 👋 I’m Kring Helper. Pick a question below or type your own.'],
@@ -44,6 +45,60 @@ function Bi({ k, th, en, thai, name = '', cls }: { k?: UiKey; th?: string; en?: 
     : <span className={`hp-bi ${cls || ''}`}><span lang="en">{e}</span></span>;
 }
 
+/* ---------- round 18 (founder-approved): Kaew (girl, pink ring: app, people, places) & Mango (boy, blue ring, bow tie: Rings, points, prizes) ---------- */
+export type Parrot = 'kaew' | 'mango';
+const PB = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/') + 'media/bot/';
+export const PARROT: Record<Parrot, { img: string; th: string; en: string }> = {
+  kaew: { img: PB + 'kaew-192.webp', th: 'น้องแก้ว', en: 'Kaew' },
+  mango: { img: PB + 'mango-192.webp', th: 'มะม่วง', en: 'Mango' },
+};
+/** topic routing: Rings / points / prizes / payouts / codes → Mango, everything else → Kaew */
+export const parrotFor = (f: { id: string; cat?: string } | null | undefined): Parrot =>
+  f && (f.cat === 'rings' || f.cat === 'codes' || /ring|point|prize|payout|cash|board|rank|race|win|code|reward/i.test(f.id)) ? 'mango' : 'kaew';
+const pName = (p: Parrot, lang: string) => (lang === 'th' ? PARROT[p].th : PARROT[p].en);
+export function ParrotAv({ p, size = 26 }: { p: Parrot; size?: number }) {
+  return <img className="hp-pav" src={PARROT[p].img} alt="" width={size} height={size} decoding="async" />;
+}
+/** daily greeting (rotates; v0 names today's lucky colour when the luck card answers). {0} = colour */
+const GREET: Record<string, [string, string, string]> = {
+  th: ['สวัสดีค่ะ แก้วเองค่ะ 💗 วันนี้สีมงคลคือสี{0}นะคะ มีอะไรให้ช่วยถามแก้วกับมะม่วงได้เลย', 'แก้วว~ 💗 แก้วกับมะม่วงอยู่ตรงนี้แล้วค่ะ อยากรู้อะไรถามมาได้เลยนะคะ', 'แควก! 🦜 มะม่วงเองครับ เรื่องริง แต้ม รางวัล ถามมะม่วงได้เลย เรื่องอื่นถามแก้วนะ'],
+  en: ['Hi, it’s Kaew 💗 Today’s lucky colour is {0}. Ask Kaew and Mango anything!', 'Kaew here~ 💗 Mango and I are right here. Ask us anything!', 'Squawk! 🦜 Mango here. Rings, points, prizes: ask me. Everything else: ask Kaew!'],
+  zh: ['你好，我是小绿鹦鹉 Kaew 💗 今天的幸运色是{0}哦，有问题尽管问 Kaew 和 Mango！', 'Kaew 来啦~ 💗 我和 Mango 都在，想问什么都可以哦！', '嘎！🦜 我是 Mango。Ring、积分、奖品问我，其他的问 Kaew！'],
+  hi: ['नमस्ते, मैं Kaew हूँ 💗 आज का लकी रंग {0} है। Kaew और Mango से कुछ भी पूछिए!', 'Kaew यहाँ है~ 💗 मैं और Mango यहीं हैं। कुछ भी पूछिए!', 'क्वाक! 🦜 मैं Mango हूँ। Rings, पॉइंट, इनाम मुझसे पूछिए, बाकी सब Kaew से!'],
+  ja: ['こんにちは、Kaewです 💗 今日のラッキーカラーは{0}だよ。KaewとMangoになんでも聞いてね！', 'Kaewだよ~ 💗 Mangoと一緒にここにいるよ。なんでも聞いてね！', 'クワッ！🦜 Mangoだよ。Ring・ポイント・賞品はぼくに、それ以外はKaewに聞いてね！'],
+  ko: ['안녕하세요, Kaew예요 💗 오늘의 행운 색은 {0}이에요. Kaew랑 Mango에게 뭐든 물어보세요!', 'Kaew 왔어요~ 💗 Mango랑 같이 여기 있어요. 뭐든 물어보세요!', '꽉! 🦜 Mango예요. 링, 점수, 상품은 저한테, 나머지는 Kaew한테 물어보세요!'],
+};
+const COLOUR: Record<string, Record<string, string>> = {
+  en: { red: 'red', yellow: 'yellow', pink: 'pink', green: 'green', orange: 'orange', blue: 'blue', purple: 'purple' },
+  zh: { red: '红色', yellow: '黄色', pink: '粉色', green: '绿色', orange: '橙色', blue: '蓝色', purple: '紫色' },
+  hi: { red: 'लाल', yellow: 'पीला', pink: 'गुलाबी', green: 'हरा', orange: 'नारंगी', blue: 'नीला', purple: 'बैंगनी' },
+  ja: { red: '赤', yellow: '黄色', pink: 'ピンク', green: '緑', orange: 'オレンジ', blue: '青', purple: '紫' },
+  ko: { red: '빨강', yellow: '노랑', pink: '분홍', green: '초록', orange: '주황', blue: '파랑', purple: '보라' },
+};
+export function parrotGreeting(lang: string, day: string, colour?: { en?: string | null; th?: string | null } | null): { p: Parrot; text: string } {
+  const L = GREET[lang] ? lang : 'en';
+  const n = Number(day.replace(/\D/g, '').slice(-3)) || 0;
+  const cName = colour ? (L === 'th' ? colour.th : COLOUR[L]?.[String(colour.en || '').toLowerCase()]) : null;
+  let i = n % 3; if (i === 0 && !cName) i = 1;
+  return { p: i === 2 ? 'mango' : 'kaew', text: GREET[L][i].replace('{0}', cName || '') };
+}
+/** the other parrot's short playful line after a KB answer (~30%, never on face-check / account / dispute answers) */
+const QUIP: Record<string, Record<Parrot, string[]>> = {
+  th: { kaew: ['แก้วว~ มะม่วงเป๊ะตัวเลขเสมอเลยค่ะ 💗', 'ถามแก้วเรื่องคาเฟ่ในซอยได้ด้วยนะคะ 💗', 'สู้ ๆ นะคะ แก้วเชียร์อยู่ 💗'], mango: ['แควก! 🦜 เก็บริงต่อเลยครับ', 'มะม่วงขอเสริม: แต้มขึ้นทันทีที่เพื่อนเปิดลิงก์ครับ 🦜', 'แควก! ตัวเลขชอบคนขยันครับ 🦜'] },
+  en: { kaew: ['Kaew~ Mango never misses a number 💗', 'Ask me about cafés down the soi too 💗', 'You’ve got this, Kaew’s cheering 💗'], mango: ['Squawk! 🦜 Keep those Rings coming.', 'Mango adds: points land the moment a friend opens your link 🦜', 'Squawk! Numbers love busy people 🦜'] },
+  zh: { kaew: ['Kaew~ Mango 算数从不出错 💗', '巷子里的咖啡馆也可以问我哦 💗'], mango: ['嘎！🦜 继续攒 Ring 吧！', '嘎！朋友一打开链接积分就到账 🦜'] },
+  hi: { kaew: ['Kaew~ Mango कभी नंबर नहीं भूलता 💗', 'सोई के कैफ़े के बारे में भी पूछिए 💗'], mango: ['क्वाक! 🦜 Rings जुटाते रहिए!', 'क्वाक! दोस्त लिंक खोले, पॉइंट तुरंत 🦜'] },
+  ja: { kaew: ['Kaew~ Mangoは数字に強いの 💗', 'ソイのカフェのことも聞いてね 💗'], mango: ['クワッ！🦜 Ringどんどん集めよう！', 'クワッ！友だちがリンクを開いたらすぐポイント 🦜'] },
+  ko: { kaew: ['Kaew~ Mango는 숫자를 절대 안 틀려요 💗', '골목 카페도 물어보세요 💗'], mango: ['꽉! 🦜 링 계속 모아요!', '꽉! 친구가 링크 열면 바로 점수 🦜'] },
+};
+export function parrotQuip(lang: string, answeredBy: Parrot, seed: number, f: { id: string; cat?: string }): { p: Parrot; text: string } | null {
+  if (f.cat === 'safe' || f.cat === 'acct' || /face|ban|dupe|dispute|cancel|held|refund|report|lost|stolen/i.test(f.id)) return null;
+  if (((seed * 7919) % 10) >= 3) return null;
+  const other: Parrot = answeredBy === 'mango' ? 'kaew' : 'mango';
+  const list = (QUIP[lang] || QUIP.en)[other];
+  return { p: other, text: list[seed % list.length] };
+}
+
 export function RingsMark({ size = 30 }: { size?: number }) {
   return (
     <svg className="hp-rings" viewBox="0 0 40 24" width={size} aria-hidden="true">
@@ -59,7 +114,7 @@ export function HelpMeRow({ lang, onOpen }: { lang: string; onOpen: () => void }
   return (
     <button type="button" className="hp-row" id="meHelpRow" onClick={onOpen}
       aria-label={thai ? HELP_UI.rowMain[0] : HELP_UI.rowMain[1]}>
-      <span className="hp-av" aria-hidden="true"><RingsMark /></span>
+      <span className="hp-av duo" aria-hidden="true"><ParrotAv p="mango" size={30} /><ParrotAv p="kaew" size={30} /></span>
       <Bi k="rowMain" thai={thai} cls="grow" />
       <span className="hp-live" aria-hidden="true"><i>●</i> {thai ? <span className="th">{HELP_UI.instant[0]}</span> : HELP_UI.instant[1]}</span>
       <svg className="hp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" /></svg>
@@ -91,6 +146,7 @@ export interface HelpSheetProps {
 
 export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRules, onGo }: HelpSheetProps) {
   const thai = lang === 'th';
+  void name;   // round 18: the parrots greet without the name (the daily line names the lucky colour)
   const [fetched, setFetched] = useState<Record<string, number> | null>(null);
   useEffect(() => {
     if (rules || !loadRules) return undefined;
@@ -100,6 +156,11 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
   }, [rules, loadRules]);
   const liveRules = rules || fetched;
   const [msgs, setMsgs] = useState<Msg[]>([{ id: 0, kind: 'greet' }]);
+  const [luck, setLuck] = useState<{ day: string; en: string; th: string } | null>(null);   // round 18: today's lucky colour for the greeting
+  useEffect(() => { let dead = false; void luckToday().then((l) => { if (!dead && l && l.colour) setLuck({ day: l.day, en: l.colour, th: l.colour_th }); }).catch(() => undefined); return () => { dead = true; }; }, []);
+  const today = luck?.day || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const greet = parrotGreeting(lang, today, luck);
+  const Said = ({ p }: { p: Parrot }) => <div className="hp-said" data-parrot={p}><ParrotAv p={p} size={22} /><b>{pName(p, lang)}</b></div>;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const idRef = useRef(1);
@@ -172,7 +233,7 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
         <button type="button" className="hp-back" id="helpBack" aria-label={thai ? HELP_UI.back[0] : HELP_UI.back[1]} onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
         </button>
-        <span className="hp-av" aria-hidden="true"><RingsMark /></span>
+        <span className="hp-av duo" aria-hidden="true"><ParrotAv p="mango" size={30} /><ParrotAv p="kaew" size={30} /></span>
         <span className="hp-who"><b>{thai ? HELP_UI.title[0] : HELP_UI.title[1]}</b><small><i>●</i> {thai ? <span className="th">{HELP_UI.sub[0]}</span> : HELP_UI.sub[1]}</small></span>
       </div>
       <div className="hp-body" ref={body} id="helpBody" aria-live="polite">
@@ -180,7 +241,8 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
         {msgs.map((m) => {
           if (m.kind === 'greet') return (
             <React.Fragment key={m.id}>
-              <div className="hp-bub bot" id="helpGreet"><Bi k="greet" name={name} thai={thai} /></div>
+              <Said p={greet.p} />
+              <div className="hp-bub bot" id="helpGreet" data-parrot={greet.p}><span className="hp-bi"><span lang={lang}>{greet.text}</span></span></div>
               <Chips list={HELP_CHIPS.map((id) => faqById(id)!)} id="helpChips" />
               <div className="hp-bub bot sm"><Bi k="anyTime" thai={thai} /></div>
             </React.Fragment>
@@ -189,6 +251,7 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
           if (m.kind === 'bot') return <div key={m.id} className="hp-bub bot sm"><Bi k={m.ui} thai={thai} /></div>;
           if (m.kind === 'unsure') return (
             <React.Fragment key={m.id}>
+              <Said p="kaew" />
               <div className="hp-bub bot" data-unsure="1"><Bi k="notSure" thai={thai} /></div>
               {m === lastBot ? <>
                 <p className="hp-also"><Bi k="similar" thai={thai} /></p>
@@ -198,9 +261,11 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
             </React.Fragment>
           );
           const f = m.faq;
+          const by = parrotFor(f); const quip = parrotQuip(lang, by, m.id, f);
           return (
             <React.Fragment key={m.id}>
-              <div className="hp-bub card" data-answer={f.id}>
+              <Said p={by} />
+              <div className="hp-bub card" data-answer={f.id} data-parrot={by}>
                 <span className="hp-tag">{thai ? HELP_UI.fromFaq[0] : HELP_UI.fromFaq[1]}</span>
                 <b className="hp-aq"><Bi th={f.qTh} en={f.qEn} thai={thai} /></b>
                 <p className="hp-ans"><Bi th={faqAnswer(f, true, liveRules)} en={faqAnswer(f, false, liveRules)} thai={thai} /></p>
@@ -217,6 +282,7 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
                   </button>
                 </div>
               </div>
+              {quip ? <><Said p={quip.p} /><div className="hp-bub bot sm" data-quip="1" data-parrot={quip.p}><span className="hp-bi"><span lang={lang}>{quip.text}</span></span></div></> : null}
               {m === lastBot ? <>
                 {m.similar.length ? <><p className="hp-also"><Bi k="similar" thai={thai} /></p><Chips list={m.similar} id="helpSimilar" /></> : null}
                 <TeamBtn faq={f} />
