@@ -98,3 +98,9 @@ export async function publicQuestions(): Promise<SoiQ[] | null> {
 /** round 8 (m316): can Kring reach me by phone push or LINE? null before m316 */
 export interface ReachMe { member: boolean; push: boolean; line: boolean; line_linked: boolean; male: boolean; need: boolean }
 export const reachMe = () => read<ReachMe>('kr8_reach_me');
+/** round 9 (m317): my real outside views today + the Reach of the day top 3; null before m317 / when off */
+export interface ReachToday { on: boolean; day: string; views: number; reach1: number; reach5: number; reach5_n: number; paid1: boolean; paid5: boolean;
+  top: { rk: number; name: string; photo: string | null; views: number; me: boolean; rings: number }[] }
+export const reachToday = () => read<ReachToday>('kr8_reach_today');
+/** round 9 (m317): this phone's site visit id belongs to a signed-in person (its visits never count as outside views) */
+export const vidMe = (vid: string) => read<null>('kr8_vid_me', { p_vid: vid });

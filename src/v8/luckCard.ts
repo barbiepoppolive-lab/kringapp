@@ -67,3 +67,24 @@ export async function luckStory(o: { day: string; colour: string; hex: string; f
     return await new Promise<Blob | null>((res) => c.toBlob((b) => res(b), 'image/png'));
   } catch { return null; }
 }
+
+/** round 9: the 9:16 "I won ฿X on Kring" story (1080×1920), same look as the lucky card; never member counts */
+export async function winStory(o: { title: string; sub: string; amount: string; brand: string; link: string }): Promise<Blob | null> {
+  try {
+    const W = 1080, H = 1920; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); if (!g) return null;
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0c18'); bg.addColorStop(1, '#170d22'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const x = 90, y = 420, w = W - 180, h = 1000;
+    const cg = g.createLinearGradient(x, y, x + w, y + h); cg.addColorStop(0, '#1b1c4a'); cg.addColorStop(.55, '#4b3fc4'); cg.addColorStop(1, '#c2479b');
+    g.fillStyle = cg; g.beginPath(); g.roundRect(x, y, w, h, 64); g.fill();
+    const F = 'Inter, "Noto Sans Thai", "Noto Sans", system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.lineWidth = 16; g.strokeStyle = '#8f8eff'; g.beginPath(); g.arc(W / 2 - 46, y + 190, 62, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#ff7ac0'; g.beginPath(); g.arc(W / 2 + 46, y + 190, 62, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#fff'; g.font = `800 210px ${F}`; g.fillText(o.amount, W / 2, y + 560);
+    g.font = `800 64px ${F}`; g.fillText(o.title, W / 2, y + 700);
+    if (o.sub) { g.fillStyle = 'rgba(255,255,255,.82)'; g.font = `600 48px ${F}`; g.fillText(o.sub, W / 2, y + 790); }
+    g.fillStyle = '#fff'; g.font = `800 64px ${F}`; g.fillText(o.brand, W / 2, 1660);
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 42px ${F}`; g.fillText(o.link.replace(/^https?:\/\//, '').replace(/[?#].*$/, ''), W / 2, 1730);
+    return await new Promise<Blob | null>((res) => c.toBlob((b) => res(b), 'image/png'));
+  } catch { return null; }
+}

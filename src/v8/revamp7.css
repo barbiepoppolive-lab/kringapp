@@ -688,3 +688,21 @@ html.rv7 .al7-box p { margin: 0 0 18px; color: rgba(255, 255, 255, .88); text-sh
 html.rv7 .al7-cta { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 52px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #6d6cff, #e25aa8); font-weight: 800; font-size: 16px; }
 html.rv7 .al7-later { all: unset; cursor: pointer; display: block; margin: 12px auto 0; padding: 8px 14px; color: rgba(255, 255, 255, .8); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { html.rv7 .al7-box { animation: none; } }
+/* round 9: reach quests at the top of Today's quests */
+html.rv7 .qs7-reach { margin: 4px 0 8px; }
+html.rv7 .qs7-reach h4 { margin: 8px 0 2px; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; color: #ffc2e1; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+/* round 9: Reach of the day strip on the board's Daily tab */
+html.rv7 .bv7-reach { margin: 4px 0 12px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(120deg, rgba(109, 108, 255, .22), rgba(226, 90, 168, .2)); }
+html.rv7 .bv7-rh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+html.rv7 .bv7-rh b { font-size: 14px; } html.rv7 .bv7-rh span { font-size: 12.5px; color: rgba(255, 255, 255, .85); }
+html.rv7 .bv7-rt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html.rv7 .bv7-rt > span { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0; }
+html.rv7 .bv7-rt .n { font-style: normal; font-size: 11px; font-weight: 800; color: #ffc2e1; }
+html.rv7 .bv7-rt b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.rv7 .bv7-rt small { font-size: 11.5px; color: rgba(255, 255, 255, .8); }
+html.rv7 .bv7-rt em { font-style: normal; font-size: 12px; }
+html.rv7 .bv7-rt .me b { color: #ffc2e1; }
+html.rv7 .bv7-rt .av7, html.rv7 .bv7-rt img { width: 40px; height: 40px; }
+html.rv7 .bv7-rempty { margin: 0; font-size: 13px; color: rgba(255, 255, 255, .85); }
+/* round 9: "Share my win" on a claimed prize */
+html.rv7 .kx-winshare { all: unset; cursor: pointer; display: block; margin: 8px auto 12px; padding: 10px 22px; border-radius: 999px; background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; font: 800 14.5px Inter, system-ui, sans-serif; text-align: center; position: relative; z-index: 2; }

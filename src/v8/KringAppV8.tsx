@@ -1,4 +1,7 @@
 import { ConnActivityRow, ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
+import { shareCard } from './rankStory';
+import { winStory } from './luckCard';
+import { vidMe as vidMeApi } from './soiApi';
 import { AlertsSheetHost } from './V7Alerts';
 import { visitorHeart as visitorHeartApi } from './soiApi';
 import { reelWatchedMs } from './V5ReelVideo';
@@ -1625,6 +1628,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     void kxMemberReels(v5Uid).then((m) => { const id = (m?.reels || []).find((r) => r.status === 'approved')?.id; if (id) void kxShareReelId(id); else showToast(rv7Tx(lang)('shNone')); }).catch(() => showToast(rv7Tx(lang)('shNone')));
   };
   useEffect(() => { const f = () => meReelShareRef.current(); window.addEventListener('kr8:sharereel', f); return () => window.removeEventListener('kr8:sharereel', f); }, []);
+  // round 9: reach quests → share my own Kring link (one tap, my ref)
+  const linkShareRef9 = useRef<() => void>(() => undefined);
+  linkShareRef9.current = () => { void shareNow(withRef(kxInviteLink(null), getMyRef()), rv7Tx(lang)('rcShareT')); };
+  useEffect(() => { const f = () => linkShareRef9.current(); window.addEventListener('kr8:sharelink', f); return () => window.removeEventListener('kr8:sharelink', f); }, []);
+  // round 9: "I won ฿X on Kring" 9:16 story (prize page) with my link; rank line for a weekly prize
+  const winShareRef9 = useRef<(d: { thb: number; rank: number | null }) => void>(() => undefined);
+  winShareRef9.current = (d) => {
+    const t9 = rv7Tx(lang); const link = withRef(kxInviteLink(null), getMyRef());
+    void winStory({ amount: `฿${Math.round(d.thb).toLocaleString('en-US')}`, title: t9('wnWon', Math.round(d.thb).toLocaleString('en-US')), sub: d.rank ? t9('wnRank', d.rank) : '', brand: 'Kring', link })
+      .then((blob) => shareCard(blob, { name: 'kring-win.png', caption: t9('wnWon', Math.round(d.thb).toLocaleString('en-US')), link,
+        copy: async (x) => { try { await navigator.clipboard.writeText(x); return true; } catch { return false; } }, toast: showToast, copied: t9('linkCopied') }));
+  };
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; if (d && typeof d.thb === 'number') winShareRef9.current(d); }; window.addEventListener('kr8:sharewin', f); return () => window.removeEventListener('kr8:sharewin', f); }, []);
   // revamp 7 Dec: the old How it works / How to win sheets (old Ring numbers) open the new board's How to win section instead
   const rv7HowRef = useRef<() => void>(() => undefined);
   rv7HowRef.current = () => { railSet('board', v5Card ? v5Uid || null : null, 'how'); setSheet('ranking'); };
@@ -1847,6 +1863,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setToastMsg(msg);
   };
   toastRef8.current = showToast;
+  // round 9 (m317): this phone's site visit id belongs to a signed-in person, so its later visits never count as "outside" views
+  useEffect(() => { if (!v5Uid) return; try { const vid = localStorage.getItem('kr_vid'); if (vid && /^[a-z0-9]{4,40}$/.test(vid)) void vidMeApi(vid); } catch { /* private mode */ } }, [v5Uid]);
 
   adminNoRef.current = () => showToast(L('Admin view · read-only'));
   /** 17 Nov admin view: on after the server says this sign-in is an admin (kr8_admin_view_ok); off for everyone else. */

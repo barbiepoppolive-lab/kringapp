@@ -350,6 +350,9 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
       {c && c.code ? (
         <>
           <div className="kx-cd-h">{props.fresh ? L('Claimed!') : L('Your code')}</div>
+          {/* round 9 (founder: outside growth): a 9:16 "I won ฿X on Kring" story with my own link */}
+          {rv7On() ? <button type="button" className="kx-winshare" id="kxWinShare" onClick={() => { try { window.dispatchEvent(new CustomEvent('kr8:sharewin', { detail: { thb: c.value ?? c.amount, rank: c.kind === 'weekly' ? c.rank : null } })); } catch { /* old browser */ } }}>
+            {rv7Tx(props.lang)('wnShare')}</button> : null}
           <div className={`kx-tix${isMulti(c.code) ? ' multi' : ''}`} id="kxTicket" data-brand={c.brand}>
             <div className="t1"><span className="gb" style={{ background: BRAND_BG[c.brand] }}>{BRAND_NAME[c.brand]}</span><small>{prizeTitle(L, Lf, props.lang, c, true).toLocaleUpperCase()}</small></div>
             <div className="amt">{baht(c.value ?? valueFor(c.brand, c.amount, tmPct(ringsRules(data?.rules))))}</div>

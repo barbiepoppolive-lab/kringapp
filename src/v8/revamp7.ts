@@ -107,6 +107,8 @@ export interface V3Rules {
   race: { member_heart_pts: number; visitor_heart_pts: number; visitor_cap_per_post_day: number; top_rings: number[]; climber_rings: number; top_thb: number[] };
   weekly_prizes: number[]; rising: { thb: number; slots: number; rings: number };
   seat_min_rings: number; cashout_min_thb: number;
+  /** round 9 (m317): reach quests, reach of the day, 3 friends in; on = false before m317 */
+  reach: { on: boolean; r1: number; r5: number; n5: number; cap: number; top: number[]; friends3_n: number; friends3: number };
 }
 export const V3_DEFAULTS: V3Rules = {
   on: false,
@@ -121,6 +123,7 @@ export const V3_DEFAULTS: V3Rules = {
   race: { member_heart_pts: 2, visitor_heart_pts: 1, visitor_cap_per_post_day: 30, top_rings: [10, 6, 3, 3, 3, 2, 2, 1, 1, 1], climber_rings: 5, top_thb: [60, 30, 20] },
   weekly_prizes: [1200, 550, 400, 300, 200, 150, 100, 100], rising: { thb: 50, slots: 10, rings: 50 },
   seat_min_rings: 50, cashout_min_thb: 100,
+  reach: { on: false, r1: 3, r5: 5, n5: 5, cap: 0, top: [10, 6, 3], friends3_n: 3, friends3: 30 },
 };
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const nums = (v: unknown, d: number[]) => (Array.isArray(v) && v.length && v.every((x) => typeof x === 'number') ? (v as number[]) : d);
@@ -139,6 +142,8 @@ export function mergeRules(r: unknown): V3Rules {
       top_rings: nums(g('race').top_rings, D.race.top_rings), top_thb: nums(g('race').top_thb, D.race.top_thb) },
     weekly_prizes: nums(s.weekly_prizes, D.weekly_prizes), rising: pick('rising', D.rising),
     seat_min_rings: num(s.seat_min_rings, D.seat_min_rings), cashout_min_thb: num(s.cashout_min_thb, D.cashout_min_thb),
+    reach: { ...pick('reach', { r1: D.reach.r1, r5: D.reach.r5, n5: D.reach.n5, cap: D.reach.cap, friends3_n: D.reach.friends3_n, friends3: D.reach.friends3 }),
+      on: g('reach').on === true, top: nums(g('reach').top, D.reach.top) },
   };
 }
 

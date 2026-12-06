@@ -72,6 +72,7 @@ export const RV7_ZH: Record<Rv7Key, string> = {
   luckMore: '更多运势', luckLess: '收起', luckNum: '幸运数字', luckSpot: '幸运地点', luckFaces: '今天晒了{0}色', luckFacesNone: '今天第一个晒{0}色吧', newCard: '{0} 小时 {1} 分后换新卡', linkCopied: '链接已复制', openMaps: '在地图中打开',
   hwVisitorOn: '每天最多 10 个，和链接打开合计', fs5on: 'Kring 外的人给你的爱心 +{0}（每天最多 {1} 个）', vhMe: '本周有 {0} 位 Kring 外的人给你的 Reels 点了爱心', vhMe1: '本周有 1 位 Kring 外的人给你的 Reels 点了爱心', vhShare: '分享',
   alH: '开启奖品和好友提醒', alSub: '排名上升或中奖时不错过', alBtn: '开启', alLine: '用 LINE 开启', alSheetPost: '想知道谁给它点了爱心吗？', alSheetPrize: '再中奖时第一时间知道', alSheetP: '一键开启。只提醒奖品、好友和你的排名。', alLater: '以后再说', alOn: '提醒已开启 ✓', alDenied: '浏览器设置里屏蔽了提醒', alErr: '没能开启，再试一次',
+  rcH: '让外面的人来看', rc1: '今天有 1 位 Kring 外的人来看', rc5: '今天有 {0} 次外部浏览', rcSub: '分享你的链接 · {0}/{1} 次浏览', rcShareT: '来 Kring 找我吧', rtH: '今日外部浏览榜', rtMe: '你：今天 {0} 次浏览', rtViews: '{0} 次浏览', rtEmpty: '今天还没有人 · 快分享链接', hwReach1: '今天第一次有 Kring 外的人来看', hwReach5: '一天内 {0} 次外部浏览', hwReachTop: '今日外部浏览榜前 3', hwFriends3: '本周 {0} 位好友加入', hwFriends3V: '好友完成人脸验证后', wnShare: '分享我的奖', wnWon: '我在 Kring 赢了 ฿{0}', wnRank: '我本周排第 {0} 名',
 };
 
 export const RV7_HI: Record<Rv7Key, string> = {
@@ -140,6 +141,7 @@ export const RV7_HI: Record<Rv7Key, string> = {
   luckMore: 'और लक', luckLess: 'कम दिखाएँ', luckNum: 'लकी नंबर', luckSpot: 'लकी जगह', luckFaces: 'आज अपनी {0} चीज़ पोस्ट की', luckFacesNone: 'आज सबसे पहले अपनी {0} चीज़ पोस्ट करें', newCard: '{0} घं {1} मि में नया कार्ड', linkCopied: 'लिंक कॉपी हो गया', openMaps: 'मैप में खोलें',
   hwVisitorOn: 'रोज़ 10 तक, लिंक खुलने के साथ मिलाकर', fs5on: 'Kring के बाहर के किसी व्यक्ति का दिल आपको देता है +{0} (रोज़ {1} तक)', vhMe: 'इस हफ़्ते Kring के बाहर के {0} लोगों ने आपकी Reels को दिल दिया', vhMe1: 'इस हफ़्ते Kring के बाहर के 1 व्यक्ति ने आपकी Reels को दिल दिया', vhShare: 'शेयर',
   alH: 'इनाम और दोस्तों के अलर्ट पाएँ', alSub: 'रैंक बढ़ने या जीतने पर कुछ न छूटे', alBtn: 'चालू करें', alLine: 'LINE से चालू करें', alSheetPost: 'जानना है कब कोई इसे दिल दे?', alSheetPrize: 'अगली जीत का पता तुरंत चले', alSheetP: 'एक टैप। सिर्फ़ इनाम, दोस्त और आपकी रैंक, बस।', alLater: 'अभी नहीं', alOn: 'अलर्ट चालू ✓', alDenied: 'ब्राउज़र सेटिंग्स में अलर्ट बंद हैं', alErr: 'चालू नहीं हुआ। फिर कोशिश करें',
+  rcH: 'बाहर वालों को लाएँ', rc1: 'आज Kring के बाहर से 1 व्यू', rc5: 'आज बाहर से {0} व्यू', rcSub: 'अपना लिंक शेयर करें · {0}/{1} व्यू', rcShareT: 'Kring पर मुझसे मिलो', rtH: 'आज की पहुँच', rtMe: 'आप: आज {0} व्यू', rtViews: '{0} व्यू', rtEmpty: 'आज अभी कोई नहीं · लिंक शेयर करें', hwReach1: 'आज Kring के बाहर से पहला व्यू', hwReach5: 'एक दिन में बाहर से {0} व्यू', hwReachTop: 'आज की पहुँच, टॉप 3', hwFriends3: 'इस हफ़्ते {0} दोस्त जुड़े', hwFriends3V: 'उनके फ़ेस चेक के बाद', wnShare: 'अपनी जीत शेयर करें', wnWon: 'मैंने Kring पर ฿{0} जीते', wnRank: 'इस हफ़्ते मेरा रैंक #{0}',
 };
 
 export const RV7_JA: Record<Rv7Key, string> = {
@@ -208,6 +210,7 @@ export const RV7_JA: Record<Rv7Key, string> = {
   luckMore: 'もっと見る', luckLess: '閉じる', luckNum: 'ラッキーナンバー', luckSpot: 'ラッキースポット', luckFaces: '今日の「{0}」を投稿済み', luckFacesNone: '今日の「{0}」を一番に投稿しよう', newCard: '新しいカードまで {0}時間{1}分', linkCopied: 'リンクをコピーしました', openMaps: 'マップで開く',
   hwVisitorOn: 'リンクを開いた分と合わせて1日10まで', fs5on: 'Kringの外の人からのハートで +{0}（1日{1}まで）', vhMe: '今週、Kringの外の{0}人があなたのReelsにハート', vhMe1: '今週、Kringの外の1人があなたのReelsにハート', vhShare: 'シェア',
   alH: '賞品と友だちの通知をオン', alSub: '順位アップや当選を見逃さない', alBtn: 'オンにする', alLine: 'LINEでオンにする', alSheetPost: 'ハートが付いたら知りたい？', alSheetPrize: '次に当たった瞬間にわかる', alSheetP: 'ワンタップ。賞品・友だち・順位だけをお知らせ。', alLater: 'あとで', alOn: '通知オン ✓', alDenied: 'ブラウザの設定で通知がブロックされています', alErr: 'オンにできませんでした。もう一度', 
+  rcH: '外の人を呼ぼう', rc1: '今日Kringの外から1ビュー', rc5: '今日外から{0}ビュー', rcSub: 'リンクをシェア · {0}/{1}ビュー', rcShareT: 'Kringで会おう', rtH: '今日のリーチ', rtMe: 'あなた：今日{0}ビュー', rtViews: '{0}ビュー', rtEmpty: '今日はまだ誰も · リンクをシェアしよう', hwReach1: '今日Kringの外から最初のビュー', hwReach5: '1日に外から{0}ビュー', hwReachTop: '今日のリーチ トップ3', hwFriends3: '今週友だち{0}人が参加', hwFriends3V: '友だちの顔チェック後', wnShare: '当選をシェア', wnWon: 'Kringで฿{0}当たった', wnRank: '今週{0}位でした',
 };
 
 export const RV7_KO: Record<Rv7Key, string> = {
@@ -276,4 +279,5 @@ export const RV7_KO: Record<Rv7Key, string> = {
   luckMore: '행운 더 보기', luckLess: '접기', luckNum: '행운의 숫자', luckSpot: '행운의 장소', luckFaces: '오늘 {0} 포스트 완료', luckFacesNone: '오늘 첫 번째로 {0} 포스트하기', newCard: '새 카드까지 {0}시간 {1}분', linkCopied: '링크 복사됨', openMaps: '지도에서 열기',
   hwVisitorOn: '링크 열기와 합쳐 하루 10개까지', fs5on: 'Kring 밖 사람의 하트는 +{0} (하루 {1}개까지)', vhMe: '이번 주 Kring 밖 {0}명이 내 Reels에 하트를 눌렀어요', vhMe1: '이번 주 Kring 밖 1명이 내 Reels에 하트를 눌렀어요', vhShare: '공유',
   alH: '상품·친구 알림 받기', alSub: '순위가 오르거나 당첨될 때 놓치지 마세요', alBtn: '켜기', alLine: 'LINE으로 켜기', alSheetPost: '누가 하트를 누르면 알고 싶나요?', alSheetPrize: '다음 당첨을 바로 알 수 있어요', alSheetP: '한 번 탭. 상품, 친구, 내 순위만 알려 드려요.', alLater: '나중에', alOn: '알림 켜짐 ✓', alDenied: '브라우저 설정에서 알림이 막혀 있어요', alErr: '켜지 못했어요. 다시 해 볼까요',
+  rcH: '밖의 사람 데려오기', rc1: '오늘 Kring 밖에서 조회 1회', rc5: '오늘 밖에서 조회 {0}회', rcSub: '내 링크 공유 · 조회 {0}/{1}', rcShareT: 'Kring에서 만나요', rtH: '오늘의 도달', rtMe: '나: 오늘 조회 {0}회', rtViews: '조회 {0}회', rtEmpty: '오늘은 아직 아무도 없어요 · 링크를 공유해요', hwReach1: '오늘 Kring 밖에서 첫 조회', hwReach5: '하루에 밖에서 조회 {0}회', hwReachTop: '오늘의 도달 톱 3', hwFriends3: '이번 주 친구 {0}명 가입', hwFriends3V: '친구 얼굴 인증 후', wnShare: '당첨 공유하기', wnWon: 'Kring에서 ฿{0} 받았어요', wnRank: '이번 주 {0}위 했어요',
 };

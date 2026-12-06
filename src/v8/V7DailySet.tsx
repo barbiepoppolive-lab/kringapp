@@ -14,6 +14,8 @@ import { useTasks, tasksRefresh } from './V5Tasks';
 /** the app opens Feed → Soi on this event (detail = 'luck' | 'thread' | 'qs' | 'post') */
 export const openSoi = (s: 'luck' | 'thread' | 'qs' | 'post') => { try { window.dispatchEvent(new CustomEvent('kr8:soi', { detail: s })); } catch { /* old browser */ } };
 /** round 4: the other quest actions (the app listens: reel / photo / ask / invite) */
+/** round 9: share my own Kring link (the app opens its share sheet with my ref) */
+export const shareMyLink = () => { try { window.dispatchEvent(new Event('kr8:sharelink')); } catch { /* old browser */ } };
 export const openQuest = (k: 'reel' | 'photo' | 'ask' | 'invite') => { try { window.dispatchEvent(new CustomEvent('kr8:quest', { detail: k })); } catch { /* old browser */ } };
 
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((x, v, i) => x.split(`{${i}}`).join(String(v)), s);
@@ -23,6 +25,7 @@ const S = (d: React.ReactNode) => <svg viewBox="0 0 24 24" aria-hidden="true">{d
 const IcReel = S(<><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M10 9l5 3-5 3z" /></>);
 const IcPhoto = S(<><rect x="4" y="6" width="16" height="13" rx="2.5" /><circle cx="12" cy="12.5" r="3.2" /><path d="M9 6l1.2-2h3.6L15 6" /></>);
 const IcInvite = S(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6" /></>);
+const IcEye = S(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>);
 const IcFire = S(<path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.1 2-5.2 3.6-7 .4 1.7 1.4 2.7 2.4 3.1C11 7 12.5 4.6 15 3c-.3 2.7.8 4.6 2.2 6.2C18.4 10.6 19 12.2 19 14.4 19 18.2 15.9 21 12 21z" />);
 
 function Ring({ done, of }: { done: number; of: number }) {
@@ -45,7 +48,8 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   const [rules, setRules] = useState<V3Rules>(() => mergeRules(null));
   const [voting, setVoting] = useState(false);
   const { data: tasks } = useTasks();
-  const load = () => { void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
+  const [reach, setReach] = useState<A.ReachToday | null>(null);
+  const load = () => { void A.reachToday().then(setReach); void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
   useEffect(() => { load(); void tasksRefresh(); }, []);
   const go = (fn: () => void) => { props.onClose(); fn(); };
   if (voting) return <>{props.vote(() => { setVoting(false); load(); })}</>;
@@ -59,6 +63,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   const pct = Math.round((earned * 100) / Math.max(1, earned + possible));
   // round 6 (Thai user test): Go is a quiet ghost pill; only the first unfinished quest gets the filled Go; finished rows show ✓ only
   let primaryUsed = false;
+  const takePri = () => { if (primaryUsed) return ''; primaryUsed = true; return ' pri'; };
   const row = (k: string, ic: React.ReactNode, name: string, sub: string, reward: React.ReactNode, done: boolean, onGo?: () => void) => {
     const primary = !done && !!onGo && !primaryUsed; if (primary) primaryUsed = true;
     return (
@@ -78,6 +83,20 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
           <>
             <p className="qs7-sum"><span><span className="rg7"><RingsMark />{t('qsEarned', earned)}</span> · {t('qsMore', possible)}</span></p>
             <div className="qs7-bar" aria-hidden="true"><b style={{ width: `${pct}%` }} /></div>
+            {/* round 9 (founder: outside growth): reach quests first — real views of my link from outside Kring, live progress, one Share */}
+            {reach?.on ? (
+              <div className="qs7-reach" id="qsReach">
+                <h4>{t('rcH')}</h4>
+                {[{ k: 'r1', name: t('rc1'), n: 1, rw: reach.reach1, done: reach.paid1 }, { k: 'r5', name: t('rc5', reach.reach5_n), n: reach.reach5_n, rw: reach.reach5, done: reach.paid5 }].map((x) => (
+                  <div className={`qs7-row${x.done ? ' done' : ''}`} data-q={x.k} key={x.k}>
+                    <i className="qs7-ic">{x.done ? <span className="qs7-ok">✓</span> : IcEye}</i>
+                    <span className="qs7-t"><b>{x.name}</b>{x.done ? null : <small>{t('rcSub', Math.min(reach.views, x.n), x.n)}</small>}</span>
+                    <span className="qs7-rw"><RingsN n={x.rw} /></span>
+                    {x.done ? null : <button type="button" className={`qs7-go${takePri()}`} onClick={() => go(shareMyLink)}>{t('share')}</button>}
+                  </div>
+                ))}
+              </div>
+            ) : null}
             {/* the Daily set bundle */}
             <div className={`qs7-set${d?.paid ? ' done' : ''}`} id="qsSet">
               <Ring done={setDone} of={3} />

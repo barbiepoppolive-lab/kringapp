@@ -52,6 +52,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [fair, setFair] = useState<A.FairMe | null | undefined>(undefined);
   const [now, setNow] = useState(Date.now());
   const [shareOpen, setShareOpen] = useState(false);
+  const [reach, setReach] = useState<A.ReachToday | null>(null);   // round 9: Reach of the day
   const phv = useBoardPhotosVer();
   useEffect(() => {
     let dead = false;
@@ -59,6 +60,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     void A.raceToday().then((r) => { if (!dead) setRace(r); });
     void A.gateMe().then((g) => { if (!dead) setGate(g); });
     void A.fairMe().then((f) => { if (!dead) setFair(f); });
+    void A.reachToday().then((r) => { if (!dead) setReach(r); });
     kxRankingLite('all').then((d) => { if (dead) return; setWeek(d); kxBoardSave(props.myId, d); void ensureBoardPhotos(d.rows); }).catch(() => { if (!dead) setWeek((w) => w || null); });
     const tk = window.setInterval(() => setNow(Date.now()), 1000);
     return () => { dead = true; window.clearInterval(tk); };
@@ -94,11 +96,30 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     [t('hwStreak'), `+${rules.streak.d3} · +${rules.streak.d7}`, t('hwStreakV', rules.streak.d3, rules.streak.d7)],
     [t('hwInvite'), `+${rules.invite.inviter}`, t('hwInviteV', rules.invite.friend)],
     [t('hwHello'), `+${rules.hello_reply.rings}`, t('hwHelloV', rules.hello_reply.per_day)],
+    // round 9 (m317): outside growth rows, only while the server says they are on
+    ...(rules.reach.on ? [
+      [t('hwReach1'), `+${rules.reach.r1}`],
+      [t('hwReach5', rules.reach.n5), `+${rules.reach.r5}`],
+      [t('hwReachTop'), rules.reach.top.map((x) => `+${x}`).join(' · ')],
+      [t('hwFriends3', rules.reach.friends3_n), `+${rules.reach.friends3}`, t('hwFriends3V')],
+    ] as [string, string, string?][] : []),
   ];
   const render = (s: string) => {
     if (s === 'today') return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('todayRaceP')}</p>
+        {/* round 9: Reach of the day — top 3 by real views from outside Kring today, and my own count */}
+        {reach?.on ? (
+          <div className="bv7-reach" id="bv7Reach">
+            <div className="bv7-rh"><b>{t('rtH')}</b><span>{t('rtMe', reach.views)}</span></div>
+            {reach.top.length ? (
+              <div className="bv7-rt">{reach.top.map((x) => (
+                <span key={x.rk} className={x.me ? 'me' : ''}><i className="n">{x.rk}</i><Av photo={x.photo} name={x.name} /><b>{x.me ? t('you') : x.name}</b>
+                  <small>{t('rtViews', x.views)}</small><em><RingsN n={x.rings} /></em></span>
+              ))}</div>
+            ) : <p className="bv7-rempty">{t('rtEmpty')}</p>}
+          </div>
+        ) : null}
         {race === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !race || !race.rows.length ? <p className="bv7-empty">{race ? t('raceEmpty') : t('soon')}</p> : (() => {
           const pill = (r: A.RaceRow) => (typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules));
           const hearts = (r: A.RaceRow) => t('hearts', (r.member_hearts || 0) + (r.visitor_hearts || 0));
