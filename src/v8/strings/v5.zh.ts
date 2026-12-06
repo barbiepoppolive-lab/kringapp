@@ -1,5 +1,12 @@
 /* V5_L zh: loaded only when this language is chosen (16 Nov perf 2: the app no longer downloads all six languages). */
 const T: Record<string, string> = {
+    'THIS WEEK': '本周',   // round 6
+    'Ranking': '排名',   // round 6
+    '{0} days in a row': '连续 {0} 天',   // round 6
+    'My prizes': '我的奖品',   // round 6
+    'One tap to claim': '一键领取',   // round 6
+    'No prizes yet. Finish the week in the top 8 and yours shows up here.': '还没有奖品。本周进前 8 名，奖品就会出现在这里。',   // round 6
+    'People': '新朋友',   // round 6
     'Install app': '安装 App',   // round 6
     // ── Me: Rings chip, its sheet, question bubble (25 Nov 2026) ──
     'My soi’s go-to': '我巷子里的常去店',

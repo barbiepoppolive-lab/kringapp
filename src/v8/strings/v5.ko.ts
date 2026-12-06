@@ -1,5 +1,12 @@
 /* V5_L ko: loaded only when this language is chosen (16 Nov perf 2: the app no longer downloads all six languages). */
 const T: Record<string, string> = {
+    'THIS WEEK': '이번 주',   // round 6
+    'Ranking': '순위',   // round 6
+    '{0} days in a row': '{0}일 연속',   // round 6
+    'My prizes': '내 상품',   // round 6
+    'One tap to claim': '한 번 탭으로 받기',   // round 6
+    'No prizes yet. Finish the week in the top 8 and yours shows up here.': '아직 상품이 없어요. 이번 주 톱 8에 들면 여기에 보여요.',   // round 6
+    'People': '사람들',   // round 6
     'Install app': '앱 설치',   // round 6
     // ── Me: Rings chip, its sheet, question bubble (25 Nov 2026) ──
     'My soi’s go-to': '우리 골목 단골집',

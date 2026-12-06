@@ -1,5 +1,12 @@
 /* V5_L ja: loaded only when this language is chosen (16 Nov perf 2: the app no longer downloads all six languages). */
 const T: Record<string, string> = {
+    'THIS WEEK': '今週',   // round 6
+    'Ranking': 'ランキング',   // round 6
+    '{0} days in a row': '{0}日連続',   // round 6
+    'My prizes': 'マイ賞品',   // round 6
+    'One tap to claim': 'ワンタップで受け取り',   // round 6
+    'No prizes yet. Finish the week in the top 8 and yours shows up here.': 'まだ賞品はありません。今週トップ8に入ると、ここに表示されます。',   // round 6
+    'People': 'ピープル',   // round 6
     'Install app': 'アプリをインストール',   // round 6
     // ── Me: Rings chip, its sheet, question bubble (25 Nov 2026) ──
     'My soi’s go-to': '近所の行きつけ',
