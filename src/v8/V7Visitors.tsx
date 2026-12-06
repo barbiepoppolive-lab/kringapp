@@ -54,7 +54,27 @@ export function normVisitors(raw: unknown): PVisitors | null {
 export const recordProfileView = (user: string) => { void rpc(PV_RPC.record, { p_viewed: user }); };
 
 
-const Eye = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></svg>;
+/** round 6 (founder): a little round character peeking up over the tab bar, big eyes, a blink and a wiggle every ~6 s (still under reduced motion) */
+const Peeker = () => (
+  <svg className="pv7-pk" viewBox="0 0 52 52" aria-hidden="true">
+    <defs>
+      <linearGradient id="pv7g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8f8eff" /><stop offset="1" stopColor="#ff6fb5" /></linearGradient>
+      <radialGradient id="pv7s" cx=".35" cy=".25" r=".6"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+    </defs>
+    <g className="pv7-head">
+      <circle cx="26" cy="30" r="21" fill="url(#pv7g)" />
+      <circle cx="26" cy="30" r="21" fill="url(#pv7s)" />
+      <path d="M17 11.5c2-3 5-3.5 7-1.5M30 9.5c1.6-2.6 4.6-3 6.4-1" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity=".9" />
+      <g className="pv7-eyes">
+        <ellipse cx="18.5" cy="27" rx="6.2" ry="7" fill="#fff" /><ellipse cx="33.5" cy="27" rx="6.2" ry="7" fill="#fff" />
+        <circle cx="19.6" cy="25.4" r="3.3" fill="#141428" /><circle cx="34.6" cy="25.4" r="3.3" fill="#141428" />
+        <circle cx="20.8" cy="24" r="1.1" fill="#fff" /><circle cx="35.8" cy="24" r="1.1" fill="#fff" />
+      </g>
+      <ellipse cx="11.5" cy="35" rx="3" ry="1.8" fill="#ff9fd0" opacity=".75" /><ellipse cx="40.5" cy="35" rx="3" ry="1.8" fill="#ff9fd0" opacity=".75" />
+    </g>
+    <g className="pv7-hands" fill="#fff"><ellipse cx="12" cy="47.5" rx="5" ry="3.2" /><ellipse cx="40" cy="47.5" rx="5" ry="3.2" /></g>
+  </svg>
+);
 
 export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisitor) => void; onPerson: (id: string) => void }) {
   const r = rv7Tx(props.lang);   // round 6: six languages
@@ -78,7 +98,7 @@ export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisito
   return (
     <>
       <button type="button" className="pv7-btn" id="meVisitors" aria-label={`${t.btn}${d.fresh ? ` (${d.fresh})` : ''}`} onClick={show}>
-        <Eye />{d.fresh > 0 ? <span className="pv7-n">{d.fresh > 9 ? '9+' : d.fresh}</span> : null}
+        <span className="pv7-clip"><Peeker /></span>{d.fresh > 0 ? <span className="pv7-n">{d.fresh > 9 ? '9+' : d.fresh}</span> : null}
       </button>
       {open ? createPortal(
         <div className="pv7-layer" lang={props.lang}>
