@@ -23,9 +23,9 @@ export const RV7_EN = {
   // board
   today: 'Daily', thisWeek: 'Weekly', howWin: 'How to win', fair: 'Fair play',
   todayRaceP: 'Hearts on your posts today. A member’s heart counts double.', 
-  pts: '{0} pts', ptsTo: '{0} points to #{1}', hearts: '{0} hearts', heartsTo: '{0} hearts to #{1}', gateTo: '{0} Rings to unlock prizes',
+  pts: '{0} pts', ptsTo: '{0} points to #{1}', hearts: '{0} hearts', heartsTo: '{0} hearts to #{1}', gateTo: '{0} more Rings to qualify · no limit',
   ringsTo: '{0} Rings to #{1}', climber: 'Biggest climber', saved: 'won',
-  gate: '{0} / {1} to unlock prizes', gateOpen: 'Prizes unlocked ✓', shareRow: 'Share: friends can heart without joining', shareH: 'Share and get hearts', shLuck: 'My lucky card', shAnswer: 'My Ask BKK answer', shReel: 'My latest Reel', shRank: 'My rank card', shRankT: 'I’m #{0} on Kring, heart me', shLuckT: 'My lucky colour today on Kring', shAnswerT: 'My answer on Kring Ask BKK', shNone: 'Nothing yet', liveCd: 'Closes in',
+  gate: '{0} / {1} Rings to qualify', gateOpen: 'Qualified ✓ · keep going', shareRow: 'Share: friends can heart without joining', shareH: 'Share and get hearts', shLuck: 'My lucky card', shAnswer: 'My Ask BKK answer', shReel: 'My latest Reel', shRank: 'My rank card', shRankT: 'I’m #{0} on Kring, heart me', shLuckT: 'My lucky colour today on Kring', shAnswerT: 'My answer on Kring Ask BKK', shNone: 'Nothing yet', liveCd: 'Closes in',
   raceEmpty: 'No hearts yet today. Post in Soi and share it.', notYet: 'Not on today’s list yet',
   weekEmpty: 'The board fills as members post this week.',
   hwSub: 'Everything that earns Rings, on one page',
@@ -36,7 +36,7 @@ export const RV7_EN = {
   hwHello: 'Reply to a hello', hwHelloV: '{0} a day', hwZero: 'Comments, saves, scrolling and asking give 0 Rings.',
   fpTitle: 'Fair play', fpSub: 'Every heart is checked. Here is how, and why.',
   // round 5 (Thai user test): How to win prize summary as headed lines, Fair play as full plain sentences, Soi luck rules split, quests summary with the unit
-  hwH1: 'Prize gate', hwH1V: 'Collect {0} Rings this week to unlock prizes', hwH2: 'Daily race', hwTop10: 'Top 10 get bonus Rings', hwTop3: 'Top 3 also win {0}',
+  hwH1: 'Prize gate', hwH1V: 'Reach {0} Rings this week to qualify — no limit', hwH2: 'Daily race', hwTop10: 'Top 10 get bonus Rings', hwTop3: 'Top 3 also win {0}',
   hwH3: 'Weekly prizes', hwH4: 'Rising {0}', hwH4V: 'The first {1} new members to reach {2} Rings get a {0} prize code', hwH5: 'Closes', hwH5V: 'Sunday 23:59 Bangkok time · Monday starts fresh',
   fs1: 'A heart from a face-checked member gives you +{0}', fs2: 'Hearts from the same person count up to {0} a day', fs3: 'Hearts from your own phone or network don’t count',
   fs4: 'If one person sends {0}+ hearts in a minute, they’re held and not counted', fs5: 'Hearts from visitors count as race points only, not Rings',
@@ -102,9 +102,9 @@ export const RV7_TH: Record<Rv7Key, string> = {
   addPhoto: 'เพิ่มรูป', answers: '{0} คำตอบ', replyOpen: 'ตอบ', close: 'ปิด',
   today: 'รายวัน', thisWeek: 'รายสัปดาห์', howWin: 'วิธีชนะ', fair: 'แฟร์เพลย์',
   todayRaceP: 'หัวใจบนโพสต์ของคุณวันนี้ หัวใจจากสมาชิกนับสองเท่า', 
-  pts: '{0} แต้ม', ptsTo: 'อีก {0} แต้มถึงอันดับ {1}', hearts: '{0} หัวใจ', heartsTo: 'อีก {0} หัวใจถึงอันดับ {1}', gateTo: 'อีก {0} ริงปลดล็อกรางวัล',
+  pts: '{0} แต้ม', ptsTo: 'อีก {0} แต้มถึงอันดับ {1}', hearts: '{0} หัวใจ', heartsTo: 'อีก {0} หัวใจถึงอันดับ {1}', gateTo: 'อีก {0} ริงก็ผ่านเกณฑ์ · ไม่มีเพดาน',
   ringsTo: 'อีก {0} ริงถึงอันดับ {1}', climber: 'พุ่งแรงสุดวันนี้', saved: 'ได้แล้ว',
-  gate: '{0} / {1} ริง ปลดล็อกรางวัล', gateOpen: 'ปลดล็อกรางวัลแล้ว ✓', shareRow: 'แชร์: เพื่อนกดหัวใจได้ไม่ต้องสมัคร', shareH: 'แชร์แล้วรับหัวใจ', shLuck: 'การ์ดดวงของฉัน', shAnswer: 'คำตอบถาม BKK ของฉัน', shReel: 'รีลล่าสุดของฉัน', shRank: 'การ์ดอันดับของฉัน', shRankT: 'ฉันอยู่อันดับ {0} บนกริ๊ง! มากดหัวใจให้หน่อย', shLuckT: 'สีมงคลวันนี้ของฉันบนกริ๊ง!', shAnswerT: 'คำตอบของฉันในถาม BKK บนกริ๊ง!', shNone: 'ยังไม่มี', liveCd: 'ปิดในอีก',
+  gate: '{0} / {1} ริง ผ่านเกณฑ์', gateOpen: 'ผ่านเกณฑ์แล้ว ✓ · เก็บต่อได้เลย', shareRow: 'แชร์: เพื่อนกดหัวใจได้ไม่ต้องสมัคร', shareH: 'แชร์แล้วรับหัวใจ', shLuck: 'การ์ดดวงของฉัน', shAnswer: 'คำตอบถาม BKK ของฉัน', shReel: 'รีลล่าสุดของฉัน', shRank: 'การ์ดอันดับของฉัน', shRankT: 'ฉันอยู่อันดับ {0} บนกริ๊ง! มากดหัวใจให้หน่อย', shLuckT: 'สีมงคลวันนี้ของฉันบนกริ๊ง!', shAnswerT: 'คำตอบของฉันในถาม BKK บนกริ๊ง!', shNone: 'ยังไม่มี', liveCd: 'ปิดในอีก',
   raceEmpty: 'วันนี้ยังไม่มีใครได้หัวใจ โพสต์ในซอยแล้วแชร์เลย', notYet: 'วันนี้ยังไม่ติดอันดับ',
   weekEmpty: 'บอร์ดจะเต็มเมื่อสมาชิกโพสต์สัปดาห์นี้',
   hwSub: 'ทุกอย่างที่ได้ริง สรุปในหน้าเดียว',
@@ -114,7 +114,7 @@ export const RV7_TH: Record<Rv7Key, string> = {
   hwQ: 'คำถามของคุณได้ 2 คำตอบขึ้นไป', hwStreak: 'สตรีค (โพสต์ต่อเนื่อง)', hwStreakV: '3 วัน +{0} · 7 วัน +{1}', hwInvite: 'ชวนเพื่อน', hwInviteV: 'หลังเพื่อนสแกนหน้าผ่าน · เพื่อนได้ +{0}',
   hwHello: 'ตอบคำทักทาย', hwHelloV: 'วันละ {0}', hwZero: 'คอมเมนต์ บันทึก เลื่อนดู และการถาม ได้ 0 ริง',
   fpTitle: 'แฟร์เพลย์', fpSub: 'เราเช็กทุกหัวใจ ดูได้เลยว่าเช็กยังไงและทำไม',
-  hwH1: 'เกณฑ์รับรางวัล', hwH1V: 'เก็บให้ครบ {0} ริงในสัปดาห์นี้เพื่อปลดล็อกรางวัล', hwH2: 'แข่งรายวัน', hwTop10: '10 อันดับแรกได้ริงโบนัส', hwTop3: '3 อันดับแรกได้เงินเพิ่ม {0}',
+  hwH1: 'เกณฑ์รับรางวัล', hwH1V: 'เก็บให้ถึง {0} ริงในสัปดาห์นี้ก็ผ่านเกณฑ์ ไม่มีเพดาน', hwH2: 'แข่งรายวัน', hwTop10: '10 อันดับแรกได้ริงโบนัส', hwTop3: '3 อันดับแรกได้เงินเพิ่ม {0}',
   hwH3: 'รางวัลประจำสัปดาห์', hwH4: 'ล่า {0} ริง', hwH4V: 'สมาชิกใหม่ {1} คนแรกที่เก็บครบ {2} ริง รับโค้ดรางวัล {0}', hwH5: 'ปิดรอบ', hwH5V: 'วันอาทิตย์ 23:59 เวลาไทย วันจันทร์เริ่มใหม่',
   fs1: 'หัวใจจากสมาชิกที่ยืนยันหน้าแล้ว ให้คุณ +{0}', fs2: 'หัวใจจากคนเดิมนับได้ไม่เกิน {0} ต่อวัน', fs3: 'หัวใจจากเครื่องหรืออินเทอร์เน็ตเดียวกับคุณจะไม่ถูกนับ',
   fs4: 'ถ้าคนเดียวกดหัวใจเกิน {0} ครั้งในหนึ่งนาที ระบบจะพักไว้และไม่นับ', fs5: 'หัวใจจากผู้เยี่ยมชมนับเป็นแต้มแข่งเท่านั้น ไม่ได้ริง',
@@ -156,10 +156,10 @@ export function rv7Tx(lang: string) {
 }
 export type Rv7T = ReturnType<typeof rv7Tx>;
 export const bahtN = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
-/** ONE goal line everywhere (Me, board bar, Rewards): under the prize gate "17 Rings to unlock prizes", over it "8 Rings to #8" */
+/** ONE goal line everywhere (Me, board bar, Rewards): under the gate "17 more Rings to qualify · no limit", over it "Qualified ✓ · keep going" */
 export function goalLine(lang: string, rings: number | null | undefined, gate: number | null | undefined, above?: { rings: number; rank: number } | null): string {
   const t = rv7Tx(lang); const r = Math.max(0, Math.floor(rings || 0)); const g = Math.max(1, Math.floor(gate || 50));
-  if (r < g) return t('gateTo', g - r);
-  if (above && above.rank >= 1) return t('ringsTo', Math.max(1, above.rings - r + (above.rings === r ? 1 : 0)), above.rank);
-  return '';
+  // round 13b (founder): 50 is a minimum to qualify, never a limit; over it the line says so (the order comes from people now)
+  void above;
+  return r < g ? t('gateTo', g - r) : t('gateOpen');
 }
