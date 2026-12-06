@@ -619,3 +619,15 @@ html.rv7 .tr7-pill button.on { color: #fff; background: linear-gradient(135deg, 
 html.rv7 .tr7-pill i { display: grid; place-items: center; width: 18px; height: 18px; }
 html.rv7 .tr7-pill svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { html.rv7 .tr7-pill { transition: none; } }
+/* round 7 (founder): vote twins row folds under a header (title · count · chevron); cards and Say hi keep their size; tiny gender badge like People */
+html.rv7 .tw-col .tw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html.rv7 .tw-fold { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; -webkit-tap-highlight-color: transparent; }
+html.rv7 .tw-fold h3 { margin: 0; }
+html.rv7 .tw-n { min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 99px; display: inline-grid; place-items: center; background: rgba(109, 108, 255, .28); color: #fff; font: 800 12px Inter, system-ui, sans-serif; }
+html.rv7 .tw-chev { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+html.rv7 .tw-col.shut .tw-chev { transform: rotate(-90deg); }
+html.rv7 .tw-body { animation: rv7fold .28s ease; }
+@keyframes rv7fold { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { html.rv7 .tw-body { animation: none; } html.rv7 .tw-chev { transition: none; } }
+html.rv7 .tw-gb { position: absolute; z-index: 3; top: 10px; left: 10px; font-size: 14px; line-height: 1; font-weight: 800; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
+html.rv7 .tw-gb.g-female { color: #ff8fc8; } html.rv7 .tw-gb.g-male { color: #8fb0ff; }

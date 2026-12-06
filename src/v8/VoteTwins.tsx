@@ -7,6 +7,7 @@
  *  - AuraCard: Me tab, under the Opening question line. 0-5, server-side (kr8_my_aura). Never shown on other people's cards.
  * One language at a time: Thai mode = Thai only, English mode = English only.
  */
+import { rv7On } from './revamp7';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { INTEREST } from './V5Me';
@@ -60,6 +61,14 @@ export function TwinGenderText(props: { lang: string; g: string | null | undefin
   );
 }
 
+/** round 7 (founder): under the revamp the big "♀ Woman" chip is a tiny badge, like the People tab badges (symbol only, the word is for screen readers) */
+function TwinGenderBadge(props: { lang: string; g: string | null | undefined }) {
+  const tx = twinTx(props.lang);
+  if (!props.g || !(props.g in GSYM || props.g === 'kathoey')) return null;
+  const label = props.g === 'female' ? tx.female : props.g === 'male' ? tx.male : tx.kathoey;
+  return <span className={`tw-gb g-${props.g}`} data-twin-gender={props.g} role="img" aria-label={label}>{GSYM[props.g] || '🏳️‍🌈'}</span>;
+}
+
 const Lock = ({ s = 16 }: { s?: number }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#fff" /><path d="M8 11V8a4 4 0 018 0v3" stroke="#fff" strokeWidth="2.2" fill="none" /></svg>
 );
@@ -86,7 +95,7 @@ function TwinCard(props: { lang: string; t: VoteTwin; area: (a: string) => strin
     <div className="tw-card" data-twin={t.k}>
       {t.thumb ? <div className="tw-ph" style={{ backgroundImage: `url('${t.thumb}')` }} /> : <div className="tw-ph none" />}
       <div className="tw-tint" /><div className="tw-tint2" />
-      <TwinGenderText lang={props.lang} g={t.gender} pill />
+      {rv7On() ? <TwinGenderBadge lang={props.lang} g={t.gender} /> : <TwinGenderText lang={props.lang} g={t.gender} pill />}
       <div className="tw-info">
         {t.online ? <span className="tw-on"><i />{tx.online}</span> : null}
         <b>{t.area ? props.area(t.area) : who}</b>
@@ -104,6 +113,8 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
   const [all, setAll] = useState<VoteTwins | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [rowOpen, setRowOpenS] = useState(() => { try { return localStorage.getItem('kr8_twins_open') !== '0'; } catch { return true; } });
+  const setRowOpen = (v: boolean) => { setRowOpenS(v); try { localStorage.setItem('kr8_twins_open', v ? '1' : '0'); } catch { /* private mode */ } };
   const load = useCallback(() => { void v5VoteTwins(3).then(setD).catch(() => setD(null)); }, []);
   useEffect(() => {
     load();
@@ -140,16 +151,33 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
   if (!twins.length) return null;
   const n = d.total || twins.length;
   const hi = (t: VoteTwin) => { setOpen(false); props.onHi(t, d); };
-  return (
-    <section className="tw-sec" id="voteTwins" lang={props.lang}>
-      <div className="tw-head">
-        <h3>{tx.title}</h3>
-        {n > twins.length ? <button type="button" className="tw-all" onClick={() => setOpen(true)}>{fmt(tx.seeAll, n)}</button> : null}
-      </div>
+  const rv = rv7On();
+  const body = (
+    <>
       <TwinPromise lang={props.lang} choice={twinChoice(props.lang, d)} onHi={() => hi(twins.find((x) => !x.chat) || twins[0])} />
       <div className="tw-row">
         {twins.map((t) => <TwinCard key={t.k} lang={props.lang} t={t} area={props.area} onHi={hi} />)}
       </div>
+    </>
+  );
+  return (
+    <section className={`tw-sec${rv ? ' tw-col' : ''}${rv && !rowOpen ? ' shut' : ''}`} id="voteTwins" lang={props.lang}>
+      {rv ? (
+        /* round 7 (founder): the twins row folds under a header (title · count · chevron); open on the first visit, then remembered */
+        <div className="tw-head">
+          <button type="button" className="tw-fold" id="voteTwinsFold" aria-expanded={rowOpen} aria-controls="voteTwinsBody" onClick={() => setRowOpen(!rowOpen)}>
+            <h3>{tx.title}</h3><span className="tw-n">{n}</span>
+            <svg className="tw-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          {rowOpen && n > twins.length ? <button type="button" className="tw-all" onClick={() => setOpen(true)}>{fmt(tx.seeAll, n)}</button> : null}
+        </div>
+      ) : (
+        <div className="tw-head">
+          <h3>{tx.title}</h3>
+          {n > twins.length ? <button type="button" className="tw-all" onClick={() => setOpen(true)}>{fmt(tx.seeAll, n)}</button> : null}
+        </div>
+      )}
+      {rv ? <div className="tw-body" id="voteTwinsBody" hidden={!rowOpen}>{body}</div> : body}
       {open ? createPortal(
         <div className="tw-scrim" role="dialog" aria-modal="true" aria-label={tx.title} onClick={() => setOpen(false)}>
           <div className="tw-sheet" lang={props.lang} onClick={(e) => e.stopPropagation()}>
