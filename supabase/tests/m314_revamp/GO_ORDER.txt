@@ -1,0 +1,32 @@
+KRING GO-LIVE · Sun 6 Dec 2026, 22:30 IST (= Mon 7 Dec 00:00 Bangkok)
+All files are in this folder (outputs/revamp_7dec/db). Run them in this order, one at a time, each as one transaction
+(python3 tools/kq.py -f <file>). Stop at the first error. Undo runs in REVERSE order (bottom up).
+
+Already live (nothing to run): m314_revamp_7dec.sql (applied, switch revamp_7dec = 0) · soi_prompts_seed.sql (7 prompts for 7-13 Dec are there).
+Whole sequence below was dry-run on live at ~21:55 IST in ONE transaction and rolled back: DRYRUN_OK
+(file: outputs/revamp_7dec/dry/dry_golive.sql; it also ran the m319 payout tests).
+
+ #  RUN                              UNDO                                  what it does
+ 1  m315_visitor_heart_rings.sql     m315_visitor_heart_rings_UNDO.sql     visitor hearts shield (+1 Ring stays OFF until step 8)
+ 2  m316_alerts_reach.sql            m316_alerts_reach_UNDO.sql            one-tap alerts button data
+ 3  m317_outside_growth.sql          m317_outside_growth_UNDO.sql          outside reach quests (rv4_on = 1), Daily set 3, photo 2
+ 4  m318_reach_wins.sql              m318_reach_wins_UNDO.sql              boards rank by people (rv5_on = 1); LINE opens count
+ 5  m319_saved_payout_steps.sql      m319_saved_payout_steps_UNDO.sql      Sunday-night payout in ฿50 steps from ฿100 (rv_payout_on = 1, cron kr8_saved_payout Sun 17:09 UTC)
+ 6  revamp_go.sql                    m314_UNDO.sql  (or just: update kr8_rings_config set value = 0 where key = 'revamp_7dec')
+                                                                           THE switch revamp_7dec = 1; prize gate 50 after last week's close
+ 7  help_answers_v3.sql              help_answers_v3_UNDO.sql              help-bot answers for the new rules. MUST run AFTER revamp_go
+                                                                           (it refuses while revamp_7dec = 0), so it is step 7, not before step 6.
+ 8  go_extra.sql                     go_extra_UNDO.sql                     checks every m315-m319 switch is on, then rv_visitor_heart = 1
+
+Switch check (revamp_go.sql itself only flips revamp_7dec and the prize gate):
+ - rv5_on        = 1, inserted ON by m318 (works only while revamp_7dec = 1)          -> covered; go_extra re-checks
+ - rv_payout_on  = 1, inserted ON by m319 (pays only while revamp_7dec = 1)           -> covered; go_extra re-checks
+ - rv4_on        = 1, inserted ON by m317                                             -> covered; go_extra re-checks
+ - rv_visitor_heart = 0 after m315 (founder's yes needed)                             -> MISSING from revamp_go: set to 1 in go_extra.sql (step 8)
+ - all *_from keys = 1796576400 (Mon 7 Dec 00:00 Bangkok)                             -> go_extra checks them
+
+Notes:
+ - Last week (30 Nov) is not closed yet; revamp_go schedules cron kr8_m314_gate50 which sets the prize gate to 50 right after the 22:31 IST close.
+ - help_answers_v3.sql was updated tonight (kb_06 board, kb_11 claim, kb_19 daily race): boards rank by people, 50 Rings is a minimum,
+   daily wins are paid on Sunday night in ฿50 steps, no Cash out button. Its old-rule check now also refuses "tap Cash out".
+ - App kit: app/revamp_app.tgz + app/expect.env (see expect.env for the bundle names and commit).
