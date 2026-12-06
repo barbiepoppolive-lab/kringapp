@@ -238,8 +238,8 @@ export function V7Soi(p: SoiProps) {
           </div>
           {/* round 5 (Thai user test): two small sections, one rule per line */}
           <div className="soi-rules" id="soiLuckRules">
-            <div><h5>{t('lkStreakH')}</h5><p>{t('lkStreak3', 3)}</p><p>{t('lkStreak7', 10)}</p></div>
-            <div><h5>{t('lkCardsH')}</h5><p>{t('lkMost')}</p><p>{t('lkSome')}</p><p>{t('lkGold')}</p></div>
+            <div><h5>{t('lkStreakH')}</h5><p>{ringsNode(t('lkStreak3', 3))}</p><p>{ringsNode(t('lkStreak7', 10))}</p></div>
+            <div><h5>{t('lkCardsH')}</h5><p>{ringsNode(t('lkMost'))}</p><p>{ringsNode(t('lkSome'))}</p><p>{ringsNode(t('lkGold'))}</p></div>
           </div>
         </div>
       </div>
