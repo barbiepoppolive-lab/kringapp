@@ -95,3 +95,6 @@ export async function publicQuestions(): Promise<SoiQ[] | null> {
       top_answer: q.top ? { id: q.top.id, author: who(q.top.author_id), body: q.top.body, backs: q.top.score || 0, backed: false, can_back: false } : null }));
   } catch { return null; }
 }
+/** round 8 (m316): can Kring reach me by phone push or LINE? null before m316 */
+export interface ReachMe { member: boolean; push: boolean; line: boolean; line_linked: boolean; male: boolean; need: boolean }
+export const reachMe = () => read<ReachMe>('kr8_reach_me');

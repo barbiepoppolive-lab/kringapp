@@ -71,6 +71,7 @@ export const RV7_ZH: Record<Rv7Key, string> = {
   book: '预订', tripKit: '旅行工具包 {0}/{1}',
   luckMore: '更多运势', luckLess: '收起', luckNum: '幸运数字', luckSpot: '幸运地点', luckFaces: '今天晒了{0}色', luckFacesNone: '今天第一个晒{0}色吧', newCard: '{0} 小时 {1} 分后换新卡', linkCopied: '链接已复制', openMaps: '在地图中打开',
   hwVisitorOn: '每天最多 10 个，和链接打开合计', fs5on: 'Kring 外的人给你的爱心 +{0}（每天最多 {1} 个）', vhMe: '本周有 {0} 位 Kring 外的人给你的 Reels 点了爱心', vhMe1: '本周有 1 位 Kring 外的人给你的 Reels 点了爱心', vhShare: '分享',
+  alH: '开启奖品和好友提醒', alSub: '排名上升或中奖时不错过', alBtn: '开启', alLine: '用 LINE 开启', alSheetPost: '想知道谁给它点了爱心吗？', alSheetPrize: '再中奖时第一时间知道', alSheetP: '一键开启。只提醒奖品、好友和你的排名。', alLater: '以后再说', alOn: '提醒已开启 ✓', alDenied: '浏览器设置里屏蔽了提醒', alErr: '没能开启，再试一次',
 };
 
 export const RV7_HI: Record<Rv7Key, string> = {
@@ -138,6 +139,7 @@ export const RV7_HI: Record<Rv7Key, string> = {
   book: 'बुक करें', tripKit: 'ट्रिप किट {0}/{1}',
   luckMore: 'और लक', luckLess: 'कम दिखाएँ', luckNum: 'लकी नंबर', luckSpot: 'लकी जगह', luckFaces: 'आज अपनी {0} चीज़ पोस्ट की', luckFacesNone: 'आज सबसे पहले अपनी {0} चीज़ पोस्ट करें', newCard: '{0} घं {1} मि में नया कार्ड', linkCopied: 'लिंक कॉपी हो गया', openMaps: 'मैप में खोलें',
   hwVisitorOn: 'रोज़ 10 तक, लिंक खुलने के साथ मिलाकर', fs5on: 'Kring के बाहर के किसी व्यक्ति का दिल आपको देता है +{0} (रोज़ {1} तक)', vhMe: 'इस हफ़्ते Kring के बाहर के {0} लोगों ने आपकी Reels को दिल दिया', vhMe1: 'इस हफ़्ते Kring के बाहर के 1 व्यक्ति ने आपकी Reels को दिल दिया', vhShare: 'शेयर',
+  alH: 'इनाम और दोस्तों के अलर्ट पाएँ', alSub: 'रैंक बढ़ने या जीतने पर कुछ न छूटे', alBtn: 'चालू करें', alLine: 'LINE से चालू करें', alSheetPost: 'जानना है कब कोई इसे दिल दे?', alSheetPrize: 'अगली जीत का पता तुरंत चले', alSheetP: 'एक टैप। सिर्फ़ इनाम, दोस्त और आपकी रैंक, बस।', alLater: 'अभी नहीं', alOn: 'अलर्ट चालू ✓', alDenied: 'ब्राउज़र सेटिंग्स में अलर्ट बंद हैं', alErr: 'चालू नहीं हुआ। फिर कोशिश करें',
 };
 
 export const RV7_JA: Record<Rv7Key, string> = {
@@ -205,6 +207,7 @@ export const RV7_JA: Record<Rv7Key, string> = {
   book: '予約', tripKit: '旅キット {0}/{1}',
   luckMore: 'もっと見る', luckLess: '閉じる', luckNum: 'ラッキーナンバー', luckSpot: 'ラッキースポット', luckFaces: '今日の「{0}」を投稿済み', luckFacesNone: '今日の「{0}」を一番に投稿しよう', newCard: '新しいカードまで {0}時間{1}分', linkCopied: 'リンクをコピーしました', openMaps: 'マップで開く',
   hwVisitorOn: 'リンクを開いた分と合わせて1日10まで', fs5on: 'Kringの外の人からのハートで +{0}（1日{1}まで）', vhMe: '今週、Kringの外の{0}人があなたのReelsにハート', vhMe1: '今週、Kringの外の1人があなたのReelsにハート', vhShare: 'シェア',
+  alH: '賞品と友だちの通知をオン', alSub: '順位アップや当選を見逃さない', alBtn: 'オンにする', alLine: 'LINEでオンにする', alSheetPost: 'ハートが付いたら知りたい？', alSheetPrize: '次に当たった瞬間にわかる', alSheetP: 'ワンタップ。賞品・友だち・順位だけをお知らせ。', alLater: 'あとで', alOn: '通知オン ✓', alDenied: 'ブラウザの設定で通知がブロックされています', alErr: 'オンにできませんでした。もう一度', 
 };
 
 export const RV7_KO: Record<Rv7Key, string> = {
@@ -272,4 +275,5 @@ export const RV7_KO: Record<Rv7Key, string> = {
   book: '예약', tripKit: '여행 키트 {0}/{1}',
   luckMore: '행운 더 보기', luckLess: '접기', luckNum: '행운의 숫자', luckSpot: '행운의 장소', luckFaces: '오늘 {0} 포스트 완료', luckFacesNone: '오늘 첫 번째로 {0} 포스트하기', newCard: '새 카드까지 {0}시간 {1}분', linkCopied: '링크 복사됨', openMaps: '지도에서 열기',
   hwVisitorOn: '링크 열기와 합쳐 하루 10개까지', fs5on: 'Kring 밖 사람의 하트는 +{0} (하루 {1}개까지)', vhMe: '이번 주 Kring 밖 {0}명이 내 Reels에 하트를 눌렀어요', vhMe1: '이번 주 Kring 밖 1명이 내 Reels에 하트를 눌렀어요', vhShare: '공유',
+  alH: '상품·친구 알림 받기', alSub: '순위가 오르거나 당첨될 때 놓치지 마세요', alBtn: '켜기', alLine: 'LINE으로 켜기', alSheetPost: '누가 하트를 누르면 알고 싶나요?', alSheetPrize: '다음 당첨을 바로 알 수 있어요', alSheetP: '한 번 탭. 상품, 친구, 내 순위만 알려 드려요.', alLater: '나중에', alOn: '알림 켜짐 ✓', alDenied: '브라우저 설정에서 알림이 막혀 있어요', alErr: '켜지 못했어요. 다시 해 볼까요',
 };

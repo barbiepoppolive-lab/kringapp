@@ -3,6 +3,8 @@
  * TrueMoney full value on live), the gold ticket with the code + Copy + Open, history with NEW / USED, the live claims line, and the week-close result.
  * Rings are a score, never money: prizes are baht. Every prize and every code is decided by the server (kr8_close_week / kr8_claim_prize).
  */
+import { rv7On } from './revamp7';
+import { alertsMoment } from './V7Alerts';
 import { BackIcon } from './BoardArt';
 import { useRv7 } from './revamp7';
 import { V7Saved } from './V7Saved';
@@ -325,6 +327,8 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   const { L, Lf, data } = props;
   const [focus, setFocus] = useState<string | null>(props.focus);
   const [used, setUsed] = useState<Record<string, boolean>>({});
+  // round 8: a fresh claim is a moment people say yes to alerts (the alerts sheet decides if it shows; once a day at most)
+  useEffect(() => { if (props.fresh && rv7On()) alertsMoment('prize'); }, [props.fresh]);   // eslint-disable-line react-hooks/exhaustive-deps
   const claims = data?.claims || [];
   const focused = claims.find((x) => x.id === focus);
   const c: KxClaim | undefined = focused && focused.code ? focused : focused ? undefined : claims.find((x) => x.status === 'assigned');

@@ -378,7 +378,7 @@ export function todayView() {
     const rr = buildRobotReport(s, { items, handled: inbox.handled });
     screen('today', header('Today', date),
       help,
-      renderMorningBrief(s, items, [el('div', { class: 'v2sec' }, 'Where members stop'), funnel]),
+      renderMorningBrief(s, items, [el('div', { class: 'v2sec' }, 'Where members stop'), funnel, reachLine()]),
       // the ONE primary button on Today
       items.length ? el('a', { class: 'v2pri', href: '#inbox', id: 'v2Decide' }, `Decide ${items.length} case${items.length === 1 ? '' : 's'}`, ic('chev'))
         : el('a', { class: 'v2li v2allclear', href: '#auto', id: 'v2Clear' }, ic('check'),
@@ -392,6 +392,14 @@ export function todayView() {
         fold('v2RobotFold', [ic('robot'), el('b', { class: 'grow' }, 'Robot report'), el('small', {}, `${rr.lines.length} note${rr.lines.length === 1 ? '' : 's'} today`)], [
           el('a', { class: 'v2robot', href: '#inbox', id: 'v2RobotReport' }, el('ul', { class: 'v2robot-ul' }, ...rr.lines.map((ln) => el('li', {}, ln))))])));
   }, header('Today', date));
+}
+/** round 8 (m316): who Kring can reach (members active in the last 14 days) and the alerts button's last 7 days; quiet before m316 */
+function reachLine(): HTMLElement {
+  const n = el('div', { class: 'v2sub', id: 'v2Reach' }, 'Reachable members: loading…');
+  void rpc<{ days: number; active: number; push: number; line: number; neither: number; week_taps: number; week_on_push: number; week_on_line: number }>('kr8_admin_reach', { p_days: 14 })
+    .then((r) => { n.textContent = `Reachable members (active ${r.days} days, ${r.active}): push ${r.push} · LINE ${r.line} · neither ${r.neither} — alerts button this week: ${r.week_taps} tapped, ${r.week_on_push + r.week_on_line} turned on (push ${r.week_on_push} / LINE ${r.week_on_line})`; })
+    .catch(() => n.remove());
+  return n;
 }
 function paintPhotos() {
   document.querySelectorAll<HTMLElement>('[data-uid]').forEach((n) => {

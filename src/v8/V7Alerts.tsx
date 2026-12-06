@@ -1,0 +1,149 @@
+/**
+ * Round 8 (founder): ONE tap to "Get prize & friend alerts", for members who can be reached neither by phone push nor by LINE.
+ * Reuses what exists: web push = push.ts pushEnable (kr8_push_subscribe, the service worker); LINE = v5SignInLine(true) (adds LINE to
+ * the signed-in account; LINE offers "add Kring as a friend" on the same consent screen), or the OA add-friend link when LINE is
+ * already linked but the member is not a friend. No new LINE account, no new keys.
+ *   route: inside LINE's browser → LINE; phone can do web push (Android Chrome, installed iPhone app) → push; else (iPhone Safari tab,
+ *   IG / FB / TikTok browsers, push blocked) → LINE; men never get the LINE route (LINE messages are not sent to men) → push or nothing.
+ * Shown as a slim card (Me, Ranking) and as a small sheet after a post or a prize moment (at most once a day); gone once either is on.
+ * Logged with kr8_log_client 'alerts_btn' tap / on / denied / error / line_go (detail '<where> <route>'). Reach: kr8_reach_me (m316);
+ * before m316 the button trusts this phone's own push state.
+ */
+import { useEffect, useState } from 'react';
+import { inAppOf } from './escape';
+import { pushConfigured, pushEnable, pushEnvNow, pushState, pushSupport } from './push';
+import { rv7Tx } from './rv7Strings';
+import { v5LineOn, v5LogClient, v5SignInLine } from './v5Live';
+import { reachMe, type ReachMe } from './soiApi';
+
+export type AlertRoute = 'push' | 'line' | 'line_friend';
+export const LINE_OA_ADD = 'https://line.me/R/ti/p/@194hsqbc';
+const ON_KEY = 'kr8_alerts_on';          // this phone turned alerts on (hides the button at once, before the server knows)
+const SHEET_KEY = 'kr8_alerts_sheet';    // last day the sheet showed (Bangkok day)
+const PENDING_KEY = 'kr8_alerts_line';   // a LINE hand-off is under way (the success is logged on return)
+export const ALERTS_EVENT = 'kr8:alerts';
+export const TOAST_EVENT = 'kr8:toast';
+/** screens without a toast prop (Me, Ranking) use the app's toast through this event */
+export const appToast = (m: string) => { try { window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: m })); } catch { /* old browser */ } };
+/** after a post ('post') or a prize / saved-balance moment ('prize'): the small sheet, at most once a day */
+export function alertsMoment(by: 'post' | 'prize') { try { window.dispatchEvent(new CustomEvent(ALERTS_EVENT, { detail: by })); } catch { /* old browser */ } }
+
+const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+const bkkDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+
+/** Pure: which route one tap takes here, or null (nothing can work → no button). */
+export function alertRoute(o: { ua: string; support: 'ok' | 'ios-install' | 'inapp' | 'unsupported'; perm: string; configured: boolean; lineOn: boolean;
+  male: boolean; lineLinked: boolean }): AlertRoute | null {
+  const line: AlertRoute | null = o.male || !o.lineOn ? null : o.lineLinked ? 'line_friend' : 'line';
+  if (inAppOf(o.ua) === 'line') return line;
+  if (o.support === 'ok' && o.configured && o.perm !== 'denied') return 'push';
+  return line;
+}
+
+/** the shared state: does this member need the button, and which route */
+export function useAlerts(uid: string | null): { show: boolean; route: AlertRoute | null; done: () => void } {
+  const [st, setSt] = useState<{ need: boolean; route: AlertRoute | null }>({ need: false, route: null });
+  useEffect(() => {
+    if (!uid || lsGet(ON_KEY)) { setSt({ need: false, route: null }); return; }
+    let off = false;
+    void (async () => {
+      const r: ReachMe | null = await reachMe().catch(() => null);
+      const ps = await pushState().catch(() => 'unsupported' as const);
+      // a LINE hand-off came back: count it once LINE shows up as linked
+      if (lsGet(PENDING_KEY) && r && (r.line || r.line_linked)) { v5LogClient('alerts_btn', 'on', `${lsGet(PENDING_KEY)} line`); try { localStorage.removeItem(PENDING_KEY); } catch { /* */ } }
+      const need = r ? r.need : ps !== 'on';
+      let perm = 'default'; try { perm = typeof Notification !== 'undefined' ? Notification.permission : 'denied'; } catch { perm = 'denied'; }
+      const env = pushEnvNow();
+      const route = alertRoute({ ua: env.ua, support: pushSupport(env), perm, configured: pushConfigured(), lineOn: v5LineOn(), male: !!r?.male, lineLinked: !!r?.line_linked });
+      if (!off) setSt({ need: need && ps !== 'on', route });
+    })();
+    return () => { off = true; };
+  }, [uid]);
+  return { show: st.need && !!st.route, route: st.route, done: () => setSt({ need: false, route: null }) };
+}
+
+async function turnOn(route: AlertRoute, where: string, toast: (m: string) => void, lang: string): Promise<boolean> {
+  const t = rv7Tx(lang);
+  v5LogClient('alerts_btn', 'tap', `${where} ${route}`);
+  if (route === 'push') {
+    const r = await pushEnable().catch(() => 'error' as const);
+    v5LogClient('alerts_btn', r === 'on' ? 'on' : r === 'denied' ? 'denied' : 'error', `${where} push`);
+    if (r === 'on') { lsSet(ON_KEY, 'push'); toast(t('alOn')); window.dispatchEvent(new Event('kr8:alerts-on')); return true; }
+    toast(r === 'denied' ? t('alDenied') : t('alErr'));
+    return false;
+  }
+  if (route === 'line_friend') {   // LINE already linked: only the friend step is missing
+    v5LogClient('alerts_btn', 'line_go', `${where} line_friend`);
+    lsSet(PENDING_KEY, where);
+    window.location.assign(LINE_OA_ADD);
+    return false;
+  }
+  v5LogClient('alerts_btn', 'line_go', `${where} line`);
+  lsSet(PENDING_KEY, where);
+  const r = await v5SignInLine(true).catch(() => 'NETWORK' as const);
+  if (r !== 'redirect') { try { localStorage.removeItem(PENDING_KEY); } catch { /* */ } toast(t('alErr')); }
+  return false;
+}
+
+const Bell = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z" /><path d="M10 20a2 2 0 004 0" /></svg>
+);
+const LineMark = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.8 4 3 7.3 3 11.3c0 3.6 3 6.5 7.2 7.1.3.1.7.2.8.5l-.1 1.6c0 .3.3.6.6.4 3.3-1.6 7.5-4.6 8.4-7.3.2-.7.3-1.4.3-2.3C21 7.3 17.2 4 12 4z" /></svg>
+);
+
+/** the slim card (Me, Ranking) */
+export function AlertsCard(props: { lang: string; uid: string | null; where: 'me' | 'board'; toast?: (m: string) => void }) {
+  const a = useAlerts(props.uid);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { const f = () => a.done(); window.addEventListener('kr8:alerts-on', f); return () => window.removeEventListener('kr8:alerts-on', f); });
+  if (!a.show || !a.route) return null;
+  const t = rv7Tx(props.lang);
+  const line = a.route !== 'push';
+  return (
+    <div className="al7" id={props.where === 'me' ? 'meAlerts' : 'boardAlerts'} data-route={a.route}>
+      <i className="al7-ic"><Bell /></i>
+      <span className="al7-t"><b>{t('alH')}</b><small>{t('alSub')}</small></span>
+      <button type="button" className={`al7-go${line ? ' line' : ''}`} disabled={busy}
+        onClick={async () => { setBusy(true); const ok = await turnOn(a.route as AlertRoute, props.where, props.toast || appToast, props.lang); setBusy(false); if (ok) a.done(); }}>
+        {line ? <LineMark /> : null}{line ? t('alLine') : t('alBtn')}
+      </button>
+    </div>
+  );
+}
+
+/** the small sheet after a post / prize moment; at most once a Bangkok day per phone */
+export function AlertsSheetHost(props: { lang: string; uid: string | null; toast: (m: string) => void }) {
+  const a = useAlerts(props.uid);
+  const [by, setBy] = useState<'post' | 'prize' | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const f = (e: Event) => {
+      const k = (e as CustomEvent).detail === 'prize' ? 'prize' : 'post';
+      if (!a.show || lsGet(SHEET_KEY) === bkkDay()) return;
+      window.setTimeout(() => { lsSet(SHEET_KEY, bkkDay()); setBy(k); v5LogClient('alerts_btn', 'shown', `sheet_${k} ${a.route}`); }, 900);
+    };
+    window.addEventListener(ALERTS_EVENT, f);
+    return () => window.removeEventListener(ALERTS_EVENT, f);
+  }, [a.show, a.route]);
+  if (!by || !a.route) return null;
+  const t = rv7Tx(props.lang);
+  const line = a.route !== 'push';
+  const close = () => setBy(null);
+  return (
+    <div className="al7-sh" id="alertsSheet" role="dialog" aria-modal="true" aria-labelledby="al7H" lang={props.lang}>
+      <button type="button" className="al7-shade" aria-label={t('alLater')} onClick={() => { v5LogClient('alerts_btn', 'later', `sheet_${by} ${a.route}`); close(); }} />
+      <div className="al7-box">
+        <span className="al7-big"><Bell /></span>
+        <h3 id="al7H">{by === 'prize' ? t('alSheetPrize') : t('alSheetPost')}</h3>
+        <p>{t('alSheetP')}</p>
+        <button type="button" className={`al7-cta${line ? ' line' : ''}`} id="alertsOn" disabled={busy}
+          onClick={async () => { setBusy(true); const ok = await turnOn(a.route as AlertRoute, `sheet_${by}`, props.toast, props.lang); setBusy(false); if (ok) { a.done(); close(); } }}>
+          {line ? <LineMark /> : null}{line ? t('alLine') : t('alH')}
+        </button>
+        <button type="button" className="al7-later" onClick={() => { v5LogClient('alerts_btn', 'later', `sheet_${by} ${a.route}`); close(); }}>{t('alLater')}</button>
+      </div>
+    </div>
+  );
+}

@@ -3,6 +3,8 @@
  *  first app open for the Me moment, at most once per 3 days per device, never when notifications are on or blocked.
  *  [Turn on] uses the existing web-push code (push.ts pushEnable). iPhone Safari tab: the 3-step Add to Home Screen guide instead.
  *  One language at a time. Logged as kr8_log_client 'push_prompt' shown / accepted / denied / later (detail = trigger + variant). */
+import { alertsMoment } from './V7Alerts';
+import { rv7On } from './revamp7';
 import { useEffect, useRef, useState } from 'react';
 import { OPTIN_TRIGGERS, optInDue, optInLast, optInMark, optInRank, optInVariant, pushAskDone, pushAskLater, pushAskRead, pushAskWrite, pushEnable, pushState,
   type OptInTrigger, type OptInVariant } from './push';
@@ -14,7 +16,11 @@ import './pushOptIn.css';
 const EVENT = 'kr8-push-optin';
 /** Call after a successful upload ('reel' / 'photo'), when Me opens for a member who has posted ('me'), when someone passed the
  *  member on the board ('passed', 29 Nov) or their first like arrived ('like', 29 Nov). */
-export function pushOptInAsk(by: OptInTrigger) { try { window.dispatchEvent(new CustomEvent<OptInTrigger>(EVENT, { detail: by })); } catch { /* old browser */ } }
+export function pushOptInAsk(by: OptInTrigger) {
+  // round 8: under the revamp the one-tap alerts button (V7Alerts) replaces this sheet: a post opens its small sheet; Me / Ranking carry the card
+  if (rv7On()) { if (by === 'reel' || by === 'photo') alertsMoment('post'); return; }
+  try { window.dispatchEvent(new CustomEvent<OptInTrigger>(EVENT, { detail: by })); } catch { /* old browser */ }
+}
 
 /** true on the first app open on this device (the Me moment waits for a later open) */
 const FIRST_OPEN = (() => {

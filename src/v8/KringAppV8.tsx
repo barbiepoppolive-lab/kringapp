@@ -1,4 +1,5 @@
 import { ConnActivityRow, ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
+import { AlertsSheetHost } from './V7Alerts';
 import { visitorHeart as visitorHeartApi } from './soiApi';
 import { reelWatchedMs } from './V5ReelVideo';
 import { initNativeBack } from './native';
@@ -1614,6 +1615,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     else if (k === 'invite') window.dispatchEvent(new Event('kr8:conninvite'));
   };
   useEffect(() => { const f = (e: Event) => questRef.current(String((e as CustomEvent).detail)); window.addEventListener('kr8:quest', f); return () => window.removeEventListener('kr8:quest', f); }, []);
+  // round 8: screens without a toast prop (Me / Ranking alerts card) show the app's toast
+  const toastRef8 = useRef<(m: string) => void>(() => undefined);   // set right after showToast is defined
+  useEffect(() => { const f = (e: Event) => toastRef8.current(String((e as CustomEvent).detail || '')); window.addEventListener('kr8:toast', f); return () => window.removeEventListener('kr8:toast', f); }, []);
   // round 7: Me "people outside Kring hearted your Reels" → Share my latest Reel (same as the board's share sheet)
   const meReelShareRef = useRef<() => void>(() => undefined);
   meReelShareRef.current = () => {
@@ -1842,6 +1846,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const showToast = (msg: string) => {
     setToastMsg(msg);
   };
+  toastRef8.current = showToast;
+
   adminNoRef.current = () => showToast(L('Admin view · read-only'));
   /** 17 Nov admin view: on after the server says this sign-in is an admin (kr8_admin_view_ok); off for everyone else. */
   const setAdminView = (on: boolean) => {
@@ -9007,6 +9013,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           && !installAsking && !pushOptOpen && !buildOpen && !photoOpen && !ivMode && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
           <PhotoIntroSheet lang={lang} onClose={() => setPhotoIntro(false)} onGo={() => { setPhotoIntro(false); openPhotoSheet(); }} />
         )}
+        {rv7 && live && signedIn && !!v5Card ? <AlertsSheetHost lang={lang} uid={v5Uid || null} toast={showToast} /> : null}
         {live && signedIn && !!v5Card && (
           <PushOptInHost lang={lang} toast={showToast} onOpenChange={setPushOptOpen}
             blocked={ctaQuiet || !!sheet || !!goPlayer || installAsking || buildOpen || photoOpen || !isGenderV(v5Card.gender) || (photoIntro && !!(meProfile?.verified || v5Card?.verified) && tab === 'feed') || ['preparing', 'uploading', 'saving'].includes(reelStage)} />

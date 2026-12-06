@@ -7,6 +7,7 @@
  * muted #A6A4B5. No pink. One primary action: "Post a Reel" (no Reels yet) or the board line (active members).
  * Every old function stays reachable: edit, share card, my code, settings, install, aura, traveller tag, opening question, activity, help.
  */
+import { AlertsCard } from './V7Alerts';
 import { V7VisitorHearts } from './V7VisitorHearts';
 import React, { useEffect, useState } from 'react';
 import { useRv7 } from './revamp7';
@@ -170,6 +171,8 @@ export function MeV2(p: MeV2Props) {
           <button type="button" id="meCode" onClick={p.onCode}><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2" /></svg></i><span>{t.code}</span></button>
         </div>
         {p.lockSlot}
+        {/* round 8 (founder): one tap to get prize & friend alerts, only for members Kring can't reach yet */}
+        <AlertsCard lang={p.lang} uid={p.p.user_id || null} where="me" />
         <div className="m7-stats" role="list">
           <button type="button" role="listitem" id="meRings" onClick={p.onPrizes || p.onRanking}><b>{ringsKnown ? weekRings : sk}</b><span>{t.rings}</span></button>
           <div role="listitem"><b>{reels === null ? sk : reels}</b><span>{t.reels}</span></div>

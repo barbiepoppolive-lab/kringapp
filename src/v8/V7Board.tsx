@@ -5,6 +5,7 @@
  * prizes" + Share ("friends can heart without joining"). How to win = the Rings v3 table in 10 seconds. Fair play = every anti-farm
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
+import { AlertsCard } from './V7Alerts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { IconRail, RailStage, RI, ringsNode, RingsN, useRail } from './IconRail';
 import { goalLine, rv7Tx } from './rv7Strings';
@@ -182,6 +183,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{hms((sec === 'today' ? dEnd : wEnd) - now)}</b></span>
       </div>
       <IconRail items={items} cur={sec} onPick={setSec} cls="bv7" id="bv7Rail" />
+      <AlertsCard lang={lang} uid={props.myId} where="board" />
       <RailStage cur={sec} render={render} railId="bv7Rail" />
       {props.ghost || !props.myId ? null : (
         <div className="bv7-pin" id="kxPin">

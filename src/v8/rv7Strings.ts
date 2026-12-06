@@ -70,6 +70,7 @@ export const RV7_EN = {
   book: 'Book', tripKit: 'Trip kit {0}/{1}',
   luckMore: 'More luck', luckLess: 'Show less', luckNum: 'Lucky number', luckSpot: 'Lucky spot', luckFaces: 'Posted their {0} today', luckFacesNone: 'Be the first to post your {0} today', newCard: 'New card in {0}h {1}m', linkCopied: 'Link copied', openMaps: 'Open in Maps',
   hwVisitorOn: 'up to 10 a day, together with link opens', fs5on: 'A heart from someone outside Kring gives you +{0} (up to {1} a day)', vhMe: '{0} people outside Kring hearted your Reels this week', vhMe1: '1 person outside Kring hearted your Reels this week', vhShare: 'Share',
+  alH: 'Get prize & friend alerts', alSub: 'Don’t miss when you climb or win', alBtn: 'Turn on', alLine: 'Turn on with LINE', alSheetPost: 'Want to know when someone hearts it?', alSheetPrize: 'Know the moment you win again', alSheetP: 'One tap. Only prizes, friends and your rank, nothing else.', alLater: 'Not now', alOn: 'Alerts on ✓', alDenied: 'Alerts are blocked in your browser settings', alErr: 'Couldn’t turn on. Try again',
 };
 export type Rv7Key = keyof typeof RV7_EN;
 // round 6: the other four app languages live in rv7I18n.ts (one language at a time; a missing key fails rv7Lang.test.ts)
@@ -140,6 +141,7 @@ export const RV7_TH: Record<Rv7Key, string> = {
   book: 'จอง', tripKit: 'ชุดทริป {0}/{1}',
   luckMore: 'ดวงเพิ่มเติม', luckLess: 'ย่อ', luckNum: 'เลขนำโชค', luckSpot: 'ที่นำโชค', luckFaces: 'โพสต์สี{0}วันนี้แล้ว', luckFacesNone: 'โพสต์สี{0}เป็นคนแรกของวันนี้', newCard: 'การ์ดใหม่ในอีก {0} ชม. {1} นาที', linkCopied: 'คัดลอกลิงก์แล้ว', openMaps: 'เปิดในแผนที่',
   hwVisitorOn: 'วันละไม่เกิน 10 รวมกับการเปิดลิงก์', fs5on: 'หัวใจจากคนนอกกริ๊งให้คุณ +{0} (วันละไม่เกิน {1})', vhMe: 'คนนอกกริ๊ง {0} คนกดหัวใจรีลของคุณสัปดาห์นี้', vhMe1: 'คนนอกกริ๊ง 1 คนกดหัวใจรีลของคุณสัปดาห์นี้', vhShare: 'แชร์',
+  alH: 'เปิดแจ้งเตือนรางวัลและเพื่อน', alSub: 'ไม่พลาดตอนอันดับขึ้นหรือได้รางวัล', alBtn: 'เปิดเลย', alLine: 'เปิดผ่าน LINE', alSheetPost: 'อยากรู้ไหมตอนมีคนกดหัวใจ?', alSheetPrize: 'รู้ทันทีเมื่อได้รางวัลอีก', alSheetP: 'แตะครั้งเดียว แจ้งแค่รางวัล เพื่อน และอันดับของคุณ', alLater: 'ไว้ก่อน', alOn: 'เปิดแจ้งเตือนแล้ว ✓', alDenied: 'การแจ้งเตือนถูกปิดในการตั้งค่าเบราว์เซอร์', alErr: 'เปิดไม่สำเร็จ ลองอีกครั้ง',
 };
 export function rv7Tx(lang: string) {
   const d = lang === 'th' ? RV7_TH : lang === 'zh' ? RV7_ZH : lang === 'hi' ? RV7_HI : lang === 'ja' ? RV7_JA : lang === 'ko' ? RV7_KO : RV7_EN;

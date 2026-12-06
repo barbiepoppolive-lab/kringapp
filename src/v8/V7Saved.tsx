@@ -3,6 +3,7 @@
  * more the member cashes the whole balance out (kr8_saved_cashout → a 'saved' prize, claimed in My prizes as a full-value TrueMoney
  * code). Hidden when kr8_saved_balance is missing (before m314) or off.
  */
+import { alertsMoment } from './V7Alerts';
 import { useEffect, useState } from 'react';
 import { rv7Tx } from './rv7Strings';
 import { canCashOut } from './revamp7';
@@ -23,7 +24,7 @@ export function V7Saved(props: { lang: string; onCashed: () => void; toast?: (m:
   const go = () => {
     if (!can || busy) return;
     setBusy(true);
-    A.savedCashout().then((r) => { setB({ ...b, balance_thb: r.balance_thb ?? 0, can_cash_out: false }); setMsg(t('cashDone')); props.onCashed(); })
+    A.savedCashout().then((r) => { setB({ ...b, balance_thb: r.balance_thb ?? 0, can_cash_out: false }); setMsg(t('cashDone')); props.onCashed(); alertsMoment('prize'); })
       .catch((e: A.SoiError) => setMsg(e.code === 'VERIFY_FIRST' ? t('verifyFirst') : t('tryAgain')))
       .finally(() => setBusy(false));
   };
