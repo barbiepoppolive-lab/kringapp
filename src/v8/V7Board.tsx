@@ -126,7 +126,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const paidN = Math.min(paid, wp5.length || paid);
   // round 17: a weekly prize needs 50+ Rings AND minF friends joined; show only what is missing
   const missing = (rg: number, fr: number): string | null => { const r1 = Math.max(0, tkNeed - rg), f1 = Math.max(0, minF - fr);
-    return r1 && f1 ? t('tkNeedRF', r1, f1) : r1 ? t('tkNeedR', r1) : f1 ? t('tkNeedF', f1) : null; };
+    return r1 && f1 ? t('tkNeedRF', r1, f1) : r1 ? t('tkNeedR', r1) : f1 ? t(f1 === 1 ? 'tkNeedF1' : 'tkNeedF', f1) : null; };
   const oneLine = (s: string) => (s === 'today' ? t('tkDayLine', rules.race.top_thb.map(baht).join(' · '))
     : t('tkWeekLine', `${baht(wp5[0] || 0)} → ${baht(wp5[wp5.length - 1] || 0)}`, tkNeed, minF));
   const render5 = (s: string): React.ReactNode => {

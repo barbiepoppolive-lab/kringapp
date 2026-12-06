@@ -50,9 +50,10 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
           style={x.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()}</button>
         <span className="rb7-mid">
           <span className="rb7-nm"><b>{x.me ? t('you') : x.name}</b>{stats(x)}{badges(x)}</span>
+          {x.needs ? <small className="rb7-need">{x.needText || t('tkNeeds', need)}</small> : null}
         </span>
         <span className="rb7-end">
-          {prizeOf(x) ? <em className="thb">{prizeOf(x)}</em> : x.needs ? needs(x) : x.rings > 0 && x.rank <= 10 ? <em className="rb7-rs">{t('tkRingsN', x.rings)}</em> : null}
+          {prizeOf(x) ? <em className="thb">{prizeOf(x)}</em> : x.needs ? null : x.rings > 0 && x.rank <= 10 ? <em className="rb7-rs">{t('tkRingsN', x.rings)}</em> : null}
         </span>
       </div>
     );

@@ -899,3 +899,4 @@ html.rv7 .v8-app-root .v8-screen:not(#s-feed) { padding-bottom: calc(env(safe-ar
 html.rv7 #s-people #pplGrid { margin-bottom: 68px !important; }
 html.rv7 .soi-end { padding-bottom: 72px; }
 html.rv7 .pv7-btn { right: 72px !important; }
+html.rv7 .rb7-need { display: block; margin-top: 2px; font-size: 11.5px; color: rgba(255, 255, 255, .68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
