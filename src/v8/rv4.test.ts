@@ -31,20 +31,23 @@ describe('round 10: reach wins it (m318)', () => {
   });
 });
 
-describe('round 11: two ideas only (prize ticket + people)', () => {
-  it('the ticket fills from Rings and is full at the weekly gate', async () => {
-    const { ticketOf } = await import('./V7Earn');
-    expect(ticketOf(33, 50)).toEqual({ have: 33, need: 50, full: false, pct: 66 });
-    expect(ticketOf(72, 50)).toMatchObject({ have: 50, full: true, pct: 100 });
-    expect(ticketOf(null, 50)).toMatchObject({ have: 0, full: false });
+describe('round 12: Rings back, no "prize ticket" term', () => {
+  it('the weekly Rings fill toward the gate and turn full at it', async () => {
+    const { ringsOf } = await import('./V7Earn');
+    expect(ringsOf(33, 50)).toEqual({ have: 33, need: 50, full: false, pct: 66 });
+    expect(ringsOf(72, 50)).toMatchObject({ have: 50, full: true, pct: 100 });
+    expect(ringsOf(null, 50)).toMatchObject({ have: 0, full: false });
   });
-  it('member wording never says reach / views / visitor heart / outside / bonus Rings / Rings unlock prizes', async () => {
-    const { RV7_EN, rv7Tx } = await import('./rv7Strings');
+  it('member wording: Rings by name, never ticket / reach / views / visitor / outside', async () => {
+    const { RV7_EN, RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO, rv7Tx } = await import('./rv7Strings');
     const keys = (Object.keys(RV7_EN) as (keyof typeof RV7_EN)[]).filter((k) => /^tk|^vhMe|^bd/.test(k) && k !== 'bdMeNext');
-    const bad = keys.filter((k) => /\b(reach|views?|visitors?|outside|bonus)\b|unlock prizes/i.test(RV7_EN[k]));
-    expect(bad).toEqual([]);
+    expect(keys.filter((k) => /\b(reach|views?|visitors?|outside|bonus|tickets?)\b|unlock prizes/i.test(RV7_EN[k]))).toEqual([]);
+    for (const d of [RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO]) expect(keys.filter((k) => /ตั๋ว|ลุ้น|票|टिकट|チケット|티켓/.test(d[k]))).toEqual([]);
+    const t = rv7Tx('en');
+    expect(t('tkBar', 33, 50)).toBe('33/50 Rings this week');
+    expect(t('tkFull', 50, 50)).toBe('50/50 Rings ✓ you can win prizes');
+    expect(rv7Tx('th')('tkBar', 33, 50)).toContain('ริง');
     const r = mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5;
-    expect(rv7Tx('en')('tkLine', r.view, r.vheart, r.friend)).toBe('Friend opens your link = 1 · hearts it = 2 · joins Kring = 25');
-    expect(rv7Tx('th')('tkName')).not.toMatch(/ลุ้น/);
+    expect(t('tkLine', r.view, r.vheart, r.friend)).toBe('Friend opens your link = 1 · hearts it = 2 · joins Kring = 25');
   });
 });

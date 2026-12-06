@@ -6,7 +6,7 @@
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
 import { ReachBoard, type ReachRow } from './V7ReachBoard';
-import { HowCards, ticketOf } from './V7Earn';
+import { HowCards, ringsOf } from './V7Earn';
 import { shareMyLink } from './V7DailySet';
 import { AlertsCard } from './V7Alerts';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -113,24 +113,26 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const share5 = () => shareMyLink();
   // round 11 (founder): two ideas only — "people" (the score) and the "prize ticket" (50 Rings a week); one line under the tabs
   const tkNeed = gate?.need ?? rules.seat_min_rings ?? 50;
-  const myTicket = ticketOf(gate?.rings_week ?? meW?.rings ?? week?.me?.rings ?? 0, tkNeed);
+  const myRings = ringsOf(gate?.rings_week ?? meW?.rings ?? week?.me?.rings ?? 0, tkNeed);
+  const wrOf = useMemo(() => Object.fromEntries(rows.map((r) => [r.user_id, r.rings || 0])) as Record<string, number>, [rows]);   // round 12: this week's Rings per member
   const wp5 = prizes.length ? prizes : rules.weekly_prizes;
   const oneLine = (s: string) => (s === 'today' ? t('tkDayLine', rules.race.top_thb.map(baht).join(' · '))
-    : t('tkWeekLine', `${baht(wp5[0] || 0)} → ${baht(wp5[wp5.length - 1] || 0)}`));
+    : t('tkWeekLine', `${baht(wp5[0] || 0)} → ${baht(wp5[wp5.length - 1] || 0)}`, tkNeed));
   const render5 = (s: string): React.ReactNode => {
     if (s === 'today') {
       const rr: ReachRow[] = (race?.rows || []).map((r) => { const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
-        return { id: r.member.id, rank: r.rank, name: r.member.name, photo: r.member.photo, people: r.points, thb: pl.thb, rings: pl.rings, me: r.me }; });
+        return { id: r.member.id, rank: r.rank, name: r.member.name, photo: r.member.photo, people: r.points, thb: pl.thb, rings: pl.rings, me: r.me,
+          wr: r.me ? myRings.have : wrOf[r.member.id] ?? null }; });
       const me = rr.find((x) => x.me) || (race?.me && race.me.rank ? { id: props.myId || 'me', rank: race.me.rank, name: props.myName, photo: props.myPhoto, people: race.me.points, thb: 0, rings: 0, me: true } : null);
       return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} onPerson={props.onPerson} me={props.ghost ? null : me}
-        emptyText={t('bdEmpty')} onShare={share5} loading={race === undefined} ticket={myTicket} /></div>;
+        emptyText={t('bdEmpty')} onShare={share5} loading={race === undefined} myRings={myRings} need={tkNeed} /></div>;
     }
     if (s === 'week') {
       const wr: ReachRow[] = rows.map((r) => ({ id: r.user_id, rank: r.rank, name: r.first_name, photo: r.photo, people: people[r.user_id] ?? 0,
-        thb: r.rank <= paid ? (prizes[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new, full: (r.rings || 0) >= tkNeed }));
+        thb: r.rank <= paid ? (prizes[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new, wr: r.rings || 0 }));
       const me = wr.find((x) => x.me) || null;
       return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paid} lineLabel={t('bdLineWeek', paid)} onPerson={props.onPerson} me={props.ghost ? null : me}
-        emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} ticket={myTicket} showTickets /></div>;
+        emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed} /></div>;
     }
     const fp5: string[] = [t('fs1', rules.heart.member), t('fs2', rules.heart.pair_cap_day), t('fs3'), t('fs4', rules.heart.burst_n), t('fs7', rules.answer_back.min_chars), t('fs8')];
     return (

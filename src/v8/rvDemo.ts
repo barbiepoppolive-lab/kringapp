@@ -103,6 +103,9 @@ export function rvDemoInstall(): void {
     }
     dot.onclick = () => { menu.style.display = menu.style.display === 'none' ? 'flex' : 'none'; };
     d.appendChild(dot); d.appendChild(menu);
+    // round 12: the demo dot never covers rows: hidden while a sheet or the board is open
+    const st = document.createElement('style'); st.textContent = 'body:has(#tasksSheet, #kxRanking, [role="dialog"]) #rvDemoSw { display: none !important; }';
+    document.head.appendChild(st);
     document.body.appendChild(d);
   };
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
