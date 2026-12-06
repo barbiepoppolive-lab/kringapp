@@ -34,7 +34,7 @@ describe('revamp 7 Dec audit', () => {
     expect(r10Tx('en').phPost).toBe('Post · +3 Rings');
   });
   it('Thai mode is Thai only (brand names aside) and every key has Thai', () => {
-    const allow = /^(LINE|Google|TrueMoney|Grab|BKK|Rings?)$/;
+    const allow = /^(LINE|Google|TrueMoney|Grab|BKK|Rings?|This|That)$/;   // This or That keeps its name in Thai (as the card already shows it)
     for (const k of Object.keys(RV7_EN) as (keyof typeof RV7_EN)[]) {
       const th = RV7_TH[k];
       expect(th, k).toBeTruthy();
