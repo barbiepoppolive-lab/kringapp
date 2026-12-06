@@ -127,7 +127,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
               value: <RingsN n={r.rings} plus={false} />, prize: prizes[r.rank - 1] ? baht(prizes[r.rank - 1]) : '', me: r.is_me }))} />
             {rows.map((r, i) => r.rank <= 3 ? null : (
               <React.Fragment key={r.user_id}>
-                {i > 0 && rows[i - 1].rank <= paid && r.rank > paid ? <div className="bv7-line">{th ? 'เส้นรางวัล' : 'PRIZE LINE'}</div> : null}
+                {i > 0 && rows[i - 1].rank <= paid && r.rank > paid ? <div className="bv7-line">{t('prizeLine')}</div> : null}
                 <div className={`bv7-row${r.is_me ? ' me' : ''}`} data-rank={r.rank}>
                   <span className="n">{r.rank}</span>
                   <button type="button" className="who" onClick={() => props.onPerson(r.user_id)}><Av photo={r.photo} name={r.first_name} />
@@ -165,19 +165,19 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('fpSub')}</p>
-        {fair ? <p className="bv7-mine7" id="bv7FairMe">{(th ? fair.line_th : fair.line_en).split(/(\d+)/).map((x, i) => (/^\d+$/.test(x) ? <b key={i}>{x}</b> : x))}</p> : null}
+        {fair ? <p className="bv7-mine7" id="bv7FairMe">{(th ? fair.line_th : lang === 'en' ? fair.line_en : t('fairMe', fair.counted, fair.held)).split(/(\d+)/).map((x, i) => (/^\d+$/.test(x) ? <b key={i}>{x}</b> : x))}</p> : null}
         <ul className="bv7-fs" id="bv7FairRules">{fp.map((a) => <li key={a}>{ringsNode(a)}</li>)}</ul>
       </div>
     );
   };
   const myLine = sec === 'today'
     ? (meR ? (meR.to_next && meR.next_rank ? t('heartsTo', Math.max(1, Math.ceil(meR.to_next / 2)), meR.next_rank) : t('hearts', Math.ceil(meR.points / 2))) : race ? t('notYet') : '')
-    : (meW ? goalLine(lang, meW.rings, g.need, aboveW ? { rings: aboveW.rings, rank: aboveW.rank } : null) || `${meW.rings} ${th ? 'ริง' : 'Rings'}` : '');
+    : (meW ? goalLine(lang, meW.rings, g.need, aboveW ? { rings: aboveW.rings, rank: aboveW.rank } : null) || t('ringsU', meW.rings) : '');
   return (
-    <div className="bv7" id="kxRanking" lang={th ? 'th' : 'en'} data-rv7="1">
+    <div className="bv7" id="kxRanking" lang={lang} data-rv7="1">
       <div className="bv7-top">
-        <button type="button" className="bv7-bk" aria-label={th ? 'กลับ' : 'Back'} onClick={props.onBack}><BackIcon /></button>
-        <h1>{th ? 'อันดับ' : 'Ranking'}</h1>
+        <button type="button" className="bv7-bk" aria-label={t('back')} onClick={props.onBack}><BackIcon /></button>
+        <h1>{t('rankingH')}</h1>
         <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{hms((sec === 'today' ? dEnd : wEnd) - now)}</b></span>
       </div>
       <IconRail items={items} cur={sec} onPick={setSec} cls="bv7" id="bv7Rail" />
@@ -193,7 +193,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         </div>
       )}
       {shareOpen && props.onShareKind ? (
-        <div className="pv7-layer" lang={th ? 'th' : 'en'}>
+        <div className="pv7-layer" lang={lang}>
           <div className="pv7-shade" onClick={() => setShareOpen(false)} />
           <div className="pv7-sheet rv7-grow" id="bv7ShareSheet" role="dialog" aria-label={t('shareH')}>
             <h3>{t('shareH')}</h3>

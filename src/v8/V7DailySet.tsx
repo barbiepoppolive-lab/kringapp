@@ -16,14 +16,6 @@ export const openSoi = (s: 'luck' | 'thread' | 'qs' | 'post') => { try { window.
 /** round 4: the other quest actions (the app listens: reel / photo / ask / invite) */
 export const openQuest = (k: 'reel' | 'photo' | 'ask' | 'invite') => { try { window.dispatchEvent(new CustomEvent('kr8:quest', { detail: k })); } catch { /* old browser */ } };
 
-const QX = {
-  en: { title: 'Today’s quests', today: 'Today:', earned: '{0} earned', more: '{0} more possible', set: 'Daily set', setS: 'Flip · vote · heart 3', reel: 'Post a Reel', photo: 'Post a photo',
-    perDay: '{0}/{1} today', ask: 'Answer Ask BKK', askS: 'each back from a member', invite: 'Invite a friend', inviteS: 'after their face check', streak: 'Streak', streakS: '{0} days · next at {1}',
-    go: 'Go', done: 'Done', each: 'each', flip: 'Flip card', vote: 'Vote', hearts: 'Hearts {0}/{1}', soon: 'Quests start Monday.' },
-  th: { title: 'ภารกิจวันนี้', today: 'วันนี้:', earned: 'ได้แล้ว {0}', more: 'ยังเก็บได้อีก {0}', set: 'ภารกิจรายวัน', setS: 'เปิดการ์ด · โหวต · กดหัวใจ 3', reel: 'โพสต์รีล', photo: 'โพสต์รูป',
-    perDay: 'วันนี้ {0}/{1}', ask: 'ตอบถาม BKK', askS: 'ทุกครั้งที่สมาชิกหนุนคำตอบ', invite: 'ชวนเพื่อน', inviteS: 'หลังเพื่อนยืนยันใบหน้า', streak: 'ต่อเนื่อง', streakS: '{0} วัน · ถัดไปที่ {1} วัน',
-    go: 'ไป', done: 'เสร็จแล้ว', each: 'ต่อครั้ง', flip: 'เปิดการ์ด', vote: 'โหวต', hearts: 'หัวใจ {0}/{1}', soon: 'ภารกิจเริ่มวันจันทร์' },
-};
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((x, v, i) => x.split(`{${i}}`).join(String(v)), s);
 
 const VoteIc = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h7M13 12h7M8 8l-4 4 4 4M16 8l4 4-4 4" /></svg>;
@@ -45,7 +37,10 @@ function Ring({ done, of }: { done: number; of: number }) {
 }
 
 export function V7DailySet(props: { lang: string; onClose: () => void; vote: (close: () => void) => React.ReactNode }) {
-  const t = rv7Tx(props.lang); const q = props.lang === 'th' ? QX.th : QX.en;
+  const t = rv7Tx(props.lang);
+  const q = { title: t('qxTitle'), set: t('qxSet'), setS: t('qxSetS'), reel: t('qxReel'), photo: t('qxPhoto'), perDay: t('qxPerDay'), ask: t('qxAsk'), askS: t('qxAskS'),
+    invite: t('qxInvite'), inviteS: t('qxInviteS'), streak: t('qxStreak'), streakS: t('qxStreakS'), go: t('qxGo'), each: t('qxEach'), flip: t('qxFlip'), vote: t('qxVote'),
+    hearts: t('qxHearts'), soon: t('qxSoon') };   // round 6: all six languages from rv7Strings / rv7I18n
   const [d, setD] = useState<A.DailySet | null | undefined>(undefined);
   const [rules, setRules] = useState<V3Rules>(() => mergeRules(null));
   const [voting, setVoting] = useState(false);
@@ -71,7 +66,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
     </div>
   );
   return (
-    <div className="ds7" id="tasksSheet" role="dialog" aria-label={q.title} lang={props.lang === 'th' ? 'th' : 'en'}>
+    <div className="ds7" id="tasksSheet" role="dialog" aria-label={q.title} lang={props.lang}>
       <div className="ds7-shade" onClick={props.onClose} />
       <div className="ds7-sh qs7">
         <h3>{q.title}</h3>

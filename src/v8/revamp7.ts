@@ -170,17 +170,31 @@ export function boostLabel(boost: number | null | undefined, golden?: boolean): 
 }
 
 /** English short weekday for a YYYY-MM-DD Bangkok day */
+// round 6: day names in all six app languages (Sunday first)
+const DSHORT: Record<string, string[]> = {
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], th: ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'], zh: ['日', '一', '二', '三', '四', '五', '六'],
+  hi: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'], ja: ['日', '月', '火', '水', '木', '金', '土'], ko: ['일', '월', '화', '수', '목', '금', '토'],
+};
+const DLONG: Record<string, string[]> = {
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], th: ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'],
+  zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'], hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
+  ja: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'], ko: ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'],
+};
+const AGO: Record<string, [string, string, string, string]> = {
+  en: ['now', 'm', 'h', 'd'], th: ['เมื่อกี้', ' นาที', ' ชม.', ' วัน'], zh: ['刚刚', '分钟前', '小时前', '天前'], hi: ['अभी', ' मि', ' घं', ' दिन'],
+  ja: ['今', '分前', '時間前', '日前'], ko: ['방금', '분 전', '시간 전', '일 전'],
+};
 export function dayShort(day: string, lang: string): string {
   const t = Date.parse(day + 'T12:00:00+07:00');
   if (!Number.isFinite(t)) return '';
   const i = new Date(t).getUTCDay();
-  return (lang === 'th' ? ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])[i];
+  return (DSHORT[lang] || DSHORT.en)[i];
 }
 export function dayLong(day: string, lang: string): string {
   const t = Date.parse(day + 'T12:00:00+07:00');
   if (!Number.isFinite(t)) return '';
   const i = new Date(t).getUTCDay();
-  return (lang === 'th' ? ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'])[i];
+  return (DLONG[lang] || DLONG.en)[i];
 }
 /** today's Bangkok day YYYY-MM-DD */
 export const bkkDay = (t = Date.now()) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
@@ -208,11 +222,11 @@ export function streakRun(dots: { on: boolean }[]): number {
 export function ago(iso: string, t = Date.now(), lang = 'en'): string {
   const s = Math.max(0, Math.round((t - Date.parse(iso)) / 1000));
   if (!Number.isFinite(s)) return '';
-  const th = lang === 'th';
-  if (s < 60) return th ? 'เมื่อกี้' : 'now';
-  if (s < 3600) return `${Math.floor(s / 60)}${th ? ' นาที' : 'm'}`;
-  if (s < 86400) return `${Math.floor(s / 3600)}${th ? ' ชม.' : 'h'}`;
-  return `${Math.floor(s / 86400)}${th ? ' วัน' : 'd'}`;
+  const a = AGO[lang] || AGO.en;
+  if (s < 60) return a[0];
+  if (s < 3600) return `${Math.floor(s / 60)}${a[1]}`;
+  if (s < 86400) return `${Math.floor(s / 3600)}${a[2]}`;
+  return `${Math.floor(s / 86400)}${a[3]}`;
 }
 
 /** visitor text check before sending (the server checks again): no web link, no phone number, no @id */

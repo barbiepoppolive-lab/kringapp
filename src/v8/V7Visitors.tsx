@@ -1,3 +1,4 @@
+import { rv7Tx } from './rv7Strings';
 /**
  * Revamp 7 Dec (founder, 6 Dec): "Who visited your profile" in Me, behind the revamp_7dec switch.
  * A 44 px round gradient button bottom-right (above the tabs) with an eye and a pink count of NEW visitors; hidden with 0 visitors in
@@ -52,17 +53,12 @@ export function normVisitors(raw: unknown): PVisitors | null {
 /** once per profile open (never for your own card; the app checks that before calling) */
 export const recordProfileView = (user: string) => { void rpc(PV_RPC.record, { p_viewed: user }); };
 
-const TX = {
-  en: { btn: 'Who visited your profile', h: 'Visited you this week', visits: (n: number) => (n === 1 ? '1 visit' : `${n} visits`), hi: 'Say hi', someone: 'Someone new',
-    note: 'Members can see who visited their card in the last 7 days', close: 'Close' },
-  th: { btn: 'ใครเข้ามาดูโปรไฟล์คุณ', h: 'เข้ามาดูคุณสัปดาห์นี้', visits: (n: number) => `ดู ${n} ครั้ง`, hi: 'ทักทาย', someone: 'คนใหม่',
-    note: 'สมาชิกจะเห็นว่าใครเข้ามาดูการ์ดในช่วง 7 วันที่ผ่านมา', close: 'ปิด' },
-};
 
 const Eye = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></svg>;
 
 export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisitor) => void; onPerson: (id: string) => void }) {
-  const t = props.lang === 'th' ? TX.th : TX.en;
+  const r = rv7Tx(props.lang);   // round 6: six languages
+  const t = { btn: r('pvBtn'), h: r('pvH'), visits: (n: number) => (n === 1 ? r('pvVisit1') : r('pvVisits', n)), hi: r('pvHi'), someone: r('pvSomeone'), note: r('pvNote'), close: r('close') };
   const [d, setD] = useState<PVisitors | null>(null);
   const [open, setOpen] = useState(false);
   const [wantOpen, setWantOpen] = useState(() => { try { return new URLSearchParams(location.search).get('open') === 'visitors'; } catch { return false; } });
@@ -85,7 +81,7 @@ export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisito
         <Eye />{d.fresh > 0 ? <span className="pv7-n">{d.fresh > 9 ? '9+' : d.fresh}</span> : null}
       </button>
       {open ? createPortal(
-        <div className="pv7-layer" lang={props.lang === 'th' ? 'th' : 'en'}>
+        <div className="pv7-layer" lang={props.lang}>
           <div className="pv7-shade" onClick={() => setOpen(false)} />
           <div className="pv7-sheet rv7-grow" id="meVisitorsSheet" role="dialog" aria-label={t.h}>
             <h3>{t.h}</h3>

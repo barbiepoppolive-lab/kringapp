@@ -7,7 +7,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconRail, RailStage, RI, ringsNode, RingsN, useRail } from './IconRail';
-import { rv7Tx, type Rv7T } from './rv7Strings';
+import { RV7_EN, rv7Tx, type Rv7Key, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, capWord, dayColour, dayLong, dayShort, streakRun, visitorTextOk } from './revamp7';
 import * as A from './soiApi';
 import { useJoinGo } from './JoinPrompt';
@@ -108,12 +108,16 @@ export function V7Soi(p: SoiProps) {
 
   const day = luck?.day || bkkDay();
   const dc = dayColour(day);
-  const colourWord = th ? (luck?.colour_th || dc.th) : (luck?.colour || dc.en).toLowerCase();
+  // round 6: the server sends colour / prompt / fortune in English and Thai; zh · hi · ja · ko read the app's own colour word and prompt
+  // (no English fallback on screen), and the fortune line only shows where the server has it in the reader's language
+  const other = !th && p.lang !== 'en';
+  const ck = `c${capWord(String(luck?.colour || dc.en).toLowerCase())}` as Rv7Key;
+  const colourWord = th ? (luck?.colour_th || dc.th) : other ? (RV7_EN[ck] ? t(ck) : t(`c${dc.en}` as Rv7Key)) : (luck?.colour || dc.en).toLowerCase();
   const colourHex = luck?.colour_hex || dc.hex;
   const boost = luck?.boost ?? null;
   const flipped = !!luck?.flipped;
   const posted = !!luck?.posted;
-  const pinPrompt = th ? (luck?.prompt_th || t('showColour', colourWord)) : (luck?.prompt_en || t('showColour', colourWord));
+  const pinPrompt = th ? (luck?.prompt_th || t('showColour', colourWord)) : other ? t('showColour', colourWord) : (luck?.prompt_en || t('showColour', colourWord));
 
   const flip = () => {
     if (!member || flipped || flipping) return;
@@ -220,7 +224,7 @@ export function V7Soi(p: SoiProps) {
             <div className="soi-face soi-back">
               <div className="soi-lktop"><span>{dayLong(day, p.lang)}</span><span>{t('luckyColour')}</span></div>
               <div><div className="soi-sw" style={{ background: colourHex }} /><div className="soi-big">{th ? colourWord : capWord(colourWord)}</div>
-                <p className="soi-fort">{th ? luck?.fortune_th : luck?.fortune_en}</p></div>
+                {other ? null : <p className="soi-fort">{th ? luck?.fortune_th : luck?.fortune_en}</p>}</div>
               <div className="soi-lkbot">
                 <span className={`soi-seal${luck?.golden ? ' gold' : ''}`}><b><RingsN n={boost ?? 1} /></b></span>
                 {posted || luck?.paid ? <span className="soi-go done">{t('collected')}</span>
@@ -276,11 +280,11 @@ export function V7Soi(p: SoiProps) {
   };
 
   return (
-    <div className="soi" id="soiView" lang={th ? 'th' : 'en'}>
+    <div className="soi" id="soiView" lang={p.lang}>
       {ids.map((s) => <div key={s} className={`soi-bgl${s === sec ? ' on' : ''}`} style={{ backgroundImage: `url(${BG[s]})` }} aria-hidden="true" />)}
       <IconRail items={items} cur={sec} onPick={setSec} cls="soi" id="soiRail" />
       <RailStage cur={sec} render={render} railId="soiRail" cls="soi-stage" />
-      {sheet ? createPortal(<div className="soi-layer" lang={th ? 'th' : 'en'}><div className="soi-shade" onClick={() => setSheet(null)} />
+      {sheet ? createPortal(<div className="soi-layer" lang={p.lang}><div className="soi-shade" onClick={() => setSheet(null)} />
       {sheet === 'signin' ? (
         <div className="soi-sheet" id="soiSignin" role="dialog" aria-label={why === 'ask' ? t('askNoJoinH') : why === 'report' ? t('repH') : why === 'read' ? t('readH') : t('heartNoJoinH')}>
           <h3>{why === 'ask' ? t('askNoJoinH') : why === 'report' ? t('repH') : why === 'read' ? t('readH') : t('heartNoJoinH')}</h3>
