@@ -68,10 +68,10 @@ describe('Kring Helper FAQ matcher', () => {
     expect(HELP_TEAM_PROMISE.th).toBe('ทีมงานตอบกลับในแชทนี้ภายใน 1 ชั่วโมงครับ');
     expect(HELP_TEAM_PROMISE.en).toBe('The team replies in this chat within 1 hour');
     expect(`${HELP_TEAM_PROMISE.th} ${HELP_TEAM_PROMISE.en}`).toMatch(/1 ชั่วโมง.*1 hour/);   // founder 18 Nov: reply within an hour
-    const all = [...HELP_FAQS.flatMap((f) => [f.aTh, f.qTh]), ...Object.values(HELP_UI).map((v) => v[0])].join(' ');
+    // round 18: the FAQ facts stay the team's (ครับ); the chat's own bot lines are spoken by Kaew (ค่ะ / นะคะ)
+    const all = HELP_FAQS.flatMap((f) => [f.aTh, f.qTh]).join(' ');
     expect(all).not.toMatch(/ค่ะ|คะ(\s|$)/);
-    expect(HELP_UI.greet[0]).toMatch(/ครับ$/);
-    expect(HELP_UI.notSure[0]).toMatch(/ครับ$/);
+    expect(HELP_UI.notSure[0]).toMatch(/ค่ะ$/);
   });
   it('no banned words anywhere member-facing (FAQs, chips, helper UI)', () => {
     const texts = [...HELP_FAQS.flatMap((f) => [f.qTh, f.qEn, faqAnswer(f, true), faqAnswer(f, false), f.chipTh || '', f.chipEn || '']),

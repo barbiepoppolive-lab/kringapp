@@ -75,3 +75,9 @@
 .v8-app-root .hp-said { display: flex; align-items: center; gap: 6px; margin: 8px 0 3px; font-size: 12px; color: rgba(255, 255, 255, .78); }
 .v8-app-root .hp-said b { font-weight: 800; }
 .v8-app-root .hp-said[data-parrot="kaew"] b { color: #ff9fd0; } .v8-app-root .hp-said[data-parrot="mango"] b { color: #9fa6ff; }
+.v8-app-root .hp-head .hp-av.duo { display: flex; align-items: center; width: auto; height: 42px; }
+.v8-app-root .hp-head .hp-av.duo .hp-pav { position: static; width: 32px; height: 32px; }
+.v8-app-root .hp-head .hp-av.duo .hp-pav + .hp-pav { margin-left: -10px; }
+.v8-app-root .hp-row .hp-av.duo { display: flex; align-items: center; width: auto; }
+.v8-app-root .hp-row .hp-av.duo .hp-pav { position: static; width: 30px; height: 30px; }
+.v8-app-root .hp-row .hp-av.duo .hp-pav + .hp-pav { margin-left: -10px; }
