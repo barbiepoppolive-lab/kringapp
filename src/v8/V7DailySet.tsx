@@ -4,7 +4,7 @@
  * answer Ask BKK, invite a friend, the streak. Done rows collapse with a ✓. Top: "Today: [rings] 18 earned · 22 more possible".
  * Opens from the same places as before. Missing RPCs (before m314) → a quiet line.
  */
-import { EarnBonuses, EarnPeople, EarnRingsHead } from './V7Earn';
+import { PeopleCard, PrizesFold, TicketCard } from './V7Earn';
 import { ringsNode } from './IconRail';
 import React, { useEffect, useState } from 'react';
 import { RI, RingsMark, RingsN } from './IconRail';
@@ -53,8 +53,9 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   const [reach, setReach] = useState<A.ReachToday | null>(null);
   const [myPeople, setMyPeople] = useState<number | null>(null);   // round 10: today's reach score
   const [gateR, setGateR] = useState<number | null>(null);
+  const [myRank, setMyRank] = useState<number | null>(null);   // round 11: "#12 today"
   const load = () => { void A.reachToday().then(setReach); void A.gateMe().then((g) => setGateR(g ? g.rings_week : null));
-    void A.rv5People('day').then((r) => { if (r) setMyPeople(r.me ?? 0); }); void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
+    void A.rv5People('day').then((r) => { if (r) setMyPeople(r.me ?? 0); }); void A.raceToday().then((r) => setMyRank(r?.me?.rank || null)); void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
   useEffect(() => { load(); void tasksRefresh(); }, []);
   const go = (fn: () => void) => { props.onClose(); fn(); };
   if (voting) return <>{props.vote(() => { setVoting(false); load(); })}</>;
@@ -69,12 +70,12 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   // round 6 (Thai user test): Go is a quiet ghost pill; only the first unfinished quest gets the filled Go; finished rows show ✓ only
   let primaryUsed = false;
   const takePri = () => { if (primaryUsed) return ''; primaryUsed = true; return ' pri'; };
-  const reachRows = () => (reach?.on ? [{ k: 'r1', name: t('rc1'), n: 1, rw: reach.reach1, done: reach.paid1 }, { k: 'r5', name: t('rc5', reach.reach5_n), n: reach.reach5_n, rw: reach.reach5, done: reach.paid5 }].map((x) => (
+  // round 11: the m317 quests read in people ("1 person today +3" / "5 people today +5"), inside the people card
+  const reachRows = () => (reach?.on ? [{ k: 'r1', name: t('tkP1'), n: 1, rw: reach.reach1, done: reach.paid1 }, { k: 'r5', name: t('tkP5', reach.reach5_n), n: reach.reach5_n, rw: reach.reach5, done: reach.paid5 }].map((x) => (
     <div className={`qs7-row${x.done ? ' done' : ''}`} data-q={x.k} key={x.k}>
       <i className="qs7-ic">{x.done ? <span className="qs7-ok">✓</span> : IcEye}</i>
-      <span className="qs7-t"><b>{x.name}</b>{x.done ? null : <small>{t('rcSub', Math.min(reach.views, x.n), x.n)}</small>}</span>
+      <span className="qs7-t"><b>{x.name}</b>{x.done ? null : <small>{t('tkPSub', Math.min(reach.views, x.n), x.n)}</small>}</span>
       <span className="qs7-rw"><RingsN n={x.rw} /></span>
-      {x.done ? null : <button type="button" className={`qs7-go${takePri()}`} onClick={() => go(shareMyLink)}>{t('share')}</button>}
     </div>
   )) : null);
   const row = (k: string, ic: React.ReactNode, name: string, sub: string, reward: React.ReactNode, done: boolean, onGo?: () => void) => {
@@ -94,12 +95,17 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
         <h3>{q.title}</h3>
         {d === null ? <p className="qs7-soon">{q.soon}</p> : (
           <>
+            {rules.rv5.on ? null : <>
             <p className="qs7-sum"><span><span className="rg7"><RingsMark />{t('qsEarned', earned)}</span> · {t('qsMore', possible)}</span></p>
             <div className="qs7-bar" aria-hidden="true"><b style={{ width: `${pct}%` }} /></div>
+            </>}
             {/* round 9 (founder: outside growth): reach quests first — real views of my link from outside Kring, live progress, one Share */}
             {rules.rv5.on ? (
-              /* round 10 (founder): 1 · Bring people in = your score (with the m317 reach quests) */
-              <EarnPeople lang={props.lang} rules={rules} today={myPeople} onShare={() => go(shareMyLink)}>{reachRows()}</EarnPeople>
+              /* round 11 (founder): a · the prize ticket, b · your people today + Share + the plain line, c · Fill your ticket */
+              <>
+                <TicketCard lang={props.lang} rules={rules} rings={gateR} />
+                <PeopleCard lang={props.lang} rules={rules} today={myPeople} rank={myRank} onShare={() => go(shareMyLink)}>{reachRows()}</PeopleCard>
+              </>
             ) : reach?.on ? (
               <div className="qs7-reach" id="qsReach">
                 <h4>{t('rcH')}</h4>
@@ -113,7 +119,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
                 ))}
               </div>
             ) : null}
-            {rules.rv5.on ? <EarnRingsHead lang={props.lang} rules={rules} rings={gateR} /> : null}
+            {rules.rv5.on ? <h4 className="tk7-lh" id="tkList">{t('tkList')}</h4> : null}
             {/* the Daily set bundle */}
             <div className={`qs7-set${d?.paid ? ' done' : ''}`} id="qsSet">
               <Ring done={setDone} of={3} />
@@ -134,10 +140,11 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
             {streak ? row('streak', IcFire, q.streak, fmt(q.streakS, streak.days, streak.next_at), <RingsN n={streak.next_rings || rules.streak.d3} />, !!streak.today_counts, () => go(() => openSoi('thread'))) : null}
             {rules.rv5.on ? row('luck', RI.luck, t('hwLuck'), t('hwLuckV'), <span className="qs7-ln">{ringsNode('+1 · +3 · +10')}</span>, !!d?.flip && !!d?.posted_today, () => go(() => openSoi('luck'))) : null}
             {rules.rv5.on ? row('mheart', RI.heart, t('hwHeart'), t('hwHeartCap', rules.heart.pair_cap_day), <RingsN n={rules.heart.member} />, false, () => go(() => openQuest('reel'))) : null}
+            {rules.rv5.on && rules.reach.on ? row('friends3', IcInvite, t('hwFriends3', rules.reach.friends3_n), t('hwFriends3V'), <RingsN n={rules.reach.friends3} />, false, () => go(shareMyLink)) : null}
             {streak?.dots?.length ? (
               <div className="ds7-sd qs7-dots">{streak.dots.map((x) => <span key={x.day} className={`${x.on ? 'on' : ''}${x.day === today && !x.on ? ' now' : ''}`}><i />{dayShort(x.day, props.lang)}</span>)}</div>
             ) : null}
-            {rules.rv5.on ? <EarnBonuses lang={props.lang} rules={rules} /> : null}
+            {rules.rv5.on ? <PrizesFold lang={props.lang} rules={rules} /> : null}
           </>
         )}
       </div>

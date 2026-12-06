@@ -1,84 +1,108 @@
 /**
- * Round 10 (founder): the full earning list in three short sections, shared by Today's quests and How to win.
- *   1 · Bring people in = your score  (view 1 · visitor heart 2 · friend joins 25, today's people, Share)
- *   2 · Rings unlock prizes (50 a week) (every Ring task with its +N, the 50-Ring bar)
- *   3 · Bonuses (collapsed by default): daily top 3 baht + top 10 bonus Rings, weekly top 8 ladder, 3 friends in, Rising 50
- * Icons and +N chips, no paragraphs. Numbers come from the rules feed (kr8_rv_rules).
+ * Round 11 (founder: how the rules are TOLD was confusing, the rules stay): only TWO ideas on member screens.
+ *   "Prize ticket" = the 50 Rings a week. Rings only ever show as filling the ticket ("Prize ticket 33/50", full → "Ticket ✓").
+ *   "People" = the score: people you bring to Kring, always with the same plain line
+ *     "Friend opens your link = 1 · hearts it = 2 · joins Kring = 25" (numbers from the rules feed, kr8_rv_rules.rv5).
+ * Shared by Today's quests (ticket card, people card, Prizes fold) and How to win (three picture cards + one example).
  */
 import React, { useState } from 'react';
-import { RingsN, ringsNode } from './IconRail';
 import type { V3Rules } from './revamp7';
 import { rv7Tx } from './rv7Strings';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
-const S = (d: React.ReactNode) => <svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>;
-const IcView = S(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>);
-const IcHeart = S(<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" />);
-const IcFriend = S(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6" /></>);
+const S = (d: React.ReactNode, vb = '0 0 24 24') => <svg viewBox={vb} aria-hidden="true">{d}</svg>;
 const IcShare = S(<path d="M7 17L17 7M9 7h8v8" />);
 
-export function EarnPeople(props: { lang: string; rules: V3Rules; today?: number | null; onShare: () => void; children?: React.ReactNode }) {
+/** a ticket shape: filled when the ticket is full, outline when not */
+export const TicketIc = ({ full, title }: { full: boolean; title?: string }) => (
+  <svg className={`tk7-ic${full ? ' full' : ''}`} viewBox="0 0 24 24" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <path d="M3 7.5A1.5 1.5 0 014.5 6h15A1.5 1.5 0 0121 7.5V10a2 2 0 000 4v2.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 16.5V14a2 2 0 000-4z" />
+    <path className="cut" d="M15 6.5v11" />
+  </svg>
+);
+const IcPeople = S(<><circle cx="9" cy="8.5" r="3.2" /><circle cx="16.5" cy="9.5" r="2.6" /><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14.5 14c3 0 5.5 1.8 5.5 5" /></>);
+const IcWin = S(<><path d="M7 4h10v4a5 5 0 01-10 0z" /><path d="M7 6H4v1.5A3.5 3.5 0 007.5 11M17 6h3v1.5A3.5 3.5 0 0116.5 11M12 13v4M8.5 20h7" /></>);
+
+export const ticketOf = (rings: number | null | undefined, need: number) => {
+  const have = Math.max(0, Math.round(rings ?? 0)); return { have: Math.min(have, need), need, full: have >= need, pct: Math.min(100, Math.round((have * 100) / Math.max(1, need))) };
+};
+
+/** the one plain line that explains "people" everywhere it appears */
+export function PeopleLine(props: { lang: string; rules: V3Rules }) {
   const t = rv7Tx(props.lang); const r = props.rules.rv5;
+  return <p className="tk7-line">{t('tkLine', r.view, r.vheart, r.friend)}</p>;
+}
+
+/** a · "Your prize ticket" + the bar + one line */
+export function TicketCard(props: { lang: string; rules: V3Rules; rings: number | null }) {
+  const t = rv7Tx(props.lang); const k = ticketOf(props.rings, props.rules.seat_min_rings || 50);
   return (
-    <section className="er7" id="earnPeople">
-      <h4>{t('ernS1')}</h4>
-      <div className="er7-tiles">
-        {[[r.view, t('ernView'), IcView], [r.vheart, t('ernVheart'), IcHeart], [r.friend, t('ernFriend'), IcFriend]].map(([n, l, ic], i) => (
-          <div key={i} className="er7-tile"><i>{ic as React.ReactNode}</i><b>{n as number}</b><small>{l as string}</small></div>
-        ))}
-      </div>
-      <div className="er7-sharerow">
-        {typeof props.today === 'number' ? <span>{t('ernToday', props.today)}</span> : <span />}
-        <button type="button" className="er7-share" onClick={props.onShare}>{IcShare}{t('share')}</button>
-      </div>
+    <section className={`tk7 tk7-card${k.full ? ' full' : ''}`} id="tkTicket">
+      <div className="tk7-hd"><TicketIc full={k.full} /><h4>{t('tkYour')}</h4></div>
+      {props.rings === null ? null : <>
+        <div className="tk7-bar" aria-hidden="true"><i style={{ width: `${k.pct}%` }} /></div>
+        <b className="tk7-n">{k.full ? t('tkFull') : t('tkBar', k.have, k.need)}</b>
+      </>}
+      {k.full ? null : <small className="tk7-sub">{t('tkFill')}</small>}
+    </section>
+  );
+}
+
+/** b · "Your people today: 2 · #12 today" + big Share + the plain line (+ the m317 "1 person / 5 people today" rows) */
+export function PeopleCard(props: { lang: string; rules: V3Rules; today: number | null; rank: number | null; onShare: () => void; children?: React.ReactNode }) {
+  const t = rv7Tx(props.lang);
+  const n = props.today ?? 0;
+  return (
+    <section className="tk7 tk7-card tk7-people" id="tkPeople">
+      <div className="tk7-hd"><i className="tk7-pi">{IcPeople}</i><h4>{props.rank ? t('tkPeopleH', n, props.rank) : t('tkPeopleH0', n)}</h4></div>
+      <button type="button" className="tk7-share" id="tkShare" onClick={props.onShare}>{IcShare}{t('bdShare')}</button>
+      <PeopleLine lang={props.lang} rules={props.rules} />
       {props.children}
     </section>
   );
 }
 
-export function EarnRingsHead(props: { lang: string; rules: V3Rules; rings?: number | null }) {
-  const t = rv7Tx(props.lang); const need = props.rules.seat_min_rings || 50;
-  const have = Math.max(0, props.rings ?? 0);
+/** d · Prizes (collapsed by default in Today's quests) */
+export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean }) {
+  const t = rv7Tx(props.lang); const r = props.rules;
+  const [open, setOpen] = useState(!!props.open);
+  const wp = r.weekly_prizes;
   return (
-    <div className="er7-rh" id="earnRings">
-      <h4>{t('ernS2', need)}</h4>
-      {typeof props.rings === 'number' ? <>
-        <div className="er7-gate"><i style={{ width: `${Math.min(100, Math.round((have * 100) / need))}%` }} /></div>
-        <small className="er7-gl">{t('ernGate', Math.min(have, need), need)}</small>
-      </> : null}
-    </div>
+    <section className={`tk7 tk7-pz${open ? ' open' : ''}`} id="tkPrizes">
+      <button type="button" className="tk7-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <h4>{t('tkPrizes')}</h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {open ? (
+        <ul className="tk7-pl">
+          <li>{t('tkPzDay', r.race.top_thb.map(baht).join(' · '))}</li>
+          <li className="dim">{t('tkPzDay10')}</li>
+          <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`)}</li>
+          <li>{t('tkPzNew', r.rising.slots, baht(r.rising.thb))}</li>
+        </ul>
+      ) : null}
+    </section>
   );
 }
 
-/** How to win: every Ring task with its +N (Today's quests shows the same tasks as rows with progress) */
-export function EarnRingChips(props: { lang: string; rules: V3Rules }) {
-  const t = rv7Tx(props.lang); const r = props.rules;
-  const chips: [string, string][] = [
-    [t('hwDaily'), `+${r.daily_set}`], [t('hwPostReel'), `+${r.post.reel}`], [t('hwPostPhoto'), `+${r.post.photo}`],
-    [t('hwBack'), `+${r.answer_back.rings}`], [t('hwHeart'), `+${r.heart.member}`], [t('hwLuck'), '+1 · +3 · +10'],
-    [t('hwStreak'), `+${r.streak.d3} · +${r.streak.d7}`], [t('hwInvite'), `+${r.invite.inviter}`], [t('ernFirstPost'), `+${r.invite.first_post}`],
+/** How to win: three big picture cards (one line each) + one example */
+export function HowCards(props: { lang: string; rules: V3Rules }) {
+  const t = rv7Tx(props.lang); const r = props.rules; const v = r.rv5; const wp = r.weekly_prizes;
+  const day = r.race.top_thb.length ? `${baht(r.race.top_thb[0])}/${r.race.top_thb.slice(1).map((x) => Math.round(x)).join('/')}` : '';
+  const week = `${baht(wp[0] || 0)}→${baht(wp[wp.length - 1] || 0)}`;
+  const cards: [string, React.ReactNode, string][] = [
+    ['1', <TicketIc full key="t" />, t('tkH1', r.seat_min_rings || 50)],
+    ['2', IcPeople, t('tkH2', v.view, v.vheart, v.friend)],
+    ['3', IcWin, t('tkH3', day, week)],
   ];
-  return <div className="er7-chips">{chips.map(([a, b]) => <span key={a} className="er7-chip">{a}<b>{ringsNode(b)}</b></span>)}</div>;
-}
-
-export function EarnBonuses(props: { lang: string; rules: V3Rules; open?: boolean }) {
-  const t = rv7Tx(props.lang); const r = props.rules;
-  const [open, setOpen] = useState(!!props.open);
+  const opened = 12, hearted = 3;
   return (
-    <section className={`er7 er7-bon${open ? ' open' : ''}`} id="earnBonuses">
-      <button type="button" className="er7-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <h4>{t('ernS3')}</h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-      </button>
-      {open ? (
-        <div className="er7-bb">
-          <div className="er7-br"><span>{t('ernDaily')}</span><b>{r.race.top_thb.map(baht).join(' · ')}</b></div>
-          <div className="er7-br"><span>{t('ernDaily10')}</span><b>{ringsNode(r.race.top_rings.slice(0, 3).map((x) => `+${x}`).join(' · ') + ' …')}</b></div>
-          <div className="er7-br"><span>{t('ernWeekly', r.weekly_prizes.length)}</span></div>
-          <ol className="er7-pz">{r.weekly_prizes.map((v, i) => <li key={i}><small>#{i + 1}</small><b>{baht(v)}</b></li>)}</ol>
-          {r.reach.on ? <div className="er7-br"><span>{t('ernFriends3', r.reach.friends3_n)}</span><b><RingsN n={r.reach.friends3} /></b></div> : null}
-          <div className="er7-br"><span>{t('ernRising', r.rising.slots, r.rising.rings)}</span><b>{baht(r.rising.thb)}</b></div>
-        </div>
-      ) : null}
-    </section>
+    <>
+      <div className="tk7-how" id="tkHow">
+        {cards.map(([n, ic, line]) => (
+          <div key={n} className={`tk7-hc c${n}`}><i className="tk7-hi">{ic}</i><span className="tk7-hn">{n}</span><b>{line}</b></div>
+        ))}
+      </div>
+      <p className="tk7-ex" id="tkExample">{t('tkEx', opened, hearted, opened * v.view + hearted * v.vheart, baht(r.race.top_thb[1] || 0))}</p>
+    </>
   );
 }

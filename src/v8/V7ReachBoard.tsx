@@ -4,10 +4,11 @@
  * revamp colours. The score is "people" (reach). Every row: photo, name, small badges where true (▲ moved up, New), a thin bar +
  * "N more to pass {name}", their people count and the prize / bonus at that rank. No explanation lines here (they live in How to win).
  */
-import { RingsN } from './IconRail';
 import { rv7Tx } from './rv7Strings';
+import { TicketIc } from './V7Earn';
 
-export interface ReachRow { id: string; rank: number; name: string; photo: string | null; people: number; thb: number; rings: number; me: boolean; move?: number | null; isNew?: boolean }
+/** round 11: `full` = their prize ticket is full this week (shown as a small ticket on This week) */
+export interface ReachRow { id: string; rank: number; name: string; photo: string | null; people: number; thb: number; rings: number; me: boolean; move?: number | null; isNew?: boolean; full?: boolean }
 
 const Crown = () => (
   <svg className="rb7-crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 22l3-15 9 8 5-12 5 12 9-8 3 15z" /><circle cx="6" cy="6" r="2.6" /><circle cx="20" cy="2.8" r="2.6" /><circle cx="34" cy="6" r="2.6" /></svg>
@@ -18,11 +19,15 @@ const ShareIc = () => (
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 
 export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number; lineLabel: string; onPerson: (id: string) => void;
-  me: ReachRow | null; emptyText: string; onShare: () => void; loading?: boolean }) {
+  me: ReachRow | null; emptyText: string; onShare: () => void; loading?: boolean;
+  /** round 11: my prize ticket for the pinned row; showTickets = a ticket icon on every row (This week) */
+  ticket?: { have: number; need: number; full: boolean } | null; showTickets?: boolean }) {
   const t = rv7Tx(props.lang);
   const { rows, paid } = props;
   const at = (r: number) => rows.find((x) => x.rank === r);
   const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);
+  const tk = (x: ReachRow) => (props.showTickets ? <TicketIc full={!!x.full} title={x.full ? t('tkTicketOn') : t('tkTicketOff')} /> : null);
+  const ringsSmall = (n: number) => <em className="rb7-rs">{t('tkRingsN', n)}</em>;
   const above = (x: ReachRow) => rows.find((y) => y.rank === x.rank - 1);
   const pass = (x: ReachRow) => { const a = above(x); return a ? { n: Math.max(1, a.people - x.people + 1), name: a.me ? t('you') : a.name, pct: Math.max(4, Math.min(100, Math.round((x.people / Math.max(1, a.people)) * 100))) } : null; };
   const badges = (x: ReachRow) => (
@@ -36,18 +41,17 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
         <button type="button" className="rb7-av" onClick={() => props.onPerson(x.id)} aria-label={x.name}
           style={x.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()}</button>
         <span className="rb7-mid">
-          <span className="rb7-nm"><b>{x.me ? t('you') : x.name}</b>{badges(x)}</span>
+          <span className="rb7-nm"><b>{x.me ? t('you') : x.name}</b>{tk(x)}{badges(x)}</span>
           {p ? <><span className="rb7-bar"><i style={{ width: `${p.pct}%` }} /></span><small>{t('bdPass', p.n, p.name)}</small></> : null}
         </span>
         <span className="rb7-end">
           <b>{x.people}</b><small>{t('bdPeople', '').trim() || ''}</small>
-          {prizeOf(x) ? <em className="thb">{prizeOf(x)}</em> : x.rings > 0 ? <em><RingsN n={x.rings} /></em> : null}
+          {prizeOf(x) ? <em className="thb">{prizeOf(x)}</em> : x.rings > 0 && x.rank <= 10 ? ringsSmall(x.rings) : null}
         </span>
       </div>
     );
   };
-  const myNext = props.me ? above(props.me) : null;
-  const lastPaid = at(paid);
+  const tkt = props.ticket;
   return (
     <div className="rb7" id="bv7Board">
       {props.loading ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !rows.length ? <p className="bv7-empty">{props.emptyText}</p> : (
@@ -58,9 +62,9 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
                 {r === 1 ? <Crown /> : null}
                 <button type="button" className="rb7-ph" disabled={!x} onClick={() => x && props.onPerson(x.id)} aria-label={x?.name || ''}
                   style={x?.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x && !x.photo ? (x.name || '?').charAt(0).toUpperCase() : ''}<i>{r}</i></button>
-                <b className="rb7-pn">{x ? (x.me ? t('you') : x.name) : '—'}</b>
+                <b className="rb7-pn">{x ? (x.me ? t('you') : x.name) : '—'}{x ? tk(x) : null}</b>
                 {x ? <span className="rb7-pp"><b>{x.people}</b> {t('bdPeople', '').trim()}</span> : null}
-                {x && prizeOf(x) ? <em className="rb7-pz">{prizeOf(x)}</em> : x && x.rings ? <em className="rb7-pz r"><RingsN n={x.rings} /></em> : null}
+                {x && prizeOf(x) ? <em className="rb7-pz">{prizeOf(x)}</em> : null}
                 {x ? <span className="rb7-pb">{badges(x)}</span> : null}
               </div>
             ); })}
@@ -77,9 +81,8 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
           <div className="rb7-you">
             <span className="rb7-yr">#{props.me.rank}</span>
             <span className="rb7-av sm" style={props.me.photo ? { backgroundImage: `url('${props.me.photo}')` } : undefined} />
-            <span className="rb7-yt"><b>{t('bdMe', props.me.people)}</b>
-              <small>{[myNext ? t('bdMeNext', Math.max(1, myNext.people - props.me.people + 1), myNext.rank) : '',
-                lastPaid && props.me.rank > paid && lastPaid.thb > 0 ? t('bdMeMoney', Math.max(1, lastPaid.people - props.me.people + 1), Math.round(lastPaid.thb).toLocaleString('en-US')) : ''].filter(Boolean).join(' · ')}</small></span>
+            <span className="rb7-yt"><b>{tkt ? (tkt.full ? t('tkMeFull', props.me.people) : t('tkMe', props.me.people, tkt.have, tkt.need)) : t('bdMe', props.me.people)}</b></span>
+            {tkt ? <TicketIc full={tkt.full} /> : null}
           </div>
         ) : null}
         <button type="button" className="rb7-share" id="bv7ShareBring" onClick={props.onShare}><ShareIc />{t('bdShare')}</button>

@@ -777,3 +777,45 @@ html.rv7 .er7-pz { list-style: none; margin: 0 0 4px; padding: 0; display: grid;
 html.rv7 .er7-pz li { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 12px; background: rgba(14, 15, 30, .62); }
 html.rv7 .er7-pz small { font-size: 11px; color: rgba(255, 255, 255, .7); } html.rv7 .er7-pz b { font-size: 13.5px; }
 html.rv7 .qs7-ln { white-space: nowrap; font-size: 13px; }
+
+/* round 11 (founder: two ideas only — the prize ticket and people). Cards on the photo, no borders, black/blue/pink. */
+html.rv7 .tk7-card { margin: 10px 0; padding: 14px 14px 12px; border-radius: 20px; background: rgba(14, 15, 30, .72); }
+html.rv7 .tk7-hd { display: flex; align-items: center; gap: 10px; }
+html.rv7 .tk7 h4, html.rv7 .tk7-lh { margin: 0; font-size: 16px; font-weight: 800; color: #fff; text-transform: none; letter-spacing: 0; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+html.rv7 .tk7-lh { margin: 16px 2px 6px; }
+html.rv7 .tk7-ic { flex: none; width: 26px; height: 26px; fill: none; stroke: #ff9fd0; stroke-width: 1.9; stroke-linejoin: round; }
+html.rv7 .tk7-ic .cut { stroke-dasharray: 1.6 1.8; }
+html.rv7 .tk7-ic.full { fill: #e25aa8; stroke: #ffc2e1; } html.rv7 .tk7-ic.full .cut { stroke: #fff; }
+html.rv7 .tk7-bar { margin: 12px 0 8px; height: 12px; border-radius: 12px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+html.rv7 .tk7-bar i { display: block; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #6d6cff, #e25aa8); }
+html.rv7 .tk7-n { display: block; font-size: 20px; font-weight: 800; line-height: 1.2; }
+html.rv7 .tk7-card.full .tk7-n { color: #ffc2e1; }
+html.rv7 .tk7-sub { display: block; margin-top: 2px; font-size: 13.5px; color: rgba(255, 255, 255, .82); }
+html.rv7 .tk7-pi { flex: none; width: 26px; height: 26px; } html.rv7 .tk7-pi svg { width: 26px; height: 26px; fill: none; stroke: #9fa0ff; stroke-width: 1.9; stroke-linecap: round; }
+html.rv7 .tk7-share { all: unset; box-sizing: border-box; cursor: pointer; margin: 12px 0 8px; width: 100%; height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; font: 800 16px Inter, system-ui, sans-serif; }
+html.rv7 .tk7-share svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .tk7-line { margin: 0 2px 4px; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, .86); }
+html.rv7 .tk7-people .qs7-row { margin: 6px 0 0; background: rgba(255, 255, 255, .06); }
+html.rv7 .tk7-pz { margin: 12px 0 6px; padding: 4px 14px 8px; border-radius: 20px; background: rgba(14, 15, 30, .72); }
+html.rv7 .tk7-fold { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; }
+html.rv7 .tk7-fold svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.2; transition: transform .2s; } html.rv7 .tk7-pz.open .tk7-fold svg { transform: rotate(180deg); }
+html.rv7 .tk7-pl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.35; }
+html.rv7 .tk7-pl li.dim { color: rgba(255, 255, 255, .75); font-size: 13px; margin-top: -4px; }
+/* How to win: three big picture cards + one example */
+html.rv7 .tk7-how { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 10px; }
+html.rv7 .tk7-hc { position: relative; display: flex; align-items: center; gap: 14px; min-height: 96px; padding: 14px 16px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(109, 108, 255, .42), rgba(14, 15, 30, .78) 70%); }
+html.rv7 .tk7-hc.c2 { background: linear-gradient(135deg, rgba(226, 90, 168, .42), rgba(14, 15, 30, .78) 70%); }
+html.rv7 .tk7-hc.c3 { background: linear-gradient(135deg, rgba(109, 108, 255, .34), rgba(226, 90, 168, .34) 55%, rgba(14, 15, 30, .78)); }
+html.rv7 .tk7-hi { flex: none; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: rgba(8, 8, 16, .55); }
+html.rv7 .tk7-hi svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .tk7-hi svg.tk7-ic.full { fill: #e25aa8; stroke: #ffc2e1; }
+html.rv7 .tk7-hn { position: absolute; right: 14px; top: 6px; font-size: 40px; font-weight: 900; color: rgba(255, 255, 255, .12); }
+html.rv7 .tk7-hc b { position: relative; padding-right: 26px; font-size: 17px; font-weight: 800; line-height: 1.3; }
+html.rv7 .tk7-ex { margin: 0 0 8px; padding: 12px 14px; border-radius: 18px; background: rgba(8, 8, 16, .66); font-size: 14px; line-height: 1.45; color: #fff; }
+/* board: one line under the tabs, ticket on rows, small +N Rings */
+html.rv7 .rb7-one { margin: 2px 2px 10px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.3; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+html.rv7 .rb7-nm .tk7-ic, html.rv7 .rb7-pn .tk7-ic { width: 18px; height: 18px; margin-left: 6px; vertical-align: -3px; }
+html.rv7 .rb7-end em.rb7-rs { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .8); }
+html.rv7 .rb7-you .tk7-ic { width: 24px; height: 24px; }
