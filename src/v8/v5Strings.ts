@@ -34,7 +34,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Male': 'ชาย',
     'Kathoey': 'LGBTQ+',
     'You are': 'คุณคือ',
-    'It helps people find you. You can hide it below.': 'ช่วยให้คนอื่นรู้จักคุณง่ายขึ้น ซ่อนได้ทีหลัง',
+    'Pick one (you can hide it from your card)': 'เลือก 1 ข้อ (กดซ่อนไม่ให้โชว์บนการ์ดได้)',
     'Show this on my profile': 'แสดงบนโปรไฟล์ของฉัน',
     'Which area are you around?': 'อยู่แถวไหน',
     'Pick the one you are in most': 'เลือกย่านที่คุณอยู่บ่อยที่สุด',
@@ -816,6 +816,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     // 0125 server face check + 19 Nov face guides (1A · 2B · 3C)
     "Checked securely · about 10 seconds": "ตรวจอย่างปลอดภัย · ประมาณ 10 วินาที",
     "So your and your friends’ Rings count in full. Look at the camera, then turn a little left and right.": "เพื่อให้ริงของคุณและเพื่อนนับเต็ม มองกล้อง แล้วหันซ้ายขวานิดนึง",
+    'Why a face check? To stop fake accounts and people pretending to be someone else.': 'ทำไมต้องสแกนหน้า? เพื่อกันแอคปลอมและการสวมรอยคนอื่น',
     "Your phone takes 3 quick photos. They go securely to our face-check service (Amazon Web Services, Australia), which compares them with your card photo and with other members’ faces, to keep Kring one person, one account.": "มือถือจะถ่ายรูปสั้น ๆ 3 รูป แล้วส่งอย่างปลอดภัยไปยังระบบตรวจใบหน้าของเรา (Amazon Web Services ออสเตรเลีย) เพื่อเทียบกับรูปบนการ์ดของคุณและใบหน้าของสมาชิกคนอื่น ให้ Kring เป็นหนึ่งคน หนึ่งบัญชี",
     "We keep one photo for our team to check and delete it about 30 days later. Your face code stays with Amazon until you delete your face data or your account.": "เราเก็บรูป 1 รูปไว้ให้ทีมงานตรวจ แล้วลบทิ้งภายในประมาณ 30 วัน ส่วนรหัสใบหน้าจะเก็บไว้ที่ Amazon จนกว่าคุณจะลบข้อมูลใบหน้าหรือลบบัญชี",
     "Refresh": "รีเฟรช",

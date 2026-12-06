@@ -213,7 +213,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       {/* fun onboarding (4 Dec): one playful line per step + the gold steps line (it carries the ฿1,600 prize) */}
       <FunLine id="v5Fun" text={step === 'email' ? funTx(props.lang || 'en').signin : funTx(props.lang || 'en').code} />
       {/* onboarding v2 D: the steps line is "Name · Photo" on the card only; no "Face" step before the account exists */}
-      {v2 ? <p className="ob-trust" id="v5Prize2" style={{ margin: '0 0 12px' }}>{ob.prize}</p> : <div id="v5Prize"><JoinSteps lang={props.lang || 'en'} at={0} id="v5Steps" /></div>}
+      {v2 ? <p className="ob-trust" id="v5Prize2" style={{ margin: '0 0 12px' }}>{step === 'email' ? <>{ob.signinS}<br /><span className="ob-web">{ob.web}</span></> : ob.prize}</p> : <div id="v5Prize"><JoinSteps lang={props.lang || 'en'} at={0} id="v5Steps" /></div>}
       {step === 'email' ? (
         <>
           <div className="go-si" id="goSignIn">
@@ -227,8 +227,6 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
               <span className="lg" aria-hidden="true"><LineLogo /></span>
               <span className="lt">{L('Continue with LINE')}</span>
             </button>
-            {/* 6 Dec (Thai reviewer): this line is English only; Thai mode shows nothing here */}
-            {props.lang === 'th' ? null : <p className="go-linenudge" id="v5LineNudge">{L('Fastest · 1 tap, no email code to wait for')}</p>}
           </>)}
           {googleHere() && !onlyEmail && (
             <button type="button" className="go-sib goog" id="v5GoogleBtn" disabled={busy} onClick={google}>

@@ -39,7 +39,7 @@ describe('sign-up: the face check stays, with "Do it later"', () => {
   it('shows a clear "Do it later" that closes without starting the camera', () => {
     const onClose = vi.fn();
     sheet('signup', L, onClose);
-    expect(document.getElementById('verifyIntro')!.textContent).toContain('So your and your friends’ Rings count in full');
+    expect(document.getElementById('verifyIntro')!.textContent).toContain('Why a face check?');
     const later = document.getElementById('verifyLater')!;
     expect(later.textContent).toBe('Do it later');
     fireEvent.click(later);

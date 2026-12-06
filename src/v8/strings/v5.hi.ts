@@ -29,7 +29,7 @@ const T: Record<string, string> = {
     'Rings this week': 'इस हफ़्ते के Rings',
     // ── six-step profile builder (25 Nov 2026) ──
     'You are': 'आप हैं',
-    'It helps people find you. You can hide it below.': 'इससे लोग आपको आसानी से पहचान पाते हैं। बाद में छिपा भी सकते हैं।',
+    'Pick one (you can hide it from your card)': 'एक चुनें (आप इसे अपने कार्ड से छिपा सकते हैं)',
     'Show this on my profile': 'इसे मेरी प्रोफ़ाइल पर दिखाएँ',
     'Which area are you around?': 'आप किस इलाक़े में रहते हैं?',
     'Pick the one you are in most': 'जहाँ आप सबसे ज़्यादा रहते हैं वह चुनें',
@@ -775,6 +775,7 @@ const T: Record<string, string> = {
   // 0125 server face check + 19 Nov face guides (1A · 2B · 3C)
   "Checked securely · about 10 seconds": "सुरक्षित जाँच · लगभग 10 सेकंड",
   "So your and your friends’ Rings count in full. Look at the camera, then turn a little left and right.": "ताकि आपके और आपके दोस्तों के Rings पूरे गिने जाएँ। कैमरे की ओर देखें, फिर थोड़ा बाएँ और दाएँ मुड़ें।",
+  'Why a face check? To stop fake accounts and people pretending to be someone else.': 'फ़ेस चेक क्यों? नकली अकाउंट और किसी और बनकर आने वालों को रोकने के लिए।',
   "Your phone takes 3 quick photos. They go securely to our face-check service (Amazon Web Services, Australia), which compares them with your card photo and with other members’ faces, to keep Kring one person, one account.": "आपका फ़ोन 3 फ़ोटो जल्दी से लेता है। वे सुरक्षित रूप से हमारी फ़ेस-जाँच सेवा (Amazon Web Services, ऑस्ट्रेलिया) पर जाती हैं, जो उन्हें आपकी कार्ड फ़ोटो और दूसरे सदस्यों के चेहरों से मिलाती है, ताकि Kring पर एक व्यक्ति, एक अकाउंट रहे।",
   "We keep one photo for our team to check and delete it about 30 days later. Your face code stays with Amazon until you delete your face data or your account.": "हम टीम की जाँच के लिए एक फ़ोटो रखते हैं और लगभग 30 दिन बाद उसे हटा देते हैं। आपका फ़ेस कोड Amazon के पास तब तक रहता है जब तक आप अपना चेहरा डेटा या अकाउंट नहीं हटाते।",
   "Refresh": "रीफ़्रेश",

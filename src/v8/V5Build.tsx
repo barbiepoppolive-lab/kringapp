@@ -307,7 +307,7 @@ export function V5Build(props: V5BuildProps) {
 
         {step === 'pb_gender' && (<>
           <h1>{L('You are')}</h1>
-          <p className="kpb-hint">{L('It helps people find you. You can hide it below.')}</p>
+          <p className="kpb-hint">{L('Pick one (you can hide it from your card)')}</p>
           <div className="kpb-big">
             {GENDER_TILES.map((g) => (
               <button type="button" key={g.v} data-gender={g.v} aria-pressed={gender === g.v}

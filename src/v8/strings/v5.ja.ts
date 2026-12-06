@@ -29,7 +29,7 @@ const T: Record<string, string> = {
     'Rings this week': '今週のRing',
     // ── six-step profile builder (25 Nov 2026) ──
     'You are': 'あなたは',
-    'It helps people find you. You can hide it below.': '他の人があなたを見つけやすくなります。あとから隠せます。',
+    'Pick one (you can hide it from your card)': '1つ選んでね（カードに表示しないこともできます）',
     'Show this on my profile': 'プロフィールに表示する',
     'Which area are you around?': 'よくいるエリアは？',
     'Pick the one you are in most': '一番よくいるエリアを選んでください',
@@ -775,6 +775,7 @@ const T: Record<string, string> = {
   // 0125 server face check + 19 Nov face guides (1A · 2B · 3C)
   "Checked securely · about 10 seconds": "安全にチェック · 約10秒",
   "So your and your friends’ Rings count in full. Look at the camera, then turn a little left and right.": "あなたと友だちの Rings がフルでカウントされます。カメラを見て、少し左右を向いてください。",
+  'Why a face check? To stop fake accounts and people pretending to be someone else.': 'なぜ顔チェック？ なりすましや偽アカウントを防ぐためです。',
   "Your phone takes 3 quick photos. They go securely to our face-check service (Amazon Web Services, Australia), which compares them with your card photo and with other members’ faces, to keep Kring one person, one account.": "スマホで3枚の写真をさっと撮ります。写真は顔チェックサービス（Amazon Web Services、オーストラリア）に安全に送られ、カードの写真やほかのメンバーの顔と照合して、Kringを1人1アカウントに保ちます。",
   "We keep one photo for our team to check and delete it about 30 days later. Your face code stays with Amazon until you delete your face data or your account.": "確認用に写真を1枚だけ保管し、約30日後に削除します。顔コードは、顔データかアカウントを削除するまでAmazonに保管されます。",
   "Refresh": "再読み込み",

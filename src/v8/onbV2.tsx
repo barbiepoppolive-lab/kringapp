@@ -17,7 +17,7 @@ const EN = {
   trust: 'We never post for you · 18+ · 1 minute',
   joinBar: 'Join free · win up to ฿1,600 a week',
   signinH: 'Join Kring free',
-  signinS: 'Make new friends · win up to ฿1,600 a week',
+  signinS: 'Share your trips, make new friends · win up to ฿1,600 a week', web: 'Works right in your browser, no app to download',
   cardPrize: 'Your card is your pass · win up to ฿1,600 a week',
   create: 'Create my card', createHi: 'Create card & say hi',
   visiting: 'Visiting Bangkok? Likes count ×2',
@@ -40,7 +40,7 @@ const TH: D = {
   trust: 'เราไม่โพสต์อะไรแทนคุณ · 18+ · ใช้เวลา 1 นาที',
   joinBar: 'สมัครฟรี · ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
   signinH: 'สมัครกริ๊งฟรี',
-  signinS: 'เจอเพื่อนใหม่ในกรุงเทพฯ · ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
+  signinS: 'แชร์ที่เที่ยว หาเพื่อนใหม่ · ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์', web: 'เข้าใช้งานผ่านเว็บได้เลย ไม่ต้องโหลดแอป',
   cardPrize: 'การ์ดคือบัตรผ่านของคุณ · ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
   create: 'สร้างการ์ดเลย', createHi: 'สร้างการ์ดแล้วทักทายเลย',
   visiting: 'มาเที่ยวกรุงเทพฯ? ไลก์นับ ×2',
@@ -59,7 +59,7 @@ const TH: D = {
 const ZH: D = {
   sentH: '已向 {0} 打招呼 👋',
   prize: '每周最高赢 ฿1,600 · 免费', trust: '我们绝不替你发帖 · 18+ · 只需 1 分钟', joinBar: '免费加入 · 每周最高赢 ฿1,600',
-  signinH: '免费加入 Kring', signinS: '在曼谷认识新朋友 · 每周最高赢 ฿1,600', cardPrize: '你的卡片就是通行证 · 每周最高赢 ฿1,600',
+  signinH: '免费加入 Kring', signinS: '分享旅行，认识新朋友 · 每周最高赢 ฿1,600', web: '直接在浏览器里用，不用下载 App', cardPrize: '你的卡片就是通行证 · 每周最高赢 ฿1,600',
   create: '创建我的卡片', createHi: '创建卡片并打招呼', visiting: '来曼谷玩？点赞算 ×2', hostH: '认识 {0}，本周主持人', hostBy: '本周主持人',
   inapp: '在 Chrome 或 Safari 中打开，LINE 一键登录', inappBtn: '在浏览器中打开', google: 'Google', email: '电子邮件', look: '先看看短视频',
   hiH: '和 {0} 打个招呼', hiP: '10 秒快速自拍，然后你的招呼马上发出。Kring 上每个人都是真实的面孔。', hiGo: '自拍并打招呼', hiGoV: '发送招呼', hiLater: '稍后', hiYour: '你的招呼',
@@ -70,7 +70,7 @@ const ZH: D = {
 const HI: D = {
   sentH: '{0} को हाय भेज दिया 👋',
   prize: 'हर हफ़्ते ฿1,600 तक जीतें · मुफ़्त', trust: 'हम आपकी ओर से कभी पोस्ट नहीं करते · 18+ · 1 मिनट', joinBar: 'मुफ़्त जुड़ें · हर हफ़्ते ฿1,600 तक जीतें',
-  signinH: 'Kring से मुफ़्त जुड़ें', signinS: 'बैंकॉक में नए दोस्त बनाएँ · हर हफ़्ते ฿1,600 तक जीतें', cardPrize: 'आपका कार्ड आपका पास है · हर हफ़्ते ฿1,600 तक जीतें',
+  signinH: 'Kring से मुफ़्त जुड़ें', signinS: 'घूमना शेयर करें, नए दोस्त बनाएँ · हर हफ़्ते ฿1,600 तक जीतें', web: 'सीधे ब्राउज़र में चलता है, ऐप डाउनलोड की ज़रूरत नहीं', cardPrize: 'आपका कार्ड आपका पास है · हर हफ़्ते ฿1,600 तक जीतें',
   create: 'मेरा कार्ड बनाएँ', createHi: 'कार्ड बनाएँ और हाय कहें', visiting: 'बैंकॉक घूमने आए? लाइक ×2', hostH: '{0} से मिलिए, इस हफ़्ते के होस्ट', hostBy: 'इस हफ़्ते के होस्ट',
   inapp: 'Chrome या Safari में LINE 1 टैप में खुलता है', inappBtn: 'ब्राउज़र में खोलें', google: 'Google', email: 'ईमेल', look: 'पहले Reels देखें',
   hiH: '{0} को हाय कहें', hiP: 'बस 10 सेकंड की सेल्फ़ी, फिर आपका हाय चला जाएगा। Kring पर हर कोई असली चेहरा है।', hiGo: 'सेल्फ़ी लें और हाय कहें', hiGoV: 'हाय भेजें', hiLater: 'बाद में', hiYour: 'आपका हाय',
@@ -81,7 +81,7 @@ const HI: D = {
 const JA: D = {
   sentH: '{0} にあいさつしました 👋',
   prize: '毎週最大 ฿1,600 が当たる · 無料', trust: 'あなたの代わりに投稿することはありません · 18+ · 1分', joinBar: '無料で参加 · 毎週最大 ฿1,600',
-  signinH: 'Kring に無料で参加', signinS: 'バンコクで新しい友だちを · 毎週最大 ฿1,600', cardPrize: 'カードはあなたのパス · 毎週最大 ฿1,600',
+  signinH: 'Kring に無料で参加', signinS: '旅をシェアして新しい友だちを · 毎週最大 ฿1,600', web: 'ブラウザでそのまま使える、アプリのダウンロード不要', cardPrize: 'カードはあなたのパス · 毎週最大 ฿1,600',
   create: 'カードを作る', createHi: 'カードを作ってあいさつ', visiting: 'バンコク旅行中？いいね ×2', hostH: '今週のホスト、{0} です', hostBy: '今週のホスト',
   inapp: 'Chrome か Safari なら LINE が1タップで開きます', inappBtn: 'ブラウザで開く', google: 'Google', email: 'メール', look: '先にリールを見る',
   hiH: '{0} にあいさつ', hiP: '10秒のセルフィーで、すぐにあいさつが届きます。Kring にいるのはみんな本人です。', hiGo: 'セルフィーを撮ってあいさつ', hiGoV: 'あいさつを送る', hiLater: 'あとで', hiYour: 'あなたのあいさつ',
@@ -92,7 +92,7 @@ const JA: D = {
 const KO: D = {
   sentH: '{0}님에게 인사했어요 👋',
   prize: '매주 최대 ฿1,600 · 무료', trust: '대신 게시하는 일은 절대 없어요 · 18+ · 1분', joinBar: '무료 가입 · 매주 최대 ฿1,600',
-  signinH: 'Kring 무료 가입', signinS: '방콕에서 새 친구 만들기 · 매주 최대 ฿1,600', cardPrize: '카드가 곧 패스예요 · 매주 최대 ฿1,600',
+  signinH: 'Kring 무료 가입', signinS: '여행을 공유하고 새 친구 만들기 · 매주 최대 ฿1,600', web: '브라우저에서 바로 써요, 앱 다운로드 필요 없어요', cardPrize: '카드가 곧 패스예요 · 매주 최대 ฿1,600',
   create: '내 카드 만들기', createHi: '카드 만들고 인사하기', visiting: '방콕 여행 중? 좋아요 ×2', hostH: '이번 주 호스트 {0}님', hostBy: '이번 주 호스트',
   inapp: 'Chrome이나 Safari에서는 LINE이 한 번에 열려요', inappBtn: '브라우저에서 열기', google: 'Google', email: '이메일', look: '릴스 먼저 보기',
   hiH: '{0}님에게 인사하기', hiP: '10초 셀카 한 번이면 인사가 바로 전송돼요. Kring의 모두는 진짜 얼굴이에요.', hiGo: '셀카 찍고 인사하기', hiGoV: '인사 보내기', hiLater: '나중에', hiYour: '내 인사',

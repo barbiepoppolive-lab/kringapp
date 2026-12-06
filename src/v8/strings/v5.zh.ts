@@ -29,7 +29,7 @@ const T: Record<string, string> = {
     'Rings this week': '本周 Ring',
     // ── six-step profile builder (25 Nov 2026) ──
     'You are': '你是',
-    'It helps people find you. You can hide it below.': '让其他人更容易认识你，之后也可以隐藏。',
+    'Pick one (you can hide it from your card)': '选 1 个（可以设置不在名片上显示）',
     'Show this on my profile': '显示在我的主页上',
     'Which area are you around?': '你常在哪一区？',
     'Pick the one you are in most': '选你待得最多的那一区',
@@ -775,6 +775,7 @@ const T: Record<string, string> = {
   // 0125 server face check + 19 Nov face guides (1A · 2B · 3C)
   "Checked securely · about 10 seconds": "安全检测 · 约10秒",
   "So your and your friends’ Rings count in full. Look at the camera, then turn a little left and right.": "让你和朋友的 Rings 全额计算。看着镜头，然后向左、向右稍微转头。",
+  'Why a face check? To stop fake accounts and people pretending to be someone else.': '为什么要刷脸？为了防止假账号和冒充别人。',
   "Your phone takes 3 quick photos. They go securely to our face-check service (Amazon Web Services, Australia), which compares them with your card photo and with other members’ faces, to keep Kring one person, one account.": "手机会快速拍3张照片，安全发送到我们的人脸检测服务（Amazon Web Services，澳大利亚），与你的名片照片和其他会员的脸比对，确保 Kring 一人一个账号。",
   "We keep one photo for our team to check and delete it about 30 days later. Your face code stays with Amazon until you delete your face data or your account.": "我们保留1张照片供团队核对，约30天后删除。你的人脸代码保存在 Amazon，直到你删除人脸数据或账号。",
   "Refresh": "刷新",

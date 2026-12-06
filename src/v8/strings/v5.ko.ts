@@ -29,7 +29,7 @@ const T: Record<string, string> = {
     'Rings this week': '이번 주 링',
     // ── six-step profile builder (25 Nov 2026) ──
     'You are': '당신은',
-    'It helps people find you. You can hide it below.': '다른 사람이 당신을 더 쉽게 알아볼 수 있어요. 나중에 숨길 수 있습니다.',
+    'Pick one (you can hide it from your card)': '하나 골라요 (카드에 안 보이게 숨길 수 있어요)',
     'Show this on my profile': '내 프로필에 표시하기',
     'Which area are you around?': '주로 어느 동네에 있나요?',
     'Pick the one you are in most': '가장 자주 있는 동네를 고르세요',
@@ -775,6 +775,7 @@ const T: Record<string, string> = {
   // 0125 server face check + 19 Nov face guides (1A · 2B · 3C)
   "Checked securely · about 10 seconds": "안전하게 확인 · 약 10초",
   "So your and your friends’ Rings count in full. Look at the camera, then turn a little left and right.": "나와 친구의 Rings가 전부 인정돼요. 카메라를 보고, 왼쪽과 오른쪽으로 살짝 돌려 주세요.",
+  'Why a face check? To stop fake accounts and people pretending to be someone else.': '왜 얼굴 인증을 하나요? 가짜 계정과 다른 사람 사칭을 막기 위해서예요.',
   "Your phone takes 3 quick photos. They go securely to our face-check service (Amazon Web Services, Australia), which compares them with your card photo and with other members’ faces, to keep Kring one person, one account.": "휴대폰이 사진 3장을 빠르게 찍어요. 사진은 얼굴 확인 서비스(Amazon Web Services, 호주)로 안전하게 전송되어 카드 사진과 다른 회원의 얼굴과 비교해 Kring을 1인 1계정으로 지켜요.",
   "We keep one photo for our team to check and delete it about 30 days later. Your face code stays with Amazon until you delete your face data or your account.": "팀 확인용으로 사진 1장만 보관하고 약 30일 후 삭제해요. 얼굴 코드는 얼굴 데이터나 계정을 삭제할 때까지 Amazon에 보관돼요.",
   "Refresh": "새로고침",
