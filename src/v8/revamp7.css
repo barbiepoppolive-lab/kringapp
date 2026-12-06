@@ -459,7 +459,7 @@ html.rv7 #kxRewards .kx-pz-none, html.rv7 #kxRewards .kx-ladder span { backgroun
 .kr7-ring:active { opacity: .8; }
 .kr7-ring.top { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 62px); right: 12px; width: 40px; height: 40px; }
 /* People (round 3): no who-tabs, no filter chips (the Show me gender row stays); on the photo only tiny badges + name, area, languages */
-html.rv7 #goPeopleChips, html.rv7 #pplChips { display: none !important; }
+html.rv7 #s-people #goPeopleChips, html.rv7 #s-people #pplChips, html.rv7 .v8-app-root #s-people #goPeopleChips { display: none !important; }
 html.rv7 #s-people .rv-pc .hibtn, html.rv7 #s-people .rv-pc .rv-tags, html.rv7 #s-people .rv-pc .kb-ic { display: none !important; }
 .pp7-b { position: absolute; z-index: 2; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 1; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
 .pp7-on { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); }

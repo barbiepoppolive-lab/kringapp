@@ -5648,7 +5648,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       <span key={heartBurst.n} className="reel-heart-burst" aria-hidden="true">♥</span>
                     )}
                     <div className="rails">
-                      {p.video && !p.reelPending && (
+                      {(p.video || rv7) && !p.reelPending && (
                         <button
                           type="button"
                           className={`rail like${p.liked ? ' on' : ''}`}
@@ -5663,7 +5663,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                           <span className="lbl">{p.likes ? p.likes : p.video ? '' : L('Like')}</span>
                         </button>
                       )}
-                      {p.video && !p.reelPending && live && (
+                      {(p.video || rv7) && !p.reelPending && live && (
                         <button type="button" className={`rail cmt${commentInfo[p.id]?.off ? ' off' : ''}`} data-act="comments" data-off={commentInfo[p.id]?.off ? '1' : undefined}
                           aria-label={commentInfo[p.id]?.off ? L('Comments are off for this Reel.') : L('Comments')} onClick={() => openComments(p.id)}>
                           <svg viewBox="0 0 24 24">
@@ -5714,7 +5714,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         </svg>
                         {p.video ? null : <span className="lbl">{isSaved ? t.saved : t.save}</span>}
                       </button>
-                      {p.video && !p.reelPending && (
+                      {(p.video || rv7) && !p.reelPending && (
                         <button type="button" className="rail" data-act="share" aria-label={L('Share')} onPointerDown={() => prefetchReelLink(p.id)} onClick={() => void shareReel(p)}>
                           <svg viewBox="0 0 24 24">
                             <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14" />

@@ -174,7 +174,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     <div className="bv7" id="kxRanking" lang={th ? 'th' : 'en'} data-rv7="1">
       <div className="bv7-top">
         <button type="button" className="bv7-bk" aria-label={th ? 'กลับ' : 'Back'} onClick={props.onBack}><BackIcon /></button>
-        <h1>{th ? 'อันดับประจำสัปดาห์' : 'Weekly Ranking'}</h1>
+        <h1>{th ? 'อันดับ' : 'Ranking'}</h1>
         <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{hms((sec === 'today' ? dEnd : wEnd) - now)}</b></span>
       </div>
       <IconRail items={items} cur={sec} onPick={setSec} cls="bv7" id="bv7Rail" />
