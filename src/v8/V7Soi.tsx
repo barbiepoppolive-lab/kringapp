@@ -4,6 +4,8 @@
  * heart / comment / share) · Questions (open to visitors). Members see 3 sections, visitors and signed-out people 2.
  * Every read is null when its RPC is missing (before m314) → a quiet empty line, never an error.
  */
+import { luckStory, luckyNumber, luckySpot, mapsUrl, toNextCard, todaysFaces } from './luckCard';
+import { shareCard } from './rankStory';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconRail, RailStage, RI, ringsNode, RingsN, useRail } from './IconRail';
@@ -29,6 +31,8 @@ export interface SoiProps {
   onShare: (text: string, q?: string) => void;
   onVisitorGo: () => void;            // before a LINE / Google tap from the visitor sheet
   open?: 'luck' | 'thread' | 'qs' | null;
+  /** round 7: the member's own share link for the lucky card story (kringapp.com + their ref) */
+  luckLink?: () => string;
 }
 
 const BG: Record<string, string> = { luck: bgLuck, thread: bgThread, qs: bgQs };
@@ -117,6 +121,22 @@ export function V7Soi(p: SoiProps) {
   const boost = luck?.boost ?? null;
   const flipped = !!luck?.flipped;
   const posted = !!luck?.posted;
+  // round 7: lucky-card extras (pure helpers in luckCard.ts)
+  const [moreOpen, setMoreOpen] = useState(() => { try { return localStorage.getItem('kr8_luck_more') === '1'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('kr8_luck_more', moreOpen ? '1' : '0'); } catch { /* private */ } }, [moreOpen]);
+  const [cd, setCd] = useState(() => toNextCard());
+  useEffect(() => { const id = window.setInterval(() => setCd(toNextCard()), 30000); return () => window.clearInterval(id); }, []);
+  const spot = luckySpot(day); const spotName = th ? spot.th : spot.en;
+  const faces = todaysFaces(feed || [], day);
+  const shareLuck = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const link = p.luckLink ? p.luckLink() : `${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`;
+    const blob = await luckStory({ day: dayLong(day, p.lang), colour: th ? colourWord : capWord(colourWord), hex: colourHex, fortune: other ? t('showColour', colourWord) : String((th ? luck?.fortune_th : luck?.fortune_en) || ''),
+      label: t('luckyColour'), boost: `+${boost ?? 1}`, brand: 'Kring', link });
+    await shareCard(blob, { name: `kring-luck-${day}.png`, caption: t('shLuckT'), link, copy: async (x) => { try { await navigator.clipboard.writeText(x); return true; } catch { return false; } }, toast: p.toast, copied: t('linkCopied') });
+  };
+  // a soft reveal the first time the card is opened each day (still under reduced motion)
+  const [reveal] = useState(() => { try { const k = 'kr8_luck_seen'; const was = localStorage.getItem(k); localStorage.setItem(k, bkkDay()); return was !== bkkDay(); } catch { return false; } });
   const pinPrompt = th ? (luck?.prompt_th || t('showColour', colourWord)) : other ? t('showColour', colourWord) : (luck?.prompt_en || t('showColour', colourWord));
 
   const flip = () => {
@@ -216,7 +236,7 @@ export function V7Soi(p: SoiProps) {
   const render = (s: string) => {
     if (s === 'luck') return (
       <div className="soi-pad">
-        <div className={`soi-flip${flipped ? ' done' : ''}`} id="soiFlip" role="button" tabIndex={0} aria-label={t('todaysCard')} onClick={flip}
+        <div className={`soi-flip${flipped ? ' done' : ''}${reveal && flipped ? ' reveal' : ''}`} id="soiFlip" role="button" tabIndex={0} aria-label={t('todaysCard')} onClick={flip}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') flip(); }}>
           <div className="soi-card">
             <div className="soi-face soi-front"><div><div className="soi-rings"><svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><circle cx="14" cy="13" r="10" fill="none" stroke="#6d6cff" strokeWidth="4" /><circle cx="26" cy="13" r="10" fill="none" stroke="#e25aa8" strokeWidth="4" /></svg></div>
@@ -233,6 +253,30 @@ export function V7Soi(p: SoiProps) {
             </div>
           </div>
         </div>
+        {/* round 7 (founder): share as a 9:16 story, the next-card countdown, and a small "more luck" area under the card */}
+        {flipped ? (
+          <div className="soi-lkx" id="soiLuckMore">
+            <div className="soi-lkrow">
+              <button type="button" className="soi-lkshare" id="soiLuckShare" onClick={shareLuck}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" /></svg>{t('share')}</button>
+              <span className="soi-lkcd">{t('newCard', cd[0], cd[1])}</span>
+              <button type="button" className="soi-lkmore" aria-expanded={moreOpen} aria-controls="soiLuckBody" onClick={() => setMoreOpen(!moreOpen)}>{moreOpen ? t('luckLess') : t('luckMore')}
+                <svg className={moreOpen ? 'up' : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
+            </div>
+            {moreOpen ? (
+              <div className="soi-lkbody" id="soiLuckBody">
+                <div className="soi-lknum"><small>{t('luckNum')}</small><b>{luckyNumber(day, p.uid)}</b></div>
+                <a className="soi-lkspot" href={mapsUrl(spot.maps)} target="_blank" rel="noopener noreferrer" aria-label={`${t('luckSpot')} · ${spotName} · ${t('openMaps')}`}>
+                  <span className="soi-lkph" style={{ backgroundImage: `url('${(import.meta.env.BASE_URL || '/')}${spot.photo}')` }} />
+                  <span><small>{t('luckSpot')}</small><b>{spotName}</b></span>
+                </a>
+                <div className="soi-lkfaces">
+                  {faces.length ? <span className="soi-fc">{faces.map((f) => <i key={f.id} style={{ backgroundImage: `url('${f.photo}')` }} />)}</span> : null}
+                  <span>{faces.length ? t('luckFaces', colourWord) : t('luckFacesNone', colourWord)}</span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         <div className="soi-week">
           <div className="soi-wkh"><b>{t('weekLuck')}</b>{run > 0 ? <span>{run === 1 ? t('inRow1') : t('inRow', run)}</span> : null}</div>
           <div className="soi-dots">

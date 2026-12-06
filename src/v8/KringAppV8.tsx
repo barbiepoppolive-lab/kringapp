@@ -5533,6 +5533,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onJoin={() => requireSignInForAction(() => undefined)} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }}
               onComments={(id) => openComments(id)} onQuestion={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }}
               onShare={(text, q) => void shareNow(withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=${q ? 'ask&ask=' + q : 'soi'}`, getMyRef()), text)}
+              luckLink={() => withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`, getMyRef())}
               onVisitorGo={() => { try { localStorage.setItem('kr8_visitor_intent', String(Date.now())); localStorage.setItem('kr8_soi_return', '1'); } catch { /* private */ } }} />
           ) : null}
           {/* rv4 (founder pick Feed A): no floating "next step" pill over the Reel (e.g. "We're checking your Reel"); that status lives on Me */}

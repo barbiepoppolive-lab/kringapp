@@ -69,6 +69,7 @@ export const RV7_ZH: Record<Rv7Key, string> = {
   dmMember: '成员', dmVisitor: '访客', dmOut: '未登录',
   trLife: '曼谷生活', trVisit: '来旅游', chFair: '价格公道吗？', chFairS: '让本地人帮你看看报价', chScam: '防骗雷达', chScamS: '成员刚报告了 {0} 个骗局', chScamS0: '成员报告的游客骗局',
   book: '预订', tripKit: '旅行工具包 {0}/{1}',
+  luckMore: '更多运势', luckLess: '收起', luckNum: '幸运数字', luckSpot: '幸运地点', luckFaces: '今天晒了{0}色', luckFacesNone: '今天第一个晒{0}色吧', newCard: '{0} 小时 {1} 分后换新卡', linkCopied: '链接已复制', openMaps: '在地图中打开',
 };
 
 export const RV7_HI: Record<Rv7Key, string> = {
@@ -134,6 +135,7 @@ export const RV7_HI: Record<Rv7Key, string> = {
   dmMember: 'मेंबर', dmVisitor: 'विज़िटर', dmOut: 'साइन आउट',
   trLife: 'बैंकॉक लाइफ़', trVisit: 'घूमने आए', chFair: 'सही दाम?', chFairS: 'लोकल आपका रेट चेक करेंगे', chScam: 'स्कैम रडार', chScamS: 'मेंबर्स ने अभी {0} स्कैम बताए', chScamS0: 'मेंबर्स के बताए टूरिस्ट स्कैम',
   book: 'बुक करें', tripKit: 'ट्रिप किट {0}/{1}',
+  luckMore: 'और लक', luckLess: 'कम दिखाएँ', luckNum: 'लकी नंबर', luckSpot: 'लकी जगह', luckFaces: 'आज अपनी {0} चीज़ पोस्ट की', luckFacesNone: 'आज सबसे पहले अपनी {0} चीज़ पोस्ट करें', newCard: '{0} घं {1} मि में नया कार्ड', linkCopied: 'लिंक कॉपी हो गया', openMaps: 'मैप में खोलें',
 };
 
 export const RV7_JA: Record<Rv7Key, string> = {
@@ -199,6 +201,7 @@ export const RV7_JA: Record<Rv7Key, string> = {
   dmMember: 'メンバー', dmVisitor: 'ゲスト', dmOut: 'ログアウト中',
   trLife: 'バンコク暮らし', trVisit: '旅行中', chFair: '適正価格？', chFairS: '地元の人が見積もりをチェック', chScam: '詐欺レーダー', chScamS: 'メンバーが詐欺を{0}件報告', chScamS0: 'メンバーが報告した旅行者向け詐欺',
   book: '予約', tripKit: '旅キット {0}/{1}',
+  luckMore: 'もっと見る', luckLess: '閉じる', luckNum: 'ラッキーナンバー', luckSpot: 'ラッキースポット', luckFaces: '今日の「{0}」を投稿済み', luckFacesNone: '今日の「{0}」を一番に投稿しよう', newCard: '新しいカードまで {0}時間{1}分', linkCopied: 'リンクをコピーしました', openMaps: 'マップで開く',
 };
 
 export const RV7_KO: Record<Rv7Key, string> = {
@@ -264,4 +267,5 @@ export const RV7_KO: Record<Rv7Key, string> = {
   dmMember: '멤버', dmVisitor: '방문자', dmOut: '로그아웃',
   trLife: '방콕 라이프', trVisit: '여행 중', chFair: '적정 가격?', chFairS: '현지인이 견적을 봐 줘요', chScam: '사기 레이더', chScamS: '멤버가 방금 사기 {0}건 신고', chScamS0: '멤버가 신고한 여행자 사기',
   book: '예약', tripKit: '여행 키트 {0}/{1}',
+  luckMore: '행운 더 보기', luckLess: '접기', luckNum: '행운의 숫자', luckSpot: '행운의 장소', luckFaces: '오늘 {0} 포스트 완료', luckFacesNone: '오늘 첫 번째로 {0} 포스트하기', newCard: '새 카드까지 {0}시간 {1}분', linkCopied: '링크 복사됨', openMaps: '지도에서 열기',
 };

@@ -68,6 +68,7 @@ export const RV7_EN = {
   dmMember: 'Member', dmVisitor: 'Visitor', dmOut: 'Signed out',
   trLife: 'Bangkok life', trVisit: 'Visiting', chFair: 'Fair price?', chFairS: 'Locals check your quote', chScam: 'Scam radar', chScamS: '{0} scams members just reported', chScamS0: 'Tourist scams members report',
   book: 'Book', tripKit: 'Trip kit {0}/{1}',
+  luckMore: 'More luck', luckLess: 'Show less', luckNum: 'Lucky number', luckSpot: 'Lucky spot', luckFaces: 'Posted their {0} today', luckFacesNone: 'Be the first to post your {0} today', newCard: 'New card in {0}h {1}m', linkCopied: 'Link copied', openMaps: 'Open in Maps',
 };
 export type Rv7Key = keyof typeof RV7_EN;
 // round 6: the other four app languages live in rv7I18n.ts (one language at a time; a missing key fails rv7Lang.test.ts)
@@ -136,6 +137,7 @@ export const RV7_TH: Record<Rv7Key, string> = {
   dmMember: 'สมาชิก', dmVisitor: 'ผู้เยี่ยมชม', dmOut: 'ออกจากระบบ',
   trLife: 'ชีวิตในกรุงเทพฯ', trVisit: 'มาเที่ยว', chFair: 'ราคาแฟร์ไหม?', chFairS: 'ให้คนไทยช่วยดูว่าราคาโอเคไหม', chScam: 'เรดาร์กลโกง', chScamS: 'สมาชิกเพิ่งแจ้งกลโกง {0} เรื่อง', chScamS0: 'กลโกงนักท่องเที่ยวที่สมาชิกแจ้ง',
   book: 'จอง', tripKit: 'ชุดทริป {0}/{1}',
+  luckMore: 'ดวงเพิ่มเติม', luckLess: 'ย่อ', luckNum: 'เลขนำโชค', luckSpot: 'ที่นำโชค', luckFaces: 'โพสต์สี{0}วันนี้แล้ว', luckFacesNone: 'โพสต์สี{0}เป็นคนแรกของวันนี้', newCard: 'การ์ดใหม่ในอีก {0} ชม. {1} นาที', linkCopied: 'คัดลอกลิงก์แล้ว', openMaps: 'เปิดในแผนที่',
 };
 export function rv7Tx(lang: string) {
   const d = lang === 'th' ? RV7_TH : lang === 'zh' ? RV7_ZH : lang === 'hi' ? RV7_HI : lang === 'ja' ? RV7_JA : lang === 'ko' ? RV7_KO : RV7_EN;
