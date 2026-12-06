@@ -662,3 +662,8 @@ html.rv7 .soi-fc { display: inline-flex; flex: none; }
 html.rv7 .soi-fc i { width: 28px; height: 28px; border-radius: 50%; background: center / cover no-repeat #333; margin-left: -8px; box-shadow: 0 0 0 2px #14152a; }
 html.rv7 .soi-fc i:first-child { margin-left: 0; }
 @media (prefers-reduced-motion: reduce) { html.rv7 .soi-lkbody { animation: none; } }
+/* round 7 (m315): Me line "N people outside Kring hearted your Reels this week" + Share */
+html.rv7 .vh7 { display: flex; align-items: center; gap: 10px; margin: 6px 16px 10px; font-size: 13.5px; color: rgba(255, 255, 255, .9); text-shadow: var(--rv-shadow); }
+html.rv7 .vh7 svg { flex: none; width: 18px; height: 18px; fill: #ff7ac0; }
+html.rv7 .vh7 span { flex: 1; min-width: 0; }
+html.rv7 .vh7-go { all: unset; cursor: pointer; flex: none; height: 32px; padding: 0 14px; border-radius: 999px; font: 700 13px Inter, system-ui, sans-serif; color: #fff; background: linear-gradient(135deg, #6d6cff, #e25aa8); }

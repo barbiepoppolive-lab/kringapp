@@ -84,7 +84,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     [t('hwPostReel'), `+${rules.post.reel}`, t('hwPerDay', rules.post.per_day)],
     [t('hwPostPhoto'), `+${rules.post.photo}`],
     [t('hwHeart'), `+${rules.heart.member}`, t('hwHeartCap', rules.heart.pair_cap_day)],
-    [t('hwVisitor'), '0', t('hwVisitorV')],
+    // round 7 (m315, switch rv_visitor_heart): a visitor heart pays +1 when the rule is on (the rules feed says so), else race points only
+    rules.heart.visitor > 0 ? [t('hwVisitor'), `+${rules.heart.visitor}`, t('hwVisitorOn')] : [t('hwVisitor'), '0', t('hwVisitorV')],
     [t('hwDaily'), `+${rules.daily_set}`, t('hwDailyV')],
     [t('hwLuck'), '+1 · +3 · +10', t('hwLuckV')],
     [t('hwBack'), `+${rules.answer_back.rings}`, t('hwBackV', rules.answer_back.max_per_answer)],
@@ -160,7 +161,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     // round 5 (Thai user test): every Fair play rule is one full plain sentence (no label + number)
     const fp: string[] = [
       t('fs1', rules.heart.member), t('fs2', rules.heart.pair_cap_day), t('fs3'), t('fs4', rules.heart.burst_n),
-      t('fs5'), t('fs6', rules.race.visitor_cap_per_post_day), t('fs7', rules.answer_back.min_chars), t('fs8'),
+      rules.heart.visitor > 0 ? t('fs5on', rules.heart.visitor, 10) : t('fs5'), t('fs6', rules.race.visitor_cap_per_post_day), t('fs7', rules.answer_back.min_chars), t('fs8'),
     ];
     return (
       <div className="bv7-pad">

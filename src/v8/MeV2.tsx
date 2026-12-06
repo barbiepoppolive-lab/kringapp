@@ -7,6 +7,7 @@
  * muted #A6A4B5. No pink. One primary action: "Post a Reel" (no Reels yet) or the board line (active members).
  * Every old function stays reachable: edit, share card, my code, settings, install, aura, traveller tag, opening question, activity, help.
  */
+import { V7VisitorHearts } from './V7VisitorHearts';
 import React, { useEffect, useState } from 'react';
 import { useRv7 } from './revamp7';
 import { dailySet, type DailySet } from './soiApi';
@@ -181,6 +182,7 @@ export function MeV2(p: MeV2Props) {
             <span className="m3-go">{t.tasksGo}{Ic.chev}</span>
           </button>
         ) : null}
+        <V7VisitorHearts lang={p.lang} uid={p.p.user_id || null} />
         {/* round 3 (founder): an Instagram-style grid of my own Reels and photos; empty → one "Post your first Reel" tile */}
         <div className="m7-grid" id="meGrid">
           {reels === null && photos7 === null ? <><i className="m7-gsk" /><i className="m7-gsk" /><i className="m7-gsk" /></> : tiles.length ? tiles.map((x) => (

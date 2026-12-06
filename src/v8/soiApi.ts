@@ -62,7 +62,11 @@ export const soiPost = (body: string, photo?: string | null) => call<{ id: strin
 export const soiAsk = (body: string) => call<{ id: string; status: 'approved' | 'pending'; left_today: number }>('kr8_soi_ask', { p_body: body, p_details: null });
 export const soiQuestions = (before?: string | null) => read<{ items: SoiQ[]; next: string | null }>('kr8_soi_questions', { p_before: before || null, p_limit: 30 });
 export const memberHeart = (post: string) => call<{ liked: boolean; likes: number }>('kr8_toggle_like', { p_post: post });
-export const visitorHeart = (post: string) => call<{ liked: boolean; hearts: number; visitor: true; counted: boolean }>('kr8_visitor_like', { p_post: post, p_did: kr8DeviceId() || 'unknown-device' });
+/** round 7: p_watch_ms = how long the visitor watched (a Reel's played time / a Soi post's time on screen); the server needs 3 s for a Ring (m315) */
+export const visitorHeart = (post: string, watchMs?: number) => call<{ liked: boolean; hearts: number; visitor: true; counted: boolean }>('kr8_visitor_like',
+  { p_post: post, p_did: kr8DeviceId() || 'unknown-device', ...(typeof watchMs === 'number' ? { p_watch_ms: Math.max(0, Math.round(watchMs)) } : {}) });
+/** round 7 (m315): visitor hearts on my posts this week (for the Me line); null before m315 */
+export const visitorHeartsMe = () => read<{ on: boolean; week: number; today: number; accepted_week: number }>('kr8_visitor_hearts_me');
 export const backAnswer = (answer: string, on: boolean) => call<number>('kr8_ask_vote', { p_kind: 'a', p_id: answer, p_value: on ? 1 : 0 });
 export const dailySet = () => read<DailySet>('kr8_daily_set');
 export const raceToday = (day?: string | null) => read<RaceToday>('kr8_race_today', { p_day: day || null });

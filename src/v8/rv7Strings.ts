@@ -69,6 +69,7 @@ export const RV7_EN = {
   trLife: 'Bangkok life', trVisit: 'Visiting', chFair: 'Fair price?', chFairS: 'Locals check your quote', chScam: 'Scam radar', chScamS: '{0} scams members just reported', chScamS0: 'Tourist scams members report',
   book: 'Book', tripKit: 'Trip kit {0}/{1}',
   luckMore: 'More luck', luckLess: 'Show less', luckNum: 'Lucky number', luckSpot: 'Lucky spot', luckFaces: 'Posted their {0} today', luckFacesNone: 'Be the first to post your {0} today', newCard: 'New card in {0}h {1}m', linkCopied: 'Link copied', openMaps: 'Open in Maps',
+  hwVisitorOn: 'up to 10 a day, together with link opens', fs5on: 'A heart from someone outside Kring gives you +{0} (up to {1} a day)', vhMe: '{0} people outside Kring hearted your Reels this week', vhMe1: '1 person outside Kring hearted your Reels this week', vhShare: 'Share',
 };
 export type Rv7Key = keyof typeof RV7_EN;
 // round 6: the other four app languages live in rv7I18n.ts (one language at a time; a missing key fails rv7Lang.test.ts)
@@ -138,6 +139,7 @@ export const RV7_TH: Record<Rv7Key, string> = {
   trLife: 'ชีวิตในกรุงเทพฯ', trVisit: 'มาเที่ยว', chFair: 'ราคาแฟร์ไหม?', chFairS: 'ให้คนไทยช่วยดูว่าราคาโอเคไหม', chScam: 'เรดาร์กลโกง', chScamS: 'สมาชิกเพิ่งแจ้งกลโกง {0} เรื่อง', chScamS0: 'กลโกงนักท่องเที่ยวที่สมาชิกแจ้ง',
   book: 'จอง', tripKit: 'ชุดทริป {0}/{1}',
   luckMore: 'ดวงเพิ่มเติม', luckLess: 'ย่อ', luckNum: 'เลขนำโชค', luckSpot: 'ที่นำโชค', luckFaces: 'โพสต์สี{0}วันนี้แล้ว', luckFacesNone: 'โพสต์สี{0}เป็นคนแรกของวันนี้', newCard: 'การ์ดใหม่ในอีก {0} ชม. {1} นาที', linkCopied: 'คัดลอกลิงก์แล้ว', openMaps: 'เปิดในแผนที่',
+  hwVisitorOn: 'วันละไม่เกิน 10 รวมกับการเปิดลิงก์', fs5on: 'หัวใจจากคนนอกกริ๊งให้คุณ +{0} (วันละไม่เกิน {1})', vhMe: 'คนนอกกริ๊ง {0} คนกดหัวใจรีลของคุณสัปดาห์นี้', vhMe1: 'คนนอกกริ๊ง 1 คนกดหัวใจรีลของคุณสัปดาห์นี้', vhShare: 'แชร์',
 };
 export function rv7Tx(lang: string) {
   const d = lang === 'th' ? RV7_TH : lang === 'zh' ? RV7_ZH : lang === 'hi' ? RV7_HI : lang === 'ja' ? RV7_JA : lang === 'ko' ? RV7_KO : RV7_EN;

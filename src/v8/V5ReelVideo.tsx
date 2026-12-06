@@ -11,6 +11,9 @@ const PLAYING_EVENT = 'kr8-reel-playing';
  *  A ?open=verify link holds the Reels from the very first paint, until the face check closes. */
 let held = typeof location !== 'undefined' && /[?&]open=verify(&|$)/.test(location.search || '');
 const HOLD_EVENT = 'kr8-reel-hold';
+/** round 7: how long each Reel really played on this phone (ms); a visitor heart sends it so the server can ask for 3 s of watching */
+const WATCHED = new Map<string, number>();
+export const reelWatchedMs = (id: string): number => WATCHED.get(id) || 0;
 export function holdReels(on: boolean) {
   if (held === on) return;
   held = on;
@@ -151,10 +154,10 @@ export function V5ReelVideo({ src, poster, label, pending, onViewed, first, soun
       // 16 Nov (founder): a thin progress line at the bottom of the Reel, always above the tab bar
       const bar = barRef.current;
       if (bar && v.duration > 0 && Number.isFinite(v.duration)) bar.style.transform = `scaleX(${Math.min(1, v.currentTime / v.duration)})`;
-      if (viewedRef.current) return;
       const t = v.currentTime;
-      if (last >= 0 && t > last && t - last < 1) played += t - last;
+      if (last >= 0 && t > last && t - last < 1) { played += t - last; if (postId) WATCHED.set(postId, Math.max(WATCHED.get(postId) || 0, Math.round(played * 1000))); }
       last = t;
+      if (viewedRef.current) return;
       if (played >= 3) { viewedRef.current = true; onViewedRef.current?.(); }
     };
     const onPlaying = () => { if (!somethingPlaying) { somethingPlaying = true; window.dispatchEvent(new Event(PLAYING_EVENT)); } };

@@ -98,6 +98,7 @@ export function mocks(who, flag, opts) {
     kr8_gate_me: { rings_week: 33, need: 50, left: 17, unlocked: false, pct: 66 },
     kr8_fair_play_me: { day, counted: 18, held: 2, held_by: { pair_cap: 0, same_phone: 2, burst: 0, no_face_check: 0 }, visitor_hearts: 6, visitor_held: 0, line_en: 'Today: 18 hearts counted · 2 held (same phone)', line_th: 'วันนี้: นับ 18 หัวใจ · พัก 2 (เครื่องเดียวกัน)' },
     kr8_visitor_me: { signed_in: who !== 'out', member: who === 'member', visitor: who === 'visitor', line: true, questions_left_today: 3, first_question_held: true },
+    kr8_visitor_hearts_me: { on: true, week: 12, today: 3, accepted_week: 0 },   // round 7 (m315) Me line
     kr8_profile_visitors: { on: true, new_count: 2, seen_at: null, items: [
       { user_id: uid(0), verified: true, name: 'Nut', photo: P('nut.jpg'), label_en: 'Nut', label_th: 'Nut', times: 2, new: true, last_at: new Date(now - 3600e3).toISOString() },
       { user_id: uid(3), verified: true, name: 'Mint', photo: P(PL('siam-square')), label_en: 'Mint', label_th: 'Mint', times: 1, new: true, last_at: new Date(now - 5 * 3600e3).toISOString() },

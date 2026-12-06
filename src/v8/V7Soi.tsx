@@ -46,7 +46,10 @@ const More: React.FC<{ t: Rv7T; onClick: () => void }> = ({ t, onClick }) => (
   <button type="button" className="soi-more" aria-label={t('more')} onClick={onClick}>{RI.more}</button>
 );
 
+/** round 7: when each Soi post first showed on this phone (a visitor heart sends its time on screen) */
+const SEEN_AT = new Map<string, number>();
 function Post(p: { it: A.SoiItem; t: Rv7T; lang: string; onHeart: () => void; onRep: () => void; onShare: () => void; onMore: () => void }) {
+  if (!SEEN_AT.has(p.it.id)) SEEN_AT.set(p.it.id, Date.now());
   const { it, t } = p;
   return (
     <article className="soi-tw" data-post={it.id}>
@@ -156,7 +159,7 @@ export function V7Soi(p: SoiProps) {
     const on = !it.liked;
     setFeed((f) => (f || []).map((x) => (x.id === it.id ? { ...x, liked: on, hearts: Math.max(0, x.hearts + (on ? 1 : -1)) } : x)));
     if (on) p.toast(member ? t('liked') : t('likedV'));
-    const fn = member ? A.memberHeart(it.id).then((r) => ({ liked: r.liked, n: r.likes })) : A.visitorHeart(it.id).then((r) => ({ liked: r.liked, n: r.hearts }));
+    const fn = member ? A.memberHeart(it.id).then((r) => ({ liked: r.liked, n: r.likes })) : A.visitorHeart(it.id, Date.now() - (SEEN_AT.get(it.id) || Date.now())).then((r) => ({ liked: r.liked, n: r.hearts }));
     fn.then((r) => setFeed((f) => (f || []).map((x) => (x.id === it.id ? { ...x, liked: r.liked, hearts: typeof r.n === 'number' ? r.n : x.hearts } : x))))
       .catch((e: A.SoiError) => {
         setFeed((f) => (f || []).map((x) => (x.id === it.id ? { ...x, liked: it.liked, hearts: it.hearts } : x)));

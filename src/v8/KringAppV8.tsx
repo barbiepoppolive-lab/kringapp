@@ -1,4 +1,6 @@
 import { ConnActivityRow, ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
+import { visitorHeart as visitorHeartApi } from './soiApi';
+import { reelWatchedMs } from './V5ReelVideo';
 import { initNativeBack } from './native';
 import { closeTop, popHandled, useBackLayer } from './backStack';
 import { rememberLike, withLike } from './likeMemo';
@@ -1612,6 +1614,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     else if (k === 'invite') window.dispatchEvent(new Event('kr8:conninvite'));
   };
   useEffect(() => { const f = (e: Event) => questRef.current(String((e as CustomEvent).detail)); window.addEventListener('kr8:quest', f); return () => window.removeEventListener('kr8:quest', f); }, []);
+  // round 7: Me "people outside Kring hearted your Reels" → Share my latest Reel (same as the board's share sheet)
+  const shareReelRef = useRef<() => void>(() => undefined);
+  shareReelRef.current = () => {
+    if (!v5Uid) return;
+    void kxMemberReels(v5Uid).then((m) => { const id = (m?.reels || []).find((r) => r.status === 'approved')?.id; if (id) void kxShareReelId(id); else showToast(rv7Tx(lang)('shNone')); }).catch(() => showToast(rv7Tx(lang)('shNone')));
+  };
+  useEffect(() => { const f = () => shareReelRef.current(); window.addEventListener('kr8:sharereel', f); return () => window.removeEventListener('kr8:sharereel', f); }, []);
   // revamp 7 Dec: the old How it works / How to win sheets (old Ring numbers) open the new board's How to win section instead
   const rv7HowRef = useRef<() => void>(() => undefined);
   rv7HowRef.current = () => { railSet('board', v5Card ? v5Uid || null : null, 'how'); setSheet('ranking'); };
@@ -2838,6 +2847,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
     if (fromDoubleTap && p.liked) return;   // double-tap only ever likes
     const id = p.id;
+    // round 7 (m315): under the revamp a visitor (signed in, no card yet) hearts a Reel right away; the server decides if it earns a Ring
+    if (rv7 && v5Uid && !v5Card && !adminViewRef.current) {
+      void v5Once('like-' + id, async () => {
+        const cur = feedItemsRef.current.find((f) => f.id === id) || p;
+        const was = { liked: !!cur.liked, likes: cur.likes || 0 };
+        patchFeed(id, { liked: !was.liked, likes: Math.max(0, was.likes + (was.liked ? -1 : 1)) });
+        try { const r = await visitorHeartApi(id, reelWatchedMs(id)); patchFeed(id, { liked: r.liked, likes: r.hearts }); rememberLike(id, r.liked, r.hearts); }
+        catch (e) { patchFeed(id, was); showToast(v5Msg(e)); }
+      });
+      return;
+    }
     requireSignInForAction(() =>
       void v5Once('like-' + id, async () => {
         const cur = feedItemsRef.current.find((f) => f.id === id) || p;
