@@ -11,6 +11,9 @@ import React, { useEffect, useState } from 'react';
 import { useRv7 } from './revamp7';
 import { dailySet, type DailySet } from './soiApi';
 import { goalLine } from './rv7Strings';
+import { usePosters, type GoReel } from './V5Go';
+import { memberPhotos, type MemberPhoto } from './ret10';
+import { PHOTO_VIEW } from './V5Ret10';
 import './meV2.css';
 import type { V5Profile } from './v5Live';
 import type { KxCardExtras, KxRanking } from './v5Kx';
@@ -56,6 +59,8 @@ export interface MeV2Props {
   orbSlot?: React.ReactNode; ringsSlot?: React.ReactNode;
   /** 5 Dec (iPhone QA #4): the member's own profile has arrived (followers, Reels). Until then: calm grey shapes, never zeros. */
   pReady?: boolean;
+  /** revamp round 3: the member's own Reels (and photos) as a 3-column grid on Me */
+  gridReels?: GoReel[] | null; onOpenReel?: (i: number) => void;
 }
 
 /**
@@ -92,8 +97,15 @@ export function MeV2(p: MeV2Props) {
   const tasksOf = dsOf || (p.tasks && p.tasks.of > 0 ? p.tasks : null);
   // revamp 7 Dec (founder, 6 Dec): ONE night photo (the page background), avatar ring, one rank line, line icons, a stats strip that never
   // sits on faces, a compact first-Reel row. Every door of the classic Me stays (same ids), only the look changes.
+  const [photos7, setPhotos7] = useState<MemberPhoto[] | null>(null);
+  useEffect(() => { if (rv7 && p.p.user_id) void memberPhotos(p.p.user_id).then((x) => setPhotos7(x || []), () => setPhotos7([])); }, [rv7, p.p.user_id]);
+  const posters7 = usePosters(rv7 ? (p.gridReels || []).map((r) => r.poster_path) : []);
   if (rv7) {
     const th = p.lang === 'th';
+    const tiles = [
+      ...(p.gridReels || []).map((r, i) => ({ key: 'r' + r.id, img: posters7[r.poster_path] || '', reel: true, open: () => p.onOpenReel?.(i) })),
+      ...(photos7 || []).map((ph) => ({ key: 'p' + ph.id, img: ph.photo, reel: false, open: () => { try { window.dispatchEvent(new CustomEvent(PHOTO_VIEW, { detail: { ...ph, mine: true, user: p.p.user_id } })); } catch { /* */ } } })),
+    ];
     const row7 = (id: string, label: string, on: () => void, ic: React.ReactNode, dot = false) => (
       <button type="button" className="m2-row" id={id} onClick={on}><span><svg className="m7-ri" viewBox="0 0 24 24" aria-hidden="true">{ic}</svg>{label}{dot ? <i className="m2-dot" aria-hidden="true" /> : null}</span>{Ic.chev}</button>
     );
@@ -145,21 +157,18 @@ export function MeV2(p: MeV2Props) {
             <span className="m3-go">{t.tasksGo}{Ic.chev}</span>
           </button>
         ) : null}
-        {reels === null ? (
-          <div className="m7-first" aria-busy="true"><i className="m3-sk wide" aria-hidden="true" /></div>
-        ) : reels === 0 ? (
-          <section className="m7-first" id="meFirstReel">
-            <img src={p.examplePoster && exOk ? p.examplePoster : `${base}media/trip/bkk-rooftop.webp`} alt="" onError={() => setExOk(false)} />
-            <span className="m7-ft"><b>{t.first}</b><small>{th ? 'ไลก์และเซฟกลายเป็นริง' : 'Likes and saves become Rings'}</small></span>
-            <button type="button" className="m7-post" id="mePostFirst" onClick={p.onPost}>{th ? 'โพสต์' : 'Post'}</button>
-          </section>
-        ) : (
-          <div className="m3-next m7-next" id="meNext">
-            {p.onInvite ? <button type="button" className="m3-cta" id="meInvite" onClick={p.onInvite}><b>{t.invite}</b><small>{t.inviteS}</small></button> : null}
-            <button type="button" className={p.onInvite ? 'm3-cta2' : 'm3-cta'} id="mePost" onClick={p.onPost}><b>{t.post}</b>{p.onInvite ? null : <small>{t.postS}</small>}</button>
-          </div>
-        )}
-        {!reels ? null : <div className="m2-grid">{p.reelsSlot}</div>}
+        {/* round 3 (founder): an Instagram-style grid of my own Reels and photos; empty → one "Post your first Reel" tile */}
+        <div className="m7-grid" id="meGrid">
+          {reels === null && photos7 === null ? <><i className="m7-gsk" /><i className="m7-gsk" /><i className="m7-gsk" /></> : tiles.length ? tiles.map((x) => (
+            <button type="button" key={x.key} className="m7-tile" style={x.img ? { backgroundImage: `url('${x.img}')` } : undefined} onClick={x.open} aria-label={x.reel ? 'Reel' : 'Photo'}>
+              {x.reel ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg> : null}
+            </button>
+          )) : (
+            <button type="button" className="m7-tile first" id="mePostFirst" onClick={p.onPost} style={{ backgroundImage: `url('${p.examplePoster && exOk ? p.examplePoster : `${base}media/trip/bkk-rooftop.webp`}')` }}>
+              <span><b>+</b>{t.first}</span>
+            </button>
+          )}
+        </div>
         <nav className="m7-more" aria-label={t.more}>
           {reels === 0 ? row7('meSaved', t.saved, p.onSaved, <path d="M7 4h10v16l-5-4-5 4z" />) : null}
           {row7('meTrav', t.trav, p.onTraveller, <><path d="M3 14l18-7-5 13-4-5-4 2z" /><path d="M12 15l4-5" /></>)}

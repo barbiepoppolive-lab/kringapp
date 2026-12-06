@@ -19,15 +19,28 @@ const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 const Av: React.FC<{ photo: string | null; name: string }> = ({ photo, name }) => (
   <span className="bv7-av" style={photo ? { backgroundImage: `url('${photo}')` } : undefined}>{photo ? '' : (name || '?').charAt(0).toUpperCase()}</span>
 );
-function left(ms: number, th: boolean): string {
-  const s = Math.max(0, Math.floor(ms / 1000)); const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
-  if (d > 0) return th ? `${d} วัน ${h} ชม.` : `${d}d ${h}h`;
-  if (h > 0) return th ? `${h} ชม. ${m} นาที` : `${h}h ${m}m`;
-  return th ? `${m} นาที` : `${m}m`;
+
+/** founder round 3: the top 3 on a podium, #1 in the middle and raised */
+function Podium(props: { items: { id: string; rank: number; name: string; photo: string | null; value: string; prize: string; me: boolean }[]; onPerson: (id: string) => void }) {
+  const at = (r: number) => props.items.find((x) => x.rank === r);
+  return (
+    <div className="bv7-pod" id="bv7Podium">
+      {[2, 1, 3].map((r) => { const x = at(r); return (
+        <button type="button" key={r} className={`bv7-pc p${r}${x?.me ? ' me' : ''}`} disabled={!x} onClick={() => x && props.onPerson(x.id)}>
+          <span className="bv7-pav" style={x?.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x && !x.photo ? (x.name || '?').charAt(0).toUpperCase() : ''}<i>{r}</i></span>
+          <b>{x ? x.name : '—'}</b><small>{x ? x.value : ''}</small>{x && x.prize ? <em>{x.prize}</em> : null}
+        </button>
+      ); })}
+    </div>
+  );
 }
+/** HH:MM:SS (days folded into hours) */
+function hms(ms: number): string { const s = Math.max(0, Math.floor(ms / 1000)); const p = (n: number) => String(n).padStart(2, '0'); return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; }
 
 export function V7Board(props: { lang: string; myId: string | null; myName: string; myPhoto: string | null; ghost?: boolean;
-  onBack: () => void; onPerson: (id: string) => void; onPost: () => void; onShareWin?: () => void }) {
+  onBack: () => void; onPerson: (id: string) => void; onPost: () => void; onShareWin?: () => void;
+  /** round 3: one Share button → lucky card · my Ask BKK answer · my latest Reel · my rank card (the app's own share links) */
+  onShareKind?: (k: 'luck' | 'answer' | 'reel' | 'rank', rank: number | null) => void }) {
   const { lang } = props; const th = lang === 'th'; const t = rv7Tx(lang);
   const ids = ['today', 'week', 'how', 'fair'];
   const [sec, setSec] = useRail('board', props.myId, ids, 'today');
@@ -37,6 +50,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [gate, setGate] = useState<A.GateMe | null>(null);
   const [fair, setFair] = useState<A.FairMe | null | undefined>(undefined);
   const [now, setNow] = useState(Date.now());
+  const [shareOpen, setShareOpen] = useState(false);
   const phv = useBoardPhotosVer();
   useEffect(() => {
     let dead = false;
@@ -45,7 +59,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     void A.gateMe().then((g) => { if (!dead) setGate(g); });
     void A.fairMe().then((f) => { if (!dead) setFair(f); });
     kxRankingLite('all').then((d) => { if (dead) return; setWeek(d); kxBoardSave(props.myId, d); void ensureBoardPhotos(d.rows); }).catch(() => { if (!dead) setWeek((w) => w || null); });
-    const tk = window.setInterval(() => setNow(Date.now()), 30000);
+    const tk = window.setInterval(() => setNow(Date.now()), 1000);
     return () => { dead = true; window.clearInterval(tk); };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => (week?.rows || []).map((r) => (r.photo || !r.pv ? r : { ...r, photo: boardPhoto(r.user_id, r.pv) })), [week, phv]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -83,18 +97,22 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     if (s === 'today') return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('todayRaceP')}</p>
-        {race === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !race || !race.rows.length ? <p className="bv7-empty">{race ? t('raceEmpty') : t('soon')}</p> : race.rows.map((r) => {
-          // the server's own reward per row (0 under the 2-point minimum); the rules table only when an old answer has no fields
-          const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
-          return (
-            <div key={r.member.id} className={`bv7-row${r.me ? ' me' : ''}`} data-rank={r.rank}>
-              <span className="n">{r.rank}</span>
-              <button type="button" className="who" onClick={() => props.onPerson(r.member.id)}><Av photo={r.member.photo} name={r.member.name} />
-                <span className="bv7-nm"><b>{r.me ? t('you') : r.member.name}</b><small>{t('hearts', (r.member_hearts || 0) + (r.visitor_hearts || 0))}</small></span></button>
-              <span className="bv7-pills">{pl.thb ? <i className="bv7-pill thb">{baht(pl.thb)} {t('saved')}</i> : null}{pl.rings ? <i className="bv7-pill">+{pl.rings}</i> : null}</span>
-            </div>
-          );
-        })}
+        {race === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !race || !race.rows.length ? <p className="bv7-empty">{race ? t('raceEmpty') : t('soon')}</p> : (() => {
+          const pill = (r: A.RaceRow) => (typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules));
+          const hearts = (r: A.RaceRow) => t('hearts', (r.member_hearts || 0) + (r.visitor_hearts || 0));
+          return (<>
+            <Podium onPerson={props.onPerson} items={race.rows.filter((r) => r.rank <= 3).map((r) => ({ id: r.member.id, rank: r.rank, name: r.me ? t('you') : r.member.name, photo: r.member.photo, value: hearts(r),
+              prize: [pill(r).thb ? t('wonRow', pill(r).thb) : '', pill(r).rings ? `+${pill(r).rings}` : ''].filter(Boolean).join(' · '), me: r.me }))} />
+            {race.rows.filter((r) => r.rank > 3).map((r) => { const pl = pill(r); return (
+              <div key={r.member.id} className={`bv7-row${r.me ? ' me' : ''}`} data-rank={r.rank}>
+                <span className="n">{r.rank}</span>
+                <button type="button" className="who" onClick={() => props.onPerson(r.member.id)}><Av photo={r.member.photo} name={r.member.name} />
+                  <span className="bv7-nm"><b>{r.me ? t('you') : r.member.name}</b><small>{hearts(r)}</small></span></button>
+                <span className="bv7-pills">{pl.thb ? <i className="bv7-pill thb">{t('wonRow', pl.thb)}</i> : null}{pl.rings ? <i className="bv7-pill">+{pl.rings}</i> : null}</span>
+              </div>
+            ); })}
+          </>);
+        })()}
         {race?.climber ? (
           <div className="bv7-row"><span className="n">↑</span><button type="button" className="who" onClick={() => props.onPerson(race.climber!.member.id)}><Av photo={race.climber.member.photo} name={race.climber.member.name} />
             <span className="bv7-nm"><b>{race.climber.member.name}</b><small>{t('climber')}</small></span></button><span className="bv7-pills"><i className="bv7-pill">+{race.climber.rings}</i></span></div>
@@ -105,7 +123,9 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       <div className="bv7-pad">
         {week === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : !week || !rows.length ? <p className="bv7-empty">{t('weekEmpty')}</p> : (
           <>
-            {rows.map((r, i) => (
+            <Podium onPerson={props.onPerson} items={rows.filter((r) => r.rank <= 3).map((r) => ({ id: r.user_id, rank: r.rank, name: r.is_me ? t('you') : r.first_name, photo: r.photo,
+              value: `${r.rings} ${th ? 'ริง' : 'Rings'}`, prize: prizes[r.rank - 1] ? baht(prizes[r.rank - 1]) : '', me: r.is_me }))} />
+            {rows.map((r, i) => r.rank <= 3 ? null : (
               <React.Fragment key={r.user_id}>
                 {i > 0 && rows[i - 1].rank <= paid && r.rank > paid ? <div className="bv7-line">{th ? 'เส้นรางวัล' : 'PRIZE LINE'}</div> : null}
                 <div className={`bv7-row${r.is_me ? ' me' : ''}`} data-rank={r.rank}>
@@ -155,7 +175,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       <div className="bv7-top">
         <button type="button" className="bv7-bk" aria-label={th ? 'กลับ' : 'Back'} onClick={props.onBack}><BackIcon /></button>
         <h1>{th ? 'อันดับประจำสัปดาห์' : 'Weekly Ranking'}</h1>
-        <span className="bv7-cd" id="kxCountdown">{t('closesIn', left((sec === 'today' ? dEnd : wEnd) - now, th))}</span>
+        <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{hms((sec === 'today' ? dEnd : wEnd) - now)}</b></span>
       </div>
       <IconRail items={items} cur={sec} onPick={setSec} cls="bv7" id="bv7Rail" />
       <RailStage cur={sec} render={render} railId="bv7Rail" />
@@ -165,11 +185,24 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
             <div className="bv7-yt"><b>{sec === 'today' ? (meR && meR.rank ? `#${meR.rank}` : t('you')) : meW ? `#${meW.rank}` : t('you')}</b>{myLine ? <span className="bv7-near"> · {myLine}</span> : null}
               <div className="bv7-bar" id="bv7Gate" title={g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)} aria-label={g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)}><b style={{ width: `${g.pct}%` }} /></div>
               </div>
-            <button type="button" className="bv7-ri" id="kxBoardCta" aria-label={th ? 'โพสต์' : 'Post'} onClick={props.onPost}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
-            {props.onShareWin ? <button type="button" className="bv7-ri sec" id="kxShareWinOpen" aria-label={t('shareRow')} onClick={props.onShareWin}>{RI.share}</button> : null}
+            {props.onShareKind || props.onShareWin ? <button type="button" className="bv7-ri" id="kxShareWinOpen" aria-label={t('shareH')} onClick={() => (props.onShareKind ? setShareOpen(true) : props.onShareWin?.())}>{RI.share}</button> : null}
           </div>
         </div>
       )}
+      {shareOpen && props.onShareKind ? (
+        <div className="pv7-layer" lang={th ? 'th' : 'en'}>
+          <div className="pv7-shade" onClick={() => setShareOpen(false)} />
+          <div className="pv7-sheet rv7-grow" id="bv7ShareSheet" role="dialog" aria-label={t('shareH')}>
+            <h3>{t('shareH')}</h3>
+            {([['luck', t('shLuck'), RI.luck], ['answer', t('shAnswer'), RI.qs], ['reel', t('shReel'), RI.cam], ['rank', t('shRank'), RI.week]] as const).map(([k, label, ic]) => (
+              <button type="button" key={k} className="bv7-shrow" data-share={k} onClick={() => { setShareOpen(false); props.onShareKind?.(k, meW?.rank ?? null); }}>
+                <i>{ic}</i><span>{label}</span>{RI.share}
+              </button>
+            ))}
+            <p className="pv7-note">{t('shareRow')}</p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

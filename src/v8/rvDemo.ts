@@ -44,6 +44,17 @@ export function rvDemoInstall(): void {
     kr8_send_hello: () => '7a7a7a7a-0000-4000-8000-' + String(Date.now()).slice(-12),
     kr8_saved_cashout: () => ({ prize_id: 'demo-prize', amount_thb: 90, balance_thb: 0 }),
   };
+  // round 3: today's This or That + daily tasks (the Reels daily orb, Ask BKK card), vote → result → twins
+  const vote = { kind: 'pair', q_en: 'Friday night: rooftop bar or night market?', q_th: 'คืนวันศุกร์: รูฟท็อปบาร์ หรือ ตลาดนัดกลางคืน?', a_en: 'Rooftop bar', a_th: 'รูฟท็อปบาร์', a_img: 'tot-kring-forgive.jpg',
+    b_en: 'Night market', b_th: 'ตลาดนัดกลางคืน', b_img: 'tot-jodd-fairs.jpg', c_en: null, c_th: null, img: null, pick: null as null | string, pct: null as null | Record<string, number> };
+  const tasks = () => ({ on: true, day, resets_at: new Date(Date.now() + 6 * 3600e3).toISOString(), verified: true, max: 12, rings_today: 3, streak: [true, true, false, false, false, false, false],
+    tasks: [{ id: 'vote', rings: 0, done: !!vote.pick, claimed: !!vote.pick, vote }, { id: 'post', rings: 0, done: false }, { id: 'watch', rings: 0, done: false, progress: 1, goal: 3 }] });
+  M.kr8_tasks_today = tasks;
+  W.kr8_task_vote = (a) => { vote.pick = a.p_pick; vote.pct = { a: 62, b: 38, n: 41 }; return tasks(); };
+  M.kr8_task_vote_who = () => [{ first_name: 'Nut', photo: (import.meta.env.BASE_URL || '/') + 'demo/nut.jpg', pick: 'a', n: 25 }, { first_name: 'Jasmines', photo: (import.meta.env.BASE_URL || '/') + 'demo/jas.jpg', pick: 'a', n: 25 }];
+  M.kr8_vote_twins = () => (vote.pick ? { ok: true, voted: true, can_chat: true, day, pick: vote.pick, choice_en: vote.pick === 'a' ? 'Rooftop bar' : 'Night market', choice_th: vote.pick === 'a' ? 'รูฟท็อปบาร์' : 'ตลาดนัดกลางคืน', total: 25,
+    twins: [{ k: 'tw1', gender: 'female', area: 'Ari', who: 'local', interests: ['coffee'], online: true, chat: true, thumb: null }, { k: 'tw2', gender: 'male', area: 'Silom', who: 'local', interests: ['music'], online: false, chat: true, thumb: null }, { k: 'tw3', gender: 'female', area: 'Thonglor', who: 'traveller', interests: ['food'], online: true, chat: true, thumb: null }] } : { ok: true, voted: false });
+  W.kr8_twin_hello = () => ({ thread: null });
   // soi feed/questions reflect the local writes
   M.kr8_soi_feed = () => ({ items: posts.map((x) => ({ id: x.id, kind: 'soi', author: { id: x.author_id, name: x.name, photo: x.photo, visitor: !!x.visitor, me: !!x.me }, body: x.body, photo: x.media, created_at: x.created_at, day, colour: 'yellow', hearts: x.hearts, liked: !!x.hearted, replies: x.comments, top: !!x.top_today })), next: null });
   M.kr8_soi_questions = () => ({ items: ask.map((q) => ({ id: q.id, author: { id: q.author_id, name: q.author_name, photo: q.author_photo, visitor: q.visitor, me: !!q.me }, body: q.body, details: null, created_at: q.created_at, status: 'approved', answers: q.answers, backs: q.hearts, backed: q.hearted,

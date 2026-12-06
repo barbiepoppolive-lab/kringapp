@@ -201,6 +201,8 @@ import { restoredTab, rememberTab } from './tabMemory';
 import { AskSwitch, type FeedMode } from './V5AskSwitch';
 import { railSet, reloadRv7, RV7_HOW, rv7On, rvPreviewWanted, useRv7 } from './revamp7';
 import { V7Soi } from './V7Soi';
+import { rv7Tx } from './rv7Strings';
+import { V7TotRule } from './V7TotRule';
 import { recordProfileView, V7Visitors } from './V7Visitors';
 import { createAskApi, type AskPerson } from './askThai';
 import { lazyPart, prefetchParts } from './lazyPart';
@@ -5399,6 +5401,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         ) : null}
         {fhOpen && fhT ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(fhT.name)} photo={fhT.photo} body={fhText ?? fhBody(fhT.name)} onBody={fhText === null ? undefined : setFhText} verified={!unvRef.current} aws={fhAws} busy={fhBusy} onGo={goFirstHello} onLater={() => setFhOpen(false)} v2={fhV2} /> : null}
         {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} v2={onb2.face ? { aws: fhAws } : null} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
+        {/* revamp round 3: the Kring rings button opens the board from every main tab (on Me it sits above the eye) */}
+        {rv7 && live && signedIn && v5Card && v5Uid && !sheet && !goPlayer && !adminView ? (
+          <button type="button" className={`kr7-ring${tab === 'me' ? ' up' : ''}${tab === 'feed' && feedMode === 'reels' ? ' top' : ''}`} id="kr7Ring" aria-label={lang === 'th' ? 'อันดับประจำสัปดาห์' : 'Weekly Ranking'} onClick={() => setSheet('ranking')}>
+            <svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="14" cy="13" r="9.5" fill="none" stroke="#fff" strokeWidth="3.4" /><circle cx="26" cy="13" r="9.5" fill="none" stroke="#fff" strokeWidth="3.4" /></svg>
+          </button>
+        ) : null}
         {/* revamp 7 Dec: Who visited your profile (Me, bottom-right above the tabs; hidden with 0 visitors in 7 days) */}
         {rv7 && live && signedIn && v5Card && v5Uid && tab === 'me' && !sheet && !goPlayer && !adminView ? (
           <V7Visitors lang={lang} uid={v5Uid} onPerson={(id) => void openProfile(id)}
@@ -5502,7 +5510,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <AskSwitch L={L} mode={feedMode} onMode={pickFeedMode} dot={!askSeen} soi={rv7} />
           {feedMode === 'ask' && (
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
-              topSlot={live && !signedIn && totPub ? <TotTeaser lang={lang} d={totPub} onPick={totPick} /> : live && signedIn && v5Card && !adminView ? <ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} /> : null} me={askMeRef.current}
+              topSlot={live && !signedIn && totPub ? <TotTeaser lang={lang} d={totPub} onPick={totPick} /> : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
               defaultArea={(live && v5Card?.area) || 'Bangkok'} need={rv7 && live && !v5Card ? () => { setSoiOpen((o) => ({ s: 'qs', n: o.n + 1 })); pickFeedMode('soi'); } : requireSignInForAction} toast={showToast} refCode={getMyRef()}
               shareLink={(url, text) => void shareNow(url, text)}
@@ -6161,8 +6169,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   {/* revamp Phase 1: a natural portrait with nothing printed on it; the words sit under the photo */}
                   <div className="rv-ph">
                     <div className="img" style={{ backgroundImage: `url('${p.img}')` }} />
+                    {rv7 ? (
+                      /* round 3 (founder): tiny badges only: online · local · traveller */
+                      <span className="pp7-b" aria-label={`${p.online ? L('Online') + ' · ' : ''}${p.who === 'traveller' ? L('Traveller') : L('Thai local')}`}>{p.online ? <i className="pp7-on" /> : null}<span aria-hidden="true">{p.who === 'traveller' ? '✈️' : '🏠'}</span></span>
+                    ) : (<>
                     {p.online ? <span className="odot" aria-label={L('Online')} /> : null}
                     {p.isNew ? <span className="kot-new">{L('New')}</span> : null}
+                    </>)}
                   </div>
                   <div className="info">
                     <div className="top">
@@ -6433,6 +6446,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   onOpenMine={(i) => goOpenPlayer((goMine || []).map((r) => gridToGo(r, { id: v5Uid, name: v5Card?.first_name || '', photo: v5Card?.photo || null, handle: kxMe?.ig_handle }, true)), i)}
                   onOpenSaved={(i) => goOpenPlayer((kxSaved || []).map(savedToGo), i, { title: L('Saved Reels') })} />
               )}
+              gridReels={goMine} onOpenReel={(i) => goOpenPlayer((goMine || []).map((r) => gridToGo(r, { id: v5Uid, name: v5Card?.first_name || '', photo: v5Card?.photo || null, handle: kxMe?.ig_handle }, true)), i)}
               onPost={() => kxPostAt()} onRanking={() => setSheet('ranking')} onTasks={() => setMeTasks(true)}
               onEdit={() => setSheet('v5card')} onShare={() => { if (meProfile) void shareProfile(meProfile); }} onCode={() => setSheet('mycode')}
               onSettings={() => setSheet('settings')} onHelp={() => setSheet('help')}
@@ -9173,6 +9187,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <RankingPage L={L} Lf={Lf} lang={lang} myArea={v5Card?.area || null} myPhoto={v5Card?.photo || null} myName={v5Card?.first_name || ''} myId={v5Card ? v5Uid || null : null}
             onBack={() => setSheet(null)} onPerson={(id) => void goOpenBest(id)} onPost={() => requireSignInForAction(() => kxPostAt())}
             onShare={(reel) => void kxShareReelId(reel)} onShareDown={prefetchReelLink} onShareWin={openShareWin}
+            onShareKind={(k, rank) => {
+              const tx7 = rv7Tx(shareLang); const base7 = `${location.origin}${import.meta.env.BASE_URL || '/app/'}`;
+              if (k === 'luck') void shareNow(withRef(`${base7}?feed=soi`, getMyRef()), tx7('shLuckT'));
+              else if (k === 'answer') void shareNow(withRef(`${base7}?feed=ask`, getMyRef()), tx7('shAnswerT'));
+              else if (k === 'rank') void shareNow(withRef(kxInviteLink(null), getMyRef()), tx7('shRankT', rank ?? ''));
+              else if (v5Uid) void kxMemberReels(v5Uid).then((m) => { const id = (m?.reels || []).find((r) => r.status === 'approved')?.id; if (id) void kxShareReelId(id); else showToast(tx7('shNone')); }).catch(() => showToast(tx7('shNone')));
+            }}
             onInviteFriend={() => window.dispatchEvent(new Event('kr8:conninvite'))}
             onHtw={r10On ? () => openHtw('board') : undefined} prizesSlot={null /* 30 Nov (sheet 02): no 🎁 next to Last week's winners */}
             needsVerify={!!meProfile && !(meProfile.verified || v5Card?.verified || faceOkNow) && !v5Ghost && !verifyPending} onVerify={() => faceAt('board')} ghost={v5Ghost} />

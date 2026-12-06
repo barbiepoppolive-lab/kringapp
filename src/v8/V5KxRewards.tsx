@@ -83,7 +83,7 @@ export function prizeTitle(L: Tx, Lf: Txf, lang: string, p: { kind: 'weekly' | '
   // rules v3 (29 Nov): Kring Connectors top 4 and Weekly 50 prizes
   if (p.kind === 'connectors') return `${lang === 'th' ? `คอนเนคเตอร์ อันดับ ${p.rank ?? ''}` : `Kring Connectors #${p.rank ?? ''}`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
   if (p.kind === 'weekly50') return `${lang === 'th' ? `${RISING_NAME.th} · โค้ด Grab` : `${RISING_NAME.en} · Grab code`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
-  if (p.kind === 'saved') return lang === 'th' ? 'เงินรางวัลที่เก็บไว้' : 'Saved prize money';
+  if (p.kind === 'saved') return lang === 'th' ? 'เงินที่ได้จากแข่งรายวัน' : 'Daily race winnings';
   if (p.kind === 'founding') return `${L('Founding Local')} #${String(p.founding_no ?? '').padStart(2, '0')}`;
   if (p.kind === 'weekly') return `${Lf('#{0} of the week', String(p.rank ?? ''))}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
   return L('KRING REWARD');

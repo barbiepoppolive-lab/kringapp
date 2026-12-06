@@ -379,11 +379,13 @@ type RankingProps = { L: Tx; Lf: Txf; lang: string; myArea: string | null; myPho
   onInviteFriend?: () => void;
   /** 4 Dec (founder): ghost account (#117 via kringapp.com/ghost) is never on the board and cannot post: no "Not on the board yet · post a Reel"
    *  row and no Post button, just the board */
-  ghost?: boolean };
+  ghost?: boolean;
+  /** revamp round 3: the board's one Share button choices */
+  onShareKind?: (k: 'luck' | 'answer' | 'reel' | 'rank', rank: number | null) => void };
 /** Revamp 7 Dec: with the switch on, the board is V7Board (icon rail Today · This week · How to win · Fair play) */
 export function RankingPage(props: RankingProps) {
   const on = useRv7();
-  return on ? <V7Board lang={props.lang} myId={props.myId} myName={props.myName} myPhoto={props.myPhoto} ghost={props.ghost} onBack={props.onBack} onPerson={props.onPerson} onPost={props.onPost} onShareWin={props.onShareWin} /> : <RankingPageV5 {...props} />;
+  return on ? <V7Board lang={props.lang} myId={props.myId} myName={props.myName} myPhoto={props.myPhoto} ghost={props.ghost} onBack={props.onBack} onPerson={props.onPerson} onPost={props.onPost} onShareWin={props.onShareWin} onShareKind={props.onShareKind} /> : <RankingPageV5 {...props} />;
 }
 function RankingPageV5(props: RankingProps) {
   const { L, Lf, lang } = props;

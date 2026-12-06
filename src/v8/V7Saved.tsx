@@ -31,7 +31,7 @@ export function V7Saved(props: { lang: string; onCashed: () => void; toast?: (m:
   return (
     <div className="sv7" id="kxSaved" data-balance={b.balance_thb}>
       <small>{t('savedTitle')}</small>
-      <div className="amt">{baht(b.balance_thb)}</div>
+      <div className="amt">{t('won', Math.round(b.balance_thb).toLocaleString('en-US'))}</div>
       <p>{t('savedP', min)}</p>
       {!can ? <div className="sv7-bar" aria-hidden="true"><b style={{ width: `${pct}%` }} /></div> : null}
       <button type="button" className="sv7-go" id="kxCashOut" aria-disabled={!can} onClick={go}>
@@ -39,7 +39,7 @@ export function V7Saved(props: { lang: string; onCashed: () => void; toast?: (m:
       </button>
       {msg ? <p style={{ margin: '10px 0 0' }} role="status">{msg}</p> : null}
       {hist.length ? (
-        <div className="sv7-hist">{hist.map((h, i) => <div key={i}><span>{h.kind === 'race' ? t('raceWin', h.rank ?? '') : h.kind === 'refund' ? t('refunded') : h.kind === 'adjust' ? t('adjusted') : t('cashed')}</span><b>{h.thb > 0 ? '+' : '−'}{baht(Math.abs(h.thb))}</b></div>)}</div>
+        <div className="sv7-hist">{hist.map((h, i) => <div key={i}><span>{h.kind === 'race' ? t('raceWin', h.rank ?? '') : h.kind === 'refund' ? t('refunded') : h.kind === 'adjust' ? t('adjusted') : t('cashed')}</span><b>{h.thb > 0 ? t('wonRow', Math.round(h.thb).toLocaleString('en-US')) : `−${baht(Math.abs(h.thb))}`}</b></div>)}</div>
       ) : null}
     </div>
   );
