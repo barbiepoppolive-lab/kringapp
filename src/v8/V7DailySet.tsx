@@ -96,7 +96,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
             {row('photo', IcPhoto, q.photo, fmt(q.perDay, posted, rules.post.per_day), <RingsN n={rules.post.photo} />, false, () => go(() => openQuest('photo')))}
             {row('ask', RI.qs, q.ask, q.askS, <><RingsN n={rules.answer_back.rings} /><small className="qs7-each"> {q.each}</small></>, false, () => go(() => openQuest('ask')))}
             {row('invite', IcInvite, q.invite, q.inviteS, <RingsN n={rules.invite.inviter} />, false, () => go(() => openQuest('invite')))}
-            {streak ? row('streak', IcFire, q.streak, fmt(q.streakS, streak.days, streak.next_at), <RingsN n={streak.next_rings || rules.streak.d3} />, false, () => go(() => openSoi('thread'))) : null}
+            {streak ? row('streak', IcFire, q.streak, fmt(q.streakS, streak.days, streak.next_at), <RingsN n={streak.next_rings || rules.streak.d3} />, !!streak.today_counts, () => go(() => openSoi('thread'))) : null}
             {streak?.dots?.length ? (
               <div className="ds7-sd qs7-dots">{streak.dots.map((x) => <span key={x.day} className={`${x.on ? 'on' : ''}${x.day === today && !x.on ? ' now' : ''}`}><i />{dayShort(x.day, props.lang)}</span>)}</div>
             ) : null}
