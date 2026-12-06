@@ -133,20 +133,20 @@
 /* ---------- 4. Deals A — photo-led ---------- */
 .v8-app-root #forYourTrip .ktrip-head .ktrip-title { font: 700 1.5rem var(--rv-f) !important; letter-spacing: -.015em; color: #fff; }
 .v8-app-root #forYourTrip .ktrip-info { width: 34px; height: 34px; background: none; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75); border: 0; color: #fff; }
-.v8-app-root #forYourTrip .ktrip-feat { border-radius: 26px !important; min-height: 330px; border: 0 !important; box-shadow: none !important; overflow: hidden; }
-.v8-app-root #forYourTrip .ktrip-feat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,18,.9) 0%, rgba(10,10,18,.55) 35%, rgba(10,10,18,.05) 65%); pointer-events: none; }
-.v8-app-root #forYourTrip .ktrip-feat > * { position: relative; z-index: 1; }
-.v8-app-root #forYourTrip .ktrip-feat > .ktrip-photo { position: absolute; z-index: 0; }
-.v8-app-root #forYourTrip .kf-label { top: auto; left: auto; align-self: flex-start; max-width: calc(100% - 32px); margin: 0 16px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 12px; border-radius: 14px; background: rgba(14,15,25,.55) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+.v8-app-root :is(#forYourTrip, #trTagthai) .ktrip-feat { border-radius: 26px !important; min-height: 330px; border: 0 !important; box-shadow: none !important; overflow: hidden; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .ktrip-feat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,18,.9) 0%, rgba(10,10,18,.55) 35%, rgba(10,10,18,.05) 65%); pointer-events: none; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .ktrip-feat > * { position: relative; z-index: 1; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .ktrip-feat > .ktrip-photo { position: absolute; z-index: 0; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .kf-label { top: auto; left: auto; align-self: flex-start; max-width: calc(100% - 32px); margin: 0 16px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 12px; border-radius: 14px; background: rgba(14,15,25,.55) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   font: 600 0.8125rem var(--rv-f) !important; color: #fff !important; letter-spacing: 0 !important; text-transform: none !important; }
-.v8-app-root #forYourTrip .kf-title { font: 700 2rem/1.1 var(--rv-f) !important; letter-spacing: -.02em; color: #fff; }
-.v8-app-root #forYourTrip .kf-sub { font: 500 0.9375rem/1.4 var(--rv-f) !important; color: rgba(255,255,255,.82) !important; }
-.v8-app-root #forYourTrip .kf-row { align-items: center; margin-top: 14px; }
-.v8-app-root #forYourTrip .kf-price { font: 500 1rem var(--rv-f) !important; color: rgba(255,255,255,.85) !important; }
-.v8-app-root #forYourTrip .kf-price b { font: 700 1.5rem var(--rv-f) !important; color: var(--rv-gd) !important; margin-left: 6px; }
-.v8-app-root #forYourTrip .kf-btn { height: 42px; padding: 0 20px; border-radius: 21px; background: linear-gradient(180deg, #F054BF, #DB3AA6) !important; color: #fff !important;
+.v8-app-root :is(#forYourTrip, #trTagthai) .kf-title { font: 700 2rem/1.1 var(--rv-f) !important; letter-spacing: -.02em; color: #fff; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .kf-sub { font: 500 0.9375rem/1.4 var(--rv-f) !important; color: rgba(255,255,255,.82) !important; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .kf-row { align-items: center; margin-top: 14px; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .kf-price { font: 500 1rem var(--rv-f) !important; color: rgba(255,255,255,.85) !important; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .kf-price b { font: 700 1.5rem var(--rv-f) !important; color: var(--rv-gd) !important; margin-left: 6px; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .kf-btn { height: 42px; padding: 0 20px; border-radius: 21px; background: linear-gradient(180deg, #F054BF, #DB3AA6) !important; color: #fff !important;
   font: 600 0.9375rem var(--rv-f) !important; box-shadow: 0 8px 22px -10px rgba(236,70,182,.85) !important; border: 0 !important; }
-.v8-app-root #forYourTrip .kf-btn i { display: none; }
+.v8-app-root :is(#forYourTrip, #trTagthai) .kf-btn i { display: none; }
 .v8-app-root #forYourTrip .ktrip-grid { gap: 12px !important; grid-template-columns: 1fr 1fr !important; }
 .v8-app-root #forYourTrip .ktrip-card { min-height: 0 !important; aspect-ratio: 352 / 276; border-radius: 20px !important; border: 0 !important; box-shadow: none !important; padding: 0 12px 12px !important; justify-content: flex-end; }
 .v8-app-root #forYourTrip .ktrip-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to top, rgba(10,10,18,.85) 0%, rgba(10,10,18,.35) 40%, rgba(10,10,18,0) 65%); pointer-events: none; }

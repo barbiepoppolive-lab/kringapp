@@ -4,6 +4,7 @@
  * revamp colours. The order is by people.
  * Round 12 (founder: Rings back): every row and podium card shows two small stats after the name, [people] 18 · [Rings] 42 (this
  * week's Rings; pink at the weekly gate). The pinned row reads "You · [people] 2 · [Rings] 33/50" + Share.
+ * Round 13c (founder): every row is one clean line (rank · photo · name · people · Rings · prize/+Rings): no "N more to pass" line, no bar.
  */
 import { RingsMark } from './IconRail';
 import { rv7Tx } from './rv7Strings';
@@ -28,8 +29,6 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   const { rows, paid, need } = props;
   const at = (r: number) => rows.find((x) => x.rank === r);
   const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);
-  const above = (x: ReachRow) => rows.find((y) => y.rank === x.rank - 1);
-  const pass = (x: ReachRow) => { const a = above(x); return a ? { n: Math.max(1, a.people - x.people + 1), name: a.me ? t('you') : a.name, pct: Math.max(4, Math.min(100, Math.round((x.people / Math.max(1, a.people)) * 100))) } : null; };
   const stats = (x: ReachRow) => (
     <span className="rb7-st"><i className="rb7-sp">{IcPeople}<b>{x.people}</b></i>
       {typeof x.wr === 'number' ? <i className={`rb7-sr${x.wr >= need ? ' ok' : ''}`}><RingsMark /><b>{x.wr}</b></i> : null}</span>
@@ -38,7 +37,6 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
     <>{x.move && x.move > 0 ? <i className="rb7-b up">▲{x.move}</i> : null}{x.isNew ? <i className="rb7-b nw">{t('bdNew')}</i> : null}</>
   );
   const row = (x: ReachRow) => {
-    const p = pass(x);
     return (
       <div key={x.id} className={`rb7-row${x.me ? ' me' : ''}${x.rank > paid ? ' plain' : ''}`} data-rank={x.rank}>
         <span className="rb7-n">{x.rank}</span>
@@ -46,7 +44,6 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
           style={x.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()}</button>
         <span className="rb7-mid">
           <span className="rb7-nm"><b>{x.me ? t('you') : x.name}</b>{stats(x)}{badges(x)}</span>
-          {p ? <><span className="rb7-bar"><i style={{ width: `${p.pct}%` }} /></span><small>{t('bdPass', p.n, p.name)}</small></> : null}
         </span>
         <span className="rb7-end">
           {prizeOf(x) ? <em className="thb">{prizeOf(x)}</em> : x.rings > 0 && x.rank <= 10 ? <em className="rb7-rs">{t('tkRingsN', x.rings)}</em> : null}

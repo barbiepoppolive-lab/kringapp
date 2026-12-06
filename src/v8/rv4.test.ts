@@ -91,3 +91,20 @@ describe('round 13b: the older Me / Rewards goal line', () => {
     for (const d of [RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO]) for (const k of ['gateTo', 'gate', 'gateOpen', 'hwH1V'] as const) expect(d[k]).not.toMatch(/ลุ้น|解锁|ปลดล็อก/);
   });
 });
+
+describe('round 13c: one clean line per leaderboard row', () => {
+  it('no "N more to pass" line and no progress bar on rows', () => {
+    const src = readFileSync('src/v8/V7ReachBoard.tsx', 'utf8');
+    expect(src).not.toContain("t('bdPass'"); expect(src).not.toContain('rb7-bar');
+  });
+});
+
+describe('round 13c: TAGTHAi at the end of Treasure', () => {
+  it('the TAGTHAi pass card sits under the last curated rail and above the footer, sponsored, new tab', () => {
+    const src = readFileSync('src/v8/DealsHome.tsx', 'utf8');
+    const a = src.indexOf('id="trTagthai"'); const rail = src.lastIndexOf('<Dots n={evs.length}'); const foot = src.indexOf('className="dh-foot"');
+    expect(a).toBeGreaterThan(rail); expect(a).toBeLessThan(foot);
+    const trip = readFileSync('src/v8/V5Trip.tsx', 'utf8');
+    expect(trip).toContain('export function TripFeature'); expect(trip).toContain('rel="noopener noreferrer sponsored"'); expect(trip).toContain('target="_blank"');
+  });
+});

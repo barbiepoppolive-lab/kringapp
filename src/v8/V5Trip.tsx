@@ -47,7 +47,7 @@ function Price(props: { text: string }) {
   return <span className="kf-price" lang={THAI.test(props.text) ? 'th' : undefined}>{m[1]}<b>{m[2]}</b>{m[3]}</span>;
 }
 
-function TripFeature(props: { L: Tx; base: string }) {
+export function TripFeature(props: { L: Tx; base: string }) {
   const { L, base } = props;
   const look = featureLook();
   const f = TRIP_FEATURE;

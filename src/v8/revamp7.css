@@ -575,7 +575,8 @@ html.rv7 .bv7-tbl > span { white-space: normal; overflow: visible; text-overflow
 html.rv7 .bv7-tbl > b { align-self: start; }
 html.rv7 .qs7-go:not(.pri) { box-shadow: none !important; border: 1.5px solid rgba(157, 156, 255, .55) !important; }
 /* round 6 (Thai user test): the floating rings button never sits on a control at the end of a page: every page reserves room under its last row */
-html.rv7 #dealsHome { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 190px) !important; }
+/* round 13c (founder): Treasure ends with the TAGTHAi card + footer; only the normal room for the floating rings button below it */
+html.rv7 #dealsHome { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 56px) !important; }
 html.rv7 .v8-app-root .m7 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 230px); }
 html.rv7 #s-people #pplGrid { margin-bottom: 170px !important; }
 html.rv7 .soi-end { padding-bottom: 96px; }
@@ -729,7 +730,7 @@ html.rv7 .rb7-pb { min-height: 18px; margin-top: 4px; }
 html.rv7 .rb7-b { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 99px; font-style: normal; font-size: 11px; font-weight: 800; vertical-align: 2px; }
 html.rv7 .rb7-b.up { color: #9fffc9; background: rgba(60, 200, 130, .18); } html.rv7 .rb7-b.nw { color: #c9c8ff; background: rgba(109, 108, 255, .28); }
 html.rv7 .rb7-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-html.rv7 .rb7-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 18px; background: rgba(14, 15, 30, .62); }
+html.rv7 .rb7-row { display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box; padding: 6px 10px; border-radius: 18px; background: rgba(14, 15, 30, .62); }
 html.rv7 .rb7-row.me { background: linear-gradient(120deg, rgba(109, 108, 255, .4), rgba(226, 90, 168, .34)); }
 html.rv7 .rb7-row.plain { background: rgba(14, 15, 30, .42); }
 html.rv7 .rb7-n { flex: none; width: 22px; text-align: center; font-weight: 800; font-size: 15px; color: rgba(255, 255, 255, .85); }

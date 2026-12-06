@@ -24,6 +24,8 @@ import { v5Coupons, v5EventGoing, v5EventGoingSet, v5TreasurePicks, type V5Coupo
 import demoCoupons from './tripKitCoupons.json';
 import { ASK_TX, askDemo, askSentText } from './askLocal';
 import { TreasureWallet } from './TreasureWallet';
+import { TripFeature } from './V5Trip';
+import { KX_L, V5_L } from './v5Strings';
 import { useBackLayer } from './backStack';
 import { BUILT, defaultMode, loadCatalog, okProduct, priceTxt, walletOf, type Catalog, type Product, type TreasureMode } from './treasureData';
 /** revamp 7 Dec: Treasure set icons (line, white) for the round rail */
@@ -545,6 +547,11 @@ export function DealsHome(props: DealsHomeProps) {
       </section>
 
       {hazy ? indoorRow() : null}
+
+      {/* round 13c (founder): the TAGTHAi Bangkok Pass (look a, full-width cinematic) right under the last curated rail, above the footer */}
+      <section className="dh-sec dh-tag" id="trTagthai" aria-label="TAGTHAi">
+        <TripFeature L={(en: string) => (V5_L[props.lang]?.[en] || KX_L[props.lang]?.[en] || en)} base={img('')} />
+      </section>
 
       <p className="dh-foot" lang={L}>
         <span className="dh-sos"><a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a></span>
