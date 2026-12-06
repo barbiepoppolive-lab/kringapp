@@ -50,7 +50,7 @@ const T = {
   ja: { since: '{0}から', board: '今週{0}位', boardNo: 'Reelを投稿して今週のランキングに入ろう', toPrize: 'あと{0} Ringで賞品', prize: '最大฿1,600',
     rings: '今週のRing', reels: 'Reels', friends: '友だち', tasks: '今日のタスク', tasksN: '{0}/{1} 完了', tasksGo: 'やる',
     first: '最初のReelを投稿', firstP: '街の短いクリップを。いいねと保存がRingになります。', firstBtn: 'Reelを投稿', example: 'こんな感じ',
-    edit: 'プロフィール編集', share: 'カードをシェア', code: 'マイコード', more: 'その他', trav: '旅行者タグ', qa: '今日の質問', act: 'アクティビティ', help: 'ヘルプ', settings: '設定', verified: '認証済み', saved: '保存済み',
+    edit: 'プロフィール編集', share: 'シェア', code: 'マイコード', more: 'その他', trav: '旅行者タグ', qa: '今日の質問', act: 'アクティビティ', help: 'ヘルプ', settings: '設定', verified: '認証済み', saved: '保存済み',
     invite: '友だちを招待', inviteS: '友だちが認証するとRingがもらえる', post: 'Reelを投稿', postS: 'いいねと保存がRingになります',
     ghost: 'ゴーストモード · 誰にも見えません', ghostSee: '今週のランキングを見る' },
   ko: { since: '{0}부터', board: '이번 주 {0}위', boardNo: 'Reel을 올리고 이번 주 순위에 들어가요', toPrize: '상품까지 {0}링', prize: '최대 ฿1,600',
