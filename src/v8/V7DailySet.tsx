@@ -77,7 +77,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
         <h3>{q.title}</h3>
         {d === null ? <p className="qs7-soon">{q.soon}</p> : (
           <>
-            <p className="qs7-sum"><span>{q.today} <span className="rg7"><RingsMark />{fmt(q.earned, earned)}</span> · {fmt(q.more, possible)}</span></p>
+            <p className="qs7-sum"><span><span className="rg7"><RingsMark />{t('qsEarned', earned)}</span> · {t('qsMore', possible)}</span></p>
             <div className="qs7-bar" aria-hidden="true"><b style={{ width: `${pct}%` }} /></div>
             {/* the Daily set bundle */}
             <div className={`qs7-set${d?.paid ? ' done' : ''}`} id="qsSet">

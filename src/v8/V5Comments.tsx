@@ -13,10 +13,15 @@ import { useEffect, useRef, useState } from 'react';
 import './comments.css';
 import { commentReasonText } from './commentStrings';
 import { postAgo } from './postTime';
-import { useAskTr } from './askTr';
+import { useAskTrState } from './askTr';
 
 /** 29 Nov: a comment in the reader's app language (kr8-ask-translate, kind c); the original shows until it is ready */
-function CBody(props: { id: string; text: string; skip?: boolean }) { return <>{useAskTr('c', props.id, props.text, props.skip) || props.text}</>; }
+// round 5 (Thai user test): no other-language flash while a comment's translation loads (kept translations show at once; 4 s cap)
+function CBody(props: { id: string; text: string; skip?: boolean }) {
+  const st = useAskTrState('c', props.id, props.text, props.skip);
+  if (st.pending) return <i className="at-skel" aria-busy="true" style={{ display: 'inline-block', verticalAlign: 'middle', height: '0.8em', width: `${Math.min(90, 30 + props.text.length)}%`, maxWidth: 220, borderRadius: 6, background: 'rgba(255,255,255,.16)' }} />;
+  return <>{st.tr || props.text}</>;
+}
 import {
   v5CommentAdd, v5CommentDelete, v5CommentReply, v5CommentReport, v5CommentsSetOff, v5ReelComments,
   type V5Comment, type V5Comments,

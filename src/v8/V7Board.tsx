@@ -144,26 +144,29 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       <div className="bv7-pad">
         <p className="bv7-sub">{t('hwSub')}</p>
         <div className="bv7-tbl">{tbl.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
-        <ul className="bv7-lines">
-          <li>{t('hwGate', rules.seat_min_rings)}</li>
-          <li>{t('hwDailyS', rules.race.top_thb.map(baht).join(' / '))}</li>
-          <li>{t('hwWeekS', rules.weekly_prizes.map(baht).join(' · '))}</li>
-          <li>{t('hwRising', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</li>
-          <li>{t('hwClosesS')}</li>
-          <li className="dim">{t('hwZero')}</li>
-        </ul>
+        {/* round 5 (Thai user test): one topic per block with a short heading; weekly prizes as a 2-column list */}
+        <div className="bv7-sum" id="bv7Prizes">
+          <div className="bv7-sb"><h4>{t('hwH1')}</h4><p>{t('hwH1V', rules.seat_min_rings)}</p></div>
+          <div className="bv7-sb"><h4>{t('hwH2')}</h4><p>{t('hwTop10')}</p><p>{t('hwTop3', rules.race.top_thb.map(baht).join(' / '))}</p></div>
+          <div className="bv7-sb"><h4>{t('hwH3')}</h4>
+            <ol className="bv7-pz">{rules.weekly_prizes.map((v, i) => <li key={i}><span>#{i + 1}</span><b>{baht(v)}</b></li>)}</ol></div>
+          <div className="bv7-sb"><h4>{t('hwH4', rules.rising.rings)}</h4><p>{t('hwH4V', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div>
+          <div className="bv7-sb"><h4>{t('hwH5')}</h4><p>{t('hwH5V')}</p></div>
+          <p className="bv7-sb dim">{t('hwZero')}</p>
+        </div>
       </div>
     );
     // founder audit 6 Dec: rows of action left, the value right (tabular), no bullets
-    const fp: [string, string][] = [
-      [t('fq1'), `+${rules.heart.member}`], [t('fq2'), t('fqMax', rules.heart.pair_cap_day)], [t('fq3'), '0'], [t('fq4', rules.heart.burst_n), t('fqHeld')],
-      [t('fq5'), t('fqRace')], [t('fq6'), t('fqMax', rules.race.visitor_cap_per_post_day)], [t('fq7', rules.answer_back.min_chars), t('fqNoBack')], [t('fq8'), t('fqMon')],
+    // round 5 (Thai user test): every Fair play rule is one full plain sentence (no label + number)
+    const fp: string[] = [
+      t('fs1', rules.heart.member), t('fs2', rules.heart.pair_cap_day), t('fs3'), t('fs4', rules.heart.burst_n),
+      t('fs5'), t('fs6', rules.race.visitor_cap_per_post_day), t('fs7', rules.answer_back.min_chars), t('fs8'),
     ];
     return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('fpSub')}</p>
         {fair ? <p className="bv7-mine7" id="bv7FairMe">{(th ? fair.line_th : fair.line_en).split(/(\d+)/).map((x, i) => (/^\d+$/.test(x) ? <b key={i}>{x}</b> : x))}</p> : null}
-        <div className="bv7-tbl">{fp.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
+        <ul className="bv7-fs" id="bv7FairRules">{fp.map((a) => <li key={a}>{ringsNode(a)}</li>)}</ul>
       </div>
     );
   };

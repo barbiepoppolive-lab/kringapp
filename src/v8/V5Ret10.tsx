@@ -1,7 +1,7 @@
 import { ConnMathCard, useConn } from './V5Conn';
 import { RISING_NAME } from './risingName';
 import { connRuleV2 } from './connRule';
-import { useAskTr } from './askTr';
+import { useAskTrState } from './askTr';
 /**
  * Retention 10 (26 Nov 2026) — the screens. Founder-approved mock canvas, built light: dark glass like the tasks sheet and the
  * first-visit strip, the app's blue→pink only on bars / rings / the main button, no borders, no glow, Kring rings glyph for Rings.
@@ -335,7 +335,9 @@ export function useOpenQ(user: string | null | undefined, on = true): OpenQ | nu
 }
 /** m240 (27 Nov, founder): another member's question reads in the reader's app language, like their bio */
 function QTr(props: { user: string; text: string }) {
-  return <>{useAskTr('o', props.user, props.text) || props.text}</>;
+  const st = useAskTrState('o', props.user, props.text);   // round 5: no other-language flash while the translation loads
+  if (st.pending) return <TrWait n={props.text.length} />;
+  return <>{st.tr || props.text}</>;
 }
 /** inside the Say hi sheet: the question card + the answer box (replaces the openers and the free hello) */
 export function OpenQAnswer(props: { lang: string; to: string; name: string; q: string; onSent: (thread: string) => void; onError: (m: string) => void }) {
@@ -731,7 +733,14 @@ export function usePhotos(user: string | null | undefined): MemberPhoto[] {
 }
 export const PHOTO_VIEW = 'kr8:r10-photoview';
 /** 4 Dec (audit): a photo's caption in the reader's app language too, like Reel captions (kr8-ask-translate, kind r); original until ready */
-function PvCap(props: { id: string; text: string; skip?: boolean }) { return <>{useAskTr('r', props.id, props.text, props.skip) || props.text}</>; }
+const TrWait = (p: { n: number }) => <i className="at-skel" aria-busy="true" style={{ display: 'inline-block', verticalAlign: 'middle', height: '0.8em', width: `${Math.min(90, 30 + p.n)}%`, maxWidth: 240, borderRadius: 6, background: 'rgba(255,255,255,.16)' }} />;
+// round 5 (Thai user test): while the caption's translation is on its way the other-language original no longer flashes (same quiet
+// line as the Reel caption; a translation kept on this phone shows at once; after 4 s with no answer the original shows, as before)
+function PvCap(props: { id: string; text: string; skip?: boolean }) {
+  const st = useAskTrState('r', props.id, props.text, props.skip);
+  if (st.pending) return <TrWait n={props.text.length} />;
+  return <>{st.tr || props.text}</>;
+}
 export function PhotoViewer(props: { lang: string; onComment?: (postId: string) => void; toast?: (m: string) => void }) {
   const tx = r10Tx(props.lang);
   const [p, setP] = useState<(MemberPhoto & { mine?: boolean; user?: string | null }) | null>(null);

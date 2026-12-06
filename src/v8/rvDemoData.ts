@@ -9,7 +9,18 @@ const PL = (n) => '../media/places/' + n + '.jpg';   // demo: a different photo 
 const PEOPLE = [['Nut', 'nut.jpg', 'Ari'], ['Jasmines', 'jas.jpg', 'Thonglor'], ['Ploy', 'q1.jpg', 'Siam'], ['Mint', PL('siam-square'), 'Sukhumvit'], ['Nat', PL('silom-road'), 'Silom'], ['Yui', PL('lumphini-park'), 'Ari'], ['Ton', PL('charoen-krung'), 'Bang Rak'], ['Aom', PL('thonglor'), 'Thonglor'], ['Lena', 'p_field.jpg', 'Sukhumvit'], ['Em', 'em.jpg', 'Silom']];
 const uid = (i) => `6f1c2b1e-0000-4000-8000-${String(100000000000 + i)}`;
 const now = Date.now();
-const TH = (() => { try { return localStorage.getItem('kr8_lang') === 'th'; } catch { return false; } })();
+// round 5 (Thai user test: English captions flashed first): the demo picks the language the SAME way the app does (?lang= link, the
+// saved choice, then the phone's language), before anything draws, so Thai mode never starts from English sample text
+export function demoLang(): string {
+  try {
+    const asked = new URLSearchParams(location.search).get('lang');
+    if (asked) return asked.toLowerCase();
+    const saved = localStorage.getItem('kr8_lang'); if (saved) return saved;
+    const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    return nav.slice(0, 2).toLowerCase() || 'en';
+  } catch { return 'en'; }
+}
+const TH = demoLang() === 'th';
 const tx = (en, th) => (TH ? th : en);   // demo: sample posts in the viewer's language (the real app translates)
 const weekEnd = (() => { const d = new Date(now + 7 * 3600e3); const dow = (d.getUTCDay() + 6) % 7; const e = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (6 - dow), 23, 59, 59) - 7 * 3600e3; return new Date(e).toISOString(); })();
 function ranking(meIn) {

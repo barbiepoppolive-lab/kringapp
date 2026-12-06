@@ -236,7 +236,11 @@ export function V7Soi(p: SoiProps) {
               <span key={w.day} className={`d${w.flipped ? ' done' : ''}${w.day === day && !w.flipped ? ' now' : ''}`}><i />{dayShort(w.day, p.lang)}</span>
             ))}
           </div>
-          <p className="soi-fine">{t('weekFine', 3, 10)}</p>
+          {/* round 5 (Thai user test): two small sections, one rule per line */}
+          <div className="soi-rules" id="soiLuckRules">
+            <div><h5>{t('lkStreakH')}</h5><p>{t('lkStreak3', 3)}</p><p>{t('lkStreak7', 10)}</p></div>
+            <div><h5>{t('lkCardsH')}</h5><p>{t('lkMost')}</p><p>{t('lkSome')}</p><p>{t('lkGold')}</p></div>
+          </div>
         </div>
       </div>
     );

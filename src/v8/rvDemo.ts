@@ -4,7 +4,7 @@
  * mock data (API.md v4) with the revamp switch on, plus a floating "Member · Visitor · Signed out" toggle. Writes succeed locally.
  * Nothing leaves the phone: every non-same-origin fetch gets an empty answer.
  */
-import { mocks, UIDM, UIDV } from './rvDemoData';
+import { mocks, UIDM, UIDV, demoLang } from './rvDemoData';
 
 const KEY = 'rvdemo_who';
 type Who = 'member' | 'visitor' | 'out';
@@ -85,7 +85,7 @@ export function rvDemoInstall(): void {
   // the view switch: one 28px dot top-left; a tap opens the three choices, a choice reloads (and the dot is all that shows again)
   const mount = () => {
     if (document.getElementById('rvDemoSw')) return;
-    let th = false; try { th = localStorage.getItem('kr8_lang') === 'th'; } catch { /* */ }
+    const th = demoLang() === 'th';
     const names: [Who, string][] = th ? [['member', 'สมาชิก'], ['visitor', 'ผู้เยี่ยมชม'], ['out', 'ออกจากระบบ']] : [['member', 'Member'], ['visitor', 'Visitor'], ['out', 'Signed out']];
     const d = document.createElement('div'); d.id = 'rvDemoSw';
     d.setAttribute('style', 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);left:8px;z-index:8000;display:flex;align-items:center;gap:2px;font:600 12px Inter,system-ui,sans-serif');

@@ -544,3 +544,25 @@ html.rv7 #dealsHome :is(.tp-buy em, .tvx7-t em, .tvx-items em, .tvx-price b) { f
 .qs7-sub button.on i { background: #e25aa8; }
 .qs7-dots { margin-top: 10px; }
 .qs7-soon { color: rgba(255, 255, 255, .7); }
+
+/* round 5 (Thai user test): Treasure tool chips carry a one-line "what it is" */
+html.rv7 .dh-chip.two { height: auto; min-height: 40px; padding: 6px 14px 6px 12px; border-radius: 20px; align-items: center; }
+html.rv7 .dh-chip.two .dh-cl { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; text-align: left; }
+html.rv7 .dh-chip.two .dh-cl b { font-weight: 700; font-size: 13px; }
+html.rv7 .dh-chip.two .dh-cl small { font-size: 11px; color: var(--rv-mute, rgba(255,255,255,.7)); font-weight: 500; }
+/* round 5: How to win prize summary (headed blocks, 2-column weekly prizes), Fair play sentences, Soi luck rules */
+.bv7-sum { margin: 6px 0 4px; }
+.bv7-sb { padding: 8px 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7-sb h4 { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: #ff9fd0; }
+.bv7-sb p { margin: 1px 0; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.bv7-sb.dim { color: rgba(255, 255, 255, .6); font-size: 13px; }
+.bv7-pz { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 24px; }
+.bv7-pz li { display: flex; justify-content: space-between; font-size: 14px; padding: 2px 0; }
+.bv7-pz li span { color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
+.bv7-pz li b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bv7-fs { list-style: none; margin: 4px 0 10px; padding: 0; }
+.bv7-fs li { padding: 7px 0; font-size: 14.5px; line-height: 1.4; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7-fs li + li { border-top: 1px solid rgba(255, 255, 255, .08); }
+.soi-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 4px; text-shadow: var(--rv-shadow); }
+.soi-rules h5 { margin: 0 0 3px; font-size: 12px; font-weight: 700; color: #ff9fd0; }
+.soi-rules p { margin: 1px 0; font-size: 13px; color: var(--rv-mute); }
