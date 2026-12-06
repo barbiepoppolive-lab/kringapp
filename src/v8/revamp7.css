@@ -639,7 +639,7 @@ html.rv7 .soi-lkbot { align-items: center; }
 html.rv7 .soi-go { padding: 11px 18px; font-size: 14.5px; }
 /* the soft reveal on the first open of the day */
 html.rv7 .soi-flip.reveal .soi-card { animation: soiReveal .9s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes soiReveal { from { transform: rotateY(90deg) scale(.96); opacity: .4; } to { transform: rotateY(180deg); opacity: 1; } }
+@keyframes soiReveal { from { transform: rotateY(110deg) scale(.96); } to { transform: rotateY(180deg); } }   /* transform only: an opacity step flattens 3D and shows the mirrored front */
 @media (prefers-reduced-motion: reduce) { html.rv7 .soi-flip.reveal .soi-card { animation: none; } }
 /* share · countdown · more luck */
 html.rv7 .soi-lkx { margin: 10px 2px 0; }

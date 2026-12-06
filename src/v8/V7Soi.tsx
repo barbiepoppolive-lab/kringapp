@@ -139,13 +139,14 @@ export function V7Soi(p: SoiProps) {
     await shareCard(blob, { name: `kring-luck-${day}.png`, caption: t('shLuckT'), link, copy: async (x) => { try { await navigator.clipboard.writeText(x); return true; } catch { return false; } }, toast: p.toast, copied: t('linkCopied') });
   };
   // a soft reveal the first time the card is opened each day (still under reduced motion)
+  const tapFlipped = useRef(false);   // a tap flip has its own turn; the reveal is only for a card already flipped earlier today
   const [reveal] = useState(() => { try { const k = 'kr8_luck_seen'; const was = localStorage.getItem(k); localStorage.setItem(k, bkkDay()); return was !== bkkDay(); } catch { return false; } });
   const pinPrompt = th ? (luck?.prompt_th || t('showColour', colourWord)) : other ? t('showColour', colourWord) : (luck?.prompt_en || t('showColour', colourWord));
 
   const flip = () => {
     if (!member || flipped || flipping) return;
     if (!p.verified) { p.toast(t('verifyFirst')); p.onVerify(); return; }
-    setFlipping(true);
+    setFlipping(true); tapFlipped.current = true;
     A.luckFlip().then((r) => setLuck((l) => (l ? { ...l, flipped: true, boost: r.boost, golden: r.golden, colour: r.colour || l.colour, colour_hex: r.colour_hex || l.colour_hex,
       fortune_en: r.fortune_en || l.fortune_en, fortune_th: r.fortune_th || l.fortune_th, paid: r.paid, posted: r.posted,
       week: (l.week || []).map((w) => (w.day === r.day ? { ...w, flipped: true, boost: r.boost, golden: r.golden, paid: r.paid } : w)) } : l)))
@@ -239,7 +240,7 @@ export function V7Soi(p: SoiProps) {
   const render = (s: string) => {
     if (s === 'luck') return (
       <div className="soi-pad">
-        <div className={`soi-flip${flipped ? ' done' : ''}${reveal && flipped ? ' reveal' : ''}`} id="soiFlip" role="button" tabIndex={0} aria-label={t('todaysCard')} onClick={flip}
+        <div className={`soi-flip${flipped ? ' done' : ''}${reveal && flipped && !flipping && !tapFlipped.current ? ' reveal' : ''}`} id="soiFlip" role="button" tabIndex={0} aria-label={t('todaysCard')} onClick={flip}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') flip(); }}>
           <div className="soi-card">
             <div className="soi-face soi-front"><div><div className="soi-rings"><svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><circle cx="14" cy="13" r="10" fill="none" stroke="#6d6cff" strokeWidth="4" /><circle cx="26" cy="13" r="10" fill="none" stroke="#e25aa8" strokeWidth="4" /></svg></div>
