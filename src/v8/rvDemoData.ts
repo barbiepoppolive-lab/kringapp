@@ -18,7 +18,7 @@ function ranking(meIn) {
   const rows = rings.map((r, i) => { const p = PEOPLE[i % PEOPLE.length]; const me = meIn && i === 8; return { rank: i + 1, all_rank: i + 1, rings: r, prize: prizes[i] || 0, paid: false, needs: r < 50 ? 50 : null, to_line: null, is_new: i === 10, user_id: me ? UIDM : uid(i), first_name: me ? 'Fah' : p[0], photo: P(p[1]), area: p[2], move: i % 3 === 0 ? 1 : null, is_me: me }; });
   return { week_start: '2026-11-30', ends_at: weekEnd, scope: 'all', area: null, total: rows.length, paid_ranks: 8, floor: 50, posters: 12, min_posters: 5, payout_on: true, open_seats: 0, prizes, rows,
     me: meIn ? { rank: 9, all_rank: 9, rings: 33, prize: 0, move: 1 } : null,
-    gap: meIn ? { state: 'below', rank: 9, rings: 33, floor: 50, prize_now: 0, target: { rank: 8, need: 9, prize: 100, open: false }, above: { rank: 8, name: 'Aom', need: 9 }, behind: { rank: 10, diff: 5 }, top10_need: null } : null,
+    gap: meIn ? { state: 'below', rank: 9, rings: 33, floor: 50, prize_now: 0, target: { rank: 8, need: 8, prize: 100, open: false }, above: { rank: 8, name: 'Aom', need: 8 }, behind: { rank: 10, diff: 5 }, top10_need: null } : null,
     mine: meIn ? { pending: 0, live: 2, no_place: 0 } : null };
 }
 export function mocks(who, flag, opts) {

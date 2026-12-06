@@ -7,8 +7,8 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { IconRail, RailStage, RI, useRail } from './IconRail';
-import { rv7Tx } from './rv7Strings';
-import { gateView, mergeRules, nearMiss, racePills, type V3Rules } from './revamp7';
+import { goalLine, rv7Tx } from './rv7Strings';
+import { gateView, mergeRules, racePills, type V3Rules } from './revamp7';
 import * as A from './soiApi';
 import { kxBoardPeek, kxBoardSave, kxRankingLite, type KxRanking } from './v5Kx';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
@@ -57,7 +57,6 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   // my week line: rings, near-miss to the rank above, gate
   const meW = rows.find((r) => r.is_me) || null;
   const aboveW = meW ? rows.find((r) => r.rank === meW.rank - 1) : null;
-  const nmW = meW && aboveW ? nearMiss(meW.rings, aboveW.rings, aboveW.rank) : null;
   const g = gateView(gate?.rings_week ?? meW?.rings ?? week?.me?.rings ?? 0, gate?.need ?? rules.seat_min_rings);
   const meR = race?.me || null;
 
@@ -143,14 +142,14 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('fpSub')}</p>
-        {fair ? <div className="bv7-mine" id="bv7FairMe"><small>{t('fpMine')}</small><b>{th ? fair.line_th : fair.line_en}</b></div> : null}
+        {fair ? <p className="bv7-mine7" id="bv7FairMe">{(th ? fair.line_th : fair.line_en).split(/(\d+)/).map((x, i) => (/^\d+$/.test(x) ? <b key={i}>{x}</b> : x))}</p> : null}
         <div className="bv7-tbl">{fp.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{b}</b></React.Fragment>)}</div>
       </div>
     );
   };
   const myLine = sec === 'today'
     ? (meR ? (meR.to_next && meR.next_rank ? t('heartsTo', Math.max(1, Math.ceil(meR.to_next / 2)), meR.next_rank) : t('hearts', Math.ceil(meR.points / 2))) : race ? t('notYet') : '')
-    : (nmW ? t('ringsTo', nmW.need, nmW.rank) : meW ? `${meW.rings} ${th ? 'ริง' : 'Rings'}` : '');
+    : (meW ? goalLine(lang, meW.rings, g.need, aboveW ? { rings: aboveW.rings, rank: aboveW.rank } : null) || `${meW.rings} ${th ? 'ริง' : 'Rings'}` : '');
   return (
     <div className="bv7" id="kxRanking" lang={th ? 'th' : 'en'} data-rv7="1">
       <div className="bv7-top">
@@ -165,7 +164,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           <div className="bv7-you" id="kxMeRow">
             <div className="bv7-yt"><b>{sec === 'today' ? (meR && meR.rank ? `#${meR.rank}` : t('you')) : meW ? `#${meW.rank}` : t('you')}</b>{myLine ? <span className="bv7-near"> · {myLine}</span> : null}
               <div className="bv7-bar" id="bv7Gate" title={g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)} aria-label={g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)}><b style={{ width: `${g.pct}%` }} /></div>
-              <small className="bv7-gl">{g.unlocked ? t('gateOpen') : t('gate', g.rings, g.need)}</small></div>
+              </div>
             <button type="button" className="bv7-ri" id="kxBoardCta" aria-label={th ? 'โพสต์' : 'Post'} onClick={props.onPost}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
             {props.onShareWin ? <button type="button" className="bv7-ri sec" id="kxShareWinOpen" aria-label={t('shareRow')} onClick={props.onShareWin}>{RI.share}</button> : null}
           </div>

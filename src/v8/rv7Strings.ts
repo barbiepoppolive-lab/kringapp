@@ -24,7 +24,7 @@ export const RV7_EN = {
   // board
   today: 'Today', thisWeek: 'This week', howWin: 'How to win', fair: 'Fair play',
   todayRace: 'Today’s race', todayRaceP: 'Hearts on your posts today. A member’s heart counts double.', closesIn: 'Closes in {0}',
-  pts: '{0} pts', ptsTo: '{0} points to #{1}', hearts: '{0} hearts', heartsTo: '{0} hearts to #{1}',
+  pts: '{0} pts', ptsTo: '{0} points to #{1}', hearts: '{0} hearts', heartsTo: '{0} hearts to #{1}', gateTo: '{0} Rings to unlock prizes',
   hwDailyS: 'Daily race: top 10 get Rings · top 3 also {0} saved', hwWeekS: 'Weekly: {0}', hwClosesS: 'Closes Sunday 23:59 Bangkok · Monday starts fresh', ringsTo: '{0} Rings to #{1}', climber: 'Biggest climber', saved: 'saved',
   gate: '{0} / {1} to unlock prizes', gateOpen: 'Prizes unlocked ✓', shareRow: 'Share: friends can heart without joining',
   raceEmpty: 'No hearts yet today. Post in Soi and share it.', notYet: 'Not on today’s list yet',
@@ -88,7 +88,7 @@ export const RV7_TH: Record<Rv7Key, string> = {
   addPhoto: 'เพิ่มรูป', answers: '{0} คำตอบ', replyOpen: 'ตอบ', close: 'ปิด',
   today: 'วันนี้', thisWeek: 'สัปดาห์นี้', howWin: 'วิธีชนะ', fair: 'แฟร์เพลย์',
   todayRace: 'แข่งวันนี้', todayRaceP: 'หัวใจบนโพสต์ของคุณวันนี้ หัวใจจากสมาชิกนับสองเท่า', closesIn: 'ปิดในอีก {0}',
-  pts: '{0} แต้ม', ptsTo: 'อีก {0} แต้มถึงอันดับ {1}', hearts: '{0} หัวใจ', heartsTo: 'อีก {0} หัวใจถึงอันดับ {1}',
+  pts: '{0} แต้ม', ptsTo: 'อีก {0} แต้มถึงอันดับ {1}', hearts: '{0} หัวใจ', heartsTo: 'อีก {0} หัวใจถึงอันดับ {1}', gateTo: 'อีก {0} ริงปลดล็อกรางวัล',
   hwDailyS: 'แข่งรายวัน: 10 อันดับแรกได้ริง · 3 อันดับแรกได้เงินเก็บ {0}', hwWeekS: 'รายสัปดาห์: {0}', hwClosesS: 'ปิดวันอาทิตย์ 23:59 เวลาไทย · วันจันทร์เริ่มใหม่', ringsTo: 'อีก {0} ริงถึงอันดับ {1}', climber: 'พุ่งแรงสุดวันนี้', saved: 'สะสม',
   gate: '{0} / {1} ริง ปลดล็อกรางวัล', gateOpen: 'ปลดล็อกรางวัลแล้ว ✓', shareRow: 'แชร์: เพื่อนกดหัวใจได้ไม่ต้องสมัคร',
   raceEmpty: 'วันนี้ยังไม่มีใครได้หัวใจ โพสต์ในซอยแล้วแชร์เลย', notYet: 'วันนี้ยังไม่ติดอันดับ',
@@ -131,3 +131,11 @@ export function rv7Tx(lang: string) {
 }
 export type Rv7T = ReturnType<typeof rv7Tx>;
 export const bahtN = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
+
+/** ONE goal line everywhere (Me, board bar, Rewards): under the prize gate "17 Rings to unlock prizes", over it "8 Rings to #8" */
+export function goalLine(lang: string, rings: number | null | undefined, gate: number | null | undefined, above?: { rings: number; rank: number } | null): string {
+  const t = rv7Tx(lang); const r = Math.max(0, Math.floor(rings || 0)); const g = Math.max(1, Math.floor(gate || 50));
+  if (r < g) return t('gateTo', g - r);
+  if (above && above.rank >= 1) return t('ringsTo', Math.max(1, above.rings - r + (above.rings === r ? 1 : 0)), above.rank);
+  return '';
+}

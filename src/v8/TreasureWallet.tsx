@@ -11,6 +11,7 @@ import type { Lt } from './tripKit';
 import { CHECKED, priceTxt, type WalletItem } from './treasureData';
 import { withSubId } from './affiliateSubId';
 import { useBackLayer } from './backStack';
+import { useRv7 } from './revamp7';
 
 let played = false;   // one-time per app load
 const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -56,6 +57,39 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
   const restH = 6 + (n - 1) * STEP + CARD_H + 8;
   const upH = INFO_END + (n - 2) * 38 + 70;
 
+  // revamp 7 Dec (founder): one flat photo row instead of the 3D stack; a tap shows the details under the row
+  const rv7 = useRv7();
+  if (rv7) return (
+    <section className="tvx tvx7" aria-label={tx(head)}>
+      <h3 className="tvx-head" lang={L}>{tx(head)}</h3>
+      <div className="tvx7-row">
+        {cards.map((c) => (
+          <button type="button" key={c.id} className={`tvx7-card${c.id === sel ? ' on' : ''}`} aria-expanded={c.id === sel} lang={L}
+            onClick={() => setSel(c.id === sel ? '' : c.id)} style={{ backgroundImage: `url('${img(c.photo)}')`, backgroundPosition: c.pos || 'center' }}>
+            <span className="tvx7-t"><b>{tx(c.title)}</b><em>{priceTxt(c.price, th)}</em></span>
+          </button>
+        ))}
+      </div>
+      <div className="tvx7-info">
+        {cur ? (
+          <div className={`tvx-info${cur.items ? ' bundle' : ''}`} key={cur.id} lang={L} ref={infoRef}>
+            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : `all-in · ${tx(cur.unit)}`) : tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
+            {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(cur.book)}</a>}
+            {cur.badges.length ? <p className="tvx-badges">{cur.badges.map((b, k) => <span key={k}>{tx(b)}</span>)}</p> : null}
+            {cur.items ? (
+              <ul className="tvx-items">{cur.items.map((it) => (
+                <li key={it.id}>
+                  <span><b>{tx(it.title)}</b><small>{it.partner}{tx(it.unit) ? ` · ${tx(it.unit)}` : ''}</small></span>
+                  <em>{priceTxt(it.price, th)}</em>
+                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(it.title)} · ${th ? 'จอง' : 'Book'}`}>{th ? 'จอง' : 'Book'}</a>
+                </li>))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
   return (
     <section className={`tvx${li >= 0 ? ' up' : ''}${introOn ? (go ? ' intro' : ' armed') : ''}`} aria-label={tx(head)}>
       <h3 className="tvx-head" lang={L}>{tx(head)}</h3>

@@ -77,7 +77,7 @@ export function rvDemoInstall(): void {
     let th = false; try { th = localStorage.getItem('kr8_lang') === 'th'; } catch { /* */ }
     const names: [Who, string][] = th ? [['member', 'สมาชิก'], ['visitor', 'ผู้เยี่ยมชม'], ['out', 'ออกจากระบบ']] : [['member', 'Member'], ['visitor', 'Visitor'], ['out', 'Signed out']];
     const d = document.createElement('div'); d.id = 'rvDemoSw';
-    d.setAttribute('style', 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:4px;z-index:8000;display:flex;align-items:center;gap:2px;font:600 12px Inter,system-ui,sans-serif');
+    d.setAttribute('style', 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);left:8px;z-index:8000;display:flex;align-items:center;gap:2px;font:600 12px Inter,system-ui,sans-serif');
     const dot = document.createElement('button'); dot.type = 'button'; dot.setAttribute('aria-label', 'Demo view');
     dot.setAttribute('style', 'all:unset;cursor:pointer;opacity:.6;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6d6cff,#e25aa8);box-shadow:0 3px 10px rgba(0,0,0,.5);display:grid;place-items:center;color:#fff;font:800 12px Inter,sans-serif');
     dot.textContent = who === 'member' ? 'M' : who === 'visitor' ? 'V' : '–';

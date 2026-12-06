@@ -10,6 +10,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRv7 } from './revamp7';
 import { dailySet, type DailySet } from './soiApi';
+import { goalLine } from './rv7Strings';
 import './meV2.css';
 import type { V5Profile } from './v5Live';
 import type { KxCardExtras, KxRanking } from './v5Kx';
@@ -98,7 +99,11 @@ export function MeV2(p: MeV2Props) {
     );
     const goBoard = meBoardAction(!!me, !!p.ghost) === 'ranking' ? p.onRanking : p.onPost;
     const rankLine = !p.week && !p.ghost ? null : p.ghost && !me ? t.ghost
-      : me ? `${th ? `อันดับ ${me.all_rank || me.rank} สัปดาห์นี้` : `#${me.all_rank || me.rank} this week`}${gap ? ` · ${fmt(t.toPrize, gap)}` : ''}` : t.boardNo;
+      : me ? (() => {
+        const rk = me.all_rank || me.rank; const up = (p.week?.rows || []).find((r) => r.rank === rk - 1);
+        const goal = goalLine(p.lang, me.rings, p.week?.floor || 50, up ? { rings: up.rings, rank: up.rank } : null);
+        return `${th ? `อันดับ ${rk} สัปดาห์นี้` : `#${rk} this week`}${goal ? ` · ${goal}` : ''}`;
+      })() : t.boardNo;
     const friends = p.pReady === false && p.p.followers == null ? sk : (Number(p.p.followers) || 0);
     return (
       <div className="m7" id="meV2" lang={p.lang}>
