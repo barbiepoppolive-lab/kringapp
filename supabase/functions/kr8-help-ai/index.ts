@@ -270,10 +270,9 @@ async function processSingleMessage(
 
   const translationEn = String(parsed.translation_en || "").trim().slice(0, 1000) || null;
   let suggestedReply = String(parsed.suggested_reply || "").trim().slice(0, 480) || null;
-  // Enforce polite ครับ ending when reply is in Thai and doesn't already end with ครับ / นะครับ
-  if (suggestedReply && /[\u0E01-\u0E3E\u0E40-\u0E7F]/.test(suggestedReply) && !/ครับ[.!~\s🙏😊✨]*$/.test(suggestedReply)) {
-    suggestedReply = suggestedReply.replace(/ค่ะ([.!~\s🙏😊✨]*)$/, "ครับ$1");
-    if (!/ครับ[.!~\s🙏😊✨]*$/.test(suggestedReply)) suggestedReply = `${suggestedReply} ครับ`;
+  // Round 18 (parrots): Mango ends ครับ, Kaew ends ค่ะ/นะคะ, then a signature. Only add a polite particle when a Thai reply has none at all.
+  if (suggestedReply && /[\u0E01-\u0E3E\u0E40-\u0E7F]/.test(suggestedReply) && !/(ครับ|ค่ะ|คะ)/.test(suggestedReply)) {
+    suggestedReply = `${suggestedReply} ค่ะ`;
   }
 
   const suggestedReplyEn = String(parsed.suggested_reply_en || "").trim().slice(0, 600) || null;
