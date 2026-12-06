@@ -129,6 +129,13 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
   useEffect(() => stop, []);
   useEffect(() => () => { if (selfie) URL.revokeObjectURL(selfie); }, [selfie]);
   const close = () => { stop(); props.onClose(); };
+  const startRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    if (stage !== 'error' || !camWhy || inApp || !camDenied(camWhy)) return undefined;
+    const f = () => { if (document.visibilityState === 'visible') { v5LogClient('verify_aws_cam_retry', 'back'); startRef.current(); } };
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, [stage, camWhy]);   // eslint-disable-line react-hooks/exhaustive-deps
   const toFeed = () => { stop(); (props.onFeed || props.onClose)(); };
 
   // "Too dark": a 24×18 sample of the picture every 400 ms; two dark readings in a row (a starting camera is black for a moment)
@@ -157,7 +164,22 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
     return () => { live = false; };
   }, [stage, camWhy]);
 
+  // round 9 (founder: invited friends stall at the face check, verify_aws_cam_fail 60 events / 7 users in a week): an app's built-in
+  // browser (LINE / Instagram / Facebook / TikTok) mostly blocks the camera, and each try there failed again after a 6 s wait. Now the
+  // first try in such a browser goes straight to the one-tap "Open in Safari / Chrome" (same session through the hand-off code);
+  // "Try again" there still tries the camera here. A passing hiccup (camera busy, no frames, no answer) is retried once by itself,
+  // and coming back to the page after allowing the camera in Settings tries again by itself. The check itself is unchanged.
+  const triedHere = useRef(false);
+  const autoRetried = useRef(false);
+  const retryHere = () => { triedHere.current = true; autoRetried.current = false; void start(); };
+  startRef.current = retryHere;
   const start = async () => {
+    if (inApp && !triedHere.current) {
+      triedHere.current = true;
+      v5LogClient('verify_aws_inapp', 'pre', inApp);
+      setErr(''); setCamWhy('InApp'); setStage('error');
+      return;
+    }
     setErr(''); setCamWhy(''); setStep('straight'); setShot(0); setCount(null);
     setStage('camera');
     const run = ++runRef.current;
@@ -170,6 +192,9 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       const name = (e as { name?: string })?.name || (e as Error)?.message || 'UNKNOWN';
       stop();
       v5LogClient('verify_aws_cam_fail', name, inApp || '');
+      if (!autoRetried.current && !inApp && ['NotReadableError', 'AbortError', 'CamTimeout', 'TrackStartError'].includes(name)) {
+        autoRetried.current = true; v5LogClient('verify_aws_cam_retry', name); await wait(800); if (run === runRef.current) void start(); return;
+      }
       // 30 Nov (funnel test): inside an in-app browser "no camera" is the app hiding it — same fix as blocked: open in the browser
       if ((name === 'NotFoundError' || name === 'OverconstrainedError') && !inApp) { setErr(L('No front camera found on this device.')); setStage('error'); return; }
       setCamWhy(name); setStage('error');
@@ -183,7 +208,13 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
     v.muted = true; v.playsInline = true; v.autoplay = true;
     v.srcObject = stream;
     await v.play().catch(() => wait(300).then(() => v.play()).catch(() => undefined));
-    if (!(await firstFrame(v, 6000))) { if (run === runRef.current) { stop(); setCamWhy('NoFrames'); setStage('error'); } return; }
+    if (!(await firstFrame(v, 6000))) {
+      if (run !== runRef.current) return;
+      stop();
+      if (!autoRetried.current && !inApp) { autoRetried.current = true; v5LogClient('verify_aws_cam_retry', 'NoFrames'); await wait(800); if (run === runRef.current) void start(); return; }
+      setCamWhy('NoFrames'); setStage('error'); return;
+    }
+    autoRetried.current = false;
     await capture(v, run);
   };
 
@@ -352,7 +383,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       )}
 
       {stage === 'error' && camWhy && !inApp && camDenied(camWhy) && (
-        <CamFixCarousel L={L} ua={ua()} onRetry={() => void start()} onClose={close} />
+        <CamFixCarousel L={L} ua={ua()} onRetry={retryHere} onClose={close} />
       )}
 
       {stage === 'error' && camWhy && !guideApp(ua()) && (inApp || !camDenied(camWhy)) && (
@@ -367,7 +398,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
             <button type="button" className={fix.open ? 'kfv2-2nd' : 'kfv2-cta'} id="verifyCopyLink" onClick={() => { void copyText(fix.copy!).then(setCopied); }}>
               {copied ? L('Link copied') : L('Copy link')}</button>
           )}
-          <button type="button" className="kfv2-2nd" id="verifyCamRetry" onClick={() => void start()}>{L('Try again')}</button>
+          <button type="button" className="kfv2-2nd" id="verifyCamRetry" onClick={retryHere}>{L('Try again')}</button>
           <button type="button" className="kfv2-2nd" onClick={close}>{L('Not now')}</button>
         </Panel>
       )}
