@@ -27,7 +27,7 @@ describe('round 10: reach wins it (m318)', () => {
   });
   it('the rules feed turns the reach board on', () => {
     expect(mergeRules(null).rv5.on).toBe(false);
-    expect(mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5).toEqual({ on: true, view: 1, vheart: 2, friend: 25 });
+    expect(mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5).toEqual({ on: true, view: 1, vheart: 2, friend: 25, min_friends: 4 });
   });
 });
 
@@ -46,7 +46,7 @@ describe('round 12: Rings back, no "prize ticket" term', () => {
     const t = rv7Tx('en');
     expect(t('tkBar', 33, 50)).toBe('33 Rings this week · 50 to qualify');
     expect(t('tkFull', 62)).toBe('62 Rings ✓ qualified · keep going');
-    expect(t('tkH1', 50)).toBe('Reach 50 Rings this week to qualify — no limit, every Ring counts');
+    expect(t('tkH1', 50, 4)).toBe('Qualify: 50 Rings + 4 friends joined this week');
     expect(t('bdToday')).toBe('Daily'); expect(rv7Tx('th')('bdToday')).toBe('รายวัน');
     expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most points wins ฿60 · ฿30 · ฿20');
     expect(rv7Tx('th')('tkBar', 33, 50)).toContain('ริง');
@@ -121,5 +121,19 @@ describe('round 14: phone audit fixes', () => {
     for (const f of ['MeV2.tsx', 'onbV2.tsx', 'onbFun.tsx', 'VisitorMe.tsx', 'travStrings.ts', 'V5InviteWelcome.tsx', 'V5Unverified.tsx']) {
       const src = readFileSync('src/v8/' + f, 'utf8'); expect(src, f).not.toMatch(/ลุ้น|฿1,600/);
     }
+  });
+});
+
+describe('round 17: weekly gate 50 Rings + 4 friends (m320), prize ranges end at the last non-zero prize', () => {
+  it('ranges skip zero prizes; the gate wording; m320 config + no pass-down patch', async () => {
+    const { paidPrizes, mergeRules } = await import('./revamp7');
+    expect(paidPrizes([1200, 550, 400, 300, 200, 150, 100, 100, 0, 0]).slice(-1)[0]).toBe(100);
+    expect(mergeRules(null).rv5.min_friends).toBe(4);
+    const { rv7Tx } = await import('./rv7Strings');
+    expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100', 50, 4)).toBe('This week: most points wins ฿1,200 → ฿100 · qualify with 50+ Rings + 4 friends joined');
+    expect(rv7Tx('en')('tkNeedF', 2)).toBe('needs 2 more friends');
+    const sql = readFileSync('supabase/migrations/m320_week_friends_gate.sql', 'utf8');
+    expect(sql).toContain("('rv_week_min_friends', 4,");
+    expect(sql).toContain('and public.kr8_week_qualifies(r.rings, public.kr8_week_friends(r.member_id, w0), flr, w0)');
   });
 });

@@ -56,9 +56,10 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   const [reach, setReach] = useState<A.ReachToday | null>(null);
   const [myPeople, setMyPeople] = useState<number | null>(null);   // round 10: today's reach score
   const [gateR, setGateR] = useState<number | null>(null);
+  const [gateF, setGateF] = useState<number | null>(null);   // round 17: friends joined this week (m320 gate_me)
   const [myRank, setMyRank] = useState<number | null>(null);   // round 11: "#12 today"
   const [setOpen, setSetOpen] = useState(false);   // round 12: the Flip / Vote / Hearts chips open only when the Daily set row is tapped
-  const load = () => { void A.reachToday().then(setReach); void A.gateMe().then((g) => setGateR(g ? g.rings_week : null));
+  const load = () => { void A.reachToday().then(setReach); void A.gateMe().then((g) => { setGateR(g ? g.rings_week : null); setGateF(g && typeof g.friends_week === 'number' ? g.friends_week : null); });
     void A.rv5People('day').then((r) => { if (r) setMyPeople(r.me ?? 0); }); void A.raceToday().then((r) => setMyRank(r?.me?.rank || null)); void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
   useEffect(() => { load(); void tasksRefresh(); }, []);
   const go = (fn: () => void) => { props.onClose(); fn(); };
@@ -128,9 +129,10 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
               {one('photo', IcPhoto, q.photo, `${posted}/${rules.post.per_day}`, <RingsN n={rules.post.photo} />, false, () => go(() => openQuest('photo')))}
               {one('ask', RI.qs, q.ask, null, <RingsN n={rules.answer_back.rings} />, false, () => go(() => openQuest('ask')))}
               {one('invite', IcInvite, q.invite, null, <RingsN n={rules.invite.inviter} />, false, () => go(() => openQuest('invite')))}
-              {rules.reach.on ? one('friends3', IcInvite, t('hwFriends3', rules.reach.friends3_n), null, <RingsN n={rules.reach.friends3} />, false, () => go(shareMyLink)) : null}
+              {/* round 17: one row for friends this week: +30 Rings at 3, and the weekly prize gate at min_friends */}
+              {one('friends4', IcInvite, t('tkFr4', rules.rv5.min_friends || 4), gateF !== null ? `${Math.min(gateF, rules.rv5.min_friends || 4)}/${rules.rv5.min_friends || 4}` : null, <RingsN n={rules.reach.friends3} />, gateF !== null && gateF >= (rules.rv5.min_friends || 4), () => go(shareMyLink))}
               {streak ? one('streak', IcFire, q.streak, `${streak.days}/${streak.next_at}`, <RingsN n={streak.next_rings || rules.streak.d3} />, !!streak.today_counts, () => go(() => openSoi('thread'))) : null}
-              {one('luck', RI.luck, t('hwLuck'), null, <span className="qs7-ln">{ringsNode('+1 · +3 · +10')}</span>, !!d?.flip && !!d?.posted_today, () => go(() => openSoi('luck')))}
+              {one('luck', RI.luck, t('hwLuck'), null, <><span className="qs7-ln long">{ringsNode('+1 · +3 · +10')}</span><span className="qs7-ln short">{t('tkUpTo', 10)}</span></>, !!d?.flip && !!d?.posted_today, () => go(() => openSoi('luck')))}
               {one('mheart', RI.heart, t('hwHeart'), null, <RingsN n={rules.heart.member} />, false, () => go(() => openQuest('reel')))}
               <PrizesFold lang={props.lang} rules={rules} />
             </>

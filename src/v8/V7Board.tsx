@@ -12,7 +12,7 @@ import { AlertsCard } from './V7Alerts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { IconRail, RailStage, RI, ringsNode, RingsN, useRail } from './IconRail';
 import { goalLine, rv7Tx } from './rv7Strings';
-import { gateView, mergeRules, racePills, type V3Rules } from './revamp7';
+import { gateView, mergeRules, paidPrizes, racePills, type V3Rules } from './revamp7';
 import * as A from './soiApi';
 import { kxBoardPeek, kxBoardSave, kxLastWeekWinners, kxRankingLite, type KxRanking } from './v5Kx';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
@@ -57,6 +57,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [shareOpen, setShareOpen] = useState(false);
   const [reach, setReach] = useState<A.ReachToday | null>(null);   // round 9: Reach of the day
   const [people, setPeople] = useState<Record<string, number>>({});   // round 10: weekly reach per member
+  const [friends, setFriends] = useState<Record<string, number>>({});   // round 17: friends joined this week per member
   const [lastWin, setLastWin] = useState<{ id: string; name: string; pv: string | null; thb: number }[] | null>(null);   // hotfix A: real last-week winners
   const phv = useBoardPhotosVer();
   useEffect(() => {
@@ -68,7 +69,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     void A.reachToday().then((r) => { if (!dead) setReach(r); });
     kxLastWeekWinners().then((x) => { if (dead || !x || !x.weekly?.length) return; void ensureBoardPhotos(x.weekly);
       setLastWin(x.weekly.filter((w) => w.amount > 0).sort((a, b) => a.rank - b.rank).slice(0, 3).map((w) => ({ id: w.user_id, name: w.first_name, pv: w.pv, thb: w.amount }))); }).catch(() => undefined);
-    void A.rv5People('week').then((r) => { if (!dead && r) setPeople(Object.fromEntries(r.rows.map((x) => [x.user_id, x.people]))); });
+    void A.rv5People('week').then((r) => { if (!dead && r) { setPeople(Object.fromEntries(r.rows.map((x) => [x.user_id, x.people]))); setFriends(Object.fromEntries(r.rows.map((x) => [x.user_id, x.friends || 0]))); } });
     kxRankingLite('all').then((d) => { if (dead) return; setWeek(d); kxBoardSave(props.myId, d); void ensureBoardPhotos(d.rows); }).catch(() => { if (!dead) setWeek((w) => w || null); });
     const tk = window.setInterval(() => setNow(Date.now()), 1000);
     return () => { dead = true; window.clearInterval(tk); };
@@ -118,24 +119,33 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const tkNeed = gate?.need ?? rules.seat_min_rings ?? 50;
   const myRings = ringsOf(gate?.rings_week ?? meW?.rings ?? week?.me?.rings ?? 0, tkNeed);
   const wrOf = useMemo(() => Object.fromEntries(rows.map((r) => [r.user_id, r.rings || 0])) as Record<string, number>, [rows]);   // round 12: this week's Rings per member
-  const wp5 = prizes.length ? prizes : rules.weekly_prizes;
+  const wp5 = paidPrizes(prizes.length ? prizes : rules.weekly_prizes);   // round 17: the range ends at the last NON-zero prize (฿100, not ฿0)
+  const minF = gate?.min_friends ?? rules.rv5.min_friends ?? 4;
+  const myF = typeof gate?.friends_week === 'number' ? gate.friends_week : (props.myId ? friends[props.myId] ?? 0 : 0);
+  const myFr = { have: myF, need: minF };
+  const paidN = Math.min(paid, wp5.length || paid);
+  // round 17: a weekly prize needs 50+ Rings AND minF friends joined; show only what is missing
+  const missing = (rg: number, fr: number): string | null => { const r1 = Math.max(0, tkNeed - rg), f1 = Math.max(0, minF - fr);
+    return r1 && f1 ? t('tkNeedRF', r1, f1) : r1 ? t('tkNeedR', r1) : f1 ? t('tkNeedF', f1) : null; };
   const oneLine = (s: string) => (s === 'today' ? t('tkDayLine', rules.race.top_thb.map(baht).join(' · '))
-    : t('tkWeekLine', `${baht(wp5[0] || 0)} → ${baht(wp5[wp5.length - 1] || 0)}`, tkNeed));
+    : t('tkWeekLine', `${baht(wp5[0] || 0)} → ${baht(wp5[wp5.length - 1] || 0)}`, tkNeed, minF));
   const render5 = (s: string): React.ReactNode => {
     if (s === 'today') {
       const rr: ReachRow[] = (race?.rows || []).map((r) => { const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
         return { id: r.member.id, rank: r.rank, name: r.member.name, photo: r.member.photo, people: r.points, thb: pl.thb, rings: pl.rings, me: r.me,
           wr: r.me ? myRings.have : wrOf[r.member.id] ?? null }; });
       const me = rr.find((x) => x.me) || (race?.me && race.me.rank ? { id: props.myId || 'me', rank: race.me.rank, name: props.myName, photo: props.myPhoto, people: race.me.points, thb: 0, rings: 0, me: true } : null);
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} onPerson={props.onPerson} me={props.ghost ? null : me}
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me}
         emptyText={t('bdEmpty')} onShare={share5} loading={race === undefined} myRings={myRings} need={tkNeed}
         seatThb={rules.race.top_thb} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
     if (s === 'week') {
       const wr: ReachRow[] = rows.map((r) => ({ id: r.user_id, rank: r.rank, name: r.first_name, photo: r.photo, people: people[r.user_id] ?? 0,
-        thb: r.rank <= paid ? (prizes[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new, wr: r.rings || 0, needs: r.rank <= paid && (r.rings || 0) < tkNeed }));
+        thb: r.rank <= paidN ? (wp5[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new, wr: r.rings || 0,
+        needText: r.rank <= paidN ? missing(r.rings || 0, r.is_me ? myF : friends[r.user_id] ?? 0) : null }));
+      for (const x of wr) x.needs = !!x.needText;
       const me = wr.find((x) => x.me) || null;
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paid} lineLabel={t('bdLineWeek', paid)} onPerson={props.onPerson} me={props.ghost ? null : me}
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}
         seatThb={wp5} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }

@@ -890,3 +890,12 @@ html.rv7 .rb7-lwp { all: unset; cursor: pointer; display: flex; flex-direction: 
 html.rv7 .rb7-lwp .rb7-av.sm { width: 44px; height: 44px; }
 html.rv7 .rb7-lwt { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
 html.rv7 .rb7-lwt b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.rv7 .rb7-lwt small { font-size: 12.5px; font-weight: 800; color: #ffc2e1; }
+/* round 17: friends on the pinned row; fill under a short weekly list; luck reward short on narrow phones; clearance for the floating buttons */
+html.rv7 .rb7-sf { font-style: normal; font-weight: 700; color: rgba(255, 255, 255, .9); white-space: nowrap; } html.rv7 .rb7-sf.ok { color: #ff8fc8; }
+html.rv7 .rb7-under { margin-top: 14px; }
+html.rv7 .qs7-ln.short { display: none; }
+@media (max-width: 359px) { html.rv7 .qs7-ln.long { display: none; } html.rv7 .qs7-ln.short { display: inline; } }
+html.rv7 .v8-app-root .v8-screen:not(#s-feed) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 68px) !important; }
+html.rv7 #s-people #pplGrid { margin-bottom: 68px !important; }
+html.rv7 .soi-end { padding-bottom: 72px; }
+html.rv7 .pv7-btn { right: 72px !important; }

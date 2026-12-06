@@ -7,7 +7,7 @@
  * Shared by Today's quests (ticket card, people card, Prizes fold) and How to win (three picture cards + one example).
  */
 import React, { useState } from 'react';
-import type { V3Rules } from './revamp7';
+import { paidPrizes, type V3Rules } from './revamp7';
 import { rv7Tx } from './rv7Strings';
 import { RingsMark } from './IconRail';
 
@@ -35,7 +35,8 @@ export function PeopleLine(props: { lang: string; rules: V3Rules }) {
 export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean }) {
   const t = rv7Tx(props.lang); const r = props.rules;
   const [open, setOpen] = useState(!!props.open);
-  const wp = r.weekly_prizes;
+  const wp = paidPrizes(r.weekly_prizes);   // round 17: last NON-zero prize
+  const mf = r.rv5.min_friends || 4;
   return (
     <section className={`tk7 tk7-pz${open ? ' open' : ''}`} id="tkPrizes">
       <button type="button" className="tk7-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -46,8 +47,8 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
           <li>{t('tkPzDay', r.race.top_thb.map(baht).join(' · '))}</li>
           <li className="dim">{t('tkPzDay10')}</li>
           <li className="pay" id="tkPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</li>
-          <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`, r.seat_min_rings || 50)}</li>
-          <li className="dim">{t('tkH1', r.seat_min_rings || 50)}</li>
+          <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`, r.seat_min_rings || 50, mf)}</li>
+          <li className="dim">{t('tkH1', r.seat_min_rings || 50, mf)}</li>
           <li>{t('tkPzNew', r.rising.slots, baht(r.rising.thb), r.rising.rings)}</li>
         </ul>
       ) : null}
@@ -57,11 +58,11 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
 
 /** How to win: three big picture cards (one line each) + one example */
 export function HowCards(props: { lang: string; rules: V3Rules }) {
-  const t = rv7Tx(props.lang); const r = props.rules; const v = r.rv5; const wp = r.weekly_prizes;
+  const t = rv7Tx(props.lang); const r = props.rules; const v = r.rv5; const wp = paidPrizes(r.weekly_prizes);
   const day = r.race.top_thb.length ? `${baht(r.race.top_thb[0])}/${r.race.top_thb.slice(1).map((x) => Math.round(x)).join('/')}` : '';
   const week = `${baht(wp[0] || 0)}→${baht(wp[wp.length - 1] || 0)}`;
   const cards: [string, React.ReactNode, string][] = [
-    ['1', <RingsMark key="r" />, t('tkH1', r.seat_min_rings || 50)],
+    ['1', <RingsMark key="r" />, t('tkH1', r.seat_min_rings || 50, v.min_friends || 4)],
     ['2', IcPeople, t('tkH2', v.view, v.vheart, v.friend)],
     ['3', IcWin, t('tkH3', day, week)],
   ];

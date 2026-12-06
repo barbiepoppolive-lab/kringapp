@@ -98,11 +98,11 @@ export function mocks(who, flag, opts) {
       rows: (EMPTY ? [] : [48, 40, 31, 22, 18, 15, 12, 10, 9, 7]).map((pt, i) => { const pp = PEOPLE[i]; const me = false; return { rank: i + 1, member: { id: me ? UIDM : uid(i), name: me ? 'Fah' : pp[0], photo: P(pp[1]) }, points: pt, member_hearts: Math.floor(pt / 2.4), visitor_hearts: pt % 5, rings: [10, 6, 3, 3, 3, 2, 2, 1, 1, 1][i], thb: [60, 30, 20][i] || 0, me }; }),
       climber: { member: { id: uid(5), name: 'Yui', photo: P('yui.jpg') }, points: 22, rings: 5 }, me: who === 'member' ? { rank: 12, points: 2, next_rank: 11, to_next: 1, rings: 0, thb: 0 } : null }),
     kr8_saved_balance: { balance_thb: 90, cashout_min_thb: 100, step_thb: 50, auto: true, next_pay_thb: 0, can_cash_out: false, history: [{ at: new Date(now - 864e5).toISOString(), kind: 'race', day, rank: 1, thb: 60 }, { at: new Date(now - 3 * 864e5).toISOString(), kind: 'race', day, rank: 2, thb: 30 }] },
-    kr8_gate_me: { rings_week: 33, need: 50, left: 17, unlocked: false, pct: 66 },
+    kr8_gate_me: { rings_week: 33, need: 50, left: 17, unlocked: false, pct: 66, friends_week: 1, min_friends: 4 },
     kr8_fair_play_me: { day, counted: 18, held: 2, held_by: { pair_cap: 0, same_phone: 2, burst: 0, no_face_check: 0 }, visitor_hearts: 6, visitor_held: 0, line_en: 'Today: 18 hearts counted · 2 held (same phone)', line_th: 'วันนี้: นับ 18 หัวใจ · พัก 2 (เครื่องเดียวกัน)' },
     kr8_visitor_me: { signed_in: who !== 'out', member: who === 'member', visitor: who === 'visitor', line: true, questions_left_today: 3, first_question_held: true },
     kr8_rv5_people: (a) => (a && a.p_scope === 'day' ? { on: true, scope: 'day', me: 2, rows: [] }   // round 10 (m318)
-      : { on: true, scope: 'week', me: 3, rows: [31, 24, 18, 12, 9, 7, 5, 4, 3, 2, 1, 1].map((n, i) => ({ user_id: i === 8 && member ? UIDM : uid(i), people: n, views: n, vhearts: 0, friends: 0 })) }),
+      : { on: true, scope: 'week', me: 3, rows: [31, 24, 18, 12, 9, 7, 5, 4, 3, 2, 1, 1].map((n, i) => ({ user_id: i === 8 && member ? UIDM : uid(i), people: n, views: n, vhearts: 0, friends: [5, 4, 4, 3, 2, 1, 1, 0, 1, 0, 0, 0][i] })) }),
     kr8_reach_today: { on: true, day: '2026-12-07', views: 2, reach1: 3, reach5: 5, reach5_n: 5, paid1: true, paid5: false,   // round 9 (m317)
       top: [{ rk: 1, name: 'Nut', photo: P('nut.jpg'), views: 14, me: false, rings: 10 }, { rk: 2, name: 'Jasmines', photo: P('jas.jpg'), views: 9, me: false, rings: 6 }, { rk: 3, name: 'Ploy', photo: P('q1.jpg'), views: 6, me: false, rings: 3 }] },
     kr8_reach_me: { member: true, push: false, line: false, line_linked: false, male: false, need: true },   // round 8 (m316) alerts button
