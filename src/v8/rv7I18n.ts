@@ -68,6 +68,7 @@ export const RV7_ZH: Record<Rv7Key, string> = {
   totR3: '在私聊里和双胞胎打个招呼。你们各发满 5 条消息后，就能看到对方的脸和名字。', totR4: '投票算每日任务的一个点。三个点都亮，拿 +5 Ring。',
   dmMember: '成员', dmVisitor: '访客', dmOut: '未登录',
   trLife: '曼谷生活', trVisit: '来旅游', chFair: '价格公道吗？', chFairS: '让本地人帮你看看报价', chScam: '防骗雷达', chScamS: '成员刚报告了 {0} 个骗局', chScamS0: '成员报告的游客骗局',
+  book: '预订', tripKit: '旅行工具包 {0}/{1}',
 };
 
 export const RV7_HI: Record<Rv7Key, string> = {
@@ -132,6 +133,7 @@ export const RV7_HI: Record<Rv7Key, string> = {
   totR3: 'प्राइवेट चैट में ट्विन को हाय कहें। जब आप दोनों 5-5 मैसेज भेज दें, तो एक-दूसरे का चेहरा और नाम दिखेगा।', totR4: 'आपका वोट डेली सेट का एक डॉट भरता है। तीनों डॉट पर +5 Rings।',
   dmMember: 'मेंबर', dmVisitor: 'विज़िटर', dmOut: 'साइन आउट',
   trLife: 'बैंकॉक लाइफ़', trVisit: 'घूमने आए', chFair: 'सही दाम?', chFairS: 'लोकल आपका रेट चेक करेंगे', chScam: 'स्कैम रडार', chScamS: 'मेंबर्स ने अभी {0} स्कैम बताए', chScamS0: 'मेंबर्स के बताए टूरिस्ट स्कैम',
+  book: 'बुक करें', tripKit: 'ट्रिप किट {0}/{1}',
 };
 
 export const RV7_JA: Record<Rv7Key, string> = {
@@ -196,6 +198,7 @@ export const RV7_JA: Record<Rv7Key, string> = {
   totR3: 'ツインにプライベートチャットであいさつ。お互い5通ずつ送ると、顔と名前が見られます。', totR4: '投票でデイリーセットの丸が1つ埋まります。3つそろうと +5 Ring。',
   dmMember: 'メンバー', dmVisitor: 'ゲスト', dmOut: 'ログアウト中',
   trLife: 'バンコク暮らし', trVisit: '旅行中', chFair: '適正価格？', chFairS: '地元の人が見積もりをチェック', chScam: '詐欺レーダー', chScamS: 'メンバーが詐欺を{0}件報告', chScamS0: 'メンバーが報告した旅行者向け詐欺',
+  book: '予約', tripKit: '旅キット {0}/{1}',
 };
 
 export const RV7_KO: Record<Rv7Key, string> = {
@@ -260,4 +263,5 @@ export const RV7_KO: Record<Rv7Key, string> = {
   totR3: '비밀 채팅에서 트윈에게 인사해요. 서로 5개씩 메시지를 보내면 얼굴과 이름이 보여요.', totR4: '투표하면 데일리 세트 점 하나가 채워져요. 세 점을 다 채우면 +5링.',
   dmMember: '멤버', dmVisitor: '방문자', dmOut: '로그아웃',
   trLife: '방콕 라이프', trVisit: '여행 중', chFair: '적정 가격?', chFairS: '현지인이 견적을 봐 줘요', chScam: '사기 레이더', chScamS: '멤버가 방금 사기 {0}건 신고', chScamS0: '멤버가 신고한 여행자 사기',
+  book: '예약', tripKit: '여행 키트 {0}/{1}',
 };

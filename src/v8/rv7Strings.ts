@@ -67,6 +67,7 @@ export const RV7_EN = {
   totR3: 'Say hi to a twin in a private chat. When you and your twin each send 5 messages, you see each other’s face and name.', totR4: 'Your vote fills one Daily set dot. All three dots give +5 Rings.',
   dmMember: 'Member', dmVisitor: 'Visitor', dmOut: 'Signed out',
   trLife: 'Bangkok life', trVisit: 'Visiting', chFair: 'Fair price?', chFairS: 'Locals check your quote', chScam: 'Scam radar', chScamS: '{0} scams members just reported', chScamS0: 'Tourist scams members report',
+  book: 'Book', tripKit: 'Trip kit {0}/{1}',
 };
 export type Rv7Key = keyof typeof RV7_EN;
 // round 6: the other four app languages live in rv7I18n.ts (one language at a time; a missing key fails rv7Lang.test.ts)
@@ -134,6 +135,7 @@ export const RV7_TH: Record<Rv7Key, string> = {
   totR3: 'ทักแฝดในแชตส่วนตัว เมื่อคุณกับแฝดคุยครบคนละ 5 ข้อความ จะเห็นหน้าและชื่อกัน', totR4: 'การโหวตนับเป็นหนึ่งจุดในภารกิจรายวัน ครบสามจุดรับ +5 ริง',
   dmMember: 'สมาชิก', dmVisitor: 'ผู้เยี่ยมชม', dmOut: 'ออกจากระบบ',
   trLife: 'ชีวิตในกรุงเทพฯ', trVisit: 'มาเที่ยว', chFair: 'ราคาแฟร์ไหม?', chFairS: 'ให้คนไทยช่วยดูว่าราคาโอเคไหม', chScam: 'เรดาร์กลโกง', chScamS: 'สมาชิกเพิ่งแจ้งกลโกง {0} เรื่อง', chScamS0: 'กลโกงนักท่องเที่ยวที่สมาชิกแจ้ง',
+  book: 'จอง', tripKit: 'ชุดทริป {0}/{1}',
 };
 export function rv7Tx(lang: string) {
   const d = lang === 'th' ? RV7_TH : lang === 'zh' ? RV7_ZH : lang === 'hi' ? RV7_HI : lang === 'ja' ? RV7_JA : lang === 'ko' ? RV7_KO : RV7_EN;

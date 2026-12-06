@@ -5,6 +5,7 @@
  * Tap a card: it lifts out of the stack and shows the exact price, what it buys, true badges, what's included, "checked 5 Dec" and a
  * Book button (the exact partner link with the member's sub_id). The price on every card is the real one from treasureData.ts.
  */
+import { rv7Tx } from './rv7Strings';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import './treasure3d.css';
 import type { Lt } from './tripKit';
@@ -19,8 +20,9 @@ const STEP = 46;      // px between stacked cards
 const CARD_H = 196;
 const INFO_TOP = 212; // the lifted card's details start here; the other cards restack under them
 
-export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit = '' }: { th: boolean; sub: string; img: (p: string) => string; cards: WalletItem[]; head: Lt; lifted?: string }) {
+export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: liftedInit = '' }: { th: boolean; lang?: string; sub: string; img: (p: string) => string; cards: WalletItem[]; head: Lt; lifted?: string }) {
   const tx = (x: Lt) => (th ? x.th : x.en);
+  const book = rv7Tx(lang || (th ? 'th' : 'en'))('book');   // round 6: six languages
   const L = th ? 'th' : undefined;
   const [intro] = useState(() => !played && !reduced());
   const [introOn, setIntroOn] = useState(intro);
@@ -82,7 +84,7 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
                 <li key={it.id}>
                   <span><b>{tx(it.title)}</b><small>{it.partner}{tx(it.unit) ? ` · ${tx(it.unit)}` : ''}</small></span>
                   <em>{priceTxt(it.price, th)}</em>
-                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(it.title)} · ${th ? 'จอง' : 'Book'}`}>{th ? 'จอง' : 'Book'}</a>
+                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(it.title)} · ${book}`}>{book}</a>
                 </li>))}
               </ul>
             ) : null}
@@ -120,7 +122,7 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
                 <li key={it.id}>
                   <span><b>{tx(it.title)}</b><small>{it.partner}{tx(it.unit) ? ` · ${tx(it.unit)}` : ''}</small></span>
                   <em>{priceTxt(it.price, th)}</em>
-                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(it.title)} · ${th ? 'จอง' : 'Book'}`}>{th ? 'จอง' : 'Book'}</a>
+                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(it.title)} · ${book}`}>{book}</a>
                 </li>))}
               </ul>
             ) : null}
@@ -133,7 +135,7 @@ export function TreasureWallet({ th, sub, img, cards, head, lifted: liftedInit =
                   <li key={it.id}>
                     <span><b>{tx(label)}</b><small>{it.partner}{it.per ? ` · ${tx(it.per)}` : ''}</small></span>
                     <em>{priceTxt(it.price, th)}</em>
-                    <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(label)} · ${th ? 'จอง' : 'Book'}`}>{th ? 'จอง' : 'Book'}</a>
+                    <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(label)} · ${book}`}>{book}</a>
                   </li>))}
                 </ul>
               </>

@@ -30,39 +30,41 @@ import { BUILT, defaultMode, loadCatalog, okProduct, priceTxt, walletOf, type Ca
 const TR7_LIFE = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /></svg>;
 const TR7_VISIT = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l18-7-5 13-4-5-4 2z" /><path d="M12 15l4-5" /></svg>;
 
+/** round 6: the Treasure lines also in zh · hi · ja · ko (product and event titles come from the catalog in English and Thai) */
+type LtX = Lt & Partial<Record<'zh' | 'hi' | 'ja' | 'ko', string>>;
 const U = {
-  week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ' },
-  kit: { en: 'Your trip kit', th: 'ชุดทริปของคุณ' }, ready: { en: 'ready', th: 'พร้อมแล้ว' }, of: { en: 'of', th: 'จาก' },
-  picks: { en: 'Locals’ picks', th: 'คนท้องถิ่นแนะนำ' },
-  copy: { en: 'Copy', th: 'คัดลอก' }, copied: { en: 'Code copied', th: 'คัดลอกโค้ดแล้ว' }, code: { en: 'Code', th: 'โค้ด' },
-  ask: { en: 'Ask a local if the price is fair', th: 'ถามคนไทยว่าราคานี้แฟร์ไหม' },
-  gotit: { en: 'Got it', th: 'รับทราบ' }, soon: { en: 'Coming soon', th: 'เร็ว ๆ นี้' }, close: { en: 'Close', th: 'ปิด' },
-  disc: { en: 'Kring may earn a commission. It never changes your price.', th: 'กริ๊ง! อาจได้ค่าคอมมิชชัน ราคาของคุณไม่เปลี่ยน' },
-  reel: { en: 'Open the Reel', th: 'เปิดรีล' },
-  sample: { en: 'Sample', th: 'ตัวอย่าง' },
+  week: { en: 'This week in Bangkok', th: 'สัปดาห์นี้ในกรุงเทพฯ', zh: '本周曼谷', hi: 'इस हफ़्ते बैंकॉक में', ja: '今週のバンコク', ko: '이번 주 방콕' },
+  kit: { en: 'Your trip kit', th: 'ชุดทริปของคุณ', zh: '你的旅行工具包', hi: 'आपकी ट्रिप किट', ja: 'あなたの旅キット', ko: '나의 여행 키트' }, ready: { en: 'ready', th: 'พร้อมแล้ว', zh: '已就绪', hi: 'तैयार', ja: '準備OK', ko: '준비 완료' }, of: { en: 'of', th: 'จาก', zh: '/', hi: 'में से', ja: '/', ko: '/' },
+  picks: { en: 'Locals’ picks', th: 'คนท้องถิ่นแนะนำ', zh: '本地人推荐', hi: 'लोकल्स की पसंद', ja: '地元の人のおすすめ', ko: '현지인 추천' },
+  copy: { en: 'Copy', th: 'คัดลอก', zh: '复制', hi: 'कॉपी', ja: 'コピー', ko: '복사' }, copied: { en: 'Code copied', th: 'คัดลอกโค้ดแล้ว', zh: '已复制代码', hi: 'कोड कॉपी हो गया', ja: 'コードをコピーしました', ko: '코드 복사됨' }, code: { en: 'Code', th: 'โค้ด', zh: '代码', hi: 'कोड', ja: 'コード', ko: '코드' },
+  ask: { en: 'Ask a local if the price is fair', th: 'ถามคนไทยว่าราคานี้แฟร์ไหม', zh: '问问本地人价格公不公道', hi: 'लोकल से पूछें कि दाम सही है या नहीं', ja: 'この値段が適正か地元の人に聞く', ko: '현지인에게 적정 가격인지 물어보기' },
+  gotit: { en: 'Got it', th: 'รับทราบ', zh: '知道了', hi: 'समझ गया', ja: '了解', ko: '알겠어요' }, soon: { en: 'Coming soon', th: 'เร็ว ๆ นี้', zh: '即将推出', hi: 'जल्द आ रहा है', ja: '近日公開', ko: '곧 나와요' }, close: { en: 'Close', th: 'ปิด', zh: '关闭', hi: 'बंद करें', ja: '閉じる', ko: '닫기' },
+  disc: { en: 'Kring may earn a commission. It never changes your price.', th: 'กริ๊ง! อาจได้ค่าคอมมิชชัน ราคาของคุณไม่เปลี่ยน', zh: 'Kring 可能获得佣金，但绝不影响你的价格。', hi: 'Kring को कमीशन मिल सकता है। आपकी कीमत कभी नहीं बदलती।', ja: 'Kringが手数料を受け取ることがありますが、あなたの価格は変わりません。', ko: 'Kring이 수수료를 받을 수 있지만 가격은 절대 바뀌지 않아요.' },
+  reel: { en: 'Open the Reel', th: 'เปิดรีล', zh: '打开 Reel', hi: 'Reel खोलें', ja: 'Reelを開く', ko: 'Reel 열기' },
+  sample: { en: 'Sample', th: 'ตัวอย่าง', zh: '示例', hi: 'नमूना', ja: 'サンプル', ko: '예시' },
   // this week
-  onNow: { en: 'On now', th: 'กำลังจัด' }, going: { en: 'I’m going', th: 'ฉันจะไป' }, goingOn: { en: 'You’re going', th: 'คุณจะไป' },
-  details: { en: 'See the details', th: 'ดูรายละเอียด' }, cal: { en: 'Add to calendar', th: 'เพิ่มในปฏิทิน' },
-  maps: { en: 'Open in Maps', th: 'เปิดในแผนที่' },
+  onNow: { en: 'On now', th: 'กำลังจัด', zh: '进行中', hi: 'अभी चल रहा', ja: '開催中', ko: '진행 중' }, going: { en: 'I’m going', th: 'ฉันจะไป', zh: '我要去', hi: 'मैं जा रहा हूँ', ja: '行く', ko: '갈래요' }, goingOn: { en: 'You’re going', th: 'คุณจะไป', zh: '你会去', hi: 'आप जा रहे हैं', ja: '行く予定', ko: '갈 예정' },
+  details: { en: 'See the details', th: 'ดูรายละเอียด', zh: '查看详情', hi: 'डिटेल देखें', ja: '詳細を見る', ko: '자세히 보기' }, cal: { en: 'Add to calendar', th: 'เพิ่มในปฏิทิน', zh: '加入日历', hi: 'कैलेंडर में जोड़ें', ja: 'カレンダーに追加', ko: '캘린더에 추가' },
+  maps: { en: 'Open in Maps', th: 'เปิดในแผนที่', zh: '在地图中打开', hi: 'मैप में खोलें', ja: 'マップで開く', ko: '지도에서 열기' },
   // today
-  airL: { en: 'Air today', th: 'อากาศวันนี้' }, stayL: { en: 'Your stay', th: 'วันพัก' },
-  life: { en: 'Bangkok life', th: 'ชีวิตในกรุงเทพฯ' }, visit: { en: 'Visiting', th: 'มาเที่ยว' },
-  weekend: { en: 'Weekend in Bangkok', th: 'เสาร์อาทิตย์ในกรุงเทพฯ' }, translated: { en: 'translated from Thai', th: '' },
+  airL: { en: 'Air today', th: 'อากาศวันนี้', zh: '今日空气', hi: 'आज की हवा', ja: '今日の空気', ko: '오늘의 공기' }, stayL: { en: 'Your stay', th: 'วันพัก', zh: '你的停留', hi: 'आपका ठहराव', ja: '滞在', ko: '나의 체류' },
+  life: { en: 'Bangkok life', th: 'ชีวิตในกรุงเทพฯ', zh: '曼谷生活', hi: 'बैंकॉक लाइफ़', ja: 'バンコク暮らし', ko: '방콕 라이프' }, visit: { en: 'Visiting', th: 'มาเที่ยว', zh: '来旅游', hi: 'घूमने आए', ja: '旅行中', ko: '여행 중' },
+  weekend: { en: 'Weekend in Bangkok', th: 'เสาร์อาทิตย์ในกรุงเทพฯ', zh: '曼谷周末', hi: 'बैंकॉक में वीकेंड', ja: 'バンコクの週末', ko: '방콕의 주말' }, translated: { en: 'translated from Thai', th: '', zh: '译自泰语', hi: 'थाई से अनुवाद', ja: 'タイ語から翻訳', ko: '태국어에서 번역' },
   // tools
-  tools: { en: 'Ask a local', th: 'ถามคนไทย' },
-  fair: { en: 'Is this price fair?', th: 'ราคานี้แฟร์ไหม?' },
-  fairSub: { en: 'Snap a taxi, tuk-tuk or tailor quote. Locals tell you if it’s fair or too high.', th: 'ถ่ายรูปราคาแท็กซี่ ตุ๊กตุ๊ก หรือร้านตัดสูท ให้คนไทยช่วยดูว่าแฟร์หรือแพงไป' },
-  scam: { en: 'Scam radar', th: 'เรดาร์กลโกง' }, scamSub: { en: 'Reported by members · gone after 48 hours', th: 'สมาชิกแจ้งเข้ามา · หายไปเองใน 48 ชั่วโมง' },
-  report: { en: 'Report a scam', th: 'แจ้งกลโกง' }, sawToo: { en: 'I saw this too', th: 'ฉันเจอเหมือนกัน' },
-  none48: { en: 'No reports in the last 48 hours.', th: 'ไม่มีรายงานใน 48 ชั่วโมงที่ผ่านมา' },
+  tools: { en: 'Ask a local', th: 'ถามคนไทย', zh: '问本地人', hi: 'लोकल से पूछें', ja: '地元の人に聞く', ko: '현지인에게 묻기' },
+  fair: { en: 'Is this price fair?', th: 'ราคานี้แฟร์ไหม?', zh: '这个价格公道吗？', hi: 'क्या यह दाम सही है?', ja: 'この値段は適正？', ko: '이 가격 적정할까요?' },
+  fairSub: { en: 'Snap a taxi, tuk-tuk or tailor quote. Locals tell you if it’s fair or too high.', th: 'ถ่ายรูปราคาแท็กซี่ ตุ๊กตุ๊ก หรือร้านตัดสูท ให้คนไทยช่วยดูว่าแฟร์หรือแพงไป', zh: '拍下出租车、嘟嘟车或裁缝店的报价，本地人告诉你公道还是太贵。', hi: 'टैक्सी, टुक-टुक या दर्ज़ी का रेट फ़ोटो में लें। लोकल बताएँगे कि सही है या ज़्यादा।', ja: 'タクシー、トゥクトゥク、仕立て屋の見積もりを撮影。適正か高すぎるか地元の人が教えてくれます。', ko: '택시, 툭툭, 맞춤 양복 견적을 찍어 보세요. 적정한지 비싼지 현지인이 알려 줘요.' },
+  scam: { en: 'Scam radar', th: 'เรดาร์กลโกง', zh: '防骗雷达', hi: 'स्कैम रडार', ja: '詐欺レーダー', ko: '사기 레이더' }, scamSub: { en: 'Reported by members · gone after 48 hours', th: 'สมาชิกแจ้งเข้ามา · หายไปเองใน 48 ชั่วโมง', zh: '成员报告 · 48 小时后消失', hi: 'मेंबर्स ने बताया · 48 घंटे बाद हट जाता है', ja: 'メンバーの報告 · 48時間で消えます', ko: '멤버 신고 · 48시간 후 사라져요' },
+  report: { en: 'Report a scam', th: 'แจ้งกลโกง', zh: '举报骗局', hi: 'स्कैम बताएँ', ja: '詐欺を報告', ko: '사기 신고' }, sawToo: { en: 'I saw this too', th: 'ฉันเจอเหมือนกัน', zh: '我也遇到了', hi: 'मैंने भी देखा', ja: '私も見た', ko: '나도 봤어요' },
+  none48: { en: 'No reports in the last 48 hours.', th: 'ไม่มีรายงานใน 48 ชั่วโมงที่ผ่านมา', zh: '过去 48 小时没有报告。', hi: 'पिछले 48 घंटों में कोई रिपोर्ट नहीं।', ja: '過去48時間の報告はありません。', ko: '최근 48시간 동안 신고가 없어요.' },
   // arrival
-  arrT: { en: 'Just landed? Ask a local now', th: 'เพิ่งถึง? ถามคนท้องถิ่นได้เลย' },
-  arrS: { en: 'Verified Bangkok members online', th: 'สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้ว ออนไลน์อยู่' },
-  indoor: { en: 'Hazy today: indoor picks', th: 'ฝุ่นเยอะวันนี้: ที่เที่ยวในร่ม' },
-  top: { en: 'Treasure', th: 'สมบัติ' },
-  askLocal: { en: 'Ask a local', th: 'ถามคนท้องถิ่น' }, fairChip: { en: 'Fair price?', th: 'ราคาแฟร์ไหม?' },
-  recent: { en: 'Recent checks', th: 'เช็กล่าสุด' },
-} satisfies Record<string, Lt>;
+  arrT: { en: 'Just landed? Ask a local now', th: 'เพิ่งถึง? ถามคนท้องถิ่นได้เลย', zh: '刚落地？现在就问本地人', hi: 'अभी पहुँचे? अभी लोकल से पूछें', ja: '着いたばかり？地元の人に聞いてみよう', ko: '방금 도착? 지금 현지인에게 물어보세요' },
+  arrS: { en: 'Verified Bangkok members online', th: 'สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้ว ออนไลน์อยู่', zh: '已验证的曼谷成员在线', hi: 'वेरिफ़ाइड बैंकॉक मेंबर्स ऑनलाइन', ja: '認証済みのバンコクのメンバーがオンライン', ko: '인증된 방콕 멤버가 온라인' },
+  indoor: { en: 'Hazy today: indoor picks', th: 'ฝุ่นเยอะวันนี้: ที่เที่ยวในร่ม', zh: '今天雾霾：室内推荐', hi: 'आज धुंध है: इनडोर जगहें', ja: '今日はかすみ：屋内のおすすめ', ko: '오늘은 미세먼지: 실내 추천' },
+  top: { en: 'Treasure', th: 'สมบัติ', zh: '宝藏', hi: 'ख़ज़ाना', ja: 'お宝', ko: '보물' },
+  askLocal: { en: 'Ask a local', th: 'ถามคนท้องถิ่น', zh: '问本地人', hi: 'लोकल से पूछें', ja: '地元の人に聞く', ko: '현지인에게 묻기' }, fairChip: { en: 'Fair price?', th: 'ราคาแฟร์ไหม?', zh: '价格公道吗？', hi: 'सही दाम?', ja: '適正価格？', ko: '적정 가격?' },
+  recent: { en: 'Recent checks', th: 'เช็กล่าสุด', zh: '最近的查询', hi: 'हाल की जाँचें', ja: '最近のチェック', ko: '최근 확인' },
+} satisfies Record<string, LtX>;
 
 export interface DealsHomeProps extends TripKitProps { onOpenPost: (id: string) => void; /** the member's card says traveller (5 Dec: they see trip essentials first) */ isTraveller?: boolean }
 const lsGet = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -89,7 +91,7 @@ const calUrl = (e: { title: Lt; where: Lt; start: string; end: string; src: stri
 
 export function DealsHome(props: DealsHomeProps) {
   const th = props.lang === 'th';
-  const tx = (x: Lt) => (th ? x.th : x.en);
+  const tx = (x: LtX) => (th ? x.th : (x as Record<string, string | undefined>)[props.lang] ?? x.en);
   const r7 = rv7Tx(props.lang);   // round 6: the revamp lines here read in all six languages
   const L = th ? 'th' : undefined;
   const demo = kitDemo();
@@ -449,7 +451,7 @@ export function DealsHome(props: DealsHomeProps) {
       )}
 
       <div key={`g-${mode}`} className={rv7 && trTap.current ? 'rv7-grow' : ''} style={rv7 ? { ['--rv-o' as string]: mode === 'life' ? '50px' : '130px' } : undefined}>
-      <TreasureWallet key={`w-${mode}`} th={th} sub={sub} img={img} cards={wallet} head={cat.sets[mode].head} />
+      <TreasureWallet lang={props.lang} key={`w-${mode}`} th={th} sub={sub} img={img} cards={wallet} head={cat.sets[mode].head} />
       </div>
 
       <div className="dh-chips" role="list">
@@ -459,7 +461,7 @@ export function DealsHome(props: DealsHomeProps) {
         {!life && (stay.kind === 'in' || stay.kind === 'before') ? chip('stay', null,
           stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day}/${STAY_DAYS}`) : (th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`),
           stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '', 'dates') : null}
-        {!life ? chip('kit', null, th ? `ชุดทริป ${nDone}/${actionable.length}` : `Trip kit ${nDone}/${actionable.length}`) : null}
+        {!life ? chip('kit', null, r7('tripKit', nDone, actionable.length)) : null}
         {/* round 5 (Thai user test): under the switch each tool chip says what it does in a short second line */}
         {toolsOn ? chip('price', <Ico d={I.cam} />, rv7 ? <span className="dh-cl"><b>{r7('chFair')}</b><small>{r7('chFairS')}</small></span> : tx(U.fairChip), rv7 ? 'two' : '') : null}
         {toolsOn ? chip('scam', <Ico d={I.radar} />, rv7 ? <span className="dh-cl"><b>{r7('chScam')}</b><small>{scamN ? r7('chScamS', scamN) : r7('chScamS0')}</small></span>
