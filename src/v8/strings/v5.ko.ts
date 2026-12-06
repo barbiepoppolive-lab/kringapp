@@ -1,5 +1,6 @@
 /* V5_L ko: loaded only when this language is chosen (16 Nov perf 2: the app no longer downloads all six languages). */
 const T: Record<string, string> = {
+    'Install app': '앱 설치',   // round 6
     // ── Me: Rings chip, its sheet, question bubble (25 Nov 2026) ──
     'My soi’s go-to': '우리 골목 단골집',
     'Your soi’s go-to shop?': '골목 단골집은 어디예요?',

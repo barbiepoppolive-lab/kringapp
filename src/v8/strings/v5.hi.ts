@@ -1,5 +1,6 @@
 /* V5_L hi: loaded only when this language is chosen (16 Nov perf 2: the app no longer downloads all six languages). */
 const T: Record<string, string> = {
+    'Install app': 'ऐप इंस्टॉल करें',   // round 6
     // ── Me: Rings chip, its sheet, question bubble (25 Nov 2026) ──
     'My soi’s go-to': 'मेरी गली की पसंदीदा दुकान',
     'Your soi’s go-to shop?': 'आपकी गली की पसंदीदा दुकान कौन-सी है?',

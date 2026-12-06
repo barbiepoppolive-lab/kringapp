@@ -1,5 +1,6 @@
 /* V5_L zh: loaded only when this language is chosen (16 Nov perf 2: the app no longer downloads all six languages). */
 const T: Record<string, string> = {
+    'Install app': '安装 App',   // round 6
     // ── Me: Rings chip, its sheet, question bubble (25 Nov 2026) ──
     'My soi’s go-to': '我巷子里的常去店',
     'Your soi’s go-to shop?': '你巷子里常去哪家店？',
