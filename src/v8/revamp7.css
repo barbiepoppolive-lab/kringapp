@@ -566,3 +566,21 @@ html.rv7 .dh-chip.two .dh-cl small { font-size: 11px; color: var(--rv-mute, rgba
 .soi-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 4px; text-shadow: var(--rv-shadow); }
 .soi-rules h5 { margin: 0 0 3px; font-size: 12px; font-weight: 700; color: #ff9fd0; }
 .soi-rules p { margin: 1px 0; font-size: 13px; color: var(--rv-mute); }
+/* round 6 (Thai user test): quests Go pills are quiet ghosts; the first unfinished quest gets the filled gradient Go */
+html.rv7 .qs7-go { background: transparent; color: #9d9cff; box-shadow: inset 0 0 0 1.5px rgba(157, 156, 255, .55); height: 32px; min-width: 48px; font-size: 13.5px; }
+html.rv7 .qs7-go.pri { background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; box-shadow: 0 4px 14px rgba(226, 90, 168, .35); }
+html.rv7 .qs7-row.done .qs7-rw { opacity: .55; }
+/* every rules row: the label wraps to 2 lines, never cut; the value keeps its line */
+html.rv7 .bv7-tbl > span { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; overflow-wrap: anywhere; }
+html.rv7 .bv7-tbl > b { align-self: start; }
+html.rv7 .qs7-go:not(.pri) { box-shadow: none !important; border: 1.5px solid rgba(157, 156, 255, .55) !important; }
+/* round 6 (Thai user test): the floating rings button never sits on a control at the end of a page: every page reserves room under its last row */
+html.rv7 #dealsHome { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 190px) !important; }
+html.rv7 .v8-app-root .m7 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 230px); }
+html.rv7 #s-people #pplGrid { margin-bottom: 170px !important; }
+html.rv7 .soi-end { padding-bottom: 96px; }
+html.rv7 #s-feed.at-on .at-list { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 170px) !important; }
+/* round 6 (Thai user test): Feed sub-tabs (Reels · Ask BKK · Soi): one clear pink underline under the active tab on every sub-tab, readable inactive labels */
+html.rv7 .v8-app-root .at-sw button { color: rgba(255, 255, 255, .8) !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .55) !important; }
+html.rv7 .v8-app-root .at-sw button.on { color: #fff !important; font-weight: 800 !important; }
+html.rv7 .v8-app-root .at-sw button.on::after { content: '' !important; display: block !important; position: absolute; left: 15% !important; right: 15% !important; bottom: -8px !important; height: 3px !important; border-radius: 2px; background: #ff5fae !important; box-shadow: 0 0 8px rgba(255, 95, 174, .6) !important; }

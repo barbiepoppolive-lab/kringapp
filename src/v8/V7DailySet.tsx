@@ -57,14 +57,18 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   const earned = typeof tasks?.rings_today === 'number' ? tasks.rings_today : (d?.paid ? rules.daily_set : 0);
   const possible = (d?.paid ? 0 : rules.daily_set) + (posted ? 0 : rules.post.reel) + rules.post.photo + (streak && !streak.today_counts ? streak.next_rings : 0);
   const pct = Math.round((earned * 100) / Math.max(1, earned + possible));
-  const row = (k: string, ic: React.ReactNode, name: string, sub: string, reward: React.ReactNode, done: boolean, onGo?: () => void) => (
+  // round 6 (Thai user test): Go is a quiet ghost pill; only the first unfinished quest gets the filled Go; finished rows show ✓ only
+  let primaryUsed = false;
+  const row = (k: string, ic: React.ReactNode, name: string, sub: string, reward: React.ReactNode, done: boolean, onGo?: () => void) => {
+    const primary = !done && !!onGo && !primaryUsed; if (primary) primaryUsed = true;
+    return (
     <div className={`qs7-row${done ? ' done' : ''}`} data-q={k} key={k}>
       <i className="qs7-ic">{done ? <span className="qs7-ok">✓</span> : ic}</i>
       <span className="qs7-t"><b>{name}</b>{done ? null : <small>{sub}</small>}</span>
       <span className="qs7-rw">{reward}</span>
-      {done ? null : onGo ? <button type="button" className="qs7-go" onClick={onGo}>{q.go}</button> : <span className="qs7-go ghost" />}
+      {done ? null : onGo ? <button type="button" className={`qs7-go${primary ? ' pri' : ''}`} onClick={onGo}>{q.go}</button> : null}
     </div>
-  );
+  ); };
   return (
     <div className="ds7" id="tasksSheet" role="dialog" aria-label={q.title} lang={props.lang}>
       <div className="ds7-shade" onClick={props.onClose} />
