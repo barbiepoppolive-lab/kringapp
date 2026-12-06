@@ -584,3 +584,6 @@ html.rv7 #s-feed.at-on .at-list { padding-bottom: calc(env(safe-area-inset-botto
 html.rv7 .v8-app-root .at-sw button { color: rgba(255, 255, 255, .8) !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .55) !important; }
 html.rv7 .v8-app-root .at-sw button.on { color: #fff !important; font-weight: 800 !important; }
 html.rv7 .v8-app-root .at-sw button.on::after { content: '' !important; display: block !important; position: absolute; left: 15% !important; right: 15% !important; bottom: -8px !important; height: 3px !important; border-radius: 2px; background: #ff5fae !important; box-shadow: 0 0 8px rgba(255, 95, 174, .6) !important; }
+/* round 6 (founder: backgrounds GO): the approved photos are sharp on top and already blurred/darkened below, so the page overlays stay light */
+html.rv7 .v8-app-root .m7 { background: linear-gradient(rgba(10, 10, 18, .08), rgba(10, 10, 18, 0) 30%, rgba(10, 10, 18, .2) 62%, rgba(10, 10, 18, .45)); }
+html.rv7 .v8-app-root #s-feed.at-on::before { background: linear-gradient(rgba(10, 10, 18, .5), rgba(10, 10, 18, 0)) !important; }
