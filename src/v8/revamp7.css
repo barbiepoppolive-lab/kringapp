@@ -599,3 +599,5 @@ html.rv7 .pv7-btn:active .pv7-head { transform: translateY(3px) scale(.96); }
 @keyframes pv7blink { 0%, 86%, 90%, 100% { transform: scaleY(1); } 88% { transform: scaleY(.1); } }
 @keyframes pv7wig { 0%, 90%, 100% { transform: rotate(0) translateY(0); } 92% { transform: rotate(-7deg) translateY(-2px); } 95% { transform: rotate(6deg) translateY(-3px); } 98% { transform: rotate(-3deg) translateY(-1px); } }
 @media (prefers-reduced-motion: reduce) { html.rv7 .pv7-pk .pv7-head, html.rv7 .pv7-pk .pv7-eyes { animation: none; } }
+/* round 6 contrast pass (new backgrounds have a sharp, brighter top): a soft dark halo under text that sits on the sharp part of a photo */
+html.rv7 .bv7-pc b, html.rv7 .bv7-pc small, html.rv7 .bv7-sub, html.rv7 .m7 .m7-rank, html.rv7 #pplGrid .rv-pc :is(.rv-nm, .rv-area, .rv-langs, small, span) { text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .75) !important; }
