@@ -120,7 +120,7 @@ describe('m296 member screens: boarding pass / TDAC, one language, every string 
   it('choose screen: two ways, the ×2 and the prize, and the quiet "stay a local" way out (Thai mode: Thai only)', () => {
     const { container } = render(<div className="v8-app-root"><TravellerPage L={thL} lang="th" state={null} onClose={() => {}} onSent={() => {}} /></div>);
     const txt = container.textContent || '';
-    expect(txt).toContain('สแกนบอร์ดดิ้งพาส'); expect(txt).toContain('฿1,600'); expect(container.querySelector('#tcLocal')).toBeTruthy();
+    expect(txt).toContain('สแกนบอร์ดดิ้งพาส'); expect(txt).toContain('฿1,200'); expect(container.querySelector('#tcLocal')).toBeTruthy();
     expect(txt.replace(/TDAC|LINE|Google/g, '')).not.toMatch(/[A-Za-z]{3,}/);
     cleanup();
     const e = render(<TravellerPage L={enL} state={null} onClose={() => {}} onSent={() => {}} />);

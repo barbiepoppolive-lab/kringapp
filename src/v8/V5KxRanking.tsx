@@ -681,7 +681,7 @@ function RankingPageV5(props: RankingProps) {
         ) : null}
         {props.onShareWin && props.myId && data && !props.ghost ? (
           <button type="button" className="bx-swin" id="kxShareWinOpen" lang={lang === 'th' ? 'th' : 'en'} onClick={props.onShareWin}>
-            <ShareIcon />{lang === 'th' ? 'แชร์ลุ้นริง' : 'Share & win Rings'} ›
+            <ShareIcon />{lang === 'th' ? 'แชร์รับริง' : 'Share & win Rings'} ›
           </button>
         ) : null}
         {props.ghost ? null : <button type="button" className={`bx-cta${share ? ' share' : ' post'}`} id="kxBoardCta" data-act={share ? 'share' : 'post'} aria-busy={latest === undefined}

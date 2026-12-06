@@ -74,7 +74,7 @@ export function HowCards(props: { lang: string; rules: V3Rules }) {
             <span className="tk7-hl"><b>{line}</b>{n === '3' ? <small id="tkHowPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</small> : null}</span></div>
         ))}
       </div>
-      <p className="tk7-ex" id="tkExample">{t('tkEx', opened, hearted, opened * v.view + hearted * v.vheart, baht(r.race.top_thb[1] || 0), r.seat_min_rings || 50)}</p>
+      <p className="tk7-ex" id="tkExample">{t('tkEx', opened, hearted, opened * v.view + hearted * v.vheart, baht(r.race.top_thb[1] || 0), r.seat_min_rings || 50, hearted * v.vheart, v.vheart)}</p>
     </>
   );
 }

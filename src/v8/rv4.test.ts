@@ -48,10 +48,10 @@ describe('round 12: Rings back, no "prize ticket" term', () => {
     expect(t('tkFull', 62)).toBe('62 Rings ✓ qualified · keep going');
     expect(t('tkH1', 50)).toBe('Reach 50 Rings this week to qualify — no limit, every Ring counts');
     expect(t('bdToday')).toBe('Daily'); expect(rv7Tx('th')('bdToday')).toBe('รายวัน');
-    expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most people wins ฿60 · ฿30 · ฿20');
+    expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most points wins ฿60 · ฿30 · ฿20');
     expect(rv7Tx('th')('tkBar', 33, 50)).toContain('ริง');
     const r = mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5;
-    expect(t('tkLine', r.view, r.vheart, r.friend)).toBe('Friend opens your link = 1 · hearts it = 2 · joins Kring = 25');
+    expect(t('tkLine', r.view, r.vheart, r.friend)).toBe('Friend opens your link = 1 point · hearts it = 2 · joins Kring = 25');
   });
 });
 
@@ -106,5 +106,20 @@ describe('round 13c: TAGTHAi at the end of Treasure', () => {
     expect(a).toBeGreaterThan(rail); expect(a).toBeLessThan(foot);
     const trip = readFileSync('src/v8/V5Trip.tsx', 'utf8');
     expect(trip).toContain('export function TripFeature'); expect(trip).toContain('rel="noopener noreferrer sponsored"'); expect(trip).toContain('target="_blank"');
+  });
+});
+
+describe('round 14: phone audit fixes', () => {
+  it('points wording, example adds up, payout as TrueMoney code, no ลุ้น / ฿1,600, Daily set +3', async () => {
+    const { rv7Tx, RV7_TH, RV7_EN } = await import('./rv7Strings');
+    const t = rv7Tx('en');
+    expect(t('tkEx', 12, 3, 18, '฿30', 50, 6, 2)).toBe('Fah had 50 Rings by Wed → 12 friends opened her Reel (12) + 3 hearted it (3×2 = 6) = 18 points → #2 today, ฿30');
+    expect(t('tkPeopleL', 2, 12)).toBe('2 points today · #12');
+    expect(rv7Tx('th')('svAuto', '฿90', '฿100', '฿50')).toBe('ยอดรางวัล ฿90 · โอนเป็นโค้ด TrueMoney ทุกคืนวันอาทิตย์ · ครบ ฿100 รับทีละ ฿50');
+    expect(Object.values(RV7_TH).join(' ')).not.toMatch(/ลุ้น|จ่ายคืน/);
+    expect(RV7_EN.totR4).toContain('+3 Rings');
+    for (const f of ['MeV2.tsx', 'onbV2.tsx', 'onbFun.tsx', 'VisitorMe.tsx', 'travStrings.ts', 'V5InviteWelcome.tsx', 'V5Unverified.tsx']) {
+      const src = readFileSync('src/v8/' + f, 'utf8'); expect(src, f).not.toMatch(/ลุ้น|฿1,600/);
+    }
   });
 });

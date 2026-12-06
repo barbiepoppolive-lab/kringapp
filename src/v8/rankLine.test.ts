@@ -50,7 +50,7 @@ describe('Weekly rank line', () => {
     expect(c.coin).toBeNull(); expect(c.pct).toBeNull(); expect(c.state).toBe('c');
     expect(txt(weeklyLine('en', null, { ...mine, live: 1 }, 1500))).toEqual(['Not on the board yet', 'Your first Ring gets you in · up to ฿1,500']);
     expect(weeklyLine('en', null, { ...mine, pending: 1 }).key).toBe('review');
-    expect(txt(weeklyLine('th', null, mine, 1200))).toEqual(['ยังไม่ติดบอร์ด', 'โพสต์คลิปแรกก็ติดบอร์ดแล้ว · ลุ้นสูงสุด ฿1,200']);
+    expect(txt(weeklyLine('th', null, mine, 1200))).toEqual(['ยังไม่ติดบอร์ด', 'โพสต์คลิปแรกก็ติดบอร์ดแล้ว · รับสูงสุด ฿1,200']);
   });
 });
 
@@ -84,7 +84,7 @@ describe('Connectors rank line', () => {
     expect(txt(l)).toEqual(['Not on the board yet', '1 active friend gets you in · up to ฿400']);
     expect(gold(l)).toEqual(['฿400']);
     expect(l.coin).toBeNull();
-    expect(txt(connLine('th', conn({})))).toEqual(['ยังไม่ติดบอร์ด', 'เพื่อนใช้งานจริง 1 คนก็ติดบอร์ดแล้ว · ลุ้นสูงสุด ฿400']);
+    expect(txt(connLine('th', conn({})))).toEqual(['ยังไม่ติดบอร์ด', 'เพื่อนใช้งานจริง 1 คนก็ติดบอร์ดแล้ว · รับสูงสุด ฿400']);
     expect(txt(connLine('en', null))).toEqual(['Not on the board yet', '1 active friend gets you in']);
   });
 });

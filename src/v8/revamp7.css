@@ -857,3 +857,16 @@ html.rv7 .tk7-hl { position: relative; display: flex; flex-direction: column; ga
 html.rv7 .tk7-hl b { padding-right: 0 !important; }
 html.rv7 .tk7-hl small { font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, .88); }
 html.rv7 .tk7-pl li.pay { color: #ffc2e1; }
+/* round 14 (phone audit): the floating board button docks ON the top edge of the bottom nav (half over the nav), so it never sits on a row's
+   buttons (Answer, Say hi, Book, Do them, Go); scroll containers keep room under their last row */
+html.rv7 .kr7-ring:not(.top) { width: 48px !important; height: 44px !important; right: 10px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 20px) !important; }
+html.rv7 .kr7-ring:not(.top) .kr7-float { top: 2px; width: 48px; height: 32px; animation: none; }
+html.rv7 .kr7-ring:not(.top) .kr7-float svg { width: 48px; height: 32px; }
+html.rv7 .kr7-ring:not(.top) .kr7-shadow { display: none; }
+html.rv7 .ds7-sh.qs7 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
+/* round 14: Thai task names wrap to two lines on 320-360px phones instead of "ก…" */
+html.rv7 .qs7-one .qs7-t b { white-space: normal !important; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+/* round 14: the alerts card never squeezes its text to one word per line: the button wraps under the text on narrow phones */
+html.rv7 .al7 { flex-wrap: wrap; row-gap: 8px; }
+html.rv7 .al7-t { flex: 1 1 170px; }
+html.rv7 .al7-go { margin-left: auto; }

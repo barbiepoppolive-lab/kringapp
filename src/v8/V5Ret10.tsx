@@ -814,7 +814,7 @@ export function orbConnFill(c: { min_active?: number; me: { rank: number | null;
   return Math.max(0, Math.min(1, c.me.above ? c.me.n / Math.max(1, c.me.above.n) : c.me.n / Math.max(c.me.n, c.min_active || 3)));
 }
 export function LeaderOrb(props: { lang: string; rank: number | null; connRank?: number | null; wFill?: number; cFill?: number; need: number | null; nextRank: number | null; state?: string | null; verified: boolean; onOpen: () => void; onFace: () => void; onWarm?: () => void;
-  /** visitor Me (founder 5 Dec 01:12 IST): signed out, the same orb carries the weekly prize inside ("up to" + "฿1,600") and the live
+  /** visitor Me (founder 5 Dec 01:12 IST): signed out, the same orb carries the weekly prize inside ("up to" + "฿1,200") and the live
    *  week countdown under it; a tap opens the board peek. No progress rings (nothing to fill yet), the gold light travels round the edge. */
   visitor?: { upto: string; amt: string; left: string; label: string } }) {
   const tx = r10Tx(props.lang);

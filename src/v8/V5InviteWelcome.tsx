@@ -53,7 +53,7 @@ export function inviterShort(name: string): string {
   const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '';
   return [...t].slice(0, 18).join('');
 }
-const PRIZE: Record<'th' | 'en', string> = { en: 'Win up to ฿1,600 every week · free', th: 'ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี' };
+const PRIZE: Record<'th' | 'en', string> = { en: 'Win up to ฿1,200 a week + ฿60 a day · free', th: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี' };
 const SEEN = (code: string) => `kr8_iw_seen:${code}`;
 export function inviteSeen(code: string): boolean { try { return localStorage.getItem(SEEN(code)) === '1'; } catch { return false; } }
 export function markInviteSeen(code: string): void { try { localStorage.setItem(SEEN(code), '1'); } catch { /* ignore */ } }
@@ -227,10 +227,10 @@ const LockIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidd
 const NEW = {
   en: { by: (n: string) => `${n} invited you`, h: 'Find your Kring twin', s: 'Pick this or that, meet who picked the same, say hi. Real people across Thailand.',
     reels: 'This week on Kring: Reels from Bangkok members', faces: 'Real Bangkok members on Kring', tap: 'Tap one. See who in Bangkok voted like you', or: 'or',
-    peek: 'Explore Kring first', pkH: 'Peeking is free 👀', pkP: 'Winning ฿1,600 needs a name 😉', pkJoin: 'Join in 1 minute', pkKeep: 'Keep peeking' },
+    peek: 'Explore Kring first', pkH: 'Peeking is free 👀', pkP: 'Winning a prize needs a name 😉', pkJoin: 'Join in 1 minute', pkKeep: 'Keep peeking' },
   th: { by: (n: string) => `${n} ชวนคุณมา`, h: 'หาแฝดกริ๊งของคุณ', s: 'เลือกอันนี้หรืออันนั้น เจอคนที่เลือกเหมือนกัน แล้วทักทาย คนไทยตัวจริงทั้งนั้น',
     reels: 'สัปดาห์นี้ในกริ๊ง: รีลจากคนไทย', faces: 'คนไทยตัวจริงบนกริ๊ง', tap: 'แตะเลือกหนึ่งข้อ แล้วดูว่าใครในกรุงเทพฯ เลือกเหมือนคุณ', or: 'หรือ',
-    peek: 'ขอส่องก่อน 👀', pkH: 'ส่องฟรีจ้า 👀', pkP: 'แต่จะลุ้น ฿1,600 ต้องมีชื่อก่อนนะ 😉', pkJoin: 'สมัครใน 1 นาที', pkKeep: 'ขอส่องต่อ' },
+    peek: 'ขอส่องก่อน 👀', pkH: 'ส่องฟรีจ้า 👀', pkP: 'แต่จะรับ ฿1,200 ต้องมีชื่อก่อนนะ 😉', pkJoin: 'สมัครใน 1 นาที', pkKeep: 'ขอส่องต่อ' },
 };
 
 /** The quiet bar after "Watch Reels first": the inviter's face + one LINE button, at the bottom, while browsing. */

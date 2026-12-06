@@ -150,7 +150,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
             {props.lang === 'th' ? `ตอนนี้คุณอยู่อันดับ ${data!.rank}${rv7 ? '' : ' 🏆'} รางวัลจะขึ้นที่นี่หลังปิดสัปดาห์คืนวันอาทิตย์` : `You’re #${data!.rank} this week${rv7 ? '.' : ' 🏆'} Your prize appears here after the week closes Sunday night`}
           </p>
         ) : null}
-        {prizes.length === 0 ? inSeat ? null : <p className="kx-pz-none" id="kxNoPrizes">{L('No prizes yet. Finish the week in the top 8 and yours shows up here.')}</p> : prizes.map((p) => {
+        {prizes.length === 0 ? inSeat ? null : <p className="kx-pz-none" id="kxNoPrizes">{rv7 ? rv7Tx(props.lang)('svCodes') : L('No prizes yet. Finish the week in the top 8 and yours shows up here.')}</p> : prizes.map((p) => {
           const c = claimOf(p);
           return (
             <div className={`kx-pzc ${p.status}${c?.used_at ? ' used' : ''}`} key={p.id} data-prize-id={p.id} data-status={p.status} data-kind={p.kind}>

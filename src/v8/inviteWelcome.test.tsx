@@ -31,7 +31,7 @@ describe('invite welcome (27 Nov)', () => {
     expect(document.body.textContent).not.toMatch(/[A-Za-z]{4,}/.source === '' ? /x/ : /Accept|Watch|Free/);
     expect(document.getElementById('iwPeek')!.textContent).toBe('ขอส่องก่อน 👀');
     fireEvent.click(document.getElementById('iwPeek')!);
-    expect(document.getElementById('iwPeekSheet')!.textContent).toContain('฿1,600');
+    expect(document.getElementById('iwPeekSheet')!.textContent).toContain('฿1,200');
     fireEvent.click(document.getElementById('iwLook')!);
     expect(onLook).toHaveBeenCalled();
     expect(vi.mocked(v5LogClient)).toHaveBeenCalledWith('invite_welcome', 'peek', 'card');

@@ -2,7 +2,7 @@
  * Visitor Me (founder 5 Dec 2026 01:12 IST, signed-out Me on an iPhone: "I need that glowing orb for weekly leaderboard prize here. Show
  * something good on this tab for visitors. Something fun so they sign up."). Beautify, not a redesign: the signed-in Me v2 look
  * (Bangkok sky hero, Kring blue + gold, no boxes) with:
- *  · the same glowing LeaderOrb, top-right: the weekly prize inside ("up to ฿1,600") and the live week countdown under it;
+ *  · the same glowing LeaderOrb, top-right: the weekly prize inside ("up to ฿1,200") and the live week countdown under it;
  *    a tap opens a read-only peek of the real weekly board (top 3 podium from m306 kr8_board_peek: face-checked public members only,
  *    first name + card photo + Rings + the seat's prize) and a blurred "Your spot?" row with the sign-up button;
  *  · "Your Kring card": the sign-up card (NeonCard) that fills in live as the visitor types a first name; the name waits on this phone
@@ -22,18 +22,18 @@ import { v5BoardPeek, type BoardPeek, type BoardPeekRow } from './v5Live';
 type Tx = (en: string) => string;
 type K = 'a' | 'b';
 const T = {
-  en: { hi: 'Peeking is free 👀', hiN: (n: string) => `Hey ${n}, peeking is free 👀`, race: 'This week’s prize race is on', prize: 'Win up to ฿1,600 every week',
-    upto: 'up to', amt: '฿1,600', orbLabel: 'This week’s prize board', left: (d: number, h: number, m: number) => (d > 0 ? `${d}d ${h}h left` : h > 0 ? `${h}h ${m}m left` : `${Math.max(1, m)}m left`),
+  en: { hi: 'Peeking is free 👀', hiN: (n: string) => `Hey ${n}, peeking is free 👀`, race: 'This week’s prize race is on', prize: 'Win up to ฿1,200 a week + ฿60 a day',
+    upto: 'up to', amt: '฿1,200', orbLabel: 'This week’s prize board', left: (d: number, h: number, m: number) => (d > 0 ? `${d}d ${h}h left` : h > 0 ? `${h}h ${m}m left` : `${Math.max(1, m)}m left`),
     ends: (d: number, h: number, m: number) => (d > 0 ? `Ends in ${d}d ${h}h` : h > 0 ? `Ends in ${h}h ${m}m` : `Ends in ${Math.max(1, m)}m`),
     card: 'Your Kring card', name: 'Type your first name', nameLbl: 'First name', line0: 'What do your friends call you?', line1: (n: string) => `Looking good, ${n} ✨ Join to make it yours`,
-    cardSub: 'Win up to ฿1,600 every week', join: 'Join free · get my card', joinN: (n: string) => `Join free · get ${n}’s card`, how: 'LINE · Google · Email · 1 minute',
+    cardSub: 'Win up to ฿1,200 a week + ฿60 a day', join: 'Join free · get my card', joinN: (n: string) => `Join free · get ${n}’s card`, how: 'LINE · Google · Email · 1 minute',
     tot: 'Play today’s This or That', board: 'This week’s top 3', rings: (n: number) => `${n} Rings`, member: 'Kring member', you: 'Your spot?', youS: 'Post Reels, collect Rings, climb',
     youBtn: 'Join free', top8: 'The top 8 win prizes every week', close: 'Close' },
-  th: { hi: 'แอบส่องได้ฟรี 👀', hiN: (n: string) => `หวัดดี ${n} แอบส่องได้ฟรีนะ 👀`, race: 'ศึกชิงรางวัลประจำสัปดาห์เริ่มแล้ว', prize: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์',
-    upto: 'สูงสุด', amt: '฿1,600', orbLabel: 'บอร์ดรางวัลสัปดาห์นี้', left: (d: number, h: number, m: number) => (d > 0 ? `เหลือ ${d} วัน ${h} ชม.` : h > 0 ? `เหลือ ${h} ชม. ${m} นาที` : `เหลือ ${Math.max(1, m)} นาที`),
+  th: { hi: 'แอบส่องได้ฟรี 👀', hiN: (n: string) => `หวัดดี ${n} แอบส่องได้ฟรีนะ 👀`, race: 'ศึกชิงรางวัลประจำสัปดาห์เริ่มแล้ว', prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน',
+    upto: 'สูงสุด', amt: '฿1,200', orbLabel: 'บอร์ดรางวัลสัปดาห์นี้', left: (d: number, h: number, m: number) => (d > 0 ? `เหลือ ${d} วัน ${h} ชม.` : h > 0 ? `เหลือ ${h} ชม. ${m} นาที` : `เหลือ ${Math.max(1, m)} นาที`),
     ends: (d: number, h: number, m: number) => (d > 0 ? `ปิดบอร์ดอีก ${d} วัน ${h} ชม.` : h > 0 ? `ปิดบอร์ดอีก ${h} ชม. ${m} นาที` : `ปิดบอร์ดอีก ${Math.max(1, m)} นาที`),
     card: 'การ์ดกริ๊งของคุณ', name: 'พิมพ์ชื่อเล่นของคุณ', nameLbl: 'ชื่อเล่น', line0: 'เพื่อน ๆ เรียกคุณว่าอะไร?', line1: (n: string) => `ดูดีมาก ${n} ✨ สมัครแล้วการ์ดนี้เป็นของคุณ`,
-    cardSub: 'ลุ้นสูงสุด ฿1,600 ทุกสัปดาห์', join: 'สมัครฟรี · รับการ์ดของฉัน', joinN: (n: string) => `สมัครฟรี · รับการ์ดของ ${n}`, how: 'LINE · Google · อีเมล · 1 นาที',
+    cardSub: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน', join: 'สมัครฟรี · รับการ์ดของฉัน', joinN: (n: string) => `สมัครฟรี · รับการ์ดของ ${n}`, how: 'LINE · Google · อีเมล · 1 นาที',
     tot: 'เล่น อันนี้หรืออันนั้น ของวันนี้', board: 'ท็อป 3 สัปดาห์นี้', rings: (n: number) => `${n} ริง`, member: 'สมาชิกกริ๊ง', you: 'ที่ของคุณล่ะ?', youS: 'ลงรีล เก็บริง ไต่อันดับ',
     youBtn: 'สมัครฟรี', top8: 'ท็อป 8 ได้รางวัลทุกสัปดาห์', close: 'ปิด' },
 };

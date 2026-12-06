@@ -11,7 +11,7 @@ const D: TotPublic = { ...TOT_DEMO, reveal: true, live: true, a_line: 'minor', b
   a_tw: [{ face: true, i: 'T', name: 'Testa 💗', area: 'Ari', photo: 'data:image/jpeg;base64,BB==', blur: BL, k: '0123456789abcdef0123456789abcdef' }, { face: false, i: 'Q', area: 'Siam', blur: BL }, { face: false, i: 'Z', area: null, blur: BL }],
   b_tw: [{ face: true, i: 'W', name: 'Wtest', area: 'Sathorn', photo: 'data:image/jpeg;base64,CC==', blur: BL }, { face: false, i: 'X', area: 'Bangkok', blur: BL }, { face: false, i: 'Y', area: 'Ari', blur: BL }, { face: false, i: 'V', area: 'Silom', blur: BL }] };
 const sheet = (d: TotPublic, k: 'a' | 'b', lang = 'en', on: Partial<{ onJoin: () => void; onChange: (k: 'a' | 'b') => void }> = {}) =>
-  render(<TwinJoinSheet lang={lang} d={d} k={k} lineOn googleOn prize="Win up to ฿1,600 every week · free" trust="We never post for you · 18+ · 1 minute" line="Continue with LINE" google="Google" email="Email"
+  render(<TwinJoinSheet lang={lang} d={d} k={k} lineOn googleOn prize="Win up to ฿1,200 a week + ฿60 a day · free" trust="We never post for you · 18+ · 1 minute" line="Continue with LINE" google="Google" email="Email"
     onJoin={on.onJoin || (() => {})} onClose={() => {}} onChange={on.onChange} />);
 
 describe('This or That reveal', () => {
@@ -21,7 +21,7 @@ describe('This or That reveal', () => {
     expect(container.textContent).not.toMatch(/\d+ ?%|\d+ votes/);
     expect(container.textContent).not.toContain('Faces show');
     expect(container.textContent).toContain('We never post for you · 18+ · 1 minute');
-    expect(container.textContent).toContain('฿1,600');
+    expect(container.textContent).toContain('฿1,200');
   });
   it('only the face card has a photo and a name; blurred cards show initial · area only', () => {
     const { container } = sheet(D, 'b');

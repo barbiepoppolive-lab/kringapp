@@ -38,7 +38,7 @@ const youAre = (lang: string, rank: number, rest: RankPart[]): RankPart[] => [th
 const spot = (lang: string, prize: number): RankPart[] => (th(lang) ? ['ที่นั่ง ', { pz: baht(prize) }] : [{ pz: baht(prize) }, ' spot']);
 const notOnBoard = (lang: string) => [th(lang) ? 'ยังไม่ติดบอร์ด' : 'Not on the board yet'];
 /** founder rule: the prize always shows. State (c) ends with the board's top prize from the live settings, in gold. */
-const upTo = (lang: string, top: number | null | undefined): RankPart[] => (top && top > 0 ? [th(lang) ? ' · ลุ้นสูงสุด ' : ' · up to ', { pz: baht(top) }] : []);
+const upTo = (lang: string, top: number | null | undefined): RankPart[] => (top && top > 0 ? [th(lang) ? ' · รับสูงสุด ' : ' · up to ', { pz: baht(top) }] : []);
 
 // ───────────── Weekly ─────────────
 /** Weekly board, from the server's gap (kr8_rank_gap: top / paid / floor / board / far / off). */

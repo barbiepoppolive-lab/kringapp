@@ -75,7 +75,7 @@ describe('B · Instagram / Facebook in-app browsers', () => {
 describe('C · the reveal never shows a stranger', () => {
   const d = { ...TOT_DEMO, day: '2026-12-05', reveal: true, a_line: 'major' as const,
     a_tw: [{ face: true, i: 'R', area: 'Ari', blur: 'data:,', name: 'Reaper', photo: 'https://x/r.jpg', k: '0'.repeat(32) }, { face: false, i: 'A', area: null, blur: 'data:,' }, { face: false, i: 'B', area: null, blur: 'data:,' }] };
-  const base = { lang: 'th', d, k: 'a' as const, lineOn: true, googleOn: false, prize: 'ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี', trust: 't', line: 'เข้าด้วย LINE', google: 'g', email: 'อีเมล', onJoin: vi.fn(), onClose: vi.fn() };
+  const base = { lang: 'th', d, k: 'a' as const, lineOn: true, googleOn: false, prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี', trust: 't', line: 'เข้าด้วย LINE', google: 'g', email: 'อีเมล', onJoin: vi.fn(), onClose: vi.fn() };
   it('switch OFF: the old reveal (a stranger’s face + "Say hi to <stranger>") — what the test flagged', () => {
     const r = render(<TwinJoinSheet {...base} />);
     expect(r.container.querySelector('#t2Reveal')).toBeTruthy();
@@ -166,9 +166,9 @@ describe('one language at a time · never-words', () => {
       ...Object.values(CARD_V2.th).flat().filter((v) => typeof v === 'string') as string[], ...FACE_V2.th.aws, FACE_V2.th.h, ...Object.values(MSG_FROM_TX.th.opts), MSG_FROM_TX.th.row];
     for (const s of th) { for (const w of NEVER_TH) expect(s.includes(w), s).toBe(false); expect(/[A-Za-z]{5,}\s+[A-Za-z]{4,}/.test(s.replace(/Amazon Web Services|ops@kringapp\.com|LINE|PDPA/g, '')), s).toBe(false); }
   });
-  it('no member counts anywhere in the new lines; the prize line is "win up to ฿1,600 every week"', () => {
-    expect(HELLO_V2.th.inH).toContain('ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์');
-    expect(HELLO_V2.en.inH).toContain('Win up to ฿1,600 every week');
+  it('no member counts anywhere in the new lines; the prize line is "win up to ฿1,200 every week"', () => {
+    expect(HELLO_V2.th.inH).toContain('รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน');
+    expect(HELLO_V2.en.inH).toContain('Win up to ฿1,200 a week + ฿60 a day');
     for (const s of [...FACE_V2.th.aws, ...Object.values(TOT_V2.th).map((v) => (typeof v === 'function' ? (v as (a: string) => string)('x') : v))]) expect(/\d+\s*(คน|members?)/.test(s), s).toBe(false);
   });
 });

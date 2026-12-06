@@ -216,7 +216,7 @@ export function FriendVerifyNote(props: { lang: string }) {
  *  member deletes their face data or account; on-phone check: the face code only, a selfie to the team only when unsure (deleted ~30 days). */
 export const FACE_V2 = {
   en: { h: 'Get your ✓ Real tick', go: 'Agree & start · under 1 minute', later: 'Later · keep using Kring as normal',
-    why: { board: 'To win up to ฿1,600 and get on the weekly board', me: 'To win up to ฿1,600 and get on the weekly board', task: 'To win up to ฿1,600 and get on the weekly board',
+    why: { board: 'To win up to ฿1,200 a week and get on the weekly board', me: 'To win up to ฿1,200 a week and get on the weekly board', task: 'To win up to ฿1,200 a week and get on the weekly board',
       likes: 'So people can say hi to you, and your likes count fully', prize: 'To claim your prize', reveal: 'So people who pick like you can see you',
       onlyv: 'Real ✓ people only: set who can message you', hi: 'To say hi and chat with new people', chat: 'To say hi and chat with new people',
       people: 'To see profiles and say hi', post: 'To post your Reels', ask: 'To ask Bangkok', answer: 'To answer' } as Record<UnvWhy, string>,
@@ -228,7 +228,7 @@ export const FACE_V2 = {
       'The face code is deleted with your account (kept 1 year after a prize, so a prize can’t be claimed twice).'],
     consent: 'By tapping “Agree & start” I consent to Kring using my face data, which is sensitive data under Thailand’s PDPA, only as described above; I can withdraw at any time at ops@kringapp.com.' },
   th: { h: 'รับ ✓ ตัวจริง', go: 'ยินยอมและเริ่มเลย · ไม่ถึง 1 นาที', later: 'ไว้ทีหลัง · ใช้กริ๊งต่อได้ตามปกติ',
-    why: { board: 'เพื่อลุ้นรางวัลสูงสุด ฿1,600 และขึ้นบอร์ดประจำสัปดาห์', me: 'เพื่อลุ้นรางวัลสูงสุด ฿1,600 และขึ้นบอร์ดประจำสัปดาห์', task: 'เพื่อลุ้นรางวัลสูงสุด ฿1,600 และขึ้นบอร์ดประจำสัปดาห์',
+    why: { board: 'เพื่อรับสูงสุด ฿1,200 ต่อสัปดาห์ และขึ้นบอร์ดประจำสัปดาห์', me: 'เพื่อรับสูงสุด ฿1,200 ต่อสัปดาห์ และขึ้นบอร์ดประจำสัปดาห์', task: 'เพื่อรับสูงสุด ฿1,200 ต่อสัปดาห์ และขึ้นบอร์ดประจำสัปดาห์',
       likes: 'ให้คนอื่นทักคุณได้ และไลก์ของคุณนับเต็ม', prize: 'เพื่อรับรางวัลของคุณ', reveal: 'ให้คนที่เลือกเหมือนคุณได้เห็นคุณ',
       onlyv: 'ตั้งให้เฉพาะคนมี ✓ ทักคุณได้', hi: 'เพื่อทักทายและแชตกับคนใหม่', chat: 'เพื่อทักทายและแชตกับคนใหม่',
       people: 'เพื่อดูโปรไฟล์และทักทาย', post: 'เพื่อโพสต์รีลของคุณ', ask: 'เพื่อถามคนไทย', answer: 'เพื่อตอบคำถามนี้' } as Record<UnvWhy, string>,

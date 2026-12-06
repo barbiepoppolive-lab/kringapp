@@ -24,7 +24,7 @@ export function V7Saved(props: { lang: string; onCashed: () => void; toast?: (m:
   return (
     <div className="sv7" id="kxSaved" data-balance={b.balance_thb} data-next={next.pay}>
       <small>{t('savedTitle')}</small>
-      <div className="amt">{t('won', Math.round(b.balance_thb).toLocaleString('en-US'))}</div>
+      <div className="amt">{baht(b.balance_thb)}</div>
       <p id="kxSavedAuto">{t('svAuto', baht(b.balance_thb), baht(min), baht(step))}</p>
       {next.pay ? null : <div className="sv7-bar" aria-hidden="true"><b style={{ width: `${pct}%` }} /></div>}
       {hist.length ? (

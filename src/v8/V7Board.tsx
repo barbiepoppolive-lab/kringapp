@@ -129,7 +129,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     }
     if (s === 'week') {
       const wr: ReachRow[] = rows.map((r) => ({ id: r.user_id, rank: r.rank, name: r.first_name, photo: r.photo, people: people[r.user_id] ?? 0,
-        thb: r.rank <= paid ? (prizes[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new, wr: r.rings || 0 }));
+        thb: r.rank <= paid ? (prizes[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new, wr: r.rings || 0, needs: r.rank <= paid && (r.rings || 0) < tkNeed }));
       const me = wr.find((x) => x.me) || null;
       return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paid} lineLabel={t('bdLineWeek', paid)} onPerson={props.onPerson} me={props.ghost ? null : me}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed} /></div>;

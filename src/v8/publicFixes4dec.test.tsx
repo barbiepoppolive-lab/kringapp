@@ -28,8 +28,8 @@ describe('bug 2: the plain-HTML landing', () => {
     const html = fs.readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8');
     expect(html).toContain('id="kr-shell"');
     expect(html.indexOf('id="kr-shell"')).toBeLessThan(html.indexOf('src="/src/v6/main.tsx"'));
-    expect(html).toContain('Win up to ฿1,600 every week · free');
-    expect(html).toContain('ลุ้นรางวัลสูงสุด ฿1,600 ทุกสัปดาห์ · ฟรี');
+    expect(html).toContain('Win up to ฿1,200 a week + ฿60 a day · free');
+    expect(html).toContain('รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี');
     expect(html).not.toMatch(/joined|votes today|เข้าร่วมแล้ว \d|Bangkok twin|แฝดกรุงเทพ/);
     expect(html).toContain('Find your Kring twin'); expect(html).toContain('หาแฝดกริ๊งของคุณ');
   });
@@ -47,13 +47,13 @@ describe('bug 2: the plain-HTML landing', () => {
 describe('bug 6: "You\'re in" has a clear next step', () => {
   it('EN: Play today’s This or That + Watch Reels', () => {
     const onTot = vi.fn(), onFeed = vi.fn();
-    render(<JoinedMoment lang="en" sent="Hello sent to Mai 👋" prize="Win up to ฿1,600 every week · free" onTot={onTot} onFeed={onFeed} />);
+    render(<JoinedMoment lang="en" sent="Hello sent to Mai 👋" prize="Win up to ฿1,200 a week + ฿60 a day · free" onTot={onTot} onFeed={onFeed} />);
     fireEvent.click(document.getElementById('joinedTot')!); fireEvent.click(document.getElementById('joinedFeed')!);
     expect(onTot).toHaveBeenCalledTimes(1); expect(onFeed).toHaveBeenCalledTimes(1);
     expect(document.getElementById('joinedIn')!.textContent).toContain('Play today’s This or That');
   });
   it('TH: Thai only', () => {
-    render(<JoinedMoment lang="th" sent="ส่งคำทักทายถึง มะลิ แล้ว" prize="ลุ้นรางวัลสูงสุด ฿1,600" onTot={() => undefined} onFeed={() => undefined} />);
+    render(<JoinedMoment lang="th" sent="ส่งคำทักทายถึง มะลิ แล้ว" prize="รับรางวัลสูงสุด ฿1,200" onTot={() => undefined} onFeed={() => undefined} />);
     expect(document.getElementById('joinedIn')!.textContent).not.toMatch(/[A-Za-z]{3,}/);
   });
 });

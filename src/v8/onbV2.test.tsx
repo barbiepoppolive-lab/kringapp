@@ -15,7 +15,7 @@ describe('onboarding v2 copy', () => {
   it('every line in all six languages; the prize on the pre-account lines; no never-words', () => {
     const keys = Object.keys(ONB_V2.en);
     for (const l of ['th', 'zh', 'hi', 'ja', 'ko']) for (const k of keys) expect((ONB_V2[l] as Record<string, string>)[k], `${l}.${k}`).toBeTruthy();
-    for (const k of ['prize', 'joinBar', 'signinS', 'cardPrize']) for (const l of Object.keys(ONB_V2)) expect((ONB_V2[l] as Record<string, string>)[k]).toContain('฿1,600');
+    for (const k of ['prize', 'joinBar', 'signinS', 'cardPrize']) for (const l of Object.keys(ONB_V2)) expect((ONB_V2[l] as Record<string, string>)[k]).toContain('฿1,200');
     for (const v of Object.values(ONB_V2.en)) expect(NEVER_EN.test(v), v).toBe(false);
     for (const v of Object.values(ONB_V2.th)) for (const w of NEVER_TH) expect(v.includes(w), v).toBe(false);
     for (const t of [totTx('en'), totTx('th')]) for (const v of Object.values(t)) { const s = typeof v === 'function' ? v('X' as never) : v; expect(NEVER_EN.test(String(s)), String(s)).toBe(false); for (const w of NEVER_TH) expect(String(s).includes(w)).toBe(false); }

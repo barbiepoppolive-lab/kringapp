@@ -41,7 +41,7 @@ describe('visitor Me', () => {
     const { container } = mount();
     const orb = container.querySelector('#meOrb')!;
     expect(orb.classList.contains('vis')).toBe(true);
-    expect(orb.querySelector('.r10-orbv')!.textContent).toBe('up to฿1,600');
+    expect(orb.querySelector('.r10-orbv')!.textContent).toBe('up to฿1,200');
     expect(orb.querySelector('#meOrbLine')!.textContent).toMatch(/left$/);
     expect(orb.querySelector('.r10-orbd')).toBeNull();   // no empty progress rings for a visitor
     await act(async () => { fireEvent.click(orb); });
