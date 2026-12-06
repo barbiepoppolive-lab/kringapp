@@ -41,7 +41,7 @@ describe('m282 vote twins', () => {
     expect(cards[0].textContent).toContain('Online now');
     expect(cards[0].textContent).toContain('Bangkok local');
     expect(cards[1].textContent).toContain('Man');
-    expect(cards[2].textContent).toContain('Kathoey');
+    expect(cards[2].textContent).toContain('LGBTQ+');
     expect(cards[2].textContent).toContain('Traveller');
     expect(document.querySelectorAll('.tw-card img').length).toBe(0);
     expect(document.body.textContent).not.toMatch(thai);

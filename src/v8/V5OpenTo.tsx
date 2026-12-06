@@ -28,7 +28,7 @@ export const cardOpenTo = (v: unknown): OpenToKey | null => {
   return c.includes('more') ? 'more' : c.includes('friends') ? 'friends' : c.includes('chat') ? 'chat' : null;
 };
 /** Gender words used on this screen: the member says "I am a Woman", the viewer picks "Show me Women". */
-export const IAM_LABEL: Record<Gender, string> = { female: 'Woman', male: 'Man', kathoey: 'Kathoey' };
+export const IAM_LABEL: Record<Gender, string> = { female: 'Woman', male: 'Man', kathoey: 'LGBTQ+' };   // round 7: LGBTQ+ in all languages
 
 /** Multi-select chips, used in the card editor and in the prompt. */
 export function OpenToRow(props: { L: Tx; value: OpenToKey[]; onChange: (v: OpenToKey[]) => void; disabled?: boolean; label?: string }) {

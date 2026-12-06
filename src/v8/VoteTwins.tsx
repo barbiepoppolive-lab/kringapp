@@ -22,7 +22,7 @@ const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i)
 const TX = {
   en: {
     team: 'Your team', title: 'Today’s vote twins', seeAll: 'See all {0} ›', sub: 'Say hi! Send 5 messages each and you’ll see each other’s faces.',
-    female: 'Woman', male: 'Man', kathoey: 'Kathoey', online: 'Online now', local: 'Bangkok local', traveller: 'Traveller', hi: 'Say hi',
+    female: 'Woman', male: 'Man', kathoey: 'LGBTQ+', online: 'Online now', local: 'Bangkok local', traveller: 'Traveller', hi: 'Say hi',
     head: 'Vote twin · {0}', twin: 'Vote twin', box: 'Secret chat · faces show at 5', boxR: '+3 Rings each', you: 'You', them: 'Twin',
     tease1: 'Just 1 more message from your twin and faces show 👀', teaseN: 'Just {0} more messages from your twin and faces show 👀',
     sys: 'You both picked {0} ☕', today: 'Today',

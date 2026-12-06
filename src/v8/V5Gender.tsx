@@ -3,13 +3,13 @@
  * Never pre-filled, never needed to make a card, shown to others only when the member switches "Show on my card" on.
  * Not used for ranking, rewards, People or the feed. The database keeps those rules (migration 0050).
  */
-import { rv7On } from './revamp7';
 export type Gender = 'male' | 'female' | 'kathoey';
 export const GENDERS: readonly Gender[] = ['male', 'female', 'kathoey'] as const;
 /** English is the key; Thai is in KX_L (ชาย · หญิง · กะเทย). */
 export const GENDER_LABEL: Record<Gender, string> = { male: 'Male', female: 'Female', kathoey: 'Kathoey' };
 /** revamp 7 Dec: the kathoey label reads LGBTQ+ (label only; the stored value stays 'kathoey') */
-export const genderLabel = (L: (en: string) => string, g: Gender): string => (g === 'kathoey' && rv7On() ? 'LGBTQ+' : L(GENDER_LABEL[g]));
+/** round 7 (founder, Otop's user test: กะเทย makes people hesitate): the 'kathoey' value reads "LGBTQ+" in all six languages, everywhere */
+export const genderLabel = (L: (en: string) => string, g: Gender): string => (g === 'kathoey' ? 'LGBTQ+' : L(GENDER_LABEL[g]));
 export const isGender = (g: unknown): g is Gender => typeof g === 'string' && (GENDERS as readonly string[]).includes(g);
 /** What goes to the server: no gender means "show" is off too. */
 export const genderPayload = (g: Gender | null, show: boolean): { gender: Gender | null; show: boolean } => ({ gender: g, show: !!g && show });
@@ -38,7 +38,7 @@ export function GenderRow(props: { L: Tx; value: Gender | null; show: boolean; o
         <i aria-hidden="true" /><span>{L('Show on my card')}</span>
       </label>
       {props.required
-        ? <p className={`kx-gnote${props.missing ? ' kx-gmiss' : ''}`} id="kxGenderNote" role={props.missing ? 'alert' : undefined}>{props.missing ? L('Please choose Female, Male or Kathoey.') : L('Required. You choose whether it shows on your card.')}</p>
+        ? <p className={`kx-gnote${props.missing ? ' kx-gmiss' : ''}`} id="kxGenderNote" role={props.missing ? 'alert' : undefined}>{props.missing ? L('Please choose Female, Male or LGBTQ+.') : L('Required. You choose whether it shows on your card.')}</p>
         : <p className="kx-gnote" id="kxGenderNote">{L('Optional. You choose whether it shows on your card.')}</p>}
     </div>
   );

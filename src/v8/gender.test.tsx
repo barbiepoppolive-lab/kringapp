@@ -29,7 +29,7 @@ afterEach(() => cleanup());
 describe('optional gender: the row', () => {
   it('four chips in the founder\'s order; nothing is pre-selected except "Prefer not to say"; "show" is off', () => {
     render(<GenderRow L={L} value={null} show={false} onChange={() => undefined} />);
-    expect([...document.querySelectorAll('#kxGender [data-gender]')].map((b) => b.textContent)).toEqual(['Male', 'Female', 'Kathoey', 'Prefer not to say']);
+    expect([...document.querySelectorAll('#kxGender [data-gender]')].map((b) => b.textContent)).toEqual(['Male', 'Female', 'LGBTQ+', 'Prefer not to say']);
     expect([...document.querySelectorAll('#kxGender [aria-pressed="true"]')].map((b) => b.getAttribute('data-gender'))).toEqual(['none']);
     const sw = document.getElementById('kxGenderShow') as HTMLInputElement;
     expect(sw.checked).toBe(false);
@@ -81,7 +81,7 @@ describe('optional gender: what is sent and what is shown', () => {
   });
   it('chip on the card: one small chip with the label, nothing at all when there is no value', () => {
     const { rerender } = render(<NeonCard L={L} photo={null} name="TEST-Mali" level={1} no={16} ig={null} tt={null} size="me" gender="kathoey" />);
-    expect([...document.querySelectorAll('[data-gender-chip]')].map((x) => x.textContent)).toEqual(['Kathoey']);
+    expect([...document.querySelectorAll('[data-gender-chip]')].map((x) => x.textContent)).toEqual(['LGBTQ+']);
     rerender(<NeonCard L={L} photo={null} name="TEST-Mali" level={1} no={16} ig={null} tt={null} size="me" gender={null} />);
     expect(document.querySelector('[data-gender-chip]')).toBeNull();
     expect(document.querySelector('.kx-grow')).toBeNull();
