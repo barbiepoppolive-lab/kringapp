@@ -11,7 +11,7 @@ import { el, rpc, v5Client } from './shared';
 import { v5VerifyCode } from '../v8/v5Live';
 import { signReelPaths } from '../v8/v5Reel';
 import { helpPanelLeave, helpPanelView } from './helpPanel';
-import { glossThai, hasThai, ago, errText, kindLabel, whenBkk, pctDelta } from './adminV3Logic';
+import { glossThai, hasThai, ago, errText, kindLabel, whenBkk } from './adminV3Logic';
 import { chart, boardChart, isSeries, type Series } from './adminV3Charts';
 import './admin2.css';
 import './adminV2.css';
@@ -297,16 +297,18 @@ async function numbersView() {
   draw(); await load();
 }
 
-const PINK = '#ff4fa3'; const BLUE = '#5b6cff'; const MUTED = '#4b4959';
+const PINK = '#ff4fa3'; const BLUE = '#5b6cff';
+const grown = new Set<string>();
 function deltaEl(n: number, prev: number, label: string): HTMLElement {
-  const d = pctDelta(n, prev);
-  return el('em', { class: `a3-delta ${d.dir}` }, `${d.text} vs ${label}`);
+  const d = n - prev;
+  const e = el('em', { class: `a3-chip2 ${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}`, title: `vs ${label}` }, d === 0 ? 'same' : `${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d)}`);
+  return e;
 }
 function legend(...items: [string, string][]): HTMLElement {
   return el('div', { class: 'a3-lg' }, ...items.map(([c, t]) => el('span', {}, el('i', { style: `background:${c}` }), t)));
 }
-function card(id: string, label: string, n: number | string, line: string | undefined, delta: Kid, plot: Kid, lg?: HTMLElement): HTMLElement {
-  return el('div', { class: 'a3-tile', id }, el('small', {}, label), el('b', {}, String(n)), line ? el('span', {}, line) : null, delta || null, lg || null, plot || null);
+function card(id: string, label: string, n: number | string, line: string | undefined, chip: Kid, plot: Kid, lg?: HTMLElement | null, note?: string): HTMLElement {
+  return el('div', { class: 'a3-tile', id }, el('small', {}, label), el('div', { class: 'a3-fig' }, el('b', {}, String(n)), chip || null), line ? el('span', {}, line) : null, lg || null, plot || null, note ? el('p', { class: 'a3-note' }, note) : null);
 }
 function paintNumbers(body: HTMLElement, d: Numbers, ser: Series | null, pending = false) {
   const lab = d.days === 1 ? 'yesterday' : `previous ${d.days} days`;
@@ -315,21 +317,23 @@ function paintNumbers(body: HTMLElement, d: Numbers, ser: Series | null, pending
   const real = el('div', { class: 'a3-big', id: 'realMembers' }, el('small', {}, 'Real members'), el('b', {}, String(m.real)),
     el('span', {}, `of ${m.total} cards · ${m.ghost} hidden/ghost (incl. your admin) · ${m.test} test · ${m.team} Kring Team`));
   const none = (id: string) => el('p', { class: 'a3-chnone', id: `${id}-na` }, pending ? 'Loading chart…' : 'Chart not available right now');
-  const p = (id: string, mk: () => HTMLElement) => ser ? mk() : none(id);
   const S = ser as Series;
+  const anim = (id: string) => { const k = `${d.days}:${id}`; if (grown.has(k)) return false; grown.add(k); return true; };
+  const p = (id: string, mk: (animate: boolean) => HTMLElement) => ser ? mk(anim(id)) : none(id);
+  const stayedAny = ser ? ser.buckets.some((b) => b.stayed > 0) : true;
   const grid = el('div', { class: 'a3-grid' },
-    card('t-signups', 'Sign-ups', d.signups.n, per, deltaEl(d.signups.n, d.signups.prev, lab),
-      p('c-signups', () => chart({ id: 'c-signups', series: S, kind: 'bars', layers: [{ key: 'signups', color: PINK, unit: ['sign-up', 'sign-ups'] }] }))),
-    card('t-active', 'Active members', d.active.n, d.days === 1 ? 'opened the app today' : `opened the app in the ${per}`, null,
-      p('c-active', () => chart({ id: 'c-active', series: S, kind: 'line', layers: [{ key: 'active', color: BLUE, unit: ['member active', 'members active'] }] }))),
-    card('t-reels', 'Reels posted', d.reels.n, `${d.reels.live} live · ${d.reels.waiting} waiting · ${d.reels.hidden} hidden`, deltaEl(d.reels.n, d.reels.prev, lab),
-      p('c-reels', () => chart({ id: 'c-reels', series: S, kind: 'bars', mode: 'stacked', layers: [{ key: 'reels', color: PINK, unit: ['live or waiting', 'live or waiting'] }, { key: 'reels_hidden', color: MUTED, unit: ['hidden', 'hidden'] }] })),
-      legend([PINK, 'live or waiting'], [MUTED, 'hidden'])),
-    card('t-photos', 'Photos posted', d.photos.n, `${d.photos.hidden} hidden`, deltaEl(d.photos.n, d.photos.prev, lab),
-      p('c-photos', () => chart({ id: 'c-photos', series: S, kind: 'bars', layers: [{ key: 'photos', color: BLUE, unit: ['photo', 'photos'] }] }))),
-    card('t-friends', 'New friends who stayed', d.friends.stayed, `of ${d.friends.n} invited friends`, deltaEl(d.friends.n, d.friends.prev, lab),
-      p('c-friends', () => chart({ id: 'c-friends', series: S, kind: 'bars', mode: 'overlay', layers: [{ key: 'friends', color: BLUE, unit: ['invited', 'invited'] }, { key: 'stayed', color: PINK, unit: ['stayed', 'stayed'] }] })),
-      legend([BLUE, 'invited'], [PINK, 'stayed'])));
+    card('t-signups', `Sign-ups · ${per}`, d.signups.n, undefined, deltaEl(d.signups.n, d.signups.prev, lab),
+      p('c-signups', (a) => chart({ id: 'c-signups', series: S, kind: 'bars', animate: a, layers: [{ key: 'signups', color: PINK, unit: ['sign-up', 'sign-ups'] }] }))),
+    card('t-active', `Active members · ${per}`, d.active.n, d.days === 1 ? 'opened the app today' : 'members who opened the app each day', null,
+      p('c-active', (a) => chart({ id: 'c-active', series: S, kind: 'line', animate: a, layers: [{ key: 'active', color: BLUE, unit: ['member active', 'members active'] }] }))),
+    card('t-reels', `Reels posted · ${per}`, d.reels.n, `${d.reels.live} live · ${d.reels.waiting} waiting · ${d.reels.hidden} hidden`, deltaEl(d.reels.n, d.reels.prev, lab),
+      p('c-reels', (a) => chart({ id: 'c-reels', series: S, kind: 'bars', mode: 'stacked', animate: a, layers: [{ key: 'reels', color: PINK, unit: ['live or waiting', 'live or waiting'] }, { key: 'reels_hidden', color: PINK, opacity: 0.3, unit: ['hidden', 'hidden'] }] })),
+      legend([PINK, 'live or waiting'], ['rgba(255,79,163,0.3)', 'hidden'])),
+    card('t-photos', `Photos posted · ${per}`, d.photos.n, `${d.photos.hidden} hidden`, deltaEl(d.photos.n, d.photos.prev, lab),
+      p('c-photos', (a) => chart({ id: 'c-photos', series: S, kind: 'bars', animate: a, layers: [{ key: 'photos', color: BLUE, unit: ['photo', 'photos'] }] }))),
+    card('t-friends', `New friends who stayed · ${per}`, d.friends.stayed, `of ${d.friends.n} invited friends`, deltaEl(d.friends.n, d.friends.prev, lab),
+      p('c-friends', (a) => chart({ id: 'c-friends', series: S, kind: 'bars', mode: 'overlay', animate: a, layers: [{ key: 'friends', color: BLUE, unit: ['invited', 'invited'] }, { key: 'stayed', color: PINK, unit: ['stayed', 'stayed'] }] })),
+      stayedAny ? legend([BLUE, 'invited'], [PINK, 'stayed']) : legend([BLUE, 'invited']), stayedAny ? undefined : 'Stayed counts after 3 active days'));
   const board = (list: { rank: number; rings: number; no: number; name: string }[], id: string, empty: string) => list.length ? boardChart(id, list) : el('p', { class: 'a3-sub' }, empty);
   const day = el('section', { class: 'a3-sec', id: 'dailyBoard' }, el('h2', {}, 'Daily board · top 3', el('small', {}, d.daily.day ? `${d.daily.day}${d.daily.state === 'won' ? ' · final' : ' · live'}` : '')), board(d.daily.top || [], 'c-daily', 'No daily board yet.'));
   const wk = el('section', { class: 'a3-sec', id: 'weekBoard' }, el('h2', {}, 'Weekly board · top 8', el('small', {}, 'Rings')), board(d.week.top || [], 'c-weekly', 'No weekly board yet.'));

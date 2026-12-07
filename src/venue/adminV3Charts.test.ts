@@ -12,7 +12,7 @@ describe('admin v3 charts', () => {
     const s = { days: 7, unit: 'day' as const, buckets };
     expect(isSeries(s)).toBe(true); expect(isSeries({})).toBe(false);
     const c = chart({ id: 'x', series: s, kind: 'bars', layers: [{ key: 'signups', color: '#f0a', unit: ['sign-up', 'sign-ups'] }] });
-    expect(c.querySelectorAll('.hit').length).toBe(7); expect(c.querySelectorAll('.zero').length).toBe(6);
+    expect(c.querySelectorAll('.hit').length).toBe(7); expect(c.querySelectorAll('.zero').length).toBe(6); expect(c.querySelectorAll('text.xl').length).toBe(7);
     (c.querySelectorAll('.hit')[2] as unknown as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(c.querySelector('.a3-tip')!.textContent).toContain('5 sign-ups');
   });
