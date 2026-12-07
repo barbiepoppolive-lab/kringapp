@@ -10,7 +10,7 @@
 // - Reel videos, the feed (/feed0) and every Supabase call: never touched here (always live).
 // - Dings (16 Nov push): 'push' shows the notification the server sent (title, body, in-app link); tapping it focuses an open
 //   Kring window and moves it to the link, or opens /app/ at the link. Links are only ever inside /app/.
-const SHELL = 'kring-shell-v11'
+const SHELL = 'kring-shell-v12'   // round 21b: new shell name so old shells are dropped
 const ASSETS = 'kring-assets-v1'
 const POSTERS = 'kring-posters-v1'
 const KEEP = [SHELL, ASSETS, POSTERS]

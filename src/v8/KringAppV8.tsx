@@ -1246,7 +1246,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => installKeyboardFocus(), []);   // P: the keyboard never covers the box being typed in
   const busyRef = useRef(false);
   const [updateReady, setUpdateReady] = useState(false);
-  useEffect(() => installVersionWatch(import.meta.env.BASE_URL || '/app/', () => busyRef.current, () => setUpdateReady(true)), []);   // J1
+  useEffect(() => installVersionWatch(import.meta.env.BASE_URL || '/app/', () => busyRef.current, () => setUpdateReady(true), (c, d) => v5LogClient(c, d.slice(0, 60))), []);   // J1 + round 21b (5-min check, reload on a list screen)
   useEffect(() => {
     try {
       document.documentElement.lang = lang;   // A-17: screen readers read Thai as Thai
@@ -9039,7 +9039,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {live && signedIn && !!v5Card && isGenderV(v5Card.gender) && !sheet && !goPlayer && !installAsking && !pushOptOpen && (
           <PushAskCard L={L} lang={lang} toast={showToast} onInstallHelp={openInstallSheet} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage)} />
         )}
-        {updateReady ? <button type="button" className="kr-upd" id="appUpdate" onClick={() => location.reload()}>{L('New update · tap to refresh')}</button> : null}
+        {updateReady ? <button type="button" className="kr-upd" id="appUpdate" onClick={() => location.reload()}>{rv7Tx(lang)('updPill')}</button> : null}
         {sheet === 'standhow' && standHowDeal && (
           <StandHowSheet L={L} venue={dealVenue(standHowDeal)} area={standHowDeal.area} treat={dealMain(standHowDeal)} mapsUrl={standHowDeal.mapsUrl}
             busy={hereBusy} onHere={() => openHerePass(standHowDeal)} onClose={() => setSheet(null)} />

@@ -38,7 +38,9 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   const { rows, paid } = props;
   const at = (r: number) => rows.find((x) => x.rank === r);
   // round 14: a prize amount shows only for members at the weekly gate; under it a muted "needs 50 Rings"
-  const prizeOf = (x: ReachRow) => (x.thb > 0 && !x.needs ? baht(x.thb) : null);
+  // round 21b (founder): every prize position always shows its baht — bright with ✓ once qualified, dimmer with 🔒 until then
+  const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);
+  const pill = (x: ReachRow, cls: string) => (x.thb > 0 ? <em className={`${cls}${x.needs ? ' lock' : ''}`}>{x.needs ? '🔒 ' : x.q === null ? '✓ ' : ''}{baht(x.thb)}</em> : null);
   // round 21 (founder: less text): icons + numbers only. Not qualified: "◎ 42/50 · 👥 1/4"; qualified: ✓ + the prize; Daily: ◎ Rings today
   const qLine = (x: ReachRow, cls = '') => (x.q ? (
     <span className={`rb7-q${cls}`}><i className={x.q.r >= x.q.rn ? 'ok' : ''}><RingsMark />{x.q.r}/{x.q.rn}</i><i className={x.q.f >= x.q.fn ? 'ok' : ''}>{IcPeople}{x.q.f}/{x.q.fn}</i></span>
@@ -60,7 +62,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
         </span>
         <span className="rb7-end">
           <b className="rb7-pt">{x.people}<small>{t('tkPtsS')}</small></b>
-          {prizeOf(x) ? <em className="thb">{x.q === null ? '✓ ' : ''}{prizeOf(x)}</em> : x.needs ? null : x.rings > 0 && x.rank <= 10 ? <em className="rb7-rs">{t('tkRingsN', x.rings)}</em> : null}
+          {prizeOf(x) ? pill(x, 'thb') : x.rings > 0 && x.rank <= 10 ? <em className="rb7-rs">{t('tkRingsN', x.rings)}</em> : null}
         </span>
       </div>
     );
@@ -99,7 +101,8 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
             ) : <span className="rb7-ph sil"><Sil /><i>{r}</i></span>}
             <b className="rb7-pn">{x ? (x.me ? t('you') : x.name) : r === 1 ? t('bdYourSpot') : '—'}</b>
             {x ? stats(x) : null}
-            {x && x.needs ? needs(x) : x && prizeOf(x) ? <em className="rb7-pz">{prizeOf(x)}</em> : thb ? <em className="rb7-pz">{baht(thb)}</em> : null}
+            {x && prizeOf(x) ? pill(x, 'rb7-pz') : thb ? <em className="rb7-pz">{baht(thb)}</em> : null}
+            {x && x.needs ? needs(x) : null}
           </div>
         ); })}
       </div>
@@ -118,7 +121,8 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
                   style={x?.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x && !x.photo ? (x.name || '?').charAt(0).toUpperCase() : ''}<i>{r}</i></button>
                 <b className="rb7-pn">{x ? (x.me ? t('you') : x.name) : '—'}</b>
                 {x ? stats(x) : null}
-                {x && prizeOf(x) ? <em className="rb7-pz">{x.q === null ? '✓ ' : ''}{prizeOf(x)}</em> : x ? needs(x) : null}
+                {x && prizeOf(x) ? pill(x, 'rb7-pz') : null}
+                {x && x.needs ? needs(x) : null}
                 {x ? <span className="rb7-pb">{badges(x)}</span> : null}
               </div>
             ); })}

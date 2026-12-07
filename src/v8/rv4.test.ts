@@ -218,3 +218,15 @@ describe('round 22: Soi auto-translate (m323)', () => {
     expect(rv7Tx('th')('trOrig')).toBe('ดูต้นฉบับ');
   });
 });
+
+describe('round 21b: a prize at every prize position; auto-update', () => {
+  it('weekly 1-8 and daily 1-3 always show the baht pill (🔒 dim until qualified, ✓ once qualified); new shell cache', () => {
+    const b = readFileSync('src/v8/V7ReachBoard.tsx', 'utf8');
+    expect(b).toContain("const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);");
+    expect(b).toContain("'🔒 '");
+    const v = readFileSync('src/v8/V7Board.tsx', 'utf8');
+    expect(v).toContain('rules.race.top_thb[r.rank - 1]');
+    expect(readFileSync('public/sw.js', 'utf8')).toContain("const SHELL = 'kring-shell-v12'");
+    expect(rv7Tx('th')('updPill')).toBe('มีเวอร์ชันใหม่ · แตะเพื่อรีเฟรช');
+  });
+});

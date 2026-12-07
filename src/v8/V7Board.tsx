@@ -132,7 +132,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const render5 = (s: string): React.ReactNode => {
     if (s === 'today') {
       const rr: ReachRow[] = (race?.rows || []).map((r) => { const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
-        return { id: r.member.id, rank: r.rank, name: r.member.name, photo: r.member.photo, people: r.points, thb: pl.thb, rings: pl.rings, me: r.me,
+        return { id: r.member.id, rank: r.rank, name: r.member.name, photo: r.member.photo, people: r.points, thb: pl.thb || (r.rank <= 3 ? rules.race.top_thb[r.rank - 1] || 0 : 0), rings: pl.rings, me: r.me,   // round 21b: ฿60/30/20 always on 1–3
           wr: r.me ? myRings.have : wrOf[r.member.id] ?? null, rt: typeof r.rt === 'number' ? r.rt : null }; });
       const me = rr.find((x) => x.me) || (race?.me && race.me.rank ? { id: props.myId || 'me', rank: race.me.rank, name: props.myName, photo: props.myPhoto, people: race.me.points, thb: 0, rings: 0, me: true } : null);
       return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} fillUnder={rr.length < 6} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me}

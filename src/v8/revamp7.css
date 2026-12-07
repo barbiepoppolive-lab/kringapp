@@ -958,3 +958,7 @@ html.rv7 .pp7-row .hp-pav { width: 26px; height: 26px; }
 html.rv7 .pp7-row .pp7-c { gap: 8px; } html.rv7 .pp7-row .pp7-c b { font-size: 15px; }
 html.rv7 .pp7-row .pp7-e { font-size: 13px; right: -6px; }
 html.rv7 .soi-rt { display: inline; } html.rv7 .soi-body .at-tr { display: block; margin: 2px 0 4px; font-size: 12px; color: rgba(255, 255, 255, .55); }
+/* round 21b: every prize position shows its baht; locked until qualified */
+html.rv7 .rb7-pz.lock, html.rv7 .rb7-end em.thb.lock { opacity: .62; color: #e9c9dc; background: rgba(226, 90, 168, .12); }
+html.rv7 .rb7-end em.thb { padding: 1px 8px; border-radius: 999px; background: rgba(226, 90, 168, .22); }
+html.rv7 .upd7 { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translateX(-50%); z-index: 9000; }
