@@ -160,6 +160,8 @@ create or replace function public.kr8_reel_copies_trg() returns trigger
 language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
 begin
   if pg_trigger_depth() > 1 then return null; end if;
+  -- an automatic same-clip hide (rule 1) never reaches the original: only a real hide / feed-off spreads
+  if position('same clip as your earlier Reel' in coalesce(new.review_note, '')) > 0 then return null; end if;
   if (new.status = 'hidden' or coalesce(new.hidden, false)) and not (old.status = 'hidden' or coalesce(old.hidden, false)) then
     update public.kr8_posts set status = 'hidden', reviewed_at = now(), review_note = coalesce(new.review_note, review_note)
      where id in (select public.kr8_reel_copies(new.id)) and status <> 'hidden' and not coalesce(hidden, false);

@@ -30,6 +30,12 @@ begin
   update public.kr8_posts set hidden = true where id = p1;
   if (select status from public.kr8_posts where id = p2) <> 'hidden' then raise exception 'M326_TESTS hide did not reach the copy'; end if;
   if (select status from public.kr8_posts where id = p3) <> 'approved' then raise exception 'M326_TESTS hide reached a different clip'; end if;
+  -- an automatic same-clip hide does not reach the original
+  insert into public.kr8_posts (id, author, kind, area, body, video_path, poster_path, duration_ms, width, height, status, created_at) values
+    (p5, A, 'reel', 'Bangkok', 't5', A || '/' || p5 || '.mp4', A || '/' || p5 || '.jpg', 9030, 720, 1280, 'approved', now() - interval '20 minutes');
+  update public.kr8_posts set status = 'approved', hidden = false where id = p1;
+  update public.kr8_posts set status = 'hidden', review_note = 'x' || chr(10) || 'This is the same clip as your earlier Reel. Post a new one to earn Rings.' where id = p5;
+  if (select status from public.kr8_posts where id = p1) <> 'approved' then raise exception 'M326_TESTS an automatic same-clip hide reached the original'; end if;
   -- 2. Rings only after the check
   insert into public.kr8_posts (id, author, kind, area, body, video_path, poster_path, duration_ms, width, height, status, created_at) values
     (p4, A, 'reel', 'Bangkok', 't4', A || '/' || p4 || '.mp4', A || '/' || p4 || '.jpg', 12000, 720, 1280, 'approved', now());
