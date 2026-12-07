@@ -39,7 +39,7 @@ describe('Kring 6 Nov 2026 Locked Build (v8)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Treasure' }));
     expect(document.body.textContent).not.toContain('Nana Coffee Roasters');
-    expect(document.getElementById('dealsHome')).toBeTruthy();   // 4 Dec: Deals tab = photo-first Deals home (replaces 'More deals coming soon')
+    await waitFor(() => expect(document.getElementById('dealsHome')).toBeTruthy());   // 4 Dec: Deals home (lazy chunk since 8 Dec)
     expect(document.body.textContent).not.toMatch(/\bSample\b/);   // no test-site sample rows in production mode
   });
 

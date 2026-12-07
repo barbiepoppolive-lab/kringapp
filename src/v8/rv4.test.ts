@@ -227,7 +227,7 @@ describe('round 21b: a prize at every prize position; auto-update', () => {
     expect(b).toContain("rb7-pill ${qual(x) ? 'fill' : 'out'}");   // round 23: filled ✓ / outline, no locks
     const v = readFileSync('src/v8/V7Board.tsx', 'utf8');
     expect(v).toContain('rules.race.top_thb[r.rank - 1]');
-    expect(readFileSync('public/sw.js', 'utf8')).toContain("const SHELL = 'kring-shell-v12'");
+    expect(readFileSync('public/sw.js', 'utf8')).toContain("const SHELL = 'kring-shell-v13'");
     expect(rv7Tx('th')('updPill')).toBe('มีเวอร์ชันใหม่ · แตะเพื่อรีเฟรช');
   });
 });

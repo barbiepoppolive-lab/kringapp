@@ -41,6 +41,7 @@ export function rvDemoInstall(): void {
       const paid = st.flipped && !st.paid ? 3 : 0; st.paid = true; st.posted = true; return { id: 'demo-soi-' + soiN, status: 'approved', day, luck_paid: paid, first_today: soiN === 1 }; },
     kr8_soi_ask: (a) => { ask.unshift({ id: 'a1000000-0000-4000-8000-00000000d' + String(100 + soiN++).slice(-3), author_id: who === 'member' ? UIDM : UIDV, author_name: me.name, author_photo: me.photo, visitor: who !== 'member', body: a.p_body, area: 'Bangkok', created_at: new Date().toISOString(), answers: 0, hearts: 0, hearted: false, top: null, me: true });
       return { id: ask[0].id, status: 'approved', left_today: 2 }; },
+    kr8_ask_thread: (a) => ({ q: { id: a.p_post, author_id: UIDV, area: 'Bangkok', body: 'A friend visits for one day. Where would you take them?', details: null, media_path: null, media_kind: null, score: 4, my_vote: 0, answers: 0, top: null, created_at: new Date(Date.now() - 36e5).toISOString() }, answers: [], people: { [UIDV]: { name: 'Mali', photo: null, local: true } } }),
     kr8_ask_vote: (a) => { backed[a.p_id] = a.p_value === 1; return backed[a.p_id] ? 6 : 5; },
     kr8_send_hello: () => '7a7a7a7a-0000-4000-8000-' + String(Date.now()).slice(-12),
     kr8_saved_cashout: () => ({ prize_id: 'demo-prize', amount_thb: 90, balance_thb: 0 }),
