@@ -953,3 +953,7 @@ html.rv7 .hs7-go { all: unset; box-sizing: border-box; cursor: pointer; display:
   background: linear-gradient(135deg, #6d6cff, #e25aa8); font: 800 16px Inter, system-ui, sans-serif; color: #fff; }
 @keyframes hs7in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hs7up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+html.rv7 .pp7-row { flex-wrap: nowrap; gap: 12px; }
+html.rv7 .pp7-row .hp-pav { width: 26px; height: 26px; }
+html.rv7 .pp7-row .pp7-c { gap: 8px; } html.rv7 .pp7-row .pp7-c b { font-size: 15px; }
+html.rv7 .pp7-row .pp7-e { font-size: 13px; right: -6px; }
