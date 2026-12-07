@@ -2551,6 +2551,20 @@ export function weekBlock(r: WeekReview, onApprove: (() => void) | null, now = D
           : el('div', { class: 'nrow wk-r', 'data-rank': String(x.rank) }, head);
       })));
 }
+/** m326 (round 24): the ntfy "Hide" button opens #hide/<post> — the Reel is hidden at once (copies too), with Undo */
+const HIDE_NOTE = 'รีลนี้ถูกซ่อนจากฟีด\nThis Reel was hidden from the feed.';
+async function hideView(id: string) {
+  const body = el('div', { class: 'card', style: 'padding:18px;margin-top:12px' }, el('p', {}, 'Hiding this Reel…'));
+  screen('more', el('div', { class: 'row', style: 'margin:6px 0 16px' }, el('a', { class: 'icb', href: '#inbox', 'aria-label': 'Back' }, ic('back')), el('h1', { style: 'font-size:26px' }, 'Hide Reel')), body);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { body.replaceChildren(el('p', { class: 'err' }, 'This link has no Reel in it.')); return; }
+  try {
+    await rpc('kr8_admin_review_reel', { p_reel: id, p_status: 'hidden', p_note: HIDE_NOTE });
+    const undo = el('button', { class: 'btn ghost', type: 'button' }, 'Undo · put it back');
+    undo.onclick = async () => { try { await rpc('kr8_admin_review_reel', { p_reel: id, p_status: 'approved' }); body.replaceChildren(el('p', {}, 'Back in the feed.')); } catch (e) { toast(errText(e), { ms: 6000 }); } };
+    body.replaceChildren(el('p', { style: 'font-size:18px;font-weight:700' }, 'Hidden ✓'), el('p', { class: 'dim' }, 'Copies of the same clip by this member are hidden too. Any Rings it earned are taken back.'), undo);
+  } catch (e) { body.replaceChildren(el('p', { class: 'err' }, errText(e))); }
+}
+
 async function weekView() {
   const body = el('div', {}, loading());
   screen('more', el('div', { class: 'row', style: 'margin:6px 0 16px' }, el('a', { class: 'icb', href: '#more', 'aria-label': 'Back' }, ic('back')), el('h1', { style: 'font-size:26px' }, 'Approve week'),
@@ -2594,6 +2608,7 @@ function route() {
   if (a === 'recruiters') return void recruitersView();
   if (a === 'dups') return void dupsView();
   if (a === 'week') return void weekView();
+  if (a === 'hide' && b) return void hideView(b);   // m326: the one-tap Hide in the new-Reel ntfy
   if (a === 'reddit') return redditView();
   if (a === 'history') return void historyView(b || 'reels');
   if (a === 'venue' && b) return void venueDetail(b);

@@ -245,3 +245,16 @@ describe('round 23: ONE number, Kring Rings (m324)', () => {
     expect(readFileSync('src/v8/VoteTwins.tsx', 'utf8')).toContain("boxR: 'คนละ +3 ริง'");
   });
 });
+
+describe('round 24: junk and duplicate Reels (m326)', () => {
+  it('same clip hidden, Rings after the check, hide-all, junk strikes, one-tap Hide link + admin #hide route', () => {
+    const m = readFileSync('supabase/migrations/m326_reel_dupes.sql', 'utf8');
+    expect(m).toContain('create trigger kr8_reel_dup_prints after insert on public.kr8_reel_prints');
+    expect(m).toContain("if p.kind = 'reel' and not public.kr8_reel_pay_ok(p.id) then return 0; end if;");
+    expect(m).toContain('create trigger kr8_reel_copies after update of status, hidden, feed_off');
+    expect(m).toContain("v_status := case when approved_n >= 3 and hidden_n < 2 then 'approved' else 'pending' end;");
+    expect(m).toContain("admin.html#hide/");
+    const a = readFileSync('src/venue/adminApp.ts', 'utf8');
+    expect(a).toContain("if (a === 'hide' && b) return void hideView(b);");
+  });
+});
