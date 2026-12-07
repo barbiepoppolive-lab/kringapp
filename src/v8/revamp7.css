@@ -991,3 +991,49 @@ html.rv7 .rb7-fc i.st { box-shadow: 0 0 0 1.5px #ff8fc8; }
 html.rv7 .rb7-ysub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .72); }
 html.rv7 .tk7-hsm { display: block; margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .75); }
 html.rv7 .rb7-you .rb7-ys { display: block; white-space: normal; font-size: 14.5px; line-height: 1.25; }
+
+/* ───────── Lucky card (8 Dec): shirt, parrots, dye reveal. Black / blue / pink; no borders, no glow. ───────── */
+html.rv7 .lw { position: relative; border-radius: 24px; overflow: hidden; color: #fff; padding: 16px 0 14px; margin: 0 0 4px; background: linear-gradient(180deg, rgba(7, 7, 15, .86), rgba(14, 14, 44, .78) 60%, rgba(22, 20, 62, .82)); font-family: Inter, 'Noto Sans Thai', system-ui, sans-serif; }
+.lw-head { padding: 0 18px; } .lw-head small { display: block; font-weight: 600; font-size: 12.5px; color: rgba(255, 255, 255, .62); margin-bottom: 4px; }
+.lw-hs { display: grid; } .lw-hs h3 { grid-area: 1/1; margin: 0; font: 800 21px/1.18 Inter, 'Noto Sans Thai', system-ui, sans-serif; letter-spacing: -.01em; opacity: 0; transition: opacity .35s; }
+.lw-hs h3.on { opacity: 1; }
+.lw-sw { position: relative; z-index: 2; }
+.lw-stage { position: relative; height: 312px; }
+.lw-spot { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 62% 36% at 50% 44%, rgba(5, 5, 13, 0) 0, rgba(5, 5, 13, 0) 40%, rgba(5, 5, 13, .82) 100%); }
+.lw-head, .lw-bot { position: relative; z-index: 2; }
+.lw-sh { position: absolute; left: 0; top: 0; width: 260px; height: 296px; transform-origin: 120px 20px; will-change: transform; pointer-events: none; opacity: 0; }
+.lw-l { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.lw-dye { transition: opacity .3s; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.lw-bird { position: absolute; left: 0; top: 0; background-repeat: no-repeat; pointer-events: none; will-change: transform; }
+.lw-bub { position: absolute; max-width: 170px; background: #fff; color: #14122b; font: 700 12.5px/1.28 Inter, 'Noto Sans Thai', system-ui, sans-serif; padding: 9px 12px; border-radius: 14px; opacity: 0; pointer-events: none; }
+.lw-bub i { position: absolute; bottom: -5px; width: 11px; height: 11px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.lw-seal { position: absolute; left: 0; top: 0; transform: translate(-50%, 8px) scale(.4); opacity: 0; transition: opacity .3s, transform .5s cubic-bezier(.3, 1.5, .5, 1); pointer-events: none; z-index: 2; }
+.lw-seal.on { opacity: 1; transform: translate(-50%, 8px) scale(1); }
+.lw-seal .soi-seal { height: 32px !important; padding: 0 11px 0 8px; box-shadow: none; }
+.lw-bot { display: grid; padding: 0 18px; }
+.lw-bot > div { grid-area: 1/1; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; text-align: center; }
+.lw-idle .lw-chips, .lw-busy .lw-busy, .lw-done .lw-res { opacity: 1; visibility: visible; transition: opacity .4s .15s, visibility 0s; }
+.lw-chiprow { display: flex; flex-wrap: wrap; gap: 9px 8px; justify-content: center; }
+.lw-chip { all: unset; box-sizing: border-box; cursor: pointer; height: 40px; padding: 0 15px; border-radius: 999px; background: rgba(255, 255, 255, .1); display: inline-flex; align-items: center; gap: 7px; font: 700 14px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; white-space: nowrap; transition: background .2s, transform .15s; }
+.lw-chip:active { transform: scale(.96); } .lw-chip.on { background: #ff4fa3; }
+.lw-hint { margin: 12px 0 0; font: 600 12.5px/1.45 Inter, 'Noto Sans Thai', system-ui, sans-serif; color: rgba(255, 255, 255, .56); } .lw-hint b { color: #ff7ac0; font-weight: 800; }
+.lw-busy { align-self: center; } .lw-busy p { margin: 18px 0 12px; font: 700 15.5px/1.3 Inter, 'Noto Sans Thai', system-ui, sans-serif; }
+.lw-shim { display: block; width: 150px; height: 3px; margin: 0 auto; border-radius: 3px; overflow: hidden; position: relative; background: rgba(255, 255, 255, .12); }
+.lw-shim::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50%; border-radius: 3px; background: linear-gradient(90deg, transparent, #8f8eff, #ff7ac0, transparent); animation: lwShim 1.3s ease-in-out infinite; }
+@keyframes lwShim { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.lw-fort { margin: 0 0 8px; font: 700 17px/1.3 Inter, 'Noto Sans Thai', system-ui, sans-serif; }
+.lw-av { margin: 0 0 4px; display: flex; align-items: center; justify-content: center; gap: 7px; font: 600 12.5px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; color: rgba(255, 255, 255, .66); }
+.lw-av i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.lw-sl { margin: 6px 0 12px; font: 700 12.5px/1.3 Inter, 'Noto Sans Thai', system-ui, sans-serif; color: rgba(255, 255, 255, .8); }
+.lw-cta { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 48px; border-radius: 999px; background: #ff4fa3; display: flex; align-items: center; justify-content: center; font: 800 15.5px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; margin-top: 10px; }
+.lw-cta:active { opacity: .85; }
+.lw-chg { all: unset; cursor: pointer; display: inline-block; margin-top: 12px; padding: 6px 10px; font: 700 13px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; color: rgba(255, 255, 255, .66); }
+@media (prefers-reduced-motion: reduce) { .lw-shim::after { animation: none; width: 100%; } .lw-bot > div, .lw-hs h3, .lw-seal { transition-duration: .25s !important; } }
+/* composer: today's prompt + two clear photo buttons (no fake viewfinder) */
+.soi-lwprompt { border-radius: 14px; background: rgba(255, 255, 255, .07); padding: 10px 12px; margin: 0 0 10px; }
+.soi-lwprompt small { display: block; font: 800 10.5px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #ff7ac0; margin-bottom: 6px; }
+.soi-lwprompt b { display: block; font-size: 15px; line-height: 1.3; }
+.soi-lwph { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+.soi-lwph label { flex: 1; min-height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .09); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-align: center; padding: 0 8px; }
+.soi-lwph label svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.8; flex: none; }
+.soi-lwph .soi-thumb { width: 44px; height: 44px; flex: none; }
