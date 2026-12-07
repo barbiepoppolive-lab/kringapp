@@ -43,3 +43,46 @@ export function resetsParts(iso: string | undefined, now = Date.now()): { h: num
   const mins = Math.max(0, Math.round(ms / 60000));
   return { h: Math.floor(mins / 60), m: mins % 60 };
 }
+
+/** One line in a group. `key` decides the label, icon and tap action in the sheet. Every task of the old sheet lives here. */
+export type RowKey = 'set' | 'open' | 'vote' | 'watch' | 'streak' | 'luck' | 'reel' | 'qphoto' | 'photo' | 'ask' | 'bring' | 'invite' | 'friends4' | 'hi';
+export interface ARow { key: RowKey; done: boolean; rings: number; prog?: string; task?: TaskRow; claim?: boolean }
+export interface AGroup { id: GroupId; rows: ARow[]; done: number; total: number; ringsLeft: number }
+export interface ExtraIn {
+  set?: { done: number; paid: boolean; rings: number } | null;
+  streak?: { days: number; next_at: number; today_counts: boolean; rings: number } | null;
+  luckDone?: boolean;
+  post?: { posted: number; per_day: number; reel: number; photo: number } | null;
+  reach?: { n: number; views: number; rings: number; done: boolean } | null;
+  invite?: number | null;
+  friends?: { have: number; need: number; rings: number; pending: number } | null;
+}
+export function buildGroups(d: TasksToday | null | undefined, x: ExtraIn): AGroup[] {
+  const byId = (id: TaskId): ARow | null => {
+    const t = (d?.tasks || []).find((r) => r.id === id);
+    if (!t || !isDoable(t)) return null;
+    return { key: id as RowKey, task: t, done: !!t.claimed, rings: Math.max(0, t.rings || 0), claim: isReady(t) };
+  };
+  const nn = <T,>(a: (T | null)[]) => a.filter((v): v is T => v !== null);
+  const quick = nn<ARow>([
+    x.set ? { key: 'set', done: x.set.paid, rings: x.set.rings, prog: `${x.set.done}/3` } : null,
+    byId('open'), byId('vote'), byId('watch'),
+    x.streak ? { key: 'streak', done: x.streak.today_counts, rings: x.streak.rings, prog: `${x.streak.days}/${x.streak.next_at}` } : null,
+    x.set ? { key: 'luck', done: !!x.luckDone, rings: 0 } : null,
+  ]);
+  const share = nn<ARow>([
+    x.post ? { key: 'reel', done: false, rings: x.post.reel, prog: `${x.post.posted}/${x.post.per_day}` } : null,
+    x.post ? { key: 'qphoto', done: false, rings: x.post.photo, prog: `${x.post.posted}/${x.post.per_day}` } : null,
+    byId('photo'), byId('ask'),
+  ]);
+  const friends = nn<ARow>([
+    x.reach ? { key: 'bring', done: x.reach.done, rings: x.reach.rings, prog: `${Math.min(x.reach.views, x.reach.n)}/${x.reach.n}` } : null,
+    x.invite != null ? { key: 'invite', done: false, rings: x.invite } : null,
+    x.friends ? { key: 'friends4', done: x.friends.have >= x.friends.need, rings: x.friends.rings, prog: `${Math.min(x.friends.have, x.friends.need)}/${x.friends.need}` } : null,
+    { key: 'hi', done: false, rings: 0 },
+  ]);
+  return ([['quick', quick], ['share', share], ['friends', friends]] as [GroupId, ARow[]][]).filter(([, r]) => r.length > 0).map(([id, rows]) => {
+    const left = rows.filter((r) => !r.done);
+    return { id, rows, done: rows.length - left.length, total: rows.length, ringsLeft: left.reduce((n, r) => n + r.rings, 0) };
+  });
+}
