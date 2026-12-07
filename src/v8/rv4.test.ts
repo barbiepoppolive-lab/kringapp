@@ -47,7 +47,7 @@ describe('round 12: Rings back, no "prize ticket" term', () => {
     const t = rv7Tx('en');
     expect(t('tkBar', 33, 50)).toBe('33/50 this week');   // round 21: the Rings icon sits next to it
     expect(t('tkFull', 62)).toBe('62 this week');
-    expect(t('tkH1', 50, 4, 3)).toBe('Claim: 4 friends · 3 task days');
+    expect(t('tkH1', 50, 4, 3)).toBe('Claim: 4 new friends who complete the Daily set on 3 days this week');
     expect(t('bdToday')).toBe('Daily'); expect(rv7Tx('th')('bdToday')).toBe('รายวัน');
     expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most Rings wins ฿60 · ฿30 · ฿20');
     expect(rv7Tx('th')('tkBar', 33, 50)).toContain('33/50');
@@ -170,7 +170,7 @@ describe('round 20: a friend counts once active (joined + face check + Kring on 
     expect(rv7Tx('en')('tkNeedRF', 5, 2)).toBe('needs 5 more Rings · 2 more active friends');
     for (const l of ['zh', 'hi', 'ja', 'ko'] as const) {
       expect(rv7Tx(l)('tkActLine', 3)).toContain('3');
-      expect(rv7Tx(l)('tkH1', 50, 4, 3)).toMatch(/4[\s\S]*3/);
+      expect(rv7Tx(l)('tkH1', 50, 4, 3)).toMatch(/4[\s\S]*3|3[\s\S]*4/);
     }
   });
   it('m321: config, weekly count at activation, daily unchanged, UNDO restores m320', () => {
@@ -186,7 +186,7 @@ describe('round 20: a friend counts once active (joined + face check + Kring on 
 describe('round 21: less text, parrot sheets, the daily list, task-day friends (m322)', () => {
   it('This week line is the prize range only; the gate is icons; six-language sheet strings', () => {
     expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most Rings wins ฿1,200 → ฿100');
-    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('รับรางวัล: เพื่อน 4 คน · ภารกิจ 3 วัน');
+    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('รับรางวัล: เพื่อนใหม่ 4 คนที่ทำภารกิจรายวันครบ 3 วันในสัปดาห์นี้');
     expect(rv7Tx('th')('shQ1', 50, 4, 3)).toContain('ครับ');
     expect(rv7Tx('th')('shQ2', 3)).toContain('ค่ะ');
     expect(rv7Tx('en')('shWEx', '฿130', '฿100', '฿30')).toBe('฿130 saved → ฿100 code now · ฿30 stays saved');
@@ -256,5 +256,19 @@ describe('round 24: junk and duplicate Reels (m326)', () => {
     expect(m).toContain("admin.html#hide/");
     const a = readFileSync('src/venue/adminApp.ts', 'utf8');
     expect(a).toContain("if (a === 'hide' && b) return void hideView(b);");
+  });
+});
+
+describe('round 25: This week headline from config, friends never framed as 4', () => {
+  it('headline, 👥 N, unlimited friend reward first', () => {
+    expect(rv7Tx('en')('bdWeekHead', '฿3,000', 8)).toBe('This week’s ฿3,000 has 8 names on it. Is one yours?');
+    expect(rv7Tx('th')('bdWeekHead', '฿3,000', 8)).toBe('฿3,000 สัปดาห์นี้มีชื่อ 8 คน ชื่อคุณอยู่ในนั้นไหม?');
+    for (const l of ['en', 'th', 'zh', 'hi', 'ja', 'ko'] as const) { expect(rv7Tx(l)('bdWeekHead', '฿3,000', 8)).not.toMatch(/4/); expect(rv7Tx(l)('bdEvery', 25)).toContain('+25'); expect(rv7Tx(l)('hcFriendA', 25)).toContain('+25'); }
+    const b = readFileSync('src/v8/V7Board.tsx', 'utf8');
+    expect(b).toContain("t('bdWeekHead', baht(wp5.reduce((a, b) => a + b, 0)), wp5.length)");
+    const r = readFileSync('src/v8/V7ReachBoard.tsx', 'utf8');
+    expect(r).toContain('👥 {fc.n}');
+    expect(r).not.toContain('[0, 1, 2, 3].map');
+    expect(readFileSync('supabase/migrations/m327_board_friends_n.sql', 'utf8')).toContain("'n', x.n");
   });
 });

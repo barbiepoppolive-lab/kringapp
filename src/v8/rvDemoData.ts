@@ -101,8 +101,9 @@ export function mocks(who, flag, opts) {
     // round 23 (m324): this week's NEW friends as circles (stayed = 3 task days); Nut 4/4, others 0-3
     kr8_board_friends: (() => { const fp = ['em.jpg', 'q1.jpg', 'jas.jpg', 'nut.jpg', 'p_field.jpg', 'q2.jpg'].map(P);
       const pat = [[1, 1, 1, 1], [1, 1, 1, 0], [1, 1], [1, 0, 0], [0, 0], [1], [0], [], [1, 0], [], [0], []];
-      return { rows: [...pat.map((f, i) => ({ user_id: uid(i), friends: f.map((st, k) => ({ photo: fp[(i + k) % fp.length], stayed: !!st })) })),
-        { user_id: UIDM, friends: [{ photo: fp[2], stayed: true }, { photo: fp[4], stayed: false }] }] }; })(),
+      const extra = [3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];   // round 25: no cap — Nut has 7 new friends, Jasmines 4
+      return { rows: [...pat.map((f, i) => ({ user_id: uid(i), n: f.length + extra[i], stayed: f.filter(Boolean).length + (i === 0 ? 1 : 0), friends: f.slice(0, 3).map((st, k) => ({ photo: fp[(i + k) % fp.length], stayed: !!st })) })),
+        { user_id: UIDM, n: 2, stayed: 1, friends: [{ photo: fp[2], stayed: true }, { photo: fp[4], stayed: false }] }] }; })(),
     kr8_gate_me: { rings_week: 33, need: 50, left: 17, unlocked: false, pct: 66, friends_week: 1, min_friends: 4, friends_pending: 2, active_days: 3 },
     kr8_fair_play_me: { day, counted: 18, held: 2, held_by: { pair_cap: 0, same_phone: 2, burst: 0, no_face_check: 0 }, visitor_hearts: 6, visitor_held: 0, line_en: 'Today: 18 hearts counted · 2 held (same phone)', line_th: 'วันนี้: นับ 18 หัวใจ · พัก 2 (เครื่องเดียวกัน)' },
     kr8_visitor_me: { signed_in: who !== 'out', member: who === 'member', visitor: who === 'visitor', line: true, questions_left_today: 3, first_question_held: true },

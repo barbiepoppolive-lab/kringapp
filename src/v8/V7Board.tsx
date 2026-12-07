@@ -9,7 +9,7 @@ import { ReachBoard, type ReachRow } from './V7ReachBoard';
 import { HowCards, ringsOf } from './V7Earn';
 import { shareMyLink } from './V7DailySet';
 import { AlertsCard } from './V7Alerts';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { IconRail, RailStage, RI, ringsNode, RingsN, useRail } from './IconRail';
 import { goalLine, rv7Tx } from './rv7Strings';
 import { gateView, mergeRules, paidPrizes, racePills, type V3Rules } from './revamp7';
@@ -57,7 +57,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [shareOpen, setShareOpen] = useState(false);
   const [reach, setReach] = useState<A.ReachToday | null>(null);   // round 9: Reach of the day
   const [friends, setFriends] = useState<Record<string, number>>({});   // round 17: friends joined this week per member
-  const [fcMap, setFcMap] = useState<Record<string, A.FriendCircle[]>>({});   // round 23: this week's new friends as circles
+  const [fcMap, setFcMap] = useState<Record<string, A.FriendSum>>({});   // round 25: this week's new friends (👥 N + up to 3 photos)
   const [lastWin, setLastWin] = useState<{ id: string; name: string; pv: string | null; thb: number }[] | null>(null);   // hotfix A: real last-week winners
   const phv = useBoardPhotosVer();
   useEffect(() => {
@@ -69,7 +69,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     void A.reachToday().then((r) => { if (!dead) setReach(r); });
     kxLastWeekWinners().then((x) => { if (dead || !x || !x.weekly?.length) return; void ensureBoardPhotos(x.weekly);
       setLastWin(x.weekly.filter((w) => w.amount > 0).sort((a, b) => a.rank - b.rank).slice(0, 3).map((w) => ({ id: w.user_id, name: w.first_name, pv: w.pv, thb: w.amount }))); }).catch(() => undefined);
-    void A.boardFriends().then((r) => { if (!dead && r && Array.isArray(r.rows)) setFcMap(Object.fromEntries(r.rows.map((x) => [x.user_id, x.friends || []]))); });
+    void A.boardFriends().then((r) => { if (!dead && r && Array.isArray(r.rows)) setFcMap(Object.fromEntries(r.rows.map((x) => { const ph = x.friends || []; return [x.user_id, { photos: ph.slice(0, 3), n: typeof x.n === 'number' ? x.n : ph.length, stayed: typeof x.stayed === 'number' ? x.stayed : ph.filter((f) => f.stayed).length }]; }))); });
     void A.rv5People('week').then((r) => { if (!dead && r) { setFriends(Object.fromEntries(r.rows.map((x) => [x.user_id, x.friends || 0]))); } });
     kxRankingLite('all').then((d) => { if (dead) return; setWeek(d); kxBoardSave(props.myId, d); void ensureBoardPhotos(d.rows); }).catch(() => { if (!dead) setWeek((w) => w || null); });
     const tk = window.setInterval(() => setNow(Date.now()), 1000);
@@ -128,20 +128,27 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   // round 17: a weekly prize needs 50+ Rings AND minF friends joined; show only what is missing
   // round 21: icons only — null once qualified
   // round 23 (founder): one number, Kring Rings; one-line headlines
-  const oneLine = (s: string) => (s === 'today' ? t('bdDayHead', baht(rules.race.top_thb[0] || 0)) : t('bdWeekHead', baht(wp5[0] || 0), minF));
+  const oneLine = (s: string) => (s === 'today' ? t('bdDayHead', baht(rules.race.top_thb[0] || 0)) : t('bdWeekHead', baht(wp5.reduce((a, b) => a + b, 0)), wp5.length));   // round 25: the whole pot and how many names, from config
   /** 4 circles: this week's new friends (bright = stayed 3 task days); before the server sends photos, the stayed count as plain circles */
-  const fcOf = (id: string | null | undefined): A.FriendCircle[] => (id && fcMap[id]) || Array.from({ length: Math.min(4, id ? friends[id] ?? 0 : 0) }, () => ({ photo: null, stayed: true }));
-  const myFc: A.FriendCircle[] = props.myId && fcMap[props.myId] ? fcMap[props.myId]
-    : [...Array.from({ length: Math.min(4, myF) }, () => ({ photo: null, stayed: true })), ...Array.from({ length: Math.max(0, Math.min(4 - myF, gate?.friends_pending ?? 0)) }, () => ({ photo: null, stayed: false }))];
+  const fcOf = (id: string | null | undefined): A.FriendSum => (id && fcMap[id]) || { photos: [], n: id ? friends[id] ?? 0 : 0, stayed: id ? friends[id] ?? 0 : 0 };
+  const myFc: A.FriendSum = props.myId && fcMap[props.myId] ? fcMap[props.myId] : { photos: [], n: myF + (gate?.friends_pending ?? 0), stayed: myF };
   const friendR = rules.rv5.friend || 25;
   const left = (end: number) => { const h = Math.max(1, Math.ceil((end - now) / 3600e3)); return h >= 48 ? t('tDays', Math.ceil(h / 24)) : t('tHrs', h); };
   /** the member's own bottom bar: "33 Rings · 1 friend = +25 → #3" (live), "Hold #1 · 2h left today" once on top */
   const nudge = (all: { rank: number; score: number; me: boolean }[], myRank: number | null, mine: number, week: boolean, qualified: boolean, stayed: number) => {
-    if (myRank === 1 && (!week || qualified)) return t(week ? 'bdHoldW' : 'bdHold', left(week ? wEnd : dEnd));
-    if (myRank === 1) return t('bdClaimN', mine, Math.max(1, minF - stayed));
+    // round 25 (founder): lead with the unlimited reward; never "4 friends"; a short unlock line when a prize waits on friends
+    const lead = t('bdEvery', friendR);
+    if (week && !qualified && myRank != null && myRank <= paidN && wp5[myRank - 1]) return <>{lead}<small className="rb7-ysub">{t('bdUnlock', Math.max(1, minF - stayed), baht(wp5[myRank - 1]))}</small></>;
+    if (myRank === 1 && (!week || qualified)) return <>{lead}<small className="rb7-ysub">{t(week ? 'bdHoldW' : 'bdHold', left(week ? wEnd : dEnd))}</small></>;
     const to = 1 + all.filter((x) => !x.me && x.score > mine + friendR).length;
-    return t('bdNudge', mine, friendR, to);
+    return <>{lead}<small className="rb7-ysub">{t('bdNudge', mine, friendR, to)}</small></>;
   };
+  // round 25: the headline always fits one line — shrink the font a little, never cut it
+  useLayoutEffect(() => {
+    const e = document.getElementById('bv7One'); if (!e) return;
+    let f = 15; e.style.fontSize = `${f}px`;
+    while (e.scrollWidth > e.clientWidth + 1 && f > 10) { f -= 0.5; e.style.fontSize = `${f}px`; }
+  });
   const render5 = (s: string): React.ReactNode => {
     if (s === 'today') {
       const rr: ReachRow[] = (race?.rows || []).map((r) => { const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
@@ -157,9 +164,9 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       const wr: ReachRow[] = rows.map((r) => ({ id: r.user_id, rank: r.rank, name: r.first_name, photo: r.photo, people: r.rings || 0,   // round 23: ranked by Rings
         thb: r.rank <= paidN ? (wp5[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new, wr: r.rings || 0,
         fc: r.is_me ? myFc : fcOf(r.user_id) }));
-      for (const x of wr) x.needs = (x.fc || []).filter((f) => f.stayed).length < minF;
+      for (const x of wr) x.needs = (x.fc?.stayed ?? 0) < minF;
       const me = wr.find((x) => x.me) || null;
-      const myStayed = myFc.filter((f) => f.stayed).length;
+      const myStayed = myFc.stayed;
       const wn = nudge(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed >= minF, myStayed);
       return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}

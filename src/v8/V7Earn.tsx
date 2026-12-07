@@ -9,7 +9,6 @@
 import React, { useState } from 'react';
 import { paidPrizes, type V3Rules } from './revamp7';
 import { rv7Tx } from './rv7Strings';
-import { RingsMark } from './IconRail';
 import { ParrotAv, type Parrot } from './V5Help';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
@@ -113,7 +112,7 @@ export function HowCards(props: { lang: string; rules: V3Rules; onShare?: () => 
   const day = r.race.top_thb.length ? `${baht(r.race.top_thb[0])}/${r.race.top_thb.slice(1).map((x) => Math.round(x)).join('/')}` : '';
   const week = `${baht(wp[0] || 0)}→${baht(wp[wp.length - 1] || 0)}`;
   const cards: [HowK, string, React.ReactNode, React.ReactNode][] = [
-    ['q', '1', <RingsMark key="r" />, <b>{t('tkH1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3)}</b>],
+    ['q', '1', IcPeople, <><b>{t('hcFriendA', v.friend || 25)}</b><small className="tk7-hsm">{t('tkH1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3)}</small></>],   // round 25: unlimited reward first, the claim rule smaller
     ['e', '2', IcPeople, <><b>{t('shET')}</b><ParrotPts lang={props.lang} rules={r} compact /></>],
     ['w', '3', IcWin, <b>{t('tkH3', day, week)}</b>],
   ];

@@ -17,7 +17,7 @@ export interface ReachRow { id: string; rank: number; name: string; photo: strin
   /** round 21: weekly gate progress while NOT qualified (Rings r/rn · friends f/fn), shown as icons only; rt = Rings today (Daily) */
   q?: { r: number; rn: number; f: number; fn: number } | null; rt?: number | null;
   /** round 23: this week's NEW friends as 4 circles (photo dim = joined, bright = stayed 3 task days); undefined = no circles */
-  fc?: { photo: string | null; stayed: boolean }[] }
+  fc?: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number } }
 
 const Crown = () => (
   <svg className="rb7-crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 22l3-15 9 8 5-12 5 12 9-8 3 15z" /><circle cx="6" cy="6" r="2.6" /><circle cx="20" cy="2.8" r="2.6" /><circle cx="34" cy="6" r="2.6" /></svg>
@@ -38,18 +38,19 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   /** round 21: the parrot scenes for How to get points */
   rules?: V3Rules;
   /** round 23: weekly board (prize pills ✓ only with 4/4 stayed friends); nudge = the member's own bottom-bar line; myFc = my circles */
-  week?: boolean; nudge?: React.ReactNode; myFc?: { photo: string | null; stayed: boolean }[] }) {
+  week?: boolean; nudge?: React.ReactNode; myFc?: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number } }) {
   const t = rv7Tx(props.lang);
   const { rows, paid } = props;
   const at = (r: number) => rows.find((x) => x.rank === r);
   // round 23 (founder): ONE number, Kring Rings. Every row: rank · photo · name · 4 friend circles · big Rings · prize pill.
   // Weekly pill: filled ✓ once 4/4 friends stayed, an outline pill with the same amount until then (the circles show what's missing).
   const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);
-  const qual = (x: ReachRow) => !props.week || (x.fc ? x.fc.filter((f) => f.stayed).length >= 4 : !x.needs);
+  const qual = (x: ReachRow) => !props.week || (x.fc ? x.fc.stayed >= 4 : !x.needs);
   const pill = (x: ReachRow, cls: string) => (x.thb > 0 ? <em className={`${cls} rb7-pill ${qual(x) ? 'fill' : 'out'}`}>{props.week && qual(x) ? '✓ ' : ''}{baht(x.thb)}</em> : null);
-  const circles = (fc: { photo: string | null; stayed: boolean }[] | undefined, cls = '') => (fc ? (
-    <span className={`rb7-fc${cls}`} aria-label={`${fc.filter((f) => f.stayed).length}/4`}>{[0, 1, 2, 3].map((i) => { const f = fc[i]; return (
-      <i key={i} className={f ? (f.stayed ? 'st' : 'jn') : 'em'} style={f?.photo ? { backgroundImage: `url('${f.photo}')` } : undefined} />); })}</span>
+  // round 25 (founder): friends are never "4": 👥 N (new friends this week, no cap), pink once 4+ stayed; up to 3 photos stacked, no empty dots
+  const circles = (fc: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number } | undefined, cls = '') => (fc ? (
+    <span className={`rb7-fc${cls}${fc.stayed >= 4 ? ' ok' : ''}`} aria-label={`${fc.n}`}><b className="rb7-fcm">👥 {fc.n}</b>
+      {fc.photos.filter((f) => f.photo).slice(0, 3).map((f, i) => <i key={i} className={f.stayed ? 'st' : 'jn'} style={{ backgroundImage: `url('${f.photo}')` }} />)}</span>
   ) : null);
   const score = (x: ReachRow, cls: string) => <b className={cls}><RingsMark />{x.people}</b>;
   const needs = (x: ReachRow) => circles(x.fc, ' pod');
