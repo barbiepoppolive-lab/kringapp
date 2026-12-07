@@ -1,0 +1,12 @@
+/* 8 Dec 2026 QA fixes (testers ios + android): tap targets 44px, no outlines, room above the floating buttons. Minimal, no redesign. */
+.v8-app-root #pplSearch { min-height: 44px; }
+.v8-app-root .kp-gear, .v8-app-root .kp-plus { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+.v8-app-root .a2s-chip { min-height: 44px; height: 44px; border: 0; }
+.v8-app-root .soi-pad { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }   /* the M avatar and the Rings button no longer sit on the last lines */
+/* landing (invite welcome): Google / Email chips and the "look first" link 44px, filled instead of outlined, a little brighter */
+.iw4-alt button { min-height: 44px; box-shadow: none; background: rgba(255,255,255,.12); }
+.iw4-alt > span { color: rgba(255,255,255,.78); }
+.iw4-trav, .iw4-peek { min-height: 44px; color: rgba(255,255,255,.86); font-size: .875rem; }
+.v8-app-root .at-sw button { min-height: 24px; }
+/* the weekly-stats line and the share pill never leave one word alone on a line */
+.v8-app-root .ta-st { text-wrap: balance; }

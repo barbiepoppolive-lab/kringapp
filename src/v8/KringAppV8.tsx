@@ -290,6 +290,7 @@ import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as 
 import { DeletePostHost, delTx, openDelPost, type DelKind } from './delPost';
 import './glass.css';   // 20 Nov: light glass on every sheet; last so it wins
 import './appFix4dec.css';   // 4 Dec: signed-in visual audit fixes (after glass so they win)
+import './waves/qaFix.css';   // 8 Dec QA fixes (tap targets, spacing)
 import './qaFix5dec.css';   // 5 Dec: overnight iPhone QA fixes (last so they win)
 import './revamp7.css';   // revamp 7 Dec: the new skin, scoped under html.rv7 (the revamp_7dec switch); after everything so it wins
 
@@ -2177,6 +2178,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     const tabParam = (rawTab === 'treasure' ? 'deals' : rawTab) as V8Tab | '';
     if (tabParam && ['feed', 'people', 'deals', 'me'].includes(tabParam)) {
       setTab(tabParam);
+    } else if (/^#\/?(people|me|feed)$/i.test(window.location.hash)) {
+      // 8 Dec QA: a shared link ending #people / #/people / #me / #feed opens that tab
+      setTab(window.location.hash.replace(/^#\/?/, '').toLowerCase() as V8Tab);
+      try { history.replaceState(history.state, '', window.location.pathname + window.location.search); } catch { /* ignore */ }
+    } else if (/^#\/?soi$/i.test(window.location.hash) && rv7On()) {
+      window.dispatchEvent(new CustomEvent('kr8:soi', { detail: 'qs' }));   // same door the in-app Soi links use
+      try { history.replaceState(history.state, '', window.location.pathname + window.location.search); } catch { /* ignore */ }
     } else if (/^#(deals|treasure)$/i.test(window.location.hash)) {
       setTab('deals');
       try { history.replaceState(history.state, '', window.location.pathname + window.location.search); } catch { /* ignore */ }
