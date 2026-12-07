@@ -3993,6 +3993,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, v5Uid, !!v5Card?.photo]);
+  // 8 Dec QA (demo builds only): ?demo_state=inapp opens the sign-in sheet (with "Trouble signing in?"), ?demo_state=camdenied opens the face check with the camera refused
+  useEffect(() => {
+    if (import.meta.env.VITE_RV_DEMO !== '1') return undefined;
+    let st = ''; try { st = new URLSearchParams(location.search).get('demo_state') || ''; } catch { /* ignore */ }
+    if (st !== 'inapp' && st !== 'camdenied') return undefined;
+    const t = window.setTimeout(() => { if (st === 'inapp') setSheet('signin'); else { setVerifyMode('me'); setSheet('verify'); } }, 3000);
+    return () => clearTimeout(t);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // 0138: the traveller-check ding opens /app/?tab=me&open=traveller → the card screen with the traveller page on top
   const [travDeep, setTravDeep] = useState(false);
   useEffect(() => {

@@ -40,4 +40,6 @@ if (isApply) {
   // 7 Dec: the founder-only roam Hide (⋯ on every post). Loads for everyone as a tiny chunk; turns on only when the server says founder/admin.
   void import('../v8/founderHide').then((m) => m.installFounderHide()).catch(() => undefined)
 }
-;(window as unknown as { __KR8_BOOTED__?: boolean }).__KR8_BOOTED__ = true   // T-398 boot watchdog
+;(window as unknown as { __KR8_BOOTED__?: boolean; __kringBooted?: boolean }).__KR8_BOOTED__ = true   // T-398 boot watchdog
+;(window as unknown as { __kringBooted?: boolean }).__kringBooted = true
+try { document.getElementById('kbRetryCard')?.remove() } catch { /* ignore */ }   // the app mounted: the retry card goes for good

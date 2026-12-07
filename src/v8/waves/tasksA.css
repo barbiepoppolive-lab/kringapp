@@ -24,10 +24,10 @@
 .v8-app-root .ta-gr { font-size: .8125rem; font-weight: 700; color: rgba(255,255,255,.7); }
 .v8-app-root .ta-chev { width: 10px; height: 10px; flex: none; border-right: 2px solid rgba(255,255,255,.6); border-bottom: 2px solid rgba(255,255,255,.6); transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s ease; }
 .v8-app-root .ta-g.open .ta-chev { transform: rotate(-135deg) translate(-2px, -2px); }
-.v8-app-root .ta-gb { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .26s cubic-bezier(.22,1,.36,1); }
+.v8-app-root .ta-gb { display: grid; grid-template-rows: 0fr; }
 .v8-app-root .ta-g.open .ta-gb { grid-template-rows: 1fr; }
 .v8-app-root .ta-g { contain: paint; }
-.v8-app-root .ta-gi { overflow: hidden; min-height: 0; padding: 0 8px; contain: layout style; opacity: 0; transform: translateY(-6px); transition: opacity .22s ease, transform .26s cubic-bezier(.22,1,.36,1); }
+.v8-app-root .ta-gi { overflow: hidden; min-height: 0; padding: 0 8px; contain: layout style; opacity: 0; transform: translateY(-6px); transition: opacity .15s ease, transform .15s ease-out; }
 .v8-app-root .ta-g.open .ta-gi { opacity: 1; transform: none; }
 .v8-app-root .ta-g.open .ta-gi { padding-bottom: 8px; }
 .v8-app-root .ta-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 8px; border: 0; border-radius: 14px; background: none; color: #fff; cursor: pointer; font: inherit; text-align: left; }

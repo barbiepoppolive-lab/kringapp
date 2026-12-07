@@ -33,7 +33,8 @@ export function rvDemoInstall(): void {
   }
   if (dstate === 'sendline') {
     try { localStorage.removeItem('kr8_wf_win'); } catch { /* */ }
-    window.setTimeout(() => { try { window.dispatchEvent(new CustomEvent('kr8-win', { detail: { kind: 'ring', n: 3 } })); } catch { /* */ } }, 6000);
+    // keeps trying every 2 s (up to 40 s) until the strip is on screen, so a slow start or an open sheet cannot swallow it
+    let tries = 0; const iv = window.setInterval(() => { tries++; if (document.getElementById('winShare') || tries > 20) { window.clearInterval(iv); return; } try { localStorage.removeItem('kr8_wf_win'); window.dispatchEvent(new CustomEvent('kr8-win', { detail: { kind: 'ring', n: 3 } })); } catch { /* */ } }, 2000);
   }
   const S = who === 'member' ? session(UIDM, 'google', 'Fah') : who === 'visitor' ? session(UIDV, 'line', 'Lena') : null;
   try {
