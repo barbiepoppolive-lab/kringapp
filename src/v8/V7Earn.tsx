@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { paidPrizes, type V3Rules } from './revamp7';
 import { rv7Tx } from './rv7Strings';
 import { RingsMark } from './IconRail';
+import { ParrotAv, type Parrot } from './V5Help';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 /** m319: the Sunday payout pays the prize balance in steps of this many baht (kr8_rings_config rv_cashout_step) */
@@ -47,9 +48,8 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
           <li>{t('tkPzDay', r.race.top_thb.map(baht).join(' · '))}</li>
           <li className="dim">{t('tkPzDay10')}</li>
           <li className="pay" id="tkPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</li>
-          <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`, r.seat_min_rings || 50, mf)}</li>
+          <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`)}</li>
           <li className="dim">{t('tkH1', r.seat_min_rings || 50, mf, r.rv5.active_days || 3)}</li>
-          <li className="dim">{t('tkActLine', r.rv5.active_days || 3)}</li>
           <li>{t('tkPzNew', r.rising.slots, baht(r.rising.thb), r.rising.rings)}</li>
         </ul>
       ) : null}
@@ -57,26 +57,75 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
   );
 }
 
-/** How to win: three big picture cards (one line each) + one example */
-export function HowCards(props: { lang: string; rules: V3Rules }) {
+/** round 21 (founder): open · heart · join as tiny parrot scenes (Mango peeking 👀 · Kaew with 💗 · both celebrating 🎉) */
+export function ParrotPts(props: { lang: string; rules: V3Rules; onShare?: () => void; compact?: boolean }) {
+  const t = rv7Tx(props.lang); const v = props.rules.rv5;
+  const rows: [React.ReactNode, string, number, string][] = [
+    [<><ParrotAv p="mango" size={30} /><i className="pp7-e">👀</i></>, t('bdP1'), v.view, 'open'],
+    [<><ParrotAv p="kaew" size={30} /><i className="pp7-e">💗</i></>, t('bdP2'), v.vheart, 'heart'],
+    [<><ParrotAv p="mango" size={26} /><ParrotAv p="kaew" size={26} /><i className="pp7-e">🎉</i></>, t('bdP3'), v.friend, 'join'],
+  ];
+  if (props.compact) return (
+    <span className="pp7-row" id="tkPtsScenes">{rows.map(([av, , n, k]) => <span key={k} className="pp7-c" data-k={k}><span className="pp7-av">{av}</span><b>+{n}</b></span>)}</span>
+  );
+  return (
+    <div className="pp7" id="bv7PtsScenes">
+      {rows.map(([av, l, n, k]) => (
+        <div key={k} className="pp7-l" data-k={k}><span className="pp7-av">{av}</span><span className="pp7-t">{l}</span><b>+{n}</b>
+          {props.onShare ? <button type="button" className="rb7-hs" onClick={props.onShare}>{t('share')}</button> : null}</div>
+      ))}
+    </div>
+  );
+}
+
+type HowK = 'q' | 'e' | 'w';
+/** round 21 (founder): each How to win card opens a short parrot sheet — Mango for numbers, Kaew for the friendly part,
+ *  one tiny example, one button to the matching action. Every number comes from the rules config. */
+export function HowSheet(props: { lang: string; rules: V3Rules; k: HowK; onClose: () => void; onShare: () => void; onToday: () => void }) {
   const t = rv7Tx(props.lang); const r = props.rules; const v = r.rv5; const wp = paidPrizes(r.weekly_prizes);
+  const step = PAY_STEP; const saved = (r.cashout_min_thb || 100) + Math.round(step * 0.6);
+  const paidNow = Math.floor(saved / step) * step;
+  const B = (p: Parrot, txt: string, ex?: boolean) => (
+    <div className={`hs7-b${ex ? ' ex' : ''}`} data-parrot={p}>{ex ? null : <ParrotAv p={p} size={34} />}<span lang={props.lang}>{txt}</span></div>
+  );
+  const body: Record<HowK, [string, React.ReactNode, string, () => void]> = {
+    q: [t('shQT'), <>{B('mango', t('shQ1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3))}{B('kaew', t('shQ2', v.active_days || 3))}{B('kaew', t('shQEx'), true)}</>, t('shQBtn'), props.onShare],
+    e: [t('shET'), <>{B('mango', t('shE1', v.view))}{B('kaew', t('shE2', v.vheart))}<div className="hs7-b both" data-parrot="both"><ParrotAv p="mango" size={30} /><ParrotAv p="kaew" size={30} /><span lang={props.lang}>{t('shE3', v.friend)}</span></div>{B('mango', t('shEEx', 12 * v.view + 3 * v.vheart), true)}</>, t('shEBtn'), props.onShare],
+    w: [t('shWT'), <>{B('mango', t('shW1', r.race.top_thb.map(baht).join(' · ')))}{B('mango', t('shW2', wp.length, `${baht(wp[0] || 0)} → ${baht(wp[wp.length - 1] || 0)}`))}{B('kaew', t('shW3', baht(step)))}{B('kaew', t('shWEx', baht(saved), baht(paidNow), baht(saved - paidNow)), true)}</>, t('shWBtn'), props.onToday],
+  };
+  const [title, bubbles, btn, go] = body[props.k];
+  return (
+    <div className="hs7-scrim" id="howSheet" data-k={props.k} onClick={props.onClose}>
+      <div className="hs7" role="dialog" aria-label={title} lang={props.lang} onClick={(e) => e.stopPropagation()}>
+        <span className="hs7-grab" />
+        <h3>{title}</h3>
+        <div className="hs7-bs">{bubbles}</div>
+        <button type="button" className="hs7-go" id="howSheetGo" onClick={() => { props.onClose(); go(); }}>{btn}</button>
+      </div>
+    </div>
+  );
+}
+
+/** How to win: three big picture cards (one line each); round 21: each card opens its parrot sheet */
+export function HowCards(props: { lang: string; rules: V3Rules; onShare?: () => void; onToday?: () => void }) {
+  const t = rv7Tx(props.lang); const r = props.rules; const v = r.rv5; const wp = paidPrizes(r.weekly_prizes);
+  const [open, setOpen] = useState<HowK | null>(null);
   const day = r.race.top_thb.length ? `${baht(r.race.top_thb[0])}/${r.race.top_thb.slice(1).map((x) => Math.round(x)).join('/')}` : '';
   const week = `${baht(wp[0] || 0)}→${baht(wp[wp.length - 1] || 0)}`;
-  const cards: [string, React.ReactNode, string][] = [
-    ['1', <RingsMark key="r" />, t('tkH1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3)],
-    ['2', IcPeople, t('tkH2', v.view, v.vheart, v.friend)],
-    ['3', IcWin, t('tkH3', day, week)],
+  const cards: [HowK, string, React.ReactNode, React.ReactNode][] = [
+    ['q', '1', <RingsMark key="r" />, <b>{t('tkH1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3)}</b>],
+    ['e', '2', IcPeople, <><b>{t('shET')}</b><ParrotPts lang={props.lang} rules={r} compact /></>],
+    ['w', '3', IcWin, <b>{t('tkH3', day, week)}</b>],
   ];
-  const opened = 12, hearted = 3;
   return (
     <>
       <div className="tk7-how" id="tkHow">
-        {cards.map(([n, ic, line]) => (
-          <div key={n} className={`tk7-hc c${n}`}><i className="tk7-hi">{ic}</i><span className="tk7-hn">{n}</span>
-            <span className="tk7-hl"><b>{line}</b>{n === '3' ? <small id="tkHowPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</small> : null}</span></div>
+        {cards.map(([k, n, ic, line]) => (
+          <button type="button" key={n} className={`tk7-hc c${n}`} data-k={k} onClick={() => setOpen(k)}><i className="tk7-hi">{ic}</i><span className="tk7-hn">{n}</span>
+            <span className="tk7-hl">{line}</span><svg className="tk7-hgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
         ))}
       </div>
-      <p className="tk7-ex" id="tkExample">{t('tkEx', opened, hearted, opened * v.view + hearted * v.vheart, baht(r.race.top_thb[1] || 0), r.seat_min_rings || 50, hearted * v.vheart, v.vheart)}</p>
+      {open ? <HowSheet lang={props.lang} rules={r} k={open} onClose={() => setOpen(null)} onShare={props.onShare || (() => undefined)} onToday={props.onToday || (() => undefined)} /> : null}
     </>
   );
 }

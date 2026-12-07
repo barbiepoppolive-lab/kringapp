@@ -45,12 +45,12 @@ describe('round 12: Rings back, no "prize ticket" term', () => {
     expect(keys.filter((k) => /\b(views?|visitors?|outside|bonus|tickets?)\b|unlock prizes|give no Rings|don’t earn/i.test(RV7_EN[k]))).toEqual([]);
     for (const d of [RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO]) expect(keys.filter((k) => /ตั๋ว|ลุ้น|票|टिकट|チケット|티켓/.test(d[k]))).toEqual([]);
     const t = rv7Tx('en');
-    expect(t('tkBar', 33, 50)).toBe('33 Rings this week · 50 to qualify');
-    expect(t('tkFull', 62)).toBe('62 Rings ✓ qualified · keep going');
-    expect(t('tkH1', 50, 4, 3)).toBe('Qualify: 50 Rings + 4 friends active 3 days');
+    expect(t('tkBar', 33, 50)).toBe('33/50 this week');   // round 21: the Rings icon sits next to it
+    expect(t('tkFull', 62)).toBe('62 ✓ this week');
+    expect(t('tkH1', 50, 4, 3)).toBe('Qualify: 50 Rings + 4 friends · 3 task days');
     expect(t('bdToday')).toBe('Daily'); expect(rv7Tx('th')('bdToday')).toBe('รายวัน');
     expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most points wins ฿60 · ฿30 · ฿20');
-    expect(rv7Tx('th')('tkBar', 33, 50)).toContain('ริง');
+    expect(rv7Tx('th')('tkBar', 33, 50)).toContain('33/50');
     const r = mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5;
     expect(t('tkLine', r.view, r.vheart, r.friend)).toBe('Friend opens your link = 1 point · hearts it = 2 · joins Kring = 25');
   });
@@ -131,7 +131,7 @@ describe('round 17: weekly gate 50 Rings + 4 friends (m320), prize ranges end at
     expect(paidPrizes([1200, 550, 400, 300, 200, 150, 100, 100, 0, 0]).slice(-1)[0]).toBe(100);
     expect(mergeRules(null).rv5.min_friends).toBe(4);
     const { rv7Tx } = await import('./rv7Strings');
-    expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100', 50, 4)).toBe('This week: most points wins ฿1,200 → ฿100 · qualify with 50+ Rings + 4 active friends');
+    expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most points wins ฿1,200 → ฿100');
     expect(rv7Tx('en')('tkNeedF', 2)).toBe('needs 2 more active friends');
     const sql = readFileSync('supabase/migrations/m320_week_friends_gate.sql', 'utf8');
     expect(sql).toContain("('rv_week_min_friends', 4,");
@@ -152,8 +152,7 @@ describe('round 19: in-app FAQ answers match the live rules', () => {
     const en = faqAnswer(f, false, { prize_1: 1200, prize_2: 550, prize_3: 400, prize_4: 300, prize_5: 200, prize_6: 150, prize_7: 100, prize_8: 100, prize_9: 0, prize_10: 0, min_rings_for_paid_seat: 50 });
     expect(en).toContain('most points wins ฿60 / ฿30 / ฿20');
     expect(en).toContain('฿1,200 → ฿100');
-    expect(en).toContain('50+ Rings and 4 active friends');
-    expect(en).toContain('use Kring on 3 days');
+    expect(en).toContain('50+ Rings and 4 friends who complete their daily tasks on 3 days that week');
     expect(en).toContain('from ฿100, in ฿50 steps');
     const r = { ...HELP_FAQS[0], id: 'rings_what', aEn: RV7_FAQ.rings_what.aEn, aTh: RV7_FAQ.rings_what.aTh };
     const t = faqAnswer(r, false, { rv_post_photo: 2, rv_daily_set: 3 });
@@ -163,10 +162,10 @@ describe('round 19: in-app FAQ answers match the live rules', () => {
 
 describe('round 20: a friend counts once active (joined + face check + Kring on 3 days)', () => {
   it('six languages carry the active-friends lines; Thai reads naturally', () => {
-    expect(rv7Tx('en')('tkActLine', 3)).toBe('A friend counts when they join and use Kring on 3 days');
-    expect(rv7Tx('th')('tkActLine', 3)).toBe('เพื่อนจะนับเมื่อสมัครและใช้กริ๊ง 3 วัน');
-    expect(rv7Tx('en')('tkFrSub', 3)).toBe('friends count after 3 days on Kring');
-    expect(rv7Tx('en')('tkOnWay', 2)).toBe('2 friends on their way');
+    expect(rv7Tx('en')('tkActLine', 3)).toBe('A friend counts after 3 task days this week');
+    expect(rv7Tx('th')('tkActLine', 3)).toBe('เพื่อนจะนับเมื่อทำภารกิจรายวันครบ 3 วันในสัปดาห์นี้');
+    expect(rv7Tx('en')('tkFrSub', 3)).toBe('friends count after 3 task days');
+    expect(rv7Tx('en')('tkOnWay', 2)).toBe('2 on their way');
     expect(rv7Tx('en')('tkNeedRF', 5, 2)).toBe('needs 5 more Rings · 2 more active friends');
     for (const l of ['zh', 'hi', 'ja', 'ko'] as const) {
       expect(rv7Tx(l)('tkActLine', 3)).toContain('3');
@@ -180,5 +179,26 @@ describe('round 20: a friend counts once active (joined + face check + Kring on 
     expect(m).toContain("'friends_pending'");
     const u = readFileSync('supabase/migrations/m321_active_friends_UNDO.sql', 'utf8');
     expect(u).toMatch(/drop function if exists public\.kr8_friend_active_at/);
+  });
+});
+
+describe('round 21: less text, parrot sheets, the daily list, task-day friends (m322)', () => {
+  it('This week line is the prize range only; the gate is icons; six-language sheet strings', () => {
+    expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most points wins ฿1,200 → ฿100');
+    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('ผ่านเกณฑ์: 50 ริง + เพื่อน 4 คน · ภารกิจ 3 วัน');
+    expect(rv7Tx('th')('shQ1', 50, 4, 3)).toContain('ครับ');
+    expect(rv7Tx('th')('shQ2', 3)).toContain('ค่ะ');
+    expect(rv7Tx('en')('shWEx', '฿130', '฿100', '฿30')).toBe('฿130 saved → ฿100 code now · ฿30 stays saved');
+    for (const l of ['en', 'th', 'zh', 'hi', 'ja', 'ko'] as const) for (const k of ['shQT', 'shET', 'shWT', 'shQBtn', 'shEBtn', 'shWBtn', 'tkPtsS'] as const) expect(rv7Tx(l)(k)).toBeTruthy();
+  });
+  it('m322: Daily set task days inside one week, no spill-over; the daily list shows everyone active', () => {
+    const m = readFileSync('supabase/migrations/m322_round21.sql', 'utf8');
+    expect(m).toMatch(/reason = 'daily_set'/);
+    expect(m).toMatch(/between public\.kr8_bkk_day\(p_w0\) and public\.kr8_bkk_day\(p_w0\) \+ 6/);
+    expect(m).toContain('coalesce(rt.n, 0) desc');
+    expect(m).toContain("'rt', coalesce(r.rt, 0)");
+    const u = readFileSync('supabase/migrations/m322_round21_UNDO.sql', 'utf8');
+    expect(u).toMatch(/drop function if exists public\.kr8_friend_active_in/);
+    expect(u).toContain('r.rk <= 10');
   });
 });

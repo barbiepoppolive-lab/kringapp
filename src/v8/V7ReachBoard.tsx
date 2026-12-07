@@ -8,10 +8,13 @@
  */
 import { RingsMark } from './IconRail';
 import { rv7Tx } from './rv7Strings';
-import { IcPeople } from './V7Earn';
+import { IcPeople, ParrotPts } from './V7Earn';
+import type { V3Rules } from './revamp7';
 
 /** wr = their Rings this week (null when unknown) */
-export interface ReachRow { id: string; rank: number; name: string; photo: string | null; people: number; thb: number; rings: number; me: boolean; move?: number | null; isNew?: boolean; wr?: number | null; needs?: boolean; needText?: string | null }
+export interface ReachRow { id: string; rank: number; name: string; photo: string | null; people: number; thb: number; rings: number; me: boolean; move?: number | null; isNew?: boolean; wr?: number | null; needs?: boolean; needText?: string | null;
+  /** round 21: weekly gate progress while NOT qualified (Rings r/rn · friends f/fn), shown as icons only; rt = Rings today (Daily) */
+  q?: { r: number; rn: number; f: number; fn: number } | null; rt?: number | null }
 
 const Crown = () => (
   <svg className="rb7-crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 22l3-15 9 8 5-12 5 12 9-8 3 15z" /><circle cx="6" cy="6" r="2.6" /><circle cx="20" cy="2.8" r="2.6" /><circle cx="34" cy="6" r="2.6" /></svg>
@@ -28,17 +31,20 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   /** hotfix A (6 Dec, live): fewer than 3 on the board → an empty podium with the prizes, how to get points, last week's real winners */
   /** round 17: my friends joined this week (pinned row) · fillUnder = fewer than the paid ranks: how to get points + last week under the list */
   myFriends?: { have: number; need: number } | null; fillUnder?: boolean;
-  seatThb?: number[]; pts?: { view: number; vheart: number; friend: number }; lastWin?: { id: string; name: string; photo: string | null; thb: number }[] | null }) {
+  seatThb?: number[]; pts?: { view: number; vheart: number; friend: number }; lastWin?: { id: string; name: string; photo: string | null; thb: number }[] | null;
+  /** round 21: the parrot scenes for How to get points */
+  rules?: V3Rules }) {
   const t = rv7Tx(props.lang);
-  const { rows, paid, need } = props;
+  const { rows, paid } = props;
   const at = (r: number) => rows.find((x) => x.rank === r);
   // round 14: a prize amount shows only for members at the weekly gate; under it a muted "needs 50 Rings"
   const prizeOf = (x: ReachRow) => (x.thb > 0 && !x.needs ? baht(x.thb) : null);
-  const needs = (x: ReachRow) => (x.needs ? <em className="rb7-rs">{x.needText || t('tkNeeds', need)}</em> : null);
-  const stats = (x: ReachRow) => (
-    <span className="rb7-st"><i className="rb7-sp">{IcPeople}<b>{x.people}</b></i>
-      {typeof x.wr === 'number' ? <i className={`rb7-sr${x.wr >= need ? ' ok' : ''}`}><RingsMark /><b>{x.wr}</b></i> : null}</span>
-  );
+  // round 21 (founder: less text): icons + numbers only. Not qualified: "◎ 42/50 · 👥 1/4"; qualified: ✓ + the prize; Daily: ◎ Rings today
+  const qLine = (x: ReachRow, cls = '') => (x.q ? (
+    <span className={`rb7-q${cls}`}><i className={x.q.r >= x.q.rn ? 'ok' : ''}><RingsMark />{x.q.r}/{x.q.rn}</i><i className={x.q.f >= x.q.fn ? 'ok' : ''}>{IcPeople}{x.q.f}/{x.q.fn}</i></span>
+  ) : typeof x.rt === 'number' && x.rt > 0 ? <span className={`rb7-q${cls}`}><i><RingsMark />{x.rt}</i></span> : null);
+  const needs = (x: ReachRow) => qLine(x, ' pod');
+  const stats = (x: ReachRow) => <b className="rb7-big">{x.people}<small>{t('tkPtsS')}</small></b>;
   const badges = (x: ReachRow) => (
     <>{x.move && x.move > 0 ? <i className="rb7-b up">▲{x.move}</i> : null}{x.isNew ? <i className="rb7-b nw">{t('bdNew')}</i> : null}</>
   );
@@ -49,29 +55,24 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
         <button type="button" className="rb7-av" onClick={() => props.onPerson(x.id)} aria-label={x.name}
           style={x.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()}</button>
         <span className="rb7-mid">
-          <span className="rb7-nm"><b>{x.me ? t('you') : x.name}</b>{stats(x)}{badges(x)}</span>
-          {x.needs ? <small className="rb7-need">{x.needText || t('tkNeeds', need)}</small> : null}
+          <span className="rb7-nm"><b>{x.me ? t('you') : x.name}</b>{badges(x)}</span>
+          {qLine(x)}
         </span>
         <span className="rb7-end">
-          {prizeOf(x) ? <em className="thb">{prizeOf(x)}</em> : x.needs ? null : x.rings > 0 && x.rank <= 10 ? <em className="rb7-rs">{t('tkRingsN', x.rings)}</em> : null}
+          <b className="rb7-pt">{x.people}<small>{t('tkPtsS')}</small></b>
+          {prizeOf(x) ? <em className="thb">{x.q === null ? '✓ ' : ''}{prizeOf(x)}</em> : x.needs ? null : x.rings > 0 && x.rank <= 10 ? <em className="rb7-rs">{t('tkRingsN', x.rings)}</em> : null}
         </span>
       </div>
     );
   };
   const mr = props.myRings;
   const Sil = () => <svg className="rb7-sil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7" /><path d="M7 36c1.5-7.5 6.8-11 13-11s11.5 3.5 13 11z" /></svg>;
-  const pt = props.pts || { view: 1, vheart: 2, friend: 25 };
   const fewRows = !props.loading && rows.length < 3;
   const howLast = (
     <>
       <div className="rb7-how" id="bv7HowPts">
         <h4>{t('bdHowPts')}</h4>
-        {([[t('bdP1'), pt.view, 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1'],
-          [t('bdP2'), pt.vheart, 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z'],
-          [t('bdP3'), pt.friend, 'M9 11.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6']] as [string, number, string][]).map(([l, n, d]) => (
-          <div key={l} className="rb7-hr"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg></i><span>{l}</span><b>+{n}</b>
-            <button type="button" className="rb7-hs" onClick={props.onShare}><ShareIc />{t('share')}</button></div>
-        ))}
+        {props.rules ? <ParrotPts lang={props.lang} rules={props.rules} onShare={props.onShare} /> : null}
       </div>
       {props.lastWin && props.lastWin.length ? (
         <div className="rb7-last" id="bv7LastWeek">
@@ -98,7 +99,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
             ) : <span className="rb7-ph sil"><Sil /><i>{r}</i></span>}
             <b className="rb7-pn">{x ? (x.me ? t('you') : x.name) : r === 1 ? t('bdYourSpot') : '—'}</b>
             {x ? stats(x) : null}
-            {x && x.needs ? needs(x) : thb ? <em className="rb7-pz">{baht(thb)}</em> : null}
+            {x && x.needs ? needs(x) : x && prizeOf(x) ? <em className="rb7-pz">{prizeOf(x)}</em> : thb ? <em className="rb7-pz">{baht(thb)}</em> : null}
           </div>
         ); })}
       </div>
@@ -117,7 +118,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
                   style={x?.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x && !x.photo ? (x.name || '?').charAt(0).toUpperCase() : ''}<i>{r}</i></button>
                 <b className="rb7-pn">{x ? (x.me ? t('you') : x.name) : '—'}</b>
                 {x ? stats(x) : null}
-                {x && prizeOf(x) ? <em className="rb7-pz">{prizeOf(x)}</em> : x ? needs(x) : null}
+                {x && prizeOf(x) ? <em className="rb7-pz">{x.q === null ? '✓ ' : ''}{prizeOf(x)}</em> : x ? needs(x) : null}
                 {x ? <span className="rb7-pb">{badges(x)}</span> : null}
               </div>
             ); })}
@@ -135,9 +136,10 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
           <div className="rb7-you">
             <span className="rb7-yr">#{props.me.rank}</span>
             <span className="rb7-av sm" style={props.me.photo ? { backgroundImage: `url('${props.me.photo}')` } : undefined} />
-            <span className="rb7-yt"><b className="rb7-ys">{t('you')} · <i className="rb7-sp">{IcPeople}{props.me.people}</i>
+            <span className="rb7-yt"><b className="rb7-ys">{t('you')}
               {mr ? <> · <i className={`rb7-sr${mr.full ? ' ok' : ''}`}><RingsMark />{mr.full ? mr.have : `${mr.have}/${mr.need}`}</i></> : null}
-              {props.myFriends ? <> · <i className={`rb7-sf${props.myFriends.have >= props.myFriends.need ? ' ok' : ''}`}>{t('tkFr', props.myFriends.have, props.myFriends.need)}</i></> : null}</b></span>
+              {props.myFriends ? <> · <i className={`rb7-sf${props.myFriends.have >= props.myFriends.need ? ' ok' : ''}`}>{IcPeople}{props.myFriends.have}/{props.myFriends.need}</i></> : null}</b></span>
+            <b className="rb7-pt">{props.me.people}<small>{t('tkPtsS')}</small></b>
           </div>
         ) : null}
         <button type="button" className="rb7-share" id="bv7ShareBring" onClick={props.onShare}><ShareIc />{t('bdShare')}</button>

@@ -46,7 +46,7 @@ export interface SoiQ { id: string; author: SoiAuthor; body: string; details: st
 export interface DailySet { on: boolean; day: string; flip: boolean; vote: boolean; hearts: number; hearts_goal: number; done: boolean; paid: boolean; rings: number; posted_today: boolean;
   streak: { days: number; today_counts: boolean; next_at: number; next_rings: number; dots: { day: string; on: boolean }[] } }
 export interface RaceMember { id: string; name: string; photo: string | null }
-export interface RaceRow { rank: number; member: RaceMember; points: number; member_hearts: number; visitor_hearts: number; rings: number; thb: number; me: boolean }
+export interface RaceRow { rank: number; member: RaceMember; points: number; member_hearts: number; visitor_hearts: number; rings: number; thb: number; me: boolean; rt?: number }
 export interface RaceToday { on: boolean; day: string; closes_at: string; final: boolean; rows: RaceRow[]; climber: { member: RaceMember; points: number; rings: number } | null;
   me: { rank: number; points: number; next_rank: number | null; to_next: number | null; rings: number; thb: number } | null }
 export interface SavedBalance { balance_thb: number; cashout_min_thb: number; can_cash_out: boolean; step_thb?: number; auto?: boolean; next_pay_thb?: number; history: { at: string; kind: string; day?: string; rank?: number; thb: number; prize_id?: string; status?: string }[] }
