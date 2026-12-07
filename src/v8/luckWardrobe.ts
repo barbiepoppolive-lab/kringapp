@@ -109,6 +109,17 @@ type Anim = 'fly_in' | 'fly_cycle' | 'land' | 'idle_turn' | 'idle_look';
 const SHEET: Record<Anim, { n: number; w: number; h: number }> = {
   fly_in: { n: 18, w: 136, h: 136 }, fly_cycle: { n: 27, w: 136, h: 136 }, land: { n: 17, w: 136, h: 136 }, idle_turn: { n: 60, w: 80, h: 104 }, idle_look: { n: 60, w: 80, h: 104 },
 };
+/** sprite sheets that have finished loading: a bird (and its speech bubble) only shows once its strip is there */
+const LOADED = new Set<string>();
+const spriteUrl = (base: string, b: string, a: string) => `${base}luck/${b}_${a}.webp`;
+export function preloadLuck(base: string, ms = 4000): Promise<void> {
+  const urls: string[] = [];
+  (['kaew', 'mango'] as const).forEach((b) => (Object.keys(SHEET) as Anim[]).forEach((a) => urls.push(spriteUrl(base, b, a))));
+  const first = urls.filter((u) => /_(fly_in|idle_turn)\.webp$/.test(u));
+  const load = (u: string) => new Promise<void>((res) => { if (LOADED.has(u)) { res(); return; } const im = new Image(); im.onload = () => { LOADED.add(u); res(); }; im.onerror = () => res(); im.src = u; });
+  urls.filter((u) => !first.includes(u)).forEach((u) => { void load(u); });
+  return Promise.race([Promise.all(first.map(load)).then(() => undefined), new Promise<void>((r) => setTimeout(r, ms))]);
+}
 const PERCH = { kaew: [154, 15], mango: [46, 15] } as const;
 type Bird = 'kaew' | 'mango';
 const SPEC = { kaew: { fromX: 1, t0: .45, tl: 1.25, flyFlip: true, idleFlip: false }, mango: { fromX: -1, t0: .8, tl: 1.6, flyFlip: false, idleFlip: true } };
@@ -149,12 +160,12 @@ export class LuckStage {
     const tg = E('g', {}, fx.s); const TX = 122, TY = 96;
     E('path', { d: `M100 14 Q${(100 + TX) / 2 - 6} ${(14 + TY) / 2 + 10} ${TX} ${TY}`, fill: 'none', stroke: '#e6d6a8', 'stroke-width': 1.3 }, tg);
     this.tagFlip = E('g', { transform: `translate(${TX} ${TY})` }, tg);
-    const w = this.o.th ? 60 : 52, h = 36; this.tagBody = E('g', {}, this.tagFlip);
+    const w = this.o.th ? 76 : 64, h = 40; this.tagBody = E('g', {}, this.tagFlip);
     E('path', { d: `M${-w / 2 + 8} 1 L${w / 2 - 8} 1 L${w / 2} 9 L${w / 2} ${h - 5} Q${w / 2} ${h} ${w / 2 - 5} ${h} L${-w / 2 + 5} ${h} Q${-w / 2} ${h} ${-w / 2} ${h - 5} L${-w / 2} 9Z`, fill: '#000', opacity: .4, transform: 'translate(2 4)' }, this.tagBody);
     E('path', { d: `M${-w / 2 + 8} 0 L${w / 2 - 8} 0 L${w / 2} 8 L${w / 2} ${h - 5} Q${w / 2} ${h} ${w / 2 - 5} ${h} L${-w / 2 + 5} ${h} Q${-w / 2} ${h} ${-w / 2} ${h - 5} L${-w / 2} 8Z`, fill: '#f3ead6' }, this.tagBody);
     E('circle', { cx: 0, cy: 5, r: 2.2, fill: '#0b0b14', opacity: .55 }, this.tagBody);
     const tx = (y: number, s: number, wt: number, op: number) => { const t = E('text', { x: 0, y, 'text-anchor': 'middle', fill: '#14122b', 'fill-opacity': op, 'font-family': "Inter,'Noto Sans Thai',sans-serif", 'font-size': s, 'font-weight': wt }, this.tagBody) as SVGTextElement; return t; };
-    this.tagT = [tx(22, 12.5, 800, 1), tx(32, 8.5, 600, .6)];
+    this.tagT = [tx(22, 13, 800, 1), tx(35, 11, 700, .75)];
     this.tagT[0].textContent = '?'; this.tagT[1].textContent = this.o.th ? 'เลือกเป้าหมาย' : 'Pick a goal';
     const star = (s: number) => `M0 ${-9 * s} C1 ${-2 * s} 2 ${-1 * s} ${9 * s} 0 C2 ${1 * s} 1 ${2 * s} 0 ${9 * s} C-1 ${2 * s} -2 ${1 * s} ${-9 * s} 0 C-2 ${-1 * s} -1 ${-2 * s} 0 ${-9 * s}Z`;
     [[44, 70, 1], [160, 64, .8], [120, 150, 1.1], [70, 170, .7], [148, 110, .9], [96, 60, .8]].forEach((p) => { const s = E('path', { d: star(p[2]), fill: '#fff6dc', opacity: 0 }, fx.s); (s as unknown as { _p: number[] })._p = p; this.sparks.push(s); });
@@ -179,6 +190,14 @@ export class LuckStage {
   }
   reveal(info: RevealInfo) {
     this.info = info; this.makeDye(info.hex); this.tr = this.now(); this.resetAt = null; this.doneSent = false;
+    const dy = this.dye;
+    if (dy && !this.o.reduced) {
+      dy.style.willChange = 'clip-path, opacity'; dy.style.clipPath = 'inset(0 0 100% 0)';
+      try {
+        const an = dy.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 -2% 0)' }], { duration: T_DD * 1000, delay: T_DYE0 * 1000, fill: 'both', easing: 'cubic-bezier(.45,.05,.4,1)' });
+        an.onfinish = () => { dy.style.willChange = ''; dy.style.clipPath = 'none'; };
+      } catch { dy.style.clipPath = 'none'; dy.style.willChange = ''; }
+    }
     const tr = this.tr; this.kicks.push([tr + .05, 3], [tr + T_END + .4, 5]);
     this.tagT[0].textContent = info.goalLabel; this.tagT[1].textContent = '';   // the goal shows at once; the colour name lands with the dye
     this.bubs = [{ who: 'mango', t0: tr + 1.5, t1: tr + 3.2, text: info.bubbles.m1 }, { who: 'kaew', t0: tr + T_END + .5, t1: tr + T_END + 2.6, text: info.bubbles.k }, { who: 'mango', t0: tr + T_END + 2.7, t1: tr + T_END + 4.8, text: info.bubbles.m2 }];
@@ -201,7 +220,7 @@ export class LuckStage {
 
   private geom(t: number, rt: number) {
     const red = this.o.reduced; const ph = this.resetAt != null ? 1 - sm((t - this.resetAt) / .5) : (this.tr != null ? (red ? sm(rt / .3) : sm((rt - T_SHRINK) / .65)) : 0);
-    const S1 = .86, S2 = .62, P1 = 84, P2 = 84; const lift = red ? 0 : 10 * sm(rt / .4) * (1 - sm((rt - T_DYE0) / .6));
+    const vh = typeof innerHeight === 'number' ? innerHeight : 800; const S1 = vh < 700 ? .66 : vh < 780 ? .76 : .86, S2 = vh < 700 ? .5 : .62, P1 = vh < 700 ? 70 : 84, P2 = P1; const lift = red ? 0 : 10 * sm(rt / .4) * (1 - sm((rt - T_DYE0) / .6));
     const drop = red ? 0 : (1 - outC((t - .1) / .7)) * 70;
     let th = 0; this.kicks.forEach(([t0, A]) => { const u = t - t0; if (u > 0) th += A * Math.exp(-.62 * u) * Math.sin(4.6 * u); });
     th += .35 * Math.sin(t * 1.3) * clamp((t - 1) / 1); if (red) th = 0;
@@ -222,12 +241,11 @@ export class LuckStage {
     let p = 0; let fade = 1;
     if (this.resetAt != null) { p = 1; fade = 1 - sm((t - this.resetAt) / .4); if (fade <= 0 && this.dye) { this.dye.remove(); this.dye = null; this.tr = null; this.resetAt = null; this.kicks = []; } }
     else if (this.tr != null) p = red ? 1 : clamp((rt - T_DYE0) / T_DD);
+    void p;
     if (this.dye) {
-      const q = p * p * (3 - 2 * p) * .6 + p * .4; const cx = 120, cy = 62, rx = 230, ry = 8 + q * 340;
-      const m = p >= 1 ? 'none' : `radial-gradient(${rx}px ${ry}px at ${cx}px ${cy}px,#000 0,#000 68%,transparent 100%)`;
-      this.dye.style.webkitMaskImage = m; this.dye.style.maskImage = m; this.dye.style.opacity = String(red ? (this.tr != null ? 1 : 0) : fade);
-      const rm = `radial-gradient(${rx}px ${ry}px at ${cx}px ${cy}px,transparent 0,transparent 70%,#000 88%,transparent 100%)`;
-      this.rim.style.webkitMaskImage = rm; this.rim.style.maskImage = rm; this.rim.style.opacity = red ? '0' : String(.3 * (p > 0 && p < 1 ? 1 : 0) * fade);
+      // 8 Dec QA (pour at 12 fps): the pour is a clip-path reveal run by the browser (Web Animations), not a mask repainted every frame
+      this.dye.style.opacity = String(red ? (this.tr != null ? 1 : 0) : fade);
+      this.rim.style.opacity = '0';
     }
     // spotlight
     const sp = red || this.tr == null ? 0 : sm(rt / .5) * (1 - sm((rt - (T_END + .2)) / .7)); this.spot.style.opacity = String(sp * (this.resetAt != null ? fade : 1));
@@ -241,17 +259,17 @@ export class LuckStage {
     let face = f < .5 ? 0 : 1; const sx = Math.max(.04, Math.abs(Math.cos(Math.PI * f)));
     if (this.tr != null && this.info && this.resetAt == null) { this.tagT[0].textContent = face ? this.info.goalLabel : (this.resetAt != null ? '?' : this.tagT[0].textContent); }
     if (this.tr != null && this.info && this.resetAt == null) this.tagT[1].textContent = rt > T_END - .1 || red ? this.info.colourName : '';
-    this.tagFlip.setAttribute('transform', `translate(122 ${96 - (red ? 0 : 3 * sm(rt / .4) * (1 - sm((rt - T_DYE0) / .5)))}) rotate(${-g.th * .5 + Math.sin(t * 3.1) * 1.2}) scale(${sx} 1)`);
+    this.tagFlip.setAttribute('transform', `translate(122 ${96 - (red ? 0 : 3 * sm(rt / .4) * (1 - sm((rt - T_DYE0) / .5)))}) rotate(${-g.th * .5 + Math.sin(t * 3.1) * 1.2}) scale(${sx * (1 + .5 * g.ph)} ${1 + .5 * g.ph})`);
     // birds
     (['kaew', 'mango'] as Bird[]).forEach((b) => this.drawBird(b, t, rt, g));
     // bubbles
     this.bubs.forEach((b, i) => { const e = this.bubEls[i]; if (!e) return; const a = clamp((t - b.t0) / .2) * (1 - clamp((t - (b.t1 - .25)) / .25)); e.style.opacity = String(a); if (a <= 0) return;
-      const o = this.birdState(b.who, t, rt, g); if (!o) return; const w = e.offsetWidth, h = e.offsetHeight; const hx = o.x, hy = o.y - 52;
+      const o = this.birdState(b.who, t, rt, g); if (!o) return; if (!LOADED.has(spriteUrl(this.o.base, b.who, o.anim))) { e.style.opacity = '0'; return; } const w = e.offsetWidth, h = e.offsetHeight; const hx = o.x + (o.flip ? -9 : 9), hy = o.y - 58;
       let L = hx - w / 2; L = Math.max(10, Math.min(this.W - 10 - w, L)); const top = Math.max(16, hy - h - 8 + (1 - a) * 6);
       e.style.left = `${L}px`; e.style.top = `${top}px`; (e.lastChild as HTMLElement).style.left = `${hx - L - 5.5}px`; });
     // end of reveal: hand over to the result layout
     if (!this.doneSent && this.tr != null && this.resetAt == null && rt >= (this.o.reduced ? .35 : T_DONE)) { this.doneSent = true; this.o.onPhase('done'); }
-    if (this.tr != null && this.resetAt == null) { const a = this.anchor(132, 132, g); this.o.onTag(a.x, a.y); }
+    if (this.tr != null && this.resetAt == null) { const a = this.anchor(252, 60, g); this.o.onTag(a.x, a.y); }
   }
 
   private birdState(b: Bird, t: number, rt: number, g: { s: number; px: number; py: number; th: number }) {
@@ -277,8 +295,8 @@ export class LuckStage {
   }
   private drawBird(b: Bird, t: number, rt: number, g: { s: number; px: number; py: number; th: number }) {
     const d = this.birds[b]; const o = this.birdState(b, t, rt, g); if (!o) { d.style.display = 'none'; return; }
-    const S = SHEET[o.anim]; d.style.display = 'block';
-    d.style.width = `${o.w}px`; d.style.height = `${o.h}px`; d.style.backgroundImage = `url(${this.o.base}luck/${b}_${o.anim}.webp)`;
+    const S = SHEET[o.anim]; if (!LOADED.has(spriteUrl(this.o.base, b, o.anim))) { d.style.display = 'none'; return; } d.style.display = 'block';
+    d.style.width = `${o.w}px`; d.style.height = `${o.h}px`; d.style.backgroundImage = `url(${spriteUrl(this.o.base, b, o.anim)})`;
     d.style.backgroundSize = `${o.w * S.n}px ${o.h}px`; d.style.backgroundPosition = `${-o.frame * o.w}px 0`;
     d.style.transformOrigin = `${o.ox}px ${o.oy}px`; d.style.transform = `translate(${o.x - o.ox}px,${o.y - o.oy}px) scaleX(${o.flip ? -1 : 1})`; d.style.opacity = String(.55 + .45 * o.pop);
   }

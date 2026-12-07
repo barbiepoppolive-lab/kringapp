@@ -382,7 +382,8 @@ html.rv7 .soi .soi-pin, html.rv7 .soi .soi-tw, html.rv7 .soi .soi-reply { box-sh
 /* no sparkle in the tab bar */
 html.rv7 .dock .tr-spark { display: none; }
 /* gradient only on the one active thing per screen (the rail circle, or the floating eye on Me): other buttons are flat */
-html.rv7 .soi-pill, html.rv7 .soi-btn.send, html.rv7 .at-tw.rv4-q .rva-ans { background: #6d6cff !important; }
+html.rv7 .soi-pill, html.rv7 .at-tw.rv4-q .rva-ans { background: #6d6cff !important; }
+html.rv7 .soi-btn.send { background: #ff4fa3 !important; }   /* 8 Dec QA: the composer Post button is brand pink */
 html.rv7 .bv7 .bv7-pill.thb { background: transparent !important; color: #ff9fd0; padding-left: 0; padding-right: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
 html.rv7 .bv7-ri { background: #e25aa8; }
 html.rv7 .m7-ring { background: #6d6cff; }
@@ -995,8 +996,8 @@ html.rv7 .rb7-you .rb7-ys { display: block; white-space: normal; font-size: 14.5
 /* ───────── Lucky card (8 Dec): shirt, parrots, dye reveal. Black / blue / pink; no borders, no glow. ───────── */
 html.rv7 .lw { position: relative; border-radius: 24px; overflow: hidden; color: #fff; padding: 16px 0 14px; margin: 0 0 4px; background: linear-gradient(180deg, rgba(7, 7, 15, .86), rgba(14, 14, 44, .78) 60%, rgba(22, 20, 62, .82)); font-family: Inter, 'Noto Sans Thai', system-ui, sans-serif; }
 .lw-head { padding: 0 18px; } .lw-head small { display: block; font-weight: 600; font-size: 12.5px; color: rgba(255, 255, 255, .62); margin-bottom: 4px; }
-.lw-hs { display: grid; } .lw-hs h3 { grid-area: 1/1; margin: 0; font: 800 21px/1.18 Inter, 'Noto Sans Thai', system-ui, sans-serif; letter-spacing: -.01em; opacity: 0; transition: opacity .35s; }
-.lw-hs h3.on { opacity: 1; }
+.lw-hs { display: grid; } .lw-hs h3 { grid-area: 1/1; margin: 0; font: 800 21px/1.18 Inter, 'Noto Sans Thai', system-ui, sans-serif; letter-spacing: -.01em; opacity: 0; transition: opacity .14s; }
+.lw-hs h3.on { opacity: 1; transition: opacity .3s .18s; }
 .lw-sw { position: relative; z-index: 2; }
 .lw-stage { position: relative; height: 312px; }
 .lw-spot { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 62% 36% at 50% 44%, rgba(5, 5, 13, 0) 0, rgba(5, 5, 13, 0) 40%, rgba(5, 5, 13, .82) 100%); }
@@ -1011,8 +1012,8 @@ html.rv7 .lw { position: relative; border-radius: 24px; overflow: hidden; color:
 .lw-seal.on { opacity: 1; transform: translate(-50%, 8px) scale(1); }
 .lw-seal .soi-seal { height: 32px !important; padding: 0 11px 0 8px; box-shadow: none; }
 .lw-bot { display: grid; padding: 0 18px; }
-.lw-bot > div { grid-area: 1/1; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; text-align: center; }
-.lw-idle .lw-chips, .lw-busy .lw-busy, .lw-done .lw-res { opacity: 1; visibility: visible; transition: opacity .4s .15s, visibility 0s; }
+.lw-bot > div { grid-area: 1/1; opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s; text-align: center; }
+.lw-idle .lw-chips, .lw-busy .lw-busy, .lw-done .lw-res { opacity: 1; visibility: visible; transition: opacity .3s .18s, visibility 0s .18s; }
 .lw-chiprow { display: flex; flex-wrap: wrap; gap: 9px 8px; justify-content: center; }
 .lw-chip { all: unset; box-sizing: border-box; cursor: pointer; height: 40px; padding: 0 15px; border-radius: 999px; background: rgba(255, 255, 255, .1); display: inline-flex; align-items: center; gap: 7px; font: 700 14px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; white-space: nowrap; transition: background .2s, transform .15s; }
 .lw-chip:active { transform: scale(.96); } .lw-chip.on { background: #ff4fa3; }
@@ -1037,3 +1038,14 @@ html.rv7 .lw { position: relative; border-radius: 24px; overflow: hidden; color:
 .soi-lwph label { flex: 1; min-height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .09); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-align: center; padding: 0 8px; }
 .soi-lwph label svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.8; flex: none; }
 .soi-lwph .soi-thumb { width: 44px; height: 44px; flex: none; }
+
+/* 8 Dec QA (lucky card): fits 667px phones, 44px chips and links, readable hints, room above the dock and the Rings button */
+.lw { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.lw-chip { height: 44px; }
+.lw-chip:disabled { opacity: .55; }
+.lw-hint { font-size: 13px; color: rgba(255, 255, 255, .78); }
+.lw-chg { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; padding: 0 16px; margin-top: 4px; font-size: 14px; }
+.lw-sl { font-size: 13px; }
+.lw-hold .lw-bub { visibility: hidden; }
+.lw-dye { contain: paint; }
+@media (max-height: 700px) { .lw-hs h3 { font-size: 19px; } .lw-fort { font-size: 15px; margin-bottom: 4px; } .lw-busy p { margin-top: 8px; } }

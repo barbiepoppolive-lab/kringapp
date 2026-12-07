@@ -46,7 +46,7 @@ export function updateAction(cur: { rel: string; main: string | null }, got: { r
   return { a: busy ? 'chip' : 'reload', to };
 }
 /** a list screen: nothing typed, no camera (face check), no open sheet / dialog (post, chat, claim, vote) */
-export const onListScreen = (): boolean => !typing() && !document.querySelector('[role="dialog"], [aria-modal="true"], video[autoplay][playsinline]:not([src])')
+export const onListScreen = (): boolean => !typing() && !document.querySelector('.lw.lw-busy') && !document.querySelector('[role="dialog"], [aria-modal="true"], video[autoplay][playsinline]:not([src])')
   && !Array.from(document.querySelectorAll('textarea, input[type="text"], input:not([type])')).some((x) => !!(x as HTMLInputElement).value?.trim());
 
 export function installVersionWatch(base: string, isBusy: () => boolean, onChip: () => void, log?: (code: string, detail: string) => void): () => void {

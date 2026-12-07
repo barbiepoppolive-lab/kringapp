@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ringsNode, RingsN } from './IconRail';
-import { avoidColour, goalColour, GOALS, LuckStage, type Goal } from './luckWardrobe';
+import { avoidColour, goalColour, GOALS, LuckStage, preloadLuck, type Goal } from './luckWardrobe';
 import { dayLong } from './revamp7';
 
 const EN = {
@@ -38,6 +38,7 @@ const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface LuckWardrobeProps {
   lang: string; day: string;
+  hold?: boolean;   // the composer is open: the parrots' speech bubbles hide behind it
   boost: number | null; golden: boolean; status: string | null; collected: boolean;   // the existing seal logic from V7Soi
   onPick: (g: Goal) => void; onPost: (colourEn: string, colourTh: string) => void;
 }
@@ -46,6 +47,8 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
   const th = p.lang === 'th'; const tx = lwTx(p.lang); const day = p.day;
   const [goal, setGoal] = useState<Goal | null>(() => readGoal(day));
   const [phase, setPhase] = useState<'idle' | 'busy' | 'done'>(() => (readGoal(day) ? 'done' : 'idle'));
+  const [ready, setReady] = useState(() => !!readGoal(day));   // chips wait (max 4 s) until the parrots' strips are loaded
+  useEffect(() => { if (ready) return; let on = true; void preloadLuck(import.meta.env.BASE_URL || '/').then(() => { if (on) setReady(true); }); return () => { on = false; }; }, [ready]);
   const stageEl = useRef<HTMLDivElement>(null); const sealEl = useRef<HTMLDivElement>(null); const eng = useRef<LuckStage | null>(null);
   const goalRef = useRef(goal); goalRef.current = goal;
   const infoFor = (g: Goal) => { const c = goalColour(day, g); const nm = th ? c.th : c.en;
@@ -61,19 +64,20 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
   }, [th, day]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (g: Goal) => {
-    if (phase !== 'idle' || !eng.current) return;
+    if (phase !== 'idle' || !ready || !eng.current) return;
     setGoal(g); setPhase('busy'); saveGoal(day, g); p.onPick(g); eng.current.reveal(infoFor(g));
   };
   const change = () => { eng.current?.reset(); setGoal(null); setPhase('idle'); saveGoal(day, null); };
+  const boostN = (() => { try { if (p.boost != null) { localStorage.setItem('kr8_luck_boost', `${day}|${p.boost}`); return p.boost; } const [d, n] = (localStorage.getItem('kr8_luck_boost') || '').split('|'); return d === day && Number(n) > 0 ? Number(n) : null; } catch { return p.boost; } })();
   const c = goal ? goalColour(day, goal) : null; const av = avoidColour(day);
   const cn = c ? (th ? c.th : c.en) : ''; const gl = goal ? tx.goals[goal][0] : '';
   const when = useMemo(() => dayLong(day, p.lang), [day, p.lang]);
   return (
-    <section className={`lw lw-${phase}`} aria-label={tx.q} id="luckWardrobe">
+    <section className={`lw lw-${phase}${p.hold ? ' lw-hold' : ''}`} aria-label={tx.q} id="luckWardrobe">
       <div className="lw-spot" />
       <div className="lw-head">
         <small>{when}</small>
-        <div className="lw-hs"><h3 className={phase === 'done' ? '' : 'on'}>{tx.q}</h3><h3 className={phase === 'done' ? 'on' : ''}>{c ? tx.big(cn, gl) : ''}</h3></div>
+        <div className="lw-hs"><h3 className={phase === 'done' ? '' : 'on'} aria-hidden={phase === 'done'}>{tx.q}</h3><h3 className={phase === 'done' ? 'on' : ''} aria-hidden={phase !== 'done'}>{c ? tx.big(cn, gl) : ''}</h3></div>
       </div>
       <div className="lw-sw"><div className="lw-stage" ref={stageEl} />
       <div className={`lw-seal${p.golden ? ' gold' : ''}${phase === 'done' && p.boost != null ? ' on' : ''}`} ref={sealEl} aria-hidden="true">
@@ -81,7 +85,7 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
       <div className="lw-bot">
         <div className="lw-chips">
           <div className="lw-chiprow">{GOALS.map((g) => (
-            <button key={g} type="button" className={`lw-chip${goal === g ? ' on' : ''}`} data-goal={g} disabled={phase !== 'idle'} onClick={() => pick(g)}>{tx.goals[g][0]} <span aria-hidden="true">{tx.goals[g][1]}</span></button>))}</div>
+            <button key={g} type="button" className={`lw-chip${goal === g ? ' on' : ''}`} data-goal={g} disabled={phase !== 'idle' || !ready} onClick={() => pick(g)}>{tx.goals[g][0]} <span aria-hidden="true">{tx.goals[g][1]}</span></button>))}</div>
           <p className="lw-hint">{tx.hint}<br /><b>{tx.bonus}</b></p>
         </div>
         <div className="lw-busy" aria-live="polite"><p>{tx.busy(gl)}</p><i className="lw-shim" /></div>
@@ -89,7 +93,7 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
           {goal && c ? <p className="lw-fort">{tx.fort[goal]('')}</p> : null}
           <p className="lw-av"><i style={{ background: av.hex }} />{tx.avoid(th ? av.th : av.en)}</p>
           {p.status ? <p className="lw-sl">{tx.bonusL}: {ringsNode(p.status)}{p.collected ? '' : <> · {tx.lands}</>}</p> : null}
-          <button type="button" className="lw-cta" id="luckPost" onClick={() => p.onPost(c?.en || '', c?.th || '')}>{tx.cta(p.boost)}</button>
+          <button type="button" className="lw-cta" id="luckPost" onClick={() => p.onPost(c?.en || '', c?.th || '')}>{tx.cta(boostN)}</button>
           <button type="button" className="lw-chg" id="luckChange" onClick={change}>{tx.change}</button>
         </div>
       </div>

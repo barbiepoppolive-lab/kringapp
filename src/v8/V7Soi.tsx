@@ -17,6 +17,7 @@ import { v5CompressImage, v5DailyPhotoCheck } from './v5Live';
 import { r10Tx } from './ret10';
 import { AskText } from './askTr';
 import { LuckWardrobe, lwTx } from './LuckWardrobe';
+import { useBackLayer } from './backStack';
 
 /** round 22 (m323): member-written Soi texts show in the reader's language with a small "See original" switch */
 const trL = (t: Rv7T) => (en: string) => (en === 'Translated' ? t('trDone') : en === 'See original' ? t('trOrig') : en === 'See translation' ? t('trSee') : en);
@@ -108,6 +109,7 @@ export function V7Soi(p: SoiProps) {
   const [flipping, setFlipping] = useState(false);
   const [lwCol, setLwCol] = useState<string | null>(null);   // the colour the member picked on the lucky card (composer prompt)
   const [sheet, setSheet] = useState<null | 'post' | 'ask' | 'signin' | 'more'>(null);
+  useBackLayer(!!sheet, () => setSheet(null));   // 8 Dec QA: Android Back closes the composer / sheets, never the app
   const [why, setWhy] = useState<'ask' | 'heart' | 'report' | 'read'>('ask');
   const [menu, setMenu] = useState<null | { kind: 'post' | 'q'; id: string; author: A.SoiAuthor; step: 'menu' | 'why' }>(null);
   const [text, setText] = useState(''); const [photo, setPhoto] = useState<string | null>(null); const [busy, setBusy] = useState(false);
@@ -247,7 +249,7 @@ export function V7Soi(p: SoiProps) {
       <div className="soi-pad">
         {/* 8 Dec lucky card: shirt + parrots + goal chips; renders nothing while the luck switch is off (luckToday → null) or for visitors */}
         {luck ? (
-          <LuckWardrobe lang={p.lang} day={day} boost={boost} golden={!!luck.golden} collected={posted || !!luck.paid}
+          <LuckWardrobe lang={p.lang} day={day} boost={boost} hold={!!sheet} golden={!!luck.golden} collected={posted || !!luck.paid}
             status={flipped && boost != null ? (posted || luck.paid ? t('collectedN', boost) : t('waiting', boost)) : null}
             onPick={() => flip(true)}
             onPost={(en, thn) => { const w = th ? thn.replace(/^สี/, '') : en.toLowerCase(); setLwCol(w); openComposer('post'); }} />
@@ -356,7 +358,7 @@ export function V7Soi(p: SoiProps) {
           <textarea id="soiText" value={text} maxLength={sheet === 'ask' ? 200 : 280} placeholder={sheet === 'ask' ? t('askAnything') : t('whatColour', lwCol || colourWord)} onChange={(e) => setText(e.target.value)} />
           {sheet === 'post' ? (
             <div className="soi-lwph">
-              <label>{RI.cam}<span>{lwTx(p.lang).take}</span><input type="file" accept="image/*" capture="user" onChange={pickPhoto} hidden /></label>
+              <label>{RI.cam}<span>{lwTx(p.lang).take}</span><input type="file" accept="image/*" capture="environment" onChange={pickPhoto} hidden /></label>
               <label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M4 18l5-5 4 4 3-3 4 4" /></svg><span>{lwTx(p.lang).gallery}</span><input type="file" accept="image/*" onChange={pickPhoto} hidden /></label>
               {photo ? <span className="soi-thumb" style={{ backgroundImage: `url('${photo}')` }} /> : null}
             </div>
