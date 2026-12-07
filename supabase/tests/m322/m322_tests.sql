@@ -36,13 +36,22 @@ begin
   if public.kr8_week_friends(B, w0) <> 0 then raise exception 'M322_TESTS 2 task days + open-only days / split weeks counted (week 14): %', public.kr8_week_friends(B, w0); end if;
   if public.kr8_week_friends(B, w1) <> 0 then raise exception 'M322_TESTS split weeks counted in week 21: %', public.kr8_week_friends(B, w1); end if;
   if public.kr8_week_friends(A, w1) <> 0 then raise exception 'M322_TESTS spill-over: A friends counted again in week 21 without new task days'; end if;
-  -- the 3rd task day in the next week counts once there (once per week)
+  -- friend 6 (joined 18 Dec) does 3 task days in week 21: joined last week -> never counts again
   for i in 1..1 loop
     insert into public.kr8_rings_ledger (member_id, delta, reason, ref_id, created_at) values
       (fr[6], 3, 'daily_set', 'day:2026-12-22', (date '2026-12-22' + time '20:00') at time zone bk),
       (fr[6], 3, 'daily_set', 'day:2026-12-23', (date '2026-12-23' + time '20:00') at time zone bk) on conflict do nothing;
   end loop;
-  if public.kr8_week_friends(B, w1) <> 1 then raise exception 'M322_TESTS 3 task days inside week 21 should count once: %', public.kr8_week_friends(B, w1); end if;
+  if public.kr8_week_friends(B, w1) <> 0 then raise exception 'M322_TESTS a friend who joined last week counted in week 21 (new friends only): %', public.kr8_week_friends(B, w1); end if;
+  select coalesce((select friends from public.kr8_rv5_scores(w1, w1 + interval '7 days', true) where member_id = B), 0) into p1;
+  if p1 <> 0 then raise exception 'M322_TESTS weekly +25 for a friend from last week: %', p1; end if;
+  -- a friend who joins in week 21 and does 3 task days there counts in week 21
+  insert into public.kr8_rings_ledger (member_id, delta, reason, ref_id, created_at) values (B, 20, 'invite', fr[7]::text, (date '2026-12-21' + time '10:00') at time zone bk);
+  insert into public.kr8_rings_ledger (member_id, delta, reason, ref_id, created_at) values
+    (fr[7], 3, 'daily_set', 'day:2026-12-21', (date '2026-12-21' + time '20:00') at time zone bk),
+    (fr[7], 3, 'daily_set', 'day:2026-12-22', (date '2026-12-22' + time '20:00') at time zone bk),
+    (fr[7], 3, 'daily_set', 'day:2026-12-24', (date '2026-12-24' + time '20:00') at time zone bk) on conflict do nothing;
+  if public.kr8_week_friends(B, w1) <> 1 then raise exception 'M322_TESTS a new friend in week 21 with 3 task days should count: %', public.kr8_week_friends(B, w1); end if;
   -- weekly points: +25 per active friend at activation; daily window keeps +25 at the face check
   select * into s from public.kr8_rv5_scores(w0, w0 + interval '7 days', true) where member_id = A;
   if coalesce(s.friends, 0) <> 4 then raise exception 'M322_TESTS A weekly friend points: % friends', s.friends; end if;

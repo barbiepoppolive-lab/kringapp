@@ -2,10 +2,10 @@
 -- A. ACTIVE friend (replaces m321's "opened Kring on 3 days"): a friend who joined through the member's link + passed the face check
 --    (the member's 'invite' Rings row, ref_id = the friend) and COMPLETED the Daily set (flip + vote + heart 3; the friend's
 --    'daily_set' Rings row, ref_id 'day:YYYY-MM-DD') on rv_friend_active_days (3) different Bangkok days inside ONE Mon-Sun week.
---    * No spill-over: only task days inside that week count. A friend counts at most once per week (again next week if they
---      do 3 task days again). Activation time = their 3rd task day row of the week.
+--    * NEW friends only (founder 7 Dec): the friend must have JOINED (the invite row) in that same week. No spill-over: only task
+--      days inside that week count; friends from earlier weeks never count again. Activation = their 3rd task day of the week.
 --    * Weekly prize gate (kr8_week_friends) and the weekly +25 (kr8_rv5_scores, week windows) use it. Daily race unchanged.
---    * gate_me.friends_pending = invited friends not active this week with 1-2 task days this week, or who joined this week.
+--    * gate_me.friends_pending = friends who joined this week with 1-2 task days so far.
 -- B. DAILY race list: everyone who did anything today (points > 0 OR Rings today > 0). Ranked by points, then Rings today, then who
 --    got there first. kr8_rv_race (also used by the daily close) breaks points ties by Rings today; kr8_race_today returns all
 --    active members (cap 200), each row with 'rt' = Rings today. Members with Rings but 0 points rank after, by Rings today.
@@ -40,15 +40,15 @@ create or replace function public.kr8_week_friends(p_uid uuid, p_w0 timestamptz)
 language sql stable security definer set search_path to 'public', 'pg_temp' as $$
   select count(*)::int from (
     select l.ref_id::uuid friend, min(l.created_at) joined_at from public.kr8_rings_ledger l
-     where l.member_id = p_uid and l.reason = 'invite' and l.delta > 0 and l.created_at < p_w0 + interval '7 days'
+     where l.member_id = p_uid and l.reason = 'invite' and l.delta > 0 and l.created_at >= p_w0 and l.created_at < p_w0 + interval '7 days'   -- NEW friends only (founder 7 Dec)
        and l.ref_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' group by 1) f
    where public.kr8_friend_active_in(f.friend, p_w0) is not null $$;
 
 create or replace function public.kr8_friends_pending(p_uid uuid) returns integer
 language sql stable security definer set search_path to 'public', 'pg_temp' as $$
   select count(*)::int from public.kr8_my_invited(p_uid) i
-   where i.active_at is null
-     and (public.kr8_friend_task_days(i.friend, public.kr8_week_start(now())) > 0 or i.joined_at >= public.kr8_week_start(now())) $$;
+   where i.active_at is null and i.joined_at >= public.kr8_week_start(now())
+     and public.kr8_friend_task_days(i.friend, public.kr8_week_start(now())) between 1 and greatest(public.kr8_rcfg('rv_friend_active_days', 3), 1) - 1 $$;
 
 -- (b) weekly +25 at activation in the window's week; day windows keep +25 at the face check
 create or replace function public.kr8_rv5_scores(t0 timestamptz, t1 timestamptz, p_test boolean)
@@ -64,7 +64,7 @@ language sql stable security definer set search_path to 'public', 'pg_temp' as $
   inv as (select l.member_id m, l.ref_id::uuid friend, min(l.created_at) joined_at from public.kr8_rings_ledger l
            where l.reason = 'invite' and l.delta > 0 and l.ref_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
              and l.created_at < t1
-             and (t1 - t0 > interval '2 days' or l.created_at >= t0)   -- day windows only need that day's rows
+             and (case when t1 - t0 > interval '2 days' then l.created_at >= public.kr8_week_start(t0) else l.created_at >= t0 end)   -- week windows: friends who joined that week only
            group by 1, 2),
   f as (select i.m, count(*) n, max(i.at) at from (
           select inv.m, case when t1 - t0 > interval '2 days' then public.kr8_friend_active_in(inv.friend, public.kr8_week_start(t0)) else inv.joined_at end at
