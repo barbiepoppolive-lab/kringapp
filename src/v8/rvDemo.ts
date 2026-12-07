@@ -76,6 +76,10 @@ export function rvDemoInstall(): void {
       return json({});
     }
     if (p.startsWith('/storage/v1/object/sign')) return json((args.paths || []).map((x: string) => ({ path: x, signedURL: null, error: 'demo' })));
+    if (p === '/functions/v1/kr8-ask-translate') {   // round 22: stored Soi / Ask translations
+      const TR = ((M as any)._tr || {}) as Record<string, { en?: string; th?: string }>; const tg = args.target === 'th' ? 'th' : 'en';
+      return json({ status: 'ok', items: (args.items || []).map((it: { kind: string; id: string }) => { const x = TR[`${it.kind}:${it.id}`]?.[tg]; return x ? { ...it, status: 'ok', text: x } : { ...it, status: 'same' }; }) });
+    }
     if (p.startsWith('/storage/') || p.startsWith('/functions/')) return json(null);
     const fn = p.includes('/rpc/') ? p.split('/rpc/')[1] : null;
     if (!fn) return json([]);

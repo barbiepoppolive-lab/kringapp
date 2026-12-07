@@ -957,3 +957,4 @@ html.rv7 .pp7-row { flex-wrap: nowrap; gap: 12px; }
 html.rv7 .pp7-row .hp-pav { width: 26px; height: 26px; }
 html.rv7 .pp7-row .pp7-c { gap: 8px; } html.rv7 .pp7-row .pp7-c b { font-size: 15px; }
 html.rv7 .pp7-row .pp7-e { font-size: 13px; right: -6px; }
+html.rv7 .soi-rt { display: inline; } html.rv7 .soi-body .at-tr { display: block; margin: 2px 0 4px; font-size: 12px; color: rgba(255, 255, 255, .55); }

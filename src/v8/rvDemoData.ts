@@ -42,13 +42,13 @@ export function mocks(who, flag, opts) {
   const people = PEOPLE.map((p, i) => ({ user_id: uid(i), first_name: p[0], photo: P(p[1]), langs: ['th', 'en'], bio: 'Coffee, canals, sunsets', area: p[2], who: i === 8 ? 'traveller' : 'local', here: i % 3 === 0, verified: true }));
   const ask = [
     { id: 'a1000000-0000-4000-8000-000000000001', author_id: uid(8), author_name: 'Lena', author_photo: P('p_field.jpg'), visitor: true, body: tx('First time in Bangkok. Motorbike taxi or GrabBike from Asok at night, which is safer?', 'มากรุงเทพฯ ครั้งแรก กลางคืนจากอโศก วินมอเตอร์ไซค์หรือ GrabBike ปลอดภัยกว่ากัน?'), area: 'Sukhumvit', created_at: new Date(now - 3600e3).toISOString(), answers: 3, hearts: 9, hearted: false, top: { name: 'Nut', photo: P('nut.jpg'), body: tx('GrabBike. Price is fixed and the trip is tracked. Orange-vest taxis are fine for short hops too.', 'GrabBike ราคาตายตัวและดูเส้นทางได้ วินเสื้อส้มก็โอเคสำหรับระยะสั้น') } },
-    { id: 'a1000000-0000-4000-8000-000000000002', author_id: uid(6), author_name: 'Boss', author_photo: null, visitor: false, body: tx('A friend visits for one day. Where would you take them that isn\'t a tourist spot?', 'เพื่อนมาเที่ยวแค่วันเดียว จะพาไปไหนที่ไม่ใช่ที่เที่ยวของนักท่องเที่ยว?'), area: 'Bangkok', created_at: new Date(now - 2 * 3600e3).toISOString(), answers: 14, hearts: 7, hearted: true, top: { name: 'Jasmines', photo: P('jas.jpg'), body: tx('Talat Noi in the morning, then the river ferry to Nonthaburi market. Cheap and very local.', 'ตลาดน้อยตอนเช้า แล้วนั่งเรือไปตลาดนนทบุรี ถูกและได้ฟีลท้องถิ่นมาก') } },
+    { id: 'a1000000-0000-4000-8000-000000000002', author_id: uid(6), author_name: 'Boss', author_photo: null, visitor: false, body: 'เพื่อนมาเที่ยวแค่วันเดียว จะพาไปไหนที่ไม่ใช่ที่เที่ยวของนักท่องเที่ยว?', area: 'Bangkok', created_at: new Date(now - 2 * 3600e3).toISOString(), answers: 14, hearts: 7, hearted: true, top: { name: 'Jasmines', photo: P('jas.jpg'), body: 'ตลาดน้อยตอนเช้า แล้วนั่งเรือไปตลาดนนทบุรี ถูกและได้ฟีลท้องถิ่นมาก' } },
   ];
   const day = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
   const soiPosts = [
-    { id: 's1', author_id: uid(0), name: 'Nut', photo: P('av_nut.jpg'), visitor: false, body: tx('Reservoir at 5 PM. Everything turned gold for ten minutes', 'อ่างเก็บน้ำตอนห้าโมงเย็น ทุกอย่างกลายเป็นสีทองอยู่สิบนาที'), media: P('nut.jpg'), created_at: new Date(now - 2 * 3600e3).toISOString(), hearts: 24, hearted: false, comments: 6, top_today: true },
-    { id: 's2', author_id: uid(1), name: 'Jasmines', photo: P('av_jas.jpg'), visitor: false, body: tx('Gold everywhere at Wat Kanlayanamit. Quiet in the morning, go before 9.', 'ทองทั้งวัดที่วัดกัลยาณมิตร ช่วงเช้าเงียบมาก ไปก่อนเก้าโมงนะ'), media: P('jas.jpg'), created_at: new Date(now - 3 * 3600e3).toISOString(), hearts: 17, hearted: true, comments: 3 },
-    { id: 's3', author_id: uid(2), name: 'Ploy', photo: null, visitor: false, body: tx('My Grab driver wore a yellow shirt that matched my umbrella exactly. We both laughed for a whole soi', 'คนขับแกร็บใส่เสื้อเหลืองเข้ากับร่มฉันพอดีเป๊ะ ขำกันไปทั้งซอย'), media: null, created_at: new Date(now - 3.5 * 3600e3).toISOString(), hearts: 12, hearted: false, comments: 4 },
+    { id: 's1', author_id: uid(0), name: 'Nut', photo: P('av_nut.jpg'), visitor: false, body: 'Reservoir at 5 PM. Everything turned gold for ten minutes', media: P('nut.jpg'), created_at: new Date(now - 2 * 3600e3).toISOString(), hearts: 24, hearted: false, comments: 6, top_today: true },
+    { id: 's2', author_id: uid(1), name: 'Jasmines', photo: P('av_jas.jpg'), visitor: false, body: 'ทองทั้งวัดที่วัดกัลยาณมิตร ช่วงเช้าเงียบมาก ไปก่อนเก้าโมงนะ', media: P('jas.jpg'), created_at: new Date(now - 3 * 3600e3).toISOString(), hearts: 17, hearted: true, comments: 3 },
+    { id: 's3', author_id: uid(2), name: 'Ploy', photo: null, visitor: false, body: 'คนขับแกร็บใส่เสื้อเหลืองเข้ากับร่มฉันพอดีเป๊ะ ขำกันไปทั้งซอย', media: null, created_at: new Date(now - 3.5 * 3600e3).toISOString(), hearts: 12, hearted: false, comments: 4 },
     { id: 's4', author_id: uid(9), name: 'Em', photo: null, visitor: false, body: tx('Yellow lights at the show last night', 'ไฟสีเหลืองที่โชว์เมื่อคืน'), media: P('em.jpg'), created_at: new Date(now - 4 * 3600e3).toISOString(), hearts: 6, hearted: false, comments: 1 },
   ];
   const M = {
@@ -121,6 +121,11 @@ export function mocks(who, flag, opts) {
     _st: { flipped: false },
     ...(opts.soi || {}),
     _soiPosts: soiPosts, _ask: ask, _day: day,
+    // round 22 (m323): the demo kr8-ask-translate answers (Soi posts are mixed Thai / English, like the live Soi)
+    _tr: { 's:s1': { th: 'อ่างเก็บน้ำตอนห้าโมงเย็น ทุกอย่างกลายเป็นสีทองอยู่สิบนาที' }, 's:s2': { en: 'Gold everywhere at Wat Kanlayanamit. Quiet in the morning, go before 9.' },
+      's:s3': { en: 'My Grab driver wore a yellow shirt that matched my umbrella exactly. We both laughed for a whole soi' },
+      'q:a1000000-0000-4000-8000-000000000002': { en: "A friend visits for one day. Where would you take them that isn't a tourist spot?" },
+      'a:a1000000-0000-4000-8000-000000000002a': { en: 'Talat Noi in the morning, then the river ferry to Nonthaburi market. Cheap and very local.' } } as Record<string, { en?: string; th?: string }>,
   };
   return M;
 }

@@ -15,6 +15,10 @@ import * as A from './soiApi';
 import { useJoinGo } from './JoinPrompt';
 import { v5CompressImage, v5DailyPhotoCheck } from './v5Live';
 import { r10Tx } from './ret10';
+import { AskText } from './askTr';
+
+/** round 22 (m323): member-written Soi texts show in the reader's language with a small "See original" switch */
+const trL = (t: Rv7T) => (en: string) => (en === 'Translated' ? t('trDone') : en === 'See original' ? t('trOrig') : en === 'See translation' ? t('trSee') : en);
 import bgLuck from './art/rv7/soi-luck.webp';
 import bgThread from './art/rv7/soi-thread.webp';
 import bgQs from './art/rv7/soi-qs.webp';
@@ -58,7 +62,7 @@ function Post(p: { it: A.SoiItem; t: Rv7T; lang: string; onHeart: () => void; on
         <div className="soi-hd"><b>{it.author.me ? t('you') : it.author.name}</b>{it.top ? <span className="soi-top" aria-label="#1">#1</span> : null}
           {it.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : it.author.me ? <span className="soi-tag">{t('you')}</span> : null}<span>· {ago(it.created_at, Date.now(), p.lang)}</span>
           {it.author.me ? null : <More t={t} onClick={p.onMore} />}</div>
-        <p>{it.body}</p>
+        <AskText L={trL(t)} kind="s" id={it.id} text={it.body} as="p" toggle />
         {it.photo ? <div className="soi-media" style={{ backgroundImage: `url('${it.photo}')` }} /> : null}
         <div className="soi-acts">
           <button type="button" className={`lk${it.liked ? ' on' : ''}`} aria-pressed={it.liked} aria-label="♥" onClick={p.onHeart}>{RI.heart}{it.hearts}</button>
@@ -79,13 +83,13 @@ function Question(p: { q: A.SoiQ; t: Rv7T; lang: string; member: boolean; onOpen
         <div className="soi-hd"><b>{q.author.me ? t('you') : q.author.name}</b>{q.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : null}
           <span>· {q.status === 'pending' ? t('pending') : ago(q.created_at, Date.now(), p.lang)}</span>
           {q.author.me ? null : <More t={t} onClick={p.onMore} />}</div>
-        <p>{q.body}</p>
+        <AskText L={trL(t)} kind="q" id={q.id} text={q.body} as="p" toggle />
         <div className="soi-acts">
           <button type="button" aria-label={t('replyOpen')} onClick={p.onOpen}>{RI.rep}{q.answers}</button>
           {a && a.can_back !== false && !a.author.me ? <button type="button" className={a.backed ? 'on' : ''} aria-pressed={a.backed} aria-label="▲" onClick={p.onBack}>{RI.up}{a.backs}</button> : null}
           <button type="button" aria-label={t('share')} onClick={p.onShare}>{RI.share}</button>
         </div>
-        {a ? <button type="button" className="soi-reply" onClick={p.onOpen}><Av a={a.author} s={26} /><span><b>{a.author.name}</b> {a.body}</span></button> : null}
+        {a ? <button type="button" className="soi-reply" onClick={p.onOpen}><Av a={a.author} s={26} /><span><b>{a.author.name}</b> <AskText L={trL(t)} kind="a" id={a.id} text={a.body} className="soi-rt" /></span></button> : null}
       </div>
     </article>
   );

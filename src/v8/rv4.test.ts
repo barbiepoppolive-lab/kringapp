@@ -202,3 +202,19 @@ describe('round 21: less text, parrot sheets, the daily list, task-day friends (
     expect(u).toContain('r.rk <= 10');
   });
 });
+
+describe('round 22: Soi auto-translate (m323)', () => {
+  it('kind s for Soi posts, on-save trigger branch, own daily cap; the edge function knows kind s; six-language switch words', () => {
+    const m = readFileSync('supabase/migrations/m323_soi_translate.sql', 'utf8');
+    expect(m).toContain("array['q','qd','a','b','o','r','c','s']");
+    expect(m).toContain("'soi_daily_total', 400");
+    expect(m).toMatch(/new\.kind = 'soi'/);
+    expect(m).not.toMatch(/eyJ|service_role|sk-[A-Za-z0-9]{10}/);
+    const f = readFileSync('supabase/functions/kr8-ask-translate/index.ts', 'utf8');
+    expect(f).toContain('kind=eq.soi'); expect(f).toContain('soi_daily_total');
+    const soi = readFileSync('src/v8/V7Soi.tsx', 'utf8');
+    expect(soi).toContain('kind="s"'); expect(soi).toContain('kind="q"'); expect(soi).toContain('kind="a"');
+    for (const l of ['en', 'th', 'zh', 'hi', 'ja', 'ko'] as const) expect(rv7Tx(l)('trOrig')).toBeTruthy();
+    expect(rv7Tx('th')('trOrig')).toBe('ดูต้นฉบับ');
+  });
+});
