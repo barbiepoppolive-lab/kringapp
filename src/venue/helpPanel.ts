@@ -146,7 +146,7 @@ export function helpPanelView(screen: Screen, member?: string, onCount?: (waitin
   };
   const refresh = () => loadThreads().then(paint).then(() => { const f = document.getElementById('hpFresh'); if (f) f.textContent = 'Live · 20 s'; })
     .catch((e) => list.replaceChildren(el('div', { class: 'v2card v2err' }, el('b', {}, 'Help chats could not load'), el('div', { class: 'v2sub' }, String((e as Error).message)))));
-  screen(head('Help', sub, '#inbox', () => void refresh()), chips, note, list);
+  screen(head('Help', sub, '#members', () => void refresh()), chips, note, list);
   if (threads && Date.now() - threadsAt < HELP_POLL_MS) paint();
   void refresh();
   startPoll(() => void refresh());

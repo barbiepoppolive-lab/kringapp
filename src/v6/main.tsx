@@ -37,5 +37,7 @@ if (isApply) {
       <KringAppV8 />
     </StrictMode>,
   )
+  // 7 Dec: the founder-only roam Hide (⋯ on every post). Loads for everyone as a tiny chunk; turns on only when the server says founder/admin.
+  void import('../v8/founderHide').then((m) => m.installFounderHide()).catch(() => undefined)
 }
 ;(window as unknown as { __KR8_BOOTED__?: boolean }).__KR8_BOOTED__ = true   // T-398 boot watchdog

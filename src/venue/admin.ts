@@ -1,13 +1,10 @@
 /**
  * Kring admin: kringapp.com/app/admin.html (admins only; checked again on the server by kr8_is_admin()).
- * Admin v2 (13 Nov): phone-first, English only. The UI lives in adminApp.ts; the venue helpers in adminHelpers.ts.
- * Every RPC, parameter, storage bucket and edge function is unchanged from v1.
+ * Admin v3 (7 Dec): three tabs (Review, Numbers, Members), English only. The UI lives in adminV3.ts. The old adminApp.ts / adminV2.ts are no longer loaded.
  */
 import '../lib/sentry';   // also installs the stale-chunk guard (lib/chunkGuard.ts) before anything else runs
 import { installChunkGuard } from '../lib/chunkGuard';
-import { start } from './adminApp';
-
-export { lineMessage, splitTreat, standLink } from './adminHelpers';
+import { start } from './adminV3';
 
 installChunkGuard();   // stale admin tab after a deploy: reload once (max 1 per 60 s); no-op if already installed
 start();

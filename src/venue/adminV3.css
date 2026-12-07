@@ -1,0 +1,118 @@
+/* Kring admin v3 (7 Dec 2026): dark black, blue, pink only. No borders or outlines, no glow, 390 px first. */
+:root {
+  --bg: #07070c; --s1: #121119; --s2: #1a1923; --s3: #24222f; --line: transparent; --line2: transparent;
+  --pink: #ff4fa3; --blue: #5b6cff; --text: #f7f3ee; --dim: rgba(247, 243, 238, 0.66); --faint: rgba(247, 243, 238, 0.42);
+}
+html, body { background: var(--bg); }
+.a3-scr { padding: calc(14px + var(--top)) 14px calc(96px + var(--bot)); }
+.a3-hd { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; }
+.a3-hd h1 { font-size: 26px; line-height: 1.1; }
+.a3-sub { color: var(--dim); font-size: 13.5px; margin-top: 2px; }
+.a3-back { width: 40px; height: 40px; border-radius: 14px; background: var(--s2); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.a3-back svg, .a3-tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.a3-load, .a3-sub:empty { color: var(--dim); padding: 24px 4px; }
+.a3-empty { text-align: center; color: var(--dim); padding: 30px 16px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.a3-empty b { color: var(--text); font: 600 19px var(--h); }
+
+/* tab bar */
+.a3-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 560px; margin: 0 auto;
+  background: rgba(7, 7, 12, 0.94); padding: 6px 10px calc(8px + var(--bot)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.a3-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; color: var(--faint); text-decoration: none; font-size: 12px; font-weight: 600; border-radius: 14px; }
+.a3-tab.on { color: var(--pink); }
+.a3-badge { position: absolute; top: 2px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--pink); color: #fff; font: 700 11px/18px var(--b); font-style: normal; text-align: center; }
+.a3-badge[hidden] { display: none; }
+
+/* buttons */
+.a3-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 16px; font-weight: 700; font-size: 15px; text-decoration: none; color: #fff; border: 0; outline: 0; }
+.a3-btn svg { width: 20px; height: 20px; }
+.a3-btn.hide { background: var(--pink); } .a3-btn.keep { background: var(--blue); } .a3-btn.ghost { background: var(--s2); color: var(--dim); }
+.a3-btn.big { min-height: 58px; font-size: 17px; border-radius: 18px; } .a3-btn.sm { min-height: 36px; padding: 0 14px; font-size: 13px; border-radius: 12px; }
+.a3-btn.full { width: 100%; }
+.a3-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* review cards */
+.a3-list > * + * { margin-top: 12px; }
+.a3-card { background: var(--s1); border-radius: 22px; padding: 12px; }
+.a3-card[hidden], .a3-rob[hidden] { display: none; }
+.a3-top { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; }
+.a3-who { color: var(--text); text-decoration: none; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.a3-top small { color: var(--faint); font-size: 12px; flex: none; }
+.a3-kind { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 10px; background: var(--s3); color: var(--dim); flex: none; }
+.a3-kind.k-reel { background: rgba(255, 79, 163, 0.18); color: var(--pink); } .a3-kind.k-photo { background: rgba(91, 108, 255, 0.2); color: #9aa5ff; }
+.a3-poster { position: relative; width: 100%; aspect-ratio: 9 / 12; max-height: 400px; border-radius: 16px; background: var(--s2) center / cover no-repeat; overflow: hidden; margin-bottom: 10px; }
+.a3-play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(7, 7, 12, 0.6); color: #fff; display: grid; place-items: center; }
+.a3-play svg { width: 28px; height: 28px; fill: currentColor; stroke: none; }
+.a3-dur { position: absolute; right: 10px; bottom: 8px; color: #fff; background: rgba(7, 7, 12, 0.6); padding: 2px 8px; border-radius: 8px; font-size: 12px; }
+.a3-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.a3-photo { border-radius: 16px; overflow: hidden; background: var(--s2); min-height: 160px; margin-bottom: 10px; }
+.a3-photo img { display: block; width: 100%; max-height: 420px; object-fit: cover; }
+.a3-q { margin: 0 2px 6px; color: var(--faint); font-size: 12.5px; }
+.a3-text { margin: 0 2px 8px; }
+.a3-text p { margin: 0; overflow-wrap: anywhere; }
+.a3-th { font-size: 17px; line-height: 1.4; } .a3-en0 { font-size: 16px; line-height: 1.4; }
+.a3-en { margin-top: 4px !important; font-size: 14.5px; color: #9aa5ff; line-height: 1.4; }
+.a3-why { margin: 0 2px 12px; font-size: 13px; color: var(--dim); }
+.a3-why.warm { color: #ffb4d6; } .a3-why.hot { color: var(--pink); font-weight: 600; }
+
+/* robots row */
+.a3-robots { background: var(--s1); border-radius: 18px; padding: 4px 12px; }
+.a3-robots summary { cursor: pointer; padding: 12px 2px; color: var(--dim); font-weight: 600; list-style: none; }
+.a3-robots summary::-webkit-details-marker { display: none; }
+.a3-rob { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
+.a3-rob + .a3-rob { margin-top: 2px; }
+.a3-rob-thumb { width: 44px; height: 58px; border-radius: 10px; background: var(--s2) center / cover; flex: none; }
+.a3-rob b { font-size: 14px; display: block; } .a3-rob small { color: var(--faint); font-size: 12px; } .a3-rob p { margin: 2px 0 0; font-size: 12.5px; color: var(--dim); overflow-wrap: anywhere; }
+
+/* numbers */
+.a3-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--s1); padding: 4px; border-radius: 16px; margin-bottom: 12px; }
+.a3-seg button { min-height: 40px; border-radius: 12px; color: var(--dim); font-weight: 700; }
+.a3-seg button.on { background: var(--pink); color: #fff; }
+.a3-big { background: var(--s1); border-radius: 22px; padding: 16px; margin-bottom: 10px; }
+.a3-big small { display: block; color: var(--dim); font-size: 13px; } .a3-big b { display: block; font: 700 48px/1.05 var(--h); color: var(--pink); } .a3-big span { color: var(--faint); font-size: 12.5px; }
+.a3-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.a3-tile { background: var(--s1); border-radius: 18px; padding: 13px; display: flex; flex-direction: column; gap: 2px; min-height: 108px; }
+.a3-tile:last-child { grid-column: 1 / -1; min-height: 0; }
+.a3-tile small { color: var(--dim); font-size: 12.5px; } .a3-tile b { font: 700 30px/1.1 var(--h); } .a3-tile span { color: var(--faint); font-size: 12px; }
+.a3-delta { font-style: normal; font-size: 12px; margin-top: auto; color: var(--faint); } .a3-delta.up { color: #9aa5ff; } .a3-delta.down { color: #ffb4d6; }
+.a3-sec { margin-top: 18px; } .a3-sec h2 { font-size: 17px; margin-bottom: 8px; display: flex; align-items: baseline; gap: 8px; } .a3-sec h2 small { color: var(--faint); font: 500 12.5px var(--b); }
+.a3-rank { list-style: none; margin: 0; padding: 0; background: var(--s1); border-radius: 18px; padding: 4px 12px; }
+.a3-rank li { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.a3-rank li + li { background: linear-gradient(var(--s2), var(--s2)) top / 100% 1px no-repeat; }
+.a3-rank i { font: 700 14px var(--h); font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--dim); flex: none; }
+.a3-rank li:first-child i { background: var(--pink); color: #fff; }
+.a3-rank strong { color: #9aa5ff; font-size: 14px; flex: none; } .a3-rank b { font-weight: 700; }
+
+/* members */
+.a3-search { display: flex; align-items: center; gap: 8px; background: var(--s1); border-radius: 16px; padding: 0 14px; margin-bottom: 10px; color: var(--faint); }
+.a3-search svg { width: 20px; height: 20px; flex: none; }
+.a3-search input { background: transparent; border: 0; outline: 0; padding: 14px 0; color: var(--text); }
+.a3-chips { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
+.a3-chips button { flex: none; min-height: 36px; padding: 0 13px; border-radius: 12px; background: var(--s1); color: var(--dim); font-weight: 600; font-size: 13px; }
+.a3-chips button.on { background: var(--blue); color: #fff; } .a3-chips em { font-style: normal; opacity: 0.7; margin-left: 5px; font-size: 12px; }
+.a3-row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; text-decoration: none; color: var(--text); }
+.a3-row b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .a3-row small { display: block; color: var(--faint); font-size: 12.5px; }
+.a3-row .grow { min-width: 0; } .a3-row > svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
+.a3-row.help { background: var(--s1); border-radius: 18px; padding: 13px 14px; margin-top: 14px; }
+.a3-av, .a3-mav { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); font-weight: 700; flex: none; object-fit: cover; }
+.a3-av.k-real { background: rgba(91, 108, 255, 0.28); } .a3-av.k-ghost { background: rgba(255, 79, 163, 0.22); } .a3-mav { width: 64px; height: 64px; font-size: 24px; }
+.a3-mhead { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; } .a3-mhead h2 { font-size: 21px; } .a3-mhead small { display: block; color: var(--dim); font-size: 13px; margin-top: 2px; }
+.a3-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; } .a3-facts span { background: var(--s1); border-radius: 12px; padding: 5px 11px; font-size: 12.5px; color: var(--dim); } .a3-facts .bio { flex-basis: 100%; }
+.a3-line { display: flex; align-items: center; gap: 10px; padding: 9px 2px; color: var(--text); text-decoration: none; } .a3-line b { font-size: 14px; display: block; } .a3-line small { color: var(--faint); font-size: 12px; }
+.a3-chip { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 10px; background: var(--s3); color: var(--dim); } .a3-chip.on { background: rgba(91, 108, 255, 0.22); color: #9aa5ff; } .a3-chip.off { background: rgba(255, 79, 163, 0.2); color: var(--pink); }
+.a3-fold { background: var(--s1); border-radius: 18px; padding: 2px 14px; margin-top: 10px; } .a3-fold summary { padding: 12px 0; font-weight: 600; color: var(--dim); cursor: pointer; }
+
+/* toast */
+.a3-toast { position: fixed; left: 12px; right: 12px; bottom: calc(78px + var(--bot)); max-width: 536px; margin: 0 auto; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #23212e; color: #fff; overflow: hidden; }
+.a3-toast button { color: #fff; background: var(--pink); border-radius: 12px; padding: 8px 16px; font-weight: 700; }
+.a3-toast i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--pink); transform-origin: left; animation: a3bar linear forwards; }
+@keyframes a3bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.a3-big-ok { font: 700 22px var(--h); }
+
+/* no borders anywhere in v3, and the Help chat screens (older CSS) lose theirs too */
+.a3-scr input, .a3-scr select, .a3-scr textarea, .a3-scr .v2card, .a3-scr .v2chip, .a3-scr .hp-row, .a3-scr .hp-strip, .a3-scr .hp-bub, .a3-scr .hp-composer, .a3-scr .hp-quick button,
+.a3-scr button, .a3-scr .btn { border-color: transparent !important; box-shadow: none !important; }
+.a3-scr input:focus, .a3-scr textarea:focus { outline: 0; box-shadow: 0 0 0 2px var(--blue) !important; }
+.a3-scr .hp-row, .a3-scr .hp-strip { border-bottom: 0 !important; }
+.scr.a3-scr .v2hd::before { display: none; }
+.a3-q p { margin: 0; } .a3-qen { color: #7f8bd8; margin-top: 1px !important; }
