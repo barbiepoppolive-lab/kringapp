@@ -140,15 +140,16 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
             <circle cx="78" cy="78" r={R} className="tr" />
             <circle cx="78" cy="78" r={R} className="fl" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 78 78)" />
           </svg>
-          <div className="ta-mid"><b>{st.done}/{st.total}</b><small>{wtt(lang, 'today')}</small></div>
+          <div className="ta-mid"><b>{st.done}/{st.total}</b><small>{wtt(lang, 'daily')}</small></div>
           <span className="ta-chestpos" style={{ left: `${(cx / 156) * 100}%`, top: `${(cy / 156) * 100}%` }}><Chest open={st.all} /></span>
         </div>
-        <p className="ta-line" id="taLine">{st.all ? wtt(lang, 'allDone') : wtt(lang, 'left', { n: st.ringsLeft })}</p>
+        <p className="ta-line" id="taLine">{st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : wtt(lang, 'left', { n: st.ringsLeft })}</p>
         {nx ? (
           <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={() => act(nx.task, nx.collect)}>
             {wtt(lang, nx.collect ? 'collect' : 'next', { t: label(nx.task), n: nx.task.rings })}
           </button>
         ) : <div className="ta-next done" id="taNext" aria-live="polite">{wtt(lang, 'seeTomorrow')}</div>}
+        <p className="ta-bh" id="taBonus">{wtt(lang, 'bonus')}</p>
         <div className="ta-groups">
           {groups.map((g) => {
             const isOpen = open === g.id;

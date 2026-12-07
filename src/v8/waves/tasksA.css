@@ -47,3 +47,5 @@
 .v8-app-root .ta-share { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: rgba(91,108,255,.3); color: #fff; font: 800 .75rem/1.2 var(--rv-f, system-ui); cursor: pointer; }
 .v8-app-root .ta-pg { font-size: .75rem; font-weight: 700; color: rgba(255,255,255,.6); }
 .v8-app-root .ta-sub { margin: -4px 0 4px 40px; font-size: .75rem; color: rgba(255,255,255,.55); }
+.v8-app-root .ta-bh { margin: 16px 4px 6px; font-size: .75rem; font-weight: 800; letter-spacing: 0; color: rgba(255,255,255,.6); }
+.v8-app-root .ta-groups { margin-top: 0; }

@@ -70,6 +70,9 @@ export const langFromL = (L: (en: string) => string): WLang => (/[฀-๿]/.test
 const T = {
   today: { en: 'Today', th: 'วันนี้' },
   left: { en: '{n} Rings left', th: 'เหลืออีก {n} ริง' },
+  daily: { en: 'Daily', th: 'ประจำวัน' },
+  dailyDone: { en: 'Daily 6/6 ✓', th: 'ภารกิจประจำวันครบแล้ว ✓' },
+  bonus: { en: 'Bonus Rings', th: 'ริงโบนัส' },
   allDone: { en: 'All done today', th: 'ครบแล้ววันนี้' },
   seeTomorrow: { en: 'Come back tomorrow for more Rings', th: 'พรุ่งนี้มาเก็บริงต่อนะ' },
   resets: { en: 'Resets in {h}h', th: 'รีเซ็ตใน {h} ชม.' },
