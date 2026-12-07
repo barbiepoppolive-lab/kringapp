@@ -22,6 +22,19 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
 export function rvDemoInstall(): void {
   let who: Who = 'member';
   try { const w = localStorage.getItem(KEY); if (w === 'visitor' || w === 'out') who = w; } catch { /* */ }
+  // 8 Dec QA: ?demo_state=unread|inapp|sendline|camdenied opens the screens testers could not reach (demo builds only)
+  let dstate = ''; try { dstate = new URLSearchParams(location.search).get('demo_state') || ''; } catch { /* */ }
+  if (dstate === 'inapp') {
+    who = 'out';   // the sign-in sheet shows "Trouble signing in?" inside LINE / Instagram app browsers
+    try { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.2.0', configurable: true }); } catch { /* */ }
+  }
+  if (dstate === 'camdenied') {
+    try { const md = navigator.mediaDevices || ({} as MediaDevices); (md as any).getUserMedia = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError')); if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: md, configurable: true }); } catch { /* */ }
+  }
+  if (dstate === 'sendline') {
+    try { localStorage.removeItem('kr8_wf_win'); } catch { /* */ }
+    window.setTimeout(() => { try { window.dispatchEvent(new CustomEvent('kr8-win', { detail: { kind: 'ring', n: 3 } })); } catch { /* */ } }, 6000);
+  }
   const S = who === 'member' ? session(UIDM, 'google', 'Fah') : who === 'visitor' ? session(UIDV, 'line', 'Lena') : null;
   try {
     if (S) localStorage.setItem('kr8-v5-auth', JSON.stringify(S)); else localStorage.removeItem('kr8-v5-auth');
@@ -58,6 +71,10 @@ export function rvDemoInstall(): void {
       tasks: [mk('open', 1, 0), mk('vote', 1, 1, { vote }), mk('watch', 1, 2, { progress: n > 2 ? 3 : 1, goal: 3 }), mk('ask', 3, 3, { question: { id: 'a1000000-0000-4000-8000-000000000002', body: 'A friend visits for one day. Where would you take them?' }, min_chars: 15 }), mk('photo', 3, 4), mk('post', 3, 5)] };
   };
   M.kr8_tasks_today = tasks;
+  if (dstate === 'unread') {
+    const row = (id: string, name: string, body: string, unread: number, status: string, byMe: boolean) => ({ thread_id: id, status, opened_by_me: byMe, other_id: 'b0000000-0000-4000-8000-0000000000' + id.slice(-2), other_name: name, other_photo: null, other_langs: ['EN'], other_verified: true, other_area: 'Ari', last_body: body, last_sender_me: false, last_at: new Date(Date.now() - 600e3).toISOString(), unread });
+    M.kr8_inbox = () => [row('c0000000-0000-4000-8000-000000000011', 'Mint', 'See you at the cafe at 4?', 3, 'active', true), row('c0000000-0000-4000-8000-000000000012', 'Ploy', 'Thank you!', 1, 'active', true), row('c0000000-0000-4000-8000-000000000013', 'Ken', 'Hi, nice to meet you', 1, 'pending', false)];
+  }
   W.kr8_task_vote = (a) => { vote.pick = a.p_pick; vote.pct = { a: 62, b: 38, n: 41 }; return tasks(); };
   M.kr8_task_vote_who = () => [{ first_name: 'Nut', photo: (import.meta.env.BASE_URL || '/') + 'demo/nut.jpg', pick: 'a', n: 25 }, { first_name: 'Jasmines', photo: (import.meta.env.BASE_URL || '/') + 'demo/jas.jpg', pick: 'a', n: 25 }];
   M.kr8_vote_twins = () => (vote.pick ? { ok: true, voted: true, can_chat: true, day, pick: vote.pick, choice_en: vote.pick === 'a' ? 'Rooftop bar' : 'Night market', choice_th: vote.pick === 'a' ? 'รูฟท็อปบาร์' : 'ตลาดนัดกลางคืน', total: 25,

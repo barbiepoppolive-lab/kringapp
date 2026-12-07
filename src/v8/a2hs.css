@@ -26,7 +26,7 @@
 .a2s-pic .plus { width: 34px; height: 34px; border-radius: 9px; border: 2px solid #7a9cff; display: grid; place-items: center; color: #7a9cff; font-size: 1.25rem; font-weight: 800; box-sizing: border-box; }
 .a2s-note { margin: 0 0 6px; font-size: 0.7812rem; line-height: 1.45; color: #ffd36b; font-weight: 600; }
 /* J1: new version chip */
-.kr-upd { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 97; height: 36px; padding: 0 16px; border: 0; border-radius: 18px;
+.kr-upd { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 97; min-height: 44px; max-width: calc(100% - 24px); padding: 0 18px; border: 0; border-radius: 18px;
   background: #5b6cff; color: #fff; font: inherit; font-size: 0.8438rem; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 /* 15 Nov: "Install app" button at the top of Me */
 .a2s-chip, .v8-app-root .a2s-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; max-width: 100%; padding: 0 12px 0 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 16px;

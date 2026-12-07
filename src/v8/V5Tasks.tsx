@@ -203,7 +203,7 @@ export function TasksFeed(props: TasksFeedProps) {
           <b>{fmt(tx.watchBar, w!.progress ?? 0, w!.goal ?? 3)}</b>
         </div>
       ) : null}
-      {toast ? (
+      {toast && !open ? (
         <div className="dt-toast" role="status">
           <Rings s={30} />
           <span className="t"><b>{fmt(tx.welcome, props.name || '')}</b><small>{fmt(tx.checkin, Math.max(1, streak + 1))}</small></span>

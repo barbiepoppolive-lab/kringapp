@@ -24,9 +24,11 @@
 .v8-app-root .ta-gr { font-size: .8125rem; font-weight: 700; color: rgba(255,255,255,.7); }
 .v8-app-root .ta-chev { width: 10px; height: 10px; flex: none; border-right: 2px solid rgba(255,255,255,.6); border-bottom: 2px solid rgba(255,255,255,.6); transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s ease; }
 .v8-app-root .ta-g.open .ta-chev { transform: rotate(-135deg) translate(-2px, -2px); }
-.v8-app-root .ta-gb { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s cubic-bezier(.22,1,.36,1); }
+.v8-app-root .ta-gb { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .26s cubic-bezier(.22,1,.36,1); }
 .v8-app-root .ta-g.open .ta-gb { grid-template-rows: 1fr; }
-.v8-app-root .ta-gi { overflow: hidden; min-height: 0; padding: 0 8px; }
+.v8-app-root .ta-g { contain: paint; }
+.v8-app-root .ta-gi { overflow: hidden; min-height: 0; padding: 0 8px; contain: layout style; opacity: 0; transform: translateY(-6px); transition: opacity .22s ease, transform .26s cubic-bezier(.22,1,.36,1); }
+.v8-app-root .ta-g.open .ta-gi { opacity: 1; transform: none; }
 .v8-app-root .ta-g.open .ta-gi { padding-bottom: 8px; }
 .v8-app-root .ta-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 8px; border: 0; border-radius: 14px; background: none; color: #fff; cursor: pointer; font: inherit; text-align: left; }
 .v8-app-root .ta-ic { width: 22px; height: 22px; flex: none; fill: none; stroke: #9AA5FF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -37,7 +39,7 @@
 .v8-app-root .ta-ok { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 36px; padding: 0 8px; font-size: .8125rem; color: rgba(255,255,255,.55); }
 .v8-app-root .ta-ok svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #5CE08F; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .v8-app-root .ta-reset { margin: 14px 0 0; text-align: center; font-size: .75rem; color: rgba(255,255,255,.5); }
-@media (prefers-reduced-motion: reduce) { .v8-app-root .ta-gb, .v8-app-root .ta-chev, .v8-app-root .ta-ring .fl, .v8-app-root .ta-chestpos { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .ta-gb, .v8-app-root .ta-gi, .v8-app-root .ta-chev, .v8-app-root .ta-ring .fl, .v8-app-root .ta-chestpos { transition: none; } }
 
 .v8-app-root .ta-wrap { align-items: flex-end; }
 .v8-app-root .ta-wrap .ta-sheet { max-height: calc(100% - 96px); min-height: calc(100% - 96px); }
@@ -49,3 +51,11 @@
 .v8-app-root .ta-sub { margin: -4px 0 4px 40px; font-size: .75rem; color: rgba(255,255,255,.55); }
 .v8-app-root .ta-bh { margin: 16px 4px 6px; font-size: .75rem; font-weight: 800; letter-spacing: 0; color: rgba(255,255,255,.6); }
 .v8-app-root .ta-groups { margin-top: 0; }
+
+/* 8 Dec QA: a visible close button (44px) on the daily sheet; Go buttons 44px tall (fill only, no outline) */
+.v8-app-root .ta-sheet { position: relative; }
+.v8-app-root .ta-x { position: absolute; top: 4px; right: 6px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.v8-app-root .ta-x svg { width: 18px; height: 18px; fill: none; stroke: rgba(255,255,255,.72); stroke-width: 2.2; stroke-linecap: round; }
+.v8-app-root .ta-x:active { background: rgba(255,255,255,.1); }
+.v8-app-root .ta-go { min-height: 44px; border: 0; }
+.v8-app-root .ta-row small, .v8-app-root .ta-rt small { font-size: .8125rem; line-height: 1.35; color: rgba(255,255,255,.72); }

@@ -10,6 +10,7 @@ import * as A from '../soiApi';
 import { mergeRules, type V3Rules } from '../revamp7';
 import { ringsOf } from '../V7Earn';
 import { RingsMark } from '../IconRail';
+import { useBackLayer } from '../backStack';
 import { rv7Tx } from '../rv7Strings';
 import { openQuest, openSoi, shareMyLink } from '../V7DailySet';
 import { wtt } from './strings';
@@ -35,6 +36,7 @@ const Chest = ({ open }: { open: boolean }) => (
 );
 
 export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (q: string | null) => void; onFace: () => void }) {
+  useBackLayer(true, props.onClose);   // 8 Dec (new-build audit): phone Back closes the sheet, never the whole app
   const { lang } = props;
   const L = lang === 'th' ? 'th' : 'en';
   const t7 = rv7Tx(L);
@@ -130,6 +132,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
       <div className="dt-dim" onClick={props.onClose} />
       <div className="dt-sheet ta-sheet" id="dtSheet">
         <div className="dt-grab" />
+        <button type="button" className="ta-x" id="taClose" aria-label={L === 'th' ? 'ปิด' : 'Close'} onClick={props.onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         <div className="ta-sum" id="taSum">
           <span className="ta-st"><RingsMark />{sumLine}</span>
           <button type="button" className="ta-share" id="taShare" onClick={() => go(shareMyLink)}>{t7('bdShare')}</button>
