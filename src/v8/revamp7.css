@@ -962,3 +962,17 @@ html.rv7 .soi-rt { display: inline; } html.rv7 .soi-body .at-tr { display: block
 html.rv7 .rb7-pz.lock, html.rv7 .rb7-end em.thb.lock { opacity: .62; color: #e9c9dc; background: rgba(226, 90, 168, .12); }
 html.rv7 .rb7-end em.thb { padding: 1px 8px; border-radius: 999px; background: rgba(226, 90, 168, .22); }
 html.rv7 .upd7 { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translateX(-50%); z-index: 9000; }
+/* round 23: one number (Rings), 4 friend circles, filled / outline prize pills */
+html.rv7 .rb7-fc { display: inline-flex; gap: 4px; margin-top: 2px; }
+html.rv7 .rb7-fc i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 255, 255, .1) center / cover no-repeat; }
+html.rv7 .rb7-fc i.jn { opacity: .42; background-color: rgba(159, 160, 255, .5); }
+html.rv7 .rb7-fc i.st { background-color: #e25aa8; box-shadow: 0 0 0 1.5px #ff8fc8; }
+html.rv7 .rb7-fc.pod { justify-content: center; margin-top: 5px; } html.rv7 .rb7-fc.pod i { width: 18px; height: 18px; }
+html.rv7 .rb7-fc.me { margin-top: 4px; } html.rv7 .rb7-fc.me i { width: 18px; height: 18px; }
+html.rv7 .rb7-pt, html.rv7 .rb7-big { display: inline-flex; align-items: center; gap: 4px; }
+html.rv7 .rb7-pt svg.rg7-ic { width: 22px; height: 14px; } html.rv7 .rb7-big svg.rg7-ic { width: 26px; height: 17px; }
+html.rv7 .rb7-pill { font-style: normal; font-weight: 800; border-radius: 999px; }
+html.rv7 .rb7-pill.fill { color: #fff; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+html.rv7 .rb7-pill.out { color: #ffc2e1; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(226, 90, 168, .85); }
+html.rv7 .rb7-end em.thb.rb7-pill { margin-top: 4px; padding: 2px 9px; font-size: 12.5px; }
+html.rv7 .rb7-ys { white-space: normal; font-size: 14.5px; line-height: 1.3; }

@@ -56,8 +56,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [now, setNow] = useState(Date.now());
   const [shareOpen, setShareOpen] = useState(false);
   const [reach, setReach] = useState<A.ReachToday | null>(null);   // round 9: Reach of the day
-  const [people, setPeople] = useState<Record<string, number>>({});   // round 10: weekly reach per member
   const [friends, setFriends] = useState<Record<string, number>>({});   // round 17: friends joined this week per member
+  const [fcMap, setFcMap] = useState<Record<string, A.FriendCircle[]>>({});   // round 23: this week's new friends as circles
   const [lastWin, setLastWin] = useState<{ id: string; name: string; pv: string | null; thb: number }[] | null>(null);   // hotfix A: real last-week winners
   const phv = useBoardPhotosVer();
   useEffect(() => {
@@ -69,7 +69,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     void A.reachToday().then((r) => { if (!dead) setReach(r); });
     kxLastWeekWinners().then((x) => { if (dead || !x || !x.weekly?.length) return; void ensureBoardPhotos(x.weekly);
       setLastWin(x.weekly.filter((w) => w.amount > 0).sort((a, b) => a.rank - b.rank).slice(0, 3).map((w) => ({ id: w.user_id, name: w.first_name, pv: w.pv, thb: w.amount }))); }).catch(() => undefined);
-    void A.rv5People('week').then((r) => { if (!dead && r) { setPeople(Object.fromEntries(r.rows.map((x) => [x.user_id, x.people]))); setFriends(Object.fromEntries(r.rows.map((x) => [x.user_id, x.friends || 0]))); } });
+    void A.boardFriends().then((r) => { if (!dead && r && Array.isArray(r.rows)) setFcMap(Object.fromEntries(r.rows.map((x) => [x.user_id, x.friends || []]))); });
+    void A.rv5People('week').then((r) => { if (!dead && r) { setFriends(Object.fromEntries(r.rows.map((x) => [x.user_id, x.friends || 0]))); } });
     kxRankingLite('all').then((d) => { if (dead) return; setWeek(d); kxBoardSave(props.myId, d); void ensureBoardPhotos(d.rows); }).catch(() => { if (!dead) setWeek((w) => w || null); });
     const tk = window.setInterval(() => setNow(Date.now()), 1000);
     return () => { dead = true; window.clearInterval(tk); };
@@ -126,26 +127,41 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const paidN = Math.min(paid, wp5.length || paid);
   // round 17: a weekly prize needs 50+ Rings AND minF friends joined; show only what is missing
   // round 21: icons only — null once qualified
-  const qOf = (rg: number, fr: number) => (rg >= tkNeed && fr >= minF ? null : { r: rg, rn: tkNeed, f: fr, fn: minF });
-  const oneLine = (s: string) => (s === 'today' ? t('tkDayLine', rules.race.top_thb.map(baht).join(' · '))
-    : t('tkWeekLine', `${baht(wp5[0] || 0)} → ${baht(wp5[wp5.length - 1] || 0)}`));
+  // round 23 (founder): one number, Kring Rings; one-line headlines
+  const oneLine = (s: string) => (s === 'today' ? t('bdDayHead', baht(rules.race.top_thb[0] || 0)) : t('bdWeekHead', baht(wp5[0] || 0), minF));
+  /** 4 circles: this week's new friends (bright = stayed 3 task days); before the server sends photos, the stayed count as plain circles */
+  const fcOf = (id: string | null | undefined): A.FriendCircle[] => (id && fcMap[id]) || Array.from({ length: Math.min(4, id ? friends[id] ?? 0 : 0) }, () => ({ photo: null, stayed: true }));
+  const myFc: A.FriendCircle[] = props.myId && fcMap[props.myId] ? fcMap[props.myId]
+    : [...Array.from({ length: Math.min(4, myF) }, () => ({ photo: null, stayed: true })), ...Array.from({ length: Math.max(0, Math.min(4 - myF, gate?.friends_pending ?? 0)) }, () => ({ photo: null, stayed: false }))];
+  const friendR = rules.rv5.friend || 25;
+  const left = (end: number) => { const h = Math.max(1, Math.ceil((end - now) / 3600e3)); return h >= 48 ? t('tDays', Math.ceil(h / 24)) : t('tHrs', h); };
+  /** the member's own bottom bar: "33 Rings · 1 friend = +25 → #3" (live), "Hold #1 · 2h left today" once on top */
+  const nudge = (all: { rank: number; score: number; me: boolean }[], myRank: number | null, mine: number, week: boolean, qualified: boolean, stayed: number) => {
+    if (myRank === 1 && (!week || qualified)) return t(week ? 'bdHoldW' : 'bdHold', left(week ? wEnd : dEnd));
+    if (myRank === 1) return t('bdClaimN', mine, Math.max(1, minF - stayed));
+    const to = 1 + all.filter((x) => !x.me && x.score > mine + friendR).length;
+    return t('bdNudge', mine, friendR, to);
+  };
   const render5 = (s: string): React.ReactNode => {
     if (s === 'today') {
       const rr: ReachRow[] = (race?.rows || []).map((r) => { const pl = typeof r.rings === 'number' || typeof r.thb === 'number' ? { rings: r.rings || 0, thb: r.thb || 0 } : racePills(r.rank, rules);
         return { id: r.member.id, rank: r.rank, name: r.member.name, photo: r.member.photo, people: r.points, thb: pl.thb || (r.rank <= 3 ? rules.race.top_thb[r.rank - 1] || 0 : 0), rings: pl.rings, me: r.me,   // round 21b: ฿60/30/20 always on 1–3
-          wr: r.me ? myRings.have : wrOf[r.member.id] ?? null, rt: typeof r.rt === 'number' ? r.rt : null }; });
+          wr: r.me ? myRings.have : wrOf[r.member.id] ?? null, fc: fcOf(r.member.id) }; });   // round 23: people = Rings today
       const me = rr.find((x) => x.me) || (race?.me && race.me.rank ? { id: props.myId || 'me', rank: race.me.rank, name: props.myName, photo: props.myPhoto, people: race.me.points, thb: 0, rings: 0, me: true } : null);
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} fillUnder={rr.length < 6} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me}
+      const dn = nudge(rr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? race?.me?.points ?? 0, false, true, 0);
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} fillUnder={rr.length < 6} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} nudge={dn} myFc={myFc}
         emptyText={t('bdEmpty')} onShare={share5} loading={race === undefined} myRings={myRings} need={tkNeed}
         seatThb={rules.race.top_thb} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
     if (s === 'week') {
-      const wr: ReachRow[] = rows.map((r) => ({ id: r.user_id, rank: r.rank, name: r.first_name, photo: r.photo, people: people[r.user_id] ?? 0,
+      const wr: ReachRow[] = rows.map((r) => ({ id: r.user_id, rank: r.rank, name: r.first_name, photo: r.photo, people: r.rings || 0,   // round 23: ranked by Rings
         thb: r.rank <= paidN ? (wp5[r.rank - 1] || 0) : 0, rings: 0, me: r.is_me, move: r.move, isNew: r.is_new, wr: r.rings || 0,
-        q: qOf(r.rings || 0, r.is_me ? myF : friends[r.user_id] ?? 0) }));
-      for (const x of wr) x.needs = !!x.q;
+        fc: r.is_me ? myFc : fcOf(r.user_id) }));
+      for (const x of wr) x.needs = (x.fc || []).filter((f) => f.stayed).length < minF;
       const me = wr.find((x) => x.me) || null;
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me}
+      const myStayed = myFc.filter((f) => f.stayed).length;
+      const wn = nudge(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed >= minF, myStayed);
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}
         seatThb={wp5} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }

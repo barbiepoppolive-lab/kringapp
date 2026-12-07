@@ -69,6 +69,9 @@ export const visitorHeart = (post: string, watchMs?: number) => call<{ liked: bo
 export const visitorHeartsMe = () => read<{ on: boolean; week: number; today: number; accepted_week: number }>('kr8_visitor_hearts_me');
 export const backAnswer = (answer: string, on: boolean) => call<number>('kr8_ask_vote', { p_kind: 'a', p_id: answer, p_value: on ? 1 : 0 });
 export const dailySet = () => read<DailySet>('kr8_daily_set');
+/** round 23 (m324): this week's NEW friends per member on the board, as circles (stayed = 3 task days) */
+export interface FriendCircle { photo: string | null; stayed: boolean }
+export const boardFriends = () => read<{ rows: { user_id: string; friends: FriendCircle[] }[] }>('kr8_board_friends', {});
 export const raceToday = (day?: string | null) => read<RaceToday>('kr8_race_today', { p_day: day || null });
 export const savedBalance = () => read<SavedBalance>('kr8_saved_balance');
 export const savedCashout = () => call<{ prize_id: string; amount_thb: number; balance_thb: number }>('kr8_saved_cashout');
