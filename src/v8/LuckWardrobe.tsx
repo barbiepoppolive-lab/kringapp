@@ -17,7 +17,7 @@ const EN = {
     luck: () => 'Luck finds you today.', charm: () => 'People will want to talk to you today.' } as Record<Goal, (c: string) => string>,
   m1: 'Not dressed yet? 👀', m2: 'Snap it and show us. We’ll check Soi 😆',
   k: { money: 'This colour makes wallets heavier 💸', love: 'Everyone will look twice 😍', work: 'Boss-level colour. Own the room 💼', luck: 'Luck loves this colour 🍀', charm: 'Hello, charming 😎' } as Record<Goal, string>,
-  prompt: 'Today’s prompt', take: 'Take photo', gallery: 'Choose from gallery',
+  prompt: 'Today’s prompt', take: 'Take photo', gallery: 'Gallery',
 };
 const TH = {
   q: 'วันนี้อยากเสริมดวงเรื่องอะไรครับ?', hint: 'เลือกหนึ่งอย่าง เราจะย้อมเสื้อเป็นสีมงคลของวันนี้ครับ', bonus: '+ โบนัสริง',
@@ -28,7 +28,7 @@ const TH = {
     luck: () => 'โชคมาหาคุณวันนี้ครับ', charm: () => 'ใครเห็นก็อยากคุยกับคุณวันนี้ครับ' } as Record<Goal, (c: string) => string>,
   m1: 'ยังไม่แต่งตัวอีกเหรอครับ? 👀', m2: 'ถ่ายรูปอวดหน่อยครับ เดี๋ยวเราไปส่องใน Soi 😆',
   k: { money: 'สีนี้ใส่แล้วกระเป๋าตังค์หนักขึ้นครับ 💸', love: 'ใส่แล้วใครก็ต้องหันมามองครับ 😍', work: 'สีระดับเจ้านายครับ ใส่แล้วคุมห้องได้เลย 💼', luck: 'โชคชอบสีนี้มากครับ 🍀', charm: 'สวัสดีครับคนมีเสน่ห์ 😎' } as Record<Goal, string>,
-  prompt: 'โจทย์วันนี้', take: 'ถ่ายรูป', gallery: 'เลือกจากแกลเลอรี',
+  prompt: 'โจทย์วันนี้', take: 'ถ่ายรูป', gallery: 'คลังรูป',
 };
 export const lwTx = (lang: string) => (lang === 'th' ? TH : EN);
 const KEY = 'kr8_luck_goal';
@@ -47,7 +47,8 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
   const th = p.lang === 'th'; const tx = lwTx(p.lang); const day = p.day;
   const [goal, setGoal] = useState<Goal | null>(() => readGoal(day));
   const [phase, setPhase] = useState<'idle' | 'busy' | 'done'>(() => (readGoal(day) ? 'done' : 'idle'));
-  const [ready, setReady] = useState(() => !!readGoal(day));   // chips wait (max 4 s) until the parrots' strips are loaded
+  const [ready, setReady] = useState(() => !!readGoal(day));
+  const [warm, setWarm] = useState(() => !!readGoal(day));   // chips wait (max 4 s) until the parrots' strips are loaded
   useEffect(() => { if (ready) return; let on = true; void preloadLuck(import.meta.env.BASE_URL || '/').then(() => { if (on) setReady(true); }); return () => { on = false; }; }, [ready]);
   const stageEl = useRef<HTMLDivElement>(null); const sealEl = useRef<HTMLDivElement>(null); const eng = useRef<LuckStage | null>(null);
   const goalRef = useRef(goal); goalRef.current = goal;
@@ -60,14 +61,15 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
       onPhase: () => setPhase('done'),
       onTag: (x, y) => { const e = sealEl.current; if (e) { e.style.left = `${x}px`; e.style.top = `${y}px`; } } });
     eng.current = s; if (done && g0) s.setDyed(infoFor(g0));
+    else { void s.warm(GOALS.map((g) => goalColour(day, g).hex)).then(() => setWarm(true)); }
     return () => { s.destroy(); eng.current = null; };
   }, [th, day]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (g: Goal) => {
-    if (phase !== 'idle' || !ready || !eng.current) return;
+    if (phase !== 'idle' || !ready || !warm || !eng.current) return;
     setGoal(g); setPhase('busy'); saveGoal(day, g); p.onPick(g); eng.current.reveal(infoFor(g));
   };
-  const change = () => { eng.current?.reset(); setGoal(null); setPhase('idle'); saveGoal(day, null); };
+  const change = () => { eng.current?.reset(); setGoal(null); setPhase('idle'); saveGoal(day, null); setWarm(false); window.setTimeout(() => { void eng.current?.warm(GOALS.map((g) => goalColour(day, g).hex)).then(() => setWarm(true)); }, 700); };
   const boostN = (() => { try { if (p.boost != null) { localStorage.setItem('kr8_luck_boost', `${day}|${p.boost}`); return p.boost; } const [d, n] = (localStorage.getItem('kr8_luck_boost') || '').split('|'); return d === day && Number(n) > 0 ? Number(n) : null; } catch { return p.boost; } })();
   const c = goal ? goalColour(day, goal) : null; const av = avoidColour(day);
   const cn = c ? (th ? c.th : c.en) : ''; const gl = goal ? tx.goals[goal][0] : '';
@@ -85,7 +87,7 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
       <div className="lw-bot">
         <div className="lw-chips">
           <div className="lw-chiprow">{GOALS.map((g) => (
-            <button key={g} type="button" className={`lw-chip${goal === g ? ' on' : ''}`} data-goal={g} disabled={phase !== 'idle' || !ready} onClick={() => pick(g)}>{tx.goals[g][0]} <span aria-hidden="true">{tx.goals[g][1]}</span></button>))}</div>
+            <button key={g} type="button" className={`lw-chip${goal === g ? ' on' : ''}`} data-goal={g} disabled={phase !== 'idle' || !ready || !warm} onClick={() => pick(g)}>{tx.goals[g][0]} <span aria-hidden="true">{tx.goals[g][1]}</span></button>))}</div>
           <p className="lw-hint">{tx.hint}<br /><b>{tx.bonus}</b></p>
         </div>
         <div className="lw-busy" aria-live="polite"><p>{tx.busy(gl)}</p><i className="lw-shim" /></div>

@@ -1049,3 +1049,9 @@ html.rv7 .lw { position: relative; border-radius: 24px; overflow: hidden; color:
 .lw-hold .lw-bub { visibility: hidden; }
 .lw-dye { contain: paint; }
 @media (max-height: 700px) { .lw-hs h3 { font-size: 19px; } .lw-fort { font-size: 15px; margin-bottom: 4px; } .lw-busy p { margin-top: 8px; } }
+
+/* 8 Dec QA round 2 (lucky card): the pour layer is promoted at mount; room for Change goal above the dock + Rings pill; one-line photo labels */
+.lw-dye { transform: translateZ(0); backface-visibility: hidden; }
+.lw { padding-bottom: calc(150px + env(safe-area-inset-bottom)); margin-bottom: 12px; }
+.soi-lwph label span { white-space: nowrap; }
+@media (max-height: 700px) { .lw { padding-bottom: calc(132px + env(safe-area-inset-bottom)); } }

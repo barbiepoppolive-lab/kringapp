@@ -116,7 +116,7 @@ export function preloadLuck(base: string, ms = 4000): Promise<void> {
   const urls: string[] = [];
   (['kaew', 'mango'] as const).forEach((b) => (Object.keys(SHEET) as Anim[]).forEach((a) => urls.push(spriteUrl(base, b, a))));
   const first = urls.filter((u) => /_(fly_in|idle_turn)\.webp$/.test(u));
-  const load = (u: string) => new Promise<void>((res) => { if (LOADED.has(u)) { res(); return; } const im = new Image(); im.onload = () => { LOADED.add(u); res(); }; im.onerror = () => res(); im.src = u; });
+  const load = (u: string) => new Promise<void>((res) => { if (LOADED.has(u)) { res(); return; } const im = new Image(); im.onerror = () => res(); im.src = u; const ok = () => { LOADED.add(u); res(); }; if (im.decode) im.decode().then(ok, () => res()); else im.onload = ok; });
   urls.filter((u) => !first.includes(u)).forEach((u) => { void load(u); });
   return Promise.race([Promise.all(first.map(load)).then(() => undefined), new Promise<void>((r) => setTimeout(r, ms))]);
 }
@@ -184,9 +184,28 @@ export class LuckStage {
     this.info = info; this.makeDye(info.hex); this.tr = instant ? -100 : this.now();
     this.tagT[0].textContent = info.goalLabel; this.tagT[1].textContent = info.colourName; this.resetAt = null; this.doneSent = true; this.bubs = []; this.kick();
   }
+  private warmed = new Map<string, HTMLDivElement>();
+  private buildDye(hex: string) { const d = document.createElement('div'); d.className = 'lw-l lw-dye'; const s = svgRoot('lw-l'); drawShirt(s.s, s.defs, hex, false); d.appendChild(s.s); return d; }
   private makeDye(hex: string) {
-    this.dye?.remove(); const d = document.createElement('div'); d.className = 'lw-l lw-dye'; const s = svgRoot('lw-l'); drawShirt(s.s, s.defs, hex, false); d.appendChild(s.s);
-    this.wrap.insertBefore(d, this.rim); this.dye = d;
+    this.dye?.remove();
+    const w = this.warmed.get(hex); this.warmed.delete(hex);
+    this.warmed.forEach((x) => x.remove()); this.warmed.clear();   // removing a layer is cheap; painting a new one at the tap is not
+    const d = w || this.buildDye(hex); d.style.opacity = ''; d.style.willChange = '';
+    if (!w) this.wrap.insertBefore(d, this.rim);
+    this.dye = d;
+  }
+  /** 8 Dec QA (first pour at ~10 fps): the colour layers are built, painted once (at 0.4% opacity) and promoted while the chips are still waiting,
+   *  so the tap only reveals a layer that is already rasterised. Resolves after two frames. */
+  warm(hexes: string[]): Promise<void> {
+    return new Promise((res) => {
+      if (this.o.skipIntro || this.o.reduced) { res(); return; }
+      let i = 0;
+      const step = () => {
+        if (i < hexes.length) { const hx = hexes[i++]; if (!this.warmed.has(hx) && !this.dye) { const d = this.buildDye(hx); d.style.opacity = '.004'; d.style.willChange = 'opacity'; this.wrap.insertBefore(d, this.rim); this.warmed.set(hx, d); } setTimeout(step, 30); return; }
+        requestAnimationFrame(() => requestAnimationFrame(() => res()));
+      };
+      step();
+    });
   }
   reveal(info: RevealInfo) {
     this.info = info; this.makeDye(info.hex); this.tr = this.now(); this.resetAt = null; this.doneSent = false;
@@ -207,7 +226,7 @@ export class LuckStage {
   reset() {
     this.resetAt = this.now(); this.bubs = []; this.mkBubs(); this.doneSent = false; this.tagT[0].textContent = '?'; this.tagT[1].textContent = this.o.th ? 'เลือกเป้าหมาย' : 'Pick a goal'; this.kick();
   }
-  destroy() { cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.io?.disconnect(); document.removeEventListener('visibilitychange', this.onVis); }
+  destroy() { this.warmed.clear(); cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.io?.disconnect(); document.removeEventListener('visibilitychange', this.onVis); }
 
   private kick() { if (!this.raf && this.vis && !document.hidden) this.raf = requestAnimationFrame(this.loop); }
   private loop = () => {
