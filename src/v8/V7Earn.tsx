@@ -29,7 +29,7 @@ export const ringsOf = (rings: number | null | undefined, need: number) => {
 /** the one plain line that explains "people" everywhere it appears */
 export function PeopleLine(props: { lang: string; rules: V3Rules }) {
   const t = rv7Tx(props.lang); const r = props.rules.rv5;
-  return <p className="tk7-line">{t('tkLine', r.view, r.vheart, r.friend)}</p>;
+  return <p className="tk7-line">{t('tkLine', props.rules.post.reel, props.rules.heart.member, r.friend)}</p>;
 }
 
 /** d · Prizes (collapsed by default in Today's quests) */
@@ -61,8 +61,8 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
 export function ParrotPts(props: { lang: string; rules: V3Rules; onShare?: () => void; compact?: boolean }) {
   const t = rv7Tx(props.lang); const v = props.rules.rv5;
   const rows: [React.ReactNode, string, number, string][] = [
-    [<><ParrotAv p="mango" size={30} /><i className="pp7-e">👀</i></>, t('bdP1'), v.view, 'open'],
-    [<><ParrotAv p="kaew" size={30} /><i className="pp7-e">💗</i></>, t('bdP2'), v.vheart, 'heart'],
+    [<><ParrotAv p="mango" size={30} /><i className="pp7-e">📸</i></>, t('bdP1'), props.rules.post.reel, 'reel'],   // round 23: Rings only
+    [<><ParrotAv p="kaew" size={30} /><i className="pp7-e">💗</i></>, t('bdP2'), props.rules.heart.member, 'heart'],
     [<><ParrotAv p="mango" size={26} /><ParrotAv p="kaew" size={26} /><i className="pp7-e">🎉</i></>, t('bdP3'), v.friend, 'join'],
   ];
   if (props.compact) return (
@@ -90,7 +90,7 @@ export function HowSheet(props: { lang: string; rules: V3Rules; k: HowK; onClose
   );
   const body: Record<HowK, [string, React.ReactNode, string, () => void]> = {
     q: [t('shQT'), <>{B('mango', t('shQ1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3))}{B('kaew', t('shQ2', v.active_days || 3))}{B('kaew', t('shQEx'), true)}</>, t('shQBtn'), props.onShare],
-    e: [t('shET'), <>{B('mango', t('shE1', v.view))}{B('kaew', t('shE2', v.vheart))}<div className="hs7-b both" data-parrot="both"><ParrotAv p="mango" size={30} /><ParrotAv p="kaew" size={30} /><span lang={props.lang}>{t('shE3', v.friend)}</span></div>{B('mango', t('shEEx', 12 * v.view + 3 * v.vheart), true)}</>, t('shEBtn'), props.onShare],
+    e: [t('shET'), <>{B('mango', t('shE1', r.post.reel))}{B('kaew', t('shE2', r.heart.member))}<div className="hs7-b both" data-parrot="both"><ParrotAv p="mango" size={30} /><ParrotAv p="kaew" size={30} /><span lang={props.lang}>{t('shE3', v.friend)}</span></div>{B('mango', t('shEEx', 2 * r.post.reel + 6 * r.heart.member + v.friend), true)}</>, t('shEBtn'), props.onShare],
     w: [t('shWT'), <>{B('mango', t('shW1', r.race.top_thb.map(baht).join(' · ')))}{B('mango', t('shW2', wp.length, `${baht(wp[0] || 0)} → ${baht(wp[wp.length - 1] || 0)}`))}{B('kaew', t('shW3', baht(step)))}{B('kaew', t('shWEx', baht(saved), baht(paidNow), baht(saved - paidNow)), true)}</>, t('shWBtn'), props.onToday],
   };
   const [title, bubbles, btn, go] = body[props.k];

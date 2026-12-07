@@ -115,7 +115,7 @@ describe('new strings', () => {
   });
   it('placeholders fill', () => {
     expect(rv7Tx('en')('gate', 32, 50)).toBe('32 / 50 Rings to qualify');
-    expect(rv7Tx('th')('ptsTo', 4, 10)).toBe('อีก 4 แต้มถึงอันดับ 10');
+    expect(rv7Tx('th')('ptsTo', 4, 10)).toBe('อีก 4 ริงถึงอันดับ 10');
   });
   it('never: girls, wallet, dating words, member counts', () => {
     const all = [...Object.values(RV7_EN), ...Object.values(RV7_TH)].join(' ');

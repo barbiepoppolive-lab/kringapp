@@ -69,7 +69,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
         </span>
         <span className="rb7-end">
           {score(x, 'rb7-pt')}
-          {prizeOf(x) ? pill(x, 'thb') : x.rings > 0 && x.rank <= 10 ? <em className="rb7-rs">{t('tkRingsN', x.rings)}</em> : null}
+          {prizeOf(x) ? pill(x, 'thb') : null}
         </span>
       </div>
     );

@@ -29,7 +29,6 @@ const IcPhoto = S(<><rect x="4" y="6" width="16" height="13" rx="2.5" /><circle 
 const IcInvite = S(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6" /></>);
 const IcEye = S(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>);
 const IcEye2 = S(<><circle cx="9" cy="8.5" r="3.2" /><circle cx="16.5" cy="9.5" r="2.6" /><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14.5 14c3 0 5.5 1.8 5.5 5" /></>);
-const IcPeople = IcEye2;
 const IcShareUp = S(<path d="M7 17L17 7M9 7h8v8" />);
 const IcFire = S(<path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.1 2-5.2 3.6-7 .4 1.7 1.4 2.7 2.4 3.1C11 7 12.5 4.6 15 3c-.3 2.7.8 4.6 2.2 6.2C18.4 10.6 19 12.2 19 14.4 19 18.2 15.9 21 12 21z" />);
 
@@ -61,7 +60,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   const [myRank, setMyRank] = useState<number | null>(null);   // round 11: "#12 today"
   const [setOpen, setSetOpen] = useState(false);   // round 12: the Flip / Vote / Hearts chips open only when the Daily set row is tapped
   const load = () => { void A.reachToday().then(setReach); void A.gateMe().then((g) => { setGateR(g ? g.rings_week : null); setGateF(g && typeof g.friends_week === 'number' ? g.friends_week : null); setGateP(g && typeof g.friends_pending === 'number' ? g.friends_pending : 0); });
-    void A.rv5People('day').then((r) => { if (r) setMyPeople(r.me ?? 0); }); void A.raceToday().then((r) => setMyRank(r?.me?.rank || null)); void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
+    void A.raceToday().then((r) => { setMyRank(r?.me?.rank || null); setMyPeople(r?.me?.points ?? 0); });  /* round 23: Rings today */ void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
   useEffect(() => { load(); void tasksRefresh(); }, []);
   const go = (fn: () => void) => { props.onClose(); fn(); };
   if (voting) return <>{props.vote(() => { setVoting(false); load(); })}</>;
@@ -111,9 +110,8 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
           {d === null ? <p className="qs7-soon">{q.soon}</p> : (
             <>
               <section className="tk7 tk7-card tk12" id="tkTop">
-                <div className={`tk12-l rg${tk.full ? ' full' : ''}`}><RingsMark /><b>{tk.full ? t('tkFull', tk.have) : t('tkBar', tk.have, tk.need)}</b></div>
-                <div className="tk7-bar" aria-hidden="true"><i style={{ width: `${tk.pct}%` }} /></div>
-                <div className="tk12-l"><i className="tk7-pi">{IcPeople}</i><b>{myRank ? t('tkPeopleL', myPeople ?? 0, myRank) : t('tkPeopleL0', myPeople ?? 0)}</b></div>
+                <div className="tk12-l rg full"><RingsMark /><b>{t('tkFull', tk.have)}</b></div>
+                <div className="tk12-l"><RingsMark /><b>{myRank ? t('tkPeopleL', myPeople ?? 0, myRank) : t('tkPeopleL0', myPeople ?? 0)}</b></div>
                 <button type="button" className="tk7-share" id="tkShare" onClick={() => go(shareMyLink)}>{IcShareUp}{t('bdShare')}</button>
               </section>
               <h4 className="tk7-lh" id="tkList">{t('tkTasks')}</h4>

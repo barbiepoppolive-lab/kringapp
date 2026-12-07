@@ -46,13 +46,13 @@ describe('round 12: Rings back, no "prize ticket" term', () => {
     for (const d of [RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO]) expect(keys.filter((k) => /ตั๋ว|ลุ้น|票|टिकट|チケット|티켓/.test(d[k]))).toEqual([]);
     const t = rv7Tx('en');
     expect(t('tkBar', 33, 50)).toBe('33/50 this week');   // round 21: the Rings icon sits next to it
-    expect(t('tkFull', 62)).toBe('62 ✓ this week');
-    expect(t('tkH1', 50, 4, 3)).toBe('Qualify: 50 Rings + 4 friends · 3 task days');
+    expect(t('tkFull', 62)).toBe('62 this week');
+    expect(t('tkH1', 50, 4, 3)).toBe('Claim: 4 friends · 3 task days');
     expect(t('bdToday')).toBe('Daily'); expect(rv7Tx('th')('bdToday')).toBe('รายวัน');
-    expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most points wins ฿60 · ฿30 · ฿20');
+    expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most Rings wins ฿60 · ฿30 · ฿20');
     expect(rv7Tx('th')('tkBar', 33, 50)).toContain('33/50');
     const r = mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5;
-    expect(t('tkLine', r.view, r.vheart, r.friend)).toBe('Friend opens your link = 1 point · hearts it = 2 · joins Kring = 25');
+    expect(t('tkLine', 5, 1, r.friend)).toBe('Post a Reel = 5 · member heart = 1 · friend joins = 25');
   });
 });
 
@@ -114,8 +114,8 @@ describe('round 14: phone audit fixes', () => {
   it('points wording, example adds up, payout as TrueMoney code, no ลุ้น / ฿1,600, Daily set +3', async () => {
     const { rv7Tx, RV7_TH, RV7_EN } = await import('./rv7Strings');
     const t = rv7Tx('en');
-    expect(t('tkEx', 12, 3, 18, '฿30', 50, 6, 2)).toBe('Fah had 50 Rings by Wed → 12 friends opened her Reel (12) + 3 hearted it (3×2 = 6) = 18 points → #2 today, ฿30');
-    expect(t('tkPeopleL', 2, 12)).toBe('2 points today · #12');
+    expect(t('tkEx', 12, 3, 18, '฿30', 50, 6, 2)).toBe('Fah: 18 Rings today → #2, ฿30');
+    expect(t('tkPeopleL', 2, 12)).toBe('2 Rings today · #12');
     expect(rv7Tx('th')('svAuto', '฿90', '฿100', '฿50')).toBe('ยอดรางวัล ฿90 · โอนเป็นโค้ด TrueMoney ทุกคืนวันอาทิตย์ · ครบ ฿100 รับทีละ ฿50');
     expect(Object.values(RV7_TH).join(' ')).not.toMatch(/ลุ้น|จ่ายคืน/);
     expect(RV7_EN.totR4).toContain('+3 Rings');
@@ -131,7 +131,7 @@ describe('round 17: weekly gate 50 Rings + 4 friends (m320), prize ranges end at
     expect(paidPrizes([1200, 550, 400, 300, 200, 150, 100, 100, 0, 0]).slice(-1)[0]).toBe(100);
     expect(mergeRules(null).rv5.min_friends).toBe(4);
     const { rv7Tx } = await import('./rv7Strings');
-    expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most points wins ฿1,200 → ฿100');
+    expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most Rings wins ฿1,200 → ฿100');
     expect(rv7Tx('en')('tkNeedF', 2)).toBe('needs 2 more active friends');
     const sql = readFileSync('supabase/migrations/m320_week_friends_gate.sql', 'utf8');
     expect(sql).toContain("('rv_week_min_friends', 4,");
@@ -150,9 +150,10 @@ describe('round 19: in-app FAQ answers match the live rules', () => {
     expect(all).not.toMatch(/Connector|คอนเนค|ลุ้น|฿1,600|cash out|link opens give no Rings/i);
     const f = { ...HELP_FAQS[0], id: 'prize_win', aEn: RV7_FAQ.prize_win.aEn, aTh: RV7_FAQ.prize_win.aTh };
     const en = faqAnswer(f, false, { prize_1: 1200, prize_2: 550, prize_3: 400, prize_4: 300, prize_5: 200, prize_6: 150, prize_7: 100, prize_8: 100, prize_9: 0, prize_10: 0, min_rings_for_paid_seat: 50 });
-    expect(en).toContain('most points wins ฿60 / ฿30 / ฿20');
+    expect(en).toContain('most Rings earned today wins ฿60 / ฿30 / ฿20');
     expect(en).toContain('฿1,200 → ฿100');
-    expect(en).toContain('50+ Rings and 4 friends who complete their daily tasks on 3 days that week');
+    expect(en).toContain('4 new friends who each do their daily tasks on 3 days that week');
+    expect(en).not.toMatch(/points?\b/);
     expect(en).toContain('from ฿100, in ฿50 steps');
     const r = { ...HELP_FAQS[0], id: 'rings_what', aEn: RV7_FAQ.rings_what.aEn, aTh: RV7_FAQ.rings_what.aTh };
     const t = faqAnswer(r, false, { rv_post_photo: 2, rv_daily_set: 3 });
@@ -169,7 +170,7 @@ describe('round 20: a friend counts once active (joined + face check + Kring on 
     expect(rv7Tx('en')('tkNeedRF', 5, 2)).toBe('needs 5 more Rings · 2 more active friends');
     for (const l of ['zh', 'hi', 'ja', 'ko'] as const) {
       expect(rv7Tx(l)('tkActLine', 3)).toContain('3');
-      expect(rv7Tx(l)('tkH1', 50, 4, 3)).toMatch(/50[\s\S]*4|4[\s\S]*50/);
+      expect(rv7Tx(l)('tkH1', 50, 4, 3)).toMatch(/4[\s\S]*3/);
     }
   });
   it('m321: config, weekly count at activation, daily unchanged, UNDO restores m320', () => {
@@ -184,8 +185,8 @@ describe('round 20: a friend counts once active (joined + face check + Kring on 
 
 describe('round 21: less text, parrot sheets, the daily list, task-day friends (m322)', () => {
   it('This week line is the prize range only; the gate is icons; six-language sheet strings', () => {
-    expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most points wins ฿1,200 → ฿100');
-    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('ผ่านเกณฑ์: 50 ริง + เพื่อน 4 คน · ภารกิจ 3 วัน');
+    expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most Rings wins ฿1,200 → ฿100');
+    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('รับรางวัล: เพื่อน 4 คน · ภารกิจ 3 วัน');
     expect(rv7Tx('th')('shQ1', 50, 4, 3)).toContain('ครับ');
     expect(rv7Tx('th')('shQ2', 3)).toContain('ค่ะ');
     expect(rv7Tx('en')('shWEx', '฿130', '฿100', '฿30')).toBe('฿130 saved → ฿100 code now · ฿30 stays saved');
@@ -223,10 +224,24 @@ describe('round 21b: a prize at every prize position; auto-update', () => {
   it('weekly 1-8 and daily 1-3 always show the baht pill (🔒 dim until qualified, ✓ once qualified); new shell cache', () => {
     const b = readFileSync('src/v8/V7ReachBoard.tsx', 'utf8');
     expect(b).toContain("const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);");
-    expect(b).toContain("'🔒 '");
+    expect(b).toContain("rb7-pill ${qual(x) ? 'fill' : 'out'}");   // round 23: filled ✓ / outline, no locks
     const v = readFileSync('src/v8/V7Board.tsx', 'utf8');
     expect(v).toContain('rules.race.top_thb[r.rank - 1]');
     expect(readFileSync('public/sw.js', 'utf8')).toContain("const SHELL = 'kring-shell-v12'");
     expect(rv7Tx('th')('updPill')).toBe('มีเวอร์ชันใหม่ · แตะเพื่อรีเฟรช');
+  });
+});
+
+describe('round 23: ONE number, Kring Rings (m324)', () => {
+  it('no points words in any app language; m324 ranks by Rings and tops a new friend up to 25', () => {
+    for (const l of ['en', 'th', 'zh', 'hi', 'ja', 'ko'] as const) for (const k of ['pts', 'tkDayLine', 'tkWeekLine', 'tkPeopleL', 'shET', 'shW1', 'bdHowPts', 'bdDayHead', 'bdWeekHead'] as const)
+      expect(rv7Tx(l)(k, 1, 2, 3)).not.toMatch(/points?|pts|แต้ม|积分|पॉइंट|ポイント|점수/);
+    const m = readFileSync('supabase/migrations/m324_rings_board.sql', 'utf8');
+    expect(m).toContain('order by t.rings desc, t.last_at asc nulls last');
+    expect(m).toContain("'invite_bonus'");
+    expect(m).toContain('create or replace function public.kr8_rings_window');
+    expect(m).toContain('create or replace function public.kr8_board_friends');
+    expect(m).toContain("update public.kr8_rings_config set value = 1 where key = 'rv_race_top_min'");
+    expect(readFileSync('src/v8/VoteTwins.tsx', 'utf8')).toContain("boxR: 'คนละ +3 ริง'");
   });
 });

@@ -16,7 +16,7 @@ describe('revamp 7 Dec audit', () => {
     setRv7ForTest(true);
     expect(faqAnswer(f, true)).toContain('ทำไมต้องสแกนหน้า? เพื่อกันแอคปลอมและการสวมรอย · 1 คน 1 บัญชี');
     expect(faqAnswer(f, false)).toContain('Why scan your face? To stop fake accounts and impersonation · 1 person, 1 account');
-    expect(faqAnswer(faqById('friend_rings')!, false)).toContain('+20');
+    expect(faqAnswer(faqById('friend_rings')!, false)).toContain('+25');   // m324: a new friend = 25 Rings in total
     expect(faqAnswer(faqById('prize_win')!, false)).not.toMatch(/\{[a-z_]+\}/);
   });
   it('v3 help answers: no banned words, no old numbers', () => {
