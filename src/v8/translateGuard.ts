@@ -19,4 +19,14 @@ export function installTranslateGuard(): void {
     if (ref && ref.parentNode !== this) return origInsert.call(this, node, null) as T;
     return origInsert.call(this, node, ref) as T;
   };
+  // 8 Dec waves: 30 "The object can not be found here" events came after the first guard: replaceChild had the same hole
+  const origReplace = p.replaceChild;
+  p.replaceChild = function <T extends Node>(this: Node, node: Node, old: T): T {
+    if (old.parentNode !== this) return old;
+    return origReplace.call(this, node, old) as T;
+  };
+  // and every element React mounts text into says translate="no" (some Chrome / Safari builds ignore the <html> flag)
+  try {
+    for (const el of [document.body, document.getElementById('root')]) if (el) { el.setAttribute('translate', 'no'); el.classList.add('notranslate'); }
+  } catch { /* no DOM */ }
 }

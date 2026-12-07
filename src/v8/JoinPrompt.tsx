@@ -11,6 +11,7 @@ import { inAppBrowser } from './A2HS';
 import { liffUrl } from './lineEnv';
 import { v5LineOn, v5LogClient, v5SignInGoogle, v5SignInLine, v5StoredRef } from './v5Live';
 import { cameViaInApp, inAppJoin } from './onbJoin';
+import { InAppTrouble } from './waves/InAppTrouble';
 
 type Tx = { h: string; s: string; line: string; google: string; close: string; more: string };
 const TX: Record<string, Tx> = {
@@ -108,6 +109,7 @@ export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; 
           <button type="button" className="jp-line jp-plain" id="jpMore" onClick={p.onFallback}><span className="jp-lt">{tx.h}</span></button>
         )}
       </div>
+      <InAppTrouble lang={p.lang} />
       {lineOn && !goog && (
         <button type="button" className="jp-more" id="jpMore2" disabled={busy} onClick={() => { v5LogClient('join_prompt', 'more', p.why); p.onFallback(); }}>{tx.more}</button>
       )}

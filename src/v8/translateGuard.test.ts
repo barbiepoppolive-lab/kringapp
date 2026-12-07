@@ -20,4 +20,12 @@ describe('page translate cannot crash the app (1 Dec)', () => {
     const c = document.createElement('i'); a.appendChild(c); a.removeChild(c);
     expect(c.parentNode).toBeNull();   // normal removes still work
   });
+  it('replaceChild on a moved node does not throw (8 Dec) and body says translate=no', () => {
+    installTranslateGuard();
+    const a = document.createElement('div'); const b = document.createElement('div');
+    const old = document.createElement('i'); b.appendChild(old);
+    expect(() => a.replaceChild(document.createElement('p'), old)).not.toThrow();
+    expect(old.parentNode).toBe(b);
+    expect(document.body.getAttribute('translate')).toBe('no');
+  });
 });

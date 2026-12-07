@@ -77,3 +77,9 @@
 .v8-app-root .kfg-prog.pass > span, .v8-app-root .kfg-prog.pending > span { transform: scaleX(1); transition: transform .35s ease-out; }
 @keyframes kfg-prog { 0% { transform: scaleX(.06); } 35% { transform: scaleX(.55); } 100% { transform: scaleX(.92); } }
 @media (prefers-reduced-motion: reduce) { .v8-app-root .kfg-prog.checking > span { animation: none; transform: scaleX(.6); } }
+
+/* 8 Dec waves: LINE help + "verify later" under the camera steps (no borders) */
+.kfg-help { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 20px calc(14px + env(safe-area-inset-bottom)); }
+.kfg-line { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: rgba(6,199,85,.16); color: #5CE08F; font-weight: 800; font-size: .8125rem; font-family: inherit; text-decoration: none; }
+.kfg-later { min-height: 44px; padding: 0 12px; border: 0; background: none; color: rgba(255,255,255,.82); font-weight: 700; font-size: .8125rem; font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.3); }
+.kfg-laternote { margin: 0; max-width: 300px; text-align: center; font-size: .6875rem; line-height: 1.4; color: rgba(255,255,255,.6); }

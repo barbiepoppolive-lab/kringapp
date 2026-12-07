@@ -13,6 +13,7 @@ import { demoPostAvatar } from './v5DemoAvatars';
 import { appBase, lineChannel } from './lineEnv';
 import { adminViewActive, adminViewBlocks, guardClient, mirrorActive } from './adminView';
 import { sharedRead } from './rpcShare';
+import { funnelAfterRpc, funnelSignInStart } from './waves/funnel';
 import { deviceSeenDue, kr8DeviceId } from './deviceId';
 import type { ReelRef, V8ChatMessage, V8ChatThread, V8Deal, V8FeedItem, V8HelloRequest, V8Person } from './v8Data';
 import type { TravellerState } from './travellerLogic';
@@ -152,6 +153,7 @@ async function rpcRaw<T>(fn: string, args: Record<string, unknown> = {}): Promis
   }
   if (res.error) throw new V5Error(codeOf(res.error));
   onbPokeAfter(fn);
+  funnelAfterRpc(fn, v5LogClient);   // 8 Dec waves: funnel steps ride on the existing client events
   return viaEdgeUrls(res.data) as T;
 }
 /** Public bucket photos (partner/venue pictures) are shown through kringapp.com/media/pub/ (Cloudflare cache), never straight
@@ -228,6 +230,7 @@ function returnUrl(): string {
 export async function v5SignInGoogle(): Promise<'redirect' | 'GOOGLE_OFF' | 'NETWORK'> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'NETWORK';
   if (!(await v5GoogleEnabled())) return 'GOOGLE_OFF';
+  funnelSignInStart(v5LogClient, 'google');
   const c = await v5Client();
   const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl(), queryParams: { prompt: 'select_account' } } });
   if (error) return /not enabled|unsupported provider|provider is not/i.test(error.message) ? 'GOOGLE_OFF' : 'NETWORK';
@@ -279,6 +282,7 @@ const randomToken = (n: number) => b64url(crypto.getRandomValues(new Uint8Array(
 export async function v5SignInLine(link = false): Promise<'redirect' | 'LINE_OFF' | 'NETWORK'> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'NETWORK';
   if (!v5LineOn()) return 'LINE_OFF';
+  if (!link) funnelSignInStart(v5LogClient, 'line');
   // the recruiter code rides in `state` too ("<random>.<ref>"), so it survives a hand-over to another browser (13 Nov funnel fix)
   let ref = '';
   try { ref = localStorage.getItem('kr8_ref') || ''; } catch { /* private mode */ }

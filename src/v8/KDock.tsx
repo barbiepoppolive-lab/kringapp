@@ -71,13 +71,14 @@ export const DockIcon: React.FC<{ id: DockTab; on: boolean }> = ({ id, on }) => 
   );
 };
 
-export const KDock: React.FC<{ tab: string; labels: Record<DockTab, string>; onTap: (t: DockTab) => void }> = ({ tab, labels, onTap }) => (
+/** 8 Dec waves: badges = a number (Feed: unread chats) or true (a plain dot) per tab */
+export const KDock: React.FC<{ tab: string; labels: Record<DockTab, string>; onTap: (t: DockTab) => void; badges?: Partial<Record<DockTab, number | boolean>> }> = ({ tab, labels, onTap, badges }) => (
   <nav className="dock" aria-label="Primary navigation">
     {DOCK_TABS.map((id) => {
       const on = tab === id;
       return (
         <button key={id} type="button" className={on ? 'active' : ''} data-tab={id} aria-current={on ? 'page' : undefined} onClick={() => onTap(id)}>
-          <span className="dk-pill"><DockIcon id={id} on={on} /></span>
+          <span className="dk-pill"><DockIcon id={id} on={on} />{badges && badges[id] ? <i className={`wv-dk-n${typeof badges[id] === 'number' ? '' : ' dot'}`} aria-hidden="true">{typeof badges[id] === 'number' ? ((badges[id] as number) > 9 ? '9+' : String(badges[id])) : ''}</i> : null}</span>
           <span className="dk-lb">{labels[id]}</span>
         </button>
       );

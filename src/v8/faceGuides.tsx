@@ -13,6 +13,9 @@ import { useEffect, useRef, useState } from 'react';
 import { inAppOf, osOf } from './escape';
 import { copyText } from './camGuard';
 import './faceGuides.css';
+import { langFromL, wt } from './waves/strings';
+import { lineHelpUrl } from './waves/links';
+import { v5LogClient } from './v5Live';
 
 type Tx = (en: string) => string;
 
@@ -234,6 +237,12 @@ export function CamFixCarousel(props: { L: Tx; ua: string; onRetry: () => void; 
       <div className="kfg-foot kfg-nav">
         <button type="button" className="kfg-rnd" id="verifyCamFixNext" aria-label={L('Next')} onClick={() => go(at + 1)}>›</button>
         <button type="button" className="kfg-btn" id="verifyCamRetry" onClick={props.onRetry}><IcoCam />{L('Try again')}</button>
+      </div>
+      {/* 8 Dec waves: still stuck? one tap to the LINE help chat, or keep exploring and verify later */}
+      <div className="kfg-help" id="verifyCamHelp">
+        <a className="kfg-line" id="verifyCamLine" href={lineHelpUrl()} target="_blank" rel="noopener noreferrer" onClick={() => v5LogClient('funnel', 'face_help_line', os)}>{wt(langFromL(L), 'camHelpLine')}</a>
+        <button type="button" className="kfg-later" id="verifyCamLater" onClick={() => { v5LogClient('funnel', 'face_later', 'cam_denied'); props.onClose(); }}>{wt(langFromL(L), 'camLater')}</button>
+        <p className="kfg-laternote">{wt(langFromL(L), 'camLaterNote')}</p>
       </div>
     </div>
   );

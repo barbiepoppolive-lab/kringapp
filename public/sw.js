@@ -10,7 +10,7 @@
 // - Reel videos, the feed (/feed0) and every Supabase call: never touched here (always live).
 // - Dings (16 Nov push): 'push' shows the notification the server sent (title, body, in-app link); tapping it focuses an open
 //   Kring window and moves it to the link, or opens /app/ at the link. Links are only ever inside /app/.
-const SHELL = 'kring-shell-v12'   // round 21b: new shell name so old shells are dropped
+const SHELL = 'kring-shell-v13'   // round 21b: new shell name so old shells are dropped
 const ASSETS = 'kring-assets-v1'
 const POSTERS = 'kring-posters-v1'
 const KEEP = [SHELL, ASSETS, POSTERS]
@@ -59,6 +59,12 @@ async function cacheFirst(request, name, key) {
   return res
 }
 
+/** 8 Dec waves: nothing kept yet and no network: a small page with Try again, never a blank screen */
+function offlinePage() {
+  const html = '<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kring</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0B0A12;color:#fff;font:600 15px/1.5 system-ui,sans-serif;text-align:center"><div style="padding:24px"><p style="font-size:22px;font-weight:800;margin:0 0 8px">กริ๊ง!</p><p id=m style="margin:0 0 16px;opacity:.85"></p><button onclick="location.reload()" style="min-height:44px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(90deg,#5B6CFF,#FF4FA3);color:#fff;font:800 15px system-ui" id=b></button></div><script>var th=/^th/i.test(navigator.language);m.textContent=th?"ตอนนี้ออฟไลน์อยู่ กริ๊ง! จะเปิดเมื่อมีสัญญาณ":"You are offline. Kring will open when you are back.";b.textContent=th?"ลองอีกครั้ง":"Try again";addEventListener("online",function(){location.reload()})<\/script></body></html>'
+  return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } })
+}
+
 async function networkFirstPage(event) {
   const shell = await caches.open(SHELL)
   const net = fetch(event.request).then((res) => {
@@ -71,7 +77,7 @@ async function networkFirstPage(event) {
     if (first) return first
     return await net
   } catch {
-    return (await shell.match('./')) || new Response('', { status: 504, statusText: 'Offline' })
+    return (await shell.match('./')) || offlinePage()
   }
 }
 

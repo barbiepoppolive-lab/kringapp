@@ -10,6 +10,7 @@ import { TotReasons, TotStreak } from './totReasons';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './tasks.css';
 import { useRv7 } from './revamp7';
+import { TasksSheetA } from './waves/TasksA';
 import { V7DailySet } from './V7DailySet';
 import { dailySet, type DailySet } from './soiApi';
 import { RoastCard } from './V5Roast';
@@ -286,9 +287,10 @@ export function BonusSection(props: { lang: string; tx: TaskTx; tasks: number; m
 type TasksSheetProps = { lang: string; onClose: () => void; onAsk: (q: string | null) => void; onFace: () => void };
 /** Revamp 7 Dec: with the switch on, the same sheet (same places it opens from) is the Daily set */
 export function TasksSheet(props: TasksSheetProps) {
-  const on = useRv7();
-  return on ? <V7DailySet lang={props.lang} onClose={props.onClose} vote={(close) => <VoteSheet lang={props.lang} onClose={close} />} /> : <TasksSheetV5 {...props} />;
+  // 8 Dec waves: Design A (ring + Next + 3 groups) replaces both sheets; the old ones stay in the file for a quick switch back
+  return TASKS_A ? <TasksSheetA {...props} /> : useRv7() ? <V7DailySet lang={props.lang} onClose={props.onClose} vote={(close) => <VoteSheet lang={props.lang} onClose={close} />} /> : <TasksSheetV5 {...props} />;
 }
+const TASKS_A = true;
 function TasksSheetV5(props: TasksSheetProps) {
   const L = tLang(props.lang);
   const tx = TX[L];

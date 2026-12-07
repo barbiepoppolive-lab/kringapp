@@ -14,6 +14,7 @@ import type { V5FaceLogin, V5FaceRefusal } from './v5Live';
 import { pushDisable } from './push';
 import { CAM_STEPS, camDenied, camFix, copyText, firstFrame, inAppBrowser, withTimeout } from './camGuard';
 import type { CamFix } from './camGuard';
+import { funnel, faceReason } from './waves/funnel';
 import { CamFixCarousel, FaceDoneScreen, OpenInBrowserGuide, guideApp } from './faceGuides';
 import type { VerifyMode } from './V5Verify';
 import './verify.css';
@@ -182,6 +183,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
     }
     setErr(''); setCamWhy(''); setStep('straight'); setShot(0); setCount(null);
     setStage('camera');
+    funnel(v5LogClient, 'face_start', undefined, false);
     const run = ++runRef.current;
     let stream: MediaStream;
     try {
@@ -192,6 +194,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       const name = (e as { name?: string })?.name || (e as Error)?.message || 'UNKNOWN';
       stop();
       v5LogClient('verify_aws_cam_fail', name, inApp || '');
+      funnel(v5LogClient, 'face_fail', faceReason(name));
       if (!autoRetried.current && !inApp && ['NotReadableError', 'AbortError', 'CamTimeout', 'TrackStartError'].includes(name)) {
         autoRetried.current = true; v5LogClient('verify_aws_cam_retry', name); await wait(800); if (run === runRef.current) void start(); return;
       }
@@ -254,14 +257,15 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
     try {
       const r = await v5FaceAwsCheck(frames, consentUsed(), device(), SEND_MS);
       setLeft(typeof r.tries_left === 'number' ? r.tries_left : null);
-      if (r.result === 'pass') { setStage('pass'); props.onVerified?.(); }
-      else if (r.result === 'review') { setStage('review'); props.onSent(); }
+      if (r.result === 'pass') { setStage('pass'); funnel(v5LogClient, 'face_done', 'pass'); props.onVerified?.(); }
+      else if (r.result === 'review') { setStage('review'); funnel(v5LogClient, 'face_done', 'review'); props.onSent(); }
       else if (r.result === 'refused') {
         const kind = r.kind === 'active' ? 'active' : 'blocked';
         v5LogClient('verify_aws_refused', kind === 'active' ? 'same_face_active' : 'same_face');
+        funnel(v5LogClient, 'face_fail', 'same_face');
         setRefusal({ kind, login: r.login ?? null }); setStage(kind === 'active' ? 'recover' : 'refused');
       }
-      else { v5LogClient('verify_aws_retry', r.why || 'retry'); setWhy(r.why || 'no_face'); setStage('retry'); }
+      else { v5LogClient('verify_aws_retry', r.why || 'retry'); funnel(v5LogClient, 'face_fail', faceReason(r.why || 'no_face')); setWhy(r.why || 'no_face'); setStage('retry'); }
     } catch (e) {
       const code = v5ErrCode(e);
       v5LogClient('verify_aws_fail', code);

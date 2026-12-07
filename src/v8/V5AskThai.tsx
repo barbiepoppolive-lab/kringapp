@@ -4,6 +4,10 @@
  * No explainer text anywhere. Every visible word goes through L().
  */
 import { popHandled, useBackLayer } from './backStack';
+import { askDraftClear, askDraftRead } from './waves/askDraft';
+import { funnel } from './waves/funnel';
+import './waves/waves.css';
+import { v5LogClient } from './v5Live';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './askThai.css';
 import './rv3ask.css';
@@ -295,6 +299,18 @@ const Thread: React.FC<{
     return `${origin}/q/${short}${refCode ? `?ref=${encodeURIComponent(refCode)}` : ''}`;
   }, [api, refCode]);
   const shareGet = useCallback(() => (shareA ? shareLinkFor(shareA.id) : Promise.reject(new Error('none'))), [shareA, shareLinkFor]);
+  // 8 Dec waves: an answer typed on the public Ask BKK web page waits in localStorage (kr_ask_draft): fill it in once, one tap posts it
+  const [fromWeb, setFromWeb] = useState(false);
+  const draftTried = useRef(false);
+  useEffect(() => {
+    if (draftTried.current || !data || !me) return;
+    draftTried.current = true;
+    const d = askDraftRead();
+    if (!d || d.qid !== id) return;
+    if (data.answers.some((x) => mine(x.by))) { askDraftClear(); return; }   // already answered it: never post twice
+    setText(d.text.slice(0, ASK_MAX_TEXT)); setFromWeb(true);
+    funnel(v5LogClient, 'draft_filled', undefined, false);
+  }, [data, me]);   // eslint-disable-line react-hooks/exhaustive-deps
   const focused = useRef(false);
   useEffect(() => {
     if (focusAnswer && data && me && !focused.current) { focused.current = true; setTimeout(() => inp.current?.focus(), 60); }
@@ -328,6 +344,8 @@ const Thread: React.FC<{
       const sentText = text.trim(); const topLevel = !replyTo;
       const dup = topLevel && !!sentText && data.answers.some((a) => !mine(a.by) && askNorm(a.body || '') === askNorm(sentText));
       const aid = await api.answer(data.q.id, replyTo ? replyTo.parentId || replyTo.id : null, text.slice(0, ASK_MAX_TEXT), media.file);
+
+      if (fromWeb) { askDraftClear(); setFromWeb(false); funnel(v5LogClient, 'draft_posted', undefined, false); v5LogClient('funnel', 'join_complete', 'ask_web'); window.setTimeout(onClose, 900); }
       setText(''); media.clear(); setReplyTo(null); setEmoji(false);
       load();
       if (topLevel && api.mode() === 'live' && (askChars(sentText) < askMinChars || dup)) {
@@ -435,6 +453,12 @@ const Thread: React.FC<{
               </div>
             )}
             {emoji && <EmojiGrid onPick={(e) => setText((t) => (t + e).slice(0, ASK_MAX_TEXT))} />}
+          </div>
+        )}
+        {fromWeb && text.trim() && (
+          <div className="wv-draft" id="askDraftBar">
+            <span className="wv-draft-t">{askTh ? 'คำตอบที่คุณพิมพ์ไว้พร้อมแล้ว' : 'Your answer is ready'}</span>
+            <button type="button" className="wv-draft-go" id="askDraftPost" disabled={busy} onClick={() => send()}>{askTh ? 'โพสต์คำตอบ' : 'Post my answer'}</button>
           </div>
         )}
         <div className="at-composer">

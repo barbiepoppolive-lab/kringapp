@@ -48,8 +48,14 @@ export function rvDemoInstall(): void {
   // round 3: today's This or That + daily tasks (the Reels daily orb, Ask BKK card), vote → result → twins
   const vote = { kind: 'pair', q_en: 'Friday night: rooftop bar or night market?', q_th: 'คืนวันศุกร์: รูฟท็อปบาร์ หรือ ตลาดนัดกลางคืน?', a_en: 'Rooftop bar', a_th: 'รูฟท็อปบาร์', a_img: 'tot-kring-forgive.jpg',
     b_en: 'Night market', b_th: 'ตลาดนัดกลางคืน', b_img: 'tot-jodd-fairs.jpg', c_en: null, c_th: null, img: null, pick: null as null | string, pct: null as null | Record<string, number> };
-  const tasks = () => ({ on: true, day, resets_at: new Date(Date.now() + 6 * 3600e3).toISOString(), verified: true, max: 12, rings_today: 18, streak: [true, true, false, false, false, false, false],
-    tasks: [{ id: 'vote', rings: 0, done: !!vote.pick, claimed: !!vote.pick, vote }, { id: 'post', rings: 0, done: false }, { id: 'watch', rings: 0, done: false, progress: 1, goal: 3 }] });
+  // 8 Dec waves (QA shots): ?tasks=fresh|mid|all in localStorage 'rvdemo_tasks' shows 0, 3 or 6 of 6 tasks collected
+  const tasks = () => {
+    let mode = 'fresh'; try { mode = localStorage.getItem('rvdemo_tasks') || 'fresh'; } catch { /* */ }
+    const n = mode === 'all' ? 6 : mode === 'mid' ? 3 : 0;
+    const mk = (id: string, rings: number, i: number, extra: Record<string, unknown> = {}) => ({ id, rings, done: i < n || (id === 'vote' && !!vote.pick), claimed: i < n, ...extra });
+    return { on: true, day, resets_at: new Date(Date.now() + 6 * 3600e3).toISOString(), verified: true, max: 12, rings_today: mode === 'all' ? 12 : mode === 'mid' ? 3 : 0, streak: [true, true, false, false, false, false, false],
+      tasks: [mk('open', 1, 0), mk('vote', 1, 1, { vote }), mk('watch', 1, 2, { progress: n > 2 ? 3 : 1, goal: 3 }), mk('ask', 3, 3, { question: { id: 'a1000000-0000-4000-8000-000000000002', body: 'A friend visits for one day. Where would you take them?' }, min_chars: 15 }), mk('photo', 3, 4), mk('post', 3, 5)] };
+  };
   M.kr8_tasks_today = tasks;
   W.kr8_task_vote = (a) => { vote.pick = a.p_pick; vote.pct = { a: 62, b: 38, n: 41 }; return tasks(); };
   M.kr8_task_vote_who = () => [{ first_name: 'Nut', photo: (import.meta.env.BASE_URL || '/') + 'demo/nut.jpg', pick: 'a', n: 25 }, { first_name: 'Jasmines', photo: (import.meta.env.BASE_URL || '/') + 'demo/jas.jpg', pick: 'a', n: 25 }];
@@ -69,6 +75,7 @@ export function rvDemoInstall(): void {
     if (method === 'OPTIONS') return new Response('', { status: 200 });
     let args: any = {}; try { args = JSON.parse(typeof init?.body === 'string' ? init.body : '{}'); } catch { /* */ }
     const p = url.pathname;
+    try { const w = window as any; (w.__rvLog ||= []).push({ fn: p.split('/').pop(), a: args }); } catch { /* demo log for QA shots */ }
     if (p.startsWith('/auth/v1/')) {
       const k = p.slice(9);
       if (k === 'token' || k === 'user') return S ? json(k === 'token' ? S : S.user) : json({ error: 'invalid_grant' }, 400);

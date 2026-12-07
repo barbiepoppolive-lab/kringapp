@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import './go.css';
+import { InAppTrouble } from './waves/InAppTrouble';
 import { v5StoredRef, v5AcceptTerms, v5CompressImage, v5ErrCode, v5SaveCard, v5SetIgHandle, v5SendCode, v5SignInGoogle, v5SignInLine, v5TakeLinePrefill, v5VerifyCode, V5_AREAS, V5_LANGS, v5LineOn, V5_TERMS_VERSION } from './v5Live';
 import type { V5Card, V5Me } from './v5Live';
 import { v5ErrText } from './v5Strings';
@@ -240,6 +241,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
             </button>
           )}
           </div>
+          <InAppTrouble lang={props.lang || 'en'} />
           {googleHere() && !lineShown && !onlyEmail && <p style={{ ...smallStyle, textAlign: 'center', marginTop: 10 }}>{L('or get a sign-in code by email')}</p>}
           <div style={{ height: 12 }} />
           {(emailOpen || !lineShown) && <>

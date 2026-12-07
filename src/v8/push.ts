@@ -208,10 +208,11 @@ export function parsePushLink(url: string): PushLink | null {
 export const OPTIN_KEY = 'kr8_push_optin';
 export const OPTIN_GAP_MS = 3 * 864e5;
 // 29 Nov: + 'passed' (someone passed the member on the weekly board) and 'like' (the member's first like, seen on this phone)
-export type OptInTrigger = 'reel' | 'photo' | 'me' | 'passed' | 'like';
-export const OPTIN_TRIGGERS: OptInTrigger[] = ['reel', 'photo', 'me', 'passed', 'like'];
+// 8 Dec waves: + 'reply' (the member's first reply was sent or received: the best moment to offer "tell me when someone writes back")
+export type OptInTrigger = 'reel' | 'photo' | 'me' | 'passed' | 'like' | 'reply';
+export const OPTIN_TRIGGERS: OptInTrigger[] = ['reel', 'photo', 'me', 'passed', 'like', 'reply'];
 /** When two moments arrive together, the stronger one names the sheet (a pass or a like beats an upload, an upload beats Me). */
-export const optInRank = (t: OptInTrigger): number => (t === 'passed' || t === 'like' ? 3 : t === 'me' ? 1 : 2);
+export const optInRank = (t: OptInTrigger): number => (t === 'passed' || t === 'like' || t === 'reply' ? 3 : t === 'me' ? 1 : 2);
 export type OptInVariant = 'ok' | 'ios-install' | 'inapp';
 /** Pure. Never when notifications are already on for this phone, blocked, or impossible here. */
 export function optInVariant(state: PushState): OptInVariant | null {

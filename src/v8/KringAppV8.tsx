@@ -113,7 +113,7 @@ import {
   v5StoredRef,
 } from './v5Live';
 import { ActivitySheet, FollowSheet, INTEREST, InterestsSheet, LANG_NAME, FriendsTrips, MeView, MeRingsDoor, myChipData, kxWeekHook } from './V5Me';
-import { CommentsSheet } from './V5Comments';
+const CommentsSheet = lazyPart(() => import('./V5Comments').then((m) => m.CommentsSheet));
 import { KC_L } from './commentStrings';
 import { PEEK_L } from './peekStrings';
 import { QA5_L } from './qaStrings';
@@ -126,6 +126,11 @@ import { inAppBrowser, A2HSBanner, a2hsFirstValue, a2hsMoment, a2hsSignedInVisit
 import { parsePushLink, pushConfigured, pushDisable, pushEnable, pushLikesSeen, pushMoment, pushRankSeen, pushResync, pushState, type PushLink, type PushState } from './push';
 import { PUSH_ASK_LINE, PushAskCard } from './V5Push';
 import { PushOptInHost, pushOptInAsk } from './V5PushOptIn';
+import { funnel, funnelReplyScan, funnelSignedIn } from './waves/funnel';
+import { WinShare } from './waves/WinShare';
+import { unreadCount, unreadLabel, setIconBadge } from './waves/unread';
+import { askDraftRead } from './waves/askDraft';
+import { winEmit, ringsGained, rankImproved } from './waves/winShare';
 import { GenderAskSheet, genderSkipped, onbSignupTab } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { inviterShort, InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
@@ -134,9 +139,9 @@ import { shellUp, shellDone, takeShellTap } from './landingShell';
 import { retryImagesNow } from './imgRetry';
 import { DuoActivityRows, DuoCard } from './DuoCard';
 import { isGender as isGenderV } from './V5Gender';
-import { EscapeScreen } from './V5Escape';
+const EscapeScreen = lazyPart(() => import('./V5Escape').then((m) => m.EscapeScreen));
 import { inAppOf, isLiffOpen, openEscape } from './escape';
-import { DealsHome } from './DealsHome';
+const DealsHome = lazyPart(() => import('./DealsHome').then((m) => m.DealsHome));   // 8 Dec waves: Treasure tab is not the first screen
 // founder 17 Nov: hide café treats / stays; Deals = trip partners + "more deals coming soon"
 const DEALS_TRIP_ONLY = true;
 // Kring Light (18 Nov): low-end Android phones get a plain dark tint on sheets instead of a costly blur.
@@ -171,7 +176,6 @@ import { TermsAgreeText } from './V5Sheets';
 import type { V5Activity, V5FollowRow, V5Profile } from './v5Live';
 import type { V5Blocked, V5Card, V5FeedItem, V5Me, V5ReportReason, V5TagPlace, V5Thread } from './v5Live';
 import { V5_L, KX_L, kxArea, v5ErrText, loadV5Lang, v5LangReady } from './v5Strings';
-import { V5MintSheet } from './V5KxCard';
 import { OnbCardV2 } from './onbCardV2';
 import { bankTot, FIRST_VISIT } from './totBank';
 import { MsgFromRow } from './msgFrom';
@@ -197,7 +201,8 @@ import { kxCheckin, kxCardExtras, kxCreateReel, kxFeedExtras, kxMyRewards, kxRan
 import { inviteCode, levelFor as kxLevelFor, weekEnd } from './kxLogic';
 import { armFirstTapSound } from './reelSound';
 import { V5Qr, V5SignInSheet } from './V5Sheets';
-import { V5ShareCard } from './V5ShareCard';
+const V5MintSheet = lazyPart(() => import('./V5KxCard').then((m) => m.V5MintSheet));
+const V5ShareCard = lazyPart(() => import('./V5ShareCard').then((m) => m.V5ShareCard));
 import { FirstReelChip, ReelNudgeSheet, markReelNudgeSeen, setReelNudgeLater, showFirstReelChip } from './V5ReelNudge';
 import { V5ReelVideo, holdReels, reelsHeld, toggleReelSound } from './V5ReelVideo';
 import { TasksFeed, TasksFromMe, tasksClaimReady, tasksRefresh, ThisOrThatCard, useTasksSummary } from './V5Tasks';
@@ -1650,7 +1655,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   }, [rv7]);
   // 0171 daily tasks: the Ask BKK question to open from the task sheet, and the sheet opened from Me
   const [askOpenThread, setAskOpenThread] = useState<string | null>(askLink);
-  const [askAnswerFor, setAskAnswerFor] = useState<string | null>(null);   // r13: How to win → today's question opens with the answer box
+  const [askAnswerFor, setAskAnswerFor] = useState<string | null>(() => { try { return askLink && /[?&]draft=1\b/.test(location.search) ? askLink : null; } catch { return null; } });   // r13: How to win → today's question opens with the answer box
   const [meTasks, setMeTasks] = useState(false);
   useEffect(() => { if (feedMode === 'reels') setAskOpenThread(null); }, [feedMode]);
   const askMeRef = useRef<AskPerson | null>(null);
@@ -2950,6 +2955,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   /** audit 18 Nov: the same one tap for every other share (Ask, places, old share buttons), with its own line of text. */
   const shareNow = (url: string, text: string): Promise<ShareResult> => {
     const u = withRef(url, getMyRef());
+    funnel(v5LogClient, 'share_tap', 'native');   // 8 Dec waves
     return oneTapShare({ title: shareLang === 'th' ? 'กริ๊ง!' : 'Kring', text, url: u }, {
       ua: navigator.userAgent, lang: shareLang, copied: L('Link copied'), toast: showToast, copy: copyText,
       share: typeof navigator.share === 'function' ? (d) => navigator.share(d) : null,
@@ -3949,7 +3955,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       const p = await v5Profile();
       setMeProfile(p);
       void signPosters(p.reels.map((r) => r.poster_path));
-      if (pushLikesSeen(v5Uid, p.likes)) pushOptInAsk('like');   // 29 Nov: the first like this phone has seen arrive
+      if (pushLikesSeen(v5Uid, p.likes)) { pushOptInAsk('like'); winEmit({ kind: 'liked' }); }   // 29 Nov: the first like this phone has seen arrive
       kxCardExtras().then(setKxMe).catch(() => undefined);
       kxLoadWeek(true);
       void kxLoadSaved();
@@ -4299,7 +4305,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       el?.removeEventListener('wheel', down); el?.removeEventListener('scroll', onScroll);
     };
   }, [jpOk, tab, feedMode, feedItems.length > 0, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (signedIn) { setJpWhy(null); joinPromptCameBack(); } }, [signedIn]);
+  useEffect(() => { if (signedIn) { setJpWhy(null); joinPromptCameBack(); funnelSignedIn(v5LogClient); } }, [signedIn]);
   // ── invite welcome (27 Nov, founder): a signed-out visitor on a member's invite link (?ref=) gets the inviter's invitation card once
   // per invite, then a quiet LINE bar while browsing. Only when the inviter is a verified, visible adult (kr8_ref_card); else nothing new. ──
   const duoDemo = (() => { try { return !/(^|\.)kringapp\.com$/.test(location.hostname) && new URLSearchParams(location.search).get('kd') === 'duo'; } catch { return false; } })();   // test site only
@@ -5013,6 +5019,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           showToast(code === 'NETWORK' || code === 'UNKNOWN' ? L('Message not sent. Tap send to try again.') : v5Msg(e, th.name));
           return;
         }
+        if (th.messages.some((m) => m.sender === 'them')) { funnel(v5LogClient, 'reply_sent', undefined, true); pushOptInAsk('reply'); }   // 8 Dec waves: first reply sent -> our own notification pre-screen
         await v5LoadMessages(th.id);
         await v5RefreshInbox();
         if (th.twin && !th.twin.revealed) { try { window.dispatchEvent(new Event('kr8-twins-poke')); } catch { /* old browser */ } }
@@ -5246,6 +5253,43 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     currentStorySlides[activeStoryIndex] || currentStorySlides[0] || null;
 
   const hasUnreadChat = requests.length > 0 || threads.some((th) => th.unread);
+  const unreadN = unreadCount(threads, requests.length);   // 8 Dec waves
+  useEffect(() => { if (live && signedIn) setIconBadge(unreadN); }, [unreadN, live, signedIn]);
+  // 8 Dec waves: Ask BKK web hand-off. After sign-in AND the member card, a saved web answer (kr_ask_draft) opens its question with the text filled in.
+  useEffect(() => {
+    const inv = () => openShareWin(); const ppl = () => { setSheet(null); setTab('people'); };
+    window.addEventListener('kr8:wave-invite', inv); window.addEventListener('kr8:wave-people', ppl);
+    return () => { window.removeEventListener('kr8:wave-invite', inv); window.removeEventListener('kr8:wave-people', ppl); };
+  });
+  const draftOpened = useRef(false);
+  useEffect(() => {
+    if (draftOpened.current || !live || !signedIn || !v5Card) return;
+    const d = askDraftRead();
+    if (!d) return;
+    draftOpened.current = true;
+    setSheet(null); setTab('feed'); setAskAnswerFor(d.qid); setAskOpenThread(d.qid); pickFeedMode('ask');
+    funnel(v5LogClient, 'draft_open', undefined, false);
+  }, [live, signedIn, v5Card]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // 8 Dec waves: first reply received to a hello of mine -> funnel step + our own notification pre-screen (never on first load: it needs a real reply)
+  useEffect(() => {
+    if (!live || !signedIn) return;
+    if (funnelReplyScan(v5LogClient, threads as unknown as { v5OpenedByMe?: boolean; v5Status?: string; messages?: { sender: string }[] }[])) pushOptInAsk('reply');
+  }, [threads, live, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // 8 Dec waves: wins that offer "Send to LINE" (Rings earned, board place up, prize). Only changes seen inside this visit count.
+  const winRings = useRef<number | null>(null);
+  const winRank = useRef<number | null>(null);
+  const weekRings = kxWeek?.me?.rings ?? null;
+  useEffect(() => {
+    if (typeof weekRings !== 'number') return;
+    const g = ringsGained(winRings.current, weekRings); winRings.current = weekRings;
+    if (g > 0) winEmit({ kind: 'ring', n: g });
+  }, [weekRings]);
+  useEffect(() => {
+    if (typeof kxWeekRank !== 'number') return;
+    if (rankImproved(winRank.current, kxWeekRank)) winEmit({ kind: 'board', n: kxWeekRank });
+    winRank.current = kxWeekRank;
+  }, [kxWeekRank]);
+  useEffect(() => { if (kxCeleb && kxCeleb.mode === 'winner') winEmit({ kind: 'prize' }); }, [kxCeleb]);
 
   /** Tonight in Bangkok public events with “Who’s going? กริ๊ง!” — shown on the empty feed and as the first card of a busy feed. */
   /** Locked 6 Nov feed: full-screen swipe photos. Quiet-day fillers = public events as full-screen photos, full-screen pink Ask BKK, first-post invite. */
@@ -5334,6 +5378,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
 
   return (
     <div
+      translate="no"
       className={`v8-app-root ${calmMode ? 'calm' : ''}${adminView ? ' kr-admin-view' : ''}${KR_LOWEND ? ' kr-lowend' : ''}`}
       data-demo={isDemo ? '1' : undefined}
       data-testid="kring-v8-root"
@@ -5478,7 +5523,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <svg viewBox="0 0 24 24">
               <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1.1L3 21l1.6-5.2A8.4 8.4 0 0 1 3.5 12 8.5 8.5 0 0 1 12 3.5 8.5 8.5 0 0 1 21 12Z" />
             </svg>
-            {hasUnreadChat && !unvRef.current && <span className="badge" id="chatBadge" />}
+            {hasUnreadChat && !unvRef.current && <span className={`badge${unreadN > 0 ? ' wv-n' : ''}`} id="chatBadge">{unreadN > 0 ? unreadLabel(unreadN) : ''}</span>}
             {unvRef.current ? <LockIc className="unv-fl" /> : null}
           </button>
         )}
@@ -6799,7 +6844,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         </section>
 
         {/* ==================== BOTTOM DOCK (4 Tabs) ==================== */}
-        <KDock tab={tab} labels={{ feed: t.feed, people: t.people, deals: t.deals, me: t.me }} onTap={handleDockTap} />
+        <KDock tab={tab} labels={{ feed: t.feed, people: t.people, deals: t.deals, me: t.me }} onTap={handleDockTap} badges={live && signedIn ? { feed: tab === 'feed' ? 0 : unreadN, me: activityUnread } : undefined} />
 
         {/* ==================== CONDITIONAL SHEETS (mounted ONLY when open) ==================== */}
         {sheet && !['profile', 'rewards', 'claim', 'claimed', 'ranking', 'result', 'savedreels', 'place', 'v5card'].includes(sheet) && (
@@ -9032,6 +9077,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <PhotoIntroSheet lang={lang} onClose={() => setPhotoIntro(false)} onGo={() => { setPhotoIntro(false); openPhotoSheet(); }} />
         )}
         {rv7 && live && signedIn && !!v5Card ? <AlertsSheetHost lang={lang} uid={v5Uid || null} toast={showToast} /> : null}
+        {live && signedIn && !!v5Card && (
+          <WinShare lang={lang} blocked={!!sheet || !!goPlayer || installAsking || pushOptOpen || buildOpen || photoOpen || shareWin || !!kxCeleb}
+            onSend={(txt, k) => { funnel(v5LogClient, 'share_tap', 'win_' + k); const u = lineOut(lineInviteUrl(shareWinUrl(), shareLang)); openOut(lineShareUrl(txt, u)); }} />
+        )}
         {live && signedIn && !!v5Card && (
           <PushOptInHost lang={lang} toast={showToast} onOpenChange={setPushOptOpen}
             blocked={ctaQuiet || !!sheet || !!goPlayer || installAsking || buildOpen || photoOpen || !isGenderV(v5Card.gender) || (photoIntro && !!(meProfile?.verified || v5Card?.verified) && tab === 'feed') || ['preparing', 'uploading', 'saving'].includes(reelStage)} />
