@@ -1,7 +1,7 @@
 /**
  * Kring admin v3 (7 Dec 2026): three tabs, English only, phone-first.
  *   Review  = ONE queue (Reels, photos, Ask BKK answers, copy flags) with Hide / Keep, plus "Hidden by robots today".
- *   Numbers = Today / 7 days, one small RPC.
+ *   Numbers = Today / 7 days / 30 days, two small RPCs (headline numbers + chart series).
  *   Members = search, member page, Help chats.
  * Same sign-in and the same server-side admin check (kr8_is_admin) as before. Every screen loads its own small RPC when it opens
  * and again when the app comes back to the front (no 30-second snapshot polling).
@@ -12,6 +12,7 @@ import { v5VerifyCode } from '../v8/v5Live';
 import { signReelPaths } from '../v8/v5Reel';
 import { helpPanelLeave, helpPanelView } from './helpPanel';
 import { glossThai, hasThai, ago, errText, kindLabel, whenBkk, pctDelta } from './adminV3Logic';
+import { chart, boardChart, isSeries, type Series } from './adminV3Charts';
 import './admin2.css';
 import './adminV2.css';
 import './adminV3.css';
@@ -262,7 +263,8 @@ interface Numbers {
   week: { start: string; top: { rank: number; rings: number; no: number; name: string }[] };
 }
 const numCache = new Map<number, { at: number; d: Numbers }>();
-let numDays = (() => { try { return localStorage.getItem('kr8-a3-days') === '7' ? 7 : 1; } catch { return 1; } })();
+const numSeries = new Map<number, Series>();
+let numDays = (() => { try { const v = localStorage.getItem('kr8-a3-days'); return v === '30' ? 30 : v === '7' ? 7 : 1; } catch { return 1; } })();
 const isNumbers = (x: unknown): x is Numbers => { const n = x as Numbers | null; return !!n && !!n.members && !!n.signups && !!n.reels && !!n.daily && !!n.week; };
 
 async function numbersView() {
@@ -270,48 +272,67 @@ async function numbersView() {
   const seg = el('div', { class: 'a3-seg', role: 'tablist' });
   const body = el('div', { id: 'numbers' }, loading());
   const draw = () => {
-    seg.replaceChildren(...[[1, 'Today'], [7, '7 days']].map(([d, l]) => {
+    seg.replaceChildren(...[[1, 'Today'], [7, '7 days'], [30, '30 days']].map(([d, l]) => {
       const b = el('button', { type: 'button', role: 'tab', class: numDays === d ? 'on' : '', id: `days-${d}`, 'aria-selected': String(numDays === d) }, String(l));
       b.onclick = () => { numDays = d as number; try { localStorage.setItem('kr8-a3-days', String(d)); } catch { /* private mode */ } draw(); void load(); };
       return b;
     }));
   };
+  let gen = 0;
   const load = async () => {
-    const c = numCache.get(numDays);
-    if (c) { paintNumbers(body, c.d); sub.textContent = `Updated ${ago(c.d.at)}`; }
+    const my = ++gen; const days = numDays;
+    const c = numCache.get(days);
+    if (c) { paintNumbers(body, c.d, numSeries.get(days) || null); sub.textContent = `Updated ${ago(c.d.at)}`; }
+    const sp = rpc<unknown>('kr8_admin_numbers_series', { p_days: days }).then((x) => (isSeries(x) ? x : null), () => null);
     try {
-      const r = await rpc<unknown>('kr8_admin_numbers', { p_days: numDays });
+      const r = await rpc<unknown>('kr8_admin_numbers', { p_days: days });
       if (!isNumbers(r)) throw new Error('BAD_REPLY');
-      numCache.set(numDays, { at: Date.now(), d: r }); paintNumbers(body, r); sub.textContent = `Updated ${ago(r.at)}`;
-    } catch (e) { if (!c) body.replaceChildren(failBox(e, () => void load())); }
+      numCache.set(days, { at: Date.now(), d: r }); if (my !== gen) return;
+      paintNumbers(body, r, numSeries.get(days) || null, true); sub.textContent = `Updated ${ago(r.at)}`;
+      const ser = await sp; if (ser) numSeries.set(days, ser);
+      if (my === gen) paintNumbers(body, r, ser, false);
+    } catch (e) { if (!c && my === gen) body.replaceChildren(failBox(e, () => void load())); }
   };
   screen('numbers', head('Numbers', sub), seg, body);
   draw(); await load();
 }
 
-function tile(id: string, label: string, n: number | string, line?: string, delta?: Kid): HTMLElement {
-  return el('div', { class: 'a3-tile', id }, el('small', {}, label), el('b', {}, String(n)), line ? el('span', {}, line) : null, delta || null);
-}
+const PINK = '#ff4fa3'; const BLUE = '#5b6cff'; const MUTED = '#4b4959';
 function deltaEl(n: number, prev: number, label: string): HTMLElement {
   const d = pctDelta(n, prev);
   return el('em', { class: `a3-delta ${d.dir}` }, `${d.text} vs ${label}`);
 }
-function paintNumbers(body: HTMLElement, d: Numbers) {
-  const lab = d.days === 1 ? 'yesterday' : 'last 7 days';
+function legend(...items: [string, string][]): HTMLElement {
+  return el('div', { class: 'a3-lg' }, ...items.map(([c, t]) => el('span', {}, el('i', { style: `background:${c}` }), t)));
+}
+function card(id: string, label: string, n: number | string, line: string | undefined, delta: Kid, plot: Kid, lg?: HTMLElement): HTMLElement {
+  return el('div', { class: 'a3-tile', id }, el('small', {}, label), el('b', {}, String(n)), line ? el('span', {}, line) : null, delta || null, lg || null, plot || null);
+}
+function paintNumbers(body: HTMLElement, d: Numbers, ser: Series | null, pending = false) {
+  const lab = d.days === 1 ? 'yesterday' : `previous ${d.days} days`;
+  const per = d.days === 1 ? 'today' : `last ${d.days} days`;
   const m = d.members;
   const real = el('div', { class: 'a3-big', id: 'realMembers' }, el('small', {}, 'Real members'), el('b', {}, String(m.real)),
     el('span', {}, `of ${m.total} cards · ${m.ghost} hidden/ghost (incl. your admin) · ${m.test} test · ${m.team} Kring Team`));
+  const none = (id: string) => el('p', { class: 'a3-chnone', id: `${id}-na` }, pending ? 'Loading chart…' : 'Chart not available right now');
+  const p = (id: string, mk: () => HTMLElement) => ser ? mk() : none(id);
+  const S = ser as Series;
   const grid = el('div', { class: 'a3-grid' },
-    tile('t-signups', 'Sign-ups', d.signups.n, undefined, deltaEl(d.signups.n, d.signups.prev, lab)),
-    tile('t-active', 'Active members', d.active.n, d.days === 1 ? 'opened the app today' : 'opened the app this week'),
-    tile('t-reels', 'Reels posted', d.reels.n, `${d.reels.live} live · ${d.reels.waiting} waiting · ${d.reels.hidden} hidden`, deltaEl(d.reels.n, d.reels.prev, lab)),
-    tile('t-photos', 'Photos posted', d.photos.n, `${d.photos.hidden} hidden`, deltaEl(d.photos.n, d.photos.prev, lab)),
-    tile('t-friends', 'New friends who stayed', d.friends.stayed, `of ${d.friends.n} invited friends`, deltaEl(d.friends.n, d.friends.prev, lab)));
-  const rows = (list: { rank: number; rings: number; no: number; name: string; bonus?: number }[], empty: string) => list.length
-    ? el('ol', { class: 'a3-rank' }, ...list.map((r) => el('li', {}, el('i', {}, String(r.rank)), el('span', { class: 'grow' }, el('b', {}, `#${r.no}`), ' ', r.name || ''), el('strong', {}, `${r.rings} Rings`))))
-    : el('p', { class: 'a3-sub' }, empty);
-  const day = el('section', { class: 'a3-sec', id: 'dailyBoard' }, el('h2', {}, 'Daily board · top 3', el('small', {}, d.daily.day ? `${d.daily.day}${d.daily.state === 'won' ? ' · final' : ' · live'}` : '')), rows(d.daily.top || [], 'No daily board yet.'));
-  const wk = el('section', { class: 'a3-sec', id: 'weekBoard' }, el('h2', {}, 'Weekly board · top 8'), rows(d.week.top || [], 'No weekly board yet.'));
+    card('t-signups', 'Sign-ups', d.signups.n, per, deltaEl(d.signups.n, d.signups.prev, lab),
+      p('c-signups', () => chart({ id: 'c-signups', series: S, kind: 'bars', layers: [{ key: 'signups', color: PINK, unit: ['sign-up', 'sign-ups'] }] }))),
+    card('t-active', 'Active members', d.active.n, d.days === 1 ? 'opened the app today' : `opened the app in the ${per}`, null,
+      p('c-active', () => chart({ id: 'c-active', series: S, kind: 'line', layers: [{ key: 'active', color: BLUE, unit: ['member active', 'members active'] }] }))),
+    card('t-reels', 'Reels posted', d.reels.n, `${d.reels.live} live · ${d.reels.waiting} waiting · ${d.reels.hidden} hidden`, deltaEl(d.reels.n, d.reels.prev, lab),
+      p('c-reels', () => chart({ id: 'c-reels', series: S, kind: 'bars', mode: 'stacked', layers: [{ key: 'reels', color: PINK, unit: ['live or waiting', 'live or waiting'] }, { key: 'reels_hidden', color: MUTED, unit: ['hidden', 'hidden'] }] })),
+      legend([PINK, 'live or waiting'], [MUTED, 'hidden'])),
+    card('t-photos', 'Photos posted', d.photos.n, `${d.photos.hidden} hidden`, deltaEl(d.photos.n, d.photos.prev, lab),
+      p('c-photos', () => chart({ id: 'c-photos', series: S, kind: 'bars', layers: [{ key: 'photos', color: BLUE, unit: ['photo', 'photos'] }] }))),
+    card('t-friends', 'New friends who stayed', d.friends.stayed, `of ${d.friends.n} invited friends`, deltaEl(d.friends.n, d.friends.prev, lab),
+      p('c-friends', () => chart({ id: 'c-friends', series: S, kind: 'bars', mode: 'overlay', layers: [{ key: 'friends', color: BLUE, unit: ['invited', 'invited'] }, { key: 'stayed', color: PINK, unit: ['stayed', 'stayed'] }] })),
+      legend([BLUE, 'invited'], [PINK, 'stayed'])));
+  const board = (list: { rank: number; rings: number; no: number; name: string }[], id: string, empty: string) => list.length ? boardChart(id, list) : el('p', { class: 'a3-sub' }, empty);
+  const day = el('section', { class: 'a3-sec', id: 'dailyBoard' }, el('h2', {}, 'Daily board · top 3', el('small', {}, d.daily.day ? `${d.daily.day}${d.daily.state === 'won' ? ' · final' : ' · live'}` : '')), board(d.daily.top || [], 'c-daily', 'No daily board yet.'));
+  const wk = el('section', { class: 'a3-sec', id: 'weekBoard' }, el('h2', {}, 'Weekly board · top 8', el('small', {}, 'Rings')), board(d.week.top || [], 'c-weekly', 'No weekly board yet.'));
   body.replaceChildren(real, grid, day, wk);
 }
 
