@@ -155,3 +155,31 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .a3-hb .bar { grid-column: 2 / -1; height: 5px; background: var(--s2); border-radius: 3px; overflow: hidden; display: block; }
 .a3-hb .bar u { display: block; height: 100%; background: var(--pink); border-radius: 3px; text-decoration: none; }
 .a3-hb .r2 .bar u { background: var(--blue); } .a3-hb .r3 .bar u { background: rgba(255, 79, 163, 0.55); }
+
+.a3-newadmin { position: fixed; left: 12px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 45; background: var(--pink); color: #fff; font: 700 13px var(--b); padding: 9px 15px; border-radius: 999px; text-decoration: none; }
+.a3-tabbar { grid-template-columns: repeat(4, 1fr); }
+
+/* 6 tabs, old screens embedded, + sheet */
+.a3-tabbar { grid-template-columns: repeat(6, 1fr); padding-left: 4px; padding-right: 4px; }
+.a3-tab { font-size: 10.5px; gap: 2px; letter-spacing: -0.01em; } .a3-tab svg { width: 22px; height: 22px; }
+.a3-badge { left: calc(50% + 4px); }
+.a3-embed .v2hd, .a3-embed .v2bar, .a3-embed .tabbar, .a3-embed .hd { display: none !important; }
+.a3-embed .scr, .a3-embed .scr.v2 { padding: 0 !important; min-height: 0 !important; margin: 0 !important; background: transparent !important; }
+.a3-embed .v2card, .a3-embed .card { border: 0 !important; }
+.a3-needs { margin-bottom: 14px; }
+.a3-alerts { padding: 4px 14px; } .a3-alert { display: flex; align-items: center; gap: 10px; padding: 11px 0; } .a3-alert b { display: block; font-size: 14px; } .a3-alert small { color: var(--faint); font-size: 12px; } .a3-alert strong { font-size: 14px; color: var(--pink); }
+.a3-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); flex: none; } .a3-dot.red { background: var(--pink); } .a3-dot.grey { background: var(--s3); }
+.a3-fab { position: fixed; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); width: 54px; height: 54px; border-radius: 50%; background: var(--pink); color: #fff; z-index: 44; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(255, 79, 163, 0.28); }
+.a3-fab svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.a3-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 60; }
+.a3-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; background: var(--s1); border-radius: 26px 26px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px)); max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; max-height: 86vh; overflow: auto; }
+.a3-sheet h2 { font-size: 20px; } .a3-sheet textarea { background: var(--s2); border-radius: 14px; padding: 12px; color: var(--text); width: 100%; resize: none; }
+.a3-lbl { font-size: 13px; color: var(--dim); margin-top: 8px; font-weight: 600; } .a3-row.dim { opacity: 0.55; }
+.a3-btn.full { width: 100%; }
+/* old screens wear the v3 palette: blue + pink only, no borders */
+.a3-embed { --go: #5b6cff; --go2: #a9b3ff; --bad: #ff4fa3; --warn: #ffb4d6; --v2cy: #a9b3ff; --v2pk: #ff4fa3; --ok: #a9b3ff; }
+.a3-embed [class*="v2"], .a3-embed .card, .a3-embed .stat, .a3-embed .li { border-color: transparent !important; outline: 0; }
+.a3-embed .v2btn.ok { background: var(--blue); color: #fff; } .a3-embed .v2btn.ok.soft { background: rgba(91, 108, 255, 0.18); color: #a9b3ff; }
+.a3-embed .v2btn.bad { background: rgba(255, 79, 163, 0.16); color: #ff8cc4; } .a3-embed .v2btn.bad.solid { background: var(--pink); color: #fff; }
+.a3-embed .v2chip.g, .a3-embed .v2chip.b { background: rgba(91, 108, 255, 0.2); color: #a9b3ff; } .a3-embed .v2chip.a, .a3-embed .v2chip.r, .a3-embed .v2chip.p { background: rgba(255, 79, 163, 0.18); color: #ff8cc4; }
+.a3-embed .v2kpi.hot { box-shadow: none; }

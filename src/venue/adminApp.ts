@@ -19,7 +19,7 @@ import { agentsByLabel, cleanRef, codeMeaning, funnelLine, funnelRate, isProblem
 import { awsLookalikes, buildClusters, flagText, isLookCardMap, joinDate, lookalikeBlock, ownPhotoLabel, type LookCard, type FaceLookalikes, istWhen, weekRange, type WeekRow, isDupOverview, isLinkReason, isWeekReview, linkText, prizeName, REASON_LABEL, weekFlags,
   type DupCluster, type DupFlagged, type DupHeld, type DupMember, type WeekReview } from './dupAdmin';
 import './admin2.css';
-import { info, v2Flush, v2Route, v2TabFor, v2Tabbar, v2TestToggle } from './adminV2';
+import { embed, info, stopV2, v2Flush, v2Route, v2TabFor, v2Tabbar, v2TestToggle } from './adminV2';
 import { photoStateChip } from './photoOk';   // 0122: one-tap Photo OK
 import { checkReasons, holdLines, isRetiredFaceLink } from './adminClean';   // 19 Nov clean-up (old on-phone face checker retired)
 import { copyLabel, feedLabel, feedOffReason, loadReelChecks, setReelFeed, type ReelCheck } from './reelChecks';   // 0145/0147
@@ -186,6 +186,7 @@ function tabbar(active: Tab): HTMLElement {
 }
 function screen(active: Tab, ...kids: Kid[]): HTMLElement {
   const s = el('div', { class: 'scr' }, ...kids);
+  if (embed.sink) { embed.sink(s); return s; }
   app.replaceChildren(s, tabbar(active));
   window.scrollTo(0, 0);
   return s;
@@ -2638,3 +2639,22 @@ async function boot() {
 }
 
 export function start() { void boot(); }
+
+/** All tools (v3 admin, 7 Dec): the old admin mounted inside the new one. The new admin has already checked the sign-in and kr8_is_admin. */
+export async function mountTools(): Promise<void> {
+  const c = await v5Client();
+  const { data } = await c.auth.getSession();
+  me = data.session?.user?.email || '';
+  window.onhashchange = route;
+  route();
+}
+/** Leaving All tools: stop the 30 s snapshot polling and drop any open sheets/toasts. */
+export function unmountTools(): void {
+  flushWrite(); v2Flush(); stopV2();
+  window.onhashchange = null;
+  toastEl?.remove(); toastEl = null;
+  document.getElementById('v2Toast')?.remove();
+  document.querySelectorAll('.scrim, .v2sheet').forEach((n) => n.remove());
+}
+
+export { codesView, weekView, postView };

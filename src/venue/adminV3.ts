@@ -18,7 +18,7 @@ import './adminV2.css';
 import './adminV3.css';
 
 type Kid = Node | string | null | undefined | false;
-type Tab = 'review' | 'numbers' | 'members';
+type Tab = 'review' | 'numbers' | 'members' | 'prizes' | 'robots' | 'tools';
 
 const app = () => document.getElementById('app')!;
 const HIDE_NOTE = 'รีลนี้ถูกซ่อนจากฟีด\nThis Reel was hidden from the feed.';
@@ -26,6 +26,10 @@ const HIDE_NOTE = 'รีลนี้ถูกซ่อนจากฟีด\nTh
 // ───────── icons ─────────
 const P: Record<string, string> = {
   review: '<rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M8 9h8M8 13h5"/>',
+  prizes: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
+  robots: '<rect x="5" y="8" width="14" height="11" rx="3.5"/><path d="M12 4v4M9 13.5h.01M15 13.5h.01M9.5 16.5h5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  tools: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   numbers: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   members: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"/>',
   play: '<path d="M8 5l11 7-11 7z"/>', back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="M9 5l7 7-7 7"/>',
@@ -60,7 +64,7 @@ let lastTab: Tab = 'review';
 function tabbar(active: Tab): HTMLElement {
   const item = (t: Tab, label: string) => el('a', { class: `a3-tab${active === t ? ' on' : ''}`, href: `#${t}`, id: `tab-${t}`, 'aria-current': active === t ? 'page' : undefined },
     ic(t), el('span', {}, label), t === 'review' ? el('em', { class: 'a3-badge', id: 'reviewBadge', hidden: reviewBadge <= 0 }, String(reviewBadge)) : null);
-  return el('nav', { class: 'a3-tabbar', 'aria-label': 'Admin' }, item('review', 'Review'), item('numbers', 'Numbers'), item('members', 'Members'));
+  return el('nav', { class: 'a3-tabbar', 'aria-label': 'Admin' }, item('review', 'Review'), item('numbers', 'Numbers'), item('members', 'Members'), item('prizes', 'Prizes'), item('robots', 'Robots'), item('tools', 'All tools'));
 }
 function setBadge(n: number) {
   reviewBadge = n;
@@ -128,7 +132,10 @@ function isQueue(x: unknown): x is Queue {
 async function reviewView() {
   const sub = el('span', {}, 'Loading…');
   const body = el('div', { class: 'a3-list', id: 'reviewList' }, loading());
-  screen('review', head('Review', sub), body);
+  const needs = el('section', { class: 'a3-embed a3-needs', id: 'needsYou' });
+  screen('review', head('Review', sub), needs, body);
+  fab();
+  void embedNeeds(needs);
   const load = async () => {
     try {
       const r = await rpc<unknown>('kr8_admin_review_queue', { p_limit: 40 });
@@ -294,6 +301,7 @@ async function numbersView() {
     } catch (e) { if (!c && my === gen) body.replaceChildren(failBox(e, () => void load())); }
   };
   screen('numbers', head('Numbers', sub), seg, body);
+  fab();
   draw(); await load();
 }
 
@@ -474,8 +482,131 @@ async function hideLinkView(id: string) {
   } catch (e) { body.replaceChildren(el('p', { class: 'err' }, errText(e))); }
 }
 
+
+// ───────────────────────────── old screens inside the new shell (Needs you / Prizes / Robots) ─────────────────────────────
+type V2Mod = typeof import('./adminV2');
+let v2Mod: V2Mod | null = null;
+/** Run an old screen inside `box`: its own header and tab bar are hidden, its 30 s polling stays off (these tabs refresh on focus). */
+async function embedOld(box: HTMLElement, run: (v2: V2Mod) => unknown, skip?: string[]): Promise<void> {
+  box.append(el('p', { class: 'a3-sub', id: `${box.id || 'emb'}-wait` }, 'Loading…'));
+  try {
+    const v2 = v2Mod || (v2Mod = await import('./adminV2'));
+    v2.embed.sink = (sc) => { if (box.isConnected) box.replaceChildren(sc); };
+    v2.embed.skip = skip ? new Set(skip) : null; v2.embed.poll = false;
+    await run(v2);
+  } catch (e) { box.replaceChildren(failBox(e, () => void embedOld(box, run, skip))); }
+}
+function embedOff() {
+  if (!v2Mod) return;
+  v2Mod.embed.sink = null; v2Mod.embed.skip = null;
+  try { v2Mod.v2Flush(); v2Mod.stopV2(); } catch { /* nothing open */ }
+}
+/** Needs-you cards at the top of Review: face checks with both photos, prize claims, look-alikes, held items, Help chats. Reels are the queue below. */
+async function embedNeeds(box: HTMLElement) { await embedOld(box, (v2) => v2.inboxView(), ['reel']); }
+
+// Prizes: claims & money, the weekly board, and reward codes
+let prizeSub: 'money' | 'board' | 'codes' = 'money';
+async function prizesView(sub?: string) {
+  if (sub === 'money' || sub === 'board' || sub === 'codes') prizeSub = sub;
+  const box = el('div', { class: 'a3-embed', id: 'prizeBox' });
+  const seg = el('div', { class: 'a3-seg a3', role: 'tablist' }, ...([['money', 'Claims'], ['board', 'Weekly board'], ['codes', 'Reward codes']] as const).map(([k, l]) => {
+    const b = el('button', { type: 'button', role: 'tab', class: prizeSub === k ? 'on' : '', id: `prize-${k}`, 'aria-selected': String(prizeSub === k) }, l);
+    b.onclick = () => { prizeSub = k; void prizesView(); }; return b;
+  }));
+  seg.style.gridTemplateColumns = 'repeat(3, 1fr)';
+  screen('prizes', head('Prizes', 'Winners, pay or hold, code stock'), seg, box);
+  fab();
+  if (prizeSub === 'codes') { const m = await import('./adminApp'); await embedOld(box, () => m.codesView()); }
+  else await embedOld(box, (v2) => (prizeSub === 'board' ? v2.boardView() : v2.moneyView()));
+}
+
+// Robots: alerts grouped by title (count + latest), then the old Autopilot (mode, last run, pause-all, log)
+interface BriefAlert { id: string; title: string; body?: string; severity?: string; robot?: string; at: string }
+async function robotsTabView() {
+  const groups = el('section', { class: 'a3-sec', id: 'alertGroups' }, el('h2', {}, 'Open alerts'), loading());
+  const box = el('div', { class: 'a3-embed', id: 'robotBox' });
+  screen('robots', head('Robots', 'Modes, last runs, alerts'), groups, box);
+  fab();
+  void (async () => {
+    try {
+      const r = await rpc<{ alerts?: BriefAlert[] }>('kr8_admin_morning_brief', { p_include_test: false });
+      const list = (Array.isArray(r?.alerts) ? r.alerts : []).filter((a) => a && a.title);
+      const by = new Map<string, { n: number; last: BriefAlert; sev: string }>();
+      for (const a of list) {
+        const g = by.get(a.title); const sev = a.severity || 'grey';
+        if (!g) by.set(a.title, { n: 1, last: a, sev });
+        else { g.n++; if (Date.parse(a.at) > Date.parse(g.last.at)) g.last = a; if (sev === 'red') g.sev = 'red'; }
+      }
+      const rows = [...by.entries()].sort((x, y) => (y[1].sev === 'red' ? 1 : 0) - (x[1].sev === 'red' ? 1 : 0) || Date.parse(y[1].last.at) - Date.parse(x[1].last.at));
+      groups.replaceChildren(el('h2', {}, 'Open alerts', el('small', {}, `${list.length} alerts · ${rows.length} kinds`)),
+        rows.length ? el('div', { class: 'a3-rank a3-alerts' }, ...rows.map(([t, g]) => el('div', { class: 'a3-alert' },
+          el('span', { class: `a3-dot ${g.sev}` }), el('span', { class: 'grow' }, el('b', {}, t), el('small', {}, `${g.last.robot ? `${g.last.robot.replace(/_/g, ' ')} · ` : ''}latest ${ago(g.last.at)}`)), el('strong', {}, `${g.n}×`))))
+          : el('div', { class: 'a3-empty' }, el('b', {}, 'No open alerts'), el('span', {}, 'All robots are fine.')));
+    } catch (e) { groups.replaceChildren(el('h2', {}, 'Open alerts'), failBox(e, () => void robotsTabView())); }
+  })();
+  await embedOld(box, (v2) => v2.autopilotView());
+}
+
+// ───────────────────────────── + Post as Kring ─────────────────────────────
+function fab() {
+  document.getElementById('a3-fab')?.remove();
+  const b = el('button', { type: 'button', class: 'a3-fab', id: 'a3-fab', 'aria-label': 'Post as Kring' }, ic('plus'));
+  b.onclick = postSheet; document.body.append(b);
+}
+function postSheet() {
+  document.getElementById('a3-sheet')?.remove();
+  const close = () => { sc.remove(); sh.remove(); };
+  const sc = el('div', { class: 'a3-scrim', id: 'a3-scrim' }); sc.onclick = close;
+  const q = el('textarea', { id: 'askQ', rows: '3', maxlength: '200', placeholder: 'Ask BKK question (English or Thai, max 200)' }) as HTMLTextAreaElement;
+  const det = el('textarea', { id: 'askD', rows: '2', maxlength: '1000', placeholder: 'More detail (optional)' }) as HTMLTextAreaElement;
+  const go = el('button', { type: 'button', class: 'a3-btn keep big full', id: 'askGo' }, 'Post question');
+  go.onclick = async () => {
+    const body = q.value.trim(); if (body.length < 3) { toast('Write the question first', { ms: 3000 }); return; }
+    go.disabled = true;
+    try { await rpc('kr8_ask_create', { p_body: body, p_details: det.value.trim() || null, p_area: 'Bangkok', p_media_path: null, p_media_kind: null }); close(); toast('Question posted as Kring', { ms: 4000 }); }
+    catch (e) { go.disabled = false; toast(String((e as Error)?.message || '').includes('KR8_ASK_TEAM_ONLY') ? 'Only the Kring team account can post questions' : errText(e), { ms: 6000 }); }
+  };
+  const reel = el('a', { class: 'a3-row', href: '#post', id: 'postReel' }, el('span', { class: 'grow' }, el('b', {}, 'Post a Reel to Instagram, TikTok, LINE'), el('small', {}, 'Pick the video, caption ready')), ic('chev'));
+  reel.onclick = () => close();
+  const na = (t: string, d: string) => el('div', { class: 'a3-row dim' }, el('span', { class: 'grow' }, el('b', {}, t), el('small', {}, d)));
+  const sh = el('div', { class: 'a3-sheet', id: 'a3-sheet', role: 'dialog', 'aria-label': 'Post as Kring' },
+    el('h2', {}, 'Post as Kring'),
+    el('label', { class: 'a3-lbl' }, 'Ask BKK question'), q, det, go,
+    el('label', { class: 'a3-lbl' }, 'Reels'), reel,
+    na('Reel or photo inside the app', 'Needs a new database function · not built yet'),
+    na('This or That with A/B images', 'Needs a new database function · not built yet'));
+  document.body.append(sc, sh); q.focus();
+}
+
 // ───────────────────────────── router ─────────────────────────────
+let toolsOn = false; let toolsMod: typeof import('./adminApp') | null = null;
+/** 4th tab: the old admin, loaded as its own chunk only now. Every old screen, route and RPC is unchanged; polling runs only while it is open. */
+async function openTools(h: string) {
+  helpPanelLeave(); toastEl?.remove(); toastEl = null; lastTab = 'tools';
+  app().replaceChildren(el('div', { class: 'scr a3-scr' }, head('All tools', 'Loading…'), loading()));
+  try {
+    toolsMod = await import('./adminApp');
+    toolsOn = true;
+    if (!h || h === 'tools') history.replaceState(null, '', '#more');
+    await toolsMod.mountTools();
+    if (!document.getElementById('a3-newadmin')) {
+      const pill = el('a', { id: 'a3-newadmin', class: 'a3-newadmin', href: '#review' }, 'New admin');
+      pill.onclick = (e) => { e.preventDefault(); leaveTools(); };
+      document.body.append(pill);
+    }
+  } catch (e) { toolsOn = false; app().replaceChildren(el('div', { class: 'scr a3-scr' }, head('All tools'), failBox(e, () => void openTools(h)))); }
+}
+function leaveTools() {
+  toolsMod?.unmountTools(); toolsOn = false;
+  document.getElementById('a3-newadmin')?.remove();
+  window.onhashchange = route;
+  if (location.hash !== '#review') location.hash = '#review'; else route();
+}
+const V3_ROUTES = new Set(['', 'review', 'prizes', 'robots', 'inbox', 'today', 'numbers', 'growth', 'members', 'people', 'm', 'help', 'hide']);
+
 function route() {
+  if (toolsOn) return;
+  embedOff(); document.getElementById('a3-fab')?.remove(); document.getElementById('a3-sheet')?.remove(); document.getElementById('a3-scrim')?.remove();
   helpPanelLeave();
   toastEl?.remove(); toastEl = null;
   const h = decodeURIComponent(location.hash.replace(/^#/, ''));
@@ -485,12 +616,16 @@ function route() {
   if (a === 'm' && b) return void memberView(b);
   if (a === 'help') return void helpPanelView((...kids) => screen('members', ...kids), b || undefined);
   if (a === 'hide' && b) return void hideLinkView(b);
-  return void reviewView();   // #review, #inbox, #today and anything old
+  if (a === 'prizes') return void prizesView(b);
+  if (a === 'robots') return void robotsTabView();
+  if (a === 'tools' || !V3_ROUTES.has(a)) return void openTools(a);   // #tools, and every old-admin link (#listings, #codes, #q/reels, #history …)
+  return void reviewView();   // #review, #inbox, #today
 }
 
 /** coming back to the front: refetch the screen that is open (replaces the old 30 s polling) */
 let hiddenAt = 0;
 function onFocus() {
+  if (toolsOn) return;
   if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
   if (!hiddenAt || Date.now() - hiddenAt < 20_000) return;
   hiddenAt = 0;

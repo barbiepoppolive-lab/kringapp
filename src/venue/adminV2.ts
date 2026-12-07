@@ -143,6 +143,7 @@ async function loadPhotos(ids: string[]) {
 }
 function startPolling(render: () => void) {
   rerender = render;
+  if (embed.sink && !embed.poll) { clearInterval(pollTimer); clearInterval(tickTimer); return; }
   clearInterval(pollTimer); clearInterval(tickTimer);
   // 21 Nov: no refresh while a reply is being typed or sent (re-painting closed the phone keyboard under the founder's tap on Send)
   const busy = () => !!document.querySelector('.v2sheet, .hpa-sending') || /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName || '');
@@ -208,8 +209,12 @@ export function v2Tabbar(active: V2Tab): HTMLElement {
     el('a', { href, class: k === on ? 'on' : '', id: 'tab-' + k, 'aria-current': k === on ? 'page' : undefined },
       ic(i), label, k === 'inbox' && n ? el('span', { class: 'bdg', id: 'inboxBadge' }, String(n)) : null))));
 }
+/** v3 admin (7 Dec): Needs you / Prizes / Robots show these old screens inside the new shell. sink = where a screen goes instead of #app (and no old tab bar);
+ *  skip = inbox kinds the new admin shows itself; poll = keep the old 30 s snapshot polling (off in the new tabs, they refresh on focus). */
+export const embed: { sink: ((s: HTMLElement) => void) | null; skip: ReadonlySet<string> | null; poll: boolean } = { sink: null, skip: null, poll: false };
 function screen(active: V2Tab, ...kids: Kid[]): HTMLElement {
   const s = el('div', { class: 'scr v2' }, ...kids);
+  if (embed.sink) { embed.sink(s); return s; }
   app().replaceChildren(s, v2Tabbar(active));
   return s;
 }
@@ -767,7 +772,7 @@ export function inboxView() {
   const gender = genderCaseSection(setGenderWaiting);   // m280: one-tap gender for People search
   void withSnap('inbox', (s) => {
     const { items, handled, preview } = buildInbox(s);
-    const open = items.filter((i) => !hiddenKeys.has(i.key));
+    const open = items.filter((i) => !hiddenKeys.has(i.key) && !embed.skip?.has(i.kind));
     if (inboxFilter !== 'all' && !open.some((i) => i.kind === inboxFilter)) inboxFilter = 'all';
     const shown = open.filter((i) => inboxFilter === 'all' || i.kind === inboxFilter);
     void loadPhotos(shown.flatMap((i) => i.people.map((p) => p.user_id))).then(paintPhotos);
