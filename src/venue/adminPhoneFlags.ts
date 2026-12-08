@@ -22,7 +22,7 @@ export async function loadPhoneFlags(force = false): Promise<PhoneFlags> {
 }
 
 const WAIT = 5000;
-const pending = new Set<string>();   // group keys waiting in the undo window
+export const pending = new Set<string>();   // group keys waiting in the undo window
 
 function tile(a: PhoneAccount, ctx: FlagsCtx, keepNo?: number | null): HTMLElement {
   const f = faceState(a.face);
@@ -36,7 +36,7 @@ function tile(a: PhoneAccount, ctx: FlagsCtx, keepNo?: number | null): HTMLEleme
     keepNo === a.no ? el('em', { class: 'pf-keep' }, 'Oldest') : null);
 }
 
-function card(g: PhoneGroup, ctx: FlagsCtx, redraw: () => void): HTMLElement {
+export function card(g: PhoneGroup, ctx: FlagsCtx, redraw: () => void): HTMLElement {
   const k = keepOldest(g);
   const hideBtn = el('button', { type: 'button', class: 'a3-btn hide', 'data-act': 'hide', disabled: !k }, 'Same person: keep oldest, hide the rest');
   const diffBtn = el('button', { type: 'button', class: 'a3-btn keep', 'data-act': 'not_same' }, 'Different people (family/shared phone)');

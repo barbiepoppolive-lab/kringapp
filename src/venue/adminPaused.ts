@@ -13,7 +13,7 @@ export interface PausedCtx {
   ago: (iso: string | null | undefined) => string;
 }
 const WAIT = 5000;
-const pending = new Set<string>();
+export const pending = new Set<string>();
 
 async function signSelfies(paths: (string | null)[]): Promise<Record<string, string>> {
   const p = [...new Set(paths.filter((x): x is string => !!x))]; if (!p.length) return {};

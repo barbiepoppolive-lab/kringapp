@@ -13,7 +13,12 @@ import { signReelPaths } from '../v8/v5Reel';
 import { faceTop, chatTop } from './memberExtras';
 import { loadPhoneFlags } from './adminPhoneFlags';
 import { samePhoneLine } from './adminPhoneLogic';
-import { homeView } from './adminHome';
+import { homeView4 } from './adminHome4';
+import { inboxView4 } from './adminInbox';
+import { visitorsView4 } from './adminVisitors4';
+import { membersView4 } from './adminMembers4';
+import { moreView4 } from './adminMore4';
+import { dropData } from './adminData';
 import { pausedView } from './adminPaused';
 import { mountPhoneFlags } from './adminPhoneFlags';
 import { faceState } from './adminHomeLogic';
@@ -23,9 +28,12 @@ import { chart, boardChart, isSeries, type Series } from './adminV3Charts';
 import './admin2.css';
 import './adminV2.css';
 import './adminV3.css';
+import './adminV4.css';
 
 type Kid = Node | string | null | undefined | false;
-type Tab = 'home' | 'review' | 'numbers' | 'members' | 'prizes' | 'robots' | 'paused' | 'tools';
+type Tab = 'home' | 'inbox' | 'visitors' | 'members' | 'more' | 'review' | 'numbers' | 'prizes' | 'robots' | 'paused' | 'tools';
+/** the five bottom tabs; every older screen (Review, Numbers, Prizes, Robots, Paused, All tools) lives under More */
+const BOTTOM = (t: Tab): 'home' | 'inbox' | 'visitors' | 'members' | 'more' => (t === 'home' || t === 'inbox' || t === 'visitors' || t === 'members' ? t : 'more');
 
 const app = () => document.getElementById('app')!;
 const HIDE_NOTE = 'รีลนี้ถูกซ่อนจากฟีด\nThis Reel was hidden from the feed.';
@@ -33,6 +41,9 @@ const HIDE_NOTE = 'รีลนี้ถูกซ่อนจากฟีด\nTh
 // ───────── icons ─────────
 const P: Record<string, string> = {
   home: '<path d="M4 11.5L12 4l8 7.5V20H4z"/><path d="M10 20v-5h4v5"/>',
+  inbox: '<path d="M4 13l2.5-7.5h11L20 13v6H4z"/><path d="M4 13h4.5a3.5 3.5 0 0 0 7 0H20"/>',
+  visitors: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.200 6.100-3.800 8.500c-2.600-2.400-3.800-5.200-3.800-8.500S9.400 5.900 12 3.500z"/>',
+  more: '<circle cx="5.500" cy="12" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="18.500" cy="12" r="1.600"/>',
   review: '<rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M8 9h8M8 13h5"/>',
   prizes: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
   paused: '<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',
@@ -71,9 +82,10 @@ const failBox = (e: unknown, retry: () => void) => {
 let reviewBadge = 0;
 let lastTab: Tab = 'home';
 function tabbar(active: Tab): HTMLElement {
-  const item = (t: Tab, label: string) => el('a', { class: `a3-tab${active === t ? ' on' : ''}`, href: `#${t}`, id: `tab-${t}`, 'aria-current': active === t ? 'page' : undefined },
-    ic(t), el('span', {}, label), t === 'review' ? el('em', { class: 'a3-badge', id: 'reviewBadge', hidden: reviewBadge <= 0 }, String(reviewBadge)) : null);
-  return el('nav', { class: 'a3-tabbar', 'aria-label': 'Admin' }, item('home', 'Home'), item('review', 'Review'), item('members', 'People'), item('prizes', 'Prizes'), item('robots', 'Robots'), item('paused', 'Paused'), item('tools', 'All tools'));
+  const cur = BOTTOM(active);
+  const item = (t: ReturnType<typeof BOTTOM>, label: string) => el('a', { class: `a3-tab${cur === t ? ' on' : ''}`, href: `#${t}`, id: `tab-${t}`, 'aria-current': cur === t ? 'page' : undefined },
+    ic(t), el('span', {}, label), t === 'inbox' ? el('em', { class: 'a3-badge', id: 'reviewBadge', hidden: reviewBadge <= 0 }, String(reviewBadge)) : null);
+  return el('nav', { class: 'a3-tabbar a4', 'aria-label': 'Admin' }, item('home', 'Home'), item('inbox', 'Inbox'), item('visitors', 'Visitors'), item('members', 'Members'), item('more', 'More'));
 }
 function setBadge(n: number) {
   reviewBadge = n;
@@ -151,10 +163,10 @@ async function reviewView() {
     try {
       const r = await rpc<unknown>('kr8_admin_review_queue', { p_limit: 40 });
       if (!isQueue(r)) throw new Error('BAD_REPLY');
-      queue = r; queueAt = Date.now(); setBadge(r.badge); paintReview(sub, body, r);
+      queue = r; queueAt = Date.now(); paintReview(sub, body, r);
     } catch (e) { body.replaceChildren(failBox(e, () => void reviewView())); sub.textContent = ''; }
   };
-  if (queue && Date.now() - queueAt < 20_000) { paintReview(sub, body, queue); setBadge(queue.badge); }
+  if (queue && Date.now() - queueAt < 20_000) { paintReview(sub, body, queue); }
   await load();
 }
 
@@ -164,7 +176,7 @@ function paintReview(sub: HTMLElement, body: HTMLElement, q: Queue) {
     const n = left(); sub.textContent = n ? `${n} to look at${q.badge ? ` · ${q.badge} need you` : ''}` : 'Nothing waiting';
     const empty = body.querySelector('.a3-done'); if (n === 0 && !empty) body.prepend(el('div', { class: 'a3-empty a3-done' }, el('b', {}, 'All clear'), el('span', {}, 'Robots handle the rest. New items show here by themselves.')));
     if (n > 0 && empty) empty.remove();
-    let b = 0; body.querySelectorAll<HTMLElement>('.a3-card:not([hidden])').forEach((c) => { if (Number(c.dataset.risk) >= 60) b++; }); setBadge(b);
+    let b = 0; void b;
   };
   const cards = q.items.map((it) => reviewCard(it, upd));
   const rob = robotsRow(q.robots, () => void reviewView());
@@ -181,7 +193,7 @@ function textBlock(body: string | null, en: string | null): HTMLElement | null {
     th ? el('p', { class: 'a3-en', lang: 'en' }, eng || 'English not ready yet') : null);
 }
 
-function reviewCard(it: QItem, onChange: () => void): HTMLElement {
+export function reviewCard(it: QItem, onChange: () => void): HTMLElement {
   const who = el('a', { class: 'a3-who', href: it.author.id ? `#m/${it.author.id}` : undefined }, el('b', {}, `#${it.author.no ?? '?'}`), ' ', it.author.name || 'Member');
   const top = el('div', { class: 'a3-top' }, who, el('span', { class: `a3-kind k-${it.kind}` }, kindLabel(it.kind)), el('small', {}, ago(it.at)));
   let media: Kid = null;
@@ -252,7 +264,7 @@ function robotsRow(r: Queue['robots'], refresh: () => void): HTMLElement {
 }
 
 /** posters and photos are fetched per card (never inside the queue JSON) */
-async function hydrateMedia(root: HTMLElement, items: QItem[]) {
+export async function hydrateMedia(root: HTMLElement, items: QItem[]) {
   const paths = [...root.querySelectorAll<HTMLElement>('[data-poster]')].map((n) => n.dataset.poster || '').filter(Boolean);
   if (paths.length) {
     const urls = await signReelPaths(paths).catch(() => ({} as Record<string, string>));
@@ -365,7 +377,7 @@ interface MList { counts: { total: number; real: number; ghost: number; team: nu
 const isMList = (x: unknown): x is MList => { const l = x as MList | null; return !!l && !!l.counts && Array.isArray(l.rows); };
 let mFilter: 'real' | 'unverified' | 'ghost' | 'all' = 'real'; let mQuery = '';
 
-async function membersView() {
+export async function membersView() {   // the pre-v4 People list; the Members tab now uses adminMembers4.ts
   const sub = el('span', {}, 'Loading…');
   const search = el('input', { type: 'search', id: 'memberSearch', placeholder: 'Search name, #number or @instagram', autocomplete: 'off', value: mQuery, 'aria-label': 'Search members' });
   const chips = el('div', { class: 'a3-chips', role: 'tablist' });
@@ -608,7 +620,7 @@ async function openTools(h: string) {
   try {
     toolsMod = await import('./adminApp');
     toolsOn = true;
-    if (!h || h === 'tools') history.replaceState(null, '', '#more');
+    if (!h || h === 'tools') history.replaceState(null, '', '#tools');
     await toolsMod.mountTools();
     if (!document.getElementById('a3-newadmin')) {
       const pill = el('a', { id: 'a3-newadmin', class: 'a3-newadmin', href: '#home' }, 'New admin');
@@ -623,11 +635,21 @@ function leaveTools() {
   window.onhashchange = route;
   if (location.hash !== '#home') location.hash = '#home'; else route();
 }
-const V3_ROUTES = new Set(['', 'home', 'review', 'prizes', 'robots', 'paused', 'inbox', 'today', 'numbers', 'growth', 'members', 'people', 'm', 'help', 'hide']);
+const V3_ROUTES = new Set(['', 'home', 'review', 'prizes', 'robots', 'paused', 'inbox', 'visitors', 'more', 'today', 'numbers', 'growth', 'members', 'people', 'm', 'help', 'hide']);
 
-const homeCtx = {
-  screen: (...kids: Kid[]) => screen('home', ...kids), head, loading, failBox, ago: (iso: string | null | undefined) => ago(iso), chevron: () => ic('chev'), toast,
+const ctx4 = {
+  screen: (...kids: Kid[]) => screen('home', ...kids), head, loading, failBox, ago: (iso: string | null | undefined) => ago(iso), chevron: () => ic('chev'), toast, badge: (n: number) => setBadge(n),
 };
+const withTab = (t: Tab) => ({ ...ctx4, screen: (...kids: Kid[]) => screen(t, ...kids) });
+const MORE_ROWS = () => [
+  { id: 'review', title: 'Review', sub: 'Every Reel and photo: hide or keep', href: '#review', icon: ic('review') },
+  { id: 'prizes', title: 'Prizes', sub: 'Claims, weekly board, reward codes', href: '#prizes', icon: ic('prizes') },
+  { id: 'robots', title: 'Robots', sub: 'Modes, last runs, open alerts', href: '#robots', icon: ic('robots') },
+  { id: 'numbers', title: 'More numbers', sub: 'Reels, photos, friends, boards', href: '#numbers', icon: ic('numbers') },
+  { id: 'paused', title: 'Paused accounts', sub: 'Held back from prizes, handled ones too', href: '#paused', icon: ic('paused') },
+  { id: 'help', title: 'Help chats', sub: 'Members writing to Kring Team', href: '#help', icon: ic('help') },
+  { id: 'tools', title: 'All tools', sub: 'The full old admin', href: '#tools', icon: ic('tools') },
+];
 
 function route() {
   if (toolsOn) return;
@@ -637,16 +659,19 @@ function route() {
   const h = decodeURIComponent(location.hash.replace(/^#/, ''));
   const [a, b] = h.split('/');
   if (a === 'numbers' || a === 'growth') return void numbersView();
-  if (a === 'members' || a === 'people') return void membersView();
+  if (a === 'members' || a === 'people') return void membersView4(withTab('members'), b);
   if (a === 'm' && b) return void memberView(b);
-  if (a === 'help') return void helpPanelView((...kids) => screen('members', ...kids), b || undefined);
+  if (a === 'help') return void helpPanelView((...kids) => screen('more', ...kids), b || undefined);
   if (a === 'hide' && b) return void hideLinkView(b);
   if (a === 'prizes') return void prizesView(b);
   if (a === 'robots') return void robotsTabView();
   if (a === 'paused') return void pausedView({ screen: (...kids) => screen('paused', ...kids), head, loading, failBox, toast, ago: (iso) => ago(iso) });
   if (a === 'tools' || !V3_ROUTES.has(a)) return void openTools(a);   // #tools, and every old-admin link (#listings, #codes, #q/reels, #history …)
-  if (a === '' || a === 'home') return void homeView(homeCtx);   // the first screen
-  return void reviewView();   // #review, #inbox, #today
+  if (a === '' || a === 'home') return void homeView4(withTab('home'));   // the first screen
+  if (a === 'inbox') return void inboxView4(withTab('inbox'), { reviewCard, hydrateMedia, setBadge });
+  if (a === 'visitors') return void visitorsView4(withTab('visitors'));
+  if (a === 'more') { moreView4(withTab('more'), MORE_ROWS()); fab(); return; }
+  return void reviewView();   // #review, #today
 }
 
 /** coming back to the front: refetch the screen that is open (replaces the old 30 s polling) */
@@ -656,9 +681,9 @@ function onFocus() {
   if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
   if (!hiddenAt || Date.now() - hiddenAt < 20_000) return;
   hiddenAt = 0;
-  if (lastTab === 'review' && /^#(review|inbox|today)$/.test(location.hash)) { queue = null; void reviewView(); }
+  if (lastTab === 'review' && /^#(review|today)$/.test(location.hash)) { queue = null; void reviewView(); }
   else if (/^#numbers/.test(location.hash)) void numbersView();
-  else if (lastTab === 'home' && (location.hash === '' || location.hash === '#home')) void homeView(homeCtx);
+  else if (/^(|#home|#inbox|#visitors)$/.test(location.hash)) { dropData(); route(); }
 }
 
 async function boot() {
