@@ -57,6 +57,8 @@ export interface ExtraIn {
   set?: { done: number; paid: boolean; rings: number } | null;
   streak?: { days: number; next_at: number; today_counts: boolean; rings: number } | null;
   luckDone?: boolean;
+  /** the lucky card row comes from kr8_luck_today (null = switch off), not from the Daily set */
+  luck?: { done: boolean } | null;
   post?: { posted: number; per_day: number; reel: number; photo: number } | null;
   reach?: { n: number; views: number; rings: number; done: boolean } | null;
   invite?: number | null;
@@ -74,7 +76,7 @@ export function buildGroups(d: TasksToday | null | undefined, x: ExtraIn): AGrou
     x.set ? { key: 'set', done: x.set.paid, rings: x.set.rings, prog: `${x.set.done}/3` } : null,
     byId('open'), byId('vote'), byId('watch'),
     x.streak ? { key: 'streak', done: x.streak.today_counts, rings: x.streak.rings, prog: `${x.streak.days}/${x.streak.next_at}` } : null,
-    x.set ? { key: 'luck', done: !!x.luckDone, rings: 0 } : null,
+    (x.luck !== undefined ? x.luck : x.set ? { done: !!x.luckDone } : null) ? { key: 'luck', done: !!(x.luck ? x.luck.done : x.luckDone), rings: 0 } : null,
   ]);
   const share = nn<ARow>([
     x.post ? { key: 'reel', done: false, rings: x.post.reel, prog: `${x.post.posted}/${x.post.per_day}` } : null,

@@ -71,3 +71,9 @@
 @keyframes taRise { 0% { opacity: 0; transform: translate(0, 90px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -26px) scale(1.3); } }
 @keyframes taFade { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .v8-app-root .ta-burst .dt-rings { animation: taFade .6s ease forwards; transform: translate(var(--dx), 0); } }
+
+.v8-app-root .ta-rg { display: inline-block; vertical-align: -1px; margin-left: 3px; opacity: 1; }
+.v8-app-root .ta-rg circle.b { stroke: #8F9BFF; } .v8-app-root .ta-rg circle.p { stroke: #FF6FB5; }
+.v8-app-root .ta-rg { margin-left: 0; }
+.v8-app-root .ta-next .ta-rg circle.b, .v8-app-root .ta-next .ta-rg circle.p { stroke: #fff; }
+.v8-app-root .ta-next .ta-rg { vertical-align: -1px; }
