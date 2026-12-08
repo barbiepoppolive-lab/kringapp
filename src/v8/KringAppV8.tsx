@@ -279,7 +279,7 @@ import { MeV2 } from './MeV2';
 import { JoinedMoment, markJoinFlow } from './onbFun';
 import { takeHiInviter, takeTotHi, takeTotPick, stashTotPick, totHiBody, TotTeaser, TwinInBar, TwinJoinSheet, twinJoinStash, type TotPublic } from './tot2';
 import { useGoogleOneTap } from './googleOneTap';
-import { VisitorMe } from './VisitorMe';
+import { VisitorMe, vmTx } from './VisitorMe';
 import { tasksSet } from './V5Tasks';
 import { taskVote } from './v5Tasks';
 import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
@@ -1644,6 +1644,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const linkShareRef9 = useRef<() => void>(() => undefined);
   linkShareRef9.current = () => { void shareNow(withRef(kxInviteLink(null), getMyRef()), rv7Tx(lang)('rcShareT')); };
   // 8 Dec one-build: every Share entry (board bar, Daily sheet, twin row, vote result) opens the SAME invite panel; its one button shares
+  const [joinStripOk, setJoinStripOk] = useState(false);
+  useEffect(() => { const t = window.setTimeout(() => setJoinStripOk(true), 1800); return () => window.clearTimeout(t); }, []);
   const hasInvitePanelRef = useRef(false);
   useEffect(() => { const f = () => { if (hasInvitePanelRef.current) window.dispatchEvent(new Event('kr8:conninvite')); else linkShareRef9.current(); }; window.addEventListener('kr8:sharelink', f); return () => window.removeEventListener('kr8:sharelink', f); }, []);
   useEffect(() => { const f = () => setSheet('help'); window.addEventListener('kr8:help', f); return () => window.removeEventListener('kr8:help', f); }, []);
@@ -1654,7 +1656,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       let n = 0;
       const tryScroll = () => {
         const el = document.getElementById('voteTwins') || document.getElementById('twinPromise');
-        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { el.scrollIntoView(); } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); return; }
+        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { el.scrollIntoView(); } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); window.setTimeout(() => { try { let sc: HTMLElement | null = el.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (sc) sc.scrollTo({ top: sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 150, behavior: 'smooth' }); } catch { /* */ } }, 1300); return; }   // second pass: the vote card above shrinks after the first scroll
+
         if (++n < 14) window.setTimeout(tryScroll, 350);
       };
       window.setTimeout(tryScroll, 500);
@@ -5570,6 +5573,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <button type="button" className={`kr7-ring${tab === 'me' ? ' up' : ''}${tab === 'feed' && feedMode === 'reels' ? ' top' : ''}`} id="kr7Ring" aria-label={rv7Tx(lang)('rankingH')}
             onClick={(e) => { const el = e.currentTarget; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); window.setTimeout(() => setSheet('ranking'), 200); }}>
             <span className="kr7-float"><Kr7Rings /></span><i className="kr7-shadow" aria-hidden="true" />
+          </button>
+        ) : null}
+        {/* one-8dec tester: signed-out first screen gets one line with the reason to join (item 37). Waits 1.8 s so a member never sees it flash while the session loads */}
+        {live && !signedIn && joinStripOk && !sheet && !goPlayer && !adminView && tab === 'feed' ? (
+          <button type="button" className="kr8-joinstrip" id="kr8JoinStrip" onClick={() => { gateWhyRef.current = 'tap'; setSheet('signin'); }}>
+            <span>{vmTx(lang).prize.split(' + ')[0].split(' + ')[0]}</span><b>{vmTx(lang).youBtn}</b>
           </button>
         ) : null}
         {/* one-8dec: a small Help entry on every tab (not over full-screen Reels) */}

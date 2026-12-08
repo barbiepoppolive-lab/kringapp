@@ -65,5 +65,14 @@
 .v8-app-root #s-people .kot-later { background: rgba(255,255,255,.1); color: #fff; }
 
 /* one-8dec: small Help '?' perched on the tab bar, left side */
-.v8-app-root #voteTwins, .v8-app-root #twinPromise { scroll-margin-top: 92px; }
-.v8-app-root .kr8-qhelp { position: fixed; z-index: 40; left: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 6px); width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(14,16,30,.82); color: #fff; font: 700 15px/1 inherit; display: flex; align-items: center; justify-content: center; padding: 0; }
+.v8-app-root #voteTwins, .v8-app-root #twinPromise { scroll-margin-top: 150px; }
+.v8-app-root .kr8-qhelp { position: fixed; z-index: 40; left: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 4px); width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(14,16,30,.7); color: rgba(255,255,255,.85); font: 700 13px/1 inherit; display: flex; align-items: center; justify-content: center; padding: 0; }
+
+/* one-8dec tester: small phones - drop the 7 dots so "This week's luck" is not cut; ring icon gets air in the Soi hint */
+@media (max-width: 380px) { html.rv7 .soi .soi-wkrow .soi-mini { display: none !important; } }
+html.rv7 .soi-rhint svg, .v8-app-root .soi-rhint svg { margin: 0 3px 0 0 !important; vertical-align: -3px; }
+
+/* one-8dec tester: signed-out join line above the tab bar */
+.v8-app-root .kr8-joinstrip { position: fixed; z-index: 39; left: 56px; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) + 6px); min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px 0 14px; border: 0; border-radius: 20px; background: rgba(20,22,44,.78); color: #fff; font: 700 12px/1.2 inherit; text-align: left; backdrop-filter: blur(8px); }
+.v8-app-root .kr8-joinstrip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .kr8-joinstrip b { flex: none; padding: 7px 12px; border-radius: 16px; background: #ff4fa3; color: #fff; font-size: 12px; font-weight: 800; }
