@@ -24,7 +24,7 @@ describe('19 Nov admin clean-up', () => {
     const aws: AwsFacts = { pairs: [{ a: 'c', b: 'd', sim: 96, at: new Date().toISOString(), a_no: 3, a_name: 'M3', b_no: 4, b_name: 'M4', a_prize: true, b_prize: false }], holds: [] };
     const items = buildInbox(cleanSnapshot(s, aws)).items.filter((i) => i.kind === 'lookalike');
     expect(items).toHaveLength(1);
-    expect(items[0].what[0]).toBe('Faces look alike · 96% (AWS)');
+    expect(items[0].what[0]).toBe('Same face · 96% (AWS) — very likely one person');
     expect(items.map((i) => i.what.join(' ')).join(' ')).not.toMatch(/0\.\d\d/);
   });
   it('shared Wi-Fi alone is never a decision card', () => {
