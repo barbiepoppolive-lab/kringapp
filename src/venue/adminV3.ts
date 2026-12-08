@@ -10,6 +10,7 @@
 import { el, rpc, v5Client } from './shared';
 import { v5VerifyCode } from '../v8/v5Live';
 import { signReelPaths } from '../v8/v5Reel';
+import { chatSection, faceSection } from './memberExtras';
 import { helpPanelLeave, helpPanelView } from './helpPanel';
 import { glossThai, hasThai, ago, errText, kindLabel, whenBkk } from './adminV3Logic';
 import { chart, boardChart, isSeries, type Series } from './adminV3Charts';
@@ -465,7 +466,7 @@ function paintMember(body: HTMLElement, d: MemberDetail) {
   const claims = more(`Prize claims (${d.claims.length})`, d.claims.map((x) => el('div', { class: 'a3-line' }, el('span', { class: 'grow' }, `${x.brand} · ${x.amount}`), el('small', {}, `${x.status} · ${whenBkk(x.created_at)}`))));
   const links = more(`Linked accounts (${d.links.length})`, d.links.map((x) => el('a', { class: 'a3-line', href: `#m/${x.user_id}` }, el('span', { class: 'grow' }, `#${x.no ?? '?'} ${x.name || ''}`), el('small', {}, `${x.reason}${x.dismissed ? ' · dismissed' : ''}`))));
   const checks = more(`Face checks (${d.checks.length})`, d.checks.map((x) => el('div', { class: 'a3-line' }, el('span', { class: 'grow' }, x.status), el('small', {}, `${x.reason || ''} ${whenBkk(x.at)}`))));
-  body.replaceChildren(...[head0, el('div', { class: 'a3-two' }, helpBtn, hideBtn), facts, reels, ledger, claims, links, checks].filter((x): x is HTMLElement => !!x));
+  body.replaceChildren(...[head0, el('div', { class: 'a3-two' }, helpBtn, hideBtn), facts, reels, ledger, claims, links, checks, faceSection(d.user_id), chatSection(d.user_id)].filter((x): x is HTMLElement => !!x));
 }
 
 // ───────────────────────────── founder links: #hide/<post> (the one-tap Hide in the new-Reel ding) ─────────────────────────────
