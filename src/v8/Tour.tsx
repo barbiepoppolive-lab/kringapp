@@ -273,7 +273,7 @@ function LandBird({ who, reduced, onLanded }: { who: TourLead; reduced: boolean;
   if (st === 'idle') return <PerchBird who={who} reduced={reduced} h={84} />;
   return (
     <span className="tr-bp tr-fly" data-who={who} aria-hidden="true">
-      {st === 'fly' ? <Sprite who={who} a="fly_in" h={110} dur={0.6} flip={f.fly} /> : st === 'cycle' ? <Sprite who={who} a="fly_cycle" h={110} loop dur={0.9} flip={f.fly} /> : <Sprite who={who} a="land" h={110} dur={0.9} flip={f.fly} />}
+      {st === 'fly' ? <Sprite who={who} a="fly_in" h={140} dur={0.6} flip={f.fly} /> : st === 'cycle' ? <Sprite who={who} a="fly_cycle" h={140} loop dur={0.9} flip={f.fly} /> : <Sprite who={who} a="land" h={140} dur={0.9} flip={f.fly} />}
     </span>
   );
 }
