@@ -327,6 +327,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
             {([['today', t('bdToday')], ['week', t('bdWeek')], ['how', t('howWin')]] as const).map(([k, l]) => (
               <button type="button" key={k} role="tab" data-s={k} aria-selected={sec5 === k} className={sec5 === k ? 'on' : ''} onClick={() => setSec(k)}>{l}</button>
             ))}
+            {/* 8 Dec (founder): Fair play as its own tab, opens the full rules page */}
+            <button type="button" role="tab" data-s="fair" aria-selected={false} id="bv7FairTab" onClick={openFairPlay}>{t('fair')}</button>
           </div>
           <div className="rb7-stage" key={sec5}>{render(sec5)}</div>
         </>
