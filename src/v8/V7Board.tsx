@@ -308,7 +308,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       <div className="bv7-top">
         <button type="button" className="bv7-bk" aria-label={t('back')} onClick={props.onBack}><BackIcon /></button>
         <h1>{t('rankingH')}</h1>
-        <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{fmtLeft((sec === 'today' ? dEnd : wEnd) - now, unitsOf(lang))}</b></span>
+        {sec === 'today' || sec === 'week' ? null /* 8 Dec: the prize hero carries the countdown; no second timer in the header */ : <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{fmtLeft((sec === 'today' ? dEnd : wEnd) - now, unitsOf(lang))}</b></span>}
       </div>
       {rv5 ? (
         /* round 10 (founder-approved top): Today · This week · How to win */
