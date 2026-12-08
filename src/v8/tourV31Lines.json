@@ -1,0 +1,308 @@
+{
+ "en": {
+  "thai": {
+   "hello": [
+    [
+     "M",
+     "Oh look. A human. Finally.",
+     ""
+    ],
+    [
+     "K",
+     "Be nice. Hi! Want to see something only Bangkok people know?",
+     ""
+    ]
+   ],
+   "vote": [
+    [
+     "K",
+     "Quick, pick one. Don’t think.",
+     ""
+    ],
+    [
+     "M",
+     "They always think.",
+     "think"
+    ]
+   ],
+   "twins": [
+    [
+     "K",
+     "Someone in Bangkok picked exactly like you.",
+     ""
+    ],
+    [
+     "M",
+     "Could be a new friend. Could be cuter than that. Face unlocks after 5 messages each.",
+     ""
+    ]
+   ],
+   "post": [
+    [
+     "K",
+     "Post your Bangkok. Travellers ask locals like you where to go.",
+     ""
+    ],
+    [
+     "M",
+     "Kaew posted her own feet. Eleven hearts. I’m still upset.",
+     "feet"
+    ]
+   ],
+   "rewards": [
+    [
+     "M",
+     "Now the part you actually came for.",
+     ""
+    ],
+    [
+     "K",
+     "Real people. Real prizes. {t} every week.",
+     ""
+    ],
+    [
+     "M",
+     "To enter: 4 friends who finish the Daily set once.",
+     ""
+    ]
+   ],
+   "join": [
+    [
+     "K",
+     "Free. LINE or Google. Ten seconds.",
+     ""
+    ],
+    [
+     "M",
+     "I timed Kaew. Forty. She has wings, not thumbs.",
+     "phone"
+    ]
+   ]
+  },
+  "traveller": {
+   "hello": [
+    [
+     "K",
+     "Hi! New in Bangkok?",
+     ""
+    ],
+    [
+     "M",
+     "She says that to everyone. It works.",
+     ""
+    ]
+   ],
+   "treasure": [
+    [
+     "K",
+     "First rule: never pay airport prices.",
+     ""
+    ],
+    [
+     "M",
+     "The taxi queue is our natural predator.",
+     "taxi"
+    ],
+    [
+     "K",
+     "eSIM, rides, tickets. Locals’ prices.",
+     ""
+    ]
+   ],
+   "people": [
+    [
+     "K",
+     "Real Bangkok people. They love showing their city.",
+     ""
+    ],
+    [
+     "M",
+     "Some came for one tip and left with dinner plans. Just saying.",
+     ""
+    ],
+    [
+     "M",
+     "They actually reply. Unlike my ex. She was a pigeon.",
+     "pigeon"
+    ]
+   ],
+   "ask": [
+    [
+     "K",
+     "Ask anything. People who live here answer.",
+     ""
+    ],
+    [
+     "M",
+     "Yes, the street food is safe. Next question.",
+     ""
+    ]
+   ],
+   "join": [
+    [
+     "K",
+     "Free. LINE or Google. Ten seconds.",
+     ""
+    ],
+    [
+     "M",
+     "I timed Kaew. Forty. She has wings, not thumbs.",
+     "phone"
+    ]
+   ]
+  }
+ },
+ "th": {
+  "thai": {
+   "hello": [
+    [
+     "M",
+     "โอ้โห มนุษย์ ในที่สุดก็มา",
+     ""
+    ],
+    [
+     "K",
+     "ใจดีหน่อยสิ สวัสดี! อยากดูของ ที่มีแต่คนกรุงเทพฯ รู้ไหม",
+     ""
+    ]
+   ],
+   "vote": [
+    [
+     "K",
+     "เร็ว เลือกข้อเดียว ห้ามคิด",
+     ""
+    ],
+    [
+     "M",
+     "ทุกคนคิดตลอด",
+     "think"
+    ]
+   ],
+   "twins": [
+    [
+     "K",
+     "มีคนในกรุงเทพฯ เลือกเหมือนคุณเป๊ะ",
+     ""
+    ],
+    [
+     "M",
+     "อาจได้เพื่อนใหม่ อาจได้มากกว่านั้น เห็นหน้ากัน เมื่อคุยครบ คนละ 5 ข้อความ",
+     ""
+    ]
+   ],
+   "post": [
+    [
+     "K",
+     "โพสต์กรุงเทพฯ ของคุณสิ นักท่องเที่ยว ถามคนท้องถิ่น อย่างคุณ ว่าไปไหนดี",
+     ""
+    ],
+    [
+     "M",
+     "แก้วโพสต์ รูปเท้าตัวเอง ได้หัวใจ 11 ดวง เรายังงอนอยู่",
+     "feet"
+    ]
+   ],
+   "rewards": [
+    [
+     "M",
+     "ถึงส่วนที่คุณ มาหาจริง ๆ แล้ว",
+     ""
+    ],
+    [
+     "K",
+     "คนจริง รางวัลจริง {t} ทุกสัปดาห์",
+     ""
+    ],
+    [
+     "M",
+     "เงื่อนไข: ชวนเพื่อน 4 คน ที่ทำ Daily set ครบหนึ่งครั้ง",
+     ""
+    ]
+   ],
+   "join": [
+    [
+     "K",
+     "ฟรี สมัครด้วย LINE หรือ Google สิบวินาที",
+     ""
+    ],
+    [
+     "M",
+     "เรากดเวลาแก้ว สี่สิบวินาที ก็ปีกมี นิ้วโป้งไม่มี",
+     "phone"
+    ]
+   ]
+  },
+  "traveller": {
+   "hello": [
+    [
+     "K",
+     "สวัสดี! มากรุงเทพฯ ครั้งแรกใช่ไหม",
+     ""
+    ],
+    [
+     "M",
+     "แก้วพูดกับทุกคน แต่ได้ผล",
+     ""
+    ]
+   ],
+   "treasure": [
+    [
+     "K",
+     "กฎข้อแรก อย่าจ่ายราคาสนามบิน",
+     ""
+    ],
+    [
+     "M",
+     "คิวแท็กซี่คือ ศัตรูตาม ธรรมชาติของเรา",
+     "taxi"
+    ],
+    [
+     "K",
+     "eSIM รถ ตั๋ว ราคาคนท้องถิ่น",
+     ""
+    ]
+   ],
+   "people": [
+    [
+     "K",
+     "คนกรุงเทพฯ ตัวจริง ชอบพาคน เที่ยวเมืองตัวเอง",
+     ""
+    ],
+    [
+     "M",
+     "บางคนมาขอทิปข้อเดียว กลับไปพร้อม นัดกินข้าว พูดเฉย ๆ นะ",
+     ""
+    ],
+    [
+     "M",
+     "เขาตอบแชทจริง ไม่เหมือนแฟนเก่าเรา ที่เป็นนกพิราบ",
+     "pigeon"
+    ]
+   ],
+   "ask": [
+    [
+     "K",
+     "ถามอะไรก็ได้ คนที่อยู่ ที่นี่ตอบให้",
+     ""
+    ],
+    [
+     "M",
+     "ใช่ สตรีทฟู้ดปลอดภัย ข้อต่อไป",
+     ""
+    ]
+   ],
+   "join": [
+    [
+     "K",
+     "ฟรี สมัครด้วย LINE หรือ Google สิบวินาที",
+     ""
+    ],
+    [
+     "M",
+     "เรากดเวลาแก้ว สี่สิบวินาที ก็ปีกมี นิ้วโป้งไม่มี",
+     "phone"
+    ]
+   ]
+  }
+ }
+}

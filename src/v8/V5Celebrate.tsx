@@ -29,7 +29,7 @@ export interface CelebProps {
 }
 
 const GOLD = '#ffd36b'; const PINK = '#ff6be1'; const BLUE = '#6f8cff';
-const PALETTES = [['#ffe7a3', '#ffd36b', '#ffb347'], ['#ffffff', '#fff3c4', '#ffd36b'], ['#ffd36b', '#ff6be1', '#fff3c4'], ['#ffd36b', '#6f8cff', '#ffffff']];
+export const PALETTES = [['#ffe7a3', '#ffd36b', '#ffb347'], ['#ffffff', '#fff3c4', '#ffd36b'], ['#ffd36b', '#ff6be1', '#fff3c4'], ['#ffd36b', '#6f8cff', '#ffffff']];
 const SKY = () => `${(import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/'}media/board/skyline.jpg`;
 const th = (lang: string) => lang === 'th';
 const T = (lang: string, t: string, e: string) => (th(lang) ? t : e);
@@ -45,12 +45,21 @@ function weekText(lang: string, wk: string): string {
 
 /* ---------- firework engine (canvas, additive light, trails) ---------- */
 interface P { x: number; y: number; px: number; py: number; vx: number; vy: number; a: number; da: number; c: string; w: number; glitter: boolean; rocket?: { ty: number; pal: string[] } }
-class Fx {
-  cv: HTMLCanvasElement; g: CanvasRenderingContext2D; ps: P[] = []; raf = 0; w = 0; h = 0; dpr = 1;
-  constructor(cv: HTMLCanvasElement) {
-    this.cv = cv; this.g = cv.getContext('2d')!; this.resize();
-    const loop = () => { this.step(); this.raf = requestAnimationFrame(loop); };
+const FX_STEP = 1000 / 60;   // the physics below is tuned per 60 Hz frame; it advances in these fixed steps from real elapsed time (a slow phone drops frames, it does not slow the show down)
+export class Fx {
+  cv: HTMLCanvasElement; g: CanvasRenderingContext2D; ps: P[] = []; raf = 0; w = 0; h = 0; dpr = 1; last = 0; acc = 0; quiet: boolean;
+  constructor(cv: HTMLCanvasElement, opts?: { quiet?: boolean }) {
+    this.cv = cv; this.g = cv.getContext('2d')!; this.quiet = !!(opts && opts.quiet); this.resize();
+    const loop = (t: number) => { this.frame(t); this.raf = requestAnimationFrame(loop); };
     this.raf = requestAnimationFrame(loop);
+  }
+  /** one display frame: run as many fixed 16.7 ms steps as real time asks for (at most 6, so a long pause cannot fast-forward), drawing every step */
+  frame(t: number) {
+    const dt = this.last ? Math.min(t - this.last, 100) : FX_STEP; this.last = t; this.acc += dt;
+    const n = Math.min(6, Math.floor(this.acc / FX_STEP)); if (n < 1) return;
+    this.acc -= n * FX_STEP;
+    this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.g.globalCompositeOperation = 'source-over'; this.g.clearRect(0, 0, this.w, this.h);
+    for (let i = 0; i < n; i++) this.step(false);
   }
   resize() { this.dpr = 1; this.w = this.cv.clientWidth; this.h = this.cv.clientHeight; this.cv.width = this.w * this.dpr; this.cv.height = this.h * this.dpr; }
   stop() { cancelAnimationFrame(this.raf); this.ps = []; }
@@ -65,11 +74,11 @@ class Fx {
       this.ps.push({ x, y, px: x, py: y, vx: Math.cos(ang) * s, vy: Math.sin(ang) * s, a: 1, da: 0.008 + Math.random() * 0.008, c: pal[i % pal.length], w: 1.6 + Math.random(), glitter: Math.random() < 0.25 });
     }
     this.ps.push({ x, y, px: x, py: y, vx: 0, vy: 0, a: 1, da: 0.08, c: '#ffffff', w: 26, glitter: false });
-    boom(0, 0.3);
+    if (!this.quiet) boom(0, 0.3);
   }
-  step() {
-    const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, this.w, this.h);
+  step(clear = true) {
+    const g = this.g;
+    if (clear) { g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, this.w, this.h); }
     g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     const next: P[] = [];
     for (const p of this.ps) {
