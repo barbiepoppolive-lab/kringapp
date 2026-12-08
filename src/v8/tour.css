@@ -4,25 +4,40 @@
 .tr-dim { position: fixed; background: transparent; pointer-events: auto; }
 .tr-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tr-skip { position: fixed; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 6px); right: 8px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: rgba(8,8,16,.62); color: rgba(255,255,255,.95); font: 700 .8125rem var(--rv-f, system-ui); cursor: pointer; pointer-events: auto; }
-.tr-next { position: fixed; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); transform: translateX(-50%); min-height: 44px; padding: 0 30px; border: 0; border-radius: 22px; background: linear-gradient(100deg, #5F63FF 0%, #A55CF0 55%, #FF6FB5 100%); color: #fff; font: 800 1rem var(--rv-f, system-ui); cursor: pointer; pointer-events: auto; animation: tr-popn .25s ease both; }
+.tr-next { position: fixed; z-index: 3; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); transform: translateX(-50%); min-height: 44px; padding: 0 30px; border: 0; border-radius: 22px; background: linear-gradient(100deg, #5F63FF 0%, #A55CF0 55%, #FF6FB5 100%); color: #fff; font: 800 1rem var(--rv-f, system-ui); cursor: pointer; pointer-events: auto; animation: tr-popn .25s ease both; transition: left .3s ease, top .3s ease; }
 .tr-next:active { transform: translateX(-50%) scale(.97); }
 .tr-skip:focus-visible, .tr-next:focus-visible { outline: 2px solid #FF8AC4; outline-offset: 2px; }
 
-/* the speech column: bird space first (next to the lit element), then the lines. No frame: bold white text with a soft dark shadow. */
-.tr-col { position: fixed; left: 0; right: 0; z-index: 1; display: flex; flex-direction: column; max-width: 440px; margin: 0 auto; pointer-events: none; }
-.tr-col[data-place=up] { flex-direction: column-reverse; }
-.tr-gap { flex: 0 0 auto; }
-.tr-count { margin: 0; text-align: center; font: 800 3.75rem/1.05 var(--rv-f, system-ui); letter-spacing: -.02em; text-shadow: 0 2px 4px rgba(0,0,0,.55), 0 4px 22px rgba(0,0,0,.6); }
-.tr-say { position: relative; padding: 4px 18px 10px; opacity: 0; transform: translate3d(0, 6px, 0); transition: opacity .32s ease, transform .32s ease; }
-.tr-say.on { opacity: 1; transform: none; }
-.tr-say.beside { padding-left: 98px; min-height: 86px; }
-.tr-col.free .tr-say[data-who=mango] { text-align: right; }
-.tr-name { margin: 0 0 3px; font: 800 .6875rem/1 var(--rv-f, system-ui); letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
-.tr-line { margin: 0; max-width: 21rem; font: 800 1.125rem/1.28 var(--rv-f, system-ui); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.75), 0 2px 14px rgba(0,0,0,.7); text-wrap: balance; }
-.tr-col.free .tr-say[data-who=mango] .tr-line { margin-left: auto; }
-.tr-stage:lang(th) .tr-line { line-height: 1.42; }
+/* the power line + words: white bold with a soft dark shadow, no boxes. Chunks are laid out invisibly first so nothing jumps as the line builds. */
+.tr-wire { position: fixed; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.tr-words { position: fixed; z-index: 3; pointer-events: none; font: 800 1.125rem/1.3 var(--rv-f, system-ui); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 2px 14px rgba(0,0,0,.75); transition: opacity .2s ease; }
+.tr-words.out { opacity: 0; }
+.tr-words.measure { visibility: hidden; left: 14px; }
+.tr-w { display: inline-block; opacity: 0; margin-right: .26em; white-space: normal; }
+.tr-w.on { opacity: 1; }
+.tr-stage:lang(th) .tr-words { line-height: 1.45; }
+.tr-count { position: fixed; left: 0; right: 0; z-index: 3; margin: 0; text-align: center; font: 800 3rem/1.05 var(--rv-f, system-ui); letter-spacing: -.02em; text-shadow: 0 2px 4px rgba(0,0,0,.55), 0 4px 22px rgba(0,0,0,.6); animation: tr-pop .3s ease both; }
+/* the real first prize week */
+.tr-board { position: fixed; left: 50%; z-index: 2; width: min(330px, calc(100vw - 40px)); transform: translateX(-50%); pointer-events: none; }
+.tr-wk { margin: 0; height: 22px; text-align: center; font: 800 .6875rem/22px var(--rv-f, system-ui); letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.78); text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+.tr-wr { display: flex; align-items: center; gap: 10px; height: 46px; animation: tr-rise .5s cubic-bezier(.2,.9,.3,1.15) both; }
+.tr-wr img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,.5); background: #2A2C44; }
+.tr-wn { width: 18px; text-align: center; font: 800 1rem/1 var(--rv-f, system-ui); color: #6f8cff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.tr-wr[data-rank="1"] .tr-wn { color: #ff6be1; }
+.tr-wm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 1.0625rem/1.2 var(--rv-f, system-ui); text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 2px 10px rgba(0,0,0,.7); }
+.tr-wb { flex: 0 0 auto; font: 800 1.0625rem/1 var(--rv-f, system-ui); color: #FF8AC4; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+@keyframes tr-rise { from { opacity: 0; transform: translate3d(0, 34px, 0) scale(.94); } to { opacity: 1; transform: none; } }
+/* the meme: a picture slapped on the screen */
+.tr-meme { position: fixed; z-index: 4; pointer-events: none; transform: rotate(var(--rot, -5deg)); animation: tr-slap .3s cubic-bezier(.2,.9,.3,1.2) both, tr-drop .42s ease-in 2.2s forwards; }
+.tr-meme.still { animation: none; }
+.tr-mi { position: relative; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,.55), 0 2px 5px rgba(0,0,0,.5); border: 3px solid #fff; background: #fff; }
+.tr-mi img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.tr-mc { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; color: #fff; font: 900 1.0625rem/1.1 Impact, 'Arial Black', var(--rv-f, system-ui); text-transform: uppercase; letter-spacing: .02em; text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 2px 6px rgba(0,0,0,.6); }
+@keyframes tr-slap { from { opacity: 0; transform: rotate(calc(var(--rot, -5deg) * 3)) scale(1.5); } to { opacity: 1; transform: rotate(var(--rot, -5deg)) scale(1); } }
+@keyframes tr-drop { to { opacity: 0; transform: translate3d(0, 90px, 0) rotate(calc(var(--rot, -5deg) * 3)) scale(.9); } }
 /* the parrots: one box per bird (feet at the bottom centre), moved with transforms only. Art faces RIGHT; the inner box mirrors it. */
 .tr-bird { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; will-change: transform; display: flex; align-items: flex-end; justify-content: center; }
+.tr-sh { width: 100%; height: 100%; }
 .tr-bm { width: 100%; height: 100%; }
 .tr-bi { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; }
 .tr-pose { display: block; max-width: none; }
@@ -57,4 +72,4 @@
 @keyframes tr-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tr-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes tr-popn { from { opacity: 0; transform: translate3d(-50%, 6px, 0); } to { opacity: 1; transform: translate3d(-50%, 0, 0); } }
-@media (prefers-reduced-motion: reduce) { .tr-svg, .tr-next { animation: none; } .tr-say { transition: none; } .tr-bi, .tr-pose { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tr-svg, .tr-next, .tr-wr, .tr-count, .tr-meme { animation: none !important; } .tr-words { transition: none; } .tr-bi, .tr-pose { animation: none !important; } }

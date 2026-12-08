@@ -35,7 +35,7 @@ export const BEATS: Record<TourFlowId, Beat[]> = {
   ],
   traveller: [
     { id: 'hello', step: 1, go: null }, { id: 'treasure', step: 2, go: null }, { id: 'people', step: 3, go: null },
-    { id: 'ask', step: 4, go: 'reels' }, { id: 'soi', step: 4, go: null }, { id: 'join', step: 5, go: 'join' },
+    { id: 'ask', step: 4, go: 'reels' }, { id: 'join', step: 5, go: 'join' },
   ],
 };
 /** which script a visitor gets: invited visitors always get the Thai / invited script (it carries the weekly prize), everyone else by detected flow */

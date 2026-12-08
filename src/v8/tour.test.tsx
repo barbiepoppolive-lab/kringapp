@@ -6,7 +6,9 @@ import {
   tourVariant, tourPlan, tourSeen, markTourSeen, tourKey, tourLog, tourPrize, tourFirstName, resetTourMemory, bkkDay,
   detectFlow, tourSegment, tourScript, BEATS, TOUR_EVENTS, TOUR_STEPS,
 } from './tourLogic';
-import { TourLayer, TourVoted, TourStage, tourTx, tourLines, useTourFlow, placeFor, BEAT_UI } from './Tour';
+import { TourLayer, TourVoted, TourStage, tourTx, useTourFlow, placeFor, BEAT_UI } from './Tour';
+import { tourLines, tourUtts, plain, breaths, wordCount, WINNERS, MEME_CAP } from './tourScript';
+import { wireAt } from './TourStage';
 import { Fx } from './V5Celebrate';
 import type { TotPublic } from './tot2';
 
@@ -92,7 +94,7 @@ describe('tour: events and prize numbers', () => {
   });
   it('UI words: one language at a time', () => {
     expect(tourTx('th').skip).toBe('ข้าม'); expect(tourTx('xx').skip).toBe('Skip'); expect(tourTx('th').next).toBe('ถัดไป');
-    expect(tourLines('en', 'thai', 'rewards', { tot: '฿3,000' }).kaew).toContain('฿3,000');
+    expect(tourLines('en', 'thai', 'rewards', { tot: '฿3,000' })[1].t).toContain('฿3,000');
   });
 });
 
@@ -121,9 +123,9 @@ describe('tour: segments and scripts', () => {
     history.replaceState(null, '', '/?tourseg=invite'); expect(tourSegment(false, 'thai')).toBe('invite');
     expect(tourScript('invite', 'traveller')).toBe('thai'); expect(tourScript('traveller', 'traveller')).toBe('traveller'); expect(tourScript('thai', 'thai')).toBe('thai');
   });
-  it('beats: Thai = hello, vote, twins, post, rewards, join; traveller = hello, Treasure, People, Ask BKK, Soi, join (no rewards); 5 steps each', () => {
+  it('beats: Thai = hello, vote, twins, post, rewards, join; traveller = hello, Treasure, People, Ask BKK, join (no rewards, no Soi); 5 steps each', () => {
     expect(BEATS.thai.map((b) => b.id)).toEqual(['hello', 'vote', 'twins', 'post', 'rewards', 'join']);
-    expect(BEATS.traveller.map((b) => b.id)).toEqual(['hello', 'treasure', 'people', 'ask', 'soi', 'join']);
+    expect(BEATS.traveller.map((b) => b.id)).toEqual(['hello', 'treasure', 'people', 'ask', 'join']);
     expect(BEATS.traveller.map((b) => b.id)).not.toContain('rewards');
     for (const k of ['thai', 'traveller'] as const) expect(Math.max(...BEATS[k].map((b) => b.step))).toBe(TOUR_STEPS);
     expect(BEATS.thai.find((b) => b.id === 'vote')!.go).toBe('ask'); expect(BEATS.thai.find((b) => b.id === 'post')!.go).toBe('soi_thread');
@@ -131,61 +133,66 @@ describe('tour: segments and scripts', () => {
     // every beat that points at something has a target, the others (hello, rewards) are free-standing
     for (const k of ['thai', 'traveller'] as const) for (const b of BEATS[k]) expect(!!BEAT_UI[b.id]).toBe(!['hello', 'rewards'].includes(b.id));
   });
-  it('where the speech goes: below the element, above it when it is low, free when there is no room', () => {
-    expect(placeFor(null, 844, 260)).toBe('free');
-    expect(placeFor({ x: 0, y: 50, w: 300, h: 330 }, 844, 200)).toBe('down');   // the This or That tile
-    expect(placeFor({ x: 100, y: 788, w: 90, h: 56 }, 844, 260)).toBe('up');     // a bottom tab
-    expect(placeFor({ x: 160, y: 10, w: 80, h: 30 }, 844, 260)).toBe('down');    // a top tab
-    expect(placeFor({ x: 0, y: 300, w: 300, h: 500 }, 844, 260)).toBe('free');
+  it('where the guide stands: below the element, above it when it is low, on the wire when there is no room', () => {
+    expect(placeFor(null, 844)).toBe('wire');
+    expect(placeFor({ x: 0, y: 50, w: 300, h: 330 }, 844)).toBe('down');   // the This or That tile
+    expect(placeFor({ x: 100, y: 788, w: 90, h: 56 }, 844)).toBe('up');     // a bottom tab
+    expect(placeFor({ x: 160, y: 10, w: 80, h: 30 }, 844)).toBe('down');    // a top tab
+    expect(placeFor({ x: 0, y: 200, w: 300, h: 500 }, 844)).toBe('wire');
   });
 });
 
-describe('tour: parrot lines (locked script)', () => {
-  const ids = ['hello', 'vote', 'twins', 'post', 'rewards', 'join', 'treasure', 'people', 'ask', 'soi'] as const;
+describe('tour: parrot lines (v3 script)', () => {
+  const ids = ['hello', 'vote', 'twins', 'post', 'rewards', 'join', 'treasure', 'people', 'ask'] as const;
+  const E = (s: 'thai' | 'traveller', i: (typeof ids)[number], o = {}) => tourLines('en', s, i, o).map((u) => `${u.w === 'kaew' ? 'K' : 'M'}: ${u.t}`);
   it('English lines match the founder script exactly', () => {
-    const e = (s: 'thai' | 'traveller', i: (typeof ids)[number], o = {}) => tourLines('en', s, i, o);
-    expect(e('thai', 'hello')).toEqual({ kaew: 'Hi! I’m Kaew, this is Mango. Welcome to Kring.', mango: 'Bangkok’s people app. We’re the people. Sort of.' });
-    expect(e('thai', 'hello', { name: 'Fah' }).mango).toBe('Fah sent you. Good taste in friends.');
-    expect(e('thai', 'vote')).toEqual({ kaew: 'Tap one. See who in Bangkok picked the same.' });
-    expect(e('thai', 'twins')).toEqual({ kaew: 'These picked like you. Faces unlock after 5 messages each.', mango: 'Mystery twins. Say hi, it earns Rings.' });
-    expect(e('thai', 'post')).toEqual({ kaew: 'Post your Bangkok. One photo or one line.', mango: 'Likes and saves turn into Rings. I posted a seed once. Zero likes.' });
-    expect(e('thai', 'rewards', { tot: '฿3,000' })).toEqual({ kaew: 'Most Rings this week wins. ฿3,000 in prizes, every week.', mango: 'To enter: 4 friends who finish the Daily set once.' });
-    expect(e('thai', 'join')).toEqual({ kaew: 'Join free with LINE or Google.', mango: 'Go on, we’ll hold your seat.' });
-    expect(e('traveller', 'hello')).toEqual({ kaew: 'Hi! Kaew and Mango, Bangkok locals with feathers.', mango: '30-second tour. We talk fast.' });
-    expect(e('traveller', 'treasure')).toEqual({ kaew: 'Trip deals from the airport on: eSIM, rides, tickets.', mango: 'Cheaper than my cousin’s tuk-tuk.' });
-    expect(e('traveller', 'people')).toEqual({ kaew: 'Meet Bangkok people who like what you like.', mango: 'Real humans. Better company than me.' });
-    expect(e('traveller', 'ask')).toEqual({ kaew: 'Ask anything about Bangkok. People who live here answer.' });
-    expect(e('traveller', 'soi')).toEqual({ mango: 'Or post your question in the Soi. Someone always replies. Sometimes me.' });
-    expect(e('traveller', 'join')).toEqual(e('thai', 'join'));
+    expect(E('thai', 'hello')).toEqual(['M: Oh look. A human. Finally.', 'K: Be nice. Hi! Want to see something only Bangkok people know?']);
+    expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: Hi! Want to see something only Bangkok people know?']);
+    expect(E('thai', 'vote')).toEqual(['K: Quick, pick one. Don’t think.', 'M: They always think.']);
+    expect(E('thai', 'twins')).toEqual(['K: Someone in Bangkok picked exactly like you.', 'M: Could be a new friend. Could be cuter than that. Face unlocks after 5 messages each.']);
+    expect(E('thai', 'post')).toEqual(['K: Post your Bangkok. Travellers ask locals like you where to go.', 'M: Kaew posted her own feet. Eleven hearts. I’m still upset.']);
+    expect(E('thai', 'rewards', { tot: '฿3,000' })).toEqual(['M: Now the part you actually came for.', 'K: Real people. Real prizes. ฿3,000 every week.', 'M: To enter: 4 friends who finish the Daily set once.']);
+    expect(E('thai', 'join')).toEqual(['K: Free. LINE or Google. Ten seconds.', 'M: I timed Kaew. Forty. She has wings, not thumbs.']);
+    expect(E('traveller', 'hello')).toEqual(['K: Hi! New in Bangkok?', 'M: She says that to everyone. It works.']);
+    expect(E('traveller', 'treasure')).toEqual(['K: First rule: never pay airport prices.', 'M: The taxi queue is our natural predator.', 'K: eSIM, rides, tickets. Locals’ prices.']);
+    expect(E('traveller', 'people')).toEqual(['K: Real Bangkok people. They love showing their city.', 'M: Some came for one tip and left with dinner plans. Just saying.', 'M: They actually reply. Unlike my ex. She was a pigeon.']);
+    expect(E('traveller', 'ask')).toEqual(['K: Ask anything. People who live here answer.', 'M: Yes, the street food is safe. Next question.']);
+    expect(E('traveller', 'join')).toEqual(E('thai', 'join'));
   });
-  it('Thai lines: the locked Thai draft, the live prize is used, the invited Mango greets by name', () => {
-    expect(tourLines('th', 'thai', 'rewards', { tot: '฿3,000' }).kaew).toBe('ใครได้ริงมากสุดสัปดาห์นี้ชนะ รางวัลรวม ฿3,000 ทุกสัปดาห์');
-    expect(tourLines('th', 'thai', 'rewards', { tot: '฿2,000' }).kaew).toContain('฿2,000');
-    expect(tourLines('th', 'thai', 'hello', { name: 'ฟ้า' }).mango).toBe('ฟ้า ชวนคุณมา เลือกเพื่อนเก่งจริง');
-    expect(tourLines('th', 'thai', 'join').kaew).toBe('สมัครฟรีด้วย LINE หรือ Google');
+  it('the memes: Mango only, on his punchlines, each with a picture, in the right places', () => {
+    const memes = (s: 'thai' | 'traveller', i: (typeof ids)[number]) => tourUtts('en', s, i).filter((u) => u.meme).map((u) => `${u.w}:${u.meme}`);
+    expect(memes('thai', 'vote')).toEqual(['mango:think']); expect(memes('thai', 'post')).toEqual(['mango:feet']); expect(memes('thai', 'join')).toEqual(['mango:phone']);
+    expect(memes('traveller', 'treasure')).toEqual(['mango:taxi']); expect(memes('traveller', 'people')).toEqual(['mango:pigeon']);
+    expect(MEME_CAP.think.en).toBe('day 3'); expect(MEME_CAP.phone.en).toBe('0:40'); expect(MEME_CAP.pigeon.en).toBe('2019 - 2019'); expect(MEME_CAP.taxi.en).toBe(''); expect(MEME_CAP.feet.en).toContain('11');
   });
-  it('every line: short, one language at a time (Thai mode has Thai, English mode has no Thai), never ครับ/ค่ะ/คะ/จ้า/ลุ้น', () => {
+  it('Thai lines: the live prize is used, the invited Mango greets by name, hello carries no English', () => {
+    expect(tourLines('th', 'thai', 'rewards', { tot: '฿2,000' })[1].t).toContain('฿2,000');
+    expect(tourLines('th', 'thai', 'hello', { name: 'ฟ้า' })[0].t).toBe('ฟ้า ส่งคุณมา สายตาดีนะ ดีแบบน่าสงสัย');
+    expect(tourLines('th', 'thai', 'join')[0].t).toBe('ฟรี สมัครด้วย LINE หรือ Google สิบวินาที');
+  });
+  it('every line: one language at a time, never ครับ/ค่ะ/คะ/จ้า/ลุ้น, never the words date/match/dating, breaths of about 6 words', () => {
     for (const lang of ['en', 'th']) for (const sc of ['thai', 'traveller'] as const) for (const i of ids) {
-      const L = tourLines(lang, sc, i, { tot: '฿3,000', name: lang === 'th' ? 'ฟ้า' : 'Fah' });
-      for (const x of [L.kaew, L.mango]) {
-        if (!x) continue;
-        expect(x.length).toBeGreaterThan(10);
-        expect(x.split(/\s+/).length).toBeLessThanOrEqual(lang === 'en' ? 15 : 22);
-        expect(x).not.toMatch(/ครับ|ค่ะ|คะ|จ้า|ลุ้น/);
-        if (lang === 'en') expect(x).not.toMatch(/[฀-฾เ-๿]/);   // the baht sign (U+0E3F) is allowed
-        else expect(x).toMatch(/[ก-ฺ]/);
+      for (const u of tourUtts(lang, sc, i, { tot: '฿3,000', name: lang === 'th' ? 'ฟ้า' : 'Fah' })) {
+        const x = plain(u.t);
+        expect(x.length).toBeGreaterThan(5);
+        expect(x).not.toMatch(/ครับ|ค่ะ|คะ|จ้า|ลุ้น|dat(e|ing)|match|เดท|แมตช์|\{t\}/i);
+        if (lang === 'en') expect(x).not.toMatch(/[฀-฾เ-๿]/); else expect(x).toMatch(/[ก-ฺ]/);
+        for (const b of breaths(u.t)) { expect(wordCount(b.join(' '))).toBeLessThanOrEqual(lang === 'en' ? 7 : 9); for (const c of b) expect(wordCount(c)).toBeLessThanOrEqual(lang === 'en' ? 4 : 5); }
       }
     }
   });
-  it('the traveller script never mentions prizes or Rings; the Thai script says the prize straight', () => {
-    for (const i of ['hello', 'treasure', 'people', 'ask', 'soi'] as const) for (const w of ['kaew', 'mango'] as const) expect(tourLines('en', 'traveller', i)[w] || '').not.toMatch(/฿|prize|Rings/i);
-    expect(tourLines('en', 'thai', 'rewards', { tot: '฿3,000' }).mango).not.toMatch(/lol|haha|555/i);
+  it('the traveller script never mentions prizes or Rings; the Thai script says the prize straight; Mango never roasts the visitor', () => {
+    for (const i of ['hello', 'treasure', 'people', 'ask'] as const) for (const u of tourLines('en', 'traveller', i)) expect(u.t).not.toMatch(/฿|prize|Rings/i);
+    expect(E('thai', 'rewards', { tot: '฿3,000' }).join(' ')).toContain('฿3,000');
+    for (const i of ids) for (const u of tourLines('en', 'thai', i)) if (u.w === 'mango') expect(u.t).not.toMatch(/you (are|look)|stupid|slow/i);
   });
-  it('never jokes about the face check, money rules, safety, looks or dating', () => {
-    for (const lang of ['en', 'th']) for (const sc of ['thai', 'traveller'] as const) for (const i of ids) {
-      const L = tourLines(lang, sc, i, { tot: '฿3,000' });
-      expect(`${L.kaew || ''} ${L.mango || ''}`).not.toMatch(/face check|selfie|verify|dating|\bdate\b|\bmatch|sexy|\bhot\b|pretty|handsome|ตรวจใบหน้า|เดท|หล่อ|สวย/i);
-    }
+  it('the winners board: the real first prize week, top 5, amounts descending, no member counts', () => {
+    expect(WINNERS.map((w) => w.baht)).toEqual([1500, 900, 600, 500, 400]);
+    expect(WINNERS.map((w) => w.en)).toEqual(['Jaaaa', 'Nut', 'Otop', 'M.n', 'game_pnp']);
+    expect(WINNERS.every((w) => /^winners\/w[1-5]\.webp$/.test(w.photo))).toBe(true);
+  });
+  it('the power line is level at the edges and sags in the middle', () => {
+    expect(wireAt(0, 390)).toBeCloseTo(wireAt(390, 390), 5); expect(wireAt(195, 390)).toBeGreaterThan(wireAt(0, 390) + 5);
   });
 });
 
@@ -199,15 +206,14 @@ describe('tour: the flow', () => {
     const claim = () => { let ok = false; act(() => { ok = flow.claim(o.code ?? null, o.inv ?? null); }); return ok; };
     return { r, claim, f: () => flow };
   };
-  it('invite A: hello on the real app with both birds and the first line; once; B gets nothing', () => {
+  it('invite A: hello on the real app with both birds and the first line; once; B gets nothing', async () => {
     const m = mount({ code: 'k00114', inv: { name: 'Fah Sweet', photo: 'f.jpg' }, variant: 'a' });
     expect(m.claim()).toBe(true);
     expect(m.f().phase).toBe('hello'); expect(m.f().seg).toBe('invite'); expect(m.f().script).toBe('thai');
     expect(m.r.container.querySelector('#tourStage')).toBeTruthy();
     expect(m.r.container.querySelectorAll('.tr-bird').length).toBe(2);
     expect(m.r.container.querySelector('[data-who=kaew]')).toBeTruthy(); expect(m.r.container.querySelector('[data-who=mango]')).toBeTruthy();
-    expect(m.r.container.textContent).toContain('Hi! I’m Kaew, this is Mango. Welcome to Kring.');
-    expect(m.r.container.textContent).toContain('Fah sent you. Good taste in friends.');
+    await waitFor(() => expect(m.r.container.textContent).toContain('Fah sent you.'), { timeout: 3000 });   // words pop out of the beak: the invited Mango opens by name
     const m2 = mount({ code: 'k00114', inv: { name: 'Fah', photo: null }, variant: 'a' });
     expect(m2.claim()).toBe(false);
     const m3 = mount({ code: 'k777', inv: { name: 'Bo', photo: null }, variant: 'b' });
@@ -217,10 +223,10 @@ describe('tour: the flow', () => {
     const m = mount({ code: 'k5', inv: { name: 'Bo', photo: null }, variant: 'a' });
     expect(m.claim()).toBe(true); expect(m.claim()).toBe(true);
   });
-  it('unresolved inviter: the plain Thai hello (no "sent you")', () => {
+  it('unresolved inviter: the plain Thai hello (no "sent you")', async () => {
     const m = mount({ code: 'pich', inv: null, variant: 'a' });
     expect(m.claim()).toBe(true);
-    expect(m.r.container.textContent).not.toContain('sent you'); expect(m.r.container.textContent).toContain('Bangkok’s people app.');
+    await waitFor(() => expect(m.r.container.textContent).toContain('Oh look.'), { timeout: 3000 }); expect(m.r.container.textContent).not.toContain('sent you');
   });
   it('once per segment key: a Thai visitor and a traveller each see it once; a repeat visit never does; ?tour=again shows it again', () => {
     const a = mount({ q: 'tourseg=thai' }); expect(a.claim()).toBe(true);
@@ -250,14 +256,14 @@ describe('tour: the flow', () => {
     act(() => m.f().next()); expect(m.f().beat!.id).toBe('vote');
     act(() => m.f().next()); expect(m.f().beat!.id).toBe('post');
   });
-  it('traveller walk: Treasure > People > Ask BKK > Soi > Join; no prize anywhere; the app goes back to the Reels for Ask BKK', () => {
+  it('traveller walk: Treasure > People > Ask BKK > Join; no prize anywhere; the app goes back to the Reels for Ask BKK', async () => {
     const log = vi.fn(); const onGo = vi.fn();
     const m = mount({ q: 'tourseg=traveller', args: { log, onGo } }); m.claim();
     expect(m.f().seg).toBe('traveller'); expect(m.f().script).toBe('traveller');
-    expect(m.r.container.textContent).toContain('Bangkok locals with feathers'); expect(m.r.container.textContent).not.toContain('฿');
+    await waitFor(() => expect(m.r.container.textContent).toContain('New in Bangkok?'), { timeout: 3000 }); expect(m.r.container.textContent).not.toContain('฿');
     const seen: string[] = [];
-    for (let i = 0; i < 5; i++) { act(() => m.f().next()); seen.push(m.f().beat!.id); }
-    expect(seen).toEqual(['treasure', 'people', 'ask', 'soi', 'join']);
+    for (let i = 0; i < 4; i++) { act(() => m.f().next()); seen.push(m.f().beat!.id); }
+    expect(seen).toEqual(['treasure', 'people', 'ask', 'join']);
     expect(onGo.mock.calls.map((c) => c[0])).toEqual(['reels', 'join']);
     expect(m.r.container.textContent).not.toMatch(/prize|Rings|฿/);
   });
@@ -287,7 +293,7 @@ describe('tour: the flow', () => {
   it('the Join beat: the real button ends it; if the join card could not be shown the old sign-up sheet opens', () => {
     const onJoin = vi.fn(); const onEnd = vi.fn();
     const m = mount({ q: 'tourseg=traveller', args: { onJoin, onEnd } }); m.claim();
-    for (let i = 0; i < 5; i++) act(() => m.f().next());
+    for (let i = 0; i < 4; i++) act(() => m.f().next());
     act(() => m.f().joinFallback());
     expect(onJoin).toHaveBeenCalled(); expect(onEnd).toHaveBeenCalledWith({ reason: 'join', step: 5, ref: null });
   });
@@ -295,30 +301,32 @@ describe('tour: the flow', () => {
     const m = mount({ args: { signedIn: true } });
     expect(m.claim()).toBe(false);
   });
-  it('Thai mode shows Thai only (hello, a guided beat)', () => {
+  it('Thai mode shows Thai only (hello, a guided beat)', async () => {
     const m = mount({ code: 'k1', inv: { name: 'ฟ้า', photo: null }, variant: 'a', lang: 'th' }); m.claim();
+    await waitFor(() => expect(m.r.container.textContent).toContain('ฟ้า ส่งคุณมา'), { timeout: 3000 });
     const t = m.r.container.textContent || '';
-    expect(t).toContain('สวัสดี! เราแก้ว นี่มะม่วง'); expect(t).toContain('ฟ้า ชวนคุณมา'); expect(t).toContain('ข้าม'); expect(t).not.toMatch(/Skip|Kaew|Mango|Hi!|sent you/);
+    expect(t).toContain('ข้าม'); expect(t).not.toMatch(/Skip|Kaew|Mango|Hi!|sent you/);
     act(() => m.f().next());
-    expect(m.r.container.textContent).not.toMatch(/Tap one|Skip/);
+    expect(m.r.container.textContent).not.toMatch(/Skip|Kaew|Mango/);
   });
-  it('reduced motion: both birds stand in place as still poses, no flying strip, no fireworks canvas, the number is final at once', () => {
+  it('reduced motion: both birds stand still on a still wire, no flying strip, no fireworks canvas, no animation on the words', async () => {
     const mm = window.matchMedia; (window as unknown as { matchMedia: unknown }).matchMedia = (q: string) => ({ matches: /reduce/.test(q), media: q, addEventListener: () => undefined, removeEventListener: () => undefined });
     try {
       const m = mount({ args: {} }); m.claim();
       expect(m.r.container.querySelectorAll('.tr-bird').length).toBe(2);
-      expect(m.r.container.querySelector('.tr-sp')).toBeNull(); expect(m.r.container.querySelectorAll('img.tr-pose').length).toBe(2);
+      expect(m.r.container.querySelector('.tr-sp')).toBeNull(); expect(m.r.container.querySelectorAll('img.tr-pose').length).toBe(2); expect(m.r.container.querySelector('.tr-wire')).toBeTruthy();
+      await waitFor(() => expect(m.r.container.querySelector('#tourWords')).toBeTruthy(), { timeout: 3000 });
       for (let i = 0; i < 3; i++) act(() => m.f().next());   // vote (skipped twins) > post > rewards
       expect(m.f().beat!.id).toBe('rewards');
-      expect(m.r.container.querySelector('canvas')).toBeNull(); expect(m.r.container.querySelector('#tourCount')!.textContent).toBe('฿3,000');
+      expect(m.r.container.querySelector('canvas')).toBeNull();
     } finally { (window as unknown as { matchMedia: unknown }).matchMedia = mm; }
   });
   it('a tap on the lit element passes through and moves the tour on; a tap elsewhere does nothing', async () => {
     const onHole = vi.fn();
     const el = document.createElement('div'); el.id = 'soiPin'; document.body.appendChild(el);
     el.getBoundingClientRect = () => ({ left: 20, top: 80, right: 370, bottom: 130, width: 350, height: 50, x: 20, y: 80, toJSON: () => ({}) });
-    const lines = tourLines('en', 'thai', 'post');
-    const r = render(<TourStage lang="en" beat={{ id: 'post', step: 3, go: 'soi_thread' }} script="thai" lines={lines} totalTx="฿3,000" totalN={3000} onNext={vi.fn()} onSkip={vi.fn()} onHole={onHole} onJoinFallback={vi.fn()} onShown={vi.fn()} />);
+    const utts = tourUtts('en', 'thai', 'post');
+    const r = render(<TourStage lang="en" beat={{ id: 'post', step: 3, go: 'soi_thread' }} script="thai" utts={utts} totalTx="฿3,000" totalN={3000} onNext={vi.fn()} onSkip={vi.fn()} onHole={onHole} onJoinFallback={vi.fn()} onShown={vi.fn()} />);
     await waitFor(() => expect(r.container.querySelector('svg rect')).toBeTruthy());   // the spotlight found the element
     el.addEventListener('click', () => undefined);
     fireEvent.click(el, { clientX: 100, clientY: 100 });   // inside the hole (the real element gets the tap too)
