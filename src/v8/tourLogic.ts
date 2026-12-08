@@ -33,8 +33,11 @@ let memVariant: TourVariant | null = null;   // private mode: the same variant f
 export const tourKey = (ref: string | null | undefined): string => (ref ? `ref:${String(ref).toLowerCase()}` : 'cold');
 
 /** 50/50 for invite visitors, stored on this device so a visitor never flips between A and B. Cold visitors: 'c' (always the tour). */
+/** preview links: ?tourv=a|b forces the variant, ?tour=again shows it again (for checking only) */
+const qp = (k: string): string | null => { try { return new URLSearchParams(location.search).get(k); } catch { return null; } };
 export function tourVariant(isInvite: boolean, rand: () => number = Math.random): TourVariant {
   if (!isInvite) return 'c';
+  const f = qp('tourv'); if (f === 'a' || f === 'b') return f;
   try {
     const v = localStorage.getItem(K_VARIANT);
     if (v === 'a' || v === 'b') return v;
@@ -49,7 +52,7 @@ export function tourVariant(isInvite: boolean, rand: () => number = Math.random)
 /** test helper */
 export function resetTourMemory(): void { memVariant = null; }
 
-export function tourSeen(key: string): boolean { try { return localStorage.getItem(K_SEEN(key)) === '1'; } catch { return false; } }
+export function tourSeen(key: string): boolean { if (qp('tour') === 'again') return false; try { return localStorage.getItem(K_SEEN(key)) === '1'; } catch { return false; } }
 export function markTourSeen(key: string): void { try { localStorage.setItem(K_SEEN(key), '1'); } catch { /* private mode: it can show again next visit */ } }
 
 /** Bangkok calendar day (UTC+7) */
