@@ -90,6 +90,11 @@ describe('tasks design A', () => {
     expect(rows.find((x) => x.key === 'vote')).toMatchObject({ claim: true, rings: 1 });
     expect(rows.find((x) => x.key === 'watch')).toMatchObject({ claim: true, rings: 1 });
   });
+  it('luck row comes from its own data, not from the Daily set', () => {
+    const keys = (x: object) => buildGroups(day([mk('vote', 1)]), x as never).flatMap((g) => g.rows.map((r) => r.key));
+    expect(keys({ set: null, luck: { done: false } })).toContain('luck');
+    expect(keys({ set: null, luck: null })).not.toContain('luck');
+  });
   it('resets line', () => {
     expect(resetsParts(new Date(Date.now() + 6.5 * 3600_000).toISOString())?.h).toBe(6);
   });

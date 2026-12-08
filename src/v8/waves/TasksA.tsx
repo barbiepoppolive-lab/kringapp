@@ -51,6 +51,14 @@ function useCountUp(target: number): number {
   return v;
 }
 
+/** text with ◎ → the Kring rings icon (the word "Rings" is never spelled out in this sheet) */
+const RI = ({ s }: { s: string }) => <>{s.split('◎').map((part, i, a) => <span key={i}>{part}{i < a.length - 1 ? <Rings s={14} cls="ta-rg" /> : null}</span>)}</>;
+/** a read that came back empty (race, cold start, failed fetch) is tried again twice, so the rows do not stay missing */
+const retry = async <T,>(fn: () => Promise<T | null | undefined>): Promise<T | null> => {
+  for (let i = 0; i < 3; i++) { const x = await fn().catch(() => null); if (x) return x; if (i < 2) await new Promise((r) => window.setTimeout(r, 1200)); }
+  return null;
+};
+
 export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (q: string | null) => void; onFace: () => void }) {
   useBackLayer(true, props.onClose);   // 8 Dec (new-build audit): phone Back closes the sheet, never the whole app
   const { lang } = props;
@@ -62,13 +70,14 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const [busy, setBusy] = useState(false);
   const [d, setD] = useState<A.DailySet | null>(null);
   const [rules, setRules] = useState<V3Rules>(() => mergeRules(null));
+  const [luck, setLuck] = useState<A.LuckToday | null>(null);
   const [reach, setReach] = useState<A.ReachToday | null>(null);
   const [gate, setGate] = useState<A.GateMe | null>(null);
   const [race, setRace] = useState<{ rank: number | null; pts: number }>({ rank: null, pts: 0 });
   const [burst, setBurst] = useState(0);
   const prevPay = useRef<{ paid: boolean; day: boolean } | null>(null);
   const load = () => {
-    void A.dailySet().then((x) => setD(x || null)); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); });
+    void retry(() => A.dailySet()).then((x) => setD(x || null)); void retry(() => A.luckToday()).then((x) => setLuck(x && x.on !== false ? x : null)); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); });
     void A.reachToday().then((x) => setReach(x || null)); void A.gateMe().then((x) => setGate(x || null));
     void A.raceToday().then((r) => setRace({ rank: r?.me?.rank || null, pts: r?.me?.points ?? 0 }));
   };
@@ -99,14 +108,16 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const minF = rules.rv5.min_friends || 4;
   const groups = useMemo(() => buildGroups(data, {
     v3,
-    set: d && d.on !== false ? { done: [!!d.flip, !!d.vote, (d.hearts ?? 0) >= (d.hearts_goal || 3)].filter(Boolean).length, paid: !!d.paid, rings: rules.daily_set } : null,
+    set: d && d.on !== false ? { done: [!!d.flip, !!d.vote, (d.hearts ?? 0) >= (d.hearts_goal || 3)].filter(Boolean).length, paid: !!d.paid, rings: rules.daily_set }
+      : v3 ? { done: [!!luck?.flipped, !!(data?.tasks || []).find((t) => t.id === 'vote' && (t.done || t.claimed))].filter(Boolean).length, paid: false, rings: rules.daily_set } : null,   // no kr8_daily_set answer: show the row from what we know
     streak: d?.streak ? { days: d.streak.days, next_at: d.streak.next_at, today_counts: !!d.streak.today_counts, rings: d.streak.next_rings || rules.streak.d3 } : null,
-    luckDone: !!d?.flip && !!d?.posted_today,
+    luckDone: luck ? !!luck.flipped && !!luck.posted : !!d?.flip && !!d?.posted_today,
+    luck: luck ? { done: !!luck.flipped && !!luck.posted } : d && d.on !== false ? { done: !!d.flip && !!d.posted_today } : null,
     post: d ? { posted: d.posted_today ? 1 : 0, per_day: rules.post.per_day, reel: rules.post.reel, photo: rules.post.photo } : null,
     reach: reach?.on ? (!reach.paid1 ? { n: 1, views: reach.views, rings: reach.reach1, done: false } : { n: reach.reach5_n, views: reach.views, rings: reach.reach5, done: !!reach.paid5 }) : null,
     invite: rules.invite.inviter,
     friends: gate && typeof gate.friends_week === 'number' ? { have: gate.friends_week, need: minF, rings: rules.reach.friends3, pending: gate.friends_pending || 0 } : null,
-  }), [data, d, rules, reach, gate, minF, v3]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }), [data, d, luck, rules, reach, gate, minF, v3]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!data?.on || !data.tasks) {
     return (
       <div className="dt-wrap ta-wrap" role="dialog">
@@ -160,7 +171,8 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const cx = 78 + R * Math.cos(ang), cy = 78 + R * Math.sin(ang);
   const tk = ringsOf(gate ? gate.rings_week : null, rules.seat_min_rings || 50);
   const shown = useCountUp(tk.have);
-  const sumLine = `${t7('tkFull', shown)} · ${race.rank ? t7('tkPeopleL', race.pts, race.rank) : t7('tkPeopleL0', race.pts)}`;
+  const ico = (s: string) => s.replace(/ ?(Rings|ริง)/g, ' ◎');
+  const sumLine = `${t7('tkFull', shown)} · ${ico(race.rank ? t7('tkPeopleL', race.pts, race.rank) : t7('tkPeopleL0', race.pts))}`;
   const frSub = `${t7('tkFrSub', rules.rv5.active_days || 3)}${gate && (gate.friends_pending || 0) > 0 ? ` · ${t7('tkOnWay', gate.friends_pending || 0)}` : ''}`;
   return (
     <div className="dt-wrap ta-wrap" role="dialog" aria-label={wtt(lang, 'today')} lang={L}>
@@ -170,7 +182,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
         {burst > 0 ? <span key={burst} className="ta-burst" aria-hidden="true"><Rings s={22} /><Rings s={16} /><Rings s={12} /><Rings s={18} /><Rings s={13} /></span> : null}
         <button type="button" className="ta-x" id="taClose" aria-label={L === 'th' ? 'ปิด' : 'Close'} onClick={props.onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         <div className="ta-sum" id="taSum">
-          <span className="ta-st"><RingsMark />{sumLine}</span>
+          <span className="ta-st"><RingsMark /><span><RI s={sumLine} /></span></span>
           <button type="button" className="ta-share" id="taShare" onClick={() => go(shareMyLink)}>{t7('bdShare')}</button>
         </div>
         <div className="ta-ringbox" id="taRing">
@@ -182,10 +194,10 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
           <div className="ta-mid"><b>{st.done}/{st.total}</b><small>{wtt(lang, 'daily')}</small></div>
           <span className="ta-chestpos" style={{ left: `${(cx / 156) * 100}%`, top: `${(cy / 156) * 100}%` }}><Chest open={st.all} /></span>
         </div>
-        <p className="ta-line" id="taLine">{st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : wtt(lang, 'left', { n: st.ringsLeft })}</p>
+        <p className="ta-line" id="taLine">{st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : <RI s={wtt(lang, 'left', { n: st.ringsLeft })} />}</p>
         {nx ? (
           <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={() => act(nx.task, nx.collect)}>
-            {wtt(lang, nx.collect ? 'collect' : 'next', { t: label(nx.task), n: nx.task.rings })}
+            <RI s={wtt(lang, nx.collect ? 'collect' : 'next', { t: label(nx.task), n: nx.task.rings })} />
           </button>
         ) : <div className="ta-next done" id="taNext" aria-live="polite">{wtt(lang, 'seeTomorrow')}</div>}
         <p className="ta-bh" id="taBonus">{wtt(lang, 'bonus')}</p>
@@ -196,7 +208,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
               <section key={g.id} className={`ta-g${isOpen ? ' open' : ''}`} data-g={g.id}>
                 <button type="button" className="ta-gh" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : g.id)}>
                   <b>{wtt(lang, g.id === 'quick' ? 'gQuick' : g.id === 'share' ? 'gShare' : 'gFriends')}</b>
-                  <span className="ta-gr">{g.done === g.total ? '✓' : `${g.done}/${g.total}${g.ringsLeft > 0 ? ` · ${wtt(lang, 'ringsN', { n: g.ringsLeft })}` : ''}`}</span>
+                  <span className="ta-gr">{g.done === g.total ? '✓' : <>{g.done}/{g.total}{g.ringsLeft > 0 ? <> · <RI s={wtt(lang, 'ringsN', { n: g.ringsLeft })} /></> : null}</>}</span>
                   <i className="ta-chev" aria-hidden="true" />
                 </button>
                 <div className="ta-gb"><div className="ta-gi">
@@ -208,7 +220,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
                           <button type="button" className="ta-row" data-task={r.key} onClick={() => actRow(r)}>
                             <Icon id={rowIcon(r)} /><span className="ta-rt">{rowLabel(r)}</span>
                             {r.prog ? <span className="ta-pg">{r.prog}</span> : null}
-                            {r.key === 'luck' ? <span className="ta-rw">{t7('tkUpTo', 10)}</span> : r.rings > 0 ? <span className="ta-rw">{wtt(lang, 'ringsN', { n: r.rings })}</span> : null}
+                            {r.key === 'luck' ? <span className="ta-rw"><RI s={`${t7('tkUpTo', 10)} ◎`} /></span> : r.rings > 0 ? <span className="ta-rw"><RI s={wtt(lang, 'ringsN', { n: r.rings })} /></span> : null}
                             <span className={`ta-go${r.claim ? ' claim' : ''}`}>{wtt(lang, r.claim ? 'claim' : 'go')}</span>
                           </button>
                         )}
