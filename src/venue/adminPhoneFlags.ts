@@ -50,7 +50,6 @@ function card(g: PhoneGroup, ctx: FlagsCtx, redraw: () => void): HTMLElement {
         .then(() => { pending.delete(g.key); dropPhoneFlags(); redraw(); })
         .catch((e) => { pending.delete(g.key); ctx.toast(`Did not save: ${(e as Error).message}`, { ms: 6000 }); redraw(); });
     }, WAIT);
-    window.addEventListener('pagehide', () => { /* the write is already queued; a fast close just leaves it as it was */ }, { once: true });
     ctx.toast(label, { ms: WAIT, undo: () => { undone = true; clearTimeout(timer); pending.delete(g.key); redraw(); } });
   };
   hideBtn.onclick = () => run('hide', `Hiding ${k ? k.others.length : 0} account${k && k.others.length === 1 ? '' : 's'} · kept #${k?.keep.no ?? '?'}`);
