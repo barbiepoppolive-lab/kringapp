@@ -198,3 +198,47 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .a3-msg p { margin: 2px 0 0; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; } .a3-who { font-size: 11.5px; color: var(--faint); }
 .a3-en { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--s3); color: #ff9fcf; font-size: 13.5px; } .a3-en.wait { color: var(--faint); font-style: italic; }
 .gt-vlist { display: block; }
+
+/* ───── 8 Dec 2026: ADMIN HOME (cards, big numbers, tappable bars) ───── */
+#home { display: flex; flex-direction: column; gap: 12px; }
+.h-card { background: var(--s1); border-radius: 24px; padding: 16px 14px 14px; scroll-margin-top: 12px; }
+.h-card h2 { font: 700 15px var(--b); color: var(--dim); letter-spacing: 0.02em; margin: 0 0 8px; text-transform: none; }
+.h-sub { font: 600 13px var(--b); color: var(--dim); margin: 14px 0 6px; }
+.h-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.h-big b { font: 700 52px/1 var(--h); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--text); }
+.h-big span { color: var(--dim); font-size: 14px; flex: 1 1 100px; } .h-big .a3-chip2 { align-self: center; }
+.h-bigbtn { display: block; width: 100%; text-align: left; background: none; color: inherit; padding: 0; margin-bottom: 4px; }
+.h-card .a3-ch { margin-top: 6px; }
+.h-bars { display: flex; flex-direction: column; gap: 2px; }
+.h-bar { display: grid; grid-template-columns: minmax(0, 118px) 1fr 34px; align-items: center; gap: 10px; min-height: 40px; padding: 0 2px; background: none; color: var(--text); text-align: left; border-radius: 12px; }
+.h-bar:active { background: var(--s2); }
+.h-bl { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-bt { height: 10px; border-radius: 6px; background: var(--s2); overflow: hidden; display: block; } .h-bt i { display: block; height: 100%; border-radius: 6px; }
+.h-bars.pink .h-bt i { background: var(--pink); } .h-bars.blue .h-bt i { background: var(--blue); }
+.h-bn { font: 700 14px var(--b); text-align: right; font-variant-numeric: tabular-nums; }
+.h-mrow { display: flex; align-items: center; gap: 11px; padding: 9px 2px; color: var(--text); text-decoration: none; }
+.h-mrow .grow { min-width: 0; } .h-mrow b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .h-mrow small { display: block; color: var(--faint); font-size: 12.5px; }
+.h-mrow > svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
+.h-rank { width: 26px; height: 26px; border-radius: 50%; background: var(--s3); display: grid; place-items: center; font: 700 13px var(--b); flex: none; color: var(--pink); }
+.h-ring { color: var(--pink); font-size: 14px !important; display: inline !important; white-space: nowrap; }
+.h-more { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: var(--s2); color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; }
+#home > .h-more { background: var(--s1); }
+.h-more svg { width: 18px; height: 18px; color: var(--faint); }
+.h-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
+.h-ac { background: var(--s2); border-radius: 16px; padding: 10px 6px; text-align: center; } .h-ac b { display: block; font: 700 26px/1.1 var(--h); font-variant-numeric: tabular-nums; } .h-ac span { font-size: 11.5px; color: var(--dim); }
+.h-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.h-stat { background: var(--s2); border-radius: 16px; padding: 12px; text-align: left; color: var(--text); } .h-stat b { display: block; font: 700 30px/1.1 var(--h); font-variant-numeric: tabular-nums; color: var(--pink); } .h-stat span { font-size: 13px; color: var(--dim); }
+.h-faces { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.h-face { display: block; background: var(--s2); border-radius: 20px; padding: 10px; color: var(--text); text-decoration: none; }
+.h-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .h-pair figure { margin: 0; min-width: 0; }
+.h-ph { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: var(--s3); } .h-ph.none { display: grid; place-items: center; color: var(--faint); font-size: 12.5px; text-align: center; padding: 8px; }
+.h-pair figcaption { font-size: 12px; color: var(--dim); margin-top: 4px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-fhead { display: flex; align-items: center; gap: 10px; margin-top: 8px; } .h-fhead .grow { min-width: 0; } .h-fhead b { display: block; font-size: 15px; } .h-fhead small { display: block; color: var(--dim); font-size: 12.5px; }
+.h-jump { background: var(--pink); color: #fff; font: 700 12px var(--b); padding: 7px 12px; border-radius: 999px; text-decoration: none; white-space: nowrap; } .h-jump[hidden] { display: none; }
+.h-visit { display: grid; gap: 1px; padding: 8px 0; } .h-visit b { font-size: 14.5px; } .h-visit span { font-size: 13.5px; color: #9aa5ff; } .h-visit small { color: var(--faint); font-size: 12px; }
+.h-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .h-mini span { background: var(--s3); border-radius: 10px; padding: 4px 9px; font-size: 12.5px; }
+.h-top { background: var(--s1); border-radius: 22px; padding: 14px; margin-top: 12px; } .h-top h2 { margin-bottom: 6px; }
+.h-chatsum { color: var(--text); font-size: 14.5px; font-weight: 600; margin: 0 0 6px; } .h-chatsum:empty { display: none; }
+.h-last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.a3-av.img { object-fit: cover; } .a3-pstat { margin-top: 1px; }
+.a3-prow .a3-chip { flex: none; }
