@@ -1,148 +1,111 @@
 /**
- * First-visit tour (8 Dec 2026). The parrots Kaew and Mango greet every new visitor and show them around in one-tap stops, picked by who the
- * visitor looks like (Thai / traveller, detected, never asked). One full-bleed landing, then the REAL app with a 4-stop guide.
- * See tourLogic.ts for the rules and PARROT_TOUR_BUILD.md for the design. One language at a time (EN + TH; other languages read English).
- * Colours: black, blue, pink only. No member counts anywhere. Never joke about the face check, money rules, the reveal rule, safety, looks or dating.
+ * First-visit tour (rebuilt 8 Dec 2026): REAL-TIME HAND-GUIDING. The parrots Kaew and Mango are both on screen for every new visitor. The guiding
+ * bird FLIES to the live element in the real app (tab, tile, button), lands next to it, a spotlight lights only that element, and the visitor's
+ * REAL tap does the real thing, then the tour moves on. Rewards stop = fireworks. No chat boxes: short bold white lines next to the speaking bird.
+ * Rules and flows: tourLogic.ts. One language at a time (Thai mode Thai only, everything else English). Birds never use ครับ/ค่ะ/จ้า.
+ * Art: public/media/parrots (all images face RIGHT, mirrored with scaleX(-1) to face left). Colours: black, blue, pink only. No member counts.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './tour.css';
 import { totLab, totTx, BlurRow, placeImg, type TotPublic } from './tot2';
-import { loadMeetFaces } from './hostLanding';
 import { kxRules } from './v5Kx';
+import { Fx, PALETTES } from './V5Celebrate';
 import {
-  STOP_GO, detectFlow, markTourSeen, noteSoftAsk, softAskDue, tourFirstName, tourKey, tourLead, tourLog, tourPlan, tourPrize, tourSeen, tourSegment, tourStops, tourVariant,
-  type Logger, type StopId, type TourFlowId, type TourGo, type TourKind, type TourLead, type TourSeg, type TourVariant,
+  BEATS, TOUR_STEPS, detectFlow, markTourSeen, tourFirstName, tourKey, tourLog, tourPlan, tourPrize, tourScript, tourSeen, tourSegment, tourVariant,
+  type Beat, type BeatId, type Logger, type TourFlowId, type TourKind, type TourSeg, type TourVariant,
 } from './tourLogic';
 
 export type TourInviter = { name: string; photo: string | null };
-export type TourPhase = null | 'land' | 'stop' | 'ask';
-export type TourEnd = { reason: 'skip' | 'later' | 'join' | 'done'; step: number; ref: string | null };
+export type TourPhase = null | 'hello' | 'stop';
+export type TourEnd = { reason: 'skip' | 'join'; step: number; ref: string | null };
+export type Who = 'kaew' | 'mango';
 
-type Pr = (tot: string, top: string) => string;
-type Say = string | Pr;
-interface Lines { greet: { thai: string; traveller: string }; stop: Record<StopId, Say> }
-const sayOf = (x: Say, tot: string, top: string) => (typeof x === 'function' ? x(tot, top) : x);
-
-/* Mango = cheeky, teases himself and the situation, never the visitor. Kaew = warm, plain, reassuring. Neither uses ครับ/ค่ะ/จ้า.
- * No joke about the face check, money / prize rules, the reveal rule, safety, looks or dating (Mango's prize and twins lines are plain). */
-const EN_LINES: Record<TourLead, Lines> = {
-  kaew: {
-    greet: { thai: 'Hi, I’m Kaew. Let me show you around.', traveller: 'Hi, I’m Kaew. Want a quick look around Bangkok?' },
-    stop: {
-      vote: 'Tap one. See who picked the same.',
-      twins: 'These picked the same. Faces show after 5 messages each.',
-      post: 'Your Bangkok goes here. A photo or one line.',
-      prize: (t, top) => `${t} in prizes every week. Most Rings wins up to ${top}.`,
-      askbkk: 'Ask BKK: ask anything about Bangkok. People who live here answer.',
-      treasure: 'Treasure: trip deals for Bangkok, from the airport onward.',
-      people: 'People: meet Bangkok people who like what you like.',
-      soi: 'Soi: post your own question. People here answer.',
-    },
-  },
-  mango: {
-    greet: { thai: 'Mango here. Chattiest bird in Bangkok. Follow me.', traveller: 'Mango here. I know every rooftop in Bangkok. Come.' },
-    stop: {
-      vote: 'Pick one. I’d guess for you, but I’m just a bird.',
-      twins: 'Same pick as you. Faces show after 5 messages each.',
-      post: 'Your Bangkok goes here. One photo, one line. Even I could.',
-      prize: (t, top) => `Serious one: ${t} in prizes every week. Top spot gets up to ${top}.`,
-      askbkk: 'Ask BKK: locals answer anything. Me, I only know rooftops.',
-      treasure: 'Treasure: trip deals from the airport on. I only hoard seeds.',
-      people: 'People: real Bangkok people. Better company than me.',
-      soi: 'Soi: ask your own question. Someone will answer. Maybe me.',
-    },
-  },
+/* ───────────────────────────── the words (locked script, founder 8 Dec) ───────────────────────────── */
+export interface BeatLines { kaew?: string; mango?: string }
+type LineSet = Partial<Record<BeatId, BeatLines>>;
+const EN_THAI: LineSet = {
+  hello: { kaew: 'Hi! I’m Kaew, this is Mango. Welcome to Kring.', mango: 'Bangkok’s people app. We’re the people. Sort of.' },
+  vote: { kaew: 'Tap one. See who in Bangkok picked the same.' },
+  twins: { kaew: 'These picked like you. Faces unlock after 5 messages each.', mango: 'Mystery twins. Say hi, it earns Rings.' },
+  post: { kaew: 'Post your Bangkok. One photo or one line.', mango: 'Likes and saves turn into Rings. I posted a seed once. Zero likes.' },
+  rewards: { kaew: 'Most Rings this week wins. {t} in prizes, every week.', mango: 'To enter: 4 friends who finish the Daily set once.' },
+  join: { kaew: 'Join free with LINE or Google.', mango: 'Go on, we’ll hold your seat.' },
 };
-const TH_LINES: Record<TourLead, Lines> = {
-  kaew: {
-    greet: { thai: 'สวัสดี เราแก้วเอง เดี๋ยวพาดูรอบ ๆ นะ', traveller: 'สวัสดี เราแก้วเอง อยากดูกรุงเทพฯ แบบเร็ว ๆ ไหม' },
-    stop: {
-      vote: 'แตะเลือกหนึ่งข้อ แล้วดูว่าใครเลือกเหมือนกัน',
-      twins: 'คนเหล่านี้เลือกเหมือนกัน เห็นหน้ากันเมื่อคุยครบคนละ 5 ข้อความ',
-      post: 'กรุงเทพฯ ของคุณลงตรงนี้ จะรูปหรือข้อความสั้น ๆ ก็ได้',
-      prize: (t, top) => `รางวัลรวม ${t} ทุกสัปดาห์ ใครได้ริงมากสุดรับสูงสุด ${top}`,
-      askbkk: 'Ask BKK ถามอะไรเกี่ยวกับกรุงเทพฯ ก็ได้ คนที่อยู่ที่นี่ตอบให้',
-      treasure: 'Treasure รวมดีลทริปกรุงเทพฯ ตั้งแต่สนามบินเป็นต้นไป',
-      people: 'People พบคนกรุงเทพฯ ที่ชอบอะไรคล้ายกับคุณ',
-      soi: 'Soi ลงคำถามของคุณเองได้ คนที่นี่มาตอบให้',
-    },
-  },
-  mango: {
-    greet: { thai: 'มะม่วงเอง นกพูดมากที่สุดในกรุงเทพฯ ตามมาเลย', traveller: 'มะม่วงเอง รู้จักดาดฟ้าทั่วกรุงเทพฯ ตามมาเลย' },
-    stop: {
-      vote: 'เลือกมาสักข้อ จะเดาให้ก็ได้นะ แต่เราเป็นแค่นก',
-      twins: 'เลือกเหมือนกัน เห็นหน้ากันเมื่อคุยครบคนละ 5 ข้อความ',
-      post: 'กรุงเทพฯ ของคุณลงตรงนี้ รูปเดียวประโยคเดียว นกอย่างเรายังทำได้',
-      prize: (t, top) => `เรื่องจริงจัง รางวัลรวม ${t} ทุกสัปดาห์ อันดับ 1 รับสูงสุด ${top}`,
-      askbkk: 'Ask BKK คนในพื้นที่ตอบได้ทุกเรื่อง ส่วนเรารู้จักแค่ดาดฟ้า',
-      treasure: 'Treasure ดีลทริปตั้งแต่สนามบิน ส่วนเราสะสมได้แค่เมล็ดพืช',
-      people: 'People คนกรุงเทพฯ ตัวจริง คุยสนุกกว่านกอย่างเราแน่นอน',
-      soi: 'Soi ถามคำถามของตัวเองได้ เดี๋ยวมีคนตอบ อาจจะเป็นเรา',
-    },
-  },
+const TH_THAI: LineSet = {
+  hello: { kaew: 'สวัสดี! เราแก้ว นี่มะม่วง ยินดีต้อนรับสู่กริ๊ง!', mango: 'แอปของคนกรุงเทพฯ เราก็นับเป็นคนนะ…มั้ง' },
+  vote: { kaew: 'แตะเลือกหนึ่งข้อ แล้วดูว่าใครในกรุงเทพฯ เลือกเหมือนกัน' },
+  twins: { kaew: 'คนเหล่านี้เลือกเหมือนคุณ เห็นหน้ากันเมื่อคุยครบคนละ 5 ข้อความ', mango: 'แฝดลึกลับ ทักไปเลย ได้ริงด้วย' },
+  post: { kaew: 'โพสต์กรุงเทพฯ ของคุณ รูปเดียวหรือข้อความเดียวก็ได้', mango: 'ไลก์กับเซฟกลายเป็นริง เราเคยโพสต์เมล็ดพืช ได้ศูนย์ไลก์' },
+  rewards: { kaew: 'ใครได้ริงมากสุดสัปดาห์นี้ชนะ รางวัลรวม {t} ทุกสัปดาห์', mango: 'เงื่อนไขรับรางวัล: ชวนเพื่อน 4 คนที่ทำ Daily set ครบหนึ่งครั้ง' },
+  join: { kaew: 'สมัครฟรีด้วย LINE หรือ Google', mango: 'ไปเลย เราจองที่ไว้ให้แล้ว' },
 };
+const EN_TRAV: LineSet = {
+  hello: { kaew: 'Hi! Kaew and Mango, Bangkok locals with feathers.', mango: '30-second tour. We talk fast.' },
+  treasure: { kaew: 'Trip deals from the airport on: eSIM, rides, tickets.', mango: 'Cheaper than my cousin’s tuk-tuk.' },
+  people: { kaew: 'Meet Bangkok people who like what you like.', mango: 'Real humans. Better company than me.' },
+  ask: { kaew: 'Ask anything about Bangkok. People who live here answer.' },
+  soi: { mango: 'Or post your question in the Soi. Someone always replies. Sometimes me.' },
+  join: EN_THAI.join,
+};
+const TH_TRAV: LineSet = {
+  hello: { kaew: 'สวัสดี! แก้วกับมะม่วง นกท้องถิ่นกรุงเทพฯ', mango: 'ทัวร์ 30 วินาที เราพูดเร็ว' },
+  treasure: { kaew: 'ดีลทริปตั้งแต่สนามบินเป็นต้นไป: eSIM รถ ตั๋ว', mango: 'ถูกกว่าตุ๊กตุ๊กของญาติเราอีก' },
+  people: { kaew: 'พบคนกรุงเทพฯ ที่ชอบอะไรเหมือนคุณ', mango: 'คนจริง ๆ คุยสนุกกว่านกอย่างเรา' },
+  ask: { kaew: 'ถามอะไรเกี่ยวกับกรุงเทพฯ ก็ได้ คนที่อยู่ที่นี่ตอบให้' },
+  soi: { mango: 'หรือโพสต์คำถามใน Soi มีคนตอบเสมอ บางทีก็เป็นเรา' },
+  join: TH_THAI.join,
+};
+const LINES = { en: { thai: EN_THAI, traveller: EN_TRAV }, th: { thai: TH_THAI, traveller: TH_TRAV } };
+/** what each bird says in a beat. {t} = the live weekly prize total; an invited visitor's Mango greets by the inviter's first name */
+export function tourLines(lang: string, script: TourFlowId, id: BeatId, o: { tot?: string; name?: string } = {}): BeatLines {
+  const L = (lang === 'th' ? LINES.th : LINES.en)[script][id] || {};
+  const out: BeatLines = {};
+  if (L.kaew) out.kaew = L.kaew.replace('{t}', o.tot || '฿3,000');
+  if (L.mango) out.mango = L.mango;
+  if (id === 'hello' && script === 'thai' && o.name) out.mango = lang === 'th' ? `${o.name} ชวนคุณมา เลือกเพื่อนเก่งจริง` : `${o.name} sent you. Good taste in friends.`;
+  return out;
+}
 
 const TX = {
-  en: {
-    by: (n: string) => `${n} invited you 💗`, prizeIn: 'in prizes every week', line: 'Post your Bangkok · vote · meet people who pick like you',
-    tH: 'Bangkok, with people who live here', tLine: 'Trip deals · local people · ask anything',
-    look: 'Take a look', skip: 'Skip', next: 'Next', gotIt: 'Got it',
-    s1done: 'Saved. These people picked the same.', chip: (t: string) => `${t} this week`,
-    askH: (t: string) => `Save your vote and join this week’s ${t} race`, askS: 'Free · 1 minute', join: 'Join', later: 'Later', step: (n: number, of: number) => `Step ${n} of ${of}`,
-    askHT: 'Join free to save your deals and ask Bangkok anything',
-    logo: 'กริ๊ง! Kring', kaew: 'Kaew', mango: 'Mango',
-  },
-  th: {
-    by: (n: string) => `${n} ชวนคุณมา 💗`, prizeIn: 'รางวัลทุกสัปดาห์', line: 'โพสต์กรุงเทพฯ ของคุณ · โหวต · เจอคนที่เลือกเหมือนกัน',
-    tH: 'กรุงเทพฯ กับคนที่อยู่ที่นี่จริง', tLine: 'ดีลทริป · คนท้องถิ่น · ถามได้ทุกเรื่อง',
-    look: 'ดูเลย', skip: 'ข้าม', next: 'ถัดไป', gotIt: 'เข้าใจแล้ว',
-    s1done: 'บันทึกแล้ว คนเหล่านี้เลือกเหมือนคุณ', chip: (t: string) => `สัปดาห์นี้ ${t}`,
-    askH: (t: string) => `เก็บโหวตของคุณ แล้วร่วมชิงรางวัล ${t} ของสัปดาห์นี้`, askS: 'ฟรี · 1 นาที', join: 'สมัคร', later: 'ไว้ทีหลัง', step: (n: number, of: number) => `ขั้นที่ ${n} จาก ${of}`,
-    askHT: 'สมัครฟรี เก็บดีลของคุณ และถามอะไรเกี่ยวกับกรุงเทพฯ ก็ได้',
-    logo: 'กริ๊ง!', kaew: 'แก้ว', mango: 'มะม่วง',
-  },
+  en: { skip: 'Skip', next: 'Next', join: 'Join', kaew: 'Kaew', mango: 'Mango', label: 'Kring tour' },
+  th: { skip: 'ข้าม', next: 'ถัดไป', join: 'สมัคร', kaew: 'แก้ว', mango: 'มะม่วง', label: 'ทัวร์กริ๊ง' },
 };
 export const tourTx = (lang: string) => (lang === 'th' ? TX.th : TX.en);
-/** what the lead parrot says: the greeting for the flow, or the bubble of a stop */
-export const tourSay = (lang: string, lead: TourLead, what: StopId | 'greet', flow: TourFlowId, tot = '฿3,000', top = '฿1,200'): string => {
-  const L = (lang === 'th' ? TH_LINES : EN_LINES)[lead];
-  return what === 'greet' ? L.greet[flow] : sayOf(L.stop[what], tot, top);
-};
 const base = () => ((import.meta as unknown as { env?: Record<string, string> }).env?.BASE_URL) || '/';
 
 /* ───────────────────────────── the flow (state machine) ───────────────────────────── */
 export interface TourFlowArgs {
   live: boolean; ready: boolean; signedIn: boolean; hasSession: boolean; log: Logger; totPub: TotPublic | null;
   /** the app language (th = Thai, anything else reads English) */ lang: string;
-  /** put the real app on this screen (Ask BKK, Soi thread, Soi questions, Treasure, People) */ onGo: (where: Exclude<TourGo, null>) => void;
-  /** open the existing sign-up */ onJoin: () => void;
-  /** the tour is over (any reason): the app goes back to its feed and can show the inviter's latest post first */ onEnd: (e: TourEnd) => void;
+  /** put the real app on this screen (Reels, Ask BKK, Soi thread, the join card) */ onGo: (where: NonNullable<Beat['go']>) => void;
+  /** open the existing sign-up sheet (only when the real Join button could not be shown) */ onJoin: () => void;
+  /** the tour is over (skip, or the visitor tapped the real Join button) */ onEnd: (e: TourEnd) => void;
 }
 export function useTourFlow(a: TourFlowArgs) {
   const [phase, setPhase] = useState<TourPhase>(null);
   const [kind, setKind] = useState<TourKind>('cold');
-  const [flow, setFlow] = useState<TourFlowId>('thai');
-  const [lead, setLead] = useState<TourLead>('kaew');
+  const [script, setScript] = useState<TourFlowId>('thai');
   const [seg, setSeg] = useState<TourSeg>('thai');
   const [idx, setIdx] = useState(0);
   const [inviter, setInviter] = useState<TourInviter | null>(null);
   const [voted, setVoted] = useState<'a' | 'b' | null>(null);
   const [rules, setRules] = useState<Record<string, number> | null>(null);
-  const [faces, setFaces] = useState<string[]>([]);
   const refRef = useRef<string | null>(null);
   const varRef = useRef<TourVariant>('c');
-  const ctxRef = useRef<{ seg: TourSeg; lead: TourLead; flow: TourFlowId }>({ seg: 'thai', lead: 'kaew', flow: 'thai' });
+  const ctxRef = useRef<{ seg: TourSeg; flow: TourFlowId }>({ seg: 'thai', flow: 'thai' });
+  const votedRef = useRef(false);
   const A = useRef(a); A.current = a;
   const done = useRef(false);
-  const stops = useMemo(() => tourStops(flow, lead), [flow, lead]);
-  const total = stops.length;
-  const stop: StopId | null = phase === 'stop' ? stops[idx] || null : null;
+  const beats = useMemo(() => BEATS[script], [script]);
+  const beat: Beat | null = phase ? beats[idx] || null : null;
+  const total = TOUR_STEPS;
 
   const ev = useCallback((e: Parameters<typeof tourLog>[1], n?: number, extra?: string) => {
     const c = ctxRef.current;
-    tourLog(A.current.log, e, { v: varRef.current, ref: refRef.current, n, extra: `seg=${c.seg};lead=${c.lead}${extra ? `;${extra}` : ''}` });
+    tourLog(A.current.log, e, { v: varRef.current, ref: refRef.current, n, extra: `seg=${c.seg}${extra ? `;${extra}` : ''}` });
   }, []);
   const prize = useMemo(() => tourPrize(rules), [rules]);
+  const inviteName = inviter ? tourFirstName(inviter.name) : seg === 'invite' ? 'Fah' : '';   // ?tourseg=invite with no real inviter is a preview: any friendly first name
 
   const claimed = useRef<boolean | null>(null);
   /** the app asks once the invite code (or none) is known; true = the tour owns this visit (the app must not open its old landing) */
@@ -155,18 +118,17 @@ export function useTourFlow(a: TourFlowArgs) {
     const seen = tourSeen(key);
     varRef.current = v; refRef.current = ref;
     const plan = tourPlan({ signedIn: A.current.signedIn, hasSession: A.current.hasSession, ref: ref || '', inviterOk: !!(inv && inv.name), variant: v, seen });
-    if (v === 'b' && !seen) { markTourSeen(key); tourLog(A.current.log, 'tour_land_view', { v, ref }); }   // variant B = today's landing, counted the same way
+    if (v === 'b' && !seen) { markTourSeen(key); tourLog(A.current.log, 'tour_land_view', { v, ref }); }   // variant B = today's app, counted the same way
     claimed.current = !!plan;
     if (!plan) return false;
     markTourSeen(key);   // once only: counted when it opens, so a reload never shows it twice
-    const ld = tourLead(fl), sg = tourSegment(plan === 'invite', fl);
-    ctxRef.current = { seg: sg, lead: ld, flow: fl };
-    setKind(plan); setInviter(plan === 'invite' ? inv : null); setFlow(fl); setLead(ld); setSeg(sg); setIdx(0); setPhase('land');
+    const sg = tourSegment(plan === 'invite', fl), sc = tourScript(sg, fl);
+    ctxRef.current = { seg: sg, flow: sc };
+    preloadParrots();
+    setKind(plan); setInviter(plan === 'invite' ? inv : null); setScript(sc); setSeg(sg); setIdx(0); setPhase('hello');
     void kxRules().then((r) => setRules(r)).catch(() => undefined);
-    if (plan === 'cold') void loadMeetFaces().then((m) => setFaces(m.slice(0, 3).map((x) => x.photo))).catch(() => undefined);
-    tourLog(A.current.log, 'tour_land_view', { v, ref, extra: `k=${plan};seg=${sg};lead=${ld}` });
-    ev('tour_segment', undefined, `flow=${fl}`);
-    ev('tour_lead');
+    tourLog(A.current.log, 'tour_land_view', { v, ref, extra: `k=${plan};seg=${sg}` });
+    ev('tour_segment', undefined, `flow=${sc}`);
     return true;
   }, [ev]);
 
@@ -178,38 +140,44 @@ export function useTourFlow(a: TourFlowArgs) {
   }, []);
 
   const goTo = (i: number) => {
-    if (i >= stops.length) { toAsk(); return; }
-    const w = STOP_GO[stops[i]];
-    if (w) A.current.onGo(w);
-    setIdx(i); setPhase('stop');
+    let j = i;
+    if (beats[j] && beats[j].id === 'twins' && !votedRef.current) j += 1;   // nothing to explain when the visitor did not vote
+    if (j >= beats.length) return;
+    const b = beats[j];
+    if (j === 1) ev('tour_take_look');
+    if (b.go) A.current.onGo(b.go);
+    setIdx(j); setPhase(j === 0 ? 'hello' : 'stop');
   };
-  const look = () => { ev('tour_take_look'); const w = STOP_GO[stops[0]] || 'ask'; A.current.onGo(w); setIdx(0); setPhase('stop'); };
-  /** Skip on any screen: the app simply continues as it is today. n = stops done + 1 (0 on the landing) */
-  const skip = () => { const n = phase === 'land' ? 0 : phase === 'stop' ? idx + 1 : total + 1; ev('tour_skip', n); finish('skip', phase === 'land' ? 0 : Math.min(n, total)); };
-  const toAsk = () => {
-    if (!softAskDue()) { finish('done', total); return; }
-    setPhase('ask'); noteSoftAsk(); ev(`tour_step_${Math.min(total + 1, 5)}` as 'tour_step_5', total + 1); ev('soft_ask_view', total + 1);
-  };
-  const next = () => { if (phase === 'stop') goTo(idx + 1); };
-  const join = () => { ev('join_click', total + 1, 's=ask'); done.current = true; setPhase(null); A.current.onJoin(); A.current.onEnd({ reason: 'join', step: total + 1, ref: refRef.current }); };
-  const later = () => { ev('later_click', total + 1); finish('later', total + 1); };
-  /** the vote: shows who picked the same, and the guide moves to the stop that explains it */
+  const cur = () => (beat ? beat.step : 1);
+  /** Skip on any screen: the app simply continues as it is today. */
+  const skip = () => { const n = cur(); ev('tour_skip', n); finish('skip', phase === 'hello' ? 0 : n); };
+  const next = () => { if (phase) goTo(idx + 1); };
+  /** the visitor tapped the real Join button (the real sign-in starts by itself) */
+  const joined = (extra = 's=join') => { if (done.current) return; ev('join_click', total, extra); done.current = true; setPhase(null); A.current.onEnd({ reason: 'join', step: total, ref: refRef.current }); };
+  /** the real element was tapped: the tour moves on (the last beat = the real Join button, which ends it) */
+  const holeTap = () => { if (beat && beat.id === 'join') joined(); else next(); };
+  /** the join card could not be shown: the old sign-up sheet instead */
+  const joinFallback = () => { A.current.onJoin(); joined('s=sheet'); };
+  /** the vote: shows who picked the same, and the guide moves to the beat that explains it */
   const vote = (k: 'a' | 'b') => {
-    if (!voted) ev('tour_vote', idx + 1, `side=${k}`);
-    setVoted(k);
-    if (stop === 'vote' && stops[idx + 1] === 'twins') setIdx(idx + 1);
+    if (!votedRef.current) ev('tour_vote', 2, `side=${k}`);
+    votedRef.current = true; setVoted(k);
+    if (beat && beat.id === 'vote') goTo(idx + 1);
   };
-  /** the bubble of this stop is on screen (once per stop) */
+  /** the guide's line of this beat is on screen (once per beat) */
   const firedStep = useRef<Record<string, boolean>>({});
   const bubbleShown = useCallback((n: number, id: string) => {
-    if (firedStep.current[`b${n}`]) return;
-    firedStep.current[`b${n}`] = true;
+    if (firedStep.current[`b${id}`]) return;
+    firedStep.current[`b${id}`] = true;
     ev('bubble_view', n, `s=${id}`);
   }, [ev]);
-  // step events fire once per stop
+  // step events fire once per step (the vote and its result are one step; so are Ask BKK and Soi)
   useEffect(() => {
-    if (phase === 'stop' && stop && !firedStep.current[`s${idx}`]) { firedStep.current[`s${idx}`] = true; ev(`tour_step_${idx + 1}` as 'tour_step_1', idx + 1, `s=${stop}`); }
-  }, [phase, idx, stop, ev]);
+    if (!beat || firedStep.current[`s${beat.step}`]) return;
+    firedStep.current[`s${beat.step}`] = true;
+    ev(`tour_step_${beat.step}` as 'tour_step_1', beat.step, `s=${beat.id}`);
+    if (beat.id === 'join') ev('soft_ask_view', beat.step);   // the Join beat is the new "ask": same funnel event
+  }, [beat, ev]);
   // a sign-in that lands while the tour is open ends it quietly
   useEffect(() => { if ((a.signedIn || a.hasSession) && phase) { done.current = true; setPhase(null); } }, [a.signedIn, a.hasSession, phase]);
 
@@ -218,15 +186,28 @@ export function useTourFlow(a: TourFlowArgs) {
     tourLog(A.current.log, 'join_click', { v: 'b', ref: refRef.current, extra: 's=sheet' });
   }, []);
 
-  return { phase, kind, flow, lead, seg, idx, stops, stop, total, inviter, voted, faces, prize, claim, look, skip, next, join, later, vote, bubbleShown, joinSheetOpened, variant: varRef };
+  return { phase, kind, script, seg, idx, beats, beat, total, inviter, inviteName, voted, prize, claim, skip, next, holeTap, joined, joinFallback, vote, bubbleShown, joinSheetOpened, variant: varRef };
 }
 export type TourFlow = ReturnType<typeof useTourFlow>;
 
-/* ───────────────────────────── the parrots (sprite strips from public/luck, moved with transforms only) ───────────────────────────── */
-type Anim = 'fly_in' | 'fly_cycle' | 'land' | 'idle_turn';
-const SHEET: Record<Anim, { n: number; w: number; h: number }> = { fly_in: { n: 18, w: 136, h: 136 }, fly_cycle: { n: 27, w: 136, h: 136 }, land: { n: 17, w: 136, h: 136 }, idle_turn: { n: 60, w: 80, h: 104 } };
-/** which way each bird faces in its strips (same as the luck card): Kaew's fly/land strips are mirrored, Mango's idle strip is mirrored */
-const FLIP: Record<TourLead, { fly: boolean; idle: boolean }> = { kaew: { fly: true, idle: false }, mango: { fly: false, idle: true } };
+/* ───────────────────────────── the parrots ───────────────────────────── */
+type Pose = 'tilt' | 'talk' | 'point' | 'land' | 'up' | 'down';
+/** natural sizes of the art (px). Poses are shown at SC; the fly strips at FLY_H tall. */
+const POSE_DIM: Record<Who, Record<Pose, [number, number]>> = {
+  kaew: { tilt: [241, 240], talk: [200, 240], point: [400, 227], land: [288, 240], up: [286, 240], down: [325, 240] },
+  mango: { tilt: [213, 240], talk: [200, 240], point: [400, 212], land: [263, 240], up: [244, 240], down: [328, 240] },
+};
+const FLY: Record<Who, { n: number; w: number; h: number }> = { kaew: { n: 13, w: 195, h: 200 }, mango: { n: 12, w: 184, h: 200 } };
+const SC = 0.3, FLY_H = 88, FLY_FPS = 24;
+const BW = 140, BH = 92;   // the box a bird stands in (feet at the bottom centre)
+const NAME_COLOR: Record<Who, string> = { kaew: '#6f8cff', mango: '#ff6be1' };
+const bird = (who: Who, f: string) => `${base()}media/parrots/${who}_${f}.webp`;
+let preloaded = false;
+function preloadParrots(): void {
+  if (preloaded || typeof Image === 'undefined') return;
+  preloaded = true;
+  for (const w of ['kaew', 'mango'] as Who[]) for (const f of ['fly_cycle', 'tilt', 'talk', 'point', 'land']) { const i = new Image(); i.decoding = 'async'; i.src = bird(w, f); }
+}
 
 export function useReducedMotion(): boolean {
   const [r, setR] = useState(() => { try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch { return false; } });
@@ -240,100 +221,331 @@ export function useReducedMotion(): boolean {
   return r;
 }
 
-/** one strip, played with a stepped transform (no layout, no repaint of the page) */
-function Sprite({ who, a, h, loop, dur, flip }: { who: TourLead; a: Anim; h: number; loop?: boolean; dur: number; flip: boolean }) {
-  const S = SHEET[a], sc = h / S.h, w = Math.round(S.w * sc), full = S.n * S.w * sc, end = loop ? full : (S.n - 1) * S.w * sc;
-  return (
-    <span className="tr-sp" style={{ width: w, height: h, transform: flip ? 'scaleX(-1)' : undefined }} aria-hidden="true">
-      <img src={`${base()}luck/${who}_${a}.webp`} alt="" draggable={false} decoding="async"
-        style={{ width: full, height: h, ['--tr-end' as string]: `-${end}px`, animationDuration: `${dur}s`, animationTimingFunction: `steps(${loop ? S.n : S.n - 1})`, animationIterationCount: loop ? 'infinite' : 1 }} />
-    </span>
-  );
-}
-/** the bird that sits on the top edge of a bubble (idle strip; one still picture under reduced motion) */
-export function PerchBird({ who, reduced, h = 66 }: { who: TourLead; reduced: boolean; h?: number }) {
-  return (
-    <span className="tr-bp" data-who={who} aria-hidden="true">
-      {reduced
-        ? <img className="tr-still" src={`${base()}media/bot/${who}-192.webp`} alt="" draggable={false} style={{ height: h, width: h }} />
-        : <Sprite who={who} a="idle_turn" h={h} loop dur={4} flip={FLIP[who].idle} />}
-    </span>
-  );
-}
-/** the lead bird flies in (strips: fly, cycle, land), then perches like PerchBird. The other one only peeks in. */
-function LandBird({ who, reduced, onLanded }: { who: TourLead; reduced: boolean; onLanded: () => void }) {
-  const [st, setSt] = useState<'fly' | 'cycle' | 'land' | 'idle'>(reduced ? 'idle' : 'fly');
-  const cb = useRef(onLanded); cb.current = onLanded;
+type Pt = { x: number; y: number };
+type Act = 'none' | 'bob' | 'hop' | 'nod' | 'bounce';
+/** a point on the flight curve (quadratic bezier, eased) */
+const curve = (a: Pt, c: Pt, b: Pt, t: number): Pt => { const u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; };
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+/**
+ * One parrot. `at` = where its feet go (null = stay where it is). When `at` changes the bird FLIES there (fly strip, curved path, ~1 s, moved with
+ * transforms), lands (land pose 250 ms), then holds `pose` with `act`. Reduced motion: no flight, it just stands there.
+ */
+function Bird(p: { who: Who; at: Pt | null; face: 1 | -1; pose: Pose; act: Act; from: Pt; delay?: number; reduced: boolean; epoch: string; onLanded?: () => void; id: string; bump?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pos = useRef<Pt | null>(null);
+  const tgt = useRef<Pt | null>(null);
+  const anim = useRef<Animation | null>(null);
+  const timers = useRef<number[]>([]);
+  const [mode, setMode] = useState<'fly' | 'land' | 'pose'>('pose');
+  const [dir, setDir] = useState<1 | -1>(1);
+  const cb = useRef(p.onLanded); cb.current = p.onLanded;
+  const lastEpoch = useRef('');
+  const place = (el: HTMLElement, t: Pt) => { el.style.transform = `translate3d(${Math.round(t.x - BW / 2)}px, ${Math.round(t.y - BH)}px, 0)`; };
+  const ax = p.at ? Math.round(p.at.x) : null, ay = p.at ? Math.round(p.at.y) : null;
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    if (!pos.current) { pos.current = p.from; place(el, p.from); }   // first time: off screen, ready to fly in
+    return undefined;
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (reduced) { cb.current(); return undefined; }
-    const t = [window.setTimeout(() => setSt('cycle'), 600), window.setTimeout(() => setSt('land'), 1000), window.setTimeout(() => { setSt('idle'); cb.current(); }, 1900)];
-    return () => t.forEach((x) => window.clearTimeout(x));
-  }, [reduced]);
-  const f = FLIP[who];
-  if (st === 'idle') return <PerchBird who={who} reduced={reduced} h={84} />;
+    const el = ref.current;
+    if (!el || ax === null || ay === null) return undefined;
+    const to = { x: ax, y: ay };
+    const clear = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
+    // the same target again within the same beat (a re-measure of a few px): just stay put
+    const fresh = lastEpoch.current !== p.epoch; lastEpoch.current = p.epoch;
+    if (!fresh && tgt.current && Math.hypot(tgt.current.x - to.x, tgt.current.y - to.y) < 14 && !anim.current) { tgt.current = to; pos.current = to; place(el, to); return undefined; }
+    clear();
+    let start = pos.current || p.from;
+    if (anim.current) { const r = el.getBoundingClientRect(); start = { x: r.left + BW / 2, y: r.bottom }; anim.current.cancel(); anim.current = null; }
+    tgt.current = to;
+    const dist = Math.hypot(to.x - start.x, to.y - start.y);
+    const land = () => {
+      anim.current = null; pos.current = to; place(el, to); setMode('land');
+      timers.current.push(window.setTimeout(() => setMode('pose'), 250));
+      cb.current?.();
+    };
+    if (p.reduced || dist < 24) { pos.current = to; place(el, to); setMode('pose'); cb.current?.(); return clear; }
+    setDir(Math.abs(to.x - start.x) < 8 ? p.face : to.x >= start.x ? 1 : -1);
+    setMode('fly');
+    const dur = Math.min(1300, 900 + dist * 0.45);
+    const lift = Math.min(90, 28 + dist * 0.2);
+    const ctrl = { x: (start.x + to.x) / 2, y: Math.min(start.y, to.y) - lift };
+    const frames = Array.from({ length: 21 }, (_, i) => { const q = curve(start, ctrl, to, ease(i / 20)); return { transform: `translate3d(${(q.x - BW / 2).toFixed(1)}px, ${(q.y - BH).toFixed(1)}px, 0)` }; });
+    if (typeof el.animate !== 'function') { land(); return clear; }
+    const an = el.animate(frames, { duration: dur, delay: p.delay || 0, easing: 'linear', fill: 'both' });
+    anim.current = an;
+    an.onfinish = () => { an.cancel(); land(); };
+    return clear;
+  }, [ax, ay, p.epoch, p.reduced]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { timers.current.forEach((t) => window.clearTimeout(t)); anim.current?.cancel(); }, []);
+  const f = FLY[p.who];
+  const fw = Math.round((f.w * FLY_H) / f.h);
+  const pose: Pose = mode === 'land' ? 'land' : p.pose;
+  const [pw, ph] = POSE_DIM[p.who][pose];
   return (
-    <span className="tr-bp tr-fly" data-who={who} aria-hidden="true">
-      {st === 'fly' ? <Sprite who={who} a="fly_in" h={140} dur={0.6} flip={f.fly} /> : st === 'cycle' ? <Sprite who={who} a="fly_cycle" h={140} loop dur={0.9} flip={f.fly} /> : <Sprite who={who} a="land" h={140} dur={0.9} flip={f.fly} />}
-    </span>
+    <div className="tr-bird" ref={ref} data-who={p.who} data-id={p.id} data-mode={mode} aria-hidden="true" style={{ width: BW, height: BH }}>
+      <div className="tr-bm" style={{ transform: `scaleX(${mode === 'fly' ? dir : p.face})` }}>
+        <div className={`tr-bi${mode === 'pose' ? ` tr-${p.act}` : ''}${p.bump && mode === 'pose' ? ' tr-bump' : ''}`}>
+          {mode === 'fly' ? (
+            <span className="tr-sp" style={{ width: fw, height: FLY_H }}>
+              <img src={bird(p.who, 'fly_cycle')} alt="" draggable={false} style={{ width: f.n * fw, height: FLY_H, ['--tr-end' as string]: `-${f.n * fw}px`, animation: `tr-strip ${(f.n / FLY_FPS).toFixed(3)}s steps(${f.n}) infinite` }} />
+            </span>
+          ) : (
+            <img className="tr-pose" src={bird(p.who, pose)} alt="" draggable={false} style={{ width: Math.round(pw * SC), height: Math.round(ph * SC) }} />
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
-/* ───────────────────────────── screens ───────────────────────────── */
-const Face = ({ photo, name, cls }: { photo: string | null; name: string; cls: string }) =>
-  photo ? <img className={cls} src={photo} alt="" draggable={false} /> : <span className={`${cls} tr-ph`} aria-hidden="true">{[...name][0] || '•'}</span>;
+/* ───────────────────────────── where each beat points in the real app ───────────────────────────── */
+type Tgt = { s: string; up?: string };
+interface BeatUi {
+  /** CSS selectors of what to light (their union is the hole) */ t: Tgt[];
+  /** hole = the visitor's tap on the real element moves the tour on; vote = the app's own vote handler does; none = look only (Next) */ tap: 'hole' | 'vote' | 'none';
+  guide?: Who;
+}
+export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
+  vote: { t: [{ s: '#totTease' }], tap: 'vote' },
+  twins: { t: [{ s: '#tourResult' }], tap: 'none' },
+  post: { t: [{ s: '#soiPin' }], tap: 'hole' },
+  join: { t: [{ s: '.jp-row' }], tap: 'hole' },
+  treasure: { t: [{ s: '[data-tab=deals]' }], tap: 'hole' },
+  people: { t: [{ s: '[data-tab=people]' }], tap: 'hole' },
+  ask: { t: [{ s: '.at-sw [role=tab]:nth-child(2)' }], tap: 'hole' },
+  soi: { t: [{ s: '#atSoi' }], tap: 'hole', guide: 'mango' },
+};
+type Rect = { x: number; y: number; w: number; h: number };
+const sameRect = (a: Rect | null, b: Rect | null) => (a === b) || (!!a && !!b && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.w - b.w) < 1 && Math.abs(a.h - b.h) < 1);
+/** the padded union of what a beat lights, or null while it is not on screen yet */
+export function readHole(ui: BeatUi, pad: number): Rect | null {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let u: Rect | null = null;
+  for (const g of ui.t) {
+    const e0 = document.querySelector(g.s) as HTMLElement | null; if (!e0) continue;
+    const el = (g.up ? e0.closest(g.up) : e0) as HTMLElement | null; if (!el) continue;
+    const b = el.getBoundingClientRect(); if (b.width < 4 || b.height < 4 || b.bottom < 0 || b.top > vh) continue;
+    const x1 = Math.max(0, b.left), y1 = Math.max(0, b.top), x2 = Math.min(vw, b.right), y2 = Math.min(vh, b.bottom);
+    u = u ? { x: Math.min(u.x, x1), y: Math.min(u.y, y1), w: Math.max(u.x + u.w, x2) - Math.min(u.x, x1), h: Math.max(u.y + u.h, y2) - Math.min(u.y, y1) } : { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
+  if (!u) return null;
+  const x = Math.max(4, u.x - pad), y = Math.max(0, u.y - pad);
+  return { x, y, w: Math.min(vw - 4, u.x + u.w + pad) - x, h: Math.min(vh, u.y + u.h + pad) - y };
+}
+const holePath = (r: Rect) => { const k = Math.min(20, r.h / 2, r.w / 2); return `M${r.x + k} ${r.y}h${r.w - 2 * k}a${k} ${k} 0 0 1 ${k} ${k}v${r.h - 2 * k}a${k} ${k} 0 0 1 ${-k} ${k}h${-(r.w - 2 * k)}a${k} ${k} 0 0 1 ${-k} ${-k}v${-(r.h - 2 * k)}a${k} ${k} 0 0 1 ${k} ${-k}z`; };
 
-export function TourLanding(p: { lang: string; kind: TourKind; flow: TourFlowId; lead: TourLead; inviter: TourInviter | null; faces: string[]; totalTx: string; onLook: () => void; onSkip: () => void; onBubble: () => void }) {
+/** where the speech column goes: below the element, above it, or free (nothing to point at) */
+export type Place = 'down' | 'up' | 'free';
+export function placeFor(r: Rect | null, vh: number, needed: number): Place {
+  if (!r) return 'free';
+  const lowHalf = r.y + r.h / 2 > vh * 0.55;
+  const down = r.y + r.h + needed <= vh - 104, up = r.y - needed >= 48;
+  if (lowHalf) return up ? 'up' : down ? 'down' : 'free';
+  return down ? 'down' : up ? 'up' : 'free';
+}
+
+/** the weekly prize counting up (time based, so a slow phone still finishes on time); reduced motion shows the final number at once */
+function useCountUp(to: number, run: boolean, reduced: boolean): number {
+  const [v, setV] = useState(reduced ? to : 0);
+  useEffect(() => {
+    if (!run) { setV(reduced ? to : 0); return undefined; }
+    if (reduced) { setV(to); return undefined; }
+    let raf = 0; const t0 = performance.now() + 350, dur = 1500;
+    const step = (t: number) => { const p = Math.max(0, Math.min(1, (t - t0) / dur)); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, run, reduced]);
+  return v;
+}
+
+/** the rewards stop: 3 bursts, nothing else, in the empty lower half so they never sit on the words (engine shared with the week-close celebration) */
+function Fireworks() {
+  const cv = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = cv.current; if (!c) return undefined;
+    let fx: Fx | null = null;
+    try { fx = new Fx(c, { quiet: true }); } catch { return undefined; }   // no canvas (old webview): the dim and the number still tell it
+    const f = fx;
+    const t = [window.setTimeout(() => f.launch(0.25, 0.5, PALETTES[2]), 250), window.setTimeout(() => f.launch(0.76, 0.46, PALETTES[3]), 850), window.setTimeout(() => f.launch(0.5, 0.58, PALETTES[0]), 1500)];
+    return () => { t.forEach((x) => window.clearTimeout(x)); f.stop(); };
+  }, []);
+  return <canvas className="tr-fx" ref={cv} aria-hidden="true" />;
+}
+
+/* ───────────────────────────── the stage: dim + spotlight + birds + lines ───────────────────────────── */
+export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; lines: BeatLines; totalTx: string; totalN: number; onNext: () => void; onSkip: () => void; onHole: () => void; onJoinFallback: () => void; onShown: () => void }) {
   const t = tourTx(p.lang);
-  const name = p.inviter ? tourFirstName(p.inviter.name) : '';
-  const sky = `${base()}media/board/skyline.jpg`;
   const reduced = useReducedMotion();
-  const other: TourLead = p.lead === 'kaew' ? 'mango' : 'kaew';
-  const [said, setSaid] = useState(false);
-  const cb = useRef(p.onBubble); cb.current = p.onBubble;
-  const landed = useCallback(() => { setSaid(true); cb.current(); }, []);
-  // a visitor who is not an invite visitor and is a traveller gets no prize headline (the prize race is for Thai visitors); invite landings keep the ฿3,000
-  const prizeless = p.kind !== 'invite' && p.flow === 'traveller';
-  const say = tourSay(p.lang, p.lead, 'greet', p.flow);
+  const ui = BEAT_UI[p.beat.id];
+  const id = p.beat.id;
+  const fireworks = id === 'rewards';
+  const guide: Who = (ui && ui.guide) || 'kaew', other: Who = guide === 'kaew' ? 'mango' : 'kaew';
+  const [vw, setVw] = useState(typeof window === 'undefined' ? 390 : window.innerWidth);
+  const [vh, setVh] = useState(typeof window === 'undefined' ? 844 : window.innerHeight);
+  const [hole, setHole] = useState<Rect | null>(null);
+  const [gave, setGave] = useState(false);   // gave up waiting for the element: the birds hover mid-screen with the line and a Next tap
+  const [stage, setStage] = useState(0);   // 0 flying, 1 the guide speaks, 2 the other bird speaks, 3 done
+  const [bump, setBump] = useState(false);
+  const [late, setLate] = useState(false);   // a Next tap appears for the impatient (or for a tap that never comes)
+  type Lay = Record<Who, { x: number; y: number; f: 1 | -1 }>;
+  const [layS, setLay] = useState<{ id: BeatId; h: Rect | null; L: Lay } | null>(null);
+  const colRef = useRef<HTMLDivElement>(null);
+  const gapRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const holeRef = useRef<Rect | null>(null); holeRef.current = hole;
+  const cbs = useRef({ shown: p.onShown, hole: p.onHole }); cbs.current = { shown: p.onShown, hole: p.onHole };
+  const stageRef = useRef(0); stageRef.current = stage;
+  const timers = useRef<number[]>([]);
+  const prevPos = useRef<Record<Who, Pt>>({ kaew: { x: -80, y: 160 }, mango: { x: window.innerWidth + 80, y: 170 } });
+
+  // new beat: start over (the birds stay where they are and fly on from there). A layout effect, so it runs before any bird's landing callback of this commit.
+  useLayoutEffect(() => {
+    setHole(null); setGave(false); setStage(0); stageRef.current = 0; setBump(false); setLate(false);
+    timers.current.forEach((x) => window.clearTimeout(x)); timers.current = [];
+    const wait = ui ? window.setTimeout(() => setGave(true), id === 'join' ? 5000 : 4500) : 0;
+    const lateT = window.setTimeout(() => setLate(true), id === 'hello' ? 2400 : 7000);
+    return () => { window.clearTimeout(wait); window.clearTimeout(lateT); timers.current.forEach((x) => window.clearTimeout(x)); };
+  }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // watch the live app: where the element is now (it moves while the screen loads or scrolls)
+  useEffect(() => {
+    if (!ui) return undefined;
+    const read = () => {
+      const r = readHole(ui, 6);
+      setHole((o) => (sameRect(o, r) ? o : r));
+      setVw(window.innerWidth); setVh(window.innerHeight);
+    };
+    read();
+    const iv = window.setInterval(read, 150);
+    window.addEventListener('resize', read);
+    return () => { window.clearInterval(iv); window.removeEventListener('resize', read); };
+  }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const f = () => { setVw(window.innerWidth); setVh(window.innerHeight); };
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+
+  // the visitor's REAL tap on the lit element passes through to the app; then the tour moves on
+  useEffect(() => {
+    if (!ui || ui.tap !== 'hole') return undefined;
+    let tm = 0;
+    const h = (e: MouseEvent) => {
+      const r = holeRef.current; if (!r) return;
+      if (e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h) { window.clearTimeout(tm); tm = window.setTimeout(() => cbs.current.hole(), 320); }
+    };
+    document.addEventListener('click', h, true);
+    return () => { document.removeEventListener('click', h, true); window.clearTimeout(tm); };
+  }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const lines = p.lines;
+  const guideLine = lines[guide], otherLine = lines[other];
+  const seeking = !!ui && !hole && !gave;
+  const lay = !seeking && layS && layS.id === id && layS.h === hole ? layS.L : null;   // a position measured for another beat, or for where the element used to be, is never used
+  const needed = 84 + 96 + (otherLine && guideLine ? 96 : 0);
+  const place: Place = ui && hole ? placeFor(hole, vh, needed) : 'free';
+  const free = place === 'free';
+  const beside = !free && !!otherLine && !!guideLine;   // the other bird sits beside its own line
+  const showCol = !seeking;
+
+  // measure the column (spacer + rows) and decide where each bird's feet go
+  const measure = useCallback(() => {
+    const gap = gapRef.current; if (!gap) return;
+    const g = gap.getBoundingClientRect(); const feet = g.bottom - 3;
+    let L: Lay;
+    if (free) {
+      const spread = fireworks ? 66 : 56;
+      L = { kaew: { x: vw / 2 - spread, y: feet, f: 1 }, mango: { x: vw / 2 + spread, y: feet, f: -1 } };
+    } else {
+      const r = holeRef.current as Rect;
+      const gx = Math.max(66, Math.min(vw - 66, r.x + r.w / 2)), gf: 1 | -1 = gx < vw / 2 ? 1 : -1;
+      const row = rowRef.current ? rowRef.current.getBoundingClientRect() : null;
+      const ox = beside && row ? { x: row.left + 52, y: row.bottom - 8, f: 1 as const } : { x: gx < vw / 2 ? vw - 60 : 60, y: feet, f: (gx < vw / 2 ? -1 : 1) as 1 | -1 };
+      L = { kaew: { x: gx, y: feet, f: gf }, mango: ox } as Lay;
+      if (guide === 'mango') L = { mango: L.kaew, kaew: L.mango };
+    }
+    setLay((o) => (o && o.id === id && o.h === holeRef.current && (['kaew', 'mango'] as Who[]).every((w) => Math.abs(o.L[w].x - L[w].x) < 1 && Math.abs(o.L[w].y - L[w].y) < 1 && o.L[w].f === L[w].f) ? o : { id, h: holeRef.current, L }));
+  }, [free, vw, vh, beside, guide, fireworks, id]);
+  useLayoutEffect(() => { if (showCol) measure(); }, [showCol, measure, hole, place, guideLine, otherLine, stage]);
+  useEffect(() => {
+    if (!showCol) return undefined;
+    const iv = window.setInterval(measure, 200);
+    try { void (document as unknown as { fonts?: { ready: Promise<unknown> } }).fonts?.ready.then(measure); } catch { /* old webview */ }
+    return () => window.clearInterval(iv);
+  }, [showCol, measure]);
+
+  // the speaking order: the guide lands and speaks, then the other bird adds its tag
+  const guideLanded = useCallback(() => {
+    if (stageRef.current !== 0) return;
+    setStage(1); stageRef.current = 1; cbs.current.shown();
+    if (id === 'hello') { setBump(true); timers.current.push(window.setTimeout(() => setBump(false), 700)); }
+    timers.current.push(window.setTimeout(() => setStage(2), 1300), window.setTimeout(() => setStage(3), 2900));
+  }, [id]);
+  useEffect(() => { if (reduced && stage > 0) setStage(3); }, [reduced, stage]);
+
+  const epoch = `${id}`;
+  const dirOf = place;
+  const gPose: Pose = fireworks ? 'land' : free ? (stage === 1 ? 'talk' : 'tilt') : dirOf === 'up' ? 'point' : 'tilt';
+  const gAct: Act = reduced ? 'none' : fireworks ? 'bounce' : free ? (stage === 1 ? 'hop' : 'nod') : 'bob';
+  const oPose: Pose = fireworks ? 'land' : stage === 2 ? 'talk' : 'tilt';
+  const oAct: Act = reduced ? 'none' : fireworks ? 'bounce' : stage === 2 ? 'hop' : 'nod';
+  const aKaew = lay ? { x: lay.kaew.x, y: lay.kaew.y } : null, aMango = lay ? { x: lay.mango.x, y: lay.mango.y } : null;
+  const poseOf = (w: Who) => (w === guide ? gPose : oPose), actOf = (w: Who) => (w === guide ? gAct : oAct);
+  const fromOf = (w: Who): Pt => (id === 'hello' ? (w === 'kaew' ? { x: -90, y: 150 } : { x: vw + 90, y: 160 }) : prevPos.current[w]);
+  useEffect(() => { if (aKaew) prevPos.current.kaew = aKaew; if (aMango) prevPos.current.mango = aMango; });
+
+  const counted = useCountUp(p.totalN, fireworks, reduced);
+  const nextOn = !!ui ? (ui.tap === 'none' ? stage >= 2 : late || gave) : (id === 'rewards' ? stage >= 2 : stage >= 1);
+  const joinFall = id === 'join' && gave && !hole;
+  const dim = fireworks ? 0.9 : id === 'hello' ? 0.58 : 0.9;
+  const col: React.CSSProperties = free ? { top: fireworks ? 74 : 58 } : place === 'up' ? { bottom: vh - (hole as Rect).y + 2 } : { top: (hole as Rect).y + (hole as Rect).h + 2 };
+  const sayCls = (on: boolean) => `tr-say${on ? ' on' : ''}`;
+  const gOn = reduced ? true : stage >= 1, oOn = reduced ? true : stage >= 2;
+  const nameOf = (w: Who) => <p className="tr-name" style={{ color: NAME_COLOR[w] }}>{w === 'kaew' ? t.kaew : t.mango}</p>;
+  const blockers = hole && ui ? (<>
+    <i className="tr-dim" style={{ left: 0, right: 0, top: 0, height: hole.y }} />
+    <i className="tr-dim" style={{ left: 0, right: 0, top: hole.y + hole.h, bottom: 0 }} />
+    <i className="tr-dim" style={{ left: 0, width: hole.x, top: hole.y, height: hole.h }} />
+    <i className="tr-dim" style={{ left: hole.x + hole.w, right: 0, top: hole.y, height: hole.h }} />
+  </>) : <i className="tr-dim" style={{ inset: 0 }} />;
+  const full = `M0 0H${vw}V${vh}H0Z${hole ? holePath(hole) : ''}`;
   return (
-    <div className="tr-land" id="tourLand" role="dialog" aria-modal="true" aria-labelledby="trH" lang={p.lang} data-kind={p.kind} data-flow={p.flow} data-lead={p.lead}
-      onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-      <img className="tr-bg" src={sky} alt="" draggable={false} />
-      <span className="tr-shade" aria-hidden="true" />
-      <p className="tr-logo" aria-hidden="true">{t.logo}</p>
-      <div className="tr-sayw" data-who={p.lead}>
-        <div className={`tr-say${said ? ' on' : ''}`} id="tourGreet" data-who={p.lead} role="status" aria-live="polite">
-          <p className="tr-tt" id="tourGreetText">{said ? say : '\u00a0'}</p>
+    <div className="tr-stage" id="tourStage" role="dialog" aria-label={t.label} lang={p.lang} data-beat={id} data-script={p.script} data-place={place} data-stage={stage} data-seeking={seeking ? '1' : '0'}>
+      <svg className="tr-svg" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
+        <path d={full} fill={`rgba(6,6,14,${dim})`} fillRule="evenodd" />
+        {hole ? <rect x={hole.x} y={hole.y} width={hole.w} height={hole.h} rx={Math.min(20, hole.h / 2)} fill="none" stroke="#FF6FB5" strokeWidth="2" /> : null}
+      </svg>
+      {blockers}
+      {fireworks && !reduced ? <Fireworks /> : null}
+      <button type="button" className="tr-skip" id="tourSkip" onClick={p.onSkip}>{t.skip}</button>
+      {showCol ? (
+        <div className={`tr-col${free ? ' free' : ''}`} ref={colRef} data-place={place} style={col}>
+          {fireworks ? <p className="tr-count" id="tourCount" aria-label={p.totalTx}>฿{counted.toLocaleString('en-US')}</p> : null}
+          <div className="tr-gap" ref={gapRef} style={{ height: 86 }} />
+          {place === 'up' ? <>          {otherLine ? (
+            <div className={`${sayCls(oOn)}${beside ? ' beside' : ''}`} id="tourSayO" data-who={other} ref={rowRef}>{nameOf(other)}<p className="tr-line" id="tourLineO">{otherLine}</p></div>
+          ) : null}
+          {guideLine ? <div className={sayCls(gOn)} id="tourSayG" data-who={guide}>{nameOf(guide)}<p className="tr-line" id="tourLineG">{guideLine}</p></div> : null}</> : <>
+          {guideLine ? <div className={sayCls(gOn)} id="tourSayG" data-who={guide}>{nameOf(guide)}<p className="tr-line" id="tourLineG">{guideLine}</p></div> : null}
+          {otherLine ? (
+            <div className={`${sayCls(oOn)}${beside ? ' beside' : ''}`} id="tourSayO" data-who={other} ref={rowRef}>{nameOf(other)}<p className="tr-line" id="tourLineO">{otherLine}</p></div>
+          ) : null}</>}
         </div>
-        <LandBird who={p.lead} reduced={reduced} onLanded={landed} />
-      </div>
-      <span className="tr-peek" data-who={other} aria-hidden="true"><img src={`${base()}media/bot/${other}-192.webp`} alt="" draggable={false} /></span>
-      <div className="tr-mid">
-        {p.kind === 'invite' && p.inviter ? (
-          <div className="tr-who">
-            <Face photo={p.inviter.photo} name={name} cls="tr-face" />
-            <p className="tr-by" id="trH">{t.by(name)}</p>
-          </div>
-        ) : p.faces.length >= 3 ? (
-          <div className="tr-faces" aria-hidden="true">{p.faces.slice(0, 3).map((f, i) => <img key={i} src={f} alt="" draggable={false} />)}</div>
-        ) : null}
-        {prizeless ? (
-          <h1 className="tr-hl" id="trH">{t.tH}</h1>
-        ) : (
-          <h1 className="tr-prize" id={p.kind === 'invite' ? undefined : 'trH'}><b>{p.totalTx}</b><span>{t.prizeIn}</span></h1>
-        )}
-        <p className="tr-line">{prizeless ? t.tLine : t.line}</p>
-      </div>
-      <div className="tr-foot">
-        <button type="button" className="tr-go" id="tourLook" onClick={p.onLook}>{t.look}</button>
-        <button type="button" className="tr-skip" id="tourSkip" onClick={p.onSkip}>{t.skip}</button>
-      </div>
+      ) : null}
+      <Bird key="kaew" who="kaew" id="kaew" at={aKaew} face={lay ? lay.kaew.f : 1} pose={poseOf('kaew')} act={actOf('kaew')} from={fromOf('kaew')} delay={guide === 'kaew' ? 0 : 140} bump={bump && !reduced} reduced={reduced} epoch={epoch} onLanded={guide === 'kaew' ? guideLanded : undefined} />
+      <Bird key="mango" who="mango" id="mango" at={aMango} face={lay ? lay.mango.f : -1} pose={poseOf('mango')} act={actOf('mango')} from={fromOf('mango')} delay={guide === 'mango' ? 0 : 140} bump={bump && !reduced} reduced={reduced} epoch={epoch} onLanded={guide === 'mango' ? guideLanded : undefined} />
+      {nextOn ? <button type="button" className="tr-next" id="tourNext" onClick={joinFall ? p.onJoinFallback : p.onNext}>{joinFall ? t.join : t.next}</button> : null}
+      <p className="tr-sr" aria-live="polite">{[guideLine, otherLine].filter(Boolean).join(' ')}</p>
     </div>
   );
 }
 
 /** the voted card: the same card as today's This or That, with who picked the same right under the photos */
 export function TourVoted(p: { lang: string; d: TotPublic; k: 'a' | 'b'; onPick: (k: 'a' | 'b') => void }) {
-  const t = totTx(p.lang), tt = tourTx(p.lang);
+  const t = totTx(p.lang);
   const tw = ((p.k === 'a' ? p.d.a_tw : p.d.b_tw) || []).filter((x) => x && x.photo).slice(0, 4);
   const blurs = (p.k === 'a' ? p.d.a_blur : p.d.b_blur) || [];
   const line = (p.k === 'a' ? p.d.a_line : p.d.b_line) as keyof typeof t.line | undefined;
@@ -360,154 +572,29 @@ export function TourVoted(p: { lang: string; d: TotPublic; k: 'a' | 'b'; onPick:
           <span className="tr-rs">{t.same}</span>
         </div>
       </div>
-      <p className="tr-sr" aria-live="polite">{tt.s1done}</p>
     </section>
   );
 }
 
-/** the prize chip: signed-out phones have no Rings chip of their own, so the guide shows one (stop 2) */
-export function TourChip(p: { lang: string; totalTx: string }) {
-  const t = tourTx(p.lang);
-  return (
-    <div className="tr-chip" id="tourChip" aria-hidden="true">
-      <span className="tr-rings"><i /><i /></span>
-      <b>{t.chip(p.totalTx)}</b>
-    </div>
-  );
-}
-
-/** where each stop points in the real app (CSS selectors; `up` = the parent to light, `n` = how many matches) */
-type Tgt = { s: string; up?: string; n?: number };
-interface StopUi { t: Tgt[]; interactive?: boolean; chip?: boolean }
-export const STOP_UI: Record<StopId, StopUi> = {
-  vote: { t: [{ s: '#totTease' }], interactive: true },
-  twins: { t: [{ s: '#tourResult' }] },
-  post: { t: [{ s: '#soiPin' }] },
-  prize: { t: [], chip: true },
-  askbkk: { t: [{ s: '.at-sw [role=tab]:nth-child(2)' }, { s: '[data-ask-id]', up: 'article' }] },
-  treasure: { t: [{ s: '.tvx7-hero' }, { s: '[data-tab=deals]' }] },
-  people: { t: [{ s: '.pcard', n: 2 }, { s: '[data-tab=people]' }] },
-  soi: { t: [{ s: '#soiAskBtn', up: '.soi-comp' }] },
-};
-type Rect = { x: number; y: number; w: number; h: number };
-const sameRects = (a: Rect[] | null, b: Rect[]) => !!a && a.length === b.length && a.every((r, i) => Math.abs(r.x - b[i].x) < 1 && Math.abs(r.y - b[i].y) < 1 && Math.abs(r.w - b[i].w) < 1 && Math.abs(r.h - b[i].h) < 1);
-function readRects(ui: StopUi, pad: number): Rect[] | null {
-  const vw = window.innerWidth, vh = window.innerHeight, out: Rect[] = [];
-  for (let i = 0; i < ui.t.length; i++) {
-    const g = ui.t[i];
-    const els = Array.from(document.querySelectorAll(g.s)).slice(0, g.n || 1) as HTMLElement[];
-    let u: Rect | null = null;
-    for (const e0 of els) {
-      const el = (g.up ? e0.closest(g.up) : e0) as HTMLElement | null; if (!el) continue;
-      const b = el.getBoundingClientRect(); if (b.width < 4 || b.height < 4 || b.bottom < 0 || b.top > vh) continue;
-      const x1 = Math.max(0, b.left), y1 = Math.max(0, b.top), x2 = Math.min(vw, b.right), y2 = Math.min(vh, b.bottom);
-      u = u ? { x: Math.min(u.x, x1), y: Math.min(u.y, y1), w: Math.max(u.x + u.w, x2) - Math.min(u.x, x1), h: Math.max(u.y + u.h, y2) - Math.min(u.y, y1) } : { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
-    }
-    if (!u) { if (i === 0) return null; continue; }   // the first target must be there; a second one that is off screen is simply left out
-    out.push({ x: Math.max(4, u.x - pad), y: Math.max(0, u.y - pad), w: Math.min(vw - 8, u.w + pad * 2), h: u.h + pad * 2 });
-  }
-  return out;
-}
-const holePath = (r: Rect) => { const k = Math.min(22, r.h / 2, r.w / 2); return `M${r.x + k} ${r.y}h${r.w - 2 * k}a${k} ${k} 0 0 1 ${k} ${k}v${r.h - 2 * k}a${k} ${k} 0 0 1 ${-k} ${k}h${-(r.w - 2 * k)}a${k} ${k} 0 0 1 ${-k} ${-k}v${-(r.h - 2 * k)}a${k} ${k} 0 0 1 ${k} ${-k}z`; };
-
-/**
- * One stop: the screen is dimmed except the lit holes, the lead parrot perches on the bubble's top edge. Only the vote stop keeps its hole tappable
- * (the real card); every other stop is look-only. A target that never shows up (no question today, Soi off) skips the stop by itself.
- */
-export function TourSpot(p: { lang: string; stop: StopId; lead: TourLead; text: string; step: number; total: number; canNext: boolean; nextLabel: string; onNext: () => void; onSkip: () => void; onShown: () => void }) {
-  const t = tourTx(p.lang);
-  const ui = STOP_UI[p.stop];
-  const reduced = useReducedMotion();
-  const [rs, setRs] = useState<Rect[] | null>(null);
-  const [vh, setVh] = useState(typeof window === 'undefined' ? 844 : window.innerHeight);
-  const [vw, setVw] = useState(typeof window === 'undefined' ? 390 : window.innerWidth);
-  const cbs = useRef({ next: p.onNext, shown: p.onShown }); cbs.current = { next: p.onNext, shown: p.onShown };
-  useLayoutEffect(() => {
-    let dead = false, t0 = Date.now();
-    const read = () => {
-      if (dead) return;
-      let r: Rect[] | null;
-      if (ui.chip) { const el = document.querySelector('#tourChip') as HTMLElement | null; const b = el?.getBoundingClientRect(); r = b && b.width > 4 ? [{ x: b.left, y: b.top, w: b.width, h: b.height }] : null; }
-      else r = readRects(ui, p.stop === 'vote' || p.stop === 'twins' ? 6 : 5);
-      if (r) setRs((o) => (sameRects(o, r as Rect[]) ? o : r));
-      else if (Date.now() - t0 > 4500) { dead = true; cbs.current.next(); return; }   // nothing to point at: skip this stop
-      setVh(window.innerHeight); setVw(window.innerWidth);
-    };
-    read();
-    const id = window.setInterval(read, 200);
-    window.addEventListener('resize', read);
-    return () => { dead = true; window.clearInterval(id); window.removeEventListener('resize', read); };
-  }, [p.stop]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const shown = !!rs;
-  useEffect(() => { if (shown) cbs.current.shown(); }, [shown, p.stop]);
-  if (!rs) return null;
-  const pr = rs[0], perch = 58;
-  const below = pr.y + pr.h + perch + 150 < vh && !ui.chip;
-  const tip: React.CSSProperties = below ? { top: pr.y + pr.h + perch } : { bottom: Math.max(12, vh - pr.y + perch) };
-  const holes = ui.chip ? [] : rs;
-  const full = `M0 0H${vw}V${vh}H0Z${holes.map(holePath).join('')}`;
-  return (
-    <div className="tr-spot" id="tourSpot" role="dialog" aria-label={p.text} lang={p.lang} data-stop={p.stop} data-step={p.step} data-lead={p.lead}>
-      <svg className="tr-svg" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
-        <path d={full} fill="rgba(6,6,14,.74)" fillRule="evenodd" />
-        {holes.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} rx={Math.min(22, r.h / 2)} fill="none" stroke="#FF6FB5" strokeWidth="2" />)}
-      </svg>
-      {ui.interactive ? (<>
-        <i className="tr-dim" style={{ left: 0, right: 0, top: 0, height: pr.y }} />
-        <i className="tr-dim" style={{ left: 0, right: 0, top: pr.y + pr.h, bottom: 0 }} />
-        <i className="tr-dim" style={{ left: 0, width: pr.x, top: pr.y, height: pr.h }} />
-        <i className="tr-dim" style={{ left: pr.x + pr.w, right: 0, top: pr.y, height: pr.h }} />
-      </>) : <i className="tr-dim" style={{ inset: 0 }} />}
-      <div className="tr-tip" style={tip} data-who={p.lead}>
-        <PerchBird who={p.lead} reduced={reduced} />
-        <p className="tr-tt" id="tourTip">{p.text}</p>
-        <div className="tr-tf">
-          <span className="tr-dots" role="img" aria-label={t.step(p.step, p.total)}>{Array.from({ length: p.total }, (_, i) => i + 1).map((n) => <i key={n} className={n === p.step ? 'on' : n < p.step ? 'ok' : ''} />)}</span>
-          <button type="button" className="tr-tskip" id="tourSpotSkip" onClick={p.onSkip}>{t.skip}</button>
-          {p.canNext ? <button type="button" className="tr-tnext" id="tourNext" onClick={p.onNext}>{p.nextLabel}</button> : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** the soft ask. "Later" is a quiet text link, never a second button. The lead parrot sits on the sheet. Travellers get no prize line. */
-export function TourAsk(p: { lang: string; flow: TourFlowId; lead: TourLead; total: number; totalTx: string; onJoin: () => void; onLater: () => void }) {
-  const t = tourTx(p.lang);
-  const reduced = useReducedMotion();
-  const trav = p.flow === 'traveller';
-  const h = trav ? t.askHT : t.askH(p.totalTx);
-  const i = trav ? -1 : h.indexOf(p.totalTx);
-  const n = p.total + 1;
-  return (
-    <div className="tr-askw" id="tourAskWrap" lang={p.lang} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-      <span className="tr-askshade" aria-hidden="true" onClick={p.onLater} />
-      <div className="tr-ask" id="tourAsk" role="dialog" aria-modal="true" aria-labelledby="trAskH" data-who={p.lead}>
-        <PerchBird who={p.lead} reduced={reduced} h={64} />
-        <span className="tr-dots" role="img" aria-label={t.step(n, n)}>{Array.from({ length: n }, (_, k) => k + 1).map((k) => <i key={k} className={k === n ? 'on' : 'ok'} />)}</span>
-        <h2 id="trAskH">{i >= 0 ? <>{h.slice(0, i)}<b>{p.totalTx}</b>{h.slice(i + p.totalTx.length)}</> : h}</h2>
-        <p className="tr-as">{t.askS}</p>
-        <button type="button" className="tr-go" id="tourJoin" onClick={p.onJoin}>{t.join}</button>
-        <button type="button" className="tr-later" id="tourLater" onClick={p.onLater}>{t.later}</button>
-      </div>
-    </div>
-  );
+/** the app's boot splash (#kr-boot) covers everything; the parrots fly in only after it has gone, so the arrival is actually seen (gives up after 4 s) */
+function useBootGone(): boolean {
+  const gone = () => typeof document === 'undefined' || !document.getElementById('kr-boot');
+  const [ok, setOk] = useState(gone);
+  useEffect(() => {
+    if (ok) return undefined;
+    let n = 0;
+    const iv = window.setInterval(() => { if (gone() || n++ > 50) { window.clearInterval(iv); setOk(true); } }, 80);
+    return () => window.clearInterval(iv);
+  }, [ok]);
+  return ok;
 }
 
 /** everything the tour draws, in one place (the app renders this once, after its own sheets) */
 export function TourLayer(p: { lang: string; f: TourFlow }) {
   const { f } = p;
-  const t = tourTx(p.lang);
-  if (!f.phase) return null;
-  if (f.phase === 'land') return <TourLanding lang={p.lang} kind={f.kind} flow={f.flow} lead={f.lead} inviter={f.inviter} faces={f.faces} totalTx={f.prize.totalTx} onLook={f.look} onSkip={f.skip} onBubble={() => f.bubbleShown(0, 'greet')} />;
-  if (f.phase === 'stop' && f.stop) {
-    const id = f.stop, last = f.idx === f.total - 1;
-    const text = tourSay(p.lang, f.lead, id, f.flow, f.prize.totalTx, f.prize.topTx);
-    return (<>
-      {id === 'prize' ? <TourChip lang={p.lang} totalTx={f.prize.totalTx} /> : null}
-      <TourSpot key={f.idx} lang={p.lang} stop={id} lead={f.lead} text={text} step={f.idx + 1} total={f.total} canNext={id !== 'vote'} nextLabel={last ? t.gotIt : t.next}
-        onNext={f.next} onSkip={f.skip} onShown={() => f.bubbleShown(f.idx + 1, id)} />
-    </>);
-  }
-  return <TourAsk lang={p.lang} flow={f.flow} lead={f.lead} total={f.total} totalTx={f.prize.totalTx} onJoin={f.join} onLater={f.later} />;
+  const booted = useBootGone();
+  if (!f.phase || !f.beat || !booted) return null;
+  const lines = tourLines(p.lang, f.script, f.beat.id, { tot: f.prize.totalTx, name: f.inviteName });
+  return <TourStage lang={p.lang} beat={f.beat} script={f.script} lines={lines} totalTx={f.prize.totalTx} totalN={f.prize.total}
+    onNext={f.next} onSkip={f.skip} onHole={f.holeTap} onJoinFallback={f.joinFallback} onShown={() => f.bubbleShown(f.beat ? f.beat.step : 1, f.beat ? f.beat.id : 'hello')} />;
 }

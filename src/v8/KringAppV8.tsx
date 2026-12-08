@@ -4346,20 +4346,22 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [ivMode, setIvMode] = useState<'card' | 'bar' | null>(null);
   const [totPub, setTotPub] = useState<TotPublic | null>(null);
   const [twinJoin, setTwinJoin] = useState<'a' | 'b' | null>(null);
-  // ── first-visit tour (8 Dec): landing + 3-stop guide in the real app; invite visitors are split 50/50 with today's app (tourLogic.ts) ──
+  // ── first-visit tour (8 Dec): Kaew and Mango hand-guide the real app (hello, 3 guided steps, the real Join button); invite visitors are split 50/50 with today's app (tourLogic.ts) ──
   const tourPostRef = useRef<string | null>(null);
   const tour = useTourFlow({
     live, ready: v5AuthReady, signedIn, hasSession: !!v5Uid, log: v5LogClient, totPub, lang,
     onGo: (w) => {   // the parrot's next stop: put the real app on that screen
       setSheet(null);
-      if (w === 'deals' || w === 'people') { setTab(w); return; }
       setTab('feed');
+      if (w === 'reels') { pickFeedMode('reels'); return; }
       if (w === 'ask') { pickFeedMode('ask'); return; }
-      pickFeedMode('soi'); setSoiOpen((o) => (o.s === (w === 'soi_thread' ? 'thread' : 'qs') ? o : { s: w === 'soi_thread' ? 'thread' : 'qs', n: o.n + 1 }));
+      if (w === 'join') { pickFeedMode('reels'); markJoinPromptSeen(); setJpWhy('tour'); return; }   // the real Join card; the tour lights its real buttons
+      pickFeedMode('soi'); setSoiOpen((o) => (o.s === 'thread' ? o : { s: 'thread', n: o.n + 1 }));
     },
     onJoin: () => { setSignInNotice(''); setSheet('signin'); },
     onEnd: (e) => {
-      if (e.reason === 'join') return;
+      if (e.reason === 'join') return;   // the visitor tapped the real Join button: sign-in is under way
+      setJpWhy(null);
       setIvMode((m) => m || (ivInviterRef.current ? 'bar' : null));
       if (e.step > 0) {
         setFeedMode('reels'); setTab('feed');
