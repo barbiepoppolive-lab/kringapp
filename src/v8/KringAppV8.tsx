@@ -286,7 +286,7 @@ import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
 import { JoinPrompt, useJoinGo, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { VisitorLanding } from './VisitorLanding';
 import { BestReelsStrip } from './BestReels';
-import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickBestReels, realFace, visitorLog, type GateWhy } from './visitorFlow';
+import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickBestReels, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
 import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as r10Err, extraStore, openHtw, poStore, r10Tx, reelOpeners, type R10Reel } from './ret10';
@@ -3756,7 +3756,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (i < 0 || i >= rs.length) return;
     v5LogClient('best_reels', 'open');
     goOpenPlayer(rs.map((f) => ({ id: f.id, video_path: f.vPath as string, poster_path: f.pPath as string, body: f.cap || null, status: 'approved', likes: f.likes || 0, liked: !!f.liked, saved: !!f.saved,
-      mine: !!f.mine, author: { id: f.authorId || '', name: f.name || '', photo: realFace(f) || null } })), i, { title: L('Best Reels this week') });
+      mine: !!f.mine, author: { id: f.authorId || '', name: f.name || '', photo: realFace(f) || null } })), i, { title: lang === 'th' ? 'รีลเด็ดสัปดาห์นี้' : 'Best Reels this week' });
   };
   const openNewFaceReel = (i: number) => {
     const reels = newFaces.filter((f) => f.k === 'reel' && f.video_path && f.poster_path);
@@ -5697,8 +5697,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           )}
           {/* 8 Dec (conversion revamp): ONE promise panel over the real Reels feed (the dock stays free); "peek" just closes it. No green bar over the content any more. */}
           {ivMode === 'card' && ivInviter && !signedIn && !sheet && tab === 'feed' ? (
-            <VisitorLanding lang={lang} inviterName={ivHost ? undefined : ivInviter.name}
-              proof={(() => { const f = feedItems.find((x) => (x as V5FeedItem).v5Kind === 'reel' && !x.reelPending && x.at && x.name); return f ? { name: f.name || '', photo: realFace(f) || null, at: f.at } : null; })()}
+            <VisitorLanding lang={lang} poster={feedItems.find((x) => (x as V5FeedItem).v5Kind === 'reel' && !x.reelPending && x.poster)?.poster} inviterName={ivHost ? undefined : ivInviter.name}
+              proof={(() => { const f = pickProofReel(feedItems as V5FeedItem[]); return f ? { name: f.name || '', photo: realFace(f) || null, at: f.at } : null; })()}
               onPeek={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
@@ -9136,7 +9136,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {live && signedIn && !!v5Card && isGenderV(v5Card.gender) && !sheet && !goPlayer && !installAsking && !pushOptOpen && (
           <PushAskCard L={L} lang={lang} toast={showToast} onInstallHelp={openInstallSheet} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage)} />
         )}
-        {updateReady ? <button type="button" className="kr-upd" id="appUpdate" onClick={() => location.reload()}>{rv7Tx(lang)('updPill')}</button> : null}
+        {updateReady && (signedIn || !!v5Uid) ? <button type="button" className="kr-upd" id="appUpdate" onClick={() => location.reload()}>{rv7Tx(lang)('updPill')}</button> : null}
         {sheet === 'standhow' && standHowDeal && (
           <StandHowSheet L={L} venue={dealVenue(standHowDeal)} area={standHowDeal.area} treat={dealMain(standHowDeal)} mapsUrl={standHowDeal.mapsUrl}
             busy={hereBusy} onHere={() => openHerePass(standHowDeal)} onClose={() => setSheet(null)} />

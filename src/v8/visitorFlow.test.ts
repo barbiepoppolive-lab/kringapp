@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { agoLine, pickBestReels, visitorLog } from './visitorFlow';
+import { agoLine, pickBestReels, pickProofReel, visitorLog } from './visitorFlow';
 
 const NOW = Date.parse('2026-12-08T12:00:00Z');
 const mk = (id: string, name: string, likes: number, ageH: number, o: Record<string, unknown> = {}) => ({
@@ -25,7 +25,9 @@ describe('agoLine', () => {
     expect(agoLine('en', new Date(NOW - 12 * 60000).toISOString(), NOW)).toBe('12 min ago');
     expect(agoLine('th', new Date(NOW - 12 * 60000).toISOString(), NOW)).toBe('12 นาทีที่แล้ว');
     expect(agoLine('en', new Date(NOW - 3 * 3600000).toISOString(), NOW)).toBe('3 h ago');
-    expect(agoLine('en', new Date(NOW - 30 * 3600000).toISOString(), NOW)).toBe('');
+    expect(agoLine('en', new Date(NOW - 30 * 3600000).toISOString(), NOW)).toBe('1 day ago');
+    expect(agoLine('th', new Date(NOW - 3 * 86400000).toISOString(), NOW)).toBe('3 วันที่แล้ว');
+    expect(agoLine('en', new Date(NOW - 8 * 86400000).toISOString(), NOW)).toBe('');
     expect(agoLine('en', undefined, NOW)).toBe('');
   });
 });
@@ -39,5 +41,12 @@ describe('visitorLog', () => {
     expect(visitorLog(log, 'intent_gate_shown', 'follow', true)).toBe(true);
     expect(log.mock.calls.map((c) => c[0])).toEqual(['join_prompt', 'join_prompt', 'join_prompt']);
     expect(visitorLog(log, 'Bad-Code')).toBe(false);
+  });
+});
+
+describe('pickProofReel', () => {
+  it('newest within a week, a real face first, none when stale', () => {
+    expect(pickProofReel([mk('1', 'A', 0, 30, { av: 'https://x/p1.jpg', poster: 'https://x/p1.jpg' }), mk('2', 'B', 0, 50)], NOW)?.id).toBe('2');
+    expect(pickProofReel([mk('1', 'A', 0, 200)], NOW)).toBeNull();
   });
 });

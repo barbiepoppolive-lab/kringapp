@@ -1,7 +1,7 @@
 /* Visitor landing (8 Dec 2026): one panel over the bottom of the real Reels feed, above the dock. Black, blue, pink; LINE green only on the LINE button.
    No borders, no glow. The panel's top edge fades into the Reel (a gradient, not a card frame). */
 .v8-app-root .vl { position: absolute; z-index: 70; left: 0; right: 0; bottom: 0;   /* the app root already ends at the dock */ margin: 0 auto; max-width: 480px;
-  padding: 56px 20px 6px; color: #fff; text-align: center; font-family: var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif);
+  padding: 56px 20px 14px; box-shadow: 0 8px 0 #08070E; color: #fff; text-align: center; font-family: var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif);
   background: linear-gradient(180deg, rgba(8,7,14,0) 0, #08070E 36px, #08070E 100%);
   animation: vlUp .32s cubic-bezier(.2,.9,.25,1) both; transition: transform .16s cubic-bezier(.4,0,1,1), opacity .16s; }
 .v8-app-root .vl.vl-out { transform: translateY(24px); opacity: 0; pointer-events: none; }
@@ -39,3 +39,4 @@
 @media (prefers-reduced-motion: reduce) { .v8-app-root .vl, .v8-app-root .vl-dots i { animation: none; } .v8-app-root .vl { transition: none; } }
 @media (max-height: 700px) { .v8-app-root .vl { padding-top: 40px; } .v8-app-root .vl-h { font-size: 1.25rem; } .v8-app-root .vl-prize { margin: 6px 0 10px; } }
 .v8-app-root .vl-age { white-space: nowrap; }
+.v8-app-root .vl-poster { position: absolute; z-index: 44; left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }

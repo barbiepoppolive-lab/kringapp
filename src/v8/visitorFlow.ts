@@ -27,13 +27,14 @@ export function visitorLog(log: Logger, code: string, detail?: string, every = f
   } catch { return false; }
 }
 
-/** "12 min ago" / "12 นาทีที่แล้ว"; '' when older than a day or the date is unreadable (a stale line is worse than none). */
+/** "12 min ago" / "3 days ago"; '' when older than a week or the date is unreadable (a stale line is worse than none). */
 export function agoLine(lang: string, iso: string | undefined, now = Date.now()): string {
   const t = iso ? Date.parse(iso) : NaN;
   if (!isFinite(t)) return '';
   const m = Math.max(1, Math.round((now - t) / 60000));
-  if (m >= 24 * 60) return '';
   const th = lang === 'th';
+  if (m >= 7 * 24 * 60) return '';
+  if (m >= 24 * 60) { const d = Math.floor(m / (24 * 60)); return th ? `${d} วันที่แล้ว` : `${d} ${d === 1 ? 'day' : 'days'} ago`; }
   if (m < 60) return th ? `${m} นาทีที่แล้ว` : `${m} min ago`;
   const h = Math.round(m / 60);
   return th ? `${h} ชม.ที่แล้ว` : `${h} h ago`;
@@ -58,4 +59,11 @@ export function pickBestReels<T extends BestReelSrc>(items: T[], now = Date.now(
     if (out.length >= 8) break;
   }
   return out.length >= 4 ? out : [];
+}
+
+/** Landing proof: the newest Reel within 7 days, one with a real face first; null (the line is hidden) when none. */
+export function pickProofReel<T extends BestReelSrc & { reelPending?: boolean }>(items: T[], now = Date.now()): T | null {
+  const ok = items.filter((f) => f.v5Kind === 'reel' && !f.reelPending && f.name && f.at && isFinite(Date.parse(f.at)) && now - Date.parse(f.at) < 7 * 86400000 && Date.parse(f.at) <= now + 3600000)
+    .sort((a, b) => Date.parse(b.at as string) - Date.parse(a.at as string));
+  return ok.find((f) => realFace(f)) || ok[0] || null;
 }
