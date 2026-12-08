@@ -17,7 +17,7 @@ import { RoastCard } from './V5Roast';
 import { B5TaskRow, openPhotoSheet, PhotoTaskRow, WelcomeCard } from './V5Ret10';
 import { extraStore } from './ret10';
 import {
-  bonusIsNew, bonusToday, claimedCount, doable, fmt, leftCount, readyCount, resetsIn, streakDays, taskClaim, TASK_ORDER, taskReason, taskReasonsToday, taskReasonText, taskReasonUp, taskState,
+  bonusIsNew, bonusToday, claimedCount, doable, fmt, leftCount, resetsIn, streakDays, taskClaim, TASK_ORDER, taskReason, taskReasonsToday, taskReasonText, taskReasonUp, taskState,
   tasksToday, taskStreak, taskVote, taskVoteWho, taskWatch,
   tLang, TX, VOTE_NUMS_MIN, type TaskId, type TaskRow, type TasksToday, type TaskTx, type BonusToday, type VoteReasons, type VoteStreak, type VoteWho,
 } from './v5Tasks';
@@ -185,7 +185,7 @@ export function TasksFeed(props: TasksFeedProps) {
   const dsDone = rv7t && ds ? [!!ds.flip, !!ds.vote, (ds.hearts ?? 0) >= (ds.hearts_goal || 3)].filter(Boolean).length : null;
   const n = dsDone !== null ? 3 : doable(data).length;
   const c = dsDone !== null ? dsDone : claimedCount(data);
-  const ready = rv7t ? 0 : readyCount(data);   // Rings v3: old tasks pay 0, nothing to collect
+  const ready = readyN(data, rv7t);
   const left = dsDone !== null ? 3 - dsDone : leftCount(data);
   const w = data.tasks.find((t) => t.id === 'watch');
   const showBar = !!w && !w.claimed && !w.done && (w.progress ?? 0) > 0;
@@ -227,6 +227,8 @@ export function TasksFeed(props: TasksFeedProps) {
   );
 }
 
+/** ready-to-collect count; under Rings v3 open and post pay 0 so they never count */
+const readyN = (d: TasksToday | null, v3: boolean) => doable(d).filter((t) => t.done && !t.claimed && !(v3 && (t.id === 'open' || t.id === 'post'))).length;
 function burst() {
   try { window.dispatchEvent(new CustomEvent('kr8-dt-burst')); } catch { /* ignore */ }
 }
@@ -654,7 +656,7 @@ export function TasksMeLine(props: { lang: string; onOpen: () => void }) {
   if (!data?.on || !data.tasks) return null;
   const n = doable(data).length;
   const c = claimedCount(data);
-  const ready = v3 ? 0 : readyCount(data);
+  const ready = readyN(data, v3);
   const s = streakDays(data.streak);
   return (
     <button type="button" className="dt-meline" id="dtMeLine" onClick={props.onOpen}>
@@ -672,8 +674,8 @@ export function useTasksSummary(on: boolean): TasksSummary | null {
   const v3 = useRv7();
   useEffect(() => { if (on && !store.data) void tasksRefresh(); }, [on]);
   if (!on || !data?.on || !data.tasks) return null;
-  const ready = v3 ? [] : doable(data).filter((t) => t.done && !t.claimed);   // Rings v3: nothing to claim
-  return { done: claimedCount(data), of: doable(data).length, ready: v3 ? 0 : readyCount(data), readyRings: ready.reduce((s, t) => s + (t.rings || 0), 0),
+  const ready = doable(data).filter((t) => t.done && !t.claimed && !(v3 && (t.id === 'open' || t.id === 'post')));
+  return { done: claimedCount(data), of: doable(data).length, ready: ready.length, readyRings: ready.reduce((s, t) => s + (t.rings || 0), 0),
     streak: streakDays(data.streak), verified: !!data.verified };
 }
 /** The Claim button on the Me sheet: the same kr8_task_claim the tasks sheet sends, once per task that is done and not claimed.
@@ -681,9 +683,9 @@ export function useTasksSummary(on: boolean): TasksSummary | null {
 export async function tasksClaimReady(): Promise<'ok' | 'face' | 'fail'> {
   const d = store.data;
   if (!d?.tasks) return 'fail';
-  if (rv7On()) return 'ok';   // Rings v3: old tasks pay 0, never send a dead claim
   if (!d.verified) return 'face';
-  const ids = doable(d).filter((t) => t.done && !t.claimed).map((t) => t.id);
+  const v3 = rv7On();   // Rings v3: open and post pay 0 through 'task', never send those claims
+  const ids = doable(d).filter((t) => t.done && !t.claimed && !(v3 && (t.id === 'open' || t.id === 'post'))).map((t) => t.id);
   let last: TasksToday | null = null;
   try {
     for (const id of ids) last = await taskClaim(id);

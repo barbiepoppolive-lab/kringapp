@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { taskClaim, type TaskId, type TaskRow } from '../v5Tasks';
 import { Rings, VoteSheet, tasksRefresh, tasksSet, useTasks } from '../V5Tasks';
 import { openPhotoSheet } from '../V5Ret10';
-import { buildGroups, nextTask, nextV3, resetsParts, ringStats, type ARow, type GroupId } from './tasksA';
+import { buildGroups, deadV3, nextTask, resetsParts, ringStats, type ARow, type GroupId } from './tasksA';
 import * as A from '../soiApi';
 import { mergeRules, useRv7, type V3Rules } from '../revamp7';
 import { ringsOf } from '../V7Earn';
@@ -106,8 +106,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
     reach: reach?.on ? (!reach.paid1 ? { n: 1, views: reach.views, rings: reach.reach1, done: false } : { n: reach.reach5_n, views: reach.views, rings: reach.reach5, done: !!reach.paid5 }) : null,
     invite: rules.invite.inviter,
     friends: gate && typeof gate.friends_week === 'number' ? { have: gate.friends_week, need: minF, rings: rules.reach.friends3, pending: gate.friends_pending || 0 } : null,
-  }), [data, d, rules, reach, gate, minF, v3]);
-  const nv = v3 ? nextV3(groups) : null;   // eslint-disable-line react-hooks/exhaustive-deps
+  }), [data, d, rules, reach, gate, minF, v3]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!data?.on || !data.tasks) {
     return (
       <div className="dt-wrap ta-wrap" role="dialog">
@@ -122,6 +121,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
     try { const before = data.rings_today || 0; const nd = await taskClaim(id); tasksSet(nd); if ((nd.rings_today || 0) > before) setBurst((n) => n + 1); } catch (e) { if ((e as { code?: string }).code === 'TASK_FACE') props.onFace(); } finally { setBusy(false); }
   };
   const act = (t: TaskRow, collect: boolean) => {
+    if (deadV3(t, v3)) { if (t.id === 'post') { props.onClose(); window.dispatchEvent(new Event('kr8:post')); } return; }   // Rings v3: open/post never claim
     if (collect || t.id === 'open') { void claim(t.id); return; }
     if (t.id === 'ask') { props.onAsk(t.question?.id || null); return; }
     if (t.id === 'vote') { if (t.vote?.kind === 'roast') { props.onAsk(null); return; } setVote(true); return; }
@@ -154,9 +154,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   };
   const rowIcon = (r: ARow): string => ({ set: 'set', streak: 'fire', luck: 'luck', reel: 'reel', qphoto: 'photo', invite: 'invite', bring: 'bring', friends4: 'invite', hi: 'hi' } as Record<string, string>)[r.key] || r.key;
   const rs = resetsParts(data.resets_at);
-  // Rings v3: the big ring is the Daily set (luck card, vote, 3 hearts), the one thing that pays today
-  const ds = v3 && d && d.on !== false ? { n: [!!d.flip, !!d.vote, (d.hearts ?? 0) >= (d.hearts_goal || 3)].filter(Boolean).length, paid: !!d.paid } : null;
-  const pct = ds ? (ds.paid ? 1 : ds.n / 3) : st.total ? st.done / st.total : 0;
+  const pct = st.total ? st.done / st.total : 0;
   const R = 62, C = 2 * Math.PI * R;
   const ang = -Math.PI / 2 + 2 * Math.PI * Math.max(0.04, pct);
   const cx = 78 + R * Math.cos(ang), cy = 78 + R * Math.sin(ang);
@@ -181,15 +179,11 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
             <circle cx="78" cy="78" r={R} className="tr" />
             <circle cx="78" cy="78" r={R} className="fl" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 78 78)" />
           </svg>
-          <div className="ta-mid"><b>{ds ? (ds.paid ? '✓' : `${ds.n}/3`) : `${st.done}/${st.total}`}</b><small>{wtt(lang, ds && !ds.paid ? 'dailySet' : 'daily')}</small></div>
-          <span className="ta-chestpos" style={{ left: `${(cx / 156) * 100}%`, top: `${(cy / 156) * 100}%` }}><Chest open={ds ? ds.paid : st.all} /></span>
+          <div className="ta-mid"><b>{st.done}/{st.total}</b><small>{wtt(lang, 'daily')}</small></div>
+          <span className="ta-chestpos" style={{ left: `${(cx / 156) * 100}%`, top: `${(cy / 156) * 100}%` }}><Chest open={st.all} /></span>
         </div>
-        <p className="ta-line" id="taLine">{ds ? (ds.paid ? wtt(lang, 'allDone') : wtt(lang, 'ringsN', { n: rules.daily_set })) : v3 ? (nv ? wtt(lang, 'left', { n: nv.rings }) : wtt(lang, 'allDone')) : st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : wtt(lang, 'left', { n: st.ringsLeft })}</p>
-        {v3 ? (nv ? (
-          <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={() => actRow(nv)}>
-            {wtt(lang, 'next', { t: rowLabel(nv), n: nv.rings })}
-          </button>
-        ) : <div className="ta-next done" id="taNext" aria-live="polite">{wtt(lang, 'seeTomorrow')}</div>) : nx ? (
+        <p className="ta-line" id="taLine">{st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : wtt(lang, 'left', { n: st.ringsLeft })}</p>
+        {nx ? (
           <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={() => act(nx.task, nx.collect)}>
             {wtt(lang, nx.collect ? 'collect' : 'next', { t: label(nx.task), n: nx.task.rings })}
           </button>

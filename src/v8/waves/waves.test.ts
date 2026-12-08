@@ -3,7 +3,7 @@ import { funnel, funnelAfterRpc } from './funnel';
 import { WIN_GAP_MS, winDue, winNext, ringsGained } from './winShare';
 import { unreadCount, unreadLabel } from './unread';
 import { askDraftValid } from './askDraft';
-import { buildGroups, nextTask, nextV3, resetsParts, ringStats } from './tasksA';
+import { buildGroups, nextTask, resetsParts, ringStats } from './tasksA';
 import type { TasksToday } from '../v5Tasks';
 
 const U = 'a1000000-0000-4000-8000-000000000002';
@@ -77,18 +77,18 @@ describe('tasks design A', () => {
     expect(g[0]).toMatchObject({ id: 'quick', total: 6 });
     expect(g[2].ringsLeft).toBe(5 + 20 + 30);
   });
-  it('Rings v3: done tasks never offer Collect and show no Rings', () => {
-    const r = day([mk('open', 1, false, true), mk('vote', 1, false, true), mk('watch', 1, false, true), mk('post', 3), mk('photo', 3)]);
-    expect(nextTask(r, true)?.collect).toBe(false);
-    expect(nextTask(r, true)?.task.id).toBe('photo');
-    expect(nextTask(day([mk('vote', 1, false, true)]), true)).toBeNull();
-    expect(ringStats(r, true)).toMatchObject({ done: 3, ringsLeft: 0 });
-    const g = buildGroups(r, { v3: true, set: { done: 1, paid: false, rings: 3 }, post: { posted: 0, per_day: 2, reel: 5, photo: 2 } });
+  it('Rings v3: vote/watch/ask/photo still collect; open/post never', () => {
+    const r = day([mk('open', 1, false, true), mk('vote', 1, false, true), mk('post', 3, false, true), mk('photo', 3)]);
+    expect(nextTask(r, true)).toMatchObject({ collect: true });
+    expect(nextTask(r, true)?.task.id).toBe('vote');
+    const only = day([mk('open', 1, false, true), mk('post', 3, false, true)]);
+    expect(nextTask(only, true)).toBeNull();
+    expect(ringStats(r, true).ringsLeft).toBe(4);
+    const g = buildGroups(day([mk('open', 1, false, true), mk('vote', 1, false, true), mk('watch', 1, false, true)]), { v3: true });
     const rows = g.flatMap((x) => x.rows);
-    expect(rows.filter((x) => x.task).every((x) => !x.claim && x.rings === 0)).toBe(true);
-    expect(rows.find((x) => x.key === 'photo')?.auto).toBe(true);
-    expect(nextV3(g)?.key).toBe('set');
-    expect(nextV3(buildGroups(r, { v3: true, set: { done: 3, paid: true, rings: 3 }, post: { posted: 0, per_day: 2, reel: 5, photo: 2 } }))?.key).toBe('reel');
+    expect(rows.find((x) => x.key === 'open')).toMatchObject({ claim: false, rings: 0, done: true });
+    expect(rows.find((x) => x.key === 'vote')).toMatchObject({ claim: true, rings: 1 });
+    expect(rows.find((x) => x.key === 'watch')).toMatchObject({ claim: true, rings: 1 });
   });
   it('resets line', () => {
     expect(resetsParts(new Date(Date.now() + 6.5 * 3600_000).toISOString())?.h).toBe(6);
