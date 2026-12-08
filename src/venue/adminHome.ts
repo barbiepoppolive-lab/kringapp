@@ -9,6 +9,8 @@ import { chart } from './adminV3Charts';
 import { sign } from './memberExtras';
 import { visitorSource, countryLabel } from './visitorSource';
 import { whenBkk } from './adminV3Logic';
+import { mountPhoneFlags } from './adminPhoneFlags';
+import { pillText } from './adminPhoneLogic';
 import {
   PERIODS, periodWord, isHome, toSeries, tallySources, tallyCountries, filterVisitors, barPct, ringBars, faceState, faceCardTitle, codeLabel, delta,
   type HomeData, type Period, type Bar, type FaceCard, type NewMember,
@@ -22,6 +24,7 @@ export interface HomeCtx {
   failBox: (e: unknown, retry: () => void) => HTMLElement;
   ago: (iso: string | null | undefined) => string;
   chevron: () => SVGSVGElement;
+  toast?: (text: string, opts?: { undo?: () => void | Promise<void>; ms?: number }) => void;
 }
 const PINK = '#ff4fa3'; const BLUE = '#5b6cff';
 let period: Period = (() => { try { const v = Number(localStorage.getItem('kr8-home-days')); return (v === 1 || v === 7 || v === 30 ? v : 7) as Period; } catch { return 7; } })();
@@ -158,6 +161,10 @@ export async function homeView(c: HomeCtx) {
   const seg = el('div', { class: 'a3-seg', role: 'tablist' });
   const body = el('div', { id: 'home' }, c.loading());
   const jump = el('a', { class: 'h-jump', href: '#h-faces', id: 'h-jump', hidden: '' });
+  const flagPill = el('a', { class: 'h-jump red', href: '#pf-red', id: 'h-flagpill', hidden: '' });
+  flagPill.onclick = (e) => { e.preventDefault(); document.getElementById('pf-red')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const flagsHost = el('div', { id: 'h-flags', class: 'pf-host' });
+  void mountPhoneFlags(flagsHost, { toast: c.toast || (() => undefined), ago: c.ago, chevron: c.chevron }, 'home', (n) => { flagPill.hidden = n === 0; flagPill.textContent = pillText(n); });
   const draw = () => seg.replaceChildren(...PERIODS.map(([d, l]) => {
     const b = el('button', { type: 'button', role: 'tab', class: period === d ? 'on' : '', id: `hdays-${d}`, 'aria-selected': String(period === d) }, l);
     b.onclick = () => { period = d; try { localStorage.setItem('kr8-home-days', String(d)); } catch { /* private mode */ } draw(); void load(); };
@@ -179,6 +186,6 @@ export async function homeView(c: HomeCtx) {
     jump.hidden = n === 0; jump.textContent = `${n} face check${n === 1 ? '' : 's'} to look at`;
     jump.onclick = (e) => { e.preventDefault(); document.getElementById('h-faces')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   };
-  c.screen(c.head('Home', sub, jump), seg, body);
+  c.screen(c.head('Home', sub, el('span', { class: 'h-pills' }, flagPill, jump)), flagsHost, seg, body);
   draw(); await load();
 }

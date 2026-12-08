@@ -11,7 +11,10 @@ import { el, rpc, v5Client } from './shared';
 import { v5VerifyCode } from '../v8/v5Live';
 import { signReelPaths } from '../v8/v5Reel';
 import { faceTop, chatTop } from './memberExtras';
+import { loadPhoneFlags } from './adminPhoneFlags';
+import { samePhoneLine } from './adminPhoneLogic';
 import { homeView } from './adminHome';
+import { mountPhoneFlags } from './adminPhoneFlags';
 import { faceState } from './adminHomeLogic';
 import { helpPanelLeave, helpPanelView } from './helpPanel';
 import { glossThai, hasThai, ago, errText, kindLabel, whenBkk } from './adminV3Logic';
@@ -137,7 +140,9 @@ async function reviewView() {
   const sub = el('span', {}, 'Loading…');
   const body = el('div', { class: 'a3-list', id: 'reviewList' }, loading());
   const needs = el('section', { class: 'a3-embed a3-needs', id: 'needsYou' });
-  screen('review', head('Review', sub), needs, body);
+  const flags = el('div', { id: 'r-flags', class: 'pf-host' });
+  screen('review', head('Review', sub), flags, needs, body);
+  void mountPhoneFlags(flags, { toast, ago: (iso) => ago(iso), chevron: () => ic('chev') }, 'review');
   fab();
   void embedNeeds(needs);
   const load = async () => {
@@ -473,7 +478,13 @@ function paintMember(body: HTMLElement, d: MemberDetail) {
   const claims = more(`Prize claims (${d.claims.length})`, d.claims.map((x) => el('div', { class: 'a3-line' }, el('span', { class: 'grow' }, `${x.brand} · ${x.amount}`), el('small', {}, `${x.status} · ${whenBkk(x.created_at)}`))));
   const links = more(`Linked accounts (${d.links.length})`, d.links.map((x) => el('a', { class: 'a3-line', href: `#m/${x.user_id}` }, el('span', { class: 'grow' }, `#${x.no ?? '?'} ${x.name || ''}`), el('small', {}, `${x.reason}${x.dismissed ? ' · dismissed' : ''}`))));
   const checks = more(`Face checks (${d.checks.length})`, d.checks.map((x) => el('div', { class: 'a3-line' }, el('span', { class: 'grow' }, x.status), el('small', {}, `${x.reason || ''} ${whenBkk(x.at)}`))));
-  body.replaceChildren(...[head0, el('div', { class: 'a3-two' }, helpBtn, hideBtn), faceTop(d.user_id), chatTop(d.user_id), facts, reels, ledger, claims, links, checks].filter((x): x is HTMLElement => !!x));
+  const phoneLine = el('p', { class: 'pf-line', id: 'memberPhone', hidden: '' });
+  void loadPhoneFlags().then((f) => {
+    const l = samePhoneLine(f.groups, d.user_id); if (!l || !phoneLine.isConnected) return;
+    phoneLine.hidden = false; phoneLine.classList.toggle('amber', l.severity === 'amber');
+    phoneLine.replaceChildren('Same phone as ', ...l.others.flatMap((o, i) => [i ? ', ' : '', el('a', { href: `#m/${o.user_id}` }, `#${o.no ?? '?'}`)]));
+  }).catch(() => undefined);
+  body.replaceChildren(...[head0, phoneLine, el('div', { class: 'a3-two' }, helpBtn, hideBtn), faceTop(d.user_id), chatTop(d.user_id), facts, reels, ledger, claims, links, checks].filter((x): x is HTMLElement => !!x));
 }
 
 // ───────────────────────────── founder links: #hide/<post> (the one-tap Hide in the new-Reel ding) ─────────────────────────────
@@ -613,7 +624,7 @@ function leaveTools() {
 const V3_ROUTES = new Set(['', 'home', 'review', 'prizes', 'robots', 'inbox', 'today', 'numbers', 'growth', 'members', 'people', 'm', 'help', 'hide']);
 
 const homeCtx = {
-  screen: (...kids: Kid[]) => screen('home', ...kids), head, loading, failBox, ago: (iso: string | null | undefined) => ago(iso), chevron: () => ic('chev'),
+  screen: (...kids: Kid[]) => screen('home', ...kids), head, loading, failBox, ago: (iso: string | null | undefined) => ago(iso), chevron: () => ic('chev'), toast,
 };
 
 function route() {
