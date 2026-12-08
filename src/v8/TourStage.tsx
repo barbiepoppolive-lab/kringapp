@@ -62,6 +62,7 @@ export interface BeatUi {
   /** the step deals a fan of real, face-checked member cards (tourFaces.ts) instead of lighting part of the app; the birds sit low, under the fan */ cards?: boolean;
   /** the part of the lit area that a real tap goes to (the Join step: the sign-in buttons, not the heading; the vote: the two sides of the card) */ tapSel?: string; tapN?: number;
   /** the words never start above this height (the Feed's own chips sit under the tab row) */ minTop?: number;
+  /** the lit thing sits near the top and the app under it is empty: the pair and words settle half way down the free space, so the dark gap under them is no bigger than on the other steps */ settle?: boolean;
 }
 export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
   hello: { t: [{ s: '.at-sw' }], tap: 'next', minTop: 96 },
@@ -69,7 +70,7 @@ export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
   /* the face reveal after the visitor's real vote: the voted card's result block (who picked the same) */
   twins: { t: [{ s: '#tourResult' }], tap: 'next' },
   /* the Soi thread's post bar ("Show something pink from your day") */
-  post: { t: [{ s: '#soiPin' }], tap: 'next' },
+  post: { t: [{ s: '#soiPin' }], tap: 'next', settle: true },
   rewards: { t: [], tap: 'next', board: true },
   join: { t: [{ s: '.jp-h' }, { s: '.jp-s' }, { s: '.jp-row' }], tap: 'hole', tapSel: '.jp-row' },
   treasure: { t: [{ s: '[data-tab=deals]' }], tap: 'next' },
@@ -114,7 +115,7 @@ const K_L = ART.kaew.fx * SC, K_R = (ART.kaew.w - ART.kaew.fx) * SC, M_L = ART.m
 const GAP = 10, MARGIN = 18;
 export interface Lay { place: Place; wire: number; xk: number; xm: number; wordsTop: number; wordsW: number }
 /** all positions of one step. hole = the lit element (null = nothing found); wh = the height of the words block */
-export function layoutFor(hole: Rect | null, vw: number, vh: number, wh: number, minTop = 0, low = false): Lay {
+export function layoutFor(hole: Rect | null, vw: number, vh: number, wh: number, minTop = 0, low = false, settle = false): Lay {
   const dx = K_R + M_L + GAP, span = K_L + dx + M_R;
   const xk = Math.round((vw - span) / 2 + K_L), xm = Math.round(xk + dx);
   const wordsW = Math.min(vw - 2 * MARGIN, 330);
@@ -125,6 +126,7 @@ export function layoutFor(hole: Rect | null, vw: number, vh: number, wh: number,
   if (!hole) { const wire = low ? Math.round(vh - 36 - T_DN) : Math.round(vh * 0.64); L = { wire, wordsTop: Math.round(wire - T_UP - 6 - wh) }; }
   else {
     L = place === 'down' ? down(hole) : up(hole);
+    if (settle && place === 'down') { const spare = (vh - 70) - (L.wire + T_DN); if (spare > 120) { const sh = Math.min(170, Math.round(spare / 2)); L = { wire: L.wire + sh, wordsTop: L.wordsTop + sh }; } }
     if (place === 'down' && L.wire + T_DN > vh - 70) { const u = up(hole); if (u.wordsTop >= 52) { L = u; place = 'up'; } }
     if (place === 'up' && L.wordsTop < 52) { const d = down(hole); if (d.wire + T_DN <= vh - 70) { L = d; place = 'down'; } }
   }
@@ -310,7 +312,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     if (h > 0 && Math.abs(h - wh) > 1) setWh(h);
   }, [p.utts.map((x) => x.t).join('|'), vw, p.lang, id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lay = layoutFor(hole, vw, vh, wh, ui?.minTop || 0, cards);
+  const lay = layoutFor(hole, vw, vh, wh, ui?.minTop || 0, cards, !!ui?.settle);
   const cb = st ? st[Math.min(bi, nb - 1)] : null;
   const who: Who = cb ? cb.who : 'kaew';
   const prevPose = (w: Who): string => { const q = st && bi > 0 ? st[Math.min(bi, nb) - 1] : null; return !q ? 'neutral' : w === 'kaew' ? q.k : q.m; };

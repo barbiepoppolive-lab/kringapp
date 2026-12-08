@@ -1,4 +1,4 @@
--- UNDO m329: visitors back to 'join_prompt' only; link_visits.via back to reel/ask/install; the latest-post helper removed. Tour rows already logged stay.
+-- UNDO m334: visitors back to 'join_prompt' only; the latest-post helper removed. Tour rows already logged stay.
 begin;
 CREATE OR REPLACE FUNCTION public.kr8_log_client(p_kind text, p_code text DEFAULT NULL::text, p_detail text DEFAULT NULL::text, p_ua text DEFAULT NULL::text, p_did text DEFAULT NULL::text)
  RETURNS void
@@ -25,8 +25,5 @@ begin
 end $function$;
 revoke execute on function public.kr8_log_client(text,text,text,text,text) from public;
 grant execute on function public.kr8_log_client(text,text,text,text,text) to anon, authenticated;
-update public.link_visits set via = null where via = 'join';
-alter table public.link_visits drop constraint if exists link_visits_via_check;
-alter table public.link_visits add constraint link_visits_via_check check (via is null or via in ('reel', 'ask', 'install'));
 drop function if exists public.kr8_ref_latest_post(text);
 commit;

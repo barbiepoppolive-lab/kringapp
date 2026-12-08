@@ -54,7 +54,7 @@ export const STEPS: Record<TourFlowId, Partial<Record<BeatId, Beat2[]>>> = {
     rewards: [
       B('mango', 'gasp', 'cam', 'Now the part you *actually came for.*', 'ถึงส่วนที่คุณ *มาหาจริง ๆ แล้ว*'),
       B('kaew', 'joy', 'look', 'Real people. Real prizes. *{t} every week.*', 'คนจริง รางวัลจริง *{t} ทุกสัปดาห์*'),
-      B('mango', 'hope', 'neutral', 'To enter: *4 friends* who finish the Daily set once.', 'เงื่อนไข: *ชวนเพื่อน 4 คน* ที่ทำ Daily set ครบหนึ่งครั้ง'),
+      B('mango', 'hope', 'neutral', 'To enter: *4 friends* who finish the Daily set once.', 'เงื่อนไข: *ชวนเพื่อน 4 คน* ที่ทำภารกิจรายวันครบหนึ่งครั้ง'),
     ],
     faces: FACES(['hope', 'roll'], ['gasp', 'side']),
     join: JOIN,

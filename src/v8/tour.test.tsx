@@ -149,6 +149,17 @@ describe('tour: segments and scripts', () => {
     expect(placeFor({ x: 100, y: 788, w: 90, h: 56 }, 844)).toBe('up');     // a bottom tab
     expect(placeFor({ x: 160, y: 10, w: 80, h: 30 }, 844)).toBe('down');    // a top tab
   });
+  it('the post step settles the pair half way down the free space: the dark gap under the tail stays small (360 / 390 / 430 wide, 640..932 tall)', () => {
+    for (const vw of [360, 390, 430]) for (const vh of [640, 740, 844, 932]) {
+      const hole = { x: 8, y: 100, w: Math.min(374, vw - 16), h: 66 };
+      const lay = layoutFor(hole, vw, vh, 95, 0, false, true), flat = layoutFor(hole, vw, vh, 95);
+      const bot = lay.wire + (ART.kaew.h - ART.kaew.wy) * SC;
+      expect(lay.wordsTop).toBeGreaterThanOrEqual(hole.y + hole.h); expect(bot).toBeLessThanOrEqual(vh - 70);
+      expect(lay.wire).toBeGreaterThanOrEqual(flat.wire);
+      const flatGap = vh - 70 - (flat.wire + (ART.kaew.h - ART.kaew.wy) * SC);
+      expect(vh - 70 - bot).toBeLessThanOrEqual(flatGap > 120 ? flatGap - Math.min(170, Math.round(flatGap / 2)) + 1 : flatGap + 1);
+    }
+  });
   it('the pair never covers the lit element and always fits on screen (360 / 390 / 430 wide)', () => {
     const holes = [{ x: 82, y: 9, w: 227, h: 38 }, { x: 8, y: 48, w: 374, h: 360 }, { x: 8, y: 56, w: 374, h: 300 }, { x: 20, y: 650, w: 350, h: 170 }, { x: 195, y: 786, w: 98, h: 58 }];
     for (const vw of [360, 390, 430]) for (const h of holes) {
@@ -189,7 +200,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(T('thai', 'vote')).toEqual(['เร็ว เลือกข้อเดียว ห้ามคิด', 'ทุกคนคิดตลอด']);
     expect(T('thai', 'twins')).toEqual(['มีคนในกรุงเทพฯ เลือกเหมือนคุณเป๊ะ', 'อาจได้เพื่อนใหม่ อาจได้มากกว่านั้น เห็นหน้ากัน เมื่อคุยครบ คนละ 5 ข้อความ']);
     expect(T('thai', 'post')).toEqual(['โพสต์กรุงเทพฯ ของคุณสิ นักท่องเที่ยว ถามคนท้องถิ่น อย่างคุณ ว่าไปไหนดี', 'แก้วโพสต์ รูปเท้าตัวเอง ได้หัวใจ 11 ดวง เรายังงอนอยู่']);
-    expect(T('thai', 'rewards', { tot: '฿3,000' })).toEqual(['ถึงส่วนที่คุณ มาหาจริง ๆ แล้ว', 'คนจริง รางวัลจริง ฿3,000 ทุกสัปดาห์', 'เงื่อนไข: ชวนเพื่อน 4 คน ที่ทำ Daily set ครบหนึ่งครั้ง']);
+    expect(T('thai', 'rewards', { tot: '฿3,000' })).toEqual(['ถึงส่วนที่คุณ มาหาจริง ๆ แล้ว', 'คนจริง รางวัลจริง ฿3,000 ทุกสัปดาห์', 'เงื่อนไข: ชวนเพื่อน 4 คน ที่ทำภารกิจรายวันครบหนึ่งครั้ง']);
     expect(T('thai', 'faces')).toEqual(['เห็นติ๊กถูกไหม ทุกคนที่มีติ๊ก ผ่านการสแกนหน้าแล้ว', 'หนึ่งหน้า หนึ่งบัญชี ฉันลองสองบัญชี... โดนจับ']);
     expect(T('thai', 'join')).toEqual(['ฟรี สมัครด้วย LINE หรือ Google สิบวินาที', 'เรากดเวลาแก้ว สี่สิบวินาที ก็ปีกมี นิ้วโป้งไม่มี']);
     expect(T('traveller', 'hello')).toEqual(['สวัสดี! มากรุงเทพฯ ครั้งแรกใช่ไหม', 'แก้วพูดกับทุกคน แต่ได้ผล']);
