@@ -124,7 +124,7 @@ export function useAskTrState(kind: TrKind, id: string, text: string, skip = fal
  * A member-written text in the reader's language. `toggle` adds the tiny "Translated · See original" switch (not inside the
  * feed cards, which are one big button: there no label at all, 21 Nov).
  */
-export function AskText(props: { L: (en: string) => string; kind: TrKind; id: string; text: string; skip?: boolean; toggle?: boolean;
+export function AskText(props: { L: (en: string) => string; kind: TrKind; id: string; text: string; skip?: boolean; toggle?: boolean; iconToggle?: boolean;
   as?: 'div' | 'h1' | 'p'; className?: string; wrap?: (s: string) => string }) {
   const { L, text } = props;
   const { tr, pending } = useAskTrState(props.kind, props.id, text, props.skip);
@@ -139,7 +139,13 @@ export function AskText(props: { L: (en: string) => string; kind: TrKind; id: st
     <>
       <Tag className={props.className} lang={tr && !orig ? askTarget() : undefined}>{props.wrap ? props.wrap(shown) : shown}</Tag>
       {tr ? (
-        props.toggle ? (
+        props.toggle && props.iconToggle ? (
+          // 8 Dec (Soi polish): a small translate icon instead of a text line; same switch, same state, label kept for screen readers
+          <button type="button" className={`at-tr at-ic${orig ? ' on' : ''}`} data-tr={orig ? 'orig' : 'tr'} aria-pressed={orig} onClick={() => setOrig((o) => !o)}
+            aria-label={orig ? L('See translation') : `${L('Translated')} · ${L('See original')}`} title={orig ? L('See translation') : `${L('Translated')} · ${L('See original')}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M8.5 4v2M6 6c.4 3 2.6 5.2 5.5 6.2M11 6c-.5 3-3 5.6-6.5 6.8M13.5 20l3.5-9 3.5 9M14.7 17h4.6" /></svg>
+          </button>
+        ) : props.toggle ? (
           <button type="button" className="at-tr" data-tr={orig ? 'orig' : 'tr'} onClick={() => setOrig((o) => !o)}>
             {orig ? L('See translation') : `${L('Translated')} · ${L('See original')}`}
           </button>

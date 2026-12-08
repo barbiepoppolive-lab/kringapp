@@ -382,7 +382,7 @@ html.rv7 .soi .soi-pin, html.rv7 .soi .soi-tw, html.rv7 .soi .soi-reply { box-sh
 /* no sparkle in the tab bar */
 html.rv7 .dock .tr-spark { display: none; }
 /* gradient only on the one active thing per screen (the rail circle, or the floating eye on Me): other buttons are flat */
-html.rv7 .soi-pill, html.rv7 .at-tw.rv4-q .rva-ans { background: #6d6cff !important; }
+html.rv7 .at-tw.rv4-q .rva-ans { background: #6d6cff !important; }   /* 8 Dec Soi polish: .soi-pill is brand pink now (block at the end of this file) */
 html.rv7 .soi-btn.send { background: #ff4fa3 !important; }   /* 8 Dec QA: the composer Post button is brand pink */
 html.rv7 .bv7 .bv7-pill.thb { background: transparent !important; color: #ff9fd0; padding-left: 0; padding-right: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
 html.rv7 .bv7-ri { background: #e25aa8; }
@@ -1055,3 +1055,69 @@ html.rv7 .lw { position: relative; border-radius: 24px; overflow: hidden; color:
 .lw { padding-bottom: calc(150px + env(safe-area-inset-bottom)); margin-bottom: 12px; }
 .soi-lwph label span { white-space: nowrap; }
 @media (max-height: 700px) { .lw { padding-bottom: calc(132px + env(safe-area-inset-bottom)); } }
+
+
+/* ───────── Soi polish (8 Dec): beautify only, nothing moves. One glass surface for Luck / Thread / Questions, brand pink + blue only,
+   a slim text-pill sub-tab row, one calm composer line. No borders, no glow, no purple. ───────── */
+html.rv7 .soi { --soi-glass: rgba(18, 19, 32, .66); --soi-r: 20px; --soi-p: 14px; --soi-pink: #ff4fa3; --soi-blue: #5b6cff; }
+
+/* 1 · sub-tab row: slim text pills (the icons stay in the markup for the dots / ticks, but are not drawn) */
+html.rv7 .soi .soi-rail { gap: 8px; padding: 8px 16px 6px; }
+html.rv7 .soi .soi-ic { position: relative; flex-direction: row; justify-content: center; align-items: center; gap: 0; width: auto; height: 36px; box-sizing: border-box; padding: 0 18px; border-radius: 999px; background: rgba(10, 11, 20, .5); color: rgba(255, 255, 255, .66); font: 700 14px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; transition: background .2s, color .2s; }
+html.rv7 .soi .soi-ic.on { background: rgba(255, 79, 163, .24); color: #fff; }
+html.rv7 .soi .soi-ic.on::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 2px; margin-left: -8px; border-radius: 2px; background: var(--soi-pink); }
+html.rv7 .soi .soi-ic i { position: absolute; inset: 0; width: auto; height: auto; border-radius: 999px; background: none !important; pointer-events: none; }
+html.rv7 .soi .soi-ic i > svg { display: none; }
+html.rv7 .soi .soi-ic .rv7-lb { max-width: none; text-shadow: none; white-space: nowrap; }
+html.rv7 .soi .soi-ic .rv7-dot { top: 5px; right: 8px; width: 8px; height: 8px; box-shadow: none; background: var(--soi-pink); }
+html.rv7 .soi .soi-ic .rv7-ok { bottom: auto; top: 3px; right: 6px; width: 14px; height: 14px; font-size: 9px; box-shadow: none; background: var(--soi-blue); }
+
+/* 2 · one card surface */
+html.rv7 .soi .soi-tw, html.rv7 .soi .soi-tw.q { background: var(--soi-glass); border-radius: var(--soi-r); padding: var(--soi-p); margin: 0 0 10px; gap: 10px; position: relative; }
+html.rv7 .soi .lw { background: var(--soi-glass); border-radius: var(--soi-r); padding: var(--soi-p) 0 var(--soi-p); margin: 0; }
+html.rv7 .soi .lw-head, html.rv7 .soi .lw-bot { padding-left: var(--soi-p); padding-right: var(--soi-p); }
+html.rv7 .soi .soi-av { width: 36px; height: 36px; background: rgba(255, 255, 255, .12) center / cover no-repeat; font-size: 14px; }
+html.rv7 .soi .soi-av.ph svg { width: 20px; height: 20px; fill: rgba(255, 255, 255, .5); stroke: none; }
+html.rv7 .soi .soi-hd, html.rv7 .soi .soi-tw p, html.rv7 .soi .soi-hd b { text-shadow: none; }
+html.rv7 .soi .soi-media { margin: 4px 0 6px; }
+html.rv7 .soi .soi-tag { background: rgba(255, 79, 163, .2); color: #ffa6d2; }
+html.rv7 .soi .soi-tag.v { background: rgba(91, 108, 255, .26); color: #b6c0ff; }
+/* questions: no box inside the box; the top answer is an indented line with a thin accent */
+html.rv7 .soi .soi-reply { position: relative; margin: 8px 0 0; padding: 4px 0 4px 12px; border-radius: 0; background: none; gap: 8px; align-items: flex-start; font-size: 14px; min-height: 44px; box-sizing: border-box; align-content: center; }
+html.rv7 .soi .soi-reply::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; border-radius: 2px; background: rgba(255, 79, 163, .6); }
+html.rv7 .soi .soi-reply b { font-weight: 700; }
+html.rv7 .soi .soi-acts .on, html.rv7 .soi .soi-acts .lk.on { color: var(--soi-pink); }
+html.rv7 .soi .soi-acts .lk.on svg { fill: var(--soi-pink); stroke: var(--soi-pink); }
+html.rv7 .soi .soi-top { background: rgba(255, 79, 163, .2); color: #ffa6d2; }
+
+/* 3 · brand pink buttons */
+html.rv7 .soi .soi-pill { background: var(--soi-pink) !important; color: #fff; font-size: 14.5px; padding: 0 18px; }
+
+/* 4 · one calm composer line */
+html.rv7 .soi .soi-comp { background: var(--soi-glass); border-radius: 999px; padding: 4px 4px 4px 14px; margin: 0 0 12px; min-height: 52px; box-sizing: border-box; gap: 10px; }
+html.rv7 .soi .soi-comp .soi-av { width: 32px; height: 32px; margin-left: -6px; }
+html.rv7 .soi .soi-comp .soi-psw { width: 14px; height: 14px; box-shadow: none; flex: none; }
+html.rv7 .soi .soi-ph { color: rgba(255, 255, 255, .72); text-shadow: none; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 44px; }
+html.rv7 .soi .soi-ph.static { cursor: default; padding-right: 12px; }
+html.rv7 .soi .soi-wait { font-style: normal; font-size: 12px; font-weight: 700; color: #ffc2e1; white-space: nowrap; flex: none; }
+
+/* 6 · clutter: translate switch is a small icon; end-of-list is a faint centred line */
+html.rv7 .soi .soi-tw .at-tr.at-ic { position: absolute; top: 6px; right: 52px; width: 36px; height: 36px; margin: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: rgba(255, 255, 255, .42); min-height: 36px; }
+html.rv7 .soi .soi-tw .at-tr.at-ic svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .soi .soi-tw .at-tr.at-ic.on { color: var(--soi-pink); }
+html.rv7 .soi .soi-end { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: rgba(255, 255, 255, .38); text-shadow: none; padding: 14px 0 0; margin: 4px 0 0; }
+
+/* 5 + 7 · room for the Rings button and the M avatar; luck card one compact group */
+html.rv7 .soi .soi-pad { padding: 4px 16px calc(120px + env(safe-area-inset-bottom)); }
+html.rv7 .soi .lw { padding-bottom: var(--soi-p); margin-bottom: 0; }
+html.rv7 .soi .lw-head small { margin-bottom: 2px; }
+html.rv7 .soi .lw-stage { margin: -38px 0 -6px; }
+html.rv7 .soi .lw-hint { margin-top: 8px; }
+html.rv7 .soi .soi-week { margin-top: 18px; }
+/* brand colours only: week dots and the share pill leave the purple gradient */
+html.rv7 .soi .soi-dots i { background: rgba(255, 255, 255, .12); }
+html.rv7 .soi .soi-dots .done i { background: var(--soi-pink); }
+html.rv7 .soi .soi-dots .now i { box-shadow: inset 0 0 0 3px var(--soi-pink); }
+html.rv7 .soi .soi-seal.gold { background: var(--soi-pink); }
+html.rv7 .soi .soi-lkshare { background: var(--soi-blue); }
+html.rv7 .soi .soi-wkh span { color: #ff8cc4; }

@@ -44,7 +44,8 @@ export interface SoiProps {
 const BG: Record<string, string> = { luck: bgLuck, thread: bgThread, qs: bgQs };
 
 const Av: React.FC<{ a: { name: string; photo: string | null }; s?: number }> = ({ a, s }) => (
-  <span className="soi-av" style={{ ...(a.photo ? { backgroundImage: `url('${a.photo}')` } : {}), ...(s ? { width: s, height: s } : {}) }}>{a.photo ? '' : (a.name || '?').charAt(0).toUpperCase()}</span>
+  <span className={`soi-av${a.photo ? '' : ' ph'}`} style={{ ...(a.photo ? { backgroundImage: `url('${a.photo}')` } : {}), ...(s ? { width: s, height: s } : {}) }}>
+    {a.photo ? null : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" /><path d="M4.5 21c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5z" /></svg>}</span>
 );
 
 /** ⋯ on every post / question that is not mine: Report (spam · unsafe) and Block (Google Play UGC rule) */
@@ -64,7 +65,7 @@ function Post(p: { it: A.SoiItem; t: Rv7T; lang: string; onHeart: () => void; on
         <div className="soi-hd"><b>{it.author.me ? t('you') : it.author.name}</b>{it.top ? <span className="soi-top" aria-label="#1">#1</span> : null}
           {it.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : it.author.me ? <span className="soi-tag">{t('you')}</span> : null}<span>· {ago(it.created_at, Date.now(), p.lang)}</span>
           {it.author.me ? null : <More t={t} onClick={p.onMore} />}</div>
-        <AskText L={trL(t)} kind="s" id={it.id} text={it.body} as="p" toggle />
+        <AskText L={trL(t)} kind="s" id={it.id} text={it.body} as="p" toggle iconToggle />
         {it.photo ? <div className="soi-media" style={{ backgroundImage: `url('${it.photo}')` }} /> : null}
         <div className="soi-acts">
           <button type="button" className={`lk${it.liked ? ' on' : ''}`} aria-pressed={it.liked} aria-label="♥" onClick={p.onHeart}>{RI.heart}{it.hearts}</button>
@@ -85,13 +86,13 @@ function Question(p: { q: A.SoiQ; t: Rv7T; lang: string; member: boolean; onOpen
         <div className="soi-hd"><b>{q.author.me ? t('you') : q.author.name}</b>{q.author.visitor ? <span className="soi-tag v">{t('visitor')}</span> : null}
           <span>· {q.status === 'pending' ? t('pending') : ago(q.created_at, Date.now(), p.lang)}</span>
           {q.author.me ? null : <More t={t} onClick={p.onMore} />}</div>
-        <AskText L={trL(t)} kind="q" id={q.id} text={q.body} as="p" toggle />
+        <AskText L={trL(t)} kind="q" id={q.id} text={q.body} as="p" toggle iconToggle />
         <div className="soi-acts">
           <button type="button" aria-label={t('replyOpen')} onClick={p.onOpen}>{RI.rep}{q.answers}</button>
           {a && a.can_back !== false && !a.author.me ? <button type="button" className={a.backed ? 'on' : ''} aria-pressed={a.backed} aria-label="▲" onClick={p.onBack}>{RI.up}{a.backs}</button> : null}
           <button type="button" aria-label={t('share')} onClick={p.onShare}>{RI.share}</button>
         </div>
-        {a ? <button type="button" className="soi-reply" onClick={p.onOpen}><Av a={a.author} s={26} /><span><b>{a.author.name}</b> <AskText L={trL(t)} kind="a" id={a.id} text={a.body} className="soi-rt" /></span></button> : null}
+        {a ? <button type="button" className="soi-reply" onClick={p.onOpen}><Av a={a.author} s={22} /><span><b>{a.author.name}</b> <AskText L={trL(t)} kind="a" id={a.id} text={a.body} className="soi-rt" /></span></button> : null}
       </div>
     </article>
   );
@@ -295,13 +296,12 @@ export function V7Soi(p: SoiProps) {
     );
     if (s === 'thread') return (
       <div className="soi-pad">
-        {(luck && (member || luck.prompt_en || luck.colour)) || p.who === 'out' ? (
-          <div className="soi-pin"><span className="soi-psw" style={{ background: colourHex }} /><span><small>{dayLong(day, p.lang)} · {th ? colourWord : capWord(colourWord)}</small><b>{pinPrompt}</b></span>
-            {member && flipped ? <em>{ringsNode(posted || luck?.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1))}</em> : null}</div>
-        ) : null}
-        {member ? (
-          <div className="soi-comp"><Av a={{ name: p.myName, photo: p.myPhoto }} /><button type="button" className="soi-ph" onClick={() => openComposer('post')}>{t('whatColour', colourWord)}</button>
-            <button type="button" className="soi-pill" id="soiPostBtn" onClick={() => openComposer('post')}>{t('post')}</button></div>
+        {/* 8 Dec polish: ONE calm composer line (the old gradient prompt banner + composer row are merged): today's colour dot, the prompt, Post */}
+        {member || (luck && (luck.prompt_en || luck.colour)) || p.who === 'out' ? (
+          <div className="soi-comp" id="soiPin"><span className="soi-psw" style={{ background: colourHex }} aria-hidden="true" />
+            {member ? <button type="button" className="soi-ph" onClick={() => openComposer('post')}>{t('whatColour', colourWord)}</button> : <span className="soi-ph static">{pinPrompt}</span>}
+            {member && flipped ? <em className="soi-wait">{ringsNode(posted || luck?.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1))}</em> : null}
+            {member ? <button type="button" className="soi-pill" id="soiPostBtn" onClick={() => openComposer('post')}>{t('post')}</button> : null}</div>
         ) : null}
         {feed === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
           <Post key={it.id} it={it} t={t} lang={p.lang} onHeart={() => heart(it)} onRep={() => (p.who === 'out' ? needSignIn(() => undefined) : p.onComments(it.id))}
