@@ -1171,3 +1171,47 @@ html.rv7 .pt7-sface { display: block; width: 64px; height: 64px; margin: 0 auto 
 html.rv7 .pt7-sheet h3 { margin: 0 0 6px; }
 html.rv7 .pt7-sheet p { margin: 0 0 14px; opacity: .85; line-height: 1.4; }
 html.rv7 .pt7-nudge { width: 100%; }
+
+/* 8 Dec board v4: prize hero + one-tap collapsible rows + compact rank rows (dark black / blue / pink only, no new borders) */
+html.rv7 .hr7 { position: relative; display: flex; align-items: center; gap: 14px; margin: 6px 4px 2px; padding: 4px 4px 0; }
+html.rv7 .hr7-ring { flex: none; position: relative; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; }
+html.rv7 .hr7-ring i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #4d8dff, #ff7ac0, rgba(77, 141, 255, .15) 55%, #4d8dff); -webkit-mask: radial-gradient(circle, transparent 20px, #000 21px, #000 27px, transparent 28px); mask: radial-gradient(circle, transparent 20px, #000 21px, #000 27px, transparent 28px); animation: hr7spin 7s linear infinite; }
+html.rv7 .hr7-ring svg { position: relative; width: 26px; height: 26px; }
+@keyframes hr7spin { to { transform: rotate(360deg); } }
+html.rv7 .hr7-t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+html.rv7 .hr7-amt { font-size: 29px; line-height: 1.05; font-weight: 800; letter-spacing: -.3px; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px rgba(0, 0, 0, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .hr7-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html.rv7 .hr7-chips { display: flex; gap: 5px; min-width: 0; }
+html.rv7 .hr7-chips em { font-style: normal; font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 999px; background: rgba(226, 90, 168, .2); color: #ffb3da; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.rv7 .hr7-chips em.more { background: none; color: rgba(255, 255, 255, .6); padding-left: 2px; padding-right: 2px; }
+html.rv7 .hr7-left { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, .9); font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); white-space: nowrap; }
+html.rv7 .bv7-cd .bv7-live { background: #ff7ac0; }
+@media (prefers-reduced-motion: reduce) { html.rv7 .hr7-ring i { animation: none; } }
+/* collapsible row */
+html.rv7 .cv7 { margin: 4px 0; }
+html.rv7 .cv7-h { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 16px; border-radius: 16px; background: rgba(10, 11, 20, .42); cursor: pointer; -webkit-tap-highlight-color: transparent; color: #fff; }
+html.rv7 .cv7-h:focus-visible { outline: 2px solid #ff7ac0; outline-offset: 2px; }
+html.rv7 .cv7-l { flex: 1; min-width: 0; font: 700 15px Inter, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .cv7-m { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: rgba(255, 255, 255, .78); font-variant-numeric: tabular-nums; }
+html.rv7 .cv7-dots { display: inline-flex; gap: 4px; }
+html.rv7 .cv7-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+html.rv7 .cv7-dots i.on { background: #ff7ac0; }
+html.rv7 .cv7-chev { flex: none; width: 18px; height: 18px; fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+html.rv7 .cv7.open .cv7-chev { transform: rotate(90deg); }
+html.rv7 .cv7-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s ease, visibility 0s linear .28s; }
+html.rv7 .cv7.open .cv7-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .28s ease, visibility 0s; }
+html.rv7 .cv7-in { min-height: 0; overflow: hidden; }
+html.rv7 .cv7.open .cv7-in { padding-top: 2px; }
+@media (prefers-reduced-motion: reduce) { html.rv7 .cv7-body, html.rv7 .cv7-chev { transition: none; } }
+html.rv7 .cv7-fr .pt7 { margin: 0; padding-left: 4px; padding-right: 4px; background: none; }
+html.rv7 .cv7-fr .rb7-one-sub.pt7-rule { margin: 8px 6px 6px; font-size: 13px; text-align: left; }
+html.rv7 .cv7-how .rb7-how { background: none; padding: 4px 2px 0; }
+html.rv7 .cv7-how .rb7-how h4 { display: none; }
+/* compact rank rows (#4+) */
+html.rv7 .lb8-list .lb8-row { padding: 4px 10px; gap: 9px; margin: 2px 0; grid-template-columns: 24px 34px minmax(0, 1fr) 52px 74px; }
+html.rv7 .lb8-list.nochip .lb8-row { grid-template-columns: 24px 34px minmax(0, 1fr) 52px; }
+html.rv7 .lb8-list .lb8-av { width: 34px; height: 34px; font-size: 14px; }
+html.rv7 .lb8-list .lb8-nm b { font-size: 15px; }
+html.rv7 .lb8-list .lb8-pt { font-size: 15px; }
+html.rv7 .lb8-list .rb7-pill { padding: 2px 9px; font-size: 12.5px; }
+html.rv7 .rb7-pad { padding-bottom: 96px; }

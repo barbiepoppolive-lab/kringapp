@@ -78,6 +78,7 @@ export const RV7_ZH: Record<Rv7Key, string> = {
   ptH: '你的奖金门票', ptFriends: '本周好友', ptNote: '通过你的链接加入 + 人脸验证 + 每日任务完成 {0} 天', ptNeeds: '{0} 还需完成每日任务（{1}/{2} 天）', ptFriend: '一位好友', ptTick: '奖金已解锁', ptIn: '奖金已解锁 ✓ · 每多一位好友 = +{0} Rings（好友发帖再 +{1}）→ 排名更高', ptInvite: '邀请好友', ptRule: '每周奖金从 {0} 位活跃好友起', ptChip: '奖金 ✓',
   lbGapF1: '再有 1 位活跃好友即可解锁奖金', lbGapFn: '再有 {0} 位活跃好友即可解锁奖金', lbToPrize: '{0} 到 {1}', lbToRank: '{0} 到第 {1} 名',
   ptJoin: '邀请 {0} 位好友加入奖金赛 · 每多一位好友 +{1} Rings',
+  cvFriends: '你的好友', cvRest: '其他人 · 还有 {0} 位', cvHow: '如何获得 Ring', heroWeek: '本周共 {0}', heroDay: '今日共 {0}', heroLeft: '剩余 {0}', cvUnits: '天|小时|分|秒', cvMore: '+{0}',
   ptWaitT: '{0} 已加入 ✓', ptWaitS: '还差一步：完成一次每日任务（翻幸运卡 · 投票 · 给 3 条帖子点赞），就会算作你的好友。', ptNudge: '提醒 {0}', ptNudgeMsg: '{0}，打开 Kring 完成一次每日任务（幸运卡 · 投票 · 3 个爱心），你就算我的好友啦 💗 https://kringapp.com/app/',
 };
 
@@ -153,6 +154,7 @@ export const RV7_HI: Record<Rv7Key, string> = {
   ptH: 'आपका इनाम टिकट', ptFriends: 'इस हफ़्ते के दोस्त', ptNote: 'आपके लिंक से जुड़े + चेहरे की जाँच + {0} दिन रोज़ का सेट', ptNeeds: '{0} को रोज़ का सेट करना है ({1}/{2} दिन)', ptFriend: 'एक दोस्त', ptTick: 'इनाम खुला', ptIn: 'इनाम की रकम खुल गई ✓ · हर अतिरिक्त दोस्त = +{0} Rings (पोस्ट करने पर +{1}) → ऊपर चढ़ें', ptInvite: 'दोस्त को बुलाएँ', ptRule: 'साप्ताहिक इनाम की रकम {0} सक्रिय दोस्तों से शुरू', ptChip: 'इनाम ✓',
   lbGapF1: '1 और सक्रिय दोस्त से इनाम की रकम खुलेगी', lbGapFn: '{0} और सक्रिय दोस्तों से इनाम की रकम खुलेगी', lbToPrize: '{1} तक {0}', lbToRank: '#{1} तक {0}',
   ptJoin: 'इनाम की दौड़ में आने के लिए {0} दोस्तों को बुलाएँ · हर अतिरिक्त दोस्त +{1} Rings',
+  cvFriends: 'आपके दोस्त', cvRest: 'बाकी सब · {0} और', cvHow: 'Rings कैसे पाएँ', heroWeek: 'इस हफ़्ते {0}', heroDay: 'आज {0}', heroLeft: '{0} बाकी', cvUnits: ' दिन| घं| मि| से', cvMore: '+{0}',
   ptWaitT: '{0} जुड़ गए ✓', ptWaitS: 'बस एक कदम बाकी: एक बार Daily set पूरा करें (लकी कार्ड · वोट · 3 पोस्ट पर दिल)। फिर वे आपके दोस्त गिने जाएंगे।', ptNudge: '{0} को याद दिलाएँ', ptNudgeMsg: '{0}, Kring खोलो और एक बार Daily set पूरा करो (लकी कार्ड · वोट · 3 दिल), फिर तुम मेरे दोस्त गिने जाओगे 💗 https://kringapp.com/app/',
 };
 
@@ -228,6 +230,7 @@ export const RV7_JA: Record<Rv7Key, string> = {
   ptH: '賞金チケット', ptFriends: '今週の友だち', ptNote: 'あなたのリンクで参加 + 顔認証 + デイリーセット{0}日', ptNeeds: '{0}さんはデイリーセットが必要（{1}/{2}日）', ptFriend: '友だち', ptTick: '賞金解放', ptIn: '賞金が解放されました ✓ · 友だちが増えるたび +{0} Rings（投稿で +{1}）→ もっと上へ', ptInvite: '友だちを招待', ptRule: '週間賞金はアクティブな友だち{0}人から', ptChip: '賞金 ✓',
   lbGapF1: 'あと1人のアクティブな友だちで賞金が解放', lbGapFn: 'あと{0}人のアクティブな友だちで賞金が解放', lbToPrize: '{1}まで{0}', lbToRank: '{1}位まで{0}',
   ptJoin: '友だち{0}人を招待して賞金レースへ · 友だちが増えるたび +{1} Rings',
+  cvFriends: '友だち', cvRest: 'ほかのみんな · あと{0}人', cvHow: 'Ringの貯め方', heroWeek: '今週 {0}', heroDay: '今日 {0}', heroLeft: '残り {0}', cvUnits: '日|時間|分|秒', cvMore: '+{0}',
   ptWaitT: '{0}さんが参加 ✓', ptWaitS: 'あと一歩：デイリーセットを1回クリア（ラッキーカード · 投票 · 3件にハート）すると、あなたの友だちとしてカウントされます。', ptNudge: '{0}さんにひと声', ptNudgeMsg: '{0}さん、Kringを開いてデイリーセットを1回クリアしてね（ラッキーカード · 投票 · ハート3つ）。それで私の友だちとしてカウントされるよ 💗 https://kringapp.com/app/',
 };
 
@@ -303,5 +306,6 @@ export const RV7_KO: Record<Rv7Key, string> = {
   ptH: '상금 티켓', ptFriends: '이번 주 친구', ptNote: '내 링크로 가입 + 얼굴 확인 + 데일리 세트 {0}일', ptNeeds: '{0}님은 데일리 세트가 필요해요 ({1}/{2}일)', ptFriend: '친구', ptTick: '상금 열림', ptIn: '상금이 열렸어요 ✓ · 친구가 늘 때마다 +{0} Rings (게시하면 +{1}) → 더 높이', ptInvite: '친구 초대', ptRule: '주간 상금은 활동 친구 {0}명부터', ptChip: '상금 ✓',
   lbGapF1: '활동 친구 1명이면 상금이 열려요', lbGapFn: '활동 친구 {0}명이면 상금이 열려요', lbToPrize: '{1}까지 {0}', lbToRank: '{1}위까지 {0}',
   ptJoin: '친구 {0}명을 초대해 상금 레이스에 참가 · 친구가 늘 때마다 +{1} Rings',
+  cvFriends: '내 친구', cvRest: '나머지 · {0}명 더', cvHow: '링 얻는 방법', heroWeek: '이번 주 {0}', heroDay: '오늘 {0}', heroLeft: '{0} 남음', cvUnits: '일|시간|분|초', cvMore: '+{0}',
   ptWaitT: '{0}님 가입 ✓', ptWaitS: '한 단계 남았어요: 데일리 세트를 한 번 완료하면(행운 카드 · 투표 · 게시물 3개 하트) 내 친구로 집계돼요.', ptNudge: '{0}님 콕 찌르기', ptNudgeMsg: '{0}님, Kring 열고 데일리 세트 한 번만 완료해 줘요(행운 카드 · 투표 · 하트 3개). 그러면 내 친구로 집계돼요 💗 https://kringapp.com/app/',
 };
