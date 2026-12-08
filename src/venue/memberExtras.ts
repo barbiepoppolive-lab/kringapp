@@ -4,7 +4,8 @@
  */
 import { el, rpc, v5Client } from './shared';
 import { openSheet } from './adminSheet';
-import { whenBkk, hasThai } from './adminV3Logic';
+import { whenBkk, hasThai, ago } from './adminV3Logic';
+import { isChatSummary, chatLine } from './adminHomeLogic';
 
 export interface FacePhoto { id: string; status: string; at: string; reason: string | null; selfie_path: string }
 export interface ChatThread { thread: string; other: string; name: string; no: number | null; photo: string | null; kind: ThreadKind; last_at: string; n: number; last: string | null }
@@ -20,7 +21,7 @@ export const chunk = <T,>(a: T[], n: number): T[][] => { const o: T[][] = []; fo
 const FACE_STATUS: Record<string, string> = { approved: 'Passed', pending: 'Waiting for you', rejected: 'Refused' };
 
 /** short-lived (2 minutes) links: bucket kr8-verify can only be read by an admin session */
-async function sign(paths: string[]): Promise<Record<string, string>> {
+export async function sign(paths: string[]): Promise<Record<string, string>> {
   if (!paths.length) return {};
   const { data } = await (await v5Client()).storage.from('kr8-verify').createSignedUrls(paths, 120);
   return Object.fromEntries((data || []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
@@ -38,37 +39,58 @@ function lazyFold(title: string, id: string, fill: (box: HTMLElement) => Promise
   return d;
 }
 
+async function fillFaces(box: HTMLElement, uid: string, max = 6) {
+  const rows = (await rpc<FacePhoto[]>('kr8_admin_member_faces', { p_user: uid })).slice(0, max);
+  if (!rows.length) { box.replaceChildren(el('p', { class: 'a3-sub' }, 'No face-check photo is kept for this member (none taken, or removed after 30 days, or deleted by the member).')); return; }
+  const urls = await sign(rows.map((r) => r.selfie_path)).catch(() => ({} as Record<string, string>));
+  box.replaceChildren(el('p', { class: 'a3-sub' }, 'Photos open for 2 minutes. Each time you open them it is written to the admin view log.'),
+    el('div', { class: 'a3-faces' }, ...rows.map((r) => {
+      const u = urls[r.selfie_path];
+      const img = u ? el('img', { class: 'a3-face', src: u, alt: 'Face-check selfie', loading: 'lazy' }) : el('span', { class: 'a3-face none' }, 'Photo could not open');
+      const card = el('button', { type: 'button', class: 'a3-facecard', 'data-id': r.id }, img, el('b', {}, FACE_STATUS[r.status] || r.status), el('small', {}, whenBkk(r.at)));
+      card.onclick = () => openSheet({ kind: 'face', id: r.id, title: `Face check · ${FACE_STATUS[r.status] || r.status}`, why: `Selfie taken ${whenBkk(r.at)} (Bangkok time).${r.reason ? ` Reason: ${r.reason.split('\n').pop()}` : ''}`,
+        evidence: [u ? el('img', { class: 'a3-facebig', src: u, alt: 'Face-check selfie' }) : 'The link has expired. Close and open the section again.'] });
+      return card;
+    })));
+}
+/** older lazy section (kept for the old pages) */
 export function faceSection(uid: string): HTMLElement {
-  return lazyFold('Face-check photos', 'memberFaces', async (box) => {
-    const rows = await rpc<FacePhoto[]>('kr8_admin_member_faces', { p_user: uid });
-    if (!rows.length) { box.replaceChildren(el('p', { class: 'a3-sub' }, 'No face-check photo is kept for this member (none taken, or removed after 30 days, or deleted by the member).')); return; }
-    const urls = await sign(rows.map((r) => r.selfie_path)).catch(() => ({} as Record<string, string>));
-    box.replaceChildren(el('p', { class: 'a3-sub' }, 'Photos open for 2 minutes. Each time you open them it is written to the admin view log.'),
-      el('div', { class: 'a3-faces' }, ...rows.map((r) => {
-        const u = urls[r.selfie_path];
-        const img = u ? el('img', { class: 'a3-face', src: u, alt: 'Face-check selfie', loading: 'lazy' }) : el('span', { class: 'a3-face none' }, 'Photo could not open');
-        const card = el('button', { type: 'button', class: 'a3-facecard', 'data-id': r.id }, img, el('b', {}, FACE_STATUS[r.status] || r.status), el('small', {}, whenBkk(r.at)));
-        card.onclick = () => openSheet({ kind: 'face', id: r.id, title: `Face check · ${FACE_STATUS[r.status] || r.status}`, why: `Selfie taken ${whenBkk(r.at)} (Bangkok time).${r.reason ? ` Reason: ${r.reason.split('\n').pop()}` : ''}`,
-          evidence: [u ? el('img', { class: 'a3-facebig', src: u, alt: 'Face-check selfie' }) : 'The link has expired. Close and open the section again.'] });
-        return card;
-      })));
-  });
+  return lazyFold('Face-check photos', 'memberFaces', (box) => fillFaces(box, uid));
+}
+/** member page, near the top: the face-check selfies, loaded as soon as the page opens */
+export function faceTop(uid: string): HTMLElement {
+  const box = el('div', { class: 'a3-xbox', id: 'memberFacesBox' }, el('p', { class: 'a3-sub' }, 'Loading…'));
+  fillFaces(box, uid).catch(() => box.replaceChildren(el('p', { class: 'err' }, 'Could not load the face-check photos.')));
+  return el('section', { class: 'a3-sec h-top', id: 'memberFaces' }, el('h2', {}, 'Face-check selfie'), box);
 }
 
+function chatRows(uid: string, rows: ChatThread[]): HTMLElement[] {
+  return rows.map((t) => {
+    const av = t.photo ? el('img', { class: 'a3-mav sm', src: t.photo, alt: '' }) : el('span', { class: 'a3-mav sm none' }, (t.name || '?').slice(0, 1).toUpperCase());
+    const row = el('button', { type: 'button', class: 'a3-line a3-chat', 'data-thread': t.thread }, av,
+      el('span', { class: 'grow' }, el('b', {}, `${t.name}${t.no != null ? ` #${t.no}` : ''}`), el('small', {}, `${kindName(t.kind)} · ${t.n} message${t.n === 1 ? '' : 's'} · ${whenBkk(t.last_at)}`),
+        t.last ? el('small', { class: 'h-last' }, t.last) : null),
+      el('span', { class: `a3-chip ${t.kind === 'help' ? 'on' : t.kind === 'secret' ? 'off' : ''}` }, kindName(t.kind)));
+    row.onclick = () => threadSheet(uid, t);
+    return row;
+  });
+}
 export function chatSection(uid: string): HTMLElement {
   return lazyFold('Chat history', 'memberChats', async (box) => {
     const rows = await rpc<ChatThread[]>('kr8_admin_member_chats', { p_user: uid });
     if (!rows.length) { box.replaceChildren(el('p', { class: 'a3-sub' }, 'No chats.')); return; }
-    box.replaceChildren(el('p', { class: 'a3-sub' }, 'Tap a chat to read it. Each time you open one it is written to the admin view log.'),
-      ...rows.map((t) => {
-        const av = t.photo ? el('img', { class: 'a3-mav sm', src: t.photo, alt: '' }) : el('span', { class: 'a3-mav sm none' }, (t.name || '?').slice(0, 1).toUpperCase());
-        const row = el('button', { type: 'button', class: 'a3-line a3-chat', 'data-thread': t.thread }, av,
-          el('span', { class: 'grow' }, el('b', {}, `${t.name}${t.no != null ? ` #${t.no}` : ''}`), el('small', {}, `${kindName(t.kind)} · ${t.n} message${t.n === 1 ? '' : 's'} · ${whenBkk(t.last_at)}`)),
-          el('span', { class: `a3-chip ${t.kind === 'help' ? 'on' : t.kind === 'secret' ? 'off' : ''}` }, kindName(t.kind)));
-        row.onclick = () => threadSheet(uid, t);
-        return row;
-      }));
+    box.replaceChildren(el('p', { class: 'a3-sub' }, 'Tap a chat to read it. Each time you open one it is written to the admin view log.'), ...chatRows(uid, rows));
   });
+}
+/** member page, near the top: chat numbers (chats, messages in 7 days, last message) and the chat list, loaded as soon as the page opens */
+export function chatTop(uid: string): HTMLElement {
+  const box = el('div', { class: 'a3-xbox', id: 'memberChatsBox' }, el('p', { class: 'a3-sub' }, 'Loading…'));
+  const stat = el('p', { class: 'h-chatsum', id: 'chatSummary' }, '');
+  Promise.all([rpc<unknown>('kr8_admin_member_chat_summary', { p_user: uid }), rpc<ChatThread[]>('kr8_admin_member_chats', { p_user: uid })]).then(([sum, rows]) => {
+    if (isChatSummary(sum)) stat.textContent = chatLine(sum, (iso) => ago(iso));
+    box.replaceChildren(...(rows.length ? [el('p', { class: 'a3-sub' }, 'Tap a chat to read the whole conversation, English under Thai. Each time you open one it is written to the admin view log.'), ...chatRows(uid, rows)] : [el('p', { class: 'a3-sub' }, 'This member has no chats yet.')]));
+  }).catch(() => box.replaceChildren(el('p', { class: 'err' }, 'Could not load the chats.')));
+  return el('section', { class: 'a3-sec h-top', id: 'memberChats' }, el('h2', {}, 'Chats'), stat, box);
 }
 
 function threadSheet(uid: string, t: ChatThread) {

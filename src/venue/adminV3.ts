@@ -10,7 +10,9 @@
 import { el, rpc, v5Client } from './shared';
 import { v5VerifyCode } from '../v8/v5Live';
 import { signReelPaths } from '../v8/v5Reel';
-import { chatSection, faceSection } from './memberExtras';
+import { faceTop, chatTop } from './memberExtras';
+import { homeView } from './adminHome';
+import { faceState } from './adminHomeLogic';
 import { helpPanelLeave, helpPanelView } from './helpPanel';
 import { glossThai, hasThai, ago, errText, kindLabel, whenBkk } from './adminV3Logic';
 import { chart, boardChart, isSeries, type Series } from './adminV3Charts';
@@ -19,13 +21,14 @@ import './adminV2.css';
 import './adminV3.css';
 
 type Kid = Node | string | null | undefined | false;
-type Tab = 'review' | 'numbers' | 'members' | 'prizes' | 'robots' | 'tools';
+type Tab = 'home' | 'review' | 'numbers' | 'members' | 'prizes' | 'robots' | 'tools';
 
 const app = () => document.getElementById('app')!;
 const HIDE_NOTE = 'รีลนี้ถูกซ่อนจากฟีด\nThis Reel was hidden from the feed.';
 
 // ───────── icons ─────────
 const P: Record<string, string> = {
+  home: '<path d="M4 11.5L12 4l8 7.5V20H4z"/><path d="M10 20v-5h4v5"/>',
   review: '<rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M8 9h8M8 13h5"/>',
   prizes: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
   robots: '<rect x="5" y="8" width="14" height="11" rx="3.5"/><path d="M12 4v4M9 13.5h.01M15 13.5h.01M9.5 16.5h5"/>',
@@ -61,11 +64,11 @@ const failBox = (e: unknown, retry: () => void) => {
 
 // ───────── shell ─────────
 let reviewBadge = 0;
-let lastTab: Tab = 'review';
+let lastTab: Tab = 'home';
 function tabbar(active: Tab): HTMLElement {
   const item = (t: Tab, label: string) => el('a', { class: `a3-tab${active === t ? ' on' : ''}`, href: `#${t}`, id: `tab-${t}`, 'aria-current': active === t ? 'page' : undefined },
     ic(t), el('span', {}, label), t === 'review' ? el('em', { class: 'a3-badge', id: 'reviewBadge', hidden: reviewBadge <= 0 }, String(reviewBadge)) : null);
-  return el('nav', { class: 'a3-tabbar', 'aria-label': 'Admin' }, item('review', 'Review'), item('numbers', 'Numbers'), item('members', 'Members'), item('prizes', 'Prizes'), item('robots', 'Robots'), item('tools', 'All tools'));
+  return el('nav', { class: 'a3-tabbar', 'aria-label': 'Admin' }, item('home', 'Home'), item('review', 'Review'), item('members', 'People'), item('prizes', 'Prizes'), item('robots', 'Robots'), item('tools', 'All tools'));
 }
 function setBadge(n: number) {
   reviewBadge = n;
@@ -350,18 +353,18 @@ function paintNumbers(body: HTMLElement, d: Numbers, ser: Series | null, pending
 }
 
 // ───────────────────────────── MEMBERS ─────────────────────────────
-interface MRow { user_id: string; no: number | null; name: string | null; kind: string; verified: boolean; admin: boolean; who: string | null; area: string | null; joined_at: string; last_active_at: string | null }
-interface MList { counts: { total: number; real: number; ghost: number; team: number; test: number; admin: number; verified: number; unverified: number }; n: number; rows: MRow[] }
+interface MRow { user_id: string; no: number | null; name: string | null; photo?: string | null; kind: string; verified: boolean; admin: boolean; who: string | null; area: string | null; joined_at: string; last_active_at: string | null; face?: string | null; chats?: number; msgs7?: number }
+interface MList { counts: { total: number; real: number; ghost: number; team: number; test: number; admin?: number; verified?: number; unverified: number }; n: number; rows: MRow[] }
 const isMList = (x: unknown): x is MList => { const l = x as MList | null; return !!l && !!l.counts && Array.isArray(l.rows); };
 let mFilter: 'real' | 'unverified' | 'ghost' | 'all' = 'real'; let mQuery = '';
 
 async function membersView() {
   const sub = el('span', {}, 'Loading…');
-  const search = el('input', { type: 'search', id: 'memberSearch', placeholder: 'Search name, number or @instagram', autocomplete: 'off', value: mQuery, 'aria-label': 'Search members' });
+  const search = el('input', { type: 'search', id: 'memberSearch', placeholder: 'Search name, #number or @instagram', autocomplete: 'off', value: mQuery, 'aria-label': 'Search members' });
   const chips = el('div', { class: 'a3-chips', role: 'tablist' });
   const list = el('div', { class: 'a3-mlist', id: 'memberList' }, loading());
   const help = el('a', { class: 'a3-row help', href: '#help', id: 'helpRow' }, ic('help'), el('span', { class: 'grow' }, el('b', {}, 'Help chats'), el('small', {}, 'Members writing to Kring Team')), ic('chev'));
-  screen('members', head('Members', sub), el('label', { class: 'a3-search' }, ic('search'), search), chips, list, help);
+  screen('members', head('People', sub), el('label', { class: 'a3-search' }, ic('search'), search), chips, list, help);
   let offset = 0; let timer = 0; let counts: MList['counts'] | null = null;
   const drawChips = () => {
     const c = counts;
@@ -371,15 +374,19 @@ async function membersView() {
       b.onclick = () => { mFilter = k; void load(true); }; return b;
     }));
   };
-  const row = (r: MRow) => el('a', { class: 'a3-row', href: `#m/${r.user_id}`, 'data-no': String(r.no ?? '') },
-    el('span', { class: `a3-av k-${r.kind}` }, (r.name || '?').slice(0, 1).toUpperCase()),
-    el('span', { class: 'grow' }, el('b', {}, `#${r.no ?? '?'} ${r.name || 'Member'}`),
-      el('small', {}, [r.kind === 'real' ? (r.verified ? 'Verified' : 'Not verified') : r.kind === 'ghost' ? 'Hidden' : r.kind === 'team' ? 'Kring Team' : 'Test', r.admin ? 'admin' : '', r.area || '', r.last_active_at ? `seen ${ago(r.last_active_at)}` : 'never opened'].filter(Boolean).join(' · '))),
-    ic('chev'));
+  const row = (r: MRow) => {
+    const f = faceState(r.face);
+    return el('a', { class: 'a3-row a3-prow', href: `#m/${r.user_id}`, 'data-no': String(r.no ?? '') },
+      r.photo ? el('img', { class: `a3-av k-${r.kind} img`, src: r.photo, alt: '' }) : el('span', { class: `a3-av k-${r.kind}` }, (r.name || '?').slice(0, 1).toUpperCase()),
+      el('span', { class: 'grow' }, el('b', {}, `#${r.no ?? '?'} ${r.name || 'Member'}`),
+        el('small', {}, [r.kind === 'ghost' ? 'Hidden' : r.kind === 'team' ? 'Kring Team' : r.kind === 'test' ? 'Test' : '', r.admin ? 'admin' : '', r.area || '', r.last_active_at ? `seen ${ago(r.last_active_at)}` : 'never opened'].filter(Boolean).join(' · ')),
+        el('small', { class: 'a3-pstat' }, `${r.chats ?? 0} chat${r.chats === 1 ? '' : 's'} · ${r.msgs7 ?? 0} message${r.msgs7 === 1 ? '' : 's'} in 7 days`)),
+      el('span', { class: `a3-chip ${f.cls === 'on' ? 'on' : f.cls === 'off' ? 'off' : ''}` }, f.text));
+  };
   const load = async (reset: boolean) => {
     if (reset) { offset = 0; list.replaceChildren(loading()); }
     try {
-      const r = await rpc<unknown>('kr8_admin_members_list', { p_q: mQuery || null, p_limit: 30, p_offset: offset, p_kind: mFilter });
+      const r = await rpc<unknown>('kr8_admin_people', { p_q: mQuery || null, p_limit: 20, p_offset: offset, p_kind: mFilter });
       if (!isMList(r)) throw new Error('BAD_REPLY');
       counts = r.counts; drawChips();
       sub.textContent = `${r.counts.real} real members · ${r.counts.total} cards in all`;
@@ -466,7 +473,7 @@ function paintMember(body: HTMLElement, d: MemberDetail) {
   const claims = more(`Prize claims (${d.claims.length})`, d.claims.map((x) => el('div', { class: 'a3-line' }, el('span', { class: 'grow' }, `${x.brand} · ${x.amount}`), el('small', {}, `${x.status} · ${whenBkk(x.created_at)}`))));
   const links = more(`Linked accounts (${d.links.length})`, d.links.map((x) => el('a', { class: 'a3-line', href: `#m/${x.user_id}` }, el('span', { class: 'grow' }, `#${x.no ?? '?'} ${x.name || ''}`), el('small', {}, `${x.reason}${x.dismissed ? ' · dismissed' : ''}`))));
   const checks = more(`Face checks (${d.checks.length})`, d.checks.map((x) => el('div', { class: 'a3-line' }, el('span', { class: 'grow' }, x.status), el('small', {}, `${x.reason || ''} ${whenBkk(x.at)}`))));
-  body.replaceChildren(...[head0, el('div', { class: 'a3-two' }, helpBtn, hideBtn), facts, reels, ledger, claims, links, checks, faceSection(d.user_id), chatSection(d.user_id)].filter((x): x is HTMLElement => !!x));
+  body.replaceChildren(...[head0, el('div', { class: 'a3-two' }, helpBtn, hideBtn), faceTop(d.user_id), chatTop(d.user_id), facts, reels, ledger, claims, links, checks].filter((x): x is HTMLElement => !!x));
 }
 
 // ───────────────────────────── founder links: #hide/<post> (the one-tap Hide in the new-Reel ding) ─────────────────────────────
@@ -591,7 +598,7 @@ async function openTools(h: string) {
     if (!h || h === 'tools') history.replaceState(null, '', '#more');
     await toolsMod.mountTools();
     if (!document.getElementById('a3-newadmin')) {
-      const pill = el('a', { id: 'a3-newadmin', class: 'a3-newadmin', href: '#review' }, 'New admin');
+      const pill = el('a', { id: 'a3-newadmin', class: 'a3-newadmin', href: '#home' }, 'New admin');
       pill.onclick = (e) => { e.preventDefault(); leaveTools(); };
       document.body.append(pill);
     }
@@ -601,9 +608,13 @@ function leaveTools() {
   toolsMod?.unmountTools(); toolsOn = false;
   document.getElementById('a3-newadmin')?.remove();
   window.onhashchange = route;
-  if (location.hash !== '#review') location.hash = '#review'; else route();
+  if (location.hash !== '#home') location.hash = '#home'; else route();
 }
-const V3_ROUTES = new Set(['', 'review', 'prizes', 'robots', 'inbox', 'today', 'numbers', 'growth', 'members', 'people', 'm', 'help', 'hide']);
+const V3_ROUTES = new Set(['', 'home', 'review', 'prizes', 'robots', 'inbox', 'today', 'numbers', 'growth', 'members', 'people', 'm', 'help', 'hide']);
+
+const homeCtx = {
+  screen: (...kids: Kid[]) => screen('home', ...kids), head, loading, failBox, ago: (iso: string | null | undefined) => ago(iso), chevron: () => ic('chev'),
+};
 
 function route() {
   if (toolsOn) return;
@@ -620,6 +631,7 @@ function route() {
   if (a === 'prizes') return void prizesView(b);
   if (a === 'robots') return void robotsTabView();
   if (a === 'tools' || !V3_ROUTES.has(a)) return void openTools(a);   // #tools, and every old-admin link (#listings, #codes, #q/reels, #history …)
+  if (a === '' || a === 'home') return void homeView(homeCtx);   // the first screen
   return void reviewView();   // #review, #inbox, #today
 }
 
@@ -630,8 +642,9 @@ function onFocus() {
   if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
   if (!hiddenAt || Date.now() - hiddenAt < 20_000) return;
   hiddenAt = 0;
-  if (lastTab === 'review' && (location.hash === '' || /^#(review|inbox|today)?$/.test(location.hash))) { queue = null; void reviewView(); }
+  if (lastTab === 'review' && /^#(review|inbox|today)$/.test(location.hash)) { queue = null; void reviewView(); }
   else if (/^#numbers/.test(location.hash)) void numbersView();
+  else if (lastTab === 'home' && (location.hash === '' || location.hash === '#home')) void homeView(homeCtx);
 }
 
 async function boot() {
