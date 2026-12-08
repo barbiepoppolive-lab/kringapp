@@ -265,7 +265,7 @@ describe('round 25: This week headline from config, friends never framed as 4', 
     expect(rv7Tx('th')('bdWeekHead', '฿3,000', 8)).toBe('฿3,000 สัปดาห์นี้มีชื่อ 8 คน ชื่อคุณอยู่ในนั้นไหม?');
     for (const l of ['en', 'th', 'zh', 'hi', 'ja', 'ko'] as const) { expect(rv7Tx(l)('bdWeekHead', '฿3,000', 8)).not.toMatch(/4/); expect(rv7Tx(l)('bdEvery', 25)).toContain('+25'); expect(rv7Tx(l)('hcFriendA', 25)).toContain('+25'); }
     const b = readFileSync('src/v8/V7Board.tsx', 'utf8');
-    expect(b).toContain("t('bdWeekHead', baht(wp5.reduce((a, b) => a + b, 0)), wp5.length)");
+    expect(b).toContain('kind="week" prizes={wp5}');   // v4: the hero shows the whole pot from config (the one-line headline is gone)
     const r = readFileSync('src/v8/V7ReachBoard.tsx', 'utf8');
     expect(r).toContain('lb8-step');   // 8 Dec: stepped podium, no friend text on rows, no emoji
     expect(r).not.toContain('[0, 1, 2, 3].map');

@@ -78,6 +78,7 @@ export const RV7_EN = {
   ptH: 'Your prize ticket', ptFriends: 'Friends this week', ptNote: 'joined with your link + face check + Daily set {0} days', ptNeeds: '{0} needs Daily set ({1}/{2} days)', ptFriend: 'A friend', ptTick: 'prize unlocked', ptIn: 'Prize money unlocked ✓ · every extra friend = +{0} Rings (+{1} when they post) → climb higher', ptInvite: 'Invite a friend', ptRule: 'Weekly prize money starts at {0} active friends', ptChip: 'Prize ✓',
   lbGapF1: '1 more active friend unlocks prize money', lbGapFn: '{0} more active friends unlock prize money', lbToPrize: '{0} to {1}', lbToRank: '{0} to #{1}',
   ptJoin: 'Bring {0} friends to join the prize race · every extra friend +{1} Rings',
+  cvFriends: 'Your friends', cvRest: 'Everyone else · {0} more', cvHow: 'How to get Rings', heroWeek: '{0} this week', heroDay: '{0} today', heroLeft: '{0} left', cvUnits: 'd|h|m|s', cvMore: '+{0}',
 };
 export type Rv7Key = keyof typeof RV7_EN;
 // round 6: the other four app languages live in rv7I18n.ts (one language at a time; a missing key fails rv7Lang.test.ts)
@@ -156,6 +157,7 @@ export const RV7_TH: Record<Rv7Key, string> = {
   ptH: 'ตั๋วรางวัลของคุณ', ptFriends: 'เพื่อนสัปดาห์นี้', ptNote: 'สมัครผ่านลิงก์ของคุณ + ผ่านการตรวจใบหน้า + ทำภารกิจรายวันครบ {0} วันครับ', ptNeeds: '{0} ต้องทำภารกิจรายวัน ({1}/{2} วัน)ครับ', ptFriend: 'เพื่อน', ptTick: 'ปลดล็อกรางวัล', ptIn: 'ปลดล็อกเงินรางวัลแล้ว ✓ · เพื่อนเพิ่มทุกคน = +{0} ริง (+{1} เมื่อเขาโพสต์) ไต่อันดับสูงขึ้นครับ', ptInvite: 'ชวนเพื่อน', ptRule: 'เงินรางวัลรายสัปดาห์เริ่มที่เพื่อนที่ใช้งาน {0} คนครับ', ptChip: 'สิทธิ์รางวัล ✓',
   lbGapF1: 'เพื่อนที่ใช้งานอีก 1 คน ปลดล็อกเงินรางวัลครับ', lbGapFn: 'เพื่อนที่ใช้งานอีก {0} คน ปลดล็อกเงินรางวัลครับ', lbToPrize: '{0} ถึง {1}', lbToRank: '{0} ถึงอันดับ {1}',
   ptJoin: 'ชวนเพื่อน {0} คน เพื่อมีสิทธิ์รับรางวัล · เพื่อนเพิ่มทุกคน +{1} ริง',
+  cvFriends: 'เพื่อนของคุณ', cvRest: 'คนอื่น ๆ · อีก {0} คน', cvHow: 'วิธีได้ริง', heroWeek: '{0} สัปดาห์นี้', heroDay: '{0} วันนี้', heroLeft: 'เหลืออีก {0}', cvUnits: ' วัน| ชม.| นาที| วิ', cvMore: '+{0}',
 };
 export function rv7Tx(lang: string) {
   const d = lang === 'th' ? RV7_TH : lang === 'zh' ? RV7_ZH : lang === 'hi' ? RV7_HI : lang === 'ja' ? RV7_JA : lang === 'ko' ? RV7_KO : RV7_EN;

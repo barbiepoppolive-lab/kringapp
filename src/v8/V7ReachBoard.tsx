@@ -9,6 +9,7 @@ import { RingsMark } from './IconRail';
 import { rv7Tx } from './rv7Strings';
 import { ParrotPts } from './V7Earn';
 import type { V3Rules } from './revamp7';
+import { Collapse, howOpenDefault, restOpenDefault } from './V7Collapse';
 
 /** wr = their Rings this week (null when unknown) */
 export interface ReachRow { id: string; rank: number; name: string; photo: string | null; people: number; thb: number; rings: number; me: boolean; move?: number | null; isNew?: boolean; wr?: number | null; needs?: boolean; needText?: string | null;
@@ -46,7 +47,9 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   /** weekly board: the prize chip is solid once the member has the friend minimum */
   week?: boolean; nudge?: React.ReactNode; myFc?: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number };
   /** pinned "You" bar: the single most useful gap line; hideInvite = the prize ticket's own Invite button is on screen */
-  gapLine?: React.ReactNode; hideInvite?: boolean }) {
+  gapLine?: React.ReactNode; hideInvite?: boolean;
+  /** v4: the prize hero (above the podium), a collapsible slot under the podium (Your friends), the last rank that is always visible, and the row-memory scope */
+  hero?: React.ReactNode; afterPodium?: React.ReactNode; visibleTo?: number; scope?: string }) {
   const t = rv7Tx(props.lang);
   const { rows, paid } = props;
   const at = (r: number) => rows.find((x) => x.rank === r);
@@ -82,14 +85,15 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
       ); })}
     </div>
   );
+  const scope = props.scope || (props.week ? 'week' : 'day');
+  const vis = Math.max(3, props.visibleTo ?? paid);
+  const beyond = rows.filter((x) => x.rank > vis);
+  const mine = beyond.find((x) => x.me) || null;
+  const others = beyond.filter((x) => !x.me);
   const fewRows = !props.loading && rows.length < 3;
-  const howLast = (
+  const howLast = props.lastWin && props.lastWin.length ? (
     <>
-      <div className="rb7-how" id="bv7HowPts">
-        <h4>{t('bdHowPts')}</h4>
-        {props.rules ? <ParrotPts lang={props.lang} rules={props.rules} onShare={props.onShare} /> : null}
-      </div>
-      {props.lastWin && props.lastWin.length ? (
+      {(
         <div className="rb7-last" id="bv7LastWeek">
           <h4>{t('bdLastWeek')}</h4>
           <div className="rb7-lw">{props.lastWin.slice(0, 3).map((w, i) => (
@@ -99,24 +103,36 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
             </button>
           ))}</div>
         </div>
-      ) : null}
+      )}
     </>
-  );
+  ) : null;
+  const how = props.rules ? (
+    <Collapse id={`${scope}.how`} defaultOpen={howOpenDefault} label={t('cvHow')} cls="cv7-how">
+      <div className="rb7-how" id="bv7HowPts"><ParrotPts lang={props.lang} rules={props.rules} onShare={props.onShare} /></div>
+    </Collapse>
+  ) : null;
   return (
     <div className="rb7 lb8" id="bv7Board">
       {props.loading ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : (
         <>
+          {props.hero}
           {podium}
-          {fewRows ? <div className="rb7-empty" id="bv7EmptyBoard">{howLast}</div> : (
+          {props.afterPodium}
+          {fewRows ? <>{howLast ? <div className="rb7-empty" id="bv7EmptyBoard">{howLast}</div> : null}</> : (
             <>
               <div className={`lb8-list${rows.some((x) => x.rank > 3 && x.thb > 0) ? '' : ' nochip'}`}>
-                {rows.filter((x) => x.rank > 3 && x.rank <= paid).map(row)}
-                <div className="rb7-line lb8-line" id="bv7PrizeLine"><span>{props.lineLabel}</span></div>
-                {rows.filter((x) => x.rank > Math.max(3, paid)).map(row)}
+                {rows.filter((x) => x.rank > 3 && x.rank <= vis).map(row)}
+                {mine ? row(mine) : null}
               </div>
-              {props.fillUnder ? <div className="rb7-empty rb7-under">{howLast}</div> : null}
+              {others.length ? (
+                <Collapse id={`${scope}.rest`} defaultOpen={restOpenDefault} label={t('cvRest', others.length)}>
+                  <div className={`lb8-list${rows.some((x) => x.rank > 3 && x.thb > 0) ? '' : ' nochip'}`}>{others.map(row)}</div>
+                </Collapse>
+              ) : null}
+              {props.fillUnder && howLast ? <div className="rb7-empty rb7-under">{howLast}</div> : null}
             </>
           )}
+          {how}
         </>
       )}
       <div className="lb8-pin" id="bv7Pin">
