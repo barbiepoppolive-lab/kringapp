@@ -25,6 +25,9 @@ export interface V8FeedItem {
   /** Reels (0024): signed video + poster links; reelPending = only the author sees it until approved */
   video?: string;
   poster?: string;
+  /** storage paths of the Reel (the Reels viewer signs them itself); used by the People strip */
+  vPath?: string;
+  pPath?: string;
   reelPending?: boolean;
   /** Reel social (0026): likes for everyone; views only for the Kring Local who posted it; ig = Instagram handle; place = tagged partner venue + its deal */
   likes?: number;

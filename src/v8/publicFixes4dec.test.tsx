@@ -31,7 +31,9 @@ describe('bug 2: the plain-HTML landing', () => {
     expect(html).toContain('Win up to ฿1,200 a week + ฿60 a day · free');
     expect(html).toContain('รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี');
     expect(html).not.toMatch(/joined|votes today|เข้าร่วมแล้ว \d|Bangkok twin|แฝดกรุงเทพ/);
-    expect(html).toContain('Find your Kring twin'); expect(html).toContain('หาแฝดกริ๊งของคุณ');
+    // 8 Dec revamp: one promise + the prize + one small consent line (no vote pitch)
+    expect(html).toContain('Make friends in Bangkok. Win prizes every week.'); expect(html).toContain('เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกสัปดาห์ครับ');
+    expect(html).toContain('id="ksFine"'); expect(html).not.toMatch(/ลุ้น|แต้ม/);
   });
   it('a tap on the plain landing is handed over once', () => {
     const el = document.createElement('div'); el.id = 'kr-shell'; document.body.appendChild(el);

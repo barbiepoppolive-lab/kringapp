@@ -133,8 +133,8 @@ import { askDraftRead } from './waves/askDraft';
 import { winEmit, ringsGained, rankImproved } from './waves/winShare';
 import { GenderAskSheet, genderSkipped, onbSignupTab } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
-import { inviterShort, InviteWelcome, InviteBar, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
-import { loadHostLanding, loadMeetFaces } from './hostLanding';
+import { inviterShort, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
+import { loadHostLanding } from './hostLanding';
 import { shellUp, shellDone, takeShellTap } from './landingShell';
 import { retryImagesNow } from './imgRetry';
 import { DuoActivityRows, DuoCard } from './DuoCard';
@@ -283,7 +283,10 @@ import { VisitorMe } from './VisitorMe';
 import { tasksSet } from './V5Tasks';
 import { taskVote } from './v5Tasks';
 import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
-import { JoinPrompt, useJoinGo, cameFromSharedReel, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
+import { JoinPrompt, useJoinGo, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
+import { VisitorLanding } from './VisitorLanding';
+import { BestReelsStrip } from './BestReels';
+import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickBestReels, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
 import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as r10Err, extraStore, openHtw, poStore, r10Tx, reelOpeners, type R10Reel } from './ret10';
@@ -1334,6 +1337,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const sheetRef = useRef<SheetId>(null);
   // join prompt (shared-Reel visitors): set further down, called by the sign-in gate on the first like / follow
   const jpShowRef = useRef<(why: string) => boolean>(() => false);
+  const gateWhyRef = useRef<GateWhy>('tap');   // 8 Dec: which action the visitor reached for (set just before requireSignInForAction)
+  const gateWhy = (w: GateWhy) => { gateWhyRef.current = w; };
+  const gateAtRef = useRef(0);   // when the visitor gate last opened (it never opens twice in a row)
   // 17 Nov admin view (?admin=1, adminView.ts): an admin sign-in sees every tab, read-only. Sheets that would make a card,
   // post, say hi, claim or log something never open while it is on (one toast instead).
   const adminWantedRef = useRef<boolean>(adminViewWanted());
@@ -2245,7 +2251,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       action();
     } else {
       pendingActionRef.current = action;
-      if (!v5Uid && jpShowRef.current('tap')) return;   // a visitor from a shared Reel: the compact join prompt first (once per visit)
+      const why = gateWhyRef.current; gateWhyRef.current = 'tap';
+      if (!v5Uid) {
+        // 8 Dec: a visitor meets ONE gate, at the moment of intent. Never twice in a row; the compact sheet first, the full sign-in after it was closed.
+        if (Date.now() - gateAtRef.current < GATE_GAP_MS) return;
+        gateAtRef.current = Date.now();
+        setIvMode((m) => (m === 'card' ? 'bar' : m));   // the landing panel makes way for the gate
+        visitorLog(v5LogClient, 'intent_gate_shown', why, true);
+        if (jpShowRef.current(why)) return;
+      }
       setSignInNotice('');
       setSheet(live && v5Uid && !v5Card ? 'v5card' : 'signin');
     }
@@ -2646,6 +2660,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       const target = hiTarget;
       const body = hiMessage.trim();
       if (!signedIn) void saveSignInDraft({ kind: 'hi', hi: { ...target, message: hiMessage } });   // N
+      gateWhy('hello');
       requireSignInForAction(() =>
         void v5Once('hello', async () => {
           if (!target.id || target.id === v5LastUid.current) {
@@ -2895,6 +2910,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       });
       return;
     }
+    gateWhy('like');
     requireSignInForAction(() =>
       void v5Once('like-' + id, async () => {
         const cur = feedItemsRef.current.find((f) => f.id === id) || p;
@@ -3733,6 +3749,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     const t = setInterval(load, 10 * 60_000);
     return () => { dead = true; clearInterval(t); };
   }, [live, signedIn, adminView]);
+  // 8 Dec (founder): "Best Reels this week" on People: this week's real Reels, one per member, likes + recency (the feed behind it already leaves out hidden, pending, held and ghosted members)
+  const bestReels = useMemo(() => pickBestReels(feedItems as V5FeedItem[]), [feedItems]);
+  const openBestReel = (i: number) => {
+    const rs = bestReels.filter((f) => f.vPath && f.pPath);
+    if (i < 0 || i >= rs.length) return;
+    v5LogClient('best_reels', 'open');
+    goOpenPlayer(rs.map((f) => ({ id: f.id, video_path: f.vPath as string, poster_path: f.pPath as string, body: f.cap || null, status: 'approved', likes: f.likes || 0, liked: !!f.liked, saved: !!f.saved,
+      mine: !!f.mine, author: { id: f.authorId || '', name: f.name || '', photo: realFace(f) || null } })), i, { title: L('Best Reels this week') });
+  };
   const openNewFaceReel = (i: number) => {
     const reels = newFaces.filter((f) => f.k === 'reel' && f.video_path && f.poster_path);
     if (i < 0 || !reels.length) return;
@@ -3749,6 +3774,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const pickVote = (card: VoteCard, answer: string) => {
     if (voteDone[card.id] || voteBusy[card.id]) return;
     if (adminViewRef.current) { adminNoRef.current(); return; }
+    gateWhy('vote');
     requireSignInForAction(() => {
       setVoteBusy((b) => ({ ...b, [card.id]: answer }));
       try { navigator.vibrate?.(12); } catch { /* no haptics */ }
@@ -3812,6 +3838,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (adminViewRef.current) { adminNoRef.current(); done(null); return; }
     if (goIsMine(id)) { showToast(L('That’s your own Reel.')); done(null); return; }
     let ran = false;
+    gateWhy('like');
     requireSignInForAction(() => {
       ran = true;
       v5ToggleLike(id).then((r) => { patchFeed(id, { liked: r.liked, likes: r.likes }); rememberLike(id, r.liked, r.likes); done(r); if (r.liked) unvLiked(); }).catch((e) => { showToast(v5Msg(e)); done(null); });
@@ -4194,6 +4221,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setSheet('persondetail');
   };
   const toggleFollow = async (id: string, on: boolean): Promise<boolean> => {
+    gateWhy('follow');
     let result = on;
     await new Promise<void>((done) =>
       requireSignInForAction(() =>
@@ -4294,9 +4322,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   }, [meOffline, live]);   // eslint-disable-line react-hooks/exhaustive-deps
   // ── join prompt (25 Nov, test build): a signed-out visitor who opened a shared Reel sees one compact LINE / Google sheet after
   // ~3 s of watching, or on the first like / follow / swipe. Never blocks the Reel, ✕ closes it, at most once per visit. ──
-  const jpCameRef = useRef<boolean>(cameFromSharedReel());
+  const [ivMode, setIvMode] = useState<'card' | 'bar' | null>(null);
   const [jpWhy, setJpWhy] = useState<string | null>(null);
-  const jpOk = live && v5AuthReady && !signedIn && !v5Uid && jpCameRef.current && !adminWantedRef.current;
+  const jpOk = live && v5AuthReady && !signedIn && !v5Uid && !adminWantedRef.current && !mirrorActive();   // 8 Dec: every visitor, not only a shared Reel
   jpShowRef.current = (why: string) => {
     if (!jpOk || joinPromptSeen()) return false;
     markJoinPromptSeen();
@@ -4304,13 +4332,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return true;
   };
   useEffect(() => {
-    if (!jpOk || joinPromptSeen() || tab !== 'feed' || feedMode !== 'reels' || !feedItems.length || sheet) return undefined;
-    const t = setTimeout(() => { if (!sheetRef.current) jpShowRef.current('watch'); }, 3000);
+    if (!jpOk || joinPromptSeen() || tab !== 'feed' || feedMode !== 'reels' || !feedItems.length || sheet || ivMode === 'card') return undefined;
+    const t = setTimeout(() => { if (!sheetRef.current && Date.now() - gateAtRef.current > GATE_GAP_MS) { gateAtRef.current = Date.now(); visitorLog(v5LogClient, 'intent_gate_shown', 'time', true); jpShowRef.current('time'); } }, AUTO_GATE_MS);
     // a swipe counts only after the visitor's own touch / wheel (the ?reel= link scrolls the feed to the shared Reel by itself)
     const el = feedScrollRef.current;
     let start: number | null = null;
     const down = () => { if (el && start === null) start = el.scrollTop; };
-    const onScroll = () => { if (el && start !== null && Math.abs(el.scrollTop - start) > el.clientHeight * 0.5 && !sheetRef.current) jpShowRef.current('swipe'); };
+    // 8 Dec: after the visitor's own swipe past 2 Reels (the ?reel= link scrolls the feed to the shared Reel by itself)
+    const onScroll = () => { if (el && start !== null && Math.abs(el.scrollTop - start) > el.clientHeight * (AUTO_GATE_REELS - 0.5) && !sheetRef.current && Date.now() - gateAtRef.current > GATE_GAP_MS) { gateAtRef.current = Date.now(); visitorLog(v5LogClient, 'intent_gate_shown', 'reels', true); jpShowRef.current('reels'); } };
     el?.addEventListener('touchstart', down, { passive: true });
     el?.addEventListener('pointerdown', down, { passive: true });
     el?.addEventListener('wheel', down, { passive: true });
@@ -4320,19 +4349,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       el?.removeEventListener('touchstart', down); el?.removeEventListener('pointerdown', down);
       el?.removeEventListener('wheel', down); el?.removeEventListener('scroll', onScroll);
     };
-  }, [jpOk, tab, feedMode, feedItems.length > 0, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [jpOk, tab, feedMode, feedItems.length > 0, sheet, ivMode]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (signedIn) { setJpWhy(null); joinPromptCameBack(); funnelSignedIn(v5LogClient); } }, [signedIn]);
   // ── invite welcome (27 Nov, founder): a signed-out visitor on a member's invite link (?ref=) gets the inviter's invitation card once
   // per invite, then a quiet LINE bar while browsing. Only when the inviter is a verified, visible adult (kr8_ref_card); else nothing new. ──
   const duoDemo = (() => { try { return !/(^|\.)kringapp\.com$/.test(location.hostname) && new URLSearchParams(location.search).get('kd') === 'duo'; } catch { return false; } })();   // test site only
   const ivCodeRef = useRef<string>(cameFromInvite());
   const [ivInviter, setIvInviter] = useState<Inviter | null>(null);
-  const [ivMode, setIvMode] = useState<'card' | 'bar' | null>(null);
   const [ivHost, setIvHost] = useState<HostBg | null>(null);
-  const [ivMeet, setIvMeet] = useState<{ photo: string; online: boolean }[] | null>(null);   // null = still loading (4 Dec, audit bug 22)
   /** 4 Dec (audit bug 2): known that no landing card opens this visit (no host this week, an unknown invite code, …) */
   const [ivNone, setIvNone] = useState(false);
-  useEffect(() => { if (ivMode === 'card' && !signedIn) void loadMeetFaces().then(setIvMeet); }, [ivMode, signedIn]);   // 3 Dec: a visitor with no ?ref= gets a host of the week (or the poster of the Reel they opened)
   useEffect(() => {
     const code = ivCodeRef.current;
     const sp = new URLSearchParams(location.search);
@@ -4377,6 +4403,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     shellDone();
     if (t && t !== 'peek' && live && !signedIn && !v5Uid && !sheetRef.current) { setSignInNotice(''); setSignInEmail(t === 'email'); setSheet('signin'); }
   }, [live, signedIn, v5Uid, ivMode, ivNone, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // 8 Dec: reaching for another tab while the landing panel is up counts as a peek (the panel is for the Feed only)
+  useEffect(() => { if (ivMode === 'card' && tab !== 'feed') { visitorLog(v5LogClient, 'peek', 'tab', true); setIvMode('bar'); } }, [tab, ivMode]);
   // onboarding v2: someone to greet after the card (the landing showed an inviter or this week's host)
   useEffect(() => { if (ivInviter) { try { localStorage.setItem('kr8_greet', '1'); } catch { /* private */ } } }, [ivInviter]);
   useEffect(() => { if (live && signedIn && v5Card?.verified && peekHello()) void flushHello(true); }, [live, signedIn, v5Card?.verified]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -4825,6 +4853,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     v5LogClient('reel_open', 'feed');
   };
   const handlePublishPost = () => {
+    gateWhy('post');
     if (live) {
       if (!signedIn) void saveSignInDraft({ kind: 'reel', caption: postCaption, places: postPlaces, area: postArea, here: postHereNow }, reelInfo?.file);   // N
       requireSignInForAction(() =>
@@ -5666,20 +5695,21 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onAsk={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }}
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
-          {ivMode && ivInviter && !signedIn && !sheet && (ivMode === 'card' ? (
-            <InviteWelcome lang={lang} inviter={ivInviter} host={ivHost} meet={ivMeet || []} meetLoading={ivMeet === null} isHost={!!ivHost} tot={totPub} onTotPick={totPick} totPicked={twinJoin}
-              peek={feedItems.filter((f) => f.poster && !f.reelPending).map((f) => f.poster as string).filter((u, i, a) => a.indexOf(u) === i).slice(0, 5)} onTravel={() => setTravJoin(true)} onEscape={() => openEscape('signin')} faces={(ivInviter.friends || []).map((f) => f.photo as string)} onLook={() => setIvMode('bar')}
+          {/* 8 Dec (conversion revamp): ONE promise panel over the real Reels feed (the dock stays free); "peek" just closes it. No green bar over the content any more. */}
+          {ivMode === 'card' && ivInviter && !signedIn && !sheet && tab === 'feed' ? (
+            <VisitorLanding lang={lang} inviterName={ivHost ? undefined : ivInviter.name}
+              proof={(() => { const f = feedItems.find((x) => (x as V5FeedItem).v5Kind === 'reel' && !x.reelPending && x.at && x.name); return f ? { name: f.name || '', photo: realFace(f) || null, at: f.at } : null; })()}
+              onPeek={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
-          ) : tab === 'feed' ? (v5Uid ? (
+          ) : null}
+          {ivMode === 'bar' && v5Uid && !signedIn && tab === 'feed' && !sheet ? (
             /* 5 Dec (Thai onboarding test): signed in but the card isn't finished → finish it, never "Join free" again */
             <div className="iwb" id="finishBar" lang={lang === 'th' ? 'th' : 'en'} onClick={(e) => e.stopPropagation()}>
               <button type="button" className="iw-line" id="finishBarGo" onClick={() => setSheet('v5card')}>{lang === 'th' ? 'ทำการ์ดต่อ · อีกขั้นเดียว' : 'Finish your card · one step left'}</button>
             </div>
-          ) : (
-            <InviteBar lang={lang} inviter={ivInviter} onFallback={() => { setSignInNotice(''); setSheet('signin'); }} />
-          )) : null)}
-          {jpWhy && !ivMode && !signedIn && tab === 'feed' && feedMode === 'reels' && !sheet && (
+          ) : null}
+          {jpWhy && ivMode !== 'card' && !signedIn && tab === 'feed' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}
           {nfOn && tab === 'feed' && feedMode === 'reels' ? (
@@ -6151,6 +6181,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </div>
             )}
           </div>
+          {/* 8 Dec (founder): our best member Reels this week, on top of People (the cards below are unchanged) */}
+          {live && !unvRef.current ? <BestReelsStrip lang={lang} items={bestReels} onOpen={openBestReel} /> : null}
 
           {/* 30 Nov (founder): members who are not face-checked see the full list too; Say hi / chat still ask for the face check */}
           {peopleLoading || (pplWaiting && filteredPeople.length === 0) ? (
@@ -9038,7 +9070,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <CommentsSheet L={L} Lf={Lf} postId={commentsPost} readOnly={adminView || mirrorActive()} onClose={() => setSheet(null)} toast={showToast}
             onCount={(id, n, off) => setCommentInfo((prev) => ({ ...prev, [id]: { n, off } }))}
             onVerify={() => { setSheet(null); setFaceIntro('chat'); }}
-            onSignIn={() => requireSignInForAction(() => openComments(commentsPost))}
+            onSignIn={() => { gateWhy('comment'); requireSignInForAction(() => openComments(commentsPost)); }}
             onCard={() => setSheet('v5card')}
             onPerson={(id) => void openProfile(id)} />
         )}
