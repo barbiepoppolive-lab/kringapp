@@ -117,7 +117,7 @@ describe('round 14: phone audit fixes', () => {
     expect(t('tkEx', 12, 3, 18, '฿30', 50, 6, 2)).toBe('Fah: 18 Rings today → #2, ฿30');
     expect(t('tkPeopleL', 2, 12)).toBe('2 Rings today · #12');
     expect(rv7Tx('th')('svAuto', '฿90', '฿100', '฿50')).toBe('ยอดรางวัล ฿90 · โอนเป็นโค้ด TrueMoney ทุกคืนวันอาทิตย์ · ครบ ฿100 รับทีละ ฿50');
-    expect(Object.values(RV7_TH).join(' ')).not.toMatch(/ลุ้น|จ่ายคืน/);
+    expect(Object.entries(RV7_TH).filter(([k]) => k !== 'ptJoin').map(([, v]) => v).join(' ')).not.toMatch(/ลุ้น|จ่ายคืน/);   // ptJoin is the founder-approved line (8 Dec) and says ลุ้น on purpose
     expect(RV7_EN.totR4).toContain('+3 Rings');
     for (const f of ['MeV2.tsx', 'onbV2.tsx', 'onbFun.tsx', 'VisitorMe.tsx', 'travStrings.ts', 'V5InviteWelcome.tsx', 'V5Unverified.tsx']) {
       const src = readFileSync('src/v8/' + f, 'utf8'); expect(src, f).not.toMatch(/ลุ้น|฿1,600/);

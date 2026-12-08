@@ -148,7 +148,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     return <>{lead}<small className="rb7-ysub">{t('bdNudge', mine, friendR, to)}</small></>;
   };
   /** pinned "You" bar: ONE most useful gap line */
-  const gapOf = (all: { rank: number; score: number; me: boolean }[], myRank: number | null, mine: number, week: boolean, stayed: number): React.ReactNode => {
+  const gapOf = (all: { rank: number; score: number; me: boolean }[], myRank: number | null, mine: number, week: boolean): React.ReactNode => {
     if (myRank == null) return null;
     const prizeAt = (r: number) => (week ? wp5[r - 1] || 0 : rules.race.top_thb[r - 1] || 0);
     if (myRank === 1) return t(week ? 'bdHoldW' : 'bdHold', left(week ? wEnd : dEnd));
@@ -176,7 +176,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           wr: r.me ? myRings.have : wrOf[r.member.id] ?? null, fc: fcOf(r.member.id) }; });   // round 23: people = Rings today
       const me = rr.find((x) => x.me) || (race?.me && race.me.rank ? { id: props.myId || 'me', rank: race.me.rank, name: props.myName, photo: props.myPhoto, people: race.me.points, thb: 0, rings: 0, me: true } : null);
       const dn = nudge(rr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? race?.me?.points ?? 0, false, true, 0);
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} fillUnder={rr.length < 6} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} nudge={dn} myFc={myFc} gapLine={gapOf(rr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? race?.me?.points ?? 0, false, 0)}
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} fillUnder={rr.length < 6} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} nudge={dn} myFc={myFc} gapLine={gapOf(rr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? race?.me?.points ?? 0, false)}
         emptyText={t('bdEmpty')} onShare={share5} loading={race === undefined} myRings={myRings} need={tkNeed}
         seatThb={rules.race.top_thb} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
@@ -191,7 +191,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       const ticket = props.ghost || !props.myId ? null : (
         <PrizeTicket lang={lang} minF={minF}
           friends={gateFr ? gateFr.friends : null} activeN={myF} pendingN={gate?.friends_pending ?? 0} onInvite={share5} />);
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptJoin', minF, rules.rv5.friend || 25)}</p>{ticket}<ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc} hideInvite={tkVis} gapLine={gapOf(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed)}
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptJoin', minF, rules.rv5.friend || 25)}</p>{ticket}<ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc} hideInvite={tkVis} gapLine={gapOf(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true)}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}
         seatThb={wp5} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
