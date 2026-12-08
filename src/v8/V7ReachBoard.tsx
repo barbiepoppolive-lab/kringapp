@@ -18,7 +18,6 @@ export interface ReachRow { id: string; rank: number; name: string; photo: strin
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 const Lock = () => <svg className="rb7-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>;
-const Person = () => <svg className="lb8-pp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M5 20c0-4 3.1-6.4 7-6.4s7 2.4 7 6.4z" /></svg>;
 const Sil = () => <svg className="rb7-sil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7" /><path d="M7 36c1.5-7.5 6.8-11 13-11s11.5 3.5 13 11z" /></svg>;
 
 /** count-up on open, 450 ms ease-out; none when the browser asks for reduced motion (or has no matchMedia, e.g. tests) */
@@ -47,7 +46,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   /** weekly board: the prize chip is solid once the member has the friend minimum */
   week?: boolean; nudge?: React.ReactNode; myFc?: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number };
   /** pinned "You" bar: the single most useful gap line; hideInvite = the prize ticket's own Invite button is on screen */
-  gapLine?: string | null; hideInvite?: boolean }) {
+  gapLine?: React.ReactNode; hideInvite?: boolean }) {
   const t = rv7Tx(props.lang);
   const { rows, paid } = props;
   const at = (r: number) => rows.find((x) => x.rank === r);
@@ -56,14 +55,12 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   const qual = (x: ReachRow) => !props.week || (x.fc ? x.fc.stayed >= minF : !x.needs);
   const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);
   const pill = (x: ReachRow, cls: string) => (x.thb > 0 ? <em className={`${cls} rb7-pill ${qual(x) ? 'fill' : 'out'}`}>{props.week && !qual(x) ? <Lock /> : null}<Num n={x.thb} baht /></em> : null);
-  /** tiny friend progress, only on prize ranks still under the minimum */
-  const fr = (x: ReachRow) => (props.week && x.rank <= paid && x.fc && x.fc.stayed < minF ? <span className="lb8-fr" aria-label={`${x.fc.stayed}/${minF}`}><Person />{x.fc.stayed}/{minF}</span> : null);
   const row = (x: ReachRow) => (
     <div key={x.id} className={`lb8-row${x.me ? ' me' : ''}${x.rank > paid ? ' plain' : ''}`} data-rank={x.rank}>
       <span className="lb8-n">{x.rank}</span>
       <button type="button" className="lb8-av" onClick={() => props.onPerson(x.id)} aria-label={x.name}
         style={x.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()}</button>
-      <span className="lb8-nm"><b>{x.me ? t('you') : x.name}</b>{x.move && x.move > 0 ? <i className="lb8-up">▲{x.move}</i> : null}{fr(x)}</span>
+      <span className="lb8-nm"><b>{x.me ? t('you') : x.name}</b></span>
       <Pts n={x.people} cls="lb8-pt" />
       <span className="lb8-chip">{prizeOf(x) ? pill(x, 'thb') : null}</span>
     </div>
@@ -73,13 +70,14 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
     <div className="lb8-pod" id="bv7Podium">
       {[2, 1, 3].map((r) => { const x = at(r); const thb = x ? x.thb : (props.seatThb || [])[r - 1] || 0; return (
         <div key={r} className={`lb8-pc p${r}${x?.me ? ' me' : ''}${x ? '' : ' open'}`} data-rank={r}>
-          <button type="button" className={`lb8-ph ${ringCls(r)}`} disabled={!x} onClick={() => x && props.onPerson(x.id)} aria-label={x ? `${r} ${x.name}` : String(r)}>
-            <span className="lb8-pi" style={x?.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x ? (x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()) : <Sil />}</span>
-          </button>
-          {thb > 0 ? <em className={`lb8-amt${x && !qual(x) ? ' dim' : ''}`}><Num n={thb} baht /></em> : null}
-          <b className="lb8-pn">{x ? (x.me ? t('you') : x.name) : r === 1 ? t('bdYourSpot') : '—'}</b>
-          {x ? <Pts n={x.people} cls="lb8-pr" /> : null}
-          {x && props.week && thb > 0 ? (qual(x) ? <small className="lb8-ok">{t('ptChip')}</small> : <small className="lb8-lk"><Lock /></small>) : null}
+          <button type="button" className="lb8-ph" disabled={!x} onClick={() => x && props.onPerson(x.id)} aria-label={x ? `${r} ${x.name}` : String(r)}
+            style={x?.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x ? (x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()) : <Sil />}</button>
+          <div className="lb8-step">
+            <i className={`lb8-medal ${ringCls(r)}`}>{r}</i>
+            <b className="lb8-pn">{x ? (x.me ? t('you') : x.name) : '—'}</b>
+            {thb > 0 ? <em className={`lb8-amt${x && !qual(x) ? ' dim' : ''}`}>{x && props.week && !qual(x) ? <Lock /> : null}<Num n={thb} baht /></em> : null}
+            {x ? <Pts n={x.people} cls="lb8-pr" /> : null}
+          </div>
         </div>
       ); })}
     </div>
