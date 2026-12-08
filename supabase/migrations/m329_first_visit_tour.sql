@@ -1,6 +1,6 @@
 -- m329 (8 Dec 2026, first-visit tour; NOT APPLIED, review first). Three small, additive pieces. UNDO: m329_first_visit_tour_UNDO.sql.
--- 1) kr8_log_client: signed-out visitors may now also log kind 'tour' (the tour funnel: tour_land_view, tour_take_look, tour_skip, tour_step_1..3,
---    tour_vote, soft_ask_view, join_click, later_click; detail "v=<a|b|c>;ref=<code|->;n=<step>"). Cap: 40 tour rows per device and 120 per IP hash per hour.
+-- 1) kr8_log_client: signed-out visitors may now also log kind 'tour' (the tour funnel: tour_land_view, tour_take_look, tour_skip, tour_step_1..5,
+--    tour_vote, soft_ask_view, join_click, later_click, and (parrot tour) tour_segment, tour_lead, bubble_view; detail "v=<a|b|c>;ref=<code|->;n=<step>;seg=<invite|thai|traveller>;lead=<kaew|mango>[;s=<stop>]"). Cap: 40 tour rows per device and 120 per IP hash per hour.
 --    The old 'join_prompt' rule is unchanged except that tour rows no longer use up its 12-an-hour budget.
 -- 2) link_visits.via accepts 'join': the page counter (index.html) used to drop the query string, so ?join=1 opens were invisible. It now tags them.
 -- 3) kr8_ref_latest_post(p_code): the inviter's newest public approved Reel id (same eligibility as the host of the week), anon-callable, id only.
@@ -24,7 +24,7 @@ begin
       if (select count(*) from public.kr8_client_events where user_id is null and kind = 'join_prompt' and did = d and created_at > now() - interval '1 hour') >= 12 then return; end if;
       if ip is not null and (select count(*) from public.kr8_client_events where user_id is null and kind = 'join_prompt' and ip_hash = ip and created_at > now() - interval '1 hour') >= 40 then return; end if;
     else
-      if p_code !~ '^(tour_land_view|tour_take_look|tour_skip|tour_step_[1-3]|tour_vote|soft_ask_view|join_click|later_click)$' then return; end if;
+      if p_code !~ '^(tour_land_view|tour_take_look|tour_skip|tour_step_[1-5]|tour_vote|soft_ask_view|join_click|later_click|tour_segment|tour_lead|bubble_view)$' then return; end if;
       if (select count(*) from public.kr8_client_events where user_id is null and kind = 'tour' and did = d and created_at > now() - interval '1 hour') >= 40 then return; end if;
       if ip is not null and (select count(*) from public.kr8_client_events where user_id is null and kind = 'tour' and ip_hash = ip and created_at > now() - interval '1 hour') >= 120 then return; end if;
     end if;

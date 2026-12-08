@@ -9,6 +9,7 @@
 .tr-who { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
 .tr-face { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; box-shadow: 0 0 0 3px #fff; background: #2B2442; display: grid; place-items: center; font: 800 2rem var(--rv-f, system-ui); }
 .tr-by { margin: 0; font: 800 1.375rem/1.2 var(--rv-f, system-ui); text-shadow: 0 1px 12px rgba(0,0,0,.55); }
+.tr-hl { margin: 0; max-width: 20rem; font: 800 2.25rem/1.08 var(--rv-f, system-ui); letter-spacing: -.015em; text-shadow: 0 2px 18px rgba(0,0,0,.5); text-wrap: balance; }
 .tr-faces { display: flex; margin-bottom: 4px; }
 .tr-faces img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; box-shadow: 0 0 0 3px #08070F; margin-right: -14px; background: #2B2442; }
 .tr-prize { margin: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -21,10 +22,10 @@
 .tr-skip, .tr-later { min-height: 44px; padding: 0 18px; border: 0; background: none; color: rgba(255,255,255,.72); font: 700 .9375rem var(--rv-f, system-ui); cursor: pointer; }
 .tr-go:focus-visible, .tr-skip:focus-visible, .tr-later:focus-visible, .tr-tnext:focus-visible, .tr-tskip:focus-visible { outline: 2px solid #FF8AC4; outline-offset: 2px; }
 
-/* spotlight */
+/* spotlight: the dim is one svg with holes; the clear .tr-dim boxes only catch taps (the vote hole stays tappable) */
 .tr-spot { position: fixed; inset: 0; z-index: 75; pointer-events: none; font-family: var(--rv-f, system-ui); }
-.tr-spot .tr-dim { position: fixed; background: rgba(6,6,14,.74); pointer-events: auto; }
-.tr-hole { position: fixed; border-radius: 24px; box-shadow: 0 0 0 2px #FF6FB5; pointer-events: none; transition: all .18s ease; }
+.tr-svg { position: fixed; left: 0; top: 0; pointer-events: none; animation: tr-in .25s ease both; }
+.tr-spot .tr-dim { position: fixed; background: transparent; pointer-events: auto; }
 .tr-tip { position: fixed; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; padding: 14px 16px 10px; border-radius: 20px; background: #15163A; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); color: #fff; pointer-events: auto; animation: tr-pop .22s ease both; }
 .tr-tt { margin: 0 0 8px; font: 800 1rem/1.35 var(--rv-f, system-ui); text-wrap: balance; }
 .tr-tf { display: flex; align-items: center; gap: 4px; }
@@ -62,7 +63,28 @@
 .tr-ask h2 b { color: #FF8AC4; }
 .tr-as { margin: 0 0 8px; text-align: center; color: rgba(255,255,255,.7); font: 600 .9375rem var(--rv-f, system-ui); }
 .tr-ask .tr-later { align-self: center; }
+/* the parrots: strips from public/luck, stepped transforms only (no layout, no repaint) */
+.tr-bp { position: absolute; right: 24px; bottom: calc(100% - 6px); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; z-index: 2; }
+.tr-sp { display: block; overflow: hidden; position: relative; flex: 0 0 auto; }
+.tr-sp img { display: block; max-width: none; animation-name: tr-frames; animation-fill-mode: forwards; will-change: transform; }
+.tr-still { border-radius: 50%; object-fit: cover; display: block; }
+@keyframes tr-frames { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tr-end), 0, 0); } }
+.tr-fly[data-who=kaew] { animation: tr-arr-r 1.9s both; }
+.tr-fly[data-who=mango] { animation: tr-arr-l 1.9s both; }
+@keyframes tr-arr-r { 0% { transform: translate3d(240px, 170px, 0); opacity: 0; } 6% { opacity: 1; } 55% { transform: translate3d(60px, -64px, 0); animation-timing-function: cubic-bezier(.35, 0, .25, 1); } 100% { transform: translate3d(0, 0, 0); } }
+@keyframes tr-arr-l { 0% { transform: translate3d(-440px, 170px, 0); opacity: 0; } 6% { opacity: 1; } 55% { transform: translate3d(-70px, -64px, 0); animation-timing-function: cubic-bezier(.35, 0, .25, 1); } 100% { transform: translate3d(0, 0, 0); } }
+.tr-sayw { position: absolute; left: 24px; right: 24px; top: calc(env(safe-area-inset-top, 0px) + 116px); z-index: 3; }
+.tr-say { min-height: 56px; padding: 13px 16px; border-radius: 20px; background: #15163A; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); opacity: 0; transform: translate3d(0, 6px, 0) scale(.96); transform-origin: 85% 0; transition: opacity .25s ease, transform .25s ease; }
+.tr-say.on { opacity: 1; transform: none; }
+.tr-say .tr-tt { margin: 0; font: 800 1.0625rem/1.3 var(--rv-f, system-ui); text-wrap: balance; min-height: 1.3em; }
+.tr-peek { position: absolute; left: -22px; top: 292px; z-index: 2; width: 66px; height: 66px; opacity: 0; animation: tr-peekin .5s 1.5s cubic-bezier(.2, .9, .3, 1) both, tr-bob 3.2s 2s ease-in-out infinite; }
+.tr-peek img { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.tr-peek[data-who=mango] { box-shadow: none; }
+@keyframes tr-peekin { from { opacity: 0; transform: translate3d(-50px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes tr-bob { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(5px, -4px, 0); } }
+.tr-tip .tr-bp { right: 20px; }
+.tr-ask .tr-bp { right: 26px; }
 @keyframes tr-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tr-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes tr-up { from { transform: translateY(100%); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .tr-land, .tr-askshade, .tr-ask, .tr-tip, .tr-res { animation: none; } .tr-hole { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tr-land, .tr-askshade, .tr-ask, .tr-tip, .tr-res, .tr-svg, .tr-peek, .tr-fly { animation: none; } .tr-peek { opacity: 1; transform: none; } .tr-say { transition: none; } .tr-sp img { animation: none; } }

@@ -4349,8 +4349,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // ── first-visit tour (8 Dec): landing + 3-stop guide in the real app; invite visitors are split 50/50 with today's app (tourLogic.ts) ──
   const tourPostRef = useRef<string | null>(null);
   const tour = useTourFlow({
-    live, ready: v5AuthReady, signedIn, hasSession: !!v5Uid, log: v5LogClient, totPub,
-    onGoAsk: () => { setSheet(null); setTab('feed'); pickFeedMode('ask'); },
+    live, ready: v5AuthReady, signedIn, hasSession: !!v5Uid, log: v5LogClient, totPub, lang,
+    onGo: (w) => {   // the parrot's next stop: put the real app on that screen
+      setSheet(null);
+      if (w === 'deals' || w === 'people') { setTab(w); return; }
+      setTab('feed');
+      if (w === 'ask') { pickFeedMode('ask'); return; }
+      pickFeedMode('soi'); setSoiOpen((o) => (o.s === (w === 'soi_thread' ? 'thread' : 'qs') ? o : { s: w === 'soi_thread' ? 'thread' : 'qs', n: o.n + 1 }));
+    },
     onJoin: () => { setSignInNotice(''); setSheet('signin'); },
     onEnd: (e) => {
       if (e.reason === 'join') return;
@@ -4466,7 +4472,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { if (live && v5AuthReady && !signedIn && !totPub && !(onb2.qbank && FIRST_VISIT)) void v5TotPublic().then(setTotPub); }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
   // onboarding v2 F: a first visit gets a light question from the bank (no couples, no fights); never cast as a vote
   useEffect(() => { if (live && !signedIn && onb2.qbank && FIRST_VISIT && !totPub?.day.startsWith('bank')) setTotPub(bankTot()); }, [live, signedIn, onb2.qbank]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); if (tour.phase === 's1' || tour.phase === 's2') { tour.vote(k); return; } setTimeout(() => setTwinJoin(k), 260); };   // tour stop 1: the vote shows who picked the same, no sheet
+  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); if (tour.phase === 'stop') { tour.vote(k); return; } setTimeout(() => setTwinJoin(k), 260); };   // tour stop 1: the vote shows who picked the same, no sheet
   /** reveal (4 Dec): the visitor changes the pick inside the twin sheet */
   const totRepick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'repick', k); setTwinJoin(k); };
   // signin-1tap-5dec (founder: ask at a happy moment): right after the This or That vote, once the pick sheet has settled, Google One Tap
