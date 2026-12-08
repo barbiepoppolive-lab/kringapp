@@ -168,7 +168,7 @@ import { v5BlockThread, v5TwinHello, v5TwinSeen, type TwinThread, type VoteTwin,
 import { v5ReelHello, v5ReelReplyInfo, v5ReelRepliesOn, v5SetReelReplies } from './v5Live';
 import { ReelReplySheet, RrReelCard, type ReelReplyInfo, type ReelReplyTarget } from './V5ReelReply';
 import { rrError, rrShortName, rrTx, stickerBody, stickerEmoji, stickerLabel, type StickerCode } from './reelReply';
-import { AuraCard, TwinAvatar, TwinChatHead, TwinProgress, TwinReveal, TwinSysLine, VoteTwinsRow, twinChoice, twinTx } from './VoteTwins';
+import { AuraCard, TwinAvatar, TwinChatHead, TwinOpeners, TwinProgress, TwinReveal, TwinSysLine, VoteTwinsRow, twinChoice, twinTx } from './VoteTwins';
 import { v5DeviceSeen, v5HandoffBoot, v5LogClient, v5MyVerification, V5_AREAS } from './v5Live';
 import { founderGhostBoot, mountFounderGhostScreen } from './founderGhost';
 import { v5AcceptTerms, V5_TERMS_VERSION } from './v5Live';
@@ -1643,7 +1643,25 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // round 9: reach quests → share my own Kring link (one tap, my ref)
   const linkShareRef9 = useRef<() => void>(() => undefined);
   linkShareRef9.current = () => { void shareNow(withRef(kxInviteLink(null), getMyRef()), rv7Tx(lang)('rcShareT')); };
-  useEffect(() => { const f = () => linkShareRef9.current(); window.addEventListener('kr8:sharelink', f); return () => window.removeEventListener('kr8:sharelink', f); }, []);
+  // 8 Dec one-build: every Share entry (board bar, Daily sheet, twin row, vote result) opens the SAME invite panel; its one button shares
+  const hasInvitePanelRef = useRef(false);
+  useEffect(() => { const f = () => { if (hasInvitePanelRef.current) window.dispatchEvent(new Event('kr8:conninvite')); else linkShareRef9.current(); }; window.addEventListener('kr8:sharelink', f); return () => window.removeEventListener('kr8:sharelink', f); }, []);
+  useEffect(() => { const f = () => setSheet('help'); window.addEventListener('kr8:help', f); return () => window.removeEventListener('kr8:help', f); }, []);
+  // 8 Dec one-build: after a vote anywhere the member lands on the twin row (Ask BKK) with it open, scrolled into view
+  useEffect(() => {
+    const f = () => {
+      setSheet(null); setTab('feed'); setFeedMode('ask');
+      let n = 0;
+      const tryScroll = () => {
+        const el = document.getElementById('voteTwins') || document.getElementById('twinPromise');
+        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { el.scrollIntoView(); } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); return; }
+        if (++n < 14) window.setTimeout(tryScroll, 350);
+      };
+      window.setTimeout(tryScroll, 500);
+    };
+    window.addEventListener('kr8:voted', f);
+    return () => window.removeEventListener('kr8:voted', f);
+  }, []);
   // round 9: "I won ฿X on Kring" 9:16 story (prize page) with my link; rank line for a weekly prize
   const winShareRef9 = useRef<(d: { thb: number; rank: number | null }) => void>(() => undefined);
   winShareRef9.current = (d) => {
@@ -1680,6 +1698,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { if (v5Uid && rvPreviewWanted() && !rv7On()) void reloadRv7(); }, [v5Uid]);   // eslint-disable-line react-hooks/exhaustive-deps
   const inboxUidRef = useRef('');
   inboxUidRef.current = v5Uid;
+  hasInvitePanelRef.current = !!(live && v5Uid);
   // 5 Dec (iPhone QA #4 / Android QA #2, #3): a sign-in is stored on this phone → Me waits (grey shapes) for the session instead of
   // showing the visitor card; with no signal the member stays signed in (offline line) and Kring reconnects by itself
   const [hadStoredSession] = useState<boolean>(() => { try { return !!localStorage.getItem(v5AuthKey()); } catch { return false; } });
@@ -3635,7 +3654,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // 5 Dec (Android QA #4): phone Back on Today's tasks (and these small sheets) closes the sheet, never Kring itself
   useBackLayer(meTasks, () => setMeTasks(false));
   useBackLayer(!!faceIntro, () => setFaceIntro(null));
-  useBackLayer(pplAsk, () => setPplAsk(false));
   useBackLayer(lastWeekOpen, () => setLastWeekOpen(false));
   // 4 Dec: the full-screen player (profile, New in Bangkok, ranking, saved) shows the comment icon too; its counts / off state load here
   useEffect(() => {
@@ -5548,7 +5566,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {fhOpen && fhT ? <FirstHelloSheet lang={lang} L={L} name={inviterShort(fhT.name)} photo={fhT.photo} body={fhText ?? fhBody(fhT.name)} onBody={fhText === null ? undefined : setFhText} verified={!unvRef.current} aws={fhAws} busy={fhBusy} onGo={goFirstHello} onLater={() => setFhOpen(false)} v2={fhV2} /> : null}
         {faceIntro ? <FaceIntroSheet lang={lang} why={faceIntro} stats={faceIntroStats} v2={onb2.face ? { aws: fhAws } : null} onClose={() => setFaceIntro(null)} onStart={() => { setFaceIntro(null); setVerifyMode('me'); setSheet('verify'); }} /> : null}
         {/* revamp round 3: the Kring rings button opens the board from every main tab (on Me it sits above the eye) */}
-        {rv7 && live && signedIn && v5Card && v5Uid && !sheet && !goPlayer && !adminView ? (
+        {rv7 && live && signedIn && v5Card && v5Uid && !sheet && !goPlayer && !adminView && (tab as string) !== 'me' ? (
           <button type="button" className={`kr7-ring${tab === 'me' ? ' up' : ''}${tab === 'feed' && feedMode === 'reels' ? ' top' : ''}`} id="kr7Ring" aria-label={rv7Tx(lang)('rankingH')}
             onClick={(e) => { const el = e.currentTarget; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); window.setTimeout(() => setSheet('ranking'), 200); }}>
             <span className="kr7-float"><Kr7Rings /></span><i className="kr7-shadow" aria-hidden="true" />
@@ -6097,6 +6115,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   <button type="button" id="pplClearAll" onClick={pplClearAll}>{L('Clear all')}</button>
                 </div>
               ) : null}
+              {pplAsk && tab === 'people' && live && !!v5Card && !!v5Uid && !buildOpen && (
+          <PeopleAskSheet inline L={L} uid={v5Uid} card={v5Card} toast={showToast}
+            onClose={() => setPplAsk(false)}
+            onSaved={(r) => {
+              // updated in place on purpose: a new card object would reload the whole Feed + People (loadLiveData depends on v5Card)
+              Object.assign(v5Card, r); setPplAsk(false); showToast(L('Saved'));
+            }} />
+        )}
             </div>
             ) : (
               <>
@@ -8289,6 +8315,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <TwinSysLine lang={lang} tw={(activeThread as V5Thread).twin as TwinThread}
                   when={`${dayLabel((activeThread as V5Thread).twin?.started || '')} ${bkkClock((activeThread as V5Thread).twin?.started || '')}`.trim()} />
               ) : null}
+              {(activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed && rrThreadMsgs(activeThread as V5Thread).length === 0 ? <TwinOpeners lang={lang} onSend={(t) => handleSendChatMessage(t)} /> : null}
               {rrThreadMsgs(activeThread as V5Thread).map((m, mi) => {
                 // 21 Nov: a day line (Today / Yesterday / Sat 21 Nov) before the first message of each Bangkok day
                 const prevAt = mi > 0 ? activeThread.messages[mi - 1].at : undefined;
@@ -9301,7 +9328,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               if (!r.mine || r.status !== 'approved') return;
               setTimeout(() => coachTry((r.rings || 0) > 0 ? ['score', 'share'] : ['share'], (k) => (k === 'score'
                 ? { el: el.querySelector('[data-go="score"]'), text: L('Tap to see where your Rings came from') }
-                : { el: el.querySelector('[data-go="share"] .go-rbi'), text: L('Share to IG, TikTok or Facebook. Each person who opens the link = +5 Rings.') })), 700);
+                : { el: el.querySelector('[data-go="share"] .go-rbi'), text: L('Share to IG, TikTok or Facebook.') })), 700);
             }} />
         )}
         {/* 4 Dec (audit): a coach tip never sits on top of an open sheet (Comments, Share…) or the full-screen player */}
@@ -9698,7 +9725,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 : <><span aria-hidden="true">↗</span>{L('Share my Reel')}</>}
             </button>
             {postedShare.mode !== 'pending' ? <p className="v8-posted-push" id="postedPush">{L('Friends who open this push you up 🚀')}</p> : null}
-            <InviteHint lang={shareLang} x={kxRewards?.rules?.invite} id="postedHint" />
+            <InviteHint lang={shareLang} id="postedHint" />
           </div>
         )}
         {/* ── Six-step profile builder (variant B, 25 Nov). Full screen, above the dock, only when a card exists. ── */}
@@ -9725,14 +9752,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           />
         )}
         {/* People tab Variant B: one-time prompt on opening People or tapping Say hi (replaces the old full-card sheet) */}
-        {pplAsk && live && !!v5Card && !!v5Uid && !buildOpen && (
-          <PeopleAskSheet L={L} uid={v5Uid} card={v5Card} toast={showToast}
-            onClose={() => setPplAsk(false)}
-            onSaved={(r) => {
-              // updated in place on purpose: a new card object would reload the whole Feed + People (loadLiveData depends on v5Card)
-              Object.assign(v5Card, r); setPplAsk(false); showToast(L('Saved'));
-            }} />
-        )}
         {/* Toast Notification (only mounted when active) */}
         {toastMsg && (
           <div className="v8-toast" id="toast">

@@ -64,14 +64,16 @@ export function rvDemoInstall(): void {
   const vote = { kind: 'pair', q_en: 'Friday night: rooftop bar or night market?', q_th: 'คืนวันศุกร์: รูฟท็อปบาร์ หรือ ตลาดนัดกลางคืน?', a_en: 'Rooftop bar', a_th: 'รูฟท็อปบาร์', a_img: 'tot-kring-forgive.jpg',
     b_en: 'Night market', b_th: 'ตลาดนัดกลางคืน', b_img: 'tot-jodd-fairs.jpg', c_en: null, c_th: null, img: null, pick: null as null | string, pct: null as null | Record<string, number> };
   // 8 Dec waves (QA shots): ?tasks=fresh|mid|all in localStorage 'rvdemo_tasks' shows 0, 3 or 6 of 6 tasks collected
+  const claimedIds = new Set<string>();
   const tasks = () => {
     let mode = 'fresh'; try { mode = localStorage.getItem('rvdemo_tasks') || 'fresh'; } catch { /* */ }
     const n = mode === 'all' ? 6 : mode === 'mid' ? 3 : 0;
-    const mk = (id: string, rings: number, i: number, extra: Record<string, unknown> = {}) => ({ id, rings, done: i < n || mode === 'ready' || (id === 'vote' && !!vote.pick), claimed: i < n, ...extra });
+    const mk = (id: string, rings: number, i: number, extra: Record<string, unknown> = {}) => ({ id, rings, done: i < n || mode === 'ready' || (id === 'vote' && !!vote.pick), claimed: i < n || claimedIds.has(id), ...extra });
     return { on: true, day, resets_at: new Date(Date.now() + 6 * 3600e3).toISOString(), verified: true, max: 12, rings_today: mode === 'all' ? 12 : mode === 'mid' ? 3 : 0, streak: [true, true, false, false, false, false, false],
-      tasks: [mk('open', 1, 0), mk('vote', 1, 1, { vote }), mk('watch', 1, 2, { progress: n > 2 ? 3 : 1, goal: 3 }), mk('ask', 3, 3, { question: { id: 'a1000000-0000-4000-8000-000000000002', body: 'A friend visits for one day. Where would you take them?' }, min_chars: 15 }), mk('photo', 3, 4), mk('post', 3, 5)] };
+      tasks: [mk('open', 1, 0), mk('vote', 1, 1, { vote }), mk('watch', 1, 2, { progress: n > 2 ? 3 : 1, goal: 3 }), mk('ask', 3, 3, { question: { id: 'a1000000-0000-4000-8000-000000000002', body: 'A friend visits for one day. Where would you take them?' }, min_chars: 15 }), mk('photo', 2, 4), mk('post', 5, 5)] };
   };
   M.kr8_tasks_today = tasks;
+  W.kr8_task_claim = (a) => { claimedIds.add(String(a.p_task)); return tasks(); };
   if (dstate === 'unread') {
     const row = (id: string, name: string, body: string, unread: number, status: string, byMe: boolean) => ({ thread_id: id, status, opened_by_me: byMe, other_id: 'b0000000-0000-4000-8000-0000000000' + id.slice(-2), other_name: name, other_photo: null, other_langs: ['EN'], other_verified: true, other_area: 'Ari', last_body: body, last_sender_me: false, last_at: new Date(Date.now() - 600e3).toISOString(), unread });
     M.kr8_inbox = () => [row('c0000000-0000-4000-8000-000000000011', 'Mint', 'See you at the cafe at 4?', 3, 'active', true), row('c0000000-0000-4000-8000-000000000012', 'Ploy', 'Thank you!', 1, 'active', true), row('c0000000-0000-4000-8000-000000000013', 'Ken', 'Hi, nice to meet you', 1, 'pending', false)];

@@ -53,3 +53,13 @@
 /* m304 (5 Dec): signed-out visitor — member-only filters look softly dimmed; tapping one shows "Sign in to use this filter" */
 .v8-app-root #s-people .rv-fchips button.vlock, .v8-app-root #s-people .kot-sw button.vlock { opacity: .5; }
 .v8-app-root #s-people #pplLockNote b { color: #E9E6F2; font-weight: 500; }
+
+/* 8 Dec one-build: the first-visit question is an inline card at the top of People (not a sheet), "Later" is a real button */
+.v8-app-root #s-people .kot-card { margin: 12px 0 4px; padding: 14px 14px 12px; border-radius: 20px; background: rgba(255,255,255,.07); }
+.v8-app-root #s-people .kot-card h2 { margin: 0 0 2px; font-size: 1rem; line-height: 1.3; font-weight: 800; }
+.v8-app-root #s-people .kot-card .kot-row { margin: 10px 0 2px; }
+.v8-app-root #s-people .kot-card-btns { display: flex; gap: 10px; margin-top: 12px; }
+.v8-app-root #s-people .kot-card-btns button { flex: 1; min-height: 44px; border: 0; border-radius: 22px; font: inherit; font-size: .9375rem; font-weight: 800; cursor: pointer; }
+.v8-app-root #s-people .kot-save { background: #FF4FA3; color: #fff; }
+.v8-app-root #s-people .kot-save:disabled { opacity: .45; }
+.v8-app-root #s-people .kot-later { background: rgba(255,255,255,.1); color: #fff; }

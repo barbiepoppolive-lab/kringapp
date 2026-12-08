@@ -1215,7 +1215,7 @@ export const KX_L: Record<string, Record<string, string>> = {
     'New': 'ใหม่',
     // LOCKED rules 15 Nov: Rings = the weekly score; prizes in baht; share links; Founding Local; saved Reels
     'How Rings work': 'ริงคิดยังไง',
-    'Bangkok’s best Reels, chosen by the people who love the city. A like is 1 Ring. A save is 3. Each person who opens your Reel from Instagram, TikTok, Facebook or another app is 5. When a visitor to Bangkok likes or saves your Reel, it counts double, because you showed someone the real city. Your best Reel of each day counts. Daily tasks add more: today’s photo +3, a Reel +5, an Ask BKK answer +3. The day’s most helpful and funniest Ask BKK answers win +5 each at 8pm. A real comment on your Reel is +2. Say hi to a vote twin or reply to a Reel, and when they answer you both get +2 (up to 3 chats a day); vote twins get +3 each when faces show. Tap any score to see how it adds up.': 'รีลกรุงเทพฯ ที่ดีที่สุด คนที่รักเมืองนี้เป็นคนเลือก ไลก์ = 1 ริง · เซฟ = 3 ริง · ทุกคนที่เปิดรีลของคุณจาก Instagram, TikTok, Facebook หรือแอปอื่น = 5 ริง · ถ้านักท่องเที่ยวไลก์หรือเซฟ นับเป็นสองเท่า เพราะคุณพาคนอื่นมารู้จักกรุงเทพฯ ตัวจริง · นับรีลที่ดีที่สุดของแต่ละวัน · ภารกิจรายวันได้เพิ่ม: รูปประจำวัน +3 · รีล +5 · ตอบ ถาม BKK +3 · คำตอบที่มีประโยชน์ที่สุดและฮาที่สุดของวันได้คนละ +5 ตอน 2 ทุ่ม · คอมเมนต์จริงในรีลของคุณ +2 · ทักแฝดโหวตหรือตอบรีล พอเขาตอบกลับ ได้ +2 ทั้งคู่ (วันละไม่เกิน 3 แชต) · แฝดโหวตได้ +3 ทั้งคู่ตอนเปิดหน้า · แตะที่คะแนนไหนก็ได้ ดูว่าคิดอย่างไร',
+    'Rings are your weekly score. Vote +1 · watch 3 Reels +1 · answer Ask BKK +3 (15+ characters) · post a photo +2 · post a Reel +5 (2 paying posts a day) · luck card up to +10 · Daily set +3 · come back 3 days +3, 7 days +10 · a heart from a member +1 · your answer backed +2 · face reveal with a vote twin +3 each · someone replies to your hello +2 (up to 3 a day) · a friend joins +25. Tap any score to see how it adds up.': 'ริงคือคะแนนประจำสัปดาห์ของคุณ โหวต +1 · ดู 3 รีล +1 · ตอบ Ask BKK +3 (พิมพ์อย่างน้อย 15 ตัวอักษร) · โพสต์รูป +2 · โพสต์รีล +5 (นับวันละ 2 โพสต์) · การ์ดนำโชคสูงสุด +10 · ชุดประจำวัน +3 · กลับมา 3 วันติด +3 และ 7 วันติด +10 · หัวใจจากสมาชิก +1 · มีคนโหวตคำตอบของคุณ +2 · เปิดหน้ากับแฝดโหวต คนละ +3 · เขาตอบคำทักของคุณ +2 (วันละไม่เกิน 3 ครั้ง) · เพื่อนสมัคร +25 แตะที่คะแนนเพื่อดูว่ารวมมาจากอะไร',
     'Got it': 'เข้าใจแล้ว',
     '1 Ring': '1 ริง',
     '{0} Rings': '{0} ริง',
@@ -1455,7 +1455,7 @@ export const KX_L: Record<string, Record<string, string>> = {
     'the poster': 'เจ้าของคลิป',
     'Post your first Reel here': 'โพสต์รีลแรกตรงนี้',
     'Tap to see where your Rings came from': 'แตะดูว่าริงมาจากไหน',
-    'Share to IG, TikTok or Facebook. Each person who opens the link = +5 Rings.': 'แชร์ลง IG, TikTok หรือ Facebook มีคนเปิดลิงก์ = +5 ริง',
+    'Share to IG, TikTok or Facebook.': 'แชร์ลง IG, TikTok หรือ Facebook',
     'People': 'ผู้คน',
     'Make new friends in Bangkok. Tap a card to see their Reels.': 'หาเพื่อนใหม่ในกรุงเทพฯ แตะการ์ดเพื่อดูรีลของเขา',
     'Everyone': 'ทุกคน',

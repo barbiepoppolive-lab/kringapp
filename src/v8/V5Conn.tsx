@@ -57,11 +57,11 @@ export function connTx(lang: string, v2: boolean = connRuleV2()) {
     prizesTop4: 'รางวัลคอนเนคเตอร์ · 4 อันดับแรก',
     w50: RISING_NAME.th, w50Line: (n: number, a: number, t: number) => `สมาชิกใหม่ (สมัครสัปดาห์นี้) ${n} คนแรกที่ถึง ${t} ริง รับโค้ดรางวัล ${baht(a)}`,
     gotIt: 'เข้าใจแล้ว',
-    invTitle: 'ชวนเพื่อนมาเล่น', invClose: 'บอร์ดปิดวันอาทิตย์ 23:59 น.',
+    invTitle: 'ชวนเพื่อน', invClose: '',
     invStat: (n: number, rk: number | null) => `เพื่อนที่ใช้งานจริง ${fmtN(n)} คน${rk ? ` · คอนเนคเตอร์อันดับ ${rk}` : ''}`,
-    invRings: (f: number, p: number, mx: number) => `ได้ +${f} ริงเมื่อเพื่อนสแกนหน้าผ่าน และอีก +${p} เมื่อเพื่อนโพสต์แรก · สูงสุด ${mx} คนต่อสัปดาห์`,
+    invRings: () => `เพื่อนสมัครทุกคน ได้ +25 ริง`, invRingsOld: (f: number, p: number, mx: number) => `ได้ +${f} ริงเมื่อเพื่อนสแกนหน้าผ่าน และอีก +${p} เมื่อเพื่อนโพสต์แรก · สูงสุด ${mx} คนต่อสัปดาห์`,
     days: (n: string, d: number, of: number) => `${n} ${d}/${of} วัน`,
-    tip: 'แชร์ในกลุ่ม Facebook ได้ผลสุด (มหาลัย · ย่านบ้าน · กลุ่มงานอดิเรก)', copy: 'คัดลอก', myReel: 'รีลของฉัน +5', igStory: 'สตอรี่ IG',
+    tip: 'แชร์ในกลุ่ม Facebook ได้ผลสุด (มหาลัย · ย่านบ้าน · กลุ่มงานอดิเรก)', copy: 'คัดลอก', myReel: 'แชร์รีลของฉัน', igStory: 'สตอรี่ IG',
     prizes: 'รางวัล', total: (t: number, w: number) => `รวม ${baht(t)} · ${w} รางวัล`, weeklyTop: (n: number) => `รายสัปดาห์ · ${n} อันดับ`, connTop: 'คอนเนคเตอร์ · 4 อันดับ',
     weeklyNote: (f: number) => `ที่นั่งรางวัลต้องมี ${f} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
     connNote: (d: number, a: number, r: number) => `เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์คุณ + สแกนหน้าผ่าน + ${v2 ? 'กลับมาเปิดกริ๊ง!อีกวัน' : `ทำภารกิจรายวันครบ ${d} วัน`} ต้องมี ${a} คน + ริงของตัวเอง ${r} ริง คะแนนเท่ากัน ใครถึงก่อนชนะ`,
@@ -106,11 +106,11 @@ export function connTx(lang: string, v2: boolean = connRuleV2()) {
     prizesTop4: 'Connectors prizes · top 4',
     w50: RISING_NAME.en, w50Line: (n: number, a: number, t: number) => `the first ${n} new members (joined this week) to reach ${t} Rings get a ${baht(a)} prize code`,
     gotIt: 'Got it',
-    invTitle: 'Bring your friends', invClose: 'Boards close Sunday 23:59',
+    invTitle: 'Invite friends', invClose: '',
     invStat: (n: number, rk: number | null) => `${n === 1 ? '1 active friend' : `${fmtN(n)} active friends`}${rk ? ` · #${rk} Connector` : ''}`,
-    invRings: (f: number, p: number, mx: number) => `+${f} Rings when a friend passes the face check, +${p} more at their first post · up to ${mx} friends a week`,
+    invRings: () => `+25 Rings for every friend who joins`, invRingsOld: (f: number, p: number, mx: number) => `+${f} Rings when a friend passes the face check, +${p} more at their first post · up to ${mx} friends a week`,
     days: (n: string, d: number, of: number) => `${n} ${d}/${of} days`,
-    tip: 'Facebook groups work best (uni · your area · hobby groups)', copy: 'Copy', myReel: 'My Reel +5', igStory: 'IG Story',
+    tip: 'Facebook groups work best (uni · your area · hobby groups)', copy: 'Copy', myReel: 'Share my Reel', igStory: 'IG Story',
     prizes: 'Prizes', total: (t: number, w: number) => `Total ${baht(t)} · ${w} winners`, weeklyTop: (n: number) => `Weekly · top ${n}`, connTop: 'Connectors · top 4',
     weeklyNote: (f: number) => `A prize seat needs ${f} Rings. Ties: first to reach wins.`,
     connNote: (d: number, a: number, r: number) => `Active friend = joined via your link + passed face scan + ${v2 ? 'came back on another day' : `did daily tasks on ${d} days`}. Need ${a} + ${r} Rings of your own. Ties: first to reach wins.`,
@@ -414,18 +414,18 @@ export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClo
     <Sheet id="cnInvite" label={T.invTitle} onClose={props.onClose} cls="cn-inv">
       <button type="button" className="cn-x" aria-label="Close" onClick={props.onClose}>✕</button>
       <h2>{T.invTitle}</h2>
-      <p className="cn-sub2">{T.invClose}</p>
-      <div className="cn-frs">
-        {fr.map((f) => (
-          <span key={f.user_id} className={`cn-fr${f.active ? ' on' : ''}`}>
-            <Face f={f} name={f.first_name} size={54} />
-            {!f.active && f === pending ? <small>{T.days(f.first_name, f.days, connOf(d))}</small> : null}
-          </span>
-        ))}
-        <button type="button" className="cn-fr add" aria-label={T.invite} onClick={props.onShare}><PlusIcon /></button>
-      </div>
-      {d ? <p className="cn-stat">{T.invStat(d.me.n, d.me.rank)}</p> : null}
-      <p className="cn-rings">{T.invRings(d?.friend_face ?? 10, d?.friend_post ?? 10, d?.friend_week_max ?? 5)}</p>
+      {/* 8 Dec one-build: ONE panel for every Share entry: the +25 line, one pink button, the apps. No friend counts, no empty "+" slot, no Facebook-group tip */}
+      {fr.length ? (
+        <div className="cn-frs">
+          {fr.map((f) => (
+            <span key={f.user_id} className={`cn-fr${f.active ? ' on' : ''}`}>
+              <Face f={f} name={f.first_name} size={54} />
+              {!f.active && f === pending ? <small>{T.days(f.first_name, f.days, connOf(d))}</small> : null}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      <p className="cn-rings">{T.invRings()}</p>
       <button type="button" className="cn-btn big" id="cnInviteGo" onClick={props.onShare}>{T.invite}</button>
       <div className="cn-share">
         <button type="button" id="cnShareLine" onClick={props.onLine}><i className="ln"><LineLogo /></i><span>LINE</span></button>
@@ -434,7 +434,6 @@ export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClo
         <button type="button" id="cnShareReel" onClick={props.onReel}><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 8.8v6.4l5-3.2z" fill="currentColor" /></svg></i><span>{T.myReel}</span></button>
         <button type="button" id="cnShareCopy" onClick={props.onCopy}><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></i><span>{T.copy}</span></button>
       </div>
-      <p className="cn-tip">💡 {T.tip}</p>
     </Sheet>
   );
 }

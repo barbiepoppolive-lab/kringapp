@@ -43,7 +43,7 @@ const TX: Record<Lng, Record<string, string>> = {
     likesB: 'You’ve liked {l} clips. A 10-second face check lets people say hi to you, and your likes count fully.',
     meH: 'No ✓ yet',
     meS: 'A 10-second face check lets people say hi to you, and unlocks chat, posting and the weekly ranking.',
-    openInv: 'Friends can now join with just a name and photo, no face check to start. You both get +10 when they do it.',
+    openInv: 'Friends can now join with just a name and photo, no face check to start. You get +25 when they join.',
   },
   th: {
     meetT: 'มาเจอผู้คนในกรุงเทพฯ',
@@ -77,7 +77,7 @@ const TX: Record<Lng, Record<string, string>> = {
     likesB: 'คุณกดใจไปแล้ว {l} คลิป สแกนหน้า 10 วินาที แล้วคนอื่นจะทักคุณได้ และไลก์ของคุณจะนับเต็ม',
     meH: 'ยังไม่มี ✓',
     meS: 'สแกนหน้า 10 วินาที แล้วคนอื่นจะทักคุณได้ พร้อมปลดล็อกแชต การโพสต์ และอันดับประจำสัปดาห์',
-    openInv: 'ตอนนี้เพื่อนสมัครได้ด้วยชื่อกับรูปเดียว ไม่ต้องสแกนหน้าก่อน ได้ +10 ทั้งคู่เมื่อเพื่อนสแกนหน้า',
+    openInv: 'ตอนนี้เพื่อนสมัครได้ด้วยชื่อกับรูปเดียว ไม่ต้องสแกนหน้าก่อน คุณได้ +25 ริงเมื่อเพื่อนสมัคร',
   },
 };
 /** 25 Nov: the Me status line (no ✓ yet + pill) in every app language; the rest of this file is English / Thai. */

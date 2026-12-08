@@ -8,8 +8,8 @@
 import './shareWin.css';
 
 export const shareWinText = (lang: string): string => (lang === 'th'
-  ? 'มาเล่นกริ๊ง! ด้วยกัน 🙌 สมัครผ่านลิงก์นี้ ยืนยันหน้า ได้ +10 ริงทั้งคู่'
-  : 'Join me on Kring! 🙌 Sign up with my link + face check and we both get +10 Rings');
+  ? 'มาเล่นกริ๊ง! ด้วยกัน 🙌 สมัครผ่านลิงก์นี้ แล้วมาหาเพื่อนใหม่ในกรุงเทพฯ ด้วยกันนะ'
+  : 'Join me on Kring! 🙌 Sign up with my link and come make friends in Bangkok with me');
 export const facebookShareUrl = (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
 
 type Hook = { rank: number | null; prize: number; toLine: number | null; needs?: number | null } | null;
@@ -47,8 +47,8 @@ export function ShareWinSheet(props: { lang: string; title: string; sub: string;
   openJoin?: string }) {
   const th = props.lang === 'th';
   const t = th
-    ? { inv: 'ชวนเพื่อน', invS: '(ได้ทั้งคู่)', reel: 'แชร์รีลของฉัน', reelS: '(ต่อเพื่อนที่เปิดดู)', post: 'โพสต์รีลก่อน', story: 'IG Story', myReel: 'รีลฉัน +5', copy: 'คัดลอก', tip: '💡 แชร์ลงกลุ่ม Facebook (มหาลัย · ย่านบ้าน · กลุ่มที่ชอบ) ได้ผลที่สุด', ask: 'ขอให้เพื่อนช่วยแชร์ต่อด้วยนะ 🙏', close: 'ปิด', label: 'แชร์รับริง' }
-    : { inv: 'Invite a friend', invS: '(you both get it)', reel: 'Share my Reel', reelS: '(per friend who opens)', post: 'Post a Reel first', story: 'IG Story', myReel: 'My Reel +5', copy: 'Copy', tip: '💡 Facebook groups work best (uni · your area · hobby groups)', ask: 'Ask friends to share it on 🙏', close: 'Close', label: 'Share & win Rings' };
+    ? { inv: 'ชวนเพื่อน', invS: '(ต่อเพื่อนที่สมัคร)', reel: 'แชร์รีลของฉัน', reelS: '', post: 'โพสต์รีลก่อน', story: 'IG Story', myReel: 'รีลฉัน', copy: 'คัดลอก', tip: '', ask: 'ขอให้เพื่อนช่วยแชร์ต่อด้วยนะ 🙏', close: 'ปิด', label: 'แชร์รับริง' }
+    : { inv: 'Invite a friend', invS: '(for every friend who joins)', reel: 'Share my Reel', reelS: '', post: 'Post a Reel first', story: 'IG Story', myReel: 'My Reel', copy: 'Copy', tip: '', ask: 'Ask friends to share it on 🙏', close: 'Close', label: 'Share & win Rings' };
   const reelTap = props.hasReel ? props.onReel : props.onPost;
   return (
     <div className="kx-shbg sw-bg" id="kxShareWinBg" onClick={props.onClose}>
@@ -59,10 +59,10 @@ export function ShareWinSheet(props: { lang: string; title: string; sub: string;
         {props.sub ? <p className="sw-rank" id="kxShareWinRank">{props.sub}</p> : null}
         <div className="sw-two">
           <button type="button" className="sw-tile inv" id="kxShareWinGo" onClick={props.onShare}>
-            <b>+10</b><span>{t.inv}</span><small>{t.invS}</small>
+            <b>+25</b><span>{t.inv}</span><small>{t.invS}</small>
           </button>
           <button type="button" className="sw-tile reel" id="kxShareWinReelTile" data-has={props.hasReel ? '1' : '0'} onPointerDown={props.onReelDown} onClick={reelTap}>
-            <b>+5</b><span>{props.hasReel ? t.reel : t.post}</span>{props.hasReel ? <small>{t.reelS}</small> : null}
+            <span>{props.hasReel ? t.reel : t.post}</span>{props.hasReel ? <small>{t.reelS}</small> : null}
           </button>
         </div>
         <div className="sw-row">
@@ -73,7 +73,6 @@ export function ShareWinSheet(props: { lang: string; title: string; sub: string;
           <button type="button" className="sw-b" id="kxShareWinCopy" onClick={props.onCopy}><span className="ic"><LinkIc /></span><span className="tx">{t.copy}</span></button>
         </div>
         {props.openJoin ? <p className="sw-open" id="kxShareWinOpen"><span aria-hidden="true">✨</span>{props.openJoin}</p> : null}
-        <p className="sw-tip" id="kxShareWinTip">{t.tip}</p>
         <p className="sw-ask">{t.ask}</p>
       </div>
     </div>

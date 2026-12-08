@@ -10,7 +10,7 @@
 import { inAppBrowser } from './A2HS';
 import { appBase, liffUrl } from './lineEnv';
 
-export const INVITE_RINGS_DEFAULT = 10;
+export const INVITE_RINGS_DEFAULT = 25;   // 8 Dec: a friend who joins pays +25 (rv5 friend)
 const CODE_RE = /^k[0-9]{5,7}$/;
 
 /** The member's invite code from their member number: 184 → "k00184" (same as kxLogic.inviteCode). */

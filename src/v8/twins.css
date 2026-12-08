@@ -120,3 +120,16 @@
 /* secret chat bubbles (v3 mock-up), only inside a vote-twin chat */
 .v8-app-root #sh-thread.tw-secret .bub.me { background: linear-gradient(135deg, #ff4fa3, #a04fe0); border-color: transparent; color: #fff; }
 .v8-app-root #sh-thread.tw-secret .bub.them { background: #262333; border-color: transparent; }
+
+/* 8 Dec one-build: pick on each twin card, silhouette, no-twins line */
+.tw-card .tw-sil { position: absolute; left: 50%; top: 22%; width: 56px; height: 56px; transform: translateX(-50%); fill: rgba(255, 255, 255, .22); }
+.tw-info .tw-pick { display: block; font: 700 .75rem/1.2 var(--rv-f, system-ui); font-style: normal; color: #ffd6ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+.tw-none .tw-nonep { margin: 6px 12px 12px; color: #c9cbe8; font: 600 .875rem/1.4 var(--rv-f, system-ui); }
+.tw-card { background: #2a2342; }
+.tw-sec.tw-flash { animation: tw-flash 1.8s ease-out; }
+@keyframes tw-flash { 0% { box-shadow: 0 0 0 2px rgba(255, 79, 163, .9); } 100% { box-shadow: 0 0 0 2px rgba(255, 79, 163, 0); } }
+@media (prefers-reduced-motion: reduce) { .tw-sec.tw-flash { animation: none; } }
+.tw-open { display: flex; flex-direction: column; gap: 8px; margin: 14px 12px 4px; }
+.tw-open p { margin: 0; color: #c9cbe8; font: 700 .8125rem/1.2 var(--rv-f, system-ui); }
+.tw-open button { text-align: left; border: 0; border-radius: 16px; padding: 11px 14px; background: rgba(255, 79, 163, .16); color: #fff; font: 600 .9375rem/1.3 var(--rv-f, system-ui); cursor: pointer; }
+.tw-open button:active { background: rgba(255, 79, 163, .34); }

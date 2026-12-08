@@ -391,8 +391,8 @@ describe('Ranking screen', () => {
   it('"How Rings work" is the exact founder copy, with Thai', () => {
     render(<HowSheet L={L} onClose={() => undefined} />);
     expect(document.querySelector('#kxHowText')!.textContent).toBe(HOW_RINGS);
-    expect(HOW_RINGS).toMatch(/A like is 1 Ring\. A save is 3\..*best Reel of each day counts.*today’s photo \+3.*win \+5 each at 8pm/);
-    expect(KX_L.th[HOW_RINGS]).toMatch(/ไลก์ = 1 ริง.*เซฟ = 3 ริง.*= 5 ริง.*สองเท่า/);
+    expect(HOW_RINGS).toMatch(/Vote \+1.*post a photo \+2.*post a Reel \+5.*a friend joins \+25/);
+    expect(KX_L.th[HOW_RINGS]).toMatch(/โหวต \+1.*โพสต์รูป \+2.*เพื่อนสมัคร \+25/);
     void MathSheet;
   });
 });

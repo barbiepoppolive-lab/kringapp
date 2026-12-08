@@ -440,7 +440,7 @@ const goKeys = () => {
   for (const k of ['People', 'Make new friends in Bangkok. Tap a card to see their Reels.', 'Everyone', 'Travellers', 'Deals', 'Perks at Bangkok places for Kring members, plus trusted partners for travellers.',
     'For Locals', 'For travellers', 'Place perks', 'Show your Kring card', 'Replay intro', 'Intro is on again', 'Choose one. This prize can be claimed once.', 'OR', 'Claim with {0} · {1}',
     'Claimed with {0} · {1}', 'Redeem into TrueMoney', 'Your redeem link', 'Copy link', 'Link copied', 'A save gives {0} 3 Rings. A like gives 1.', 'the poster', 'Post your first Reel here', 'Tap to see where your Rings came from',
-    'Share to IG, TikTok or Facebook. Each person who opens the link = +5 Rings.', 'with', 'All']) keys.add(k);
+    'Share to IG, TikTok or Facebook.', 'with', 'All']) keys.add(k);
   return [...keys];
 };
 describe('strings of the go-live screens', () => {

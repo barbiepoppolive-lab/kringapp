@@ -62,6 +62,8 @@ export function PeopleAskSheet(props: {
   L: Tx; uid: string; card: { gender?: string | null; open_to?: string[] | null };
   onSaved: (r: { gender?: Gender; show_gender?: boolean; open_to?: OpenToKey[] }) => void;
   onClose: () => void; toast: (m: string) => void;
+  /** 8 Dec one-build: an inline card at the top of People, never a blocking sheet */
+  inline?: boolean;
 }) {
   const { L } = props;
   const hadGender = isGender(props.card.gender);
@@ -83,6 +85,28 @@ export function PeopleAskSheet(props: {
     } catch { props.toast(L('Couldn’t save. Try again.')); }
     finally { setBusy(false); }
   };
+  if (props.inline) {
+    return (
+      <div className="kot-card" id="pplAsk" role="group" aria-labelledby="pplAskH">
+        <h2 id="pplAskH">{L('Help the right people find you')}</h2>
+        {hadGender ? null : (
+          <div className="kot-row" role="group" aria-labelledby="pplAskIam">
+            <span className="kx-lab" id="pplAskIam">{L('I am')}</span>
+            <div className="kot-chips kot-g">
+              {GENDERS.slice().sort((a, b) => ['female', 'male', 'kathoey'].indexOf(a) - ['female', 'male', 'kathoey'].indexOf(b)).map((x) => (
+                <button key={x} type="button" data-gender={x} aria-pressed={g === x} className={g === x ? 'on' : ''} disabled={busy} onClick={() => setG(x)}>{L(IAM_LABEL[x])}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        <OpenToRow L={L} value={ot} onChange={setOt} disabled={busy} />
+        <div className="kot-card-btns">
+          <button type="button" className="kot-save" id="pplAskSave" disabled={busy || !ready} onClick={() => void save()}>{busy ? L('Saving…') : L('Save')}</button>
+          <button type="button" className="kot-later" id="pplAskLater" disabled={busy} onClick={later}>{L('Later')}</button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="kpo-wrap" id="pplAsk" role="dialog" aria-modal="true" aria-labelledby="pplAskH">
       <button type="button" className="kpo-scrim" aria-label={L('Later')} onClick={later} />

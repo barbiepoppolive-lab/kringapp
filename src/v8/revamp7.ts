@@ -121,13 +121,13 @@ export function payoutSplit(balance: number | null | undefined, min = 100, step 
 export const paidPrizes = (a: number[] | null | undefined): number[] => (a || []).filter((x) => x > 0);
 export const V3_DEFAULTS: V3Rules = {
   on: false,
-  post: { reel: 5, photo: 3, per_day: 2 },
+  post: { reel: 5, photo: 2, per_day: 2 },
   heart: { member: 1, pair_cap_day: 3, burst_n: 20, burst_secs: 60, visitor: 0 },
-  daily_set: 5, luck: { p1: 75, p3: 22, p10: 3 },
+  daily_set: 3, luck: { p1: 75, p3: 22, p10: 3 },
   answer_back: { rings: 2, max_per_answer: 10, min_chars: 30 },
   question_answers: { min_answers: 2, rings: 2 },
   streak: { d3: 3, d7: 10 },
-  invite: { inviter: 20, friend: 10, first_post: 5, per_day: 5 },
+  invite: { inviter: 25, friend: 0, first_post: 0, per_day: 5 },
   hello_reply: { rings: 2, per_day: 3 },
   race: { member_heart_pts: 2, visitor_heart_pts: 1, visitor_cap_per_post_day: 30, top_rings: [10, 6, 3, 3, 3, 2, 2, 1, 1, 1], climber_rings: 5, top_thb: [60, 30, 20] },
   weekly_prizes: [1200, 550, 400, 300, 200, 150, 100, 100], rising: { thb: 50, slots: 10, rings: 50 },

@@ -155,7 +155,8 @@ export function TasksFeed(props: TasksFeedProps) {
     const o = data.tasks?.find((t) => t.id === 'open');
     let seen = '';
     try { seen = localStorage.getItem('kr8_dt_toast') || ''; } catch { /* private mode */ }
-    if (o && !o.claimed && seen !== data.day) {
+    const showCheckinToast = false;   // 8 Dec one-build: the daily check-in pays 0 Rings now, so no "Collect +1" banner
+    if (showCheckinToast && o && !o.claimed && seen !== data.day) {
       // 20 Nov: never together with the Feed tip ("A save gives…"): while a tip is up, the toast waits for it to close
       let t = 0;
       const show = () => {
@@ -178,6 +179,8 @@ export function TasksFeed(props: TasksFeedProps) {
   useEffect(() => { try { window.dispatchEvent(new CustomEvent('kr8:attn-bubble', { detail: bubble })); } catch { /* old browser */ } }, [bubble]);
   // round 14 (phone audit): in the revamp the orb and the "N tasks left" pill count the same Daily set as Today's quests (flip · vote · heart 3)
   const rv7t = useRv7();
+  const [watchArmed, setWatchArmed] = useState(false);
+  useEffect(() => { const on = () => setWatchArmed(true); window.addEventListener('kr8:watch-go', on); return () => window.removeEventListener('kr8:watch-go', on); }, []);
   const [ds, setDs] = useState<DailySet | null>(null);
   useEffect(() => { if (rv7t) void dailySet().then((x) => setDs(x || null)).catch(() => undefined); }, [rv7t, open, data]);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(false), 9000); return () => window.clearTimeout(t); }, [toast]);
@@ -188,7 +191,7 @@ export function TasksFeed(props: TasksFeedProps) {
   const ready = readyN(data, rv7t);
   const left = dsDone !== null ? 3 - dsDone : leftCount(data);
   const w = data.tasks.find((t) => t.id === 'watch');
-  const showBar = !!w && !w.claimed && !w.done && (w.progress ?? 0) > 0;
+  const showBar = !!w && !w.claimed && !w.done && ((w.progress ?? 0) > 0 || watchArmed);   // 8 Dec: "Watch 3 Reels" Go shows the bar straight away
   const streak = streakDays(data.streak);
   const collectOpen = async () => {
     setToast(false);
@@ -500,11 +503,16 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   const lab = (k: 'a' | 'b' | 'c') => (k === 'a' ? (L === 'th' ? v.a_th : v.a_en) : k === 'b' ? (L === 'th' ? v.b_th : v.b_en) : (L === 'th' ? v.c_th : v.c_en) || '');
   const mine = v.pick || busy;
   const shown = !!(v.pick && v.pct);
+  // 8 Dec one-build: the result card already says "+1 Ring", so a voted-but-uncollected vote is credited right here (never a Collect afterwards)
+  const creditVote = async (nd: TasksToday) => {
+    const vt = nd.tasks?.find((x) => x.id === 'vote');
+    if (nd.verified && vt && vt.done && !vt.claimed) { try { tasksSet(await taskClaim('vote')); } catch { /* the Collect button stays as the fallback */ } }
+  };
   const pick = async (k: 'a' | 'b' | 'c') => {
     if (mine) return;
     setBusy(k);
     try { navigator.vibrate?.(20); } catch { /* no haptics */ }
-    try { tasksSet(await taskVote(k)); setFresh(true); }
+    try { const nd = await taskVote(k); tasksSet(nd); setFresh(true); await creditVote(nd); try { window.dispatchEvent(new CustomEvent('kr8:voted', { detail: { inline: !!props.inline } })); } catch { /* old browser */ } }   // 8 Dec: after a vote anywhere the app moves on to the twin row
     catch (e) { if ((e as { code?: string })?.code === 'ALREADY_VOTED') await tasksRefresh(); }
     finally { setBusy(null); }
   };

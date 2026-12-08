@@ -68,7 +68,7 @@ export const baht = (n: number) => `฿${fmtN(n)}`;
 export const ringsText = (L: Tx, Lf: Txf, n: number) => (n === 1 ? L('1 Ring') : Lf('{0} Rings', fmtN(n)));
 
 /** The exact founder copy (EN) with a natural Thai version in KX_L. */
-export const HOW_RINGS = 'Bangkok’s best Reels, chosen by the people who love the city. A like is 1 Ring. A save is 3. Each person who opens your Reel from Instagram, TikTok, Facebook or another app is 5. When a visitor to Bangkok likes or saves your Reel, it counts double, because you showed someone the real city. Your best Reel of each day counts. Daily tasks add more: today’s photo +3, a Reel +5, an Ask BKK answer +3. The day’s most helpful and funniest Ask BKK answers win +5 each at 8pm. A real comment on your Reel is +2. Say hi to a vote twin or reply to a Reel, and when they answer you both get +2 (up to 3 chats a day); vote twins get +3 each when faces show. Tap any score to see how it adds up.';
+export const HOW_RINGS = 'Rings are your weekly score. Vote +1 · watch 3 Reels +1 · answer Ask BKK +3 (15+ characters) · post a photo +2 · post a Reel +5 (2 paying posts a day) · luck card up to +10 · Daily set +3 · come back 3 days +3, 7 days +10 · a heart from a member +1 · your answer backed +2 · face reveal with a vote twin +3 each · someone replies to your hello +2 (up to 3 a day) · a friend joins +25. Tap any score to see how it adds up.';
 
 /**
  * 5 Dec (iPhone QA #7): on short screens the #2 / #3 prizes (฿550, ฿400) sat half under the pinned "You're #1" card. The podium now
@@ -712,7 +712,7 @@ function RankingPageV5(props: RankingProps) {
                 <span className="ic"><StoryIcon /></span><span className="tx">{C.myRank}</span>
               </button>
             </div>
-            <InviteHint lang={lang} x={cfg?.invite} />
+            <InviteHint lang={lang} />
           </div>
         </div>
       ) : null}

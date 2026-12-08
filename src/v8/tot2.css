@@ -143,3 +143,8 @@
 .t2-inv-ph { display: grid; place-items: center; background: #5B6CFF; color: #fff; font-weight: 800; font-size: 1.25rem; }
 .t2-inv b { color: #fff; font-weight: 800; font-size: 1rem; line-height: 1.25; }
 a.t2-btn { text-decoration: none; }
+
+/* 8 Dec one-build: the twin promise is a pink full-width button with the Rings line above it */
+.t2-btn.pink { background: linear-gradient(180deg, #FF6FB5, #FF4FA3); box-shadow: 0 8px 20px rgba(255,79,163,.28); }
+.t2-promise .t2-pr { margin: -4px 0 0; color: #ffd6ec; font: 700 .8125rem/1.3 var(--rv-f); }
+.t2-sharelink { align-self: center; border: 0; background: none; color: #ffd6ec; font: 800 .875rem/1 var(--rv-f); padding: 6px 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

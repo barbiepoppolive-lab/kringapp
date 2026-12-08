@@ -1,44 +1,46 @@
-/** Daily tasks, Design A (8 Dec 2026): pure logic on top of kr8_tasks_today (no backend change). */
+/** Daily tasks, Design A (8 Dec 2026), one-build revision: pure logic on top of kr8_tasks_today (no backend change).
+ *  ONE progress number everywhere = the Daily set (flip · vote · heart 3 = n/3). Everything else is a plain "more ways to earn" list.
+ *  Only things the server really pays are listed: no check-in row, no "bring people" views, no "bring 4 friends". */
 import type { TaskId, TaskRow, TasksToday } from '../v5Tasks';
 
-export type GroupId = 'quick' | 'share' | 'friends';
-export const GROUP_OF: Partial<Record<TaskId, GroupId>> = { vote: 'quick', watch: 'quick', open: 'quick', ask: 'share', photo: 'share', post: 'share' };
-/** cheapest first: the first tap should take under 5 seconds */
-export const NEXT_ORDER: TaskId[] = ['open', 'vote', 'watch', 'ask', 'photo', 'post'];
+/** order of the bonus tasks (the Daily set steps always come first) */
+export const NEXT_ORDER: TaskId[] = ['watch', 'ask', 'photo'];
 
-const isDoable = (t: TaskRow) => !t.soon && t.id !== 'bonus' && t.id !== 'say';
+/** the task ids that pay 0 through kr8_task_claim under Rings v3 (open = old check-in, post = pays on approval through the post path) */
+export const deadV3 = (t: TaskRow, v3: boolean) => v3 && (t.id === 'open' || t.id === 'post');
+const isDoable = (t: TaskRow) => !t.soon && t.id !== 'bonus' && t.id !== 'say' && t.id !== 'open' && t.id !== 'post';
 export const doableRows = (d: TasksToday | null | undefined): TaskRow[] => (d?.tasks || []).filter(isDoable);
 export const isClaimed = (t: TaskRow) => !!t.claimed;
 export const isReady = (t: TaskRow) => !!t.done && !t.claimed;
 
-export interface RingStats { done: number; total: number; ringsLeft: number; all: boolean }
-/** Rings v3: only post (pays via rvpost) and open (check-in) pay 0 through 'task'; vote, watch, ask and photo still pay on Collect. */
-export const deadV3 = (t: TaskRow, v3: boolean) => v3 && (t.id === 'open' || t.id === 'post');
-const isDone = (t: TaskRow, v3: boolean) => (deadV3(t, v3) ? !!t.done || !!t.claimed : isClaimed(t));
-const isReadyV = (t: TaskRow, v3: boolean) => !deadV3(t, v3) && isReady(t);
-export function ringStats(d: TasksToday | null | undefined, v3 = false): RingStats {
-  const rows = doableRows(d);
-  const left = rows.filter((t) => !isDone(t, v3));
-  return { done: rows.length - left.length, total: rows.length, ringsLeft: left.filter((t) => !deadV3(t, v3)).reduce((n, t) => n + Math.max(0, t.rings || 0), 0), all: rows.length > 0 && left.length === 0 };
+export type StepKey = 'flip' | 'vote' | 'hearts';
+export interface SetIn { flip: boolean; vote: boolean; hearts: number; goal: number; paid: boolean }
+export interface SetStep { key: StepKey; done: boolean; prog?: string }
+export const setSteps = (s: SetIn): SetStep[] => [
+  { key: 'flip', done: !!s.flip }, { key: 'vote', done: !!s.vote },
+  { key: 'hearts', done: s.hearts >= s.goal, prog: `${Math.min(s.hearts, s.goal)}/${s.goal}` },
+];
+export const setDoneN = (s: SetIn | null): number => (s ? setSteps(s).filter((x) => x.done).length : 0);
+
+export interface RingStats { done: number; total: number; all: boolean }
+/** the ring in the sheet, the orb and the Me card all read this: Daily set n/3 (fallback when the server has no Daily set: the vote row) */
+export function ringStats(s: SetIn | null): RingStats {
+  const n = setDoneN(s);
+  return { done: n, total: 3, all: n === 3 };
 }
-/** The one big button: a finished-but-uncollected task first, then the cheapest undone one. null = everything collected. */
-export function nextTask(d: TasksToday | null | undefined, v3 = false): { task: TaskRow; collect: boolean } | null {
+
+export type Next = { kind: 'collect'; task: TaskRow } | { kind: 'step'; key: StepKey } | { kind: 'task'; task: TaskRow };
+/** The one big button: a finished-but-uncollected task, then the first undone Daily set step, then the next bonus task. null = all done. */
+export function nextAction(d: TasksToday | null | undefined, s: SetIn | null, v3 = false): Next | null {
   const rows = doableRows(d);
   const rank = (t: TaskRow) => { const i = NEXT_ORDER.indexOf(t.id); return i < 0 ? 99 : i; };
-  const ready = rows.filter((t) => isReadyV(t, v3)).sort((a, b) => rank(a) - rank(b))[0];
-  if (ready) return { task: ready, collect: true };
-  const go = rows.filter((t) => !isDone(t, v3)).sort((a, b) => rank(a) - rank(b))[0];
-  return go ? { task: go, collect: false } : null;
+  const ready = rows.filter((t) => isReady(t) && t.id !== 'vote' && !deadV3(t, v3)).sort((a, b) => rank(a) - rank(b))[0];
+  if (ready) return { kind: 'collect', task: ready };
+  if (s && !s.paid) { const st = setSteps(s).find((x) => !x.done); if (st) return { kind: 'step', key: st.key }; }
+  const go = rows.filter((t) => !isClaimed(t) && t.id !== 'vote').sort((a, b) => rank(a) - rank(b))[0];
+  return go ? { kind: 'task', task: go } : null;
 }
-export interface GroupStats { id: GroupId; rows: TaskRow[]; done: number; total: number; ringsLeft: number }
-export function groupStats(d: TasksToday | null | undefined): GroupStats[] {
-  const rows = doableRows(d);
-  return (['quick', 'share'] as GroupId[]).map((id) => {
-    const r = rows.filter((t) => GROUP_OF[t.id] === id);
-    const left = r.filter((t) => !t.claimed);
-    return { id, rows: r, done: r.length - left.length, total: r.length, ringsLeft: left.reduce((n, t) => n + Math.max(0, t.rings || 0), 0) };
-  }).filter((g) => g.total > 0);
-}
+
 /** Pure: the "Resets in" line (hours, or minutes in the last hour). */
 export function resetsParts(iso: string | undefined, now = Date.now()): { h: number; m: number } | null {
   if (!iso) return null;
@@ -48,50 +50,32 @@ export function resetsParts(iso: string | undefined, now = Date.now()): { h: num
   return { h: Math.floor(mins / 60), m: mins % 60 };
 }
 
-/** One line in a group. `key` decides the label, icon and tap action in the sheet. Every task of the old sheet lives here. */
-export type RowKey = 'set' | 'open' | 'vote' | 'watch' | 'streak' | 'luck' | 'reel' | 'qphoto' | 'photo' | 'ask' | 'bring' | 'invite' | 'friends4' | 'hi';
-export interface ARow { key: RowKey; done: boolean; rings: number; prog?: string; task?: TaskRow; claim?: boolean; auto?: boolean }
-export interface AGroup { id: GroupId; rows: ARow[]; done: number; total: number; ringsLeft: number }
+/** One line in "More ways to earn". `key` decides the label, icon and tap action in the sheet. */
+export type RowKey = 'watch' | 'ask' | 'photo' | 'reel' | 'streak' | 'invite' | 'hi';
+export interface ARow { key: RowKey; done: boolean; rings: number; prog?: string; task?: TaskRow; claim?: boolean }
 export interface ExtraIn {
   v3?: boolean;
-  set?: { done: number; paid: boolean; rings: number } | null;
   streak?: { days: number; next_at: number; today_counts: boolean; rings: number } | null;
-  luckDone?: boolean;
-  /** the lucky card row comes from kr8_luck_today (null = switch off), not from the Daily set */
-  luck?: { done: boolean } | null;
+  /** post counter: ONE shared limit of paying posts a day (Reel and photo share it) */
   post?: { posted: number; per_day: number; reel: number; photo: number } | null;
-  reach?: { n: number; views: number; rings: number; done: boolean } | null;
+  /** invite: what a friend who joins pays */
   invite?: number | null;
-  friends?: { have: number; need: number; rings: number; pending: number } | null;
+  /** live numbers for the rows the server sends without a clear amount */
+  watch?: number; ask?: number; photo?: number;
 }
-export function buildGroups(d: TasksToday | null | undefined, x: ExtraIn): AGroup[] {
-  const byId = (id: TaskId): ARow | null => {
+export function buildMore(d: TasksToday | null | undefined, x: ExtraIn): ARow[] {
+  const byId = (id: 'watch' | 'ask' | 'photo'): ARow | null => {
     const t = (d?.tasks || []).find((r) => r.id === id);
     if (!t || !isDoable(t)) return null;
-    if (deadV3(t, !!x.v3)) return { key: id as RowKey, task: t, done: !!t.done || !!t.claimed, rings: 0, claim: false, auto: id === 'post' };
-    return { key: id as RowKey, task: t, done: !!t.claimed, rings: Math.max(0, t.rings || 0), claim: isReady(t) };
+    return { key: id, task: t, done: !!t.claimed, rings: Math.max(0, t.rings || x[id] || 0), claim: isReady(t),
+      prog: id === 'watch' && !t.claimed && (t.progress ?? 0) > 0 ? `${t.progress}/${t.goal ?? 3}` : undefined };
   };
   const nn = <T,>(a: (T | null)[]) => a.filter((v): v is T => v !== null);
-  const quick = nn<ARow>([
-    x.set ? { key: 'set', done: x.set.paid, rings: x.set.rings, prog: `${x.set.done}/3` } : null,
-    byId('open'), byId('vote'), byId('watch'),
-    x.streak ? { key: 'streak', done: x.streak.today_counts, rings: x.streak.rings, prog: `${x.streak.days}/${x.streak.next_at}` } : null,
-    (x.luck !== undefined ? x.luck : x.set ? { done: !!x.luckDone } : null) ? { key: 'luck', done: !!(x.luck ? x.luck.done : x.luckDone), rings: 0 } : null,
-  ]);
-  const share = nn<ARow>([
+  return nn<ARow>([
+    byId('watch'), byId('ask'), byId('photo'),
     x.post ? { key: 'reel', done: false, rings: x.post.reel, prog: `${x.post.posted}/${x.post.per_day}` } : null,
-    x.post ? { key: 'qphoto', done: false, rings: x.post.photo, prog: `${x.post.posted}/${x.post.per_day}` } : null,
-    byId('photo'), byId('ask'),
-  ]);
-  const friends = nn<ARow>([
-    x.reach ? { key: 'bring', done: x.reach.done, rings: x.reach.rings, prog: `${Math.min(x.reach.views, x.reach.n)}/${x.reach.n}` } : null,
+    x.streak ? { key: 'streak', done: x.streak.today_counts, rings: x.streak.rings, prog: `${x.streak.days}/${x.streak.next_at}` } : null,
     x.invite != null ? { key: 'invite', done: false, rings: x.invite } : null,
-    x.friends ? { key: 'friends4', done: x.friends.have >= x.friends.need, rings: x.friends.rings, prog: `${Math.min(x.friends.have, x.friends.need)}/${x.friends.need}` } : null,
     { key: 'hi', done: false, rings: 0 },
   ]);
-  return ([['quick', quick], ['share', share], ['friends', friends]] as [GroupId, ARow[]][]).filter(([, r]) => r.length > 0).map(([id, rows]) => {
-    const left = rows.filter((r) => !r.done);
-    return { id, rows, done: rows.length - left.length, total: rows.length, ringsLeft: left.reduce((n, r) => n + r.rings, 0) };
-  });
 }
-

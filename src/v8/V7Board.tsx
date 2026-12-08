@@ -7,7 +7,7 @@
  */
 import { ReachBoard, type ReachRow } from './V7ReachBoard';
 import { PrizeTicket } from './V7PrizeTicket';
-import { HowCards, ringsOf } from './V7Earn';
+import { ringsOf } from './V7Earn';
 import { shareMyLink } from './V7DailySet';
 import { AlertsCard } from './V7Alerts';
 import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
@@ -40,7 +40,14 @@ function Podium(props: { items: { id: string; rank: number; name: string; photo:
   );
 }
 /** HH:MM:SS (days folded into hours) */
-function hms(ms: number): string { const s = Math.max(0, Math.floor(ms / 1000)); const p = (n: number) => String(n).padStart(2, '0'); return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; }
+/** 8 Dec: "5d 12h" while days remain, "3h 20m" under a day, "12m" under an hour (never 132:35:11) */
+function hms(ms: number, th = false): string {
+  const m = Math.max(0, Math.floor(ms / 60000)); const d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, mm = m % 60;
+  const u = th ? { d: ' วัน ', h: ' ชม. ', m: ' นาที' } : { d: 'd ', h: 'h ', m: 'm' };
+  if (d > 0) return `${d}${u.d}${h}${th ? ' ชม.' : 'h'}`;
+  if (h > 0) return `${h}${u.h}${mm}${th ? ' นาที' : 'm'}`;
+  return `${mm}${u.m}`;
+}
 
 export function V7Board(props: { lang: string; myId: string | null; myName: string; myPhoto: string | null; ghost?: boolean;
   onBack: () => void; onPerson: (id: string) => void; onPost: () => void; onShareWin?: () => void;
@@ -97,6 +104,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     { id: 'fair', label: t('fair'), icon: RI.fair },
   ];
   const tbl: [string, string, string?][] = [
+    [t('hwVote'), '+1'], [t('hwWatch'), '+1'], [t('hwAsk'), '+3', t('hwAskV')],
     [t('hwPostReel'), `+${rules.post.reel}`, t('hwPerDay', rules.post.per_day)],
     [t('hwPostPhoto'), `+${rules.post.photo}`],
     [t('hwHeart'), `+${rules.heart.member}`, t('hwHeartCap', rules.heart.pair_cap_day)],
@@ -107,15 +115,9 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     [t('hwBack'), `+${rules.answer_back.rings}`, t('hwBackV', rules.answer_back.max_per_answer)],
     [t('hwQ'), `+${rules.question_answers.rings}`],
     [t('hwStreak'), `+${rules.streak.d3} · +${rules.streak.d7}`, t('hwStreakV', rules.streak.d3, rules.streak.d7)],
-    [t('hwInvite'), `+${rules.invite.inviter}`, t('hwInviteV', rules.invite.friend)],
+    [t('hwInvite'), `+${rules.rv5.friend || 25}`, t('hwInviteV')],
     [t('hwHello'), `+${rules.hello_reply.rings}`, t('hwHelloV', rules.hello_reply.per_day)],
-    // round 9 (m317): outside growth rows, only while the server says they are on
-    ...(rules.reach.on ? [
-      [t('hwReach1'), `+${rules.reach.r1}`],
-      [t('hwReach5', rules.reach.n5), `+${rules.reach.r5}`],
-      [t('hwReachTop'), rules.reach.top.map((x) => `+${x}`).join(' · ')],
-      [t('hwFriends3', rules.reach.friends3_n), `+${rules.reach.friends3}`, t('hwFriends3V')],
-    ] as [string, string, string?][] : []),
+    [t('hwReveal'), '+3', t('hwRevealV')],
   ];
   const rv5 = rules.rv5.on;
   const share5 = () => shareMyLink();
@@ -198,7 +200,17 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     const fp5: string[] = [t('fs1', rules.heart.member), t('fs2', rules.heart.pair_cap_day), t('fs3'), t('fs4', rules.heart.burst_n), t('fs7', rules.answer_back.min_chars), t('fs8')];
     return (
       <div className="bv7-pad">
-        <HowCards lang={lang} rules={rules} onShare={share5} onToday={() => setSec('today')} />
+        {/* 8 Dec one-build: the earn list and the prizes in words (the three tiny icon cards led nowhere readable) */}
+        <p className="bv7-sub">{t('hwSub')}</p>
+        <div className="bv7-tbl">{tbl.map(([a, b, c]) => <React.Fragment key={a}><span>{a}{c ? <small>{c}</small> : null}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
+        <div className="bv7-sum" id="bv7Prizes">
+          <div className="bv7-sb"><h4>{t('hwH1')}</h4><p>{t('hwH1V', rules.rv5.min_friends || 4, rules.rv5.active_days || 3)}</p></div>
+          <div className="bv7-sb"><h4>{t('hwH2')}</h4><p>{t('hwTop10')}</p><p>{t('hwTop3', rules.race.top_thb.map(baht).join(' / '))}</p></div>
+          <div className="bv7-sb"><h4>{t('hwH3')}</h4>
+            <ol className="bv7-pz">{rules.weekly_prizes.filter((v) => v > 0).map((v, i) => <li key={i}><span>#{i + 1}</span><b>{baht(v)}</b></li>)}</ol></div>
+          <div className="bv7-sb"><h4>{t('hwH4', rules.rising.rings)}</h4><p>{t('hwH4V', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div>
+          <div className="bv7-sb"><h4>{t('hwH5')}</h4><p>{t('hwH5V')}</p></div>
+        </div>
         <h4 className="er7-fph">{t('fair')}</h4>
         <ul className="bv7-fs" id="bv7FairRules">{fp5.map((a) => <li key={a}>{ringsNode(a)}</li>)}</ul>
       </div>
@@ -269,7 +281,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     if (s === 'how') return (
       <div className="bv7-pad">
         <p className="bv7-sub">{t('hwSub')}</p>
-        <div className="bv7-tbl">{tbl.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
+        <div className="bv7-tbl">{tbl.map(([a, b, c]) => <React.Fragment key={a}><span>{a}{c ? <small>{c}</small> : null}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
         {/* round 5 (Thai user test): one topic per block with a short heading; weekly prizes as a 2-column list */}
         <div className="bv7-sum" id="bv7Prizes">
           <div className="bv7-sb"><h4>{t('hwH1')}</h4><p>{t('hwH1V', rules.rv5.min_friends || 4, rules.rv5.active_days || 3)}</p></div>
@@ -305,7 +317,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       <div className="bv7-top">
         <button type="button" className="bv7-bk" aria-label={t('back')} onClick={props.onBack}><BackIcon /></button>
         <h1>{t('rankingH')}</h1>
-        <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{hms((sec === 'today' ? dEnd : wEnd) - now)}</b></span>
+        <span className="bv7-cd" id="kxCountdown" role="timer"><i className="bv7-live" aria-hidden="true" />{t('liveCd')} <b>{hms((sec === 'today' ? dEnd : wEnd) - now, th)}</b></span>
       </div>
       {rv5 ? (
         /* round 10 (founder-approved top): Today · This week · How to win */

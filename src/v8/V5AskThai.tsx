@@ -32,11 +32,12 @@ const ASK_LAST_KEY = 'kr8_ask_last_v1';
 export const askChars = (s: string) => [...s.trim()].length;
 const askNorm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 export function askTaskHint(th: boolean, n: number, min: number): string {
-  // revamp 7 Dec (Rings v3): an answer itself pays 0; each member back pays +2 (30+ characters, max 10 backs)
+  // 8 Dec one-build (server list): an answer of 15+ characters pays +3 (the daily Ask task); a member back pays +2 on a 30+ character answer
   if (rv7On()) {
-    const m = 30;
-    return n >= m ? (th ? '✓ สมาชิกโหวตคำตอบนี้ได้ โหวตละ +2 ริง' : '✓ Members can back it: +2 Rings each')
-      : (th ? `เขียนอย่างน้อย ${m} ตัวอักษร ให้สมาชิกโหวตได้ (โหวตละ +2 ริง) (${n}/${m})` : `Write at least ${m} characters so members can back it (+2 Rings each) (${n}/${m})`);
+    const back = 30;
+    if (n >= back) return th ? '✓ นับภารกิจ +3 ริง · สมาชิกโหวตคำตอบนี้ได้ โหวตละ +2 ริง' : '✓ Counts for +3 Rings · members can back it: +2 Rings each';
+    if (n >= min) return th ? `✓ นับภารกิจ +3 ริง · เขียนถึง ${back} ตัวอักษร ให้สมาชิกโหวตได้ (โหวตละ +2 ริง)` : `✓ Counts for +3 Rings · write ${back}+ so members can back it (+2 Rings each)`;
+    return th ? `+3 ริง เมื่อตอบอย่างน้อย ${min} ตัวอักษร (${n}/${min})` : `+3 Rings for an answer of ${min}+ characters (${n}/${min})`;
   }
   // m227: 15+ counts for the task; 40+ is in the running for today's Ask BKK award
   if (n >= AWARD_MIN) return th ? `✓ นับภารกิจ +3 ริง · ${r10Tx('th').awOk}` : `✓ Counts for +3 Rings · ${r10Tx('en').awOk}`;
@@ -485,7 +486,7 @@ const Thread: React.FC<{
             <button type="button" id="askKindPost" onClick={() => send(true)}>{r10Tx(askTh ? 'th' : 'en').kindPost}</button>
           </div>
         ) : null}
-        {me && !replyTo && nChars > 0 ? <p className={`at-min${nChars >= AWARD_MIN ? ' ok' : nChars >= askMinChars ? ' ok aw' : ''}`} id="askMinHint" role="status" lang={askTh ? 'th' : 'en'}>{askTaskHint(askTh, nChars, askMinChars)}</p> : null}
+        {me && !replyTo ? <p className={`at-min${nChars >= AWARD_MIN ? ' ok' : nChars >= askMinChars ? ' ok aw' : ''}`} id="askMinHint" role="status" lang={askTh ? 'th' : 'en'}>{askTaskHint(askTh, nChars, askMinChars)}</p> : null}
         <input ref={photoIn} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { media.pick(e.target.files?.[0]); e.target.value = ''; }} />
         <input ref={gifIn} type="file" accept="image/gif" hidden onChange={(e) => { media.pick(e.target.files?.[0]); e.target.value = ''; }} />
       </div>

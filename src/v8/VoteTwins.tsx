@@ -24,6 +24,9 @@ const TX = {
   en: {
     team: 'Your team', title: 'Today’s vote twins', seeAll: 'See all {0} ›', sub: 'Say hi! Send 5 messages each and you’ll see each other’s faces.',
     female: 'Woman', male: 'Man', kathoey: 'LGBTQ+', online: 'Online now', local: 'Bangkok local', traveller: 'Traveller', hi: 'Say hi',
+    openT: 'Start with one tap', openers: ['Hi! We picked the same. What made you pick it?', 'Hey twin! Where is your favourite spot in Bangkok for this?', 'Hi 👋 how is your day going?'],
+    share: 'Share',
+    none: 'No twin yet. Your twins appear here as more people vote the same as you.', noneT: 'We will show them here',
     head: 'Vote twin · {0}', twin: 'Vote twin', box: 'Secret chat · faces show at 5', boxR: '+3 Rings each', you: 'You', them: 'Twin',
     tease1: 'Just 1 more message from your twin and faces show 👀', teaseN: 'Just {0} more messages from your twin and faces show 👀',
     sys: 'You both picked {0} ☕', today: 'Today',
@@ -35,6 +38,9 @@ const TX = {
   th: {
     team: 'ทีมเรา', title: 'แฝดโหวตวันนี้', seeAll: 'ดูทั้ง {0} คน ›', sub: 'ทักไปเลย! คุยครบคนละ 5 ข้อความ ได้เปิดหน้าเห็นกัน',
     female: 'ผู้หญิง', male: 'ผู้ชาย', kathoey: 'LGBTQ+', online: 'ออนไลน์อยู่', local: 'คนไทย', traveller: 'นักท่องเที่ยว', hi: 'ทักทาย',
+    openT: 'เริ่มคุยด้วยการแตะเดียว', openers: ['สวัสดี! เราเลือกเหมือนกันเลย ทำไมถึงเลือกอันนี้เหรอ', 'ว่าไงแฝด! ที่ไหนในกรุงเทพฯ ที่คุณชอบที่สุดสำหรับเรื่องนี้', 'สวัสดี 👋 วันนี้เป็นไงบ้าง'],
+    share: 'แชร์',
+    none: 'ยังไม่มีแฝด แฝดของคุณจะขึ้นที่นี่เมื่อมีคนโหวตเหมือนคุณมากขึ้น', noneT: 'เราจะแสดงให้ที่นี่',
     head: 'แฝดโหวต · {0}', twin: 'แฝดโหวต', box: 'แชทลับ · ครบ 5 เปิดหน้า', boxR: 'คนละ +3 ริง', you: 'เรา', them: 'แฝด',
     tease1: 'อีกแค่ 1 ข้อความจากแฝด ก็เปิดหน้าแล้ว 👀', teaseN: 'อีกแค่ {0} ข้อความจากแฝด ก็เปิดหน้าแล้ว 👀',
     sys: 'เลือก{0}เหมือนกัน ☕', today: 'วันนี้',
@@ -86,18 +92,19 @@ export function TwinAvatar(props: { thumb: string | null | undefined; size?: 'sm
   );
 }
 
-function TwinCard(props: { lang: string; t: VoteTwin; area: (a: string) => string; onHi: (t: VoteTwin) => void }) {
+function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a: string) => string; onHi: (t: VoteTwin) => void }) {
   const tx = twinTx(props.lang);
   const { t } = props;
   const icons = (t.interests || []).map((k) => INTEREST[k]?.[0]).filter(Boolean).slice(0, 2);
   const who = t.who === 'traveller' ? tx.traveller : tx.local;
   return (
     <div className="tw-card" data-twin={t.k}>
-      {t.thumb ? <div className="tw-ph" style={{ backgroundImage: `url('${t.thumb}')` }} /> : <div className="tw-ph none" />}
+      {t.thumb ? <div className="tw-ph" style={{ backgroundImage: `url('${t.thumb}')` }} /> : <div className="tw-ph none"><svg className="tw-sil" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="18" r="8" /><path d="M8 44c1.5-9 8-14 16-14s14.500 5 16 14z" /></svg></div>}
       <div className="tw-tint" /><div className="tw-tint2" />
       {rv7On() ? <TwinGenderBadge lang={props.lang} g={t.gender} /> : <TwinGenderText lang={props.lang} g={t.gender} pill />}
       <div className="tw-info">
         {t.online ? <span className="tw-on"><i />{tx.online}</span> : null}
+        {props.choice ? <em className="tw-pick">{props.choice}</em> : null}
         <b>{t.area ? props.area(t.area) : who}</b>
         <span className="tw-meta">{t.area ? who : ''}{t.area && icons.length ? ' · ' : ''}{icons.join(' ')}</span>
       </div>
@@ -113,9 +120,16 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
   const [all, setAll] = useState<VoteTwins | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [rowOpen, setRowOpenS] = useState(() => { try { return localStorage.getItem('kr8_twins_open') !== '0'; } catch { return true; } });
-  const setRowOpen = (v: boolean) => { setRowOpenS(v); try { localStorage.setItem('kr8_twins_open', v ? '1' : '0'); } catch { /* private mode */ } };
   const load = useCallback(() => { void v5VoteTwins(3).then(setD).catch(() => setD(null)); }, []);
+  // 8 Dec: a fold is only remembered for the same vote day (a new vote day always opens); a fresh vote always opens it
+  const today = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+  const [rowOpen, setRowOpenS] = useState(() => { try { return localStorage.getItem('kr8_twins_open') !== `0:${today()}`; } catch { return true; } });
+  const setRowOpen = (v: boolean) => { setRowOpenS(v); try { localStorage.setItem('kr8_twins_open', v ? '1' : `0:${today()}`); } catch { /* private mode */ } };
+  useEffect(() => {
+    const on = () => { setRowOpenS(true); try { localStorage.setItem('kr8_twins_open', '1'); } catch { /* private */ } load(); };
+    window.addEventListener('kr8:voted', on);
+    return () => window.removeEventListener('kr8:voted', on);
+  }, [load]);
   useEffect(() => {
     load();
     const poke = () => load();
@@ -148,7 +162,15 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
     );
   }
   const twins = d.twins || [];
-  if (!twins.length) return null;
+  if (!twins.length) {
+    // 8 Dec: never vanish after a vote: a friendly line instead of nothing
+    return (
+      <section className="tw-sec tw-none" id="voteTwins" lang={props.lang}>
+        <div className="tw-head"><h3>{tx.title}</h3></div>
+        <p className="tw-nonep" id="voteTwinsNone">{tx.none}</p>
+      </section>
+    );
+  }
   const n = d.total || twins.length;
   const hi = (t: VoteTwin) => { setOpen(false); props.onHi(t, d); };
   const rv = rv7On();
@@ -156,7 +178,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
     <>
       <TwinPromise lang={props.lang} choice={twinChoice(props.lang, d)} onHi={() => hi(twins.find((x) => !x.chat) || twins[0])} />
       <div className="tw-row">
-        {twins.map((t) => <TwinCard key={t.k} lang={props.lang} t={t} area={props.area} onHi={hi} />)}
+        {twins.map((t) => <TwinCard key={t.k} lang={props.lang} t={t} choice={twinChoice(props.lang, d)} area={props.area} onHi={hi} />)}
       </div>
     </>
   );
@@ -185,7 +207,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
             <div className="tw-head"><h3>{tx.title}</h3><button type="button" className="tw-x" aria-label={tx.close} onClick={() => setOpen(false)}>✕</button></div>
             <div className="tw-sub">{tx.sub}</div>
             <div className="tw-grid">
-              {(all?.twins || twins).map((t) => <TwinCard key={t.k} lang={props.lang} t={t} area={props.area} onHi={hi} />)}
+              {(all?.twins || twins).map((t) => <TwinCard key={t.k} lang={props.lang} t={t} choice={twinChoice(props.lang, d)} area={props.area} onHi={hi} />)}
             </div>
           </div>
         </div>, document.body) : null}
@@ -242,6 +264,7 @@ export function TwinReveal(props: { lang: string; tw: TwinThread; myPhoto: strin
         <div className="tw-btns">
           <button type="button" className="tw-b1" onClick={props.onCard}>{fmt(tx.revCard, name)}</button>
           <button type="button" className="tw-b2" onClick={props.onKeep}>{tx.revKeep}</button>
+          <button type="button" className="tw-b2 tw-share" id="twRevShare" onClick={() => { props.onKeep(); try { window.dispatchEvent(new Event('kr8:sharelink')); } catch { /* old browser */ } }}>{tx.share}</button>
         </div>
       </div>
     </div>
@@ -305,6 +328,17 @@ export function AuraCard(props: { lang: string; uid?: string; onStep: (k: AuraKe
         ) : null}
         {shown.length ? <div className="tw-steps">{shown.map(row)}</div> : null}
       </div>
+    </div>
+  );
+}
+
+/** 8 Dec: the empty secret chat is never a blank box: three one-tap first lines */
+export function TwinOpeners(props: { lang: string; onSend: (t: string) => void }) {
+  const tx = twinTx(props.lang);
+  return (
+    <div className="tw-open" id="twinOpeners" lang={props.lang}>
+      <p>{tx.openT}</p>
+      {tx.openers.map((o) => <button type="button" key={o} onClick={() => props.onSend(o)}>{o}</button>)}
     </div>
   );
 }

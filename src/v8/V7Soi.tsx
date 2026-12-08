@@ -320,6 +320,7 @@ export function V7Soi(p: SoiProps) {
             {member && flipped ? <em className="soi-wait">{ringsNode(posted || luck?.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1))}</em> : null}
             {member ? <button type="button" className="soi-pill" id="soiPostBtn" onClick={() => openComposer('post')}>{t('post')}</button> : null}</div>
         ) : null}
+        {member ? <p className="soi-rhint" id="soiRingsHint">{ringsNode(p.lang === 'th' ? 'รูปที่ผ่านการอนุมัติ +2 ริง (โพสต์ที่ได้ริงวันละ 2 โพสต์)' : '+2 Rings for an approved photo (2 paying posts a day)')}</p> : null}
         {feed === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
           <Post key={it.id} it={it} t={t} lang={p.lang} onHeart={() => heart(it)} onRep={() => (p.who === 'out' ? needSignIn(() => undefined) : p.onComments(it.id))}
             onShare={() => { if (!needSignIn(() => undefined)) p.onShare(it.body); }} onMore={() => openMore('post', it.id, it.author)} />
