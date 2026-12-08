@@ -1225,3 +1225,30 @@ html.rv7 .lb8-yt { flex: 1; min-width: 0; display: flex; flex-direction: column;
 html.rv7 .lb8-yp { display: inline-flex; align-items: center; gap: 3px; font-size: 16px; font-weight: 800; color: var(--lb-blue); }
 html.rv7 .lb8-gap { font-size: 12.5px; line-height: 1.3; color: rgba(255, 255, 255, .82); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html.rv7 .lb8-inv { all: unset; box-sizing: border-box; flex: none; cursor: pointer; padding: 12px 18px; border-radius: 999px; background: #e25aa8; color: #fff; font: 800 14px Inter, system-ui, sans-serif; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+
+/* 8 Dec round 2 (founder: "podium and photos look bad", "too much text"): classic stepped podium, one-line ticket, minimal rows. */
+html.rv7 .lb8-pod { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 6px; margin: 12px 0 8px; }
+html.rv7 .lb8-pc { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; margin: 0; }
+html.rv7 .lb8-pc.p1 { margin-bottom: 0; }
+html.rv7 .lb8-ph { all: unset; cursor: pointer; box-sizing: border-box; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 18px; padding: 0; background: linear-gradient(145deg, #2c3160, #14172b) center top / cover; color: #fff; font-weight: 800; font-size: 26px; margin-bottom: 8px; -webkit-tap-highlight-color: transparent; }
+html.rv7 .lb8-pc.p1 .lb8-ph { width: 88px; height: 88px; border-radius: 22px; font-size: 32px; }
+html.rv7 .lb8-ph .rb7-sil { width: 58%; height: 58%; fill: rgba(255, 255, 255, .28); }
+html.rv7 .lb8-step { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 10px; border-radius: 16px 16px 0 0; background: rgba(10, 11, 20, .72); min-height: 96px; }
+html.rv7 .lb8-pc.p1 .lb8-step { min-height: 124px; background: rgba(10, 11, 20, .72); }
+html.rv7 .lb8-pc.p3 .lb8-step { min-height: 88px; }
+html.rv7 .lb8-medal { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 12.5px; color: #20180a; }
+html.rv7 .lb8-medal.gold { background: linear-gradient(135deg, #fbe29a, #c9972f); }
+html.rv7 .lb8-medal.silver { background: linear-gradient(135deg, #f3f6fb, #9ba5b6); }
+html.rv7 .lb8-medal.bronze { background: linear-gradient(135deg, #efb98a, #9a6538); }
+html.rv7 .lb8-pn { max-width: 100%; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; margin: 0; }
+html.rv7 .lb8-amt { display: inline-flex; align-items: center; margin: 0; font-style: normal; font-weight: 800; font-size: 19px; line-height: 1.1; color: var(--lb-pink); font-variant-numeric: tabular-nums; text-shadow: none; }
+html.rv7 .lb8-pc.p1 .lb8-amt { font-size: 22px; }
+html.rv7 .lb8-amt.dim { opacity: 1; }
+html.rv7 .lb8-amt .rb7-lock { width: 12px; height: 12px; margin-right: 3px; opacity: .55; }
+html.rv7 .lb8-pr { margin: 0; font-size: 12.5px; }
+
+/* 8 Dec round 3: the ticket is just dots + Invite; the one rule line sits at the top */
+html.rv7 .pt7 { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 14px; margin: 4px 0 4px; }
+html.rv7 .pt7-dots { margin: 0; flex: 1; min-width: 0; padding-bottom: 0; }
+html.rv7 .pt7-btn { padding: 11px 18px; }
+html.rv7 .rb7-one-sub.pt7-rule { margin: 8px 6px 8px; font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.3; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
