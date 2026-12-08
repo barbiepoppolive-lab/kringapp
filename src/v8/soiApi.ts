@@ -78,6 +78,10 @@ export const raceToday = (day?: string | null) => read<RaceToday>('kr8_race_toda
 export const savedBalance = () => read<SavedBalance>('kr8_saved_balance');
 export const savedCashout = () => call<{ prize_id: string; amount_thb: number; balance_thb: number }>('kr8_saved_cashout');
 export const gateMe = () => read<GateMe>('kr8_gate_me');
+/** m334: friends who joined through my link this week, with Daily-set days so far (null before m334 is live) */
+export interface GateFriend { name: string | null; photo: string | null; days: number; active: boolean }
+export interface GateFriends { friends: GateFriend[]; min_friends?: number; active_days?: number }
+export const gateFriendsMe = () => read<GateFriends>('kr8_gate_friends_me');
 export const fairMe = () => read<FairMe>('kr8_fair_play_me');
 export const visitorMe = () => read<VisitorMe>('kr8_visitor_me');
 /** Google Play UGC rule: every Soi post and question can be reported and its author blocked (members and visitors alike).

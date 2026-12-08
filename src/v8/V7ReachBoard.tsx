@@ -25,6 +25,7 @@ const Crown = () => (
 const ShareIc = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
 );
+const Lock = () => <svg className="rb7-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>;
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 
 export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number; lineLabel: string; onPerson: (id: string) => void;
@@ -45,8 +46,9 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   // round 23 (founder): ONE number, Kring Rings. Every row: rank · photo · name · 4 friend circles · big Rings · prize pill.
   // Weekly pill: filled ✓ once 4/4 friends stayed, an outline pill with the same amount until then (the circles show what's missing).
   const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);
-  const qual = (x: ReachRow) => !props.week || (x.fc ? x.fc.stayed >= 4 : !x.needs);
-  const pill = (x: ReachRow, cls: string) => (x.thb > 0 ? <em className={`${cls} rb7-pill ${qual(x) ? 'fill' : 'out'}`}>{props.week && qual(x) ? '✓ ' : ''}{baht(x.thb)}</em> : null);
+  const minF = props.myFriends?.need ?? 4;
+  const qual = (x: ReachRow) => !props.week || ((x.fc ? x.fc.stayed >= minF : !x.needs) && (x.wr ?? x.people) >= props.need);   // 8 Dec: Prize ✓ = 50 Rings AND the friend minimum
+  const pill = (x: ReachRow, cls: string) => (x.thb > 0 ? <em className={`${cls} rb7-pill ${qual(x) ? 'fill' : 'out'}`}>{props.week && !qual(x) ? <Lock /> : null}{baht(x.thb)}</em> : null);
   // round 25 (founder): friends are never "4": 👥 N (new friends this week, no cap), pink once 4+ stayed; up to 3 photos stacked, no empty dots
   const circles = (fc: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number } | undefined, cls = '') => (fc ? (
     <span className={`rb7-fc${cls}${fc.stayed >= 4 ? ' ok' : ''}`} aria-label={`${fc.n}`}><b className="rb7-fcm">👥 {fc.n}</b>
@@ -56,7 +58,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   const needs = (x: ReachRow) => circles(x.fc, ' pod');
   const stats = (x: ReachRow) => score(x, 'rb7-big');
   const badges = (x: ReachRow) => (
-    <>{x.move && x.move > 0 ? <i className="rb7-b up">▲{x.move}</i> : null}{x.isNew ? <i className="rb7-b nw">{t('bdNew')}</i> : null}</>
+    <>{x.move && x.move > 0 ? <i className="rb7-b up">▲{x.move}</i> : null}{x.isNew ? <i className="rb7-b nw">{t('bdNew')}</i> : null}{props.week && qual(x) ? <i className="rb7-chip">{t('ptChip')}</i> : null}</>
   );
   const row = (x: ReachRow) => {
     return (
