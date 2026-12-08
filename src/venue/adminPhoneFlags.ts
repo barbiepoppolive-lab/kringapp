@@ -5,7 +5,7 @@
  */
 import { el, rpc } from './shared';
 import { faceState } from './adminHomeLogic';
-import { splitGroups, isPhoneFlags, keepOldest, cardTitle, whyRed, amberText, pillText, type PhoneFlags, type PhoneGroup, type PhoneAccount } from './adminPhoneLogic';
+import { splitGroups, isPhoneFlags, keepOldest, cardTitle, whyRed, openedNote, amberText, pillText, type PhoneFlags, type PhoneGroup, type PhoneAccount } from './adminPhoneLogic';
 
 export interface FlagsCtx {
   toast: (text: string, opts?: { undo?: () => void | Promise<void>; ms?: number }) => void;
@@ -57,6 +57,7 @@ function card(g: PhoneGroup, ctx: FlagsCtx, redraw: () => void): HTMLElement {
   return el('article', { class: `pf-card ${g.severity}`, 'data-key': g.key },
     el('div', { class: 'pf-head' }, el('b', {}, cardTitle(g)), el('em', { class: 'pf-tag' }, g.severity === 'red' ? 'Red flag' : 'Check')),
     g.severity === 'red' ? el('p', { class: 'pf-why' }, whyRed(g)) : null,
+    openedNote(g) ? el('p', { class: 'pf-opened' }, openedNote(g)) : null,
     el('div', { class: 'pf-row' }, ...g.accounts.map((a) => tile(a, ctx, k?.keep.no))),
     el('div', { class: 'pf-acts' }, hideBtn, diffBtn));
 }

@@ -1,0 +1,79 @@
+/**
+ * Admin "Paused" tab (8 Dec 2026, founder: "all their profiles in a single tab where I can one tap remove them from Kring, or give them a warning to use this account on another phone").
+ * One read RPC (kr8_admin_paused_accounts, m331). Three one-tap actions behind a 5-second undo (the call is only sent when the 5 seconds pass): Remove from Kring, Warn, Restore.
+ * Every action is logged server-side in kr8_admin_actions_log. English only (the warning text shows its Thai with the English beside it).
+ */
+import { el, rpc, v5Client } from './shared';
+import { isPausedList, kindLabel, phoneText, reasonText, pausedPill, sortPaused, actionsFor, actionToast, actionRpc, WARN_TH, WARN_EN, type PausedAccount, type PausedAction, type PausedList } from './adminPausedLogic';
+
+export interface PausedCtx {
+  screen: (...kids: (Node | null)[]) => HTMLElement; head: (title: string, sub?: string) => HTMLElement;
+  loading: () => HTMLElement; failBox: (e: unknown, retry: () => void) => HTMLElement;
+  toast: (text: string, opts?: { undo?: () => void | Promise<void>; ms?: number }) => void;
+  ago: (iso: string | null | undefined) => string;
+}
+const WAIT = 5000;
+const pending = new Set<string>();
+
+async function signSelfies(paths: (string | null)[]): Promise<Record<string, string>> {
+  const p = [...new Set(paths.filter((x): x is string => !!x))]; if (!p.length) return {};
+  try {
+    const { data } = await (await v5Client()).storage.from('kr8-verify').createSignedUrls(p, 600);
+    return Object.fromEntries((data || []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
+  } catch { return {}; }
+}
+
+export function pausedCard(a: PausedAccount, selfies: Record<string, string>, ctx: PausedCtx, redraw: () => void, reload: () => void): HTMLElement {
+  const photo = a.photo ? el('img', { class: 'pz-ph', src: a.photo, alt: '' }) : el('span', { class: 'pz-ph none' }, (a.name || '?').slice(0, 1).toUpperCase());
+  const selfie = a.selfie_path && selfies[a.selfie_path] ? el('img', { class: 'pz-ph', src: selfies[a.selfie_path], alt: 'Face check selfie' }) : el('span', { class: 'pz-ph none small' }, 'No selfie');
+  const run = (act: PausedAction) => {
+    const key = `${a.user_id}:${act}`; pending.add(a.user_id); redraw();
+    let undone = false;
+    const timer = window.setTimeout(() => {
+      if (undone) return;
+      void rpc(actionRpc(act), { p_user: a.user_id }).then(() => { pending.delete(a.user_id); reload(); })
+        .catch((e) => { pending.delete(a.user_id); ctx.toast(`Did not save: ${(e as Error).message}`, { ms: 6000 }); redraw(); });
+    }, WAIT);
+    void key;
+    ctx.toast(actionToast(act, a.no), { ms: WAIT, undo: () => { undone = true; clearTimeout(timer); pending.delete(a.user_id); redraw(); } });
+  };
+  const btn = (act: PausedAction) => {
+    const b = el('button', { type: 'button', class: `a3-btn ${act === 'remove' ? 'hide' : 'keep'}`, 'data-act': act },
+      act === 'remove' ? 'Remove from Kring' : act === 'warn' ? 'Warn: use this account on another phone' : 'Restore');
+    b.onclick = () => run(act); return b;
+  };
+  const msg = el('details', { class: 'pz-msg' }, el('summary', {}, 'The warning we send'),
+    el('p', { class: 'pz-th', lang: 'th' }, WARN_TH), el('p', { class: 'pz-en' }, WARN_EN));
+  return el('article', { class: `pz-card${a.ghost ? ' off' : ''}`, 'data-no': String(a.no ?? ''), id: `pz-${a.user_id}` },
+    el('div', { class: 'pz-top' }, photo, selfie,
+      el('div', { class: 'pz-id' }, el('a', { href: `#m/${a.user_id}` }, el('b', {}, `#${a.no ?? '?'} ${a.name || 'Member'}`)),
+        el('small', {}, `Joined ${ctx.ago(a.joined_at)}`),
+        a.warned_at ? el('em', { class: 'pz-warned' }, `Warned ${ctx.ago(a.warned_at)}`) : null)),
+    el('div', { class: 'pz-tags' }, ...a.kinds.map((k) => el('span', { class: `pz-tag ${k}` }, kindLabel(k)))),
+    el('p', { class: 'pz-phone' }, phoneText(a)),
+    el('div', { class: 'pz-nums' }, el('span', {}, el('b', {}, String(a.rings_week)), ' Rings this week'), el('span', {}, el('b', {}, String(a.rings_total)), ' Rings total'),
+      el('span', {}, el('b', {}, String(a.prizes)), ` prize${a.prizes === 1 ? '' : 's'}`)),
+    el('p', { class: 'pz-why' }, reasonText(a)),
+    el('div', { class: 'pf-acts' }, ...actionsFor(a).map(btn)),
+    a.ghost ? null : msg);
+}
+
+export async function pausedView(ctx: PausedCtx) {
+  const host = el('div', { class: 'pz-host' }, ctx.loading());
+  ctx.screen(ctx.head('Paused', 'Accounts held back from prizes'), host);
+  let list: PausedList | null = null; let selfies: Record<string, string> = {};
+  const draw = () => {
+    if (!list) return;
+    const shown = sortPaused(list.accounts).filter((a) => !pending.has(a.user_id));
+    host.replaceChildren(el('p', { class: 'a3-sub pz-count', id: 'pzCount' }, pausedPill(shown.length)),
+      ...(shown.length ? shown.map((a) => pausedCard(a, selfies, ctx, draw, () => void load(true))) : [el('div', { class: 'a3-empty' }, el('b', {}, 'Nothing paused'), el('span', {}, 'Every account is playing fair right now.'))]));
+  };
+  const load = async (quiet = false) => {
+    try {
+      if (!quiet) host.replaceChildren(ctx.loading());
+      const r = await rpc<unknown>('kr8_admin_paused_accounts'); if (!isPausedList(r)) throw new Error('BAD_REPLY');
+      list = r; selfies = await signSelfies(r.accounts.map((a) => a.selfie_path)); draw();
+    } catch (e) { host.replaceChildren(ctx.failBox(e, () => void load())); }
+  };
+  await load();
+}

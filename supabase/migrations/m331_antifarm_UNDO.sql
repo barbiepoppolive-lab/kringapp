@@ -1,0 +1,20 @@
+-- Undo m331: drop the new functions and trigger, rename the saved originals back, put the face threshold back to 95.
+begin;
+drop trigger if exists kr8_antifarm_ledger on public.kr8_rings_ledger;
+drop function if exists public.kr8_antifarm_ledger();
+drop function if exists public.kr8_admin_paused_accounts();
+drop function if exists public.kr8_admin_paused_remove(uuid);
+drop function if exists public.kr8_admin_paused_warn(uuid);
+drop function if exists public.kr8_admin_paused_restore(uuid);
+drop function public.kr8_week_board(timestamptz, boolean);        alter function public.kr8_week_board_pre331(timestamptz, boolean) rename to kr8_week_board;
+drop function public.kr8_week_board_at(timestamptz, timestamptz, boolean); alter function public.kr8_week_board_at_pre331(timestamptz, timestamptz, boolean) rename to kr8_week_board_at;
+drop function public.kr8_rv_race(date, boolean, timestamptz);     alter function public.kr8_rv_race_pre331(date, boolean, timestamptz) rename to kr8_rv_race;
+drop function public.kr8_week_friends(uuid, timestamptz);         alter function public.kr8_week_friends_pre331(uuid, timestamptz) rename to kr8_week_friends;
+drop function public.kr8_my_invited(uuid);                        alter function public.kr8_my_invited_pre331(uuid) rename to kr8_my_invited;
+drop function public.kr8_invite_pair_ok(uuid, uuid);              alter function public.kr8_invite_pair_ok_pre331(uuid, uuid) rename to kr8_invite_pair_ok;
+drop function public.kr8_claim_refuse_reason(uuid, text);         alter function public.kr8_claim_refuse_reason_pre331(uuid, text) rename to kr8_claim_refuse_reason;
+drop function if exists public.kr8_same_phone(uuid, uuid);
+drop function if exists public.kr8_phone_groups();
+update public.kr8_rings_config set value = 95, updated_at = now() where key = 'face_aws_dup_min';
+delete from public.kr8_rings_config where key in ('antifarm_one_spot', 'antifarm_link_days');
+commit;

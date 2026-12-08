@@ -1,5 +1,6 @@
 -- m330 (8 Dec 2026, founder): "one phone, many accounts" RED FLAG for the admin. READ ONLY, no data changes. NOT APPLIED to live (branch phoneflag-8dec).
--- Groups every account that shares a phone (kr8_account_links reason 'device', joined into connected groups, so A-B and B-C make one phone of 3).
+-- Groups every account that shares a phone (kr8_account_links reason 'device' with a STRONG signal only: 'same phone' or 'own face refused on this phone', joined into connected groups, so A-B and B-C make one phone of 3).
+-- 'share opens' (a friend tapping your link) is a WEAK signal: it never groups accounts; the group only carries opened_each_other = true so the card can say "also opened each other's links".
 -- RED = 3+ accounts on one phone, or 2+ accounts where any won/claimed a prize or sits in this week's top-10 places. AMBER = other 2-account phones.
 -- reviewed = every device link inside the group has been dismissed ("Different people") or all but one account is hidden (ghost), i.e. nothing left to decide.
 -- Undo: m330_admin_phone_flags_UNDO.sql.
@@ -13,7 +14,8 @@ begin
   if public.kr8_is_admin() is distinct from true then raise exception 'KR8_ADMIN_ONLY'; end if;
   with recursive
   e as materialized (
-    select l.a, l.b, l.first_at, l.last_at, l.dismissed_at from public.kr8_account_links l where l.reason = 'device'),
+    select l.a, l.b, l.first_at, l.last_at, l.dismissed_at from public.kr8_account_links l
+     where l.reason = 'device' and coalesce(l.detail->>'where', 'same phone') in ('same phone', 'own face refused on this phone')),
   nodes as (select a n from e union select b from e),
   comp(n, c) as (
     select n, n from nodes
@@ -42,6 +44,8 @@ begin
       'key', gs.grp, 'n', gs.n,
       'severity', case when gs.n >= 3 or gs.any_prize or gs.any_place then 'red' else 'amber' end,
       'first_at', gs.first_at, 'last_at', gs.last_at,
+      'opened_each_other', exists (select 1 from public.kr8_account_links w where w.reason = 'device' and w.detail->>'where' = 'share opens'
+                                     and w.a in (select user_id from mem m2 where m2.grp = gs.grp) and w.b in (select user_id from mem m3 where m3.grp = gs.grp)),
       'reviewed', gs.all_dismissed or gs.live_n <= 1,
       'accounts', (select jsonb_agg(jsonb_build_object('user_id', m.user_id, 'no', m.member_no, 'name', m.first_name, 'photo', m.photo, 'joined_at', m.created_at,
           'last_active_at', m.last_active_at, 'verified', m.verified, 'face', m.face, 'ghost', m.ghost, 'rings_week', m.rings_week, 'prizes', m.prizes,

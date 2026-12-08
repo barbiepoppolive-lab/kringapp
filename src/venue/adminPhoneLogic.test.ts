@@ -37,3 +37,24 @@ describe('whyRed + guard', () => {
   it('explains', () => expect(whyRed(grp('w', [acc(1, { prizes: 2 }), acc(2, { in_places: true }), acc(3)]))).toBe('3 accounts on one phone · 1 won or claimed a prize · 1 in this week\'s prize places'));
   it('isPhoneFlags', () => { expect(isPhoneFlags({ groups: [] })).toBe(true); expect(isPhoneFlags({})).toBe(false); expect(isPhoneFlags({ groups: [{ key: 1 }] })).toBe(false); });
 });
+
+import { isStrongLink, openedNote, STRONG_WHERE } from './adminPhoneLogic';
+describe('strong vs weak phone signals (m330/m331)', () => {
+  it('only "same phone" and "own face refused on this phone" group accounts', () => {
+    expect([...STRONG_WHERE]).toEqual(['same phone', 'own face refused on this phone']);
+    expect(isStrongLink('same phone')).toBe(true);
+    expect(isStrongLink('own face refused on this phone')).toBe(true);
+    expect(isStrongLink(null)).toBe(true);          // old rows without a detail are treated as same phone (server: coalesce(...,'same phone'))
+  });
+  it('"share opens" never groups: a friend tapping your link is not one phone', () => {
+    expect(isStrongLink('share opens')).toBe(false);
+    const links = [{ a: 'a', b: 'b', where: 'share opens' }, { a: 'b', b: 'c', where: 'share opens' }, { a: 'x', b: 'y', where: 'same phone' }];
+    const groups = clusterPairs(links.filter((l) => isStrongLink(l.where)).map((l) => [l.a, l.b] as [string, string]));
+    expect(groups).toEqual([['x', 'y']]);
+  });
+  it('the weak signal is only a note on the card', () => {
+    expect(openedNote({ opened_each_other: true })).toBe('Also opened each other’s links');
+    expect(openedNote({ opened_each_other: false })).toBeNull();
+    expect(openedNote({})).toBeNull();
+  });
+});

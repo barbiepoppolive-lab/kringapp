@@ -21,6 +21,7 @@ import { kxBoardPeek, kxBoardSave, kxLastWeekWinners, kxRankingLite, type KxRank
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { weekEnd } from './kxLogic';
 import { BackIcon } from './BoardArt';
+import { fairPlayText, openFairPlay } from './fairPlay';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 const Av: React.FC<{ photo: string | null; name: string }> = ({ photo, name }) => (
@@ -286,6 +287,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
             <ol className="bv7-pz">{rules.weekly_prizes.map((v, i) => <li key={i}><span>#{i + 1}</span><b>{baht(v)}</b></li>)}</ol></div>
           <div className="bv7-sb"><h4>{t('hwH4', rules.rising.rings)}</h4><p>{t('hwH4V', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div>
           <div className="bv7-sb"><h4>{t('hwH5')}</h4><p>{t('hwH5V')}</p></div>
+          <div className="bv7-sb" id="bv7FairBlock"><h4>{fairPlayText(lang).title}</h4><p>{fairPlayText(lang).short}</p>
+            <button type="button" className="bv7-fp" id="bv7FairRead" onClick={openFairPlay}>{fairPlayText(lang).read}</button></div>
           <p className="bv7-sb dim">{t('hwZero')}</p>
         </div>
       </div>

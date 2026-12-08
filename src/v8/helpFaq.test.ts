@@ -12,6 +12,7 @@ const PHRASINGS: Record<string, [string, string]> = {
   rings_line: ['ส่งลิงก์ในไลน์แล้วริงไม่เพิ่ม', "why didn't my LINE shares count"],
   prize_win: ['อยากชนะรางวัลต้องทำไง', 'how can I win something this week'],
   reel_face: ['ไม่อยากให้เห็นหน้าในคลิปได้ไหม', "I'm shy, can I post without my face"],   // m259
+  fair_phone: ['ใช้มือถือเครื่องเดียวกันหลายบัญชีได้ไหม', 'can I use two accounts on the same phone'],   // 8 Dec anti-farm
   week_end: ['สัปดาห์นี้จบเมื่อไหร่', 'when is the end of the week'],
   reel_board: ['รีลฉันไม่ขึ้นบอร์ดเลย', "I can't see my reel on the leaderboard"],
   claim_how: ['จะรับรางวัลต้องกดตรงไหน', 'where do I claim my voucher'],
@@ -36,8 +37,8 @@ const PHRASINGS: Record<string, [string, string]> = {
 
 describe('Kring Helper FAQ matcher', () => {
   it('has the 25 approved FAQs (18 + 6 for Retention 10 + m259 reel_face) with unique ids and 6 chips', () => {
-    expect(HELP_FAQS).toHaveLength(28);   // + rules v3: friend_rings, connectors, rising50
-    expect(new Set(HELP_FAQS.map((f) => f.id)).size).toBe(28);
+    expect(HELP_FAQS).toHaveLength(29);   // + 8 Dec fair_phone, + rules v3: friend_rings, connectors, rising50
+    expect(new Set(HELP_FAQS.map((f) => f.id)).size).toBe(29);
     expect(HELP_CHIPS).toHaveLength(6);
     for (const id of HELP_CHIPS) expect(faqById(id)?.chipTh).toBeTruthy();
     expect(Object.keys(PHRASINGS).sort()).toEqual(HELP_FAQS.map((f) => f.id).sort());

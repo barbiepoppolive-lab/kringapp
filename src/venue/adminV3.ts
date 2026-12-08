@@ -14,6 +14,7 @@ import { faceTop, chatTop } from './memberExtras';
 import { loadPhoneFlags } from './adminPhoneFlags';
 import { samePhoneLine } from './adminPhoneLogic';
 import { homeView } from './adminHome';
+import { pausedView } from './adminPaused';
 import { mountPhoneFlags } from './adminPhoneFlags';
 import { faceState } from './adminHomeLogic';
 import { helpPanelLeave, helpPanelView } from './helpPanel';
@@ -24,7 +25,7 @@ import './adminV2.css';
 import './adminV3.css';
 
 type Kid = Node | string | null | undefined | false;
-type Tab = 'home' | 'review' | 'numbers' | 'members' | 'prizes' | 'robots' | 'tools';
+type Tab = 'home' | 'review' | 'numbers' | 'members' | 'prizes' | 'robots' | 'paused' | 'tools';
 
 const app = () => document.getElementById('app')!;
 const HIDE_NOTE = 'รีลนี้ถูกซ่อนจากฟีด\nThis Reel was hidden from the feed.';
@@ -34,6 +35,7 @@ const P: Record<string, string> = {
   home: '<path d="M4 11.5L12 4l8 7.5V20H4z"/><path d="M10 20v-5h4v5"/>',
   review: '<rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M8 9h8M8 13h5"/>',
   prizes: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
+  paused: '<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',
   robots: '<rect x="5" y="8" width="14" height="11" rx="3.5"/><path d="M12 4v4M9 13.5h.01M15 13.5h.01M9.5 16.5h5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   tools: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
@@ -71,7 +73,7 @@ let lastTab: Tab = 'home';
 function tabbar(active: Tab): HTMLElement {
   const item = (t: Tab, label: string) => el('a', { class: `a3-tab${active === t ? ' on' : ''}`, href: `#${t}`, id: `tab-${t}`, 'aria-current': active === t ? 'page' : undefined },
     ic(t), el('span', {}, label), t === 'review' ? el('em', { class: 'a3-badge', id: 'reviewBadge', hidden: reviewBadge <= 0 }, String(reviewBadge)) : null);
-  return el('nav', { class: 'a3-tabbar', 'aria-label': 'Admin' }, item('home', 'Home'), item('review', 'Review'), item('members', 'People'), item('prizes', 'Prizes'), item('robots', 'Robots'), item('tools', 'All tools'));
+  return el('nav', { class: 'a3-tabbar', 'aria-label': 'Admin' }, item('home', 'Home'), item('review', 'Review'), item('members', 'People'), item('prizes', 'Prizes'), item('robots', 'Robots'), item('paused', 'Paused'), item('tools', 'All tools'));
 }
 function setBadge(n: number) {
   reviewBadge = n;
@@ -621,7 +623,7 @@ function leaveTools() {
   window.onhashchange = route;
   if (location.hash !== '#home') location.hash = '#home'; else route();
 }
-const V3_ROUTES = new Set(['', 'home', 'review', 'prizes', 'robots', 'inbox', 'today', 'numbers', 'growth', 'members', 'people', 'm', 'help', 'hide']);
+const V3_ROUTES = new Set(['', 'home', 'review', 'prizes', 'robots', 'paused', 'inbox', 'today', 'numbers', 'growth', 'members', 'people', 'm', 'help', 'hide']);
 
 const homeCtx = {
   screen: (...kids: Kid[]) => screen('home', ...kids), head, loading, failBox, ago: (iso: string | null | undefined) => ago(iso), chevron: () => ic('chev'), toast,
@@ -641,6 +643,7 @@ function route() {
   if (a === 'hide' && b) return void hideLinkView(b);
   if (a === 'prizes') return void prizesView(b);
   if (a === 'robots') return void robotsTabView();
+  if (a === 'paused') return void pausedView({ screen: (...kids) => screen('paused', ...kids), head, loading, failBox, toast, ago: (iso) => ago(iso) });
   if (a === 'tools' || !V3_ROUTES.has(a)) return void openTools(a);   // #tools, and every old-admin link (#listings, #codes, #q/reels, #history …)
   if (a === '' || a === 'home') return void homeView(homeCtx);   // the first screen
   return void reviewView();   // #review, #inbox, #today

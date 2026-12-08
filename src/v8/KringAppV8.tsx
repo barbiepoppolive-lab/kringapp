@@ -10,6 +10,7 @@ import { closeTop, popHandled, useBackLayer } from './backStack';
 import { rememberLike, withLike } from './likeMemo';
 import { kxSetUiLang } from './v5Kx';
 import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
+import { FairPlayHost } from './FairPlayPage';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cardBadgeIcons } from './badges';
 import './fonts-v8.css';
@@ -9460,6 +9461,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             signedIn={signedIn || !!v5Uid} onJoin={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}
             onPost={(p) => requireSignInForAction(() => kxPostAt(p))} />
         )}
+        <FairPlayHost lang={lang} onAsk={() => setSheet('help')} />
         {sheet === 'help' && (
           // 18 Nov (0097): Kring Helper. "Talk to the team" opens the member's Kring Team chat (works before the face check)
           <HelpSheet lang={lang} name={v5Card?.first_name || user.name || ''} onClose={() => setSheet(null)}

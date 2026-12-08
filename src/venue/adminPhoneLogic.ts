@@ -3,7 +3,7 @@ export interface PhoneAccount {
   user_id: string; no: number | null; name: string | null; photo?: string | null; joined_at: string; last_active_at?: string | null;
   verified: boolean; face: string | null; ghost: boolean; rings_week: number; prizes: number; prizes_claimed: number; in_places: boolean;
 }
-export interface PhoneGroup { key: string; n: number; severity: 'red' | 'amber'; first_at: string | null; last_at: string | null; reviewed: boolean; accounts: PhoneAccount[] }
+export interface PhoneGroup { opened_each_other?: boolean; key: string; n: number; severity: 'red' | 'amber'; first_at: string | null; last_at: string | null; reviewed: boolean; accounts: PhoneAccount[] }
 export interface PhoneFlags { at: string; groups: PhoneGroup[] }
 
 export function isPhoneFlags(x: unknown): x is PhoneFlags {
@@ -57,3 +57,8 @@ export function whyRed(g: PhoneGroup): string {
   const pl = g.accounts.filter((a) => a.in_places).length; if (pl) why.push(`${pl} in this week's prize places`);
   return why.join(' · ');
 }
+
+/** STRONG phone signals group accounts; 'share opens' (a friend tapping your link) is weak and never groups (same rule as the server, m330/m331) */
+export const STRONG_WHERE = ['same phone', 'own face refused on this phone'] as const;
+export const isStrongLink = (where: string | null | undefined): boolean => (STRONG_WHERE as readonly string[]).includes(where ?? 'same phone');
+export const openedNote = (g: Pick<PhoneGroup, 'opened_each_other'>): string | null => (g.opened_each_other ? 'Also opened each other’s links' : null);
