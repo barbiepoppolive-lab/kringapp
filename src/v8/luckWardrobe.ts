@@ -284,7 +284,10 @@ export class LuckStage {
     // bubbles
     this.bubs.forEach((b, i) => { const e = this.bubEls[i]; if (!e) return; const a = clamp((t - b.t0) / .2) * (1 - clamp((t - (b.t1 - .25)) / .25)); e.style.opacity = String(a); if (a <= 0) return;
       const o = this.birdState(b.who, t, rt, g); if (!o) return; if (!LOADED.has(spriteUrl(this.o.base, b.who, o.anim))) { e.style.opacity = '0'; return; } const w = e.offsetWidth, h = e.offsetHeight; const hx = o.x + (o.flip ? -9 : 9), hy = o.y - 58;
-      let L = hx - w / 2; L = Math.max(10, Math.min(this.W - 10 - w, L)); const top = Math.max(16, hy - h - 8 + (1 - a) * 6);
+      let L = hx - w / 2; L = Math.max(10, Math.min(this.W - 10 - w, L)); // 8 Dec: never over the card title (the stage can overlap the head area): keep >= 16px below the head block
+      let minTop = 16; const hd = this.el.parentElement?.parentElement?.querySelector('.lw-head') as HTMLElement | null;
+      if (hd) { const c = hd.getBoundingClientRect().bottom - this.el.getBoundingClientRect().top + 16; if (c > minTop) minTop = c; }
+      const top = Math.max(minTop, hy - h - 8 + (1 - a) * 6);
       e.style.left = `${L}px`; e.style.top = `${top}px`; (e.lastChild as HTMLElement).style.left = `${hx - L - 5.5}px`; });
     // end of reveal: hand over to the result layout
     if (!this.doneSent && this.tr != null && this.resetAt == null && rt >= (this.o.reduced ? .35 : T_DONE)) { this.doneSent = true; this.o.onPhase('done'); }

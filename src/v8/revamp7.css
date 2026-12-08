@@ -1121,3 +1121,28 @@ html.rv7 .soi .soi-dots .now i { box-shadow: inset 0 0 0 3px var(--soi-pink); }
 html.rv7 .soi .soi-seal.gold { background: var(--soi-pink); }
 html.rv7 .soi .soi-lkshare { background: var(--soi-blue); }
 html.rv7 .soi .soi-wkh span { color: #ff8cc4; }
+
+/* Soi: "Your week of luck" is one collapsible glass row (closed by default) */
+html.rv7 .soi .soi-week { margin-top: 12px; background: var(--soi-glass); border-radius: var(--soi-r); }
+html.rv7 .soi .soi-wkrow { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 var(--soi-p); }
+html.rv7 .soi .soi-wkrow b { font-size: 14px; font-weight: 700; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: none; }
+html.rv7 .soi .soi-mini { display: inline-flex; gap: 3px; flex: none; }
+html.rv7 .soi .soi-mini i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
+html.rv7 .soi .soi-mini i.done { background: var(--soi-pink); }
+html.rv7 .soi .soi-mini i.now { box-shadow: inset 0 0 0 1.5px var(--soi-pink); background: none; }
+html.rv7 .soi .soi-wkrun { margin-left: auto; font-size: 12px; font-weight: 700; color: #ff8cc4; white-space: nowrap; flex: none; }
+html.rv7 .soi .soi-wkrow svg { width: 18px; height: 18px; flex: none; stroke: rgba(255, 255, 255, .7); fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+html.rv7 .soi .soi-wkrun + svg { margin-left: 0; }
+html.rv7 .soi .soi-mini + svg { margin-left: auto; }
+html.rv7 .soi .soi-wkrow svg.up { transform: rotate(180deg); }
+html.rv7 .soi .soi-wkbody { padding: 2px var(--soi-p) var(--soi-p); animation: soiWk .28s cubic-bezier(.2, .8, .2, 1); }
+html.rv7 .soi .soi-wkbody .soi-rules { margin-top: 14px; }
+@keyframes soiWk { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html.rv7 .soi .soi-wkbody { animation: none; } html.rv7 .soi .soi-wkrow svg { transition: none; } }
+
+/* iOS QA round: 44px hit areas, one-line "more luck", brighter translate icon, week row clear of the Rings pill on short phones */
+html.rv7 .soi .soi-ic::before { content: ""; position: absolute; left: -2px; right: -2px; top: -4px; bottom: -4px; }
+html.rv7 .soi .soi-lkmore { white-space: nowrap; flex: none; }
+html.rv7 .soi .soi-lkcd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .soi .soi-tw .at-tr.at-ic { width: 44px; height: 44px; min-height: 44px; top: 0; right: 40px; color: rgba(255, 255, 255, .62); }
+@media (max-height: 700px) { html.rv7 .soi .soi-wkrow { padding-right: 84px; } html.rv7 .soi .soi-wkrow svg { position: absolute; right: 84px; } }

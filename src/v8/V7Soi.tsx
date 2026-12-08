@@ -234,6 +234,9 @@ export function V7Soi(p: SoiProps) {
 
   const week = luck?.week || [];
   const run = streakRun(week.map((w) => ({ on: w.flipped })));
+  const wk = week.length ? week : Array.from({ length: 7 }, (_, i) => ({ day: bkkDay(Date.now() - (6 - i) * 864e5), flipped: false } as A.LuckDay));
+  const [weekOpen, setWeekOpen] = useState(() => { try { return localStorage.getItem('kr8_week_open') === '1'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('kr8_week_open', weekOpen ? '1' : '0'); } catch { /* private */ } }, [weekOpen]);
   const items = [
     ...(member ? [{ id: 'luck', label: t('luck'), icon: RI.luck, done: flipped }] : []),
     { id: 'thread', label: t('thread'), icon: RI.thread, dot: member && flipped && !posted, done: member && posted },
@@ -279,10 +282,17 @@ export function V7Soi(p: SoiProps) {
             ) : null}
           </div>
         ) : null}
-        <div className="soi-week">
-          <div className="soi-wkh"><b>{t('weekLuck')}</b>{run > 0 ? <span>{run === 1 ? t('inRow1') : t('inRow', run)}</span> : null}</div>
+        <div className={`soi-week${weekOpen ? ' open' : ''}`}>
+          {/* 8 Dec: the whole week block is ONE collapsible glass row (closed by default, remembered per phone) */}
+          <button type="button" className="soi-wkrow" id="soiWeekToggle" aria-expanded={weekOpen} aria-controls="soiWeekBody" onClick={() => setWeekOpen(!weekOpen)}>
+            <b>{t('weekLuck')}</b>
+            <span className="soi-mini" aria-hidden="true">{wk.map((w) => <i key={w.day} className={`${w.flipped ? 'done' : ''}${w.day === day && !w.flipped ? ' now' : ''}`} />)}</span>
+            {run > 0 ? <span className="soi-wkrun">{run === 1 ? t('inRow1') : t('inRow', run)}</span> : null}
+            <svg className={weekOpen ? 'up' : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          {weekOpen ? <div className="soi-wkbody" id="soiWeekBody">
           <div className="soi-dots">
-            {(week.length ? week : Array.from({ length: 7 }, (_, i) => ({ day: bkkDay(Date.now() - (6 - i) * 864e5), flipped: false } as A.LuckDay))).map((w) => (
+            {wk.map((w) => (
               <span key={w.day} className={`d${w.flipped ? ' done' : ''}${w.day === day && !w.flipped ? ' now' : ''}`}><i />{dayShort(w.day, p.lang)}</span>
             ))}
           </div>
@@ -291,6 +301,7 @@ export function V7Soi(p: SoiProps) {
             <div><h5>{t('lkStreakH')}</h5><p>{ringsNode(t('lkStreak3', 3))}</p><p>{ringsNode(t('lkStreak7', 10))}</p></div>
             <div><h5>{t('lkCardsH')}</h5><p>{ringsNode(t('lkMost'))}</p><p>{ringsNode(t('lkSome'))}</p><p>{ringsNode(t('lkGold'))}</p></div>
           </div>
+          </div> : null}
         </div>
       </div>
     );
