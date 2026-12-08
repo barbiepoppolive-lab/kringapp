@@ -106,7 +106,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     rules.heart.visitor > 0 ? [t('hwVisitor'), `+${rules.heart.visitor}`, t('hwVisitorOn')] : [t('hwVisitor'), '0', t('hwVisitorV')],
     [t('hwDaily'), `+${rules.daily_set}`, t('hwDailyV')],
     [t('hwLuck'), '+1 · +3 · +10', t('hwLuckV')],
-    [t('hwBack'), `+${rules.answer_back.rings}`, t('hwBackV', rules.answer_back.max_per_answer)],
+    [t('hwBack'), `+${rules.answer_back.rings}`, t('hwBackV', rules.answer_back.max_per_answer, 20)],
     [t('hwQ'), `+${rules.question_answers.rings}`],
     [t('hwStreak'), `+${rules.streak.d3} · +${rules.streak.d7}`, t('hwStreakV', rules.streak.d3, rules.streak.d7)],
     [t('hwInvite'), `+${rules.rv5.friend || 25}`, t('hwInviteV')],

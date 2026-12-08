@@ -127,7 +127,7 @@ export const V3_DEFAULTS: V3Rules = {
   answer_back: { rings: 2, max_per_answer: 10, min_chars: 30 },
   question_answers: { min_answers: 2, rings: 2 },
   streak: { d3: 3, d7: 10 },
-  invite: { inviter: 25, friend: 10, first_post: 5, per_day: 5 },
+  invite: { inviter: 20, friend: 10, first_post: 5, per_day: 5 },
   hello_reply: { rings: 2, per_day: 3 },
   race: { member_heart_pts: 2, visitor_heart_pts: 1, visitor_cap_per_post_day: 30, top_rings: [10, 6, 3, 3, 3, 2, 2, 1, 1, 1], climber_rings: 5, top_thb: [60, 30, 20] },
   weekly_prizes: [1200, 550, 400, 300, 200, 150, 100, 100], rising: { thb: 50, slots: 10, rings: 50 },
@@ -143,19 +143,18 @@ export function mergeRules(r: unknown): V3Rules {
   const g = (k: string) => ((s[k] && typeof s[k] === 'object') ? s[k] as Record<string, unknown> : {});
   const D = V3_DEFAULTS;
   const pick = <T extends Record<string, number>>(k: string, d: T): T => Object.fromEntries(Object.entries(d).map(([kk, vv]) => [kk, num(g(k)[kk], vv)])) as T;
-  const invite = pick('invite', D.invite);
   return {
     on: (s as { on?: unknown }).on === true,
     post: pick('post', D.post), heart: pick('heart', D.heart), daily_set: num(s.daily_set, D.daily_set), luck: pick('luck', D.luck),
     answer_back: pick('answer_back', D.answer_back), question_answers: pick('question_answers', D.question_answers), streak: pick('streak', D.streak),
-    invite, hello_reply: pick('hello_reply', D.hello_reply),
+    invite: pick('invite', D.invite), hello_reply: pick('hello_reply', D.hello_reply),
     race: { ...pick('race', { member_heart_pts: D.race.member_heart_pts, visitor_heart_pts: D.race.visitor_heart_pts, visitor_cap_per_post_day: D.race.visitor_cap_per_post_day, climber_rings: D.race.climber_rings }),
       top_rings: nums(g('race').top_rings, D.race.top_rings), top_thb: nums(g('race').top_thb, D.race.top_thb) },
     weekly_prizes: nums(s.weekly_prizes, D.weekly_prizes), rising: pick('rising', D.rising),
     seat_min_rings: num(s.seat_min_rings, D.seat_min_rings), cashout_min_thb: num(s.cashout_min_thb, D.cashout_min_thb),
     reach: { ...pick('reach', { r1: D.reach.r1, r5: D.reach.r5, n5: D.reach.n5, cap: D.reach.cap, friends3_n: D.reach.friends3_n, friends3: D.reach.friends3 }),
       on: g('reach').on === true, top: nums(g('reach').top, D.reach.top) },
-    rv5: { ...pick('rv5', { view: D.rv5.view, vheart: D.rv5.vheart, friend: D.rv5.friend, min_friends: D.rv5.min_friends, active_days: D.rv5.active_days }), friend: invite.inviter, on: g('rv5').on === true },   // 8 Dec: one invite number = the Rings the inviter gets (founder 8 Dec: 25), never the old reach points
+    rv5: { ...pick('rv5', { view: D.rv5.view, vheart: D.rv5.vheart, friend: D.rv5.friend, min_friends: D.rv5.min_friends, active_days: D.rv5.active_days }), on: g('rv5').on === true },
   };
 }
 

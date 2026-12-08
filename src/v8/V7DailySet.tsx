@@ -127,7 +127,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
               {one('reel', IcReel, q.reel, `${posted}/${rules.post.per_day}`, <RingsN n={rules.post.reel} />, false, () => go(() => openQuest('reel')))}
               {one('photo', IcPhoto, q.photo, `${posted}/${rules.post.per_day}`, <RingsN n={rules.post.photo} />, false, () => go(() => openQuest('photo')))}
               {one('ask', RI.qs, q.ask, null, <RingsN n={rules.answer_back.rings} />, false, () => go(() => openQuest('ask')))}
-              {one('invite', IcInvite, q.invite, null, <RingsN n={rules.invite.inviter} />, false, () => go(() => openQuest('invite')))}
+              {one('invite', IcInvite, q.invite, null, <RingsN n={rules.rv5.friend || 25} />, false, () => go(() => openQuest('invite')))}
               {/* round 17: one row for friends this week: +30 Rings at 3, and the weekly prize gate at min_friends */}
               {one('friends4', IcInvite, t('tkFr4'), gateF !== null ? (gateF >= (rules.rv5.min_friends || 4) ? `${gateF}` : `${gateF}/${rules.rv5.min_friends || 4}`) : null, <RingsN n={rules.reach.friends3} />, false, () => go(shareMyLink))}
               <p className="qs7-frsub" id="qsFriendsSub">{t('tkFrSub', rules.rv5.active_days || 1)}{gateP > 0 ? ` · ${t('tkOnWay', gateP)}` : ''}</p>
@@ -180,7 +180,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
             {row('reel', IcReel, q.reel, fmt(q.perDay, posted, rules.post.per_day), <RingsN n={rules.post.reel} />, false, () => go(() => openQuest('reel')))}
             {row('photo', IcPhoto, q.photo, fmt(q.perDay, posted, rules.post.per_day), <RingsN n={rules.post.photo} />, false, () => go(() => openQuest('photo')))}
             {row('ask', RI.qs, q.ask, q.askS, <><RingsN n={rules.answer_back.rings} /><small className="qs7-each"> {q.each}</small></>, false, () => go(() => openQuest('ask')))}
-            {row('invite', IcInvite, q.invite, q.inviteS, <RingsN n={rules.invite.inviter} />, false, () => go(() => openQuest('invite')))}
+            {row('invite', IcInvite, q.invite, q.inviteS, <RingsN n={rules.rv5.friend || 25} />, false, () => go(() => openQuest('invite')))}
             {streak ? row('streak', IcFire, q.streak, fmt(q.streakS, streak.days, streak.next_at), <RingsN n={streak.next_rings || rules.streak.d3} />, !!streak.today_counts, () => go(() => openSoi('thread'))) : null}
             {streak?.dots?.length ? (
               <div className="ds7-sd qs7-dots">{streak.dots.map((x) => <span key={x.day} className={`${x.on ? 'on' : ''}${x.day === today && !x.on ? ' now' : ''}`}><i />{dayShort(x.day, props.lang)}</span>)}</div>

@@ -32,7 +32,7 @@ describe('Rings v3 rules (SPEC §2–3)', () => {
     expect(r.daily_set).toBe(3); expect(r.luck).toEqual({ p1: 75, p3: 22, p10: 3 });
     expect(r.answer_back).toEqual({ rings: 2, max_per_answer: 10, min_chars: 30 });
     expect(r.streak).toEqual({ d3: 3, d7: 10 });
-    expect(r.invite).toEqual({ inviter: 25, friend: 10, first_post: 5, per_day: 5 });
+    expect(r.invite).toEqual({ inviter: 20, friend: 10, first_post: 5, per_day: 5 });
     expect(r.race.top_rings).toEqual([10, 6, 3, 3, 3, 2, 2, 1, 1, 1]); expect(r.race.top_thb).toEqual([60, 30, 20]); expect(r.race.climber_rings).toBe(5);
     expect(r.weekly_prizes.reduce((a, b) => a + b, 0)).toBe(3000);
     expect(r.seat_min_rings).toBe(50); expect(r.cashout_min_thb).toBe(100);
