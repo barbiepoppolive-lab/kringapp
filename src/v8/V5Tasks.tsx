@@ -9,7 +9,7 @@ import { TotHero, totPickWord } from './totHero';
 import { TotReasons, TotStreak } from './totReasons';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './tasks.css';
-import { useRv7 } from './revamp7';
+import { rv7On, useRv7 } from './revamp7';
 import { TasksSheetA } from './waves/TasksA';
 import { V7DailySet } from './V7DailySet';
 import { dailySet, type DailySet } from './soiApi';
@@ -185,7 +185,7 @@ export function TasksFeed(props: TasksFeedProps) {
   const dsDone = rv7t && ds ? [!!ds.flip, !!ds.vote, (ds.hearts ?? 0) >= (ds.hearts_goal || 3)].filter(Boolean).length : null;
   const n = dsDone !== null ? 3 : doable(data).length;
   const c = dsDone !== null ? dsDone : claimedCount(data);
-  const ready = readyCount(data);
+  const ready = rv7t ? 0 : readyCount(data);   // Rings v3: old tasks pay 0, nothing to collect
   const left = dsDone !== null ? 3 - dsDone : leftCount(data);
   const w = data.tasks.find((t) => t.id === 'watch');
   const showBar = !!w && !w.claimed && !w.done && (w.progress ?? 0) > 0;
@@ -649,11 +649,12 @@ export function FaceNudge(props: { lang: string; onClose: () => void; onGo: () =
 export function TasksMeLine(props: { lang: string; onOpen: () => void }) {
   const tx = TX[tLang(props.lang)];
   const { data } = useTasks();
+  const v3 = useRv7();
   useEffect(() => { if (!store.data) void tasksRefresh(); }, []);
   if (!data?.on || !data.tasks) return null;
   const n = doable(data).length;
   const c = claimedCount(data);
-  const ready = readyCount(data);
+  const ready = v3 ? 0 : readyCount(data);
   const s = streakDays(data.streak);
   return (
     <button type="button" className="dt-meline" id="dtMeLine" onClick={props.onOpen}>
@@ -668,10 +669,11 @@ export function TasksMeLine(props: { lang: string; onOpen: () => void }) {
 export type TasksSummary = { done: number; of: number; ready: number; readyRings: number; streak: number; verified: boolean };
 export function useTasksSummary(on: boolean): TasksSummary | null {
   const { data } = useTasks();
+  const v3 = useRv7();
   useEffect(() => { if (on && !store.data) void tasksRefresh(); }, [on]);
   if (!on || !data?.on || !data.tasks) return null;
-  const ready = doable(data).filter((t) => t.done && !t.claimed);
-  return { done: claimedCount(data), of: doable(data).length, ready: readyCount(data), readyRings: ready.reduce((s, t) => s + (t.rings || 0), 0),
+  const ready = v3 ? [] : doable(data).filter((t) => t.done && !t.claimed);   // Rings v3: nothing to claim
+  return { done: claimedCount(data), of: doable(data).length, ready: v3 ? 0 : readyCount(data), readyRings: ready.reduce((s, t) => s + (t.rings || 0), 0),
     streak: streakDays(data.streak), verified: !!data.verified };
 }
 /** The Claim button on the Me sheet: the same kr8_task_claim the tasks sheet sends, once per task that is done and not claimed.
@@ -679,6 +681,7 @@ export function useTasksSummary(on: boolean): TasksSummary | null {
 export async function tasksClaimReady(): Promise<'ok' | 'face' | 'fail'> {
   const d = store.data;
   if (!d?.tasks) return 'fail';
+  if (rv7On()) return 'ok';   // Rings v3: old tasks pay 0, never send a dead claim
   if (!d.verified) return 'face';
   const ids = doable(d).filter((t) => t.done && !t.claimed).map((t) => t.id);
   let last: TasksToday | null = null;

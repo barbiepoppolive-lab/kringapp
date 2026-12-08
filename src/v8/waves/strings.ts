@@ -93,6 +93,7 @@ const T = {
   tHi: { en: 'say hi to someone new', th: 'ทักทายเพื่อนใหม่' },
   go: { en: 'Go', th: 'ไป' },
   claim: { en: 'Collect', th: 'รับ' },
+  autoPost: { en: 'Rings come automatically when your post is approved', th: 'ริงเข้าเองเมื่อโพสต์ของคุณผ่านการอนุมัติ' },
   doneLine: { en: '{t} · done', th: '{t} · เสร็จแล้ว' },
   verifyNote: { en: 'Verify your face to collect Rings', th: 'ยืนยันใบหน้าเพื่อรับริง' },
   chest: { en: 'Daily chest', th: 'หีบประจำวัน' },

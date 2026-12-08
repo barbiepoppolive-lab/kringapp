@@ -1,13 +1,13 @@
 /** Daily tasks, Design A "Ring + Next" (founder approved 8 Dec 2026). A progress ring with a small chest at its end, ONE big pink
  *  button for the next task (tap = straight into it), then three groups (Quick · Share · Friends) collapsed by default.
  *  Finished tasks shrink to a small tick line. Same data as before (kr8_tasks_today); the server still decides every Ring. */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { taskClaim, type TaskId, type TaskRow } from '../v5Tasks';
-import { VoteSheet, tasksRefresh, tasksSet, useTasks } from '../V5Tasks';
+import { Rings, VoteSheet, tasksRefresh, tasksSet, useTasks } from '../V5Tasks';
 import { openPhotoSheet } from '../V5Ret10';
-import { buildGroups, nextTask, resetsParts, ringStats, type ARow, type GroupId } from './tasksA';
+import { buildGroups, nextTask, nextV3, resetsParts, ringStats, type ARow, type GroupId } from './tasksA';
 import * as A from '../soiApi';
-import { mergeRules, type V3Rules } from '../revamp7';
+import { mergeRules, useRv7, type V3Rules } from '../revamp7';
 import { ringsOf } from '../V7Earn';
 import { RingsMark } from '../IconRail';
 import { useBackLayer } from '../backStack';
@@ -35,6 +35,22 @@ const Chest = ({ open }: { open: boolean }) => (
   </svg>
 );
 
+/** number that counts up to its new value (quick fade-free jump when the phone asks for reduced motion) */
+function useCountUp(target: number): number {
+  const [v, setV] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    const a = from.current;
+    let reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* old browser */ }
+    if (a === target || reduced || target < a) { from.current = target; setV(target); return; }
+    const t0 = performance.now(); let raf = 0;
+    const step = (t: number) => { const k = Math.min(1, (t - t0) / 700); setV(Math.round(a + (target - a) * k)); if (k < 1) raf = requestAnimationFrame(step); else from.current = target; };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return v;
+}
+
 export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (q: string | null) => void; onFace: () => void }) {
   useBackLayer(true, props.onClose);   // 8 Dec (new-build audit): phone Back closes the sheet, never the whole app
   const { lang } = props;
@@ -49,6 +65,8 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const [reach, setReach] = useState<A.ReachToday | null>(null);
   const [gate, setGate] = useState<A.GateMe | null>(null);
   const [race, setRace] = useState<{ rank: number | null; pts: number }>({ rank: null, pts: 0 });
+  const [burst, setBurst] = useState(0);
+  const prevPay = useRef<{ paid: boolean; day: boolean } | null>(null);
   const load = () => {
     void A.dailySet().then((x) => setD(x || null)); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); });
     void A.reachToday().then((x) => setReach(x || null)); void A.gateMe().then((x) => setGate(x || null));
@@ -62,10 +80,25 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
     load();
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('kr8:tasks-refresh', re); };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const st = useMemo(() => ringStats(data), [data]);
-  const nx = useMemo(() => nextTask(data), [data]);
+  // the old Kring ring animation, only when Rings really land: Daily set paid, streak day counted, or a real claim
+  useEffect(() => {
+    if (!d) return;
+    const cur = { paid: !!d.paid, day: !!d.streak?.today_counts };
+    const p = prevPay.current; prevPay.current = cur;
+    if (p && ((!p.paid && cur.paid) || (!p.day && cur.day))) { setBurst((n) => n + 1); window.setTimeout(() => { void A.gateMe().then((x) => setGate(x || null)); }, 500); }
+  }, [d]);
+  useEffect(() => {
+    const on = () => setBurst((n) => n + 1);
+    window.addEventListener('kr8:rings-landed', on);
+    return () => window.removeEventListener('kr8:rings-landed', on);
+  }, []);
+  const rv7 = useRv7();
+  const v3 = rv7 && d?.on !== false;   // Rings v3: the old per-task Rings pay 0, so no Collect and no +N on those rows
+  const st = useMemo(() => ringStats(data, v3), [data, v3]);
+  const nx = useMemo(() => nextTask(data, v3), [data, v3]);
   const minF = rules.rv5.min_friends || 4;
   const groups = useMemo(() => buildGroups(data, {
+    v3,
     set: d && d.on !== false ? { done: [!!d.flip, !!d.vote, (d.hearts ?? 0) >= (d.hearts_goal || 3)].filter(Boolean).length, paid: !!d.paid, rings: rules.daily_set } : null,
     streak: d?.streak ? { days: d.streak.days, next_at: d.streak.next_at, today_counts: !!d.streak.today_counts, rings: d.streak.next_rings || rules.streak.d3 } : null,
     luckDone: !!d?.flip && !!d?.posted_today,
@@ -73,7 +106,8 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
     reach: reach?.on ? (!reach.paid1 ? { n: 1, views: reach.views, rings: reach.reach1, done: false } : { n: reach.reach5_n, views: reach.views, rings: reach.reach5, done: !!reach.paid5 }) : null,
     invite: rules.invite.inviter,
     friends: gate && typeof gate.friends_week === 'number' ? { have: gate.friends_week, need: minF, rings: rules.reach.friends3, pending: gate.friends_pending || 0 } : null,
-  }), [data, d, rules, reach, gate, minF]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }), [data, d, rules, reach, gate, minF, v3]);
+  const nv = v3 ? nextV3(groups) : null;   // eslint-disable-line react-hooks/exhaustive-deps
   if (!data?.on || !data.tasks) {
     return (
       <div className="dt-wrap ta-wrap" role="dialog">
@@ -85,7 +119,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const claim = async (id: TaskId) => {
     if (!data.verified) { props.onFace(); return; }
     setBusy(true);
-    try { tasksSet(await taskClaim(id)); } catch (e) { if ((e as { code?: string }).code === 'TASK_FACE') props.onFace(); } finally { setBusy(false); }
+    try { const before = data.rings_today || 0; const nd = await taskClaim(id); tasksSet(nd); if ((nd.rings_today || 0) > before) setBurst((n) => n + 1); } catch (e) { if ((e as { code?: string }).code === 'TASK_FACE') props.onFace(); } finally { setBusy(false); }
   };
   const act = (t: TaskRow, collect: boolean) => {
     if (collect || t.id === 'open') { void claim(t.id); return; }
@@ -125,13 +159,15 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const ang = -Math.PI / 2 + 2 * Math.PI * Math.max(0.04, pct);
   const cx = 78 + R * Math.cos(ang), cy = 78 + R * Math.sin(ang);
   const tk = ringsOf(gate ? gate.rings_week : null, rules.seat_min_rings || 50);
-  const sumLine = `${t7('tkFull', tk.have)} · ${race.rank ? t7('tkPeopleL', race.pts, race.rank) : t7('tkPeopleL0', race.pts)}`;
+  const shown = useCountUp(tk.have);
+  const sumLine = `${t7('tkFull', shown)} · ${race.rank ? t7('tkPeopleL', race.pts, race.rank) : t7('tkPeopleL0', race.pts)}`;
   const frSub = `${t7('tkFrSub', rules.rv5.active_days || 3)}${gate && (gate.friends_pending || 0) > 0 ? ` · ${t7('tkOnWay', gate.friends_pending || 0)}` : ''}`;
   return (
     <div className="dt-wrap ta-wrap" role="dialog" aria-label={wtt(lang, 'today')} lang={L}>
       <div className="dt-dim" onClick={props.onClose} />
       <div className="dt-sheet ta-sheet" id="dtSheet">
         <div className="dt-grab" />
+        {burst > 0 ? <span key={burst} className="ta-burst" aria-hidden="true"><Rings s={22} /><Rings s={16} /><Rings s={12} /><Rings s={18} /><Rings s={13} /></span> : null}
         <button type="button" className="ta-x" id="taClose" aria-label={L === 'th' ? 'ปิด' : 'Close'} onClick={props.onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         <div className="ta-sum" id="taSum">
           <span className="ta-st"><RingsMark />{sumLine}</span>
@@ -146,8 +182,12 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
           <div className="ta-mid"><b>{st.done}/{st.total}</b><small>{wtt(lang, 'daily')}</small></div>
           <span className="ta-chestpos" style={{ left: `${(cx / 156) * 100}%`, top: `${(cy / 156) * 100}%` }}><Chest open={st.all} /></span>
         </div>
-        <p className="ta-line" id="taLine">{st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : wtt(lang, 'left', { n: st.ringsLeft })}</p>
-        {nx ? (
+        <p className="ta-line" id="taLine">{v3 ? (nv ? wtt(lang, 'left', { n: nv.rings }) : wtt(lang, 'allDone')) : st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : wtt(lang, 'left', { n: st.ringsLeft })}</p>
+        {v3 ? (nv ? (
+          <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={() => actRow(nv)}>
+            {wtt(lang, 'next', { t: rowLabel(nv), n: nv.rings })}
+          </button>
+        ) : <div className="ta-next done" id="taNext" aria-live="polite">{wtt(lang, 'seeTomorrow')}</div>) : nx ? (
           <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={() => act(nx.task, nx.collect)}>
             {wtt(lang, nx.collect ? 'collect' : 'next', { t: label(nx.task), n: nx.task.rings })}
           </button>
@@ -160,7 +200,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
               <section key={g.id} className={`ta-g${isOpen ? ' open' : ''}`} data-g={g.id}>
                 <button type="button" className="ta-gh" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : g.id)}>
                   <b>{wtt(lang, g.id === 'quick' ? 'gQuick' : g.id === 'share' ? 'gShare' : 'gFriends')}</b>
-                  <span className="ta-gr">{g.done === g.total ? '✓' : `${g.done}/${g.total} · ${wtt(lang, 'ringsN', { n: g.ringsLeft })}`}</span>
+                  <span className="ta-gr">{g.done === g.total ? '✓' : `${g.done}/${g.total}${g.ringsLeft > 0 ? ` · ${wtt(lang, 'ringsN', { n: g.ringsLeft })}` : ''}`}</span>
                   <i className="ta-chev" aria-hidden="true" />
                 </button>
                 <div className="ta-gb"><div className="ta-gi">
@@ -176,6 +216,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
                             <span className={`ta-go${r.claim ? ' claim' : ''}`}>{wtt(lang, r.claim ? 'claim' : 'go')}</span>
                           </button>
                         )}
+                      {r.auto && !r.done ? <p className="ta-sub">{wtt(lang, 'autoPost')}</p> : null}
                       {r.key === 'friends4' && !r.done ? <p className="ta-sub" id="taFrSub">{frSub}</p> : null}
                     </div>
                   ))}
