@@ -79,3 +79,6 @@
   .v8-app-root #s-feed .fv-q { font-size: 1.25rem; -webkit-line-clamp: 3; }
   .v8-app-root #s-feed .fv-o { padding-top: 9px; padding-bottom: 9px; }
 }
+
+/* 8 Dec audit: with the badge strip AND the watch bar on top, "New in Bangkok" starts under both (the pink line used to cut its title) */
+.v8-app-root #s-feed:has(.onb):has(.dt-wbar) .nf { top: calc(env(safe-area-inset-top, 0px) + 120px); }

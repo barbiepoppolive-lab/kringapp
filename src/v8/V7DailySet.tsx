@@ -53,17 +53,17 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   const [voting, setVoting] = useState(false);
   const { data: tasks } = useTasks();
   const [reach, setReach] = useState<A.ReachToday | null>(null);
-  const [myPeople, setMyPeople] = useState<number | null>(null);   // round 10: today's reach score
+  const [rtLedger, setRtLedger] = useState<number>(0);   // 8 Dec: Rings earned today straight from the ledger (all reasons, Bangkok day)
   const [gateR, setGateR] = useState<number | null>(null);
   const [gateF, setGateF] = useState<number | null>(null);   // round 17: friends joined this week (m320 gate_me)
   const [gateP, setGateP] = useState<number>(0);   // round 20: friends on their way (m321)
   const [myRank, setMyRank] = useState<number | null>(null);   // round 11: "#12 today"
   const [setOpen, setSetOpen] = useState(false);   // round 12: the Flip / Vote / Hearts chips open only when the Daily set row is tapped
   const load = () => { void A.reachToday().then(setReach); void A.gateMe().then((g) => { setGateR(g ? g.rings_week : null); setGateF(g && typeof g.friends_week === 'number' ? g.friends_week : null); setGateP(g && typeof g.friends_pending === 'number' ? g.friends_pending : 0); });
-    void A.raceToday().then((r) => { setMyRank(r?.me?.rank || null); setMyPeople(r?.me?.points ?? 0); });  /* round 23: Rings today */ void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
+    void A.raceToday().then((r) => { setMyRank(r?.me?.rank || null); setRtLedger(r?.me?.rt ?? 0); });  /* round 23: Rings today */ void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
   useEffect(() => { load(); void tasksRefresh(); }, []);
   const go = (fn: () => void) => { props.onClose(); fn(); };
-  if (voting) return <>{props.vote(() => { setVoting(false); load(); })}</>;
+  if (voting) return <>{props.vote(() => { setVoting(false); load(); void tasksRefresh(); })}</>;
   const today = d?.day || '';
   const hearts = Math.min(d?.hearts ?? 0, d?.hearts_goal ?? 3);
   const setDone = [!!d?.flip, !!d?.vote, !!d && hearts >= (d.hearts_goal || 3)].filter(Boolean).length;
@@ -87,7 +87,10 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   ); };
   // round 12 (founder: decluttered): one top card (ticket + people + Share), then "Tasks" as single-line rows, then Prizes folded
   if (rules.rv5.on) {
-    const tk = ringsOf(gateR, rules.seat_min_rings || 50);
+    // 8 Dec (audit: "0 Rings today" right after a +1 vote): the "today" line used to show reach POINTS under the word Rings; it now shows the
+    // Rings earned today (ledger, via the daily race and the task counter, whichever is higher) and the week can never read lower than today
+    const todayRings = Math.max(rtLedger, typeof tasks?.rings_today === 'number' ? tasks.rings_today : 0);
+    const tk = ringsOf(Math.max(gateR ?? 0, todayRings) || gateR, rules.seat_min_rings || 50);
     const one = (k: string, ic: React.ReactNode, name: string, prog: string | null, reward: React.ReactNode, done: boolean, onGo?: () => void, onRow?: () => void) => {
       const primary = !done && !!onGo && !primaryUsed; if (primary) primaryUsed = true;
       return (
@@ -111,7 +114,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
             <>
               <section className="tk7 tk7-card tk12" id="tkTop">
                 <div className="tk12-l rg full"><RingsMark /><b>{t('tkFull', tk.have)}</b></div>
-                <div className="tk12-l"><RingsMark /><b>{myRank ? t('tkPeopleL', myPeople ?? 0, myRank) : t('tkPeopleL0', myPeople ?? 0)}</b></div>
+                <div className="tk12-l"><RingsMark /><b>{myRank ? t('tkPeopleL', todayRings, myRank) : t('tkPeopleL0', todayRings)}</b></div>
                 <button type="button" className="tk7-share" id="tkShare" onClick={() => go(shareMyLink)}>{IcShareUp}{t('bdShare')}</button>
               </section>
               <h4 className="tk7-lh" id="tkList">{t('tkTasks')}</h4>

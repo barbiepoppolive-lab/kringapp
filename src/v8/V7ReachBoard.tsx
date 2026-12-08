@@ -10,6 +10,7 @@ import { rv7Tx } from './rv7Strings';
 import { ParrotPts } from './V7Earn';
 import type { V3Rules } from './revamp7';
 import { Collapse, howOpenDefault, restOpenDefault } from './V7Collapse';
+import { bfTx } from './boardFix';
 
 /** wr = their Rings this week (null when unknown) */
 export interface ReachRow { id: string; rank: number; name: string; photo: string | null; people: number; thb: number; rings: number; me: boolean; move?: number | null; isNew?: boolean; wr?: number | null; needs?: boolean; needText?: string | null;
@@ -18,7 +19,6 @@ export interface ReachRow { id: string; rank: number; name: string; photo: strin
   fc?: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number } }
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
-const Lock = () => <svg className="rb7-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>;
 const Sil = () => <svg className="rb7-sil" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15" r="7" /><path d="M7 36c1.5-7.5 6.8-11 13-11s11.5 3.5 13 11z" /></svg>;
 
 /** count-up on open, 450 ms ease-out; none when the browser asks for reduced motion (or has no matchMedia, e.g. tests) */
@@ -36,7 +36,9 @@ function useCount(n: number): number {
   return v;
 }
 const Num = ({ n, baht: b = false }: { n: number; baht?: boolean }) => { const v = useCount(n); return <>{b ? baht(v) : v}</>; };
-const Pts = ({ n, cls }: { n: number; cls: string }) => <b className={cls}><RingsMark /><Num n={n} /></b>;
+/** 8 Dec: the Daily number is reach POINTS (people opening your link, their hearts, friends), not Rings: its own mark, never the Rings icon */
+export const PtsMark = () => <svg className="pt8-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.6 6.9 6.9 2.6-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6z" /></svg>;
+const Pts = ({ n, cls, pts }: { n: number; cls: string; pts?: boolean }) => <b className={cls}>{pts ? <PtsMark /> : <RingsMark />}<Num n={n} /></b>;
 
 export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number; lineLabel: string; onPerson: (id: string) => void;
   me: ReachRow | null; emptyText: string; onShare: () => void; loading?: boolean;
@@ -50,21 +52,24 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   gapLine?: React.ReactNode; hideInvite?: boolean;
   /** v4: the prize hero (above the podium), a collapsible slot under the podium (Your friends), the last rank that is always visible, and the row-memory scope */
   hero?: React.ReactNode; afterPodium?: React.ReactNode; visibleTo?: number; scope?: string }) {
-  const t = rv7Tx(props.lang);
+  const t = rv7Tx(props.lang); const bf = bfTx(props.lang);
   const { rows, paid } = props;
+  const isDay = (props.scope || (props.week ? 'week' : 'day')) === 'day';
   const at = (r: number) => rows.find((x) => x.rank === r);
   const minF = props.myFriends?.need ?? 4;
   // the weekly prize is friends-only (what kr8_week_qualifies pays in revamp weeks)
   const qual = (x: ReachRow) => !props.week || (x.fc ? x.fc.stayed >= minF : !x.needs);
   const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);
-  const pill = (x: ReachRow, cls: string) => (x.thb > 0 ? <em className={`${cls} rb7-pill ${qual(x) ? 'fill' : 'out'}`}>{props.week && !qual(x) ? <Lock /> : null}<Num n={x.thb} baht /></em> : null);
+  // 8 Dec: no padlocks. Other members' prizes always read as plain amounts; only the member's OWN unfinished row is a quiet outline (the "You need 4 friends" line explains it once)
+  const soft = (x: ReachRow) => !!props.week && x.me && !qual(x);
+  const pill = (x: ReachRow, cls: string) => (x.thb > 0 ? <em className={`${cls} rb7-pill ${soft(x) ? 'out' : 'fill'}`}><Num n={x.thb} baht /></em> : null);
   const row = (x: ReachRow) => (
     <div key={x.id} className={`lb8-row${x.me ? ' me' : ''}${x.rank > paid ? ' plain' : ''}`} data-rank={x.rank}>
       <span className="lb8-n">{x.rank}</span>
       <button type="button" className="lb8-av" onClick={() => props.onPerson(x.id)} aria-label={x.name}
         style={x.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()}</button>
       <span className="lb8-nm"><b>{x.me ? t('you') : x.name}</b></span>
-      <Pts n={x.people} cls="lb8-pt" />
+      <Pts n={x.people} cls="lb8-pt" pts={isDay} />
       <span className="lb8-chip">{prizeOf(x) ? pill(x, 'thb') : null}</span>
     </div>
   );
@@ -78,8 +83,8 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
           <div className="lb8-step">
             <i className={`lb8-medal ${ringCls(r)}`}>{r}</i>
             <b className="lb8-pn">{x ? (x.me ? t('you') : x.name) : '—'}</b>
-            {thb > 0 ? <em className={`lb8-amt${x && !qual(x) ? ' dim' : ''}`}>{x && props.week && !qual(x) ? <Lock /> : null}<Num n={thb} baht /></em> : null}
-            {x ? <Pts n={x.people} cls="lb8-pr" /> : null}
+            {thb > 0 ? <em className={`lb8-amt${x && soft(x) ? ' dim' : ''}`}><Num n={thb} baht /></em> : null}
+            {x ? <Pts n={x.people} cls="lb8-pr" pts={isDay} /> : null}
           </div>
         </div>
       ); })}
@@ -132,6 +137,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
               {props.fillUnder && howLast ? <div className="rb7-empty rb7-under">{howLast}</div> : null}
             </>
           )}
+          {isDay && rows.length ? <p className="lb8-ptscap" id="bv7PtsCap">{bf('ptsCap')}</p> : null}
           {how}
         </>
       )}
@@ -139,7 +145,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
         {props.me ? (
           <>
             <span className="lb8-yr">#{props.me.rank}</span>
-            <span className="lb8-yt"><Pts n={props.me.people} cls="lb8-yp" />{props.gapLine ? <span className="lb8-gap" id="bv7Gap">{props.gapLine}</span> : null}</span>
+            <span className="lb8-yt"><Pts n={props.me.people} cls="lb8-yp" pts={isDay} />{props.gapLine ? <span className="lb8-gap" id="bv7Gap">{props.gapLine}</span> : null}</span>
           </>
         ) : <span className="lb8-yt" />}
         {props.hideInvite ? null : <button type="button" className="lb8-inv" id="bv7ShareBring" onClick={props.onShare}>{t('ptInvite')}</button>}

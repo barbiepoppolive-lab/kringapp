@@ -5,7 +5,8 @@
  * prizes" + Share ("friends can heart without joining"). How to win = the Rings v3 table in 10 seconds. Fair play = every anti-farm
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
-import { ReachBoard, type ReachRow } from './V7ReachBoard';
+import { ReachBoard, PtsMark, type ReachRow } from './V7ReachBoard';
+import { bfTx } from './boardFix';
 import { PrizeTicket } from './V7PrizeTicket';
 import { PrizeHero, unitsOf, fmtLeft } from './V7Hero';
 import { Collapse, friendsOpenDefault } from './V7Collapse';
@@ -47,7 +48,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   onBack: () => void; onPerson: (id: string) => void; onPost: () => void; onShareWin?: () => void;
   /** round 3: one Share button → lucky card · my Ask BKK answer · my latest Reel · my rank card (the app's own share links) */
   onShareKind?: (k: 'luck' | 'answer' | 'reel' | 'rank', rank: number | null) => void }) {
-  const { lang } = props; const th = lang === 'th'; const t = rv7Tx(lang);
+  const { lang } = props; const th = lang === 'th'; const t = rv7Tx(lang); const bf = bfTx(lang);
   const ids = ['today', 'week', 'how', 'fair'];
   const [sec, setSec] = useRail('board', props.myId, ids, 'today');
   const [rules, setRules] = useState<V3Rules>(() => mergeRules(null));
@@ -149,7 +150,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     if (myRank === 1) return t(week ? 'bdHoldW' : 'bdHold', left(week ? wEnd : dEnd));
     const above = all.find((x) => x.rank === myRank - 1); if (!above) return null;
     const need = Math.max(1, above.score - mine + 1); const pz = prizeAt(myRank - 1);
-    return <><RingsMark />{pz > 0 ? t('lbToPrize', need, baht(pz)) : t('lbToRank', need, myRank - 1)}</>;
+    return <>{week ? <RingsMark /> : <PtsMark />}{pz > 0 ? t('lbToPrize', need, baht(pz)) : t('lbToRank', need, myRank - 1)}</>;
   };
   const [tkVis, setTkVis] = useState(false);   // the prize ticket's own Invite button is on screen → the pinned bar hides its copy
   useEffect(() => {
@@ -185,7 +186,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       const wn = nudge(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed >= minF, myStayed);
       const ticket = props.ghost || !props.myId ? null : (
         <Collapse id="week.friends" defaultOpen={friendsOpenDefault(myStayed, minF)} cls="cv7-fr"
-          label={t('cvFriends')} meta={<><span className="cv7-dots" aria-hidden="true">{Array.from({ length: minF }, (_, i) => <i key={i} className={i < myStayed ? 'on' : ''} />)}</span><span className="cv7-n">{myStayed}/{minF}</span></>}>
+          label={myStayed >= minF ? t('cvFriends') : myStayed === minF - 1 ? bf('needFOne') : bf('needF', minF)} meta={<><span className="cv7-dots" aria-hidden="true">{Array.from({ length: minF }, (_, i) => <i key={i} className={i < myStayed ? 'on' : ''} />)}</span><span className="cv7-n">{myStayed >= minF ? `${myStayed}/${minF}` : bf('ofN', myStayed, minF)}</span></>}>
           <p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptJoin', minF, rules.rv5.friend || 25)}</p>
           <PrizeTicket lang={lang} minF={minF}
             friends={gateFr ? gateFr.friends : null} activeN={myF} pendingN={gate?.friends_pending ?? 0} onInvite={share5} />
