@@ -267,7 +267,7 @@ describe('round 25: This week headline from config, friends never framed as 4', 
     const b = readFileSync('src/v8/V7Board.tsx', 'utf8');
     expect(b).toContain("t('bdWeekHead', baht(wp5.reduce((a, b) => a + b, 0)), wp5.length)");
     const r = readFileSync('src/v8/V7ReachBoard.tsx', 'utf8');
-    expect(r).toContain('👥 {fc.n}');
+    expect(r).toContain('lb8-fr');   // 8 Dec level-up: a drawn person icon + stayed/min on prize ranks under the friend minimum, no emoji
     expect(r).not.toContain('[0, 1, 2, 3].map');
     expect(readFileSync('supabase/migrations/m327_board_friends_n.sql', 'utf8')).toContain("'n', x.n");
   });

@@ -25,18 +25,19 @@ const TH = demoLang() === 'th';
 const EMPTY = (() => { try { return new URLSearchParams(location.search).get('board') === 'empty'; } catch { return false; } })();
 /** 8 Dec board demo: ?gate=0|2|4|7 (or localStorage rvdemo_gate) = my prize ticket: 0 friends/20 Rings, 2 (+1 pending), 4 unlocked, 7 well past. Default 1 friend, 33 Rings. */
 const GATE = (() => { let g = ''; try { g = new URLSearchParams(location.search).get('gate') || localStorage.getItem('rvdemo_gate') || ''; } catch { /* */ }
-  const S = { '0': { r: 20, a: 0, p: 0 }, '2': { r: 33, a: 2, p: 1 }, '4': { r: 62, a: 4, p: 0 }, '7': { r: 118, a: 7, p: 1 } }[g] || { r: 33, a: 1, p: 2 };
+  const S = { '0': { r: 20, a: 0, p: 0 }, '2': { r: 33, a: 2, p: 1 }, '4': { r: 62, a: 4, p: 0 }, '7': { r: 121, a: 7, p: 1 } }[g] || { r: 33, a: 1, p: 2 };
   const nm = ['Mint', 'Ploy', 'Nut', 'Jas', 'Em', 'Bee', 'Kai', 'Yui', 'Aom'], ph = ['em.jpg', 'q1.jpg', 'jas.jpg', 'nut.jpg', 'p_field.jpg', 'q2.jpg', 'yui.jpg'];
   const friends = [...Array(S.a).keys()].map((i) => ({ name: nm[i], photo: ph[i % ph.length], days: 3 + (i % 2), active: true })).concat([...Array(S.p).keys()].map((i) => ({ name: nm[S.a + i], photo: ph[(S.a + i) % ph.length], days: i === 0 ? 2 : 1, active: false })));
   return { ...S, friends }; })();
 const tx = (en, th) => (TH ? th : en);   // demo: sample posts in the viewer's language (the real app translates)
 const weekEnd = (() => { const d = new Date(now + 7 * 3600e3); const dow = (d.getUTCDay() + 6) % 7; const e = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (6 - dow), 23, 59, 59) - 7 * 3600e3; return new Date(e).toISOString(); })();
 function ranking(meIn) {
-  const rings = [142, 118, 96, 81, 64, 52, 47, 41, GATE.r, 28, 22, 15];
+  const others = [142, 118, 96, 81, 64, 52, 47, 41, 28, 22, 15]; let mi = others.findIndex((v) => v < GATE.r); if (mi < 0) mi = others.length;
+  const rings = meIn ? [...others.slice(0, mi), GATE.r, ...others.slice(mi)] : [142, 118, 96, 81, 64, 52, 47, 41, 33, 28, 22, 15];   // 8 Dec: the member sits where their Rings put them
   const prizes = [1200, 550, 400, 300, 200, 150, 100, 100];
-  const rows = (EMPTY ? rings.slice(0, 1) : rings).map((r, i) => { const p = PEOPLE[i % PEOPLE.length]; const me = meIn && i === 8; return { rank: i + 1, all_rank: i + 1, rings: r, prize: prizes[i] || 0, paid: false, needs: r < 50 ? 50 : null, to_line: null, is_new: i === 10, user_id: me ? UIDM : uid(i), first_name: me ? 'Fah' : p[0], photo: P(p[1]), area: p[2], move: i % 3 === 0 ? 1 : null, is_me: me }; });
+  const rows = (EMPTY ? rings.slice(0, 1) : rings).map((r, i) => { const p = PEOPLE[i % PEOPLE.length]; const me = meIn && i === mi; return { rank: i + 1, all_rank: i + 1, rings: r, prize: prizes[i] || 0, paid: false, needs: r < 50 ? 50 : null, to_line: null, is_new: i === 10, user_id: me ? UIDM : uid(i), first_name: me ? 'Fah' : p[0], photo: me ? P('me.jpg') : P(p[1]), area: p[2], move: i % 3 === 0 ? 1 : null, is_me: me }; });
   return { week_start: '2026-11-30', ends_at: weekEnd, scope: 'all', area: null, total: rows.length, paid_ranks: 8, floor: 50, posters: 12, min_posters: 5, payout_on: true, open_seats: 0, prizes, rows,
-    me: meIn ? { rank: 9, all_rank: 9, rings: GATE.r, prize: 0, move: 1 } : null,
+    me: meIn ? { rank: mi + 1, all_rank: mi + 1, rings: GATE.r, prize: 0, move: 1 } : null,
     gap: meIn ? { state: 'below', rank: 9, rings: 33, floor: 50, prize_now: 0, target: { rank: 8, need: 8, prize: 100, open: false }, above: { rank: 8, name: 'Aom', need: 8 }, behind: { rank: 10, diff: 5 }, top10_need: null } : null,
     mine: meIn ? { pending: 0, live: 2, no_place: 0 } : null };
 }

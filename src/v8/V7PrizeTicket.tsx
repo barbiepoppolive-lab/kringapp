@@ -39,7 +39,7 @@ export function PrizeTicket(p: TicketProps) {
             return (
               <span key={i} className={`pt7-d ${st}`} style={f && f.photo ? { backgroundImage: `url('${f.photo}')` } : undefined} data-i={i + 1}>
                 {f && !f.photo ? (f.name || '?').charAt(0).toUpperCase() : ''}
-                {i === p.minF - 1 ? <u className={ok ? 'on' : ''} title={t('ptTick')} aria-hidden="true">✓</u> : null}
+                {i === p.minF - 1 ? <u className={ok ? 'on' : ''} title={t('ptTick')} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></u> : null}
               </span>
             );
           })}
