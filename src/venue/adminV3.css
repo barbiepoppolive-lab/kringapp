@@ -156,7 +156,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .a3-hb .bar u { display: block; height: 100%; background: var(--pink); border-radius: 3px; text-decoration: none; }
 .a3-hb .r2 .bar u { background: var(--blue); } .a3-hb .r3 .bar u { background: rgba(255, 79, 163, 0.55); }
 
-.a3-newadmin { position: fixed; left: 12px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 45; background: var(--pink); color: #fff; font: 700 13px var(--b); padding: 9px 15px; border-radius: 999px; text-decoration: none; }
+.a3-newadmin { position: fixed; right: 10px; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 45; background: var(--pink); color: #fff; font: 700 12px var(--b); padding: 6px 12px; border-radius: 999px; text-decoration: none; opacity: .92; } /* 8 Dec: was bottom-left and sat on top of the Same person button */
 .a3-tabbar { grid-template-columns: repeat(4, 1fr); }
 
 /* 6 tabs, old screens embedded, + sheet */
