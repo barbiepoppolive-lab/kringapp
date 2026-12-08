@@ -71,6 +71,7 @@ const T = {
   today: { en: 'Today', th: 'วันนี้' },
   left: { en: '{n} Rings left', th: 'เหลืออีก {n} ริง' },
   daily: { en: 'Daily', th: 'ประจำวัน' },
+  dailySet: { en: 'Daily set', th: 'ชุดประจำวัน' },
   dailyDone: { en: 'Daily 6/6 ✓', th: 'ภารกิจประจำวันครบแล้ว ✓' },
   bonus: { en: 'Bonus Rings', th: 'ริงโบนัส' },
   allDone: { en: 'All done today', th: 'ครบแล้ววันนี้' },

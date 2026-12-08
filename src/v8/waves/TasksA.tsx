@@ -154,7 +154,9 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   };
   const rowIcon = (r: ARow): string => ({ set: 'set', streak: 'fire', luck: 'luck', reel: 'reel', qphoto: 'photo', invite: 'invite', bring: 'bring', friends4: 'invite', hi: 'hi' } as Record<string, string>)[r.key] || r.key;
   const rs = resetsParts(data.resets_at);
-  const pct = st.total ? st.done / st.total : 0;
+  // Rings v3: the big ring is the Daily set (luck card, vote, 3 hearts), the one thing that pays today
+  const ds = v3 && d && d.on !== false ? { n: [!!d.flip, !!d.vote, (d.hearts ?? 0) >= (d.hearts_goal || 3)].filter(Boolean).length, paid: !!d.paid } : null;
+  const pct = ds ? (ds.paid ? 1 : ds.n / 3) : st.total ? st.done / st.total : 0;
   const R = 62, C = 2 * Math.PI * R;
   const ang = -Math.PI / 2 + 2 * Math.PI * Math.max(0.04, pct);
   const cx = 78 + R * Math.cos(ang), cy = 78 + R * Math.sin(ang);
@@ -179,10 +181,10 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
             <circle cx="78" cy="78" r={R} className="tr" />
             <circle cx="78" cy="78" r={R} className="fl" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 78 78)" />
           </svg>
-          <div className="ta-mid"><b>{st.done}/{st.total}</b><small>{wtt(lang, 'daily')}</small></div>
-          <span className="ta-chestpos" style={{ left: `${(cx / 156) * 100}%`, top: `${(cy / 156) * 100}%` }}><Chest open={st.all} /></span>
+          <div className="ta-mid"><b>{ds ? (ds.paid ? '✓' : `${ds.n}/3`) : `${st.done}/${st.total}`}</b><small>{wtt(lang, ds && !ds.paid ? 'dailySet' : 'daily')}</small></div>
+          <span className="ta-chestpos" style={{ left: `${(cx / 156) * 100}%`, top: `${(cy / 156) * 100}%` }}><Chest open={ds ? ds.paid : st.all} /></span>
         </div>
-        <p className="ta-line" id="taLine">{v3 ? (nv ? wtt(lang, 'left', { n: nv.rings }) : wtt(lang, 'allDone')) : st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : wtt(lang, 'left', { n: st.ringsLeft })}</p>
+        <p className="ta-line" id="taLine">{ds ? (ds.paid ? wtt(lang, 'allDone') : wtt(lang, 'ringsN', { n: rules.daily_set })) : v3 ? (nv ? wtt(lang, 'left', { n: nv.rings }) : wtt(lang, 'allDone')) : st.all ? wtt(lang, 'dailyDone').replace('6/6', `${st.done}/${st.total}`) : wtt(lang, 'left', { n: st.ringsLeft })}</p>
         {v3 ? (nv ? (
           <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={() => actRow(nv)}>
             {wtt(lang, 'next', { t: rowLabel(nv), n: nv.rings })}
