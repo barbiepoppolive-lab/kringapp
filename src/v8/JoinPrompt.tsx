@@ -12,11 +12,12 @@ import { liffUrl } from './lineEnv';
 import { v5LineOn, v5LogClient, v5SignInGoogle, v5SignInLine, v5StoredRef } from './v5Live';
 import { cameViaInApp, inAppJoin } from './onbJoin';
 import { InAppTrouble } from './waves/InAppTrouble';
+import { visitorLog } from './visitorFlow';
 
 type Tx = { h: string; s: string; line: string; google: string; close: string; more: string };
 const TX: Record<string, Tx> = {
   en: { h: 'Make new friends in Bangkok', s: 'Join free to like, follow and see more people and places.', line: 'Continue with LINE', google: 'Continue with Google', close: 'Close', more: 'Other ways to join' },
-  th: { h: 'หาเพื่อนใหม่ในกรุงเทพฯ', s: 'สมัครฟรี กดไลก์ ติดตาม และเจอคนกับที่เที่ยวใหม่ๆ อีกเพียบ', line: 'เข้าสู่ระบบด้วย LINE', google: 'ดำเนินการต่อด้วย Google', close: 'ปิด', more: 'สมัครด้วยวิธีอื่น' },
+  th: { h: 'หาเพื่อนใหม่ในกรุงเทพฯ', s: 'สมัครฟรี กดไลก์ ติดตาม และเจอคนกับที่เที่ยวใหม่ๆ อีกเพียบครับ', line: 'เข้าสู่ระบบด้วย LINE', google: 'ดำเนินการต่อด้วย Google', close: 'ปิด', more: 'สมัครด้วยวิธีอื่น' },
   zh: { h: '在曼谷结识新朋友', s: '免费加入，点赞、关注，发现更多有趣的人和地方。', line: '使用 LINE 继续', google: '通过 Google 继续', close: '关闭', more: '其他加入方式' },
   hi: { h: 'बैंकॉक में नए दोस्त बनाइए', s: 'मुफ़्त जुड़ें — लाइक करें, फ़ॉलो करें और नए लोग व जगहें देखें।', line: 'LINE से जारी रखें', google: 'Google से जारी रखें', close: 'बंद करें', more: 'जुड़ने के दूसरे तरीके' },
   ja: { h: 'バンコクで新しい友だちをつくろう', s: '無料で参加して、いいね・フォローで、もっと多くの人と場所に出会おう。', line: 'LINE で続ける', google: 'Google で続ける', close: '閉じる', more: 'ほかの方法で参加' },
@@ -74,6 +75,7 @@ export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; 
     if (busy) return;
     setBusy(true);
     v5LogClient('join_prompt', kind, p.why);
+    visitorLog(v5LogClient, 'signin_start', kind, true);
     try { sessionStorage.setItem(CAME, kind); } catch { /* ignore */ }
     try {
       if (kind === 'line' && liffJoin) { window.location.assign(liffJoin); return; }

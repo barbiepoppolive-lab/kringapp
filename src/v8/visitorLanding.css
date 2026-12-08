@@ -1,0 +1,42 @@
+/* Visitor landing (8 Dec 2026): one panel over the bottom of the real Reels feed, above the dock. Black, blue, pink; LINE green only on the LINE button.
+   No borders, no glow. The panel's top edge fades into the Reel (a gradient, not a card frame). */
+.v8-app-root .vl { position: absolute; z-index: 70; left: 0; right: 0; bottom: 0;   /* the app root already ends at the dock */ margin: 0 auto; max-width: 480px;
+  padding: 56px 20px 14px; box-shadow: 0 8px 0 #08070E; color: #fff; text-align: center; font-family: var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif);
+  background: linear-gradient(180deg, rgba(8,7,14,0) 0, #08070E 36px, #08070E 100%);
+  animation: vlUp .32s cubic-bezier(.2,.9,.25,1) both; transition: transform .16s cubic-bezier(.4,0,1,1), opacity .16s; }
+.v8-app-root .vl.vl-out { transform: translateY(24px); opacity: 0; pointer-events: none; }
+.v8-app-root .vl-proof { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; font: 600 .8125rem/1.2 var(--rv-f, system-ui); color: rgba(255,255,255,.86); }
+.v8-app-root .vl-proof img, .v8-app-root .vl-ph { flex: none; width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: #2A2C44; }
+.v8-app-root .vl-ph { display: grid; place-items: center; font: 800 .6875rem var(--rv-f, system-ui); }
+.v8-app-root .vl-proof span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .vl-h { margin: 0; font: 800 1.5rem/1.2 var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); letter-spacing: -.01em; text-wrap: balance; }
+.v8-app-root .vl-h:lang(th) { font-size: 1.375rem; line-height: 1.35; letter-spacing: 0; }
+.v8-app-root .vl-prize { margin: 10px 0 14px; font: 800 .9375rem/1.25 var(--rv-f, system-ui); color: #FF6FB5; }
+.v8-app-root .vl-line { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px; padding: 0 16px; border: 0; border-radius: 28px; cursor: pointer;
+  background: #06C755; color: #fff; font: 800 1.0625rem/1 var(--rv-f, system-ui); text-decoration: none; box-shadow: 0 10px 22px -14px rgba(0,0,0,.7); -webkit-tap-highlight-color: transparent;
+  transition: transform .12s cubic-bezier(.2,.9,.25,1); }
+.v8-app-root .vl-line:active { transform: scale(.97); }
+.v8-app-root .vl-line.vl-mail { background: #fff; color: #14121F; }
+.v8-app-root .vl-line[disabled] { opacity: .85; }
+.v8-app-root .vl-line svg { width: 26px; height: 26px; flex: none; }
+.v8-app-root .vl-dots { display: inline-flex; gap: 5px; }
+.v8-app-root .vl-dots i { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .4; animation: vlDot 1s infinite; }
+.v8-app-root .vl-dots i:nth-child(2) { animation-delay: .15s; } .v8-app-root .vl-dots i:nth-child(3) { animation-delay: .3s; }
+.v8-app-root .vl-alt { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+.v8-app-root .vl-alt > span { color: rgba(255,255,255,.6); font: 500 .75rem var(--rv-f, system-ui); }
+.v8-app-root .vl-alt button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; cursor: pointer;
+  background: rgba(255,255,255,.12); color: #fff; font: 600 .8125rem var(--rv-f, system-ui); -webkit-tap-highlight-color: transparent; transition: transform .12s, background .12s; }
+.v8-app-root .vl-alt button:active { transform: scale(.96); background: rgba(255,255,255,.2); }
+.v8-app-root .vl-alt button[aria-busy="true"], .v8-app-root .vl-alt button[disabled] { opacity: .6; }
+.v8-app-root .vl-fine { margin: 6px auto 0; max-width: 330px; color: rgba(255,255,255,.62); font: 500 .6875rem/1.45 var(--rv-f, system-ui); }
+.v8-app-root .vl-fine a { color: rgba(255,255,255,.82); text-decoration: underline; text-underline-offset: 2px; }
+.v8-app-root .vl-peek { display: block; margin: 0 auto; min-height: 44px; padding: 6px 14px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  color: rgba(255,255,255,.88); font: 600 .875rem var(--rv-f, system-ui); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
+.v8-app-root .vl-peek:active { color: #fff; }
+.v8-app-root .vl button:focus-visible, .v8-app-root .vl a:focus-visible { outline: 2px solid #8FA2FF; outline-offset: 2px; }
+@keyframes vlUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes vlDot { 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .vl, .v8-app-root .vl-dots i { animation: none; } .v8-app-root .vl { transition: none; } }
+@media (max-height: 700px) { .v8-app-root .vl { padding-top: 40px; } .v8-app-root .vl-h { font-size: 1.25rem; } .v8-app-root .vl-prize { margin: 6px 0 10px; } }
+.v8-app-root .vl-age { white-space: nowrap; }
+.v8-app-root .vl-poster { position: absolute; z-index: 44; left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
