@@ -33,19 +33,18 @@ describe('8 Dec board trust fixes', () => {
     expect(mine.className).toContain('out');
     expect(chips.filter((c) => c !== mine).every((c) => c.className.includes('fill'))).toBe(true);
   });
-  it('daily board: the number is points (own mark + caption with the tie rule), never the Rings icon', () => {
+  it('daily board: the number keeps the Rings icon; one caption names it and gives the tie rule', () => {
     const rows = [1, 2, 3, 4, 5].map((i) => row(i, { me: i === 4 }));
     const { container } = render(<ReachBoard {...base} rows={rows} me={rows[3]} scope="day" paid={3} visibleTo={10} />);
-    expect(container.querySelectorAll('.lb8-pt .pt8-ic').length).toBe(2);
-    expect(container.querySelector('.lb8-pt .rg7-ic')).toBeNull();
-    expect(container.querySelector('.lb8-yp .pt8-ic')).toBeTruthy();
-    expect(container.querySelector('#bv7PtsCap')!.textContent).toMatch(/Points = .*Equal points: more Rings today ranks higher/);
+    expect(container.querySelectorAll('.lb8-pt .rg7-ic').length).toBe(2);
+    expect(container.querySelector('.lb8-yp .rg7-ic')).toBeTruthy();
+    expect(container.querySelector('.pt8-ic')).toBeNull();
+    expect(container.querySelector('#bv7PtsCap')!.textContent).toBe('Rings in today’s race. Same Rings: whoever got there first ranks higher.');
   });
-  it('weekly board keeps the Rings icon (that number really is Rings)', () => {
+  it('weekly board keeps the Rings icon and has no caption', () => {
     const rows = [1, 2, 3, 4].map((i) => row(i));
     const { container } = render(<ReachBoard {...base} rows={rows} me={null} week scope="week" />);
     expect(container.querySelector('.lb8-pt .rg7-ic')).toBeTruthy();
-    expect(container.querySelector('.pt8-ic')).toBeNull();
     expect(container.querySelector('#bv7PtsCap')).toBeNull();
   });
 

@@ -1313,12 +1313,10 @@ html.rv7 .lb8-list .lb8-pt { font-size: 15px; }
 html.rv7 .lb8-list .rb7-pill { padding: 2px 9px; font-size: 12.5px; }
 html.rv7 .rb7-pad { padding-bottom: 96px; }
 
-/* 8 Dec audit: Daily board numbers are reach POINTS: their own mark (pink spark), a one-line caption, and the weekly friends line fits on one row */
-html.rv7 .pt8-ic { width: 12px; height: 12px; fill: #ff7ac0; stroke: none; }
-html.rv7 .lb8-ptscap { margin: 10px 4px 4px; font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, .68); }
+/* 8 Dec audit: Daily board: a one-line caption (what the number is + tie rule), and the weekly friends line fits on one row */
+html.rv7 .lb8-ptscap { margin: 8px 6px 2px; font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, .68); }
 html.rv7 .cv7-fr .cv7-l { min-width: 0; font-size: 14px; line-height: 1.25; white-space: normal; }
 html.rv7 .cv7-fr .cv7-m { flex: none; gap: 6px; }
-html.rv7 .lb8-gap .pt8-ic { margin-right: 3px; vertical-align: -1px; }
 /* 8 Dec audit (Thai, 360 wide): the countdown never prints over the prize chips; when the row is too narrow it drops to its own line */
 html.rv7 .hr7-sub { flex-wrap: wrap; row-gap: 4px; justify-content: flex-start; column-gap: 10px; }
 html.rv7 .hr7-chips { flex: none; }

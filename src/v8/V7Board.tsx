@@ -5,7 +5,7 @@
  * prizes" + Share ("friends can heart without joining"). How to win = the Rings v3 table in 10 seconds. Fair play = every anti-farm
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
-import { ReachBoard, PtsMark, type ReachRow } from './V7ReachBoard';
+import { ReachBoard, type ReachRow } from './V7ReachBoard';
 import { bfTx } from './boardFix';
 import { PrizeTicket } from './V7PrizeTicket';
 import { PrizeHero, unitsOf, fmtLeft } from './V7Hero';
@@ -150,7 +150,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     if (myRank === 1) return t(week ? 'bdHoldW' : 'bdHold', left(week ? wEnd : dEnd));
     const above = all.find((x) => x.rank === myRank - 1); if (!above) return null;
     const need = Math.max(1, above.score - mine + 1); const pz = prizeAt(myRank - 1);
-    return <>{week ? <RingsMark /> : <PtsMark />}{pz > 0 ? t('lbToPrize', need, baht(pz)) : t('lbToRank', need, myRank - 1)}</>;
+    return <><RingsMark />{pz > 0 ? t('lbToPrize', need, baht(pz)) : t('lbToRank', need, myRank - 1)}</>;
   };
   const [tkVis, setTkVis] = useState(false);   // the prize ticket's own Invite button is on screen → the pinned bar hides its copy
   useEffect(() => {
