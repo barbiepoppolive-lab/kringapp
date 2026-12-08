@@ -74,7 +74,7 @@ export interface Alert {
   action: { label: string; href?: string; draft?: DraftSpec };
 }
 export interface AlertInput {
-  ov: Overview; visitorRows: VisitorRow[]; inboxOpen: number | null; now: number;
+  ov: Overview; visitorRows: VisitorRow[]; inboxOpen: number | null; inboxByKind?: Partial<Record<string, number>>; now: number;
 }
 /** the Thai thank-you the Kring Team draft carries, and its English (he reads English only; the member gets Thai) */
 export function thankYouDraft(m: { user_id: string; no: number | null; name: string | null }, n: number): DraftSpec {
@@ -155,8 +155,10 @@ export function prizeAlert(ov: Overview, now: number): Alert | null {
 }
 
 /** rule 5: cases waiting in the Inbox (paused accounts, same-phone cases, held prizes, Reels to look at) */
-export function inboxAlert(open: number | null): Alert | null {
+export function inboxAlert(open: number | null, byKind?: Partial<Record<string, number>>): Alert | null {
   if (!open) return null;
+  const ph = byKind?.phone || 0;
+  if (ph > 0) return { id: 'inbox', weight: 88, text: `${ph} ${ph === 1 ? 'phone has' : 'phones have'} many accounts${open > ph ? ` · ${open - ph} other case${open - ph === 1 ? '' : 's'} waiting` : ''}`, action: { label: 'Open Inbox', href: '#inbox/phone' } };
   return { id: 'inbox', weight: 85, text: `${open} ${open === 1 ? 'case is' : 'cases are'} waiting in the Inbox`, action: { label: 'Open Inbox', href: '#inbox' } };
 }
 
@@ -165,7 +167,7 @@ export function worthKnowing(i: AlertInput): Alert[] {
   const all: Alert[] = [...inviteAlerts(i.ov).slice(0, 2), ...sourceAlerts(i.visitorRows, i.ov, i.now).slice(0, 2)];
   const f = faceAlert(i.ov); if (f) all.push(f);
   const p = prizeAlert(i.ov, i.now); if (p) all.push(p);
-  const b = inboxAlert(i.inboxOpen); if (b) all.push(b);
+  const b = inboxAlert(i.inboxOpen, i.inboxByKind); if (b) all.push(b);
   return all.sort((a, b2) => b2.weight - a.weight).slice(0, 4);
 }
 

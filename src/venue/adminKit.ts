@@ -22,13 +22,19 @@ export async function fetchPhotos(ids: string[]): Promise<void> {
   const got = await rpc<Record<string, string>>('kr8_admin_v2_photos', { p_users: need }).catch(() => ({} as Record<string, string>));
   for (const [k, v] of Object.entries(got || {})) rememberPhoto(k, v);
 }
+/** letter circles inside `root` become card photos as soon as the photos arrive (a slow photo call never leaves letters behind) */
+export async function paintPhotos(root: HTMLElement): Promise<void> {
+  const spans = [...root.querySelectorAll<HTMLElement>('span.k4-av[data-uid]')]; if (!spans.length) return;
+  await fetchPhotos(spans.map((x) => x.dataset.uid || ''));
+  for (const sp of spans) { const src = photoCache.get(sp.dataset.uid || ''); if (src && sp.isConnected) sp.replaceWith(el('img', { class: sp.className.replace(/\bt[0-3]\b/, '').trim(), src, alt: '' })); }
+}
 const TINTS = ['t0', 't1', 't2', 't3'];
 /** face or, when there is no photo, the first letter on a blue/pink tint (always the same tint for the same person) */
 export function avatar(id: string, name: string | null | undefined, no?: number | null, photo?: string | null, cls = ''): HTMLElement {
   const src = photo || photoCache.get(id) || null;
   if (src) return el('img', { class: `k4-av ${cls}`, src, alt: '' });
   const seed = (no ?? 0) + (name || '?').charCodeAt(0);
-  return el('span', { class: `k4-av ${TINTS[seed % TINTS.length]} ${cls}`, 'aria-hidden': 'true' }, (Array.from((name || '?').trim())[0] || '?').toUpperCase());
+  return el('span', { class: `k4-av ${TINTS[seed % TINTS.length]} ${cls}`, 'aria-hidden': 'true', 'data-uid': id }, (Array.from((name || '?').trim())[0] || '?').toUpperCase());
 }
 const NS = 'http://www.w3.org/2000/svg';
 /** a 7-day line: values oldest to newest, the last point (today, still running) is a dot */

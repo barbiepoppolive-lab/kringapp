@@ -5,7 +5,7 @@
  */
 import { el, rpc } from './shared';
 import { v5Client } from './shared';
-import { avatar, num, type Ctx4 } from './adminKit';
+import { avatar, num, paintPhotos, type Ctx4 } from './adminKit';
 import { loadPaused, loadPhone, loadQueue, loadHeldClaims, dropData } from './adminData';
 import { buildInbox, KINDS, KIND_LABEL, claimTitle, type InboxItem, type InboxKind } from './adminInboxLogic';
 import { pausedCard, pending as pausedPending, type PausedCtx } from './adminPaused';
@@ -76,12 +76,14 @@ function phoneCase(g: PhoneGroup, ctx: Ctx4, redraw: () => void, reload: () => v
     el('div', { class: 'k4-acts' }, hide, diff));
 }
 
-export async function inboxView4(ctx: Ctx4, x: InboxExtra) {
+export async function inboxView4(ctx: Ctx4, sub0: string | undefined, x: InboxExtra) {
+  if (sub0 === 'money' || sub0 === 'paused' || sub0 === 'phone' || sub0 === 'review') filter = sub0;
   const sub = el('span', {}, 'Loading…');
   const chips = el('div', { class: 'k4-chips', role: 'tablist', id: 'inboxChips' });
   const list = el('div', { class: 'k4-list', id: 'inboxList' }, ctx.loading());
   const done = el('div', { id: 'inboxDone' });
-  ctx.screen(ctx.head('Inbox', sub), chips, list, done);
+  const faceLink = el('a', { class: 'k4-mrow', id: 'inboxFaces', href: '#review' }, el('span', { class: 'grow' }, el('b', {}, 'Face checks, look-alikes, Help chats'), el('small', {}, 'Both photos side by side, and every Reel or photo to hide or keep')), ctx.chevron());
+  ctx.screen(ctx.head('Inbox', sub), chips, list, done, faceLink);
   let limit = 6; let data: Awaited<ReturnType<typeof loadAll>> | null = null; let selfies: Record<string, string> = {};
   const loadAll = async (force: boolean) => { const [p, f, q, c] = await Promise.all([loadPaused(force), loadPhone(force), loadQueue(force), loadHeldClaims(force).catch(() => [] as Claim[])]); return { p, f, q, c }; };
   const pausedCtx: PausedCtx = { screen: () => list, head: () => list, loading: ctx.loading, failBox: ctx.failBox, toast: ctx.toast, ago: ctx.ago };
@@ -110,7 +112,7 @@ export async function inboxView4(ctx: Ctx4, x: InboxExtra) {
     const moreBtn = shownAll.length > limit ? el('button', { type: 'button', class: 'k4-btn quiet', id: 'moreCases' }, `Show ${shownAll.length - limit} more`) : null;
     if (moreBtn) moreBtn.onclick = () => { limit += 6; draw(); };
     list.replaceChildren(...(shown.length ? [...shown.map(card), ...(moreBtn ? [moreBtn] : [])] : [el('div', { class: 'k4-empty', id: 'inboxZero' }, el('b', {}, 'Nothing needs you'), el('span', {}, 'Robots handled everything else.'))]));
-    void x.hydrateMedia(list, data.q.items);
+    void x.hydrateMedia(list, data.q.items); void paintPhotos(list);
     const hs = filter === 'all' || filter === 'paused' || filter === 'phone' ? handled.filter((h) => filter === 'all' || (filter === 'paused' ? h.key.startsWith('p:') : h.key.startsWith('f:'))) : [];
     done.replaceChildren(...(hs.length ? [el('details', { class: 'k4-fold', id: 'inboxHandled' }, el('summary', {}, `Already handled`, el('em', {}, String(hs.length)), ctx.chevron()),
       ...hs.slice(0, 40).map((h) => el('a', { class: 'k4-hrow', href: h.user_id ? `#m/${h.user_id}` : undefined }, avatar(h.user_id || h.key, h.name, h.no), el('span', { class: 'grow' }, el('b', {}, h.name ? `#${h.no ?? '?'} ${h.name}` : h.no != null ? `#${h.no} and others` : 'Several accounts'), el('small', {}, `${h.text}${h.at ? ` · ${ctx.ago(h.at)}` : ''} ✓`)))))] : []));

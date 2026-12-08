@@ -677,7 +677,7 @@ function routeTo(hash: string) {
   if (a === 'paused') return void pausedView({ screen: (...kids) => screen('paused', ...kids), head, loading, failBox, toast, ago: (iso) => ago(iso) });
   if (a === 'tools' || !V3_ROUTES.has(a)) return void openTools(a);   // #tools, and every old-admin link (#listings, #codes, #q/reels, #history …)
   if (a === '' || a === 'home') return void homeView4(withTab('home'));   // the first screen
-  if (a === 'inbox') return void inboxView4(withTab('inbox'), { reviewCard, hydrateMedia, setBadge });
+  if (a === 'inbox') return void inboxView4(withTab('inbox'), b, { reviewCard, hydrateMedia, setBadge });
   if (a === 'visitors') return void visitorsView4(withTab('visitors'));
   if (a === 'more') { moreView4(withTab('more'), MORE_ROWS()); fab(); return; }
   return void reviewView();   // #review, #today

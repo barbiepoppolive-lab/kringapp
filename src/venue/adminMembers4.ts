@@ -4,7 +4,7 @@
  * who invited them; then a search box and the list (joined in these dates / stuck / everyone). Real members only.
  */
 import { el, rpc } from './shared';
-import { avatar, rememberPhoto, fetchPhotos, photoOf, plural, num, type Ctx4 } from './adminKit';
+import { avatar, rememberPhoto, fetchPhotos, paintPhotos, photoOf, plural, num, type Ctx4 } from './adminKit';
 import { loadSeries, dropData } from './adminData';
 import { bkkDay, dayWord, invitedBy } from './adminOverview';
 import { faceState } from './adminHomeLogic';
@@ -96,7 +96,7 @@ export async function membersView4(ctx: Ctx4, start?: string) {
         list.querySelector('.k4-more')?.remove();
         if (!r.rows.length && offset === 0) list.append(el('div', { class: 'k4-empty' }, el('b', {}, 'No one found'), el('span', {}, 'Try another name or number.')));
         list.append(...r.rows.map((x) => { const f = faceState(x.face ?? null); return rowOf(x, f, [ctx.ago(x.joined_at)].join('')); }));
-        offset += r.rows.length;
+        offset += r.rows.length; void paintPhotos(list);
         if (offset < r.n) { const b = el('button', { type: 'button', class: 'k4-btn quiet k4-more', id: 'moreMembers' }, `Show more (${plural(r.n - offset, 'member')} left)`); b.onclick = () => void loadList(false); list.append(b); }
         return;
       }
@@ -114,7 +114,7 @@ export async function membersView4(ctx: Ctx4, start?: string) {
       if (!all.length) kids.push(el('div', { class: 'k4-empty' }, el('b', {}, mode === 'stuck' ? 'No one is stuck' : 'Nobody joined'), el('span', {}, mode === 'stuck' ? 'Everyone who joined on these dates passed the face check.' : 'No new members on these dates.')));
       if (all.length > shown) { const b = el('button', { type: 'button', class: 'k4-btn quiet k4-more', id: 'moreMembers' }, `Show more (${fmt(all.length - shown)} left)`); b.onclick = () => { shown += PAGE; void loadList(false); }; kids.push(b); }
       if (s.totals.cur.joined > s.members.length && mode === 'range') kids.push(el('p', { class: 'k4-fine' }, `The list shows the newest ${fmt(s.members.length)} of ${fmt(s.totals.cur.joined)} who joined; the bars count all of them.`));
-      list.replaceChildren(...kids);
+      list.replaceChildren(...kids); void paintPhotos(list);
     } catch (e) { list.replaceChildren(ctx.failBox(e, () => { dropData(); void loadList(true); })); }
   };
   search.oninput = () => { clearTimeout(timer); timer = window.setTimeout(() => { query = search.value.trim(); pickedBucket = null; drawChips(); void loadList(true); }, 300); };

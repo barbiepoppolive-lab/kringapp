@@ -170,13 +170,14 @@ export async function homeView4(ctx: Ctx4) {
     let ov, h;
     try { [ov, h] = await Promise.all([loadOverview(), loadHome7()]); }
     catch (e) { alerts.replaceChildren(ctx.failBox(e, () => { dropData(); redo(); })); return; }
-    const lines = (open: number | null) => worthKnowing({ ov, visitorRows: h.visitors.rows, inboxOpen: open, now: Date.now() });
+    let byKind: Record<string, number> | undefined;
+    const lines = (open: number | null) => worthKnowing({ ov, visitorRows: h.visitors.rows, inboxOpen: open, inboxByKind: byKind, now: Date.now() });
     const fine = el('p', { class: 'k4-fine', id: 'worthFine' }, 'Worth knowing is always about today and yesterday, whatever dates you pick above.');
     const draw = (open: number | null) => { paintAlerts(alerts, lines(open), ctx); alerts.append(fine); };
     draw(null);
     void Promise.all([loadPaused(), loadPhone(), loadQueue(), loadHeldClaims()]).then(([p, f, q, c]) => {
       if (!alerts.isConnected) return;
-      const open = inboxCount(p, f, q, c).open; ctx.badge?.(open); draw(open);
+      const ic = inboxCount(p, f, q, c); byKind = ic.byKind; ctx.badge?.(ic.open); draw(ic.open);
     }).catch(() => undefined);
   })();
 }

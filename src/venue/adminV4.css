@@ -116,8 +116,8 @@
 
 /* ───────── date control + charts (8 Dec 2026) ───────── */
 .k4-range { margin: 0 0 10px; }
-.k4-rchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; } .k4-rchips::-webkit-scrollbar { display: none; }
-.k4-rchips button { flex: none; min-height: 44px; padding: 0 15px; border-radius: 22px; background: var(--s1); color: var(--dim); font: 600 14.5px var(--b); border: 0; outline: 0; }
+.k4-rchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.k4-rchips button { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--s1); color: var(--dim); font: 600 14.5px var(--b); border: 0; outline: 0; }
 .k4-rchips button.on { background: var(--pink); color: #14040f; }
 .k4-rwords { margin: 8px 2px 0; font-size: 13.5px; color: var(--faint); line-height: 1.35; } .k4-rwords b { color: var(--text); font-weight: 700; }
 .k4-rnote { margin: 6px 2px 0; font-size: 12.5px; color: #a9b9ff; line-height: 1.4; }
@@ -171,3 +171,5 @@
   .k4-ftrack i, .k4-tile4, .k4-bar { transition: none; }
   .k4-bar { animation: none !important; }
 }
+
+#inboxFaces { margin-top: 14px; }
