@@ -267,15 +267,22 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .pf-line.amber { background: rgba(255, 190, 80, 0.14); color: #ffcf7a; }
 .pf-row::-webkit-scrollbar { display: none; }
 
-/* Paused tab (8 Dec 2026) */
-.pz-host { display: flex; flex-direction: column; gap: 10px; } .pz-count { margin: 0 2px; }
-.pz-card { background: var(--s1); border-radius: 24px; padding: 12px; box-shadow: inset 0 0 0 2px rgba(255, 190, 80, 0.4); } .pz-card.off { opacity: 0.78; }
-.pz-top { display: flex; gap: 8px; align-items: flex-start; }
-.pz-ph { flex: 0 0 76px; width: 76px; height: 76px; border-radius: 16px; object-fit: cover; background: var(--s3); display: grid; place-items: center; color: var(--faint); font: 700 22px var(--h); } .pz-ph.small { font: 600 11px var(--b); text-align: center; }
+/* Paused tab (8 Dec 2026): black, blue, pink only; no borders; one primary button */
+.pz-host { display: flex; flex-direction: column; gap: 10px; } .pz-count { margin: 0; }
+.pz-card { background: var(--s1); border-radius: 24px; padding: 14px; } .pz-card.off { opacity: 0.8; }
+.pz-top { display: flex; gap: 10px; align-items: center; }
+.pz-ph { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 18px; object-fit: cover; background: var(--s3); display: grid; place-items: center; color: var(--faint); font: 700 22px var(--h); }
+.pz-ph.self { border-radius: 50%; } .pz-ph.none.self { background: #0d0c12; } .pz-ph svg { width: 28px; height: 28px; }
 .pz-id { min-width: 0; display: flex; flex-direction: column; gap: 3px; } .pz-id a { color: var(--text); text-decoration: none; } .pz-id b { font: 700 16px var(--h); } .pz-id small { color: var(--faint); font-size: 12px; }
-.pz-warned { font-style: normal; font: 700 11px var(--b); color: #ffcf7a; }
-.pz-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .pz-tag { font: 700 11px var(--b); border-radius: 999px; padding: 3px 9px; background: rgba(255, 190, 80, 0.16); color: #ffcf7a; } .pz-tag.hidden { background: var(--s3); color: var(--dim); } .pz-tag.phone { background: rgba(229, 38, 79, 0.16); color: #ff8aa5; }
-.pz-phone { margin: 8px 0 0; font: 600 14px var(--b); } .pz-why { margin: 6px 0 0; color: var(--dim); font-size: 13px; }
+.pz-warned { font-style: normal; font: 700 11px var(--b); color: #9aa5ff; }
+.pz-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; } .pz-tag { font: 700 11px var(--b); border-radius: 999px; padding: 4px 10px; background: rgba(255, 79, 163, 0.16); color: #ff8fc4; } .pz-tag.hidden { background: var(--s3); color: var(--dim); } .pz-tag.phone { background: rgba(91, 108, 255, 0.2); color: #aab3ff; }
+.pz-phone { margin: 10px 0 0; font: 600 14px var(--b); } .pz-why { margin: 6px 0 0; color: var(--dim); font-size: 13px; }
 .pz-nums { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--dim); font-size: 12.5px; } .pz-nums b { color: var(--text); }
-.pz-msg { margin-top: 10px; } .pz-msg summary { font: 600 13px var(--b); color: var(--dim); cursor: pointer; min-height: 32px; display: flex; align-items: center; } .pz-msg p { white-space: pre-wrap; font-size: 12.5px; color: var(--dim); margin: 6px 0; } .pz-th { color: var(--text); }
+.pz-acts { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 14px; }
+.pz-acts .pz-primary { order: -1; flex: 1 0 100%; width: 100%; background: #e63e8f; }
+.pz-card.off .pz-restore { margin-left: 0; }
+.pz-text { min-height: 44px; padding: 0; border: 0; outline: 0; background: none; font: 600 13px var(--b); cursor: pointer; }
+.pz-remove { color: #ff8fa8; } .pz-restore { color: var(--dim); margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
+.pz-msg { margin-top: 2px; } .pz-msg summary { font: 600 13px var(--b); color: var(--dim); cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none; } .pz-msg summary::-webkit-details-marker { display: none; } .pz-msg summary::after { content: '\203A'; margin-left: 6px; font-size: 16px; transition: transform .15s; } .pz-msg[open] summary::after { transform: rotate(90deg); }
+.pz-msg p { white-space: pre-wrap; font-size: 12.5px; color: var(--dim); margin: 6px 0; } .pz-th { color: var(--text); margin-bottom: 16px; }
 .pf-opened { margin: 6px 0 0; color: var(--faint); font-size: 12.5px; }

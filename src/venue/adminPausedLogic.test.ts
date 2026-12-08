@@ -22,7 +22,7 @@ describe('paused list', () => {
   });
   it('a removed (hidden) account can only be restored', () => {
     expect(actionsFor(acc(1, { ghost: true }))).toEqual(['restore']);
-    expect(actionsFor(acc(1))).toEqual(['remove', 'warn', 'restore']);
+    expect(actionsFor(acc(1))).toEqual(['warn', 'remove', 'restore']);
   });
   it('every action maps to its RPC and has a toast', () => {
     expect(actionRpc('remove')).toBe('kr8_admin_paused_remove'); expect(actionRpc('warn')).toBe('kr8_admin_paused_warn'); expect(actionRpc('restore')).toBe('kr8_admin_paused_restore');

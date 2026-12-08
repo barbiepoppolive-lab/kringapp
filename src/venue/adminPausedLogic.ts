@@ -27,7 +27,7 @@ export function sortPaused(list: PausedAccount[]): PausedAccount[] {
 }
 /** which buttons a card offers: a hidden/removed account can only be restored */
 export function actionsFor(a: Pick<PausedAccount, 'ghost' | 'kinds'>): PausedAction[] {
-  return a.ghost ? ['restore'] : ['remove', 'warn', 'restore'];
+  return a.ghost ? ['restore'] : ['warn', 'remove', 'restore'];
 }
 export const actionToast = (a: PausedAction, no: number | null): string =>
   a === 'remove' ? `Removing #${no ?? '?'} from Kring` : a === 'warn' ? `Sending the warning to #${no ?? '?'}` : `Restoring #${no ?? '?'}`;

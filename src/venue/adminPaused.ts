@@ -23,9 +23,19 @@ async function signSelfies(paths: (string | null)[]): Promise<Record<string, str
   } catch { return {}; }
 }
 
+const why = (a: PausedAccount): HTMLElement | null => {   // the reason line, unless it only repeats the phone line above it
+  const r = a.reasons.filter((x) => x.trim().toLowerCase() !== phoneText(a).toLowerCase());
+  return r.length ? el('p', { class: 'pz-why' }, reasonText({ reasons: r })) : null;
+};
+
 export function pausedCard(a: PausedAccount, selfies: Record<string, string>, ctx: PausedCtx, redraw: () => void, reload: () => void): HTMLElement {
   const photo = a.photo ? el('img', { class: 'pz-ph', src: a.photo, alt: '' }) : el('span', { class: 'pz-ph none' }, (a.name || '?').slice(0, 1).toUpperCase());
-  const selfie = a.selfie_path && selfies[a.selfie_path] ? el('img', { class: 'pz-ph', src: selfies[a.selfie_path], alt: 'Face check selfie' }) : el('span', { class: 'pz-ph none small' }, 'No selfie');
+  const none = (): HTMLElement => {   // neutral dark circle with a small person icon (never a word)
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = '<circle cx="12" cy="9" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>';
+    return el('span', { class: 'pz-ph self none', role: 'img', 'aria-label': 'No selfie yet' }, svg);
+  };
+  const selfie = a.selfie_path && selfies[a.selfie_path] ? el('img', { class: 'pz-ph self', src: selfies[a.selfie_path], alt: 'Selfie' }) : none();
   const run = (act: PausedAction) => {
     const key = `${a.user_id}:${act}`; pending.add(a.user_id); redraw();
     let undone = false;
@@ -38,7 +48,7 @@ export function pausedCard(a: PausedAccount, selfies: Record<string, string>, ct
     ctx.toast(actionToast(act, a.no), { ms: WAIT, undo: () => { undone = true; clearTimeout(timer); pending.delete(a.user_id); redraw(); } });
   };
   const btn = (act: PausedAction) => {
-    const b = el('button', { type: 'button', class: `a3-btn ${act === 'remove' ? 'hide' : 'keep'}`, 'data-act': act },
+    const b = el('button', { type: 'button', class: act === 'warn' ? 'a3-btn hide pz-primary' : act === 'remove' ? 'pz-text pz-remove' : 'pz-text pz-restore', 'data-act': act },
       act === 'remove' ? 'Remove from Kring' : act === 'warn' ? 'Warn: use this account on another phone' : 'Restore');
     b.onclick = () => run(act); return b;
   };
@@ -53,8 +63,8 @@ export function pausedCard(a: PausedAccount, selfies: Record<string, string>, ct
     el('p', { class: 'pz-phone' }, phoneText(a)),
     el('div', { class: 'pz-nums' }, el('span', {}, el('b', {}, String(a.rings_week)), ' Rings this week'), el('span', {}, el('b', {}, String(a.rings_total)), ' Rings total'),
       el('span', {}, el('b', {}, String(a.prizes)), ` prize${a.prizes === 1 ? '' : 's'}`)),
-    el('p', { class: 'pz-why' }, reasonText(a)),
-    el('div', { class: 'pf-acts' }, ...actionsFor(a).map(btn)),
+    why(a),
+    el('div', { class: 'pz-acts' }, ...actionsFor(a).map(btn)),
     a.ghost ? null : msg);
 }
 

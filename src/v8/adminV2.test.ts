@@ -69,16 +69,17 @@ describe('admin v2 · Needs you', () => {
     expect(groups.map((g) => g.map((p) => p.no))).toEqual(expect.arrayContaining([[30, 53, 58], [50, 56, 57]]));
     const { items } = buildInbox(snap());
     const look = items.filter((i) => i.kind === 'lookalike');
-    expect(look.map((i) => i.people.map((p) => p.no))).toEqual(expect.arrayContaining([[30, 53], [53, 58], [50, 56], [50, 57]]));
-    expect(look.some((i) => i.people[0].no === 56 && i.people[1].no === 57)).toBe(false);   // 19 Nov: face_maybe is the retired engine
+    expect(look.map((i) => i.people.map((p) => p.no))).toEqual([[53, 58]]);   // 8 Dec rule: weak look-alikes (86 %, not the same phone) never become cards; only #53/#58 (98 % AWS) does
+    expect(look.some((i) => i.people[0].no === 56 && i.people[1].no === 57)).toBe(false);
+    expect(look.some((i) => i.people[0].no === 30 && i.people[1].no === 53)).toBe(false);   // weak pair: no card   // 19 Nov: face_maybe is the retired engine
     expect(look.every((i) => i.people.length === 2 && i.what.length <= 2)).toBe(true);
-    expect(look.find((i) => i.people[0].no === 30)!.question).toBe('#30 and #53 look alike. Same person?');
+    expect(look.find((i) => i.people[0].no === 53)!.question).toBe('#53 and #58 look alike. Same person?');
   });
   it('says what happened in words, never decimals: #53 still has live Reels even though its face check was refused', () => {
-    const g = buildInbox(snap()).items.find((i) => i.people[0].no === 30 && i.people[1].no === 53)!;
-    expect(g.what.join(' ')).toMatch(/2 live Reels/);
+    expect(buildInbox(snap()).items.find((i) => i.people[0].no === 30 && i.people[1].no === 53)).toBeUndefined();   // 86 % look-alike: no card (8 Dec)
+    const g = buildInbox(snap()).items.find((i) => i.people[0].no === 53 && i.people[1].no === 58)!;
+    expect(g.what.join(' ')).toMatch(/1 live Reel/);
     expect(g.what.join(' ')).toMatch(/face check refused/);
-    expect(g.what.join(' ')).toMatch(/Faces look alike · 86% \(AWS\)/);
     expect(g.what.join(' ')).not.toMatch(/0\.\d/);
     const strong = buildInbox(snap()).items.find((i) => i.people[0].no === 53 && i.people[1].no === 58)!;
     expect(strong.what[0]).toBe('Same face · 98% (AWS) — very likely one person');
@@ -166,7 +167,7 @@ describe('admin v2 · plain-English summary + times', () => {
     const t = summary(snap()).join(' ');
     expect(t).toMatch(/^5 new members today, via no referrer, eiko, pich\./);
     expect(t).toMatch(/2 members claimed a prize within 15 min of joining/);
-    expect(t).toMatch(/4 look-alike pairs to settle/);
+    expect(t).toMatch(/1 look-alike pair to settle/);
     expect(t).toMatch(/10 codes left/);
   });
   it('India time first, Bangkok small', () => {
