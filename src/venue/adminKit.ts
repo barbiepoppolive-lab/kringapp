@@ -1,5 +1,5 @@
 /** Small shared pieces of the v4 admin (8 Dec 2026): avatars, a 7-day line, section titles. No boxes inside boxes: everything sits on ONE surface level. */
-import { el } from './shared';
+import { el, rpc } from './shared';
 
 export type Kid = Node | string | null | undefined | false;
 export interface Ctx4 {
@@ -14,6 +14,14 @@ export interface Ctx4 {
 }
 const photoCache = new Map<string, string>();
 export const rememberPhoto = (id: string, src: string | null | undefined) => { if (id && src) photoCache.set(id, src); };
+export const photoOf = (id: string): string | null => photoCache.get(id) || null;
+/** fetch the card photos of up to 60 members that are not cached yet (read-only kr8_admin_v2_photos), then remember them */
+export async function fetchPhotos(ids: string[]): Promise<void> {
+  const need = [...new Set(ids)].filter((i) => i && !photoCache.has(i)).slice(0, 60);
+  if (!need.length) return;
+  const got = await rpc<Record<string, string>>('kr8_admin_v2_photos', { p_users: need }).catch(() => ({} as Record<string, string>));
+  for (const [k, v] of Object.entries(got || {})) rememberPhoto(k, v);
+}
 const TINTS = ['t0', 't1', 't2', 't3'];
 /** face or, when there is no photo, the first letter on a blue/pink tint (always the same tint for the same person) */
 export function avatar(id: string, name: string | null | undefined, no?: number | null, photo?: string | null, cls = ''): HTMLElement {

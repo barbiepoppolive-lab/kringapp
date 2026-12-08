@@ -19,6 +19,7 @@ import { visitorsView4 } from './adminVisitors4';
 import { membersView4 } from './adminMembers4';
 import { moreView4 } from './adminMore4';
 import { dropData } from './adminData';
+import { sheetRoute } from './adminSheet';
 import { pausedView } from './adminPaused';
 import { mountPhoneFlags } from './adminPhoneFlags';
 import { faceState } from './adminHomeLogic';
@@ -653,10 +654,18 @@ const MORE_ROWS = () => [
 
 function route() {
   if (toolsOn) return;
+  // 8 Dec: the who-and-why sheets (adminSheet.ts) close with the back button; without this the sheet stayed on screen over the page
+  const sr = sheetRoute();
+  if (sr?.act === 'stay') return;
+  if (sr?.act === 'missing') { try { history.replaceState(null, '', '#home'); } catch { /* ignore */ } return routeTo('#home'); }
+  if (sr?.act === 'reopen') { routeTo(sr.base); sr.again(); return; }
+  routeTo(location.hash);
+}
+function routeTo(hash: string) {
   embedOff(); document.getElementById('a3-fab')?.remove(); document.getElementById('a3-sheet')?.remove(); document.getElementById('a3-scrim')?.remove();
   helpPanelLeave();
   toastEl?.remove(); toastEl = null;
-  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const h = decodeURIComponent(hash.replace(/^#/, ''));
   const [a, b] = h.split('/');
   if (a === 'numbers' || a === 'growth') return void numbersView();
   if (a === 'members' || a === 'people') return void membersView4(withTab('members'), b);

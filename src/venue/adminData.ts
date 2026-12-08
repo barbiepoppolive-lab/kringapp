@@ -2,6 +2,7 @@
 import { rpc } from './shared';
 import { isHome, type HomeData } from './adminHomeLogic';
 import { isOverview, type Overview } from './adminOverview';
+import { isSeries, type SeriesData } from './adminSeries';
 import { isPausedList, type PausedList } from './adminPausedLogic';
 import { loadPhoneFlags } from './adminPhoneFlags';
 import type { PhoneFlags } from './adminPhoneLogic';
@@ -21,6 +22,7 @@ export const dropData = () => memo.clear();
 export const loadHome7 = (force = false): Promise<HomeData> => cached('home7', force, async () => { const r = await rpc<unknown>('kr8_admin_home', { p_days: 7 }); if (!isHome(r)) throw new Error('BAD_REPLY'); return r; });
 export const loadHome1 = (force = false): Promise<HomeData> => cached('home1', force, async () => { const r = await rpc<unknown>('kr8_admin_home', { p_days: 1 }); if (!isHome(r)) throw new Error('BAD_REPLY'); return r; });
 export const loadOverview = (force = false): Promise<Overview> => cached('overview', force, async () => { const r = await rpc<unknown>('kr8_admin_overview'); if (!isOverview(r)) throw new Error('BAD_REPLY'); return r; });
+export const loadSeries = (from: string, to: string, force = false): Promise<SeriesData> => cached(`series:${from}:${to}`, force, async () => { const r = await rpc<unknown>('kr8_admin_series', { p_from: from, p_to: to }); if (!isSeries(r)) throw new Error('BAD_REPLY'); return r; });
 export const loadPaused = (force = false): Promise<PausedList> => cached('paused', force, async () => { const r = await rpc<unknown>('kr8_admin_paused_accounts'); if (!isPausedList(r)) throw new Error('BAD_REPLY'); return r; });
 export const loadPhone = (force = false): Promise<PhoneFlags> => cached('phone', force, () => loadPhoneFlags(force));
 
