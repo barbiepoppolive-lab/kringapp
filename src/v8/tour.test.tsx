@@ -147,7 +147,7 @@ describe('tour: parrot lines (v3 script)', () => {
   const E = (s: 'thai' | 'traveller', i: (typeof ids)[number], o = {}) => tourLines('en', s, i, o).map((u) => `${u.w === 'kaew' ? 'K' : 'M'}: ${u.t}`);
   it('English lines match the founder script exactly', () => {
     expect(E('thai', 'hello')).toEqual(['M: Oh look. A human. Finally.', 'K: Be nice. Hi! Want to see something only Bangkok people know?']);
-    expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: Hi! Want to see something only Bangkok people know?']);
+    expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: Be nice. Hi! Want to see something only Bangkok people know?']);
     expect(E('thai', 'vote')).toEqual(['K: Quick, pick one. Don’t think.', 'M: They always think.']);
     expect(E('thai', 'twins')).toEqual(['K: Someone in Bangkok picked exactly like you.', 'M: Could be a new friend. Could be cuter than that. Face unlocks after 5 messages each.']);
     expect(E('thai', 'post')).toEqual(['K: Post your Bangkok. Travellers ask locals like you where to go.', 'M: Kaew posted her own feet. Eleven hearts. I’m still upset.']);
@@ -188,7 +188,7 @@ describe('tour: parrot lines (v3 script)', () => {
   });
   it('the winners board: the real first prize week, top 5, amounts descending, no member counts', () => {
     expect(WINNERS.map((w) => w.baht)).toEqual([1500, 900, 600, 500, 400]);
-    expect(WINNERS.map((w) => w.en)).toEqual(['Jaaaa', 'Nut', 'Otop', 'M.n', 'game_pnp']);
+    expect(WINNERS.map((w) => w.en)).toEqual(['Jaaaa', 'Nut', 'โอท็อปไงจะใครหล่ะ', 'M.n', 'game_pnp']);
     expect(WINNERS.every((w) => /^winners\/w[1-5]\.webp$/.test(w.photo))).toBe(true);
   });
   it('the power line is level at the edges and sags in the middle', () => {
@@ -377,5 +377,24 @@ describe('tour: voted card', () => {
     expect(r.container.querySelectorAll('.tr-twins img').length).toBe(1);
     const onPick = vi.fn(); const r2 = render(<TourVoted lang="en" d={d} k="a" onPick={onPick} />);
     fireEvent.click(r2.container.querySelector('[data-side=b]')!); expect(onPick).toHaveBeenCalledWith('b');
+  });
+});
+
+describe('tour v3.1: choreography, no boxes behind speech', () => {
+  it('every utterance has its own move, and no bird repeats a move on two lines in a row', async () => {
+    const { MOVES, movesOf } = await import('./tourScript');
+    for (const sc of ['thai', 'traveller'] as const) {
+      const seq: { w: string; m: string }[] = [];
+      for (const b of BEATS[sc]) tourUtts('en', sc, b.id).forEach((u, i) => seq.push({ w: u.w, m: movesOf(sc, b.id, i, u.w)[0] }));
+      for (const w of ['kaew', 'mango']) { const mine = seq.filter((x) => x.w === w).map((x) => x.m); mine.forEach((m, i) => { if (i) expect(m).not.toBe(mine[i - 1]); }); }
+      for (const b of BEATS[sc]) tourUtts('en', sc, b.id).forEach((_u, i) => expect(MOVES[`${sc}:${b.id}:${i}`], `${sc}:${b.id}:${i}`).toBeTruthy());
+    }
+  });
+  it('the words have no box, pill, outline or panel: only a text shadow', async () => {
+    const fs = await import('node:fs');
+    const css = fs.readFileSync(`${process.cwd()}/src/v8/tour.css`, 'utf8');
+    const rule = (sel: string) => (css.match(new RegExp(`\\n${sel.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`)) || [])[1] || '';
+    for (const sel of ['.tr-words', '.tr-w', '.tr-ww']) { const r = rule(sel); expect(r, sel).not.toMatch(/background|border|outline|box-shadow|padding/); }
+    expect(rule('.tr-words')).toMatch(/text-shadow/);
   });
 });

@@ -136,8 +136,8 @@ export function tourUtts(lang: string, script: TourFlowId, id: BeatId, o: { tot?
   if (id === 'hello' && script === 'thai' && o.name && L.length === 2) {
     const nm = o.name;
     return lang === 'th'
-      ? [{ w: 'mango', t: `${nm} ส่งคุณมา/สายตาดีนะ/ดีแบบน่าสงสัย` }, { w: 'kaew', t: 'สวัสดี!/อยากดูของ/ที่มีแต่คนกรุงเทพฯ|รู้ไหม' }]
-      : [{ w: 'mango', t: `${nm} sent you.|Good taste./Suspiciously good.` }, { w: 'kaew', t: 'Hi!/Want to|see something/only Bangkok|people know?' }];
+      ? [{ w: 'mango', t: `${nm} ส่งคุณมา/สายตาดีนะ/ดีแบบน่าสงสัย` }, { w: 'kaew', t: 'ใจดีหน่อยสิ|สวัสดี!/อยากดูของ/ที่มีแต่คนกรุงเทพฯ|รู้ไหม' }]
+      : [{ w: 'mango', t: `${nm} sent you.|Good taste./Suspiciously good.` }, { w: 'kaew', t: 'Be nice.|Hi!/Want to|see something/only Bangkok|people know?' }];
   }
   return L;
 }
@@ -150,7 +150,25 @@ export const WINNERS_WEEK = { en: 'Week 1 winners', th: 'ผู้ชนะส�
 export const WINNERS: Winner[] = [
   { rank: 1, en: 'Jaaaa', th: 'Jaaaa', baht: 1500, photo: 'winners/w1.webp' },
   { rank: 2, en: 'Nut', th: 'Nut', baht: 900, photo: 'winners/w2.webp' },
-  { rank: 3, en: 'Otop', th: th('โอท็อปไงจะใครหล่ะ'), baht: 600, photo: 'winners/w3.webp' },
+  { rank: 3, en: th('โอท็อปไงจะใครหล่ะ'), th: th('โอท็อปไงจะใครหล่ะ'), baht: 600, photo: 'winners/w3.webp' },
   { rank: 4, en: 'M.n', th: 'M.n', baht: 500, photo: 'winners/w4.webp' },
   { rank: 5, en: 'game_pnp', th: 'game_pnp', baht: 400, photo: 'winners/w5.webp' },
 ];
+
+/* ───────────── choreography: every punchline and every reaction has its own move (poses: tilt, talk, point, land, up, down + rotation / scale / hop) ───────────── */
+export type Move = 'deadpan' | 'shrug' | 'lean' | 'hopfreeze' | 'sulk' | 'sideeye' | 'point' | 'bounce' | 'cheer' | 'hopback' | 'flap' | 'snap' | 'startle';
+/** "<script>:<beat>:<line number>" = [the speaker's move on the punch, the listener's reaction]; consecutive Mango punchlines never repeat */
+export const MOVES: Record<string, [Move, Move]> = {
+  'thai:hello:0': ['deadpan', 'snap'], 'thai:hello:1': ['bounce', 'sideeye'],
+  'thai:vote:0': ['point', 'startle'], 'thai:vote:1': ['sideeye', 'hopback'],
+  'thai:twins:0': ['cheer', 'sulk'], 'thai:twins:1': ['lean', 'flap'],
+  'thai:post:0': ['bounce', 'deadpan'], 'thai:post:1': ['sulk', 'flap'],
+  'thai:rewards:0': ['hopfreeze', 'startle'], 'thai:rewards:1': ['cheer', 'sideeye'], 'thai:rewards:2': ['deadpan', 'hopback'],
+  'thai:join:0': ['point', 'sulk'], 'thai:join:1': ['shrug', 'snap'],
+  'traveller:hello:0': ['bounce', 'deadpan'], 'traveller:hello:1': ['sideeye', 'snap'],
+  'traveller:treasure:0': ['point', 'sideeye'], 'traveller:treasure:1': ['lean', 'hopback'], 'traveller:treasure:2': ['cheer', 'shrug'],
+  'traveller:people:0': ['bounce', 'sulk'], 'traveller:people:1': ['hopfreeze', 'flap'], 'traveller:people:2': ['sulk', 'startle'],
+  'traveller:ask:0': ['point', 'deadpan'], 'traveller:ask:1': ['deadpan', 'hopback'],
+  'traveller:join:0': ['cheer', 'sideeye'], 'traveller:join:1': ['shrug', 'snap'],
+};
+export const movesOf = (script: string, id: string, i: number, who: Who): [Move, Move] => MOVES[`${script}:${id}:${i}`] || (who === 'mango' ? ['deadpan', 'snap'] : ['bounce', 'sideeye']);

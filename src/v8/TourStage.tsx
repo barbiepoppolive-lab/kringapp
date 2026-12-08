@@ -7,7 +7,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Fx, PALETTES } from './V5Celebrate';
 import type { Beat, BeatId, TourFlowId } from './tourLogic';
-import { MEME_CAP, WINNERS, WINNERS_WEEK, breaths, wordCount, type MemeId, type Utt, type Who } from './tourScript';
+import { MEME_CAP, WINNERS, WINNERS_WEEK, breaths, movesOf, wordCount, type MemeId, type Move, type Utt, type Who } from './tourScript';
 
 export type { Who } from './tourScript';
 
@@ -57,18 +57,62 @@ type Pt = { x: number; y: number };
 type Act = 'none' | 'bob' | 'hop' | 'nod' | 'bounce';
 /** a point on the flight curve (quadratic bezier, eased) */
 const curve = (a: Pt, c: Pt, b: Pt, t: number): Pt => { const u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; };
+/** the control point of a flight that never crosses an obstacle (the lit element, Skip): the plain arc if it is clear, else the shortest clear detour found on a grid */
+function routeCtrl(a: Pt, b: Pt, lift: number, avoid: { x: number; y: number; w: number; h: number }[]): Pt {
+  const base = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - lift };
+  if (!avoid.length) return base;
+  const inter = (q: Pt, r: { x: number; y: number; w: number; h: number }) => { const bx = q.x - 38, by = q.y - 80; return bx < r.x + r.w && bx + 76 > r.x && by < r.y + r.h && by + 78 > r.y; };
+  const clear = (c: Pt) => {
+    const inside = avoid.map((r) => inter(a, r));   // a bird that starts on top of an obstacle may leave it, but never cross it again
+    for (let i = 1; i <= 39; i++) {
+      const q = curve(a, c, b, i / 40);
+      if (Math.hypot(q.x - b.x, q.y - b.y) < 60) break;   // the last stretch is the landing next to the element
+      for (let k = 0; k < avoid.length; k++) { const hitNow = inter(q, avoid[k]); if (inside[k]) { if (!hitNow) inside[k] = false; } else if (hitNow) return false; }
+    }
+    return true;
+  };
+  if (clear(base)) return base;
+  const W = typeof window === 'undefined' ? 390 : window.innerWidth, H = typeof window === 'undefined' ? 844 : window.innerHeight;
+  let best: Pt | null = null, bc = Infinity;
+  for (let x = -70; x <= W + 70; x += 28) for (let y = -30; y <= H; y += 28) {
+    const c = { x: 2 * x - (a.x + b.x) / 2, y: 2 * y - (a.y + b.y) / 2 };
+    const cost = Math.hypot(a.x - x, a.y - y) + Math.hypot(b.x - x, b.y - y);
+    if (cost < bc && clear(c)) { bc = cost; best = c; }
+  }
+  return best || base;
+}
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 /* ───────────────────────────── the power line ───────────────────────────── */
-const WIRE_Y = 70, WIRE_SAG = 7;
+let WIRE_Y = 168; const WIRE_SAG = 7, WIRE_MIN = 168, WIRE_MAX = 330;   // WIRE_Y follows the screen (see pickWireY)
+/** where the wire hangs on this screen: the first height (from just under the top tab row, Skip and the sub-tabs) where neither perched bird would cover any text, button or the lit element */
+function pickWireY(vw: number, hole: Rect | null): number {
+  const rs: Rect[] = [];
+  document.querySelectorAll('body *').forEach((e) => {
+    if (e.closest('#tourStage')) return;
+    const tg = e.tagName;
+    if (tg === 'SCRIPT' || tg === 'STYLE' || tg === 'path' || tg === 'svg') return;
+    const txt = e.children.length === 0 && (e.textContent || '').trim();
+    if (!txt && tg !== 'BUTTON' && tg !== 'INPUT' && tg !== 'TEXTAREA') return;
+    const b = e.getBoundingClientRect(); if (b.width < 3 || b.height < 3 || b.height > 120 || b.bottom < 0 || b.top > WIRE_MAX + 20) return;
+    rs.push({ x: b.left, y: b.top, w: b.width, h: b.height });
+  });
+  if (hole) rs.push(hole);
+  const sk = document.getElementById('tourSkip'); if (sk) { const b = sk.getBoundingClientRect(); rs.push({ x: b.left, y: b.top, w: b.width, h: b.height }); }
+  for (let y = WIRE_MIN; y <= WIRE_MAX; y += 6) {
+    const ok = (['kaew', 'mango'] as Who[]).every((w) => { const x = Math.round(vw * (w === 'kaew' ? 0.42 : 0.7)); const bx: Rect = { x: x - 30, y: y - 68, w: 60, h: 74 }; return !rs.some((r) => r.x < bx.x + bx.w - 2 && r.x + r.w > bx.x + 2 && r.y < bx.y + bx.h - 2 && r.y + r.h > bx.y + 2); });
+    if (ok) return y;
+  }
+  return WIRE_MIN;
+}   // below the top tab row (Reels / Ask BKK / Soi), the sub-tabs under it (Thread / Questions) and Skip: perched birds (65 tall) never cover a label
 /** height of the main line at x (a quadratic curve, level ends, sagging in the middle) */
 export const wireAt = (x: number, vw: number): number => { const t = Math.max(0, Math.min(1, x / Math.max(1, vw))); return WIRE_Y * (1 - t) * (1 - t) + 2 * t * (1 - t) * (WIRE_Y + 2 * WIRE_SAG) + t * t * WIRE_Y; };
-const perchOf = (who: Who, vw: number): Pt => { const x = Math.round(vw * (who === 'kaew' ? 0.3 : 0.64)); return { x, y: Math.round(wireAt(x, vw)) + 1 }; };
+const perchOf = (who: Who, vw: number): Pt => { const x = Math.round(vw * (who === 'kaew' ? 0.42 : 0.7)); return { x, y: Math.round(wireAt(x, vw)) + 1 }; };
 
 /* ───────────────────────────── one parrot ───────────────────────────── */
-export interface BirdH { shuffle: (dx: number) => void; tilt: (deg?: number) => void; jolt: () => void; preen: () => void; perched: () => boolean; offset: () => number }
+export interface BirdH { move: (m: Move) => void; shuffle: (dx: number) => void; tilt: (deg?: number) => void; jolt: () => void; preen: () => void; perched: () => boolean; offset: () => number }
 interface BirdP {
-  who: Who; at: Pt | null; face: 1 | -1; pose: Pose; act: Act; from: Pt; delay?: number; reduced: boolean; epoch: string; id: string; quick?: boolean;
+  who: Who; at: Pt | null; face: 1 | -1; pose: Pose; act: Act; from: Pt; delay?: number; reduced: boolean; epoch: string; id: string; quick?: boolean; avoid?: () => { x: number; y: number; w: number; h: number }[];
   onLanded?: (epoch: string) => void; onTake?: () => void; onTouch?: () => void; perch: boolean;
 }
 /**
@@ -93,6 +137,28 @@ const Bird = forwardRef<BirdH, BirdP>(function Bird(p, hRef) {
   const place = (el: HTMLElement, t: Pt) => { el.style.transform = `translate3d(${Math.round(t.x - BW / 2)}px, ${Math.round(t.y - BH)}px, 0)`; };
   const ax = p.at ? Math.round(p.at.x) : null, ay = p.at ? Math.round(p.at.y) : null;
   useImperativeHandle(hRef, () => ({
+    /** a punchline or a reaction: its own pose and motion (forward = the way the bird faces) */
+    move: (m: Move) => {
+      const el = biRef.current; if (!el || typeof el.animate !== 'function') return;
+      const A = (fr: Keyframe[], d: number, e = 'ease-in-out') => { el.animate(fr, { duration: d, easing: e }); };
+      const P = (po: Pose, ms: number) => { setOvr(po); timers.current.push(window.setTimeout(() => setOvr(null), ms)); };
+      const tf = (t: string): Keyframe => ({ transform: t });
+      switch (m) {
+        case 'deadpan': A([tf('none'), tf('rotate(-4deg) scale(1.1)'), tf('rotate(-4deg) scale(1.1)'), tf('none')], 1000); break;
+        case 'shrug': P('up', 700); A([tf('translateY(0)'), tf('translateY(-7px) scale(1.06)'), tf('translateY(1px)'), tf('translateY(-5px) scale(1.04)'), tf('translateY(0)')], 800); break;
+        case 'lean': P('point', 800); A([tf('translateX(0)'), tf('translateX(9px) rotate(5deg)'), tf('translateX(9px) rotate(5deg)'), tf('translateX(0)')], 900); break;
+        case 'hopfreeze': A([tf('translateY(0)'), tf('translateY(-18px)'), tf('translateY(0)'), tf('translateY(0) scale(.96)'), tf('translateY(0) scale(.96)')], 700, 'cubic-bezier(.3,.9,.4,1)'); P('land', 520); break;
+        case 'sulk': P('down', 900); A([tf('none'), tf('translateX(-8px) rotate(-9deg)'), tf('translateX(-8px) rotate(-9deg)'), tf('none')], 1000); break;
+        case 'sideeye': A([tf('rotate(0)'), tf('rotate(15deg) scale(1.05)'), tf('rotate(15deg) scale(1.05)'), tf('rotate(0)')], 950); break;
+        case 'point': P('point', 700); A([tf('none'), tf('translateX(7px)'), tf('translateX(7px)'), tf('none')], 800); break;
+        case 'bounce': A([tf('translateY(0)'), tf('translateY(-11px)'), tf('translateY(0)'), tf('translateY(-8px)'), tf('translateY(0)')], 560, 'ease-out'); break;
+        case 'cheer': P('up', 620); A([tf('translateY(0) rotate(0)'), tf('translateY(-10px) rotate(-4deg)'), tf('translateY(0) rotate(3deg)'), tf('translateY(-6px) rotate(-2deg)'), tf('none')], 640); break;
+        case 'hopback': A([tf('none'), tf('translate(-16px,-9px) rotate(-7deg)'), tf('translate(-14px,0)'), tf('translate(-14px,0)'), tf('none')], 900); break;
+        case 'flap': P('land', 560); A([tf('rotate(0)'), tf('rotate(-6deg)'), tf('rotate(6deg)'), tf('rotate(-5deg)'), tf('rotate(0)')], 560, 'linear'); break;
+        case 'snap': A([tf('rotate(0)'), tf('rotate(-17deg)'), tf('rotate(-17deg)'), tf('rotate(0)')], 600, 'cubic-bezier(.2,.9,.3,1)'); break;
+        case 'startle': P('up', 420); A([tf('translateY(0) scale(1)'), tf('translateY(-6px) scale(1.12)'), tf('translateY(0) scale(1)')], 420, 'ease-out'); break;
+      }
+    },
     shuffle: (dx: number) => {
       const el = shRef.current; if (!el || typeof el.animate !== 'function') return;
       const a = sx.current, b = sx.current + dx; sx.current = b;
@@ -134,10 +200,9 @@ const Bird = forwardRef<BirdH, BirdP>(function Bird(p, hRef) {
     setDir(Math.abs(to.x - start.x) < 8 ? p.face : to.x >= start.x ? 1 : -1);
     setMode('fly');
     if (Math.abs(start.y - (WIRE_Y + WIRE_SAG)) < 40 && start.x > 0 && start.x < window.innerWidth) cb.current.onTake?.();   // it left the line: the wire sways
-    const k = p.quick ? 0.72 : 1;
-    const dur = Math.min(1300, 900 + dist * 0.45) * k;
+        const dur = Math.max(700, Math.min(900, 620 + dist * 0.3));
     const lift = Math.min(90, 28 + dist * 0.2);
-    const ctrl = { x: (start.x + to.x) / 2, y: Math.min(start.y, to.y) - lift };
+    const ctrl = routeCtrl(start, to, lift, cb.current.avoid ? cb.current.avoid() : []);
     const frames = Array.from({ length: 21 }, (_, i) => { const q = curve(start, ctrl, to, ease(i / 20)); return { transform: `translate3d(${(q.x - BW / 2).toFixed(1)}px, ${(q.y - BH).toFixed(1)}px, 0)` }; });
     if (typeof el.animate !== 'function') { land(); return clear; }
     const an = el.animate(frames, { duration: dur, delay: p.delay || 0, easing: 'linear', fill: 'both' });
@@ -225,7 +290,7 @@ function useCountUp(to: number, run: boolean, reduced: boolean): number {
   useEffect(() => {
     if (!run) { setV(reduced ? to : 0); return undefined; }
     if (reduced) { setV(to); return undefined; }
-    let raf = 0; const t0 = performance.now() + 250, dur = 1400;
+    let raf = 0; const t0 = performance.now() + 150, dur = 1000;
     const step = (t: number) => { const p = Math.max(0, Math.min(1, (t - t0) / dur)); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
@@ -233,29 +298,57 @@ function useCountUp(to: number, run: boolean, reduced: boolean): number {
   return v;
 }
 
+/** the lit window glides to the next element (about 0.35 s) instead of jumping; with no element yet it keeps its last place for a moment, so the spotlight arrives with the bird */
+function useEasedRect(t: Rect | null, reduced: boolean): Rect | null {
+  const [v, setV] = useState<Rect | null>(t);
+  const cur = useRef<Rect | null>(t);
+  useEffect(() => {
+    if (!t) { const x = window.setTimeout(() => { cur.current = null; setV(null); }, 1400); return () => window.clearTimeout(x); }
+    if (reduced) { cur.current = t; setV(t); return undefined; }
+    const from = cur.current || { x: t.x - 26, y: t.y - 26, w: t.w + 52, h: t.h + 52 };
+    const t0 = performance.now(); let raf = 0;
+    const step = (now: number) => {
+      const q = Math.min(1, (now - t0) / 360), e = 1 - Math.pow(1 - q, 3);
+      const r = { x: from.x + (t.x - from.x) * e, y: from.y + (t.y - from.y) * e, w: from.w + (t.w - from.w) * e, h: from.h + (t.h - from.h) * e };
+      cur.current = r; setV(r); if (q < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [t?.x, t?.y, t?.w, t?.h, reduced]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return v;
+}
+
 /** the winners show: bursts behind the rows as each one rises (engine shared with the week-close celebration, real elapsed time) */
-function Fireworks() {
+function Fireworks(p: { out: boolean }) {
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = cv.current; if (!c) return undefined;
     let fx: Fx | null = null;
     try { fx = new Fx(c, { quiet: true }); } catch { return undefined; }   // no canvas (old webview): the dim and the rows still tell it
     const f = fx;
-    const shots: [number, number, number, number][] = [[120, 0.5, 0.36, 2], [520, 0.2, 0.46, 3], [920, 0.8, 0.4, 0], [1320, 0.34, 0.58, 1], [1720, 0.68, 0.56, 3], [2200, 0.5, 0.42, 2]];
+    const shots: [number, number, number, number][] = [[60, 0.5, 0.36, 2], [380, 0.2, 0.46, 3], [700, 0.8, 0.4, 0], [1020, 0.34, 0.58, 1], [1340, 0.68, 0.56, 3], [1700, 0.5, 0.42, 2]];
     const t = shots.map(([ms, x, y, p]) => window.setTimeout(() => f.launch(x, y, PALETTES[p % PALETTES.length]), ms));
     return () => { t.forEach((x) => window.clearTimeout(x)); f.stop(); };
   }, []);
-  return <canvas className="tr-fx" ref={cv} aria-hidden="true" />;
+  return <canvas className={`tr-fx${p.out ? ' fade' : ''}`} ref={cv} aria-hidden="true" />;
 }
 
 const fmt = (n: number) => `฿${n.toLocaleString('en-US')}`;
 /** the real first prize week: rank, first name, card photo, prize; the rows rise one by one */
-function Winners(p: { lang: string; reduced: boolean; top: number }) {
+function Winners(p: { lang: string; reduced: boolean; top: number; from: Pt; out: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {   // grows out of the speaking bird's beak; on the way out it shrinks back toward it
+    const el = ref.current; if (!el || p.reduced || typeof el.animate !== 'function') return;
+    const r = el.getBoundingClientRect();
+    el.style.transformOrigin = `${p.from.x - r.left}px ${p.from.y - r.top}px`;
+    const fr: Keyframe[] = [{ opacity: 0, transform: 'translateX(-50%) scale(.12)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)' }];
+    el.animate(p.out ? [...fr].reverse() : fr, { duration: p.out ? 420 : 460, easing: p.out ? 'ease-in' : 'cubic-bezier(.2,.9,.3,1.1)', fill: 'both' });
+  }, [p.out]);   // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="tr-board" id="tourBoard" style={{ top: p.top }} lang={p.lang}>
+    <div className="tr-board" id="tourBoard" ref={ref} style={{ top: p.top }} lang={p.lang}>
       <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : WINNERS_WEEK.en}</p>
       {WINNERS.map((w, i) => (
-        <div className="tr-wr" key={w.rank} data-rank={w.rank} style={{ animationDelay: p.reduced ? '0s' : `${0.15 + i * 0.4}s` }}>
+        <div className="tr-wr" key={w.rank} data-rank={w.rank} style={{ animationDelay: p.reduced ? '0s' : `${0.08 + i * 0.28}s` }}>
           <b className="tr-wn">{w.rank}</b>
           <img src={asset(w.photo)} alt="" draggable={false} />
           <span className="tr-wm">{p.lang === 'th' ? w.th : w.en}</span>
@@ -267,10 +360,10 @@ function Winners(p: { lang: string; reduced: boolean; top: number }) {
 }
 
 /** a meme picture slapped on the screen: pops in, stays about 2 s, drops away */
-function Meme(p: { id: MemeId; lang: string; pos: { x: number; y: number; w: number; rot: number }; reduced: boolean }) {
+function Meme(p: { id: MemeId; lang: string; pos: { x: number; y: number; w: number; rot: number; dx: number; dy: number }; reduced: boolean }) {
   const cap = p.lang === 'th' ? MEME_CAP[p.id].th : MEME_CAP[p.id].en;
   return (
-    <div className={`tr-meme${p.reduced ? ' still' : ''}`} id="tourMeme" data-meme={p.id} style={{ left: p.pos.x, top: p.pos.y, width: p.pos.w, ['--rot' as string]: `${p.pos.rot}deg` }}>
+    <div className={`tr-meme${p.reduced ? ' still' : ''}`} id="tourMeme" data-meme={p.id} style={{ left: p.pos.x, top: p.pos.y, width: p.pos.w, ['--rot' as string]: `${p.pos.rot}deg`, ['--dx' as string]: `${p.pos.dx}px`, ['--dy' as string]: `${p.pos.dy}px` }}>
       <div className="tr-mi">
         <img src={asset(`memes/${p.id}.webp`)} alt="" draggable={false} />
         {cap ? <span className="tr-mc">{cap}</span> : null}
@@ -280,8 +373,8 @@ function Meme(p: { id: MemeId; lang: string; pos: { x: number; y: number; w: num
 }
 
 /* ───────────────────────────── the stage ───────────────────────────── */
-const chunkMs = (c: string) => 200 + Math.min(3, wordCount(c)) * 55;
-const holdMs = (b: string[]) => Math.max(820, 300 + wordCount(b.join(' ')) * 165);
+const chunkMs = (c: string) => 90 + Math.min(3, wordCount(c)) * 52;
+const holdMs = (b: string[]) => Math.max(360, 80 + wordCount(b.join(' ')) * 78);
 type Cur = { u: number; b: number; c: number; out: boolean };
 type Box = { left?: number; right?: number; top: number; align: 'left' | 'right'; w: number; h: number };
 
@@ -301,17 +394,31 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const [landed, setLanded] = useState(0);   // bumps whenever a bird landed for the current epoch
   const [cur, setCur] = useState<Cur | null>(null);
   const [done, setDone] = useState(false);
+  const [fin, setFin] = useState(false);   // the last chunk is out: the guide is already taking off while the words still hang
+  const finRef = useRef(false); finRef.current = fin;
+  const [boardOut, setBoardOut] = useState(false);   // the winners board is leaving (it shrinks back toward the bird)
+  const boardOutT = useRef(0); const boardRef = useRef(false);
   const [talk, setTalk] = useState(false);
   const [board, setBoard] = useState(false);
+  boardRef.current = board;
   const [total, setTotal] = useState(false);
-  const [meme, setMeme] = useState<{ id: MemeId; key: number; pos: { x: number; y: number; w: number; rot: number } } | null>(null);
+  const [meme, setMeme] = useState<{ id: MemeId; key: number; pos: { x: number; y: number; w: number; rot: number; dx: number; dy: number } } | null>(null);
   const [box, setBox] = useState<Box | null>(null);
+  const [wy, setWy] = useState(WIRE_MIN);
+  WIRE_Y = wy;
   const wireRef = useRef<SVGSVGElement>(null);
   const kRef = useRef<BirdH>(null), mRef = useRef<BirdH>(null);
   const H = (w: Who) => (w === 'kaew' ? kRef : mRef);
   const wordsRef = useRef<HTMLDivElement>(null);
+  const memeRef = useRef<{ x: number; y: number; w: number } | null>(null);
+  const avoidFn = () => {
+    const r: Rect[] = []; const h = holeRef.current; if (h) r.push({ x: h.x - 5, y: h.y - 5, w: h.w + 10, h: h.h + 10 });
+    const sk = domRect(document.getElementById('tourSkip')); if (sk) r.push({ x: sk.x - 8, y: sk.y - 8, w: sk.w + 16, h: sk.h + 16 });
+    const mm = memeRef.current; if (mm) r.push({ x: mm.x - 4, y: mm.y - 4, w: mm.w + 8, h: mm.w + 14 });
+    return r;
+  };
   const holeRef = useRef<Rect | null>(null); holeRef.current = hole;
-  const cbs = useRef({ shown: p.onShown, hole: p.onHole }); cbs.current = { shown: p.onShown, hole: p.onHole };
+  const cbs = useRef({ shown: p.onShown, hole: p.onHole, next: p.onNext }); cbs.current = { shown: p.onShown, hole: p.onHole, next: p.onNext };
   const timers = useRef<number[]>([]);
   const awayRef = useRef<Record<Who, boolean>>({ kaew: false, mango: false });
   const landedRef = useRef<{ ep: string; s: Set<Who> }>({ ep: '', s: new Set() });
@@ -324,12 +431,14 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
 
   // new beat: start over. Birds that are away from the wire first fly back to it, then the beat's own flight starts.
   useLayoutEffect(() => {
-    setGave(false); setLate(false); setCur(null); setDone(false); setTalk(false); setBoard(false); setTotal(false); setMeme(null); setBox(null);
+    setGave(false); setLate(false); setCur(null); setDone(false); setFin(false); setTalk(false); setTotal(false); setMeme(null); setBox(null);
+    if (boardRef.current) { setBoardOut(true); window.clearTimeout(boardOutT.current); boardOutT.current = window.setTimeout(() => setBoardOut(false), 480); }
+    setBoard(false);
     startedRef.current = false; speakerRef.current = null;
     timers.current.forEach((x) => window.clearTimeout(x)); timers.current = [];
     setPhs({ id, v: !reduced && awayNow() ? 'ret' : 'go' });
-    const wait = ui ? window.setTimeout(() => setGave(true), id === 'join' ? 5000 : 4500) : 0;
-    const lateT = window.setTimeout(() => setLate(true), id === 'hello' ? 2600 : 7000);
+    const wait = ui ? window.setTimeout(() => { if (!holeRef.current) setGave(true); }, id === 'join' ? 5000 : 4500) : 0;
+    const lateT = window.setTimeout(() => setLate(true), !ui || ui.tap === 'none' ? 9000 : 7000);
     return () => { window.clearTimeout(wait); window.clearTimeout(lateT); timers.current.forEach((x) => window.clearTimeout(x)); };
   }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -352,6 +461,16 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     return () => window.removeEventListener('resize', f);
   }, []);
 
+  // where the wire hangs: re-checked until the beat starts speaking (the page behind may still be loading), then it stays put
+  useEffect(() => {
+    const iv = window.setInterval(() => {
+      if (startedRef.current || reduced) return;
+      const y = pickWireY(window.innerWidth, holeRef.current);
+      setWy((o) => (Math.abs(o - y) < 4 ? o : y));
+    }, 100);
+    return () => window.clearInterval(iv);
+  }, [id, reduced]);   // eslint-disable-line react-hooks/exhaustive-deps
+
   // the visitor's REAL tap on the lit element passes through to the app; then the tour moves on
   useEffect(() => {
     if (!ui || ui.tap !== 'hole') return undefined;
@@ -369,19 +488,20 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const fireworks = id === 'rewards';
   const utts = p.utts;
 
+  const perch = { kaew: perchOf('kaew', vw), mango: perchOf('mango', vw) };
+  // a lit element high on the screen (the This or That tile, the post bar) sits where the birds perch: then both stand below it, never over it, and they do not go back to the wire while it is lit
+  const perchBlocked = !!hole && (['kaew', 'mango'] as Who[]).some((w) => hit(hole, { x: perch[w].x - 32, y: perch[w].y - BIRD_H - 2, w: 64, h: BIRD_H + 6 }, 4));
   // where the guide stands (feet) and which side its text goes
   const guideAt = useMemo((): { pt: Pt; place: Place; f: 1 | -1 } | null => {
-    if (!ui || !hole || ph !== 'go') return null;
+    if (!ui || !hole || ph !== 'go' || (fin && !perchBlocked)) return null;   // done speaking: back to the wire while the visitor taps or the tour moves on
     const place = placeFor(hole, vh);
     if (place === 'wire') return null;
     const gx = Math.max(52, Math.min(vw - 52, hole.x + hole.w / 2));
     const y = place === 'down' ? hole.y + hole.h + 10 + BIRD_H : hole.y - 6;
     return { pt: { x: gx, y }, place, f: gx < vw / 2 ? 1 : -1 };
-  }, [ui, hole, vh, vw, ph]);
+  }, [ui, hole, vh, vw, ph, fin, perchBlocked]);
   const gEl = !!guideAt;
-  const perch = { kaew: perchOf('kaew', vw), mango: perchOf('mango', vw) };
-  // a lit element high on the screen (the This or That tile) sits where the birds perch: then both stand below it, never over it
-  const crowded = !!guideAt && !!hole && (['kaew', 'mango'] as Who[]).some((w) => hit(hole, { x: perch[w].x - 32, y: perch[w].y - BIRD_H - 2, w: 64, h: BIRD_H + 6 }, 4));
+  const crowded = !!guideAt && perchBlocked;
   /** where each bird stands now: its place on the wire, or beside the element */
   const spotOf = (w: Who): { pt: Pt; place: Place | null; f: 1 | -1 } => {
     if (guideAt && w === guide) return { pt: guideAt.pt, place: guideAt.place, f: guideAt.f };
@@ -427,18 +547,25 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       const U = utts[u];
       const bs = reduced ? [breaths(U.t).flat()] : breaths(U.t);
       speakerRef.current = U.w;
+      const [mvS, mvL] = movesOf(p.script, id, u, U.w), other: Who = U.w === 'kaew' ? 'mango' : 'kaew';
       if (!reduced) { H(U.w === 'kaew' ? 'mango' : 'kaew').current?.tilt(U.w === 'kaew' ? -9 : 9); }
       if (U.ev === 'total') setTotal(true);
       const runB = (b: number) => {
         if (b >= bs.length) {
           const after = () => runU(u + 1);
-          if (U.ev === 'board') { setBoard(true); setCur(null); tm(after, reduced ? 800 : 2700); } else tm(after, reduced ? 250 : 300);
+          tm(after, reduced ? 250 : 0);
           return;
         }
         const ch = bs[b];
+        if (U.ev === 'board' && b === bs.length - 1) setBoard(true);   // the real winners rise while the line finishes
         setCur({ u, b, c: reduced ? ch.length : 0, out: false });
-        let at = reduced ? 0 : 160;
+        let at = reduced ? 0 : 70;
         ch.forEach((c, i) => {
+          if (!reduced && b === bs.length - 1 && i === ch.length - 1) {   // the punch: the speaker's own move, a beat later the other bird reacts
+            tm(() => { H(U.w).current?.move(mvS); }, at + 40);
+            tm(() => { H(other).current?.move(mvL); }, at + 190);
+            if (u === utts.length - 1) tm(() => setFin(true), at + 260);
+          }
           if (!reduced) {
             tm(() => { setCur({ u, b, c: i + 1, out: false }); setTalk(true); tm(() => setTalk(false), 230); }, at);
             if (U.meme && i === ch.length - 1 && b === (U.memeBreath ?? bs.length - 1)) tm(() => showMeme(U.meme as MemeId), at + 120);
@@ -446,12 +573,14 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
           } else if (U.meme && i === ch.length - 1 && b === (U.memeBreath ?? bs.length - 1)) tm(() => showMeme(U.meme as MemeId), 100);
         });
         const hold = reduced ? Math.max(1800, 700 + wordCount(ch.join(' ')) * 330) : holdMs(ch);
-        tm(() => setCur((o) => (o ? { ...o, out: true } : o)), at + hold);
-        tm(() => runB(b + 1), at + hold + (reduced ? 0 : 180));
+        const lastB = b === bs.length - 1, ovl = !reduced && lastB && u < utts.length - 1;   // banter: the other bird starts while the last words are still up
+        const gap = ovl ? Math.max(340, Math.min(hold, 400)) : hold;   // half a beat of hold on the punch
+        tm(() => setCur((o) => (o && o.u === u && o.b === b ? { ...o, out: true } : o)), at + hold);
+        tm(() => runB(b + 1), at + gap + (reduced || ovl ? 0 : 60));
       };
       runB(0);
     };
-    tm(() => runU(0), reduced ? 100 : id === 'hello' ? 350 : 150);
+    tm(() => runU(0), reduced ? 100 : id === 'hello' ? 250 : 80);
     return undefined;
   }, [readyToSpeak, utts]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { timers.current.forEach((x) => window.clearTimeout(x)); }, []);
@@ -488,7 +617,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const chs = cur && U ? (reduced ? breaths(U.t).flat() : breaths(U.t)[cur.b] || []) : [];
   const place = guideAt ? guideAt.place : 'wire';
   const layout = useCallback(() => {
-    const el = wordsRef.current; if (!el || !spk) { return; }
+    const el = wordsRef.current; if (!el || !spk || finRef.current) { return; }   // once the guide takes off the words stay where they are
     const h = el.offsetHeight, w = Math.min(228, vw - 28);
     const sp = spotOf(spk);
     let b: Box;
@@ -496,6 +625,13 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       const left = sp.pt.x < vw / 2;
       const top = sp.place === 'down' ? sp.pt.y + 8 : sp.pt.y - BIRD_H - 8 - h;
       b = left ? { left: Math.min(vw - 14 - w, Math.max(14, sp.pt.x - 40)), top, align: 'left', w, h } : { right: Math.min(vw - 14 - w, Math.max(14, vw - sp.pt.x - 40)), top, align: 'right', w, h };
+      // never run into the other bird: the words wrap narrower instead
+      const ot = spotOf(spk === 'kaew' ? 'mango' : 'kaew').pt, ob: Rect = { x: ot.x - 38, y: ot.y - BIRD_H - 4, w: 76, h: BIRD_H + 8 };
+      const bx = b.align === 'left' ? (b.left as number) : vw - (b.right as number) - b.w;
+      if (hit({ x: bx, y: top, w: b.w, h }, ob, 4)) {
+        if (b.align === 'left' && ob.x > bx + 70) b = { ...b, w: Math.round(ob.x - 8 - bx) };
+        else if (b.align === 'right' && ob.x + ob.w < bx + b.w - 70) { const nl = ob.x + ob.w + 8; b = { ...b, w: Math.round(bx + b.w - nl), right: vw - (bx + b.w) }; }
+      }
     } else {
       const left = spk === 'kaew';
       const wireBottom = Math.round(WIRE_Y + 2 * WIRE_SAG) + 12;
@@ -514,20 +650,23 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   }, [spk, guide, guideAt, hole, vw, crowded]);   // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => { layout(); }, [layout, cur?.u, cur?.b]);
 
-  // each new chunk pops out of the beak
+  // each new word of a chunk pops out of the beak, one after the other, and settles beside the bird
   useLayoutEffect(() => {
     if (!cur || !spk || reduced || cur.c < 1 || cur.out) return;
-    const el = wordsRef.current?.querySelector(`[data-ci="${cur.c - 1}"]`) as HTMLElement | null;
-    if (!el || typeof el.animate !== 'function') return;
-    const r = el.getBoundingClientRect();
+    const ch = wordsRef.current?.querySelector(`[data-ci="${cur.c - 1}"]`) as HTMLElement | null;
+    if (!ch) return;
     const sp = spotOf(spk), bp = sp.pt, face = sp.f;
     const bx = bp.x + face * 22, by = bp.y - 56;
-    const dx = bx - (r.left + r.width / 2), dy = by - (r.top + r.height / 2);
-    el.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(0.2) rotate(${face * -8}deg)`, opacity: 0 },
-      { transform: 'translate(0,0) scale(1.18) rotate(2deg)', opacity: 1, offset: 0.62 },
-      { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
-    ], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' });
+    ch.querySelectorAll('.tr-ww').forEach((el0, k) => {
+      const el = el0 as HTMLElement; if (typeof el.animate !== 'function') return;
+      const r = el.getBoundingClientRect();
+      const dx = bx - (r.left + r.width / 2), dy = by - (r.top + r.height / 2);
+      el.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(0.2) rotate(${face * -8}deg)`, opacity: 0 },
+        { transform: 'translate(0,0) scale(1.18) rotate(2deg)', opacity: 1, offset: 0.62 },
+        { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
+      ], { duration: 380, delay: k * 52, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'both' });
+    });
   }, [cur?.u, cur?.b, cur?.c]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // a meme lands near Mango on a free spot (never on the lit element, the Skip button, the words or a bird)
@@ -541,19 +680,27 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     document.querySelectorAll('.tr-bird').forEach((b) => { const r = domRect(b.querySelector('.tr-pose, .tr-sp')); if (r) { avoid.push({ r: { x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8 }, k: 80 }); if ((b as HTMLElement).dataset.who === 'mango') anchor = { x: r.x + r.w / 2, y: r.y + r.h / 2 }; } });
     const W = window.innerWidth, Hh = window.innerHeight;
     let best: { x: number; y: number; s: number } | null = null;
-    for (let y = WIRE_Y + 34; y <= Hh - 6 - hgt; y += 12) for (let x = 8; x <= W - 8 - w; x += 12) {
+    for (let y = WIRE_Y + 34; y <= Hh - 6 - hgt; y += 12) for (let x = 16; x <= W - 16 - w; x += 12) {
       const r: Rect = { x, y, w, h: hgt }; let s = Math.hypot(x + w / 2 - anchor.x, y + hgt / 2 - anchor.y);
       for (const a of avoid) s += area(r, a.r) * a.k;
       if (!best || s < best.s) best = { x, y, s };
     }
-    const pos = { x: best ? best.x : 8, y: best ? best.y : WIRE_Y + 34, w, rot };
+    const mx = best ? best.x : 16, my = best ? best.y : WIRE_Y + 34;
+    const sp = spotOf(speakerRef.current || 'mango'), beak = { x: sp.pt.x + sp.f * 22, y: sp.pt.y - 56 };   // it grows out of the beak and shrinks back into it
+    const pos = { x: mx, y: my, w, rot, dx: Math.round(beak.x - (mx + w / 2)), dy: Math.round(beak.y - (my + w / 2)) };
     memeKey.current += 1; const key = memeKey.current;
-    setMeme({ id: m, key, pos });
-    timers.current.push(window.setTimeout(() => setMeme((o) => (o && o.key === key ? null : o)), reduced ? 2600 : 2650));
+    setMeme({ id: m, key, pos }); memeRef.current = pos;
+    timers.current.push(window.setTimeout(() => { memeRef.current = null; setMeme((o) => (o && o.key === key ? null : o)); }, reduced ? 2400 : 2300));
   };
 
+  const auto = !ui || ui.tap === 'none';   // nothing to tap: the tour moves on by itself a moment after the last words
+  useEffect(() => {
+    if (!done || !auto || reduced) return undefined;
+    const x = window.setTimeout(() => cbs.current.next(), id === 'rewards' ? 1300 : 750);
+    return () => window.clearTimeout(x);
+  }, [done, auto, reduced, id]);
   const counted = useCountUp(p.totalN, total, reduced);
-  const nextOn = done || late || gave;
+  const nextOn = (done && auto && reduced) || late || gave;
   const joinFall = id === 'join' && gave && !hole;
   // the Next button sits bottom-centre, or slides left / right when a bird, the words or the lit element are there
   const nextAt = (() => {
@@ -567,8 +714,10 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     for (const y of ys) for (const x of xs) { const r: Rect = { x: x - bw / 2, y, w: bw, h: bh }; if (!rs.some((q) => hit(r, q, 6))) return { x, y }; }
     return { x: vw / 2, y: vh - 150 };
   })();
-  const dim = fireworks ? 0.9 : id === 'hello' ? 0.58 : 0.9;
-  const full = `M0 0H${vw}V${vh}H0Z${hole ? holePath(hole) : ''}`;
+  const eh = useEasedRect(hole, reduced);
+  const bgOn = id === 'rewards' || id === 'post' || (!!ui && !hole && gave);   // a plain, dark or empty screen behind the birds: the app's own Bangkok night photo instead
+  const dim = bgOn ? 0.3 : fireworks ? 0.9 : id === 'hello' ? 0.58 : 0.9;
+  const full = `M0 0H${vw}V${vh}H0Z${eh ? holePath(eh) : ''}`;
   const blockers = hole && ui ? (<>
     <i className="tr-dim" style={{ left: 0, right: 0, top: 0, height: hole.y }} />
     <i className="tr-dim" style={{ left: 0, right: 0, top: hole.y + hole.h, bottom: 0 }} />
@@ -593,20 +742,22 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const fromOf = (w: Who): Pt => (id === 'hello' && !prevSeen.current ? (w === 'kaew' ? { x: -90, y: 150 } : { x: vw + 90, y: 160 }) : prevPos.current[w]);
   const prevSeen = useRef(false);
   useEffect(() => { prevPos.current.kaew = target('kaew'); prevPos.current.mango = target('mango'); prevSeen.current = true; });
-  const wireMask = hole ? hole : null;
+  const wireMask = eh;
   const nameColor = (w: Who) => NAME_COLOR[w];
   const delayOf = (w: Who) => (w === guide ? 0 : 140);
   const boardTop = WIRE_Y + 2 * WIRE_SAG + 96;
   const sr = U ? U.t : '';
+  const mspot = spotOf('mango'), beakNow = { x: mspot.pt.x + mspot.f * 22, y: mspot.pt.y - 56 };
 
   return (
-    <div className="tr-stage" id="tourStage" role="dialog" aria-label={t.label} lang={p.lang} data-beat={id} data-script={p.script} data-place={place} data-ph={ph} data-ready={readyToSpeak ? '1' : '0'} data-done={done ? '1' : '0'} data-seeking={seeking ? '1' : '0'} data-u={cur ? cur.u : -1}>
+    <div className="tr-stage" id="tourStage" role="dialog" aria-label={t.label} lang={p.lang} data-beat={id} data-script={p.script} data-wy={wy} data-place={place} data-ph={ph} data-ready={readyToSpeak ? '1' : '0'} data-done={done ? '1' : '0'} data-seeking={seeking ? '1' : '0'} data-u={cur ? cur.u : -1}>
+      <div className={`tr-bg${bgOn ? ' on' : ''}`} style={{ clipPath: eh ? `path(evenodd, '${full}')` : undefined, backgroundImage: `linear-gradient(180deg, rgba(6,6,14,.62) 0%, rgba(6,6,14,.18) 34%, rgba(6,6,14,.5) 72%, rgba(6,6,14,.82) 100%), url('${base()}media/board/skyline.jpg')` }} aria-hidden="true" />
       <svg className="tr-svg" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
-        <path d={full} fill={`rgba(6,6,14,${dim})`} fillRule="evenodd" />
-        {hole ? <rect x={hole.x} y={hole.y} width={hole.w} height={hole.h} rx={Math.min(20, hole.h / 2)} fill="none" stroke="#FF6FB5" strokeWidth="2" /> : null}
+        <path d={full} fill="#06060e" fillOpacity={dim} fillRule="evenodd" style={{ transition: 'fill-opacity .38s ease' }} />
+        {eh ? <rect x={eh.x} y={eh.y} width={eh.w} height={eh.h} rx={Math.min(20, eh.h / 2)} fill="none" stroke="#FF6FB5" strokeWidth="2" /> : null}
       </svg>
       {blockers}
-      {fireworks && board && !reduced ? <Fireworks /> : null}
+      {(fireworks && board) || boardOut ? (!reduced ? <Fireworks out={!board} /> : null) : null}
       <svg className="tr-wire" ref={wireRef} width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
         <defs>
           <mask id="trWm" maskUnits="userSpaceOnUse" x="0" y="0" width={vw} height={vh}>
@@ -614,20 +765,20 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
             {wireMask ? <rect x={wireMask.x - 2} y={wireMask.y - 2} width={wireMask.w + 4} height={wireMask.h + 4} fill="#000" /> : null}
           </mask>
         </defs>
-        <g mask="url(#trWm)" fill="none" strokeLinecap="round">
-          <path d={`M-12 ${WIRE_Y + 10} Q ${vw / 2} ${WIRE_Y + 10 + 2 * 7} ${vw + 12} ${WIRE_Y + 10}`} stroke="#07070e" strokeWidth="2" />
-          <path d={`M-12 ${WIRE_Y + 9} Q ${vw / 2} ${WIRE_Y + 9 + 2 * 7} ${vw + 12} ${WIRE_Y + 9}`} stroke="#a9acd6" strokeWidth=".9" opacity=".6" />
-          <path d={`M-12 ${WIRE_Y} Q ${vw / 2} ${WIRE_Y + 2 * WIRE_SAG} ${vw + 12} ${WIRE_Y}`} stroke="#07070e" strokeWidth="3.4" />
-          <path d={`M-12 ${WIRE_Y - 1.4} Q ${vw / 2} ${WIRE_Y - 1.4 + 2 * WIRE_SAG} ${vw + 12} ${WIRE_Y - 1.4}`} stroke="#b7bae3" strokeWidth="1.2" opacity=".85" />
-        </g>
+        <g mask="url(#trWm)"><g fill="none" strokeLinecap="round" style={{ transform: `translateY(${wy}px)`, transition: 'transform .45s ease' }}>
+          <path d={`M-12 ${11} Q ${vw / 2} ${11 + 2 * 7} ${vw + 12} ${11}`} stroke="#0b0b16" strokeWidth="2.6" />
+          <path d={`M-12 ${10} Q ${vw / 2} ${10 + 2 * 7} ${vw + 12} ${10}`} stroke="#cfd3ff" strokeWidth="1" opacity=".8" />
+          <path d={`M-12 0 Q ${vw / 2} ${2 * WIRE_SAG} ${vw + 12} 0`} stroke="#0b0b16" strokeWidth="4.6" />
+          <path d={`M-12 ${-1.9} Q ${vw / 2} ${-1.9 + 2 * WIRE_SAG} ${vw + 12} ${-1.9}`} stroke="#e4e6ff" strokeWidth="1.5" opacity="1" />
+        </g></g>
       </svg>
-      {board ? <Winners lang={p.lang} reduced={reduced} top={boardTop} /> : null}
-      {total ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: boardTop + 22 + WINNERS.length * 46 + 12 }}>฿{counted.toLocaleString('en-US')}</p> : null}
+      {board || boardOut ? <Winners lang={p.lang} reduced={reduced} top={boardTop} from={beakNow} out={!board} /> : null}
+      {total ? <p className={`tr-count${board ? '' : ' fade'}`} id="tourCount" aria-label={p.totalTx} style={{ top: boardTop + 22 + WINNERS.length * 46 + 12 }}>฿{counted.toLocaleString('en-US')}</p> : null}
       <button type="button" className="tr-skip" id="tourSkip" onClick={p.onSkip}>{t.skip}</button>
       {cur && spk && box ? (
         <div className={`tr-words${cur.out ? ' out' : ''}`} id="tourWords" data-who={spk} ref={wordsRef} style={{ top: box.top, left: box.left, right: box.right, width: box.w, textAlign: box.align }}>
           {chs.map((c, i) => (
-            <span key={`${cur.u}.${cur.b}.${i}`} data-ci={i} className={`tr-w${i < cur.c ? ' on' : ''}`} style={i === 0 && cur.b === 0 ? { color: nameColor(spk) } : undefined}>{c}{' '}</span>
+            <span key={`${cur.u}.${cur.b}.${i}`} data-ci={i} className={`tr-w${i < cur.c ? ' on' : ''}`} style={i === 0 && cur.b === 0 ? { color: nameColor(spk) } : undefined}>{c.split(' ').map((w, k) => <span className="tr-ww" key={k}>{w}{' '}</span>)}</span>
           ))}
         </div>
       ) : cur && spk ? (
@@ -636,9 +787,9 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         </div>
       ) : null}
       {meme ? <Meme key={meme.key} id={meme.id} lang={p.lang} pos={meme.pos} reduced={reduced} /> : null}
-      <Bird ref={kRef} key="kaew" who="kaew" id="kaew" at={target('kaew')} face={faceOf('kaew')} pose={poseOf('kaew')} act={actOf('kaew')} from={fromOf('kaew')} delay={delayOf('kaew')} reduced={reduced} epoch={epoch} quick={ph === 'ret'}
+      <Bird ref={kRef} key="kaew" who="kaew" id="kaew" at={target('kaew')} face={faceOf('kaew')} pose={poseOf('kaew')} act={actOf('kaew')} from={fromOf('kaew')} delay={delayOf('kaew')} reduced={reduced} epoch={epoch} quick={ph === 'ret'} avoid={avoidFn}
         perch={!(gEl && (guide === 'kaew' || crowded))} onLanded={onLanded('kaew')} onTake={sway} onTouch={sway} />
-      <Bird ref={mRef} key="mango" who="mango" id="mango" at={target('mango')} face={faceOf('mango')} pose={poseOf('mango')} act={actOf('mango')} from={fromOf('mango')} delay={delayOf('mango')} reduced={reduced} epoch={epoch} quick={ph === 'ret'}
+      <Bird ref={mRef} key="mango" who="mango" id="mango" at={target('mango')} face={faceOf('mango')} pose={poseOf('mango')} act={actOf('mango')} from={fromOf('mango')} delay={delayOf('mango')} reduced={reduced} epoch={epoch} quick={ph === 'ret'} avoid={avoidFn}
         perch={!(gEl && (guide === 'mango' || crowded))} onLanded={onLanded('mango')} onTake={sway} onTouch={sway} />
       {nextOn ? <button type="button" className="tr-next" id="tourNext" style={{ left: nextAt.x, top: nextAt.y, bottom: 'auto' }} onClick={joinFall ? p.onJoinFallback : p.onNext}>{joinFall ? t.join : t.next}</button> : null}
       <p className="tr-sr" aria-live="polite">{sr.replace(/\s*[|/]\s*/g, ' ')}</p>
