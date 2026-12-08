@@ -72,13 +72,13 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const [rules, setRules] = useState<V3Rules>(() => mergeRules(null));
   const [luck, setLuck] = useState<A.LuckToday | null>(null);
   const [gate, setGate] = useState<A.GateMe | null>(null);
-  const [race, setRace] = useState<{ rank: number | null; pts: number }>({ rank: null, pts: 0 });
+  const [race, setRace] = useState<{ rank: number | null; rt: number }>({ rank: null, rt: 0 });   // 8 Dec: rt = Rings earned today (ledger), NOT the reach points the race ranks by
   const [burst, setBurst] = useState(0);
   const prevPay = useRef<{ paid: boolean; day: boolean } | null>(null);
   const load = () => {
     void retry(() => A.dailySet()).then((x) => setD(x || null)); void retry(() => A.luckToday()).then((x) => setLuck(x && x.on !== false ? x : null)); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); });
     void A.gateMe().then((x) => setGate(x || null));
-    void A.raceToday().then((r) => setRace({ rank: r?.me?.rank || null, pts: r?.me?.points ?? 0 }));
+    void A.raceToday().then((r) => setRace({ rank: r?.me?.rank || null, rt: r?.me?.rt ?? 0 }));
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') props.onClose(); };
@@ -117,7 +117,10 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
     post: d ? { posted: d.posted_today ? 1 : 0, per_day: rules.post.per_day, reel: rules.post.reel, photo: rules.post.photo } : null,
     invite: rules.rv5.friend,
   }), [data, d, rules, v3]);
-  const tk = ringsOf(gate ? gate.rings_week : null, rules.seat_min_rings || 50);
+  // 8 Dec (audit: "0 Rings today" right after a +1 vote): "today" used to print reach POINTS under the word Rings. Now: Rings earned today from the ledger
+  // (daily race row, or the task counter, whichever is higher); the week can never read lower than today
+  const todayRings = Math.max(race.rt, typeof data?.rings_today === 'number' ? data.rings_today : 0);
+  const tk = ringsOf(Math.max(gate ? gate.rings_week : 0, todayRings) || (gate ? gate.rings_week : null), rules.seat_min_rings || 50);
   const shown = useCountUp(tk.have);
   if (!data?.on || !data.tasks) {
     return (
@@ -172,7 +175,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const ang = -Math.PI / 2 + 2 * Math.PI * Math.max(0.04, pct);
   const cx = 78 + R * Math.cos(ang), cy = 78 + R * Math.sin(ang);
   const ico = (s: string) => s.replace(/ ?(Rings|ริง)/g, ' ◎');
-  const sumLine = `${t7('tkFull', shown)} · ${ico(race.rank ? t7('tkPeopleL', race.pts, race.rank) : t7('tkPeopleL0', race.pts))}`;
+  const sumLine = `${t7('tkFull', shown)} · ${ico(race.rank ? t7('tkPeopleL', todayRings, race.rank) : t7('tkPeopleL0', todayRings))}`;
   const nextText = (): string => {
     if (!nx) return '';
     if (nx.kind === 'step') return nx.key === 'flip' ? wtt(lang, 'nextUp', { t: stepLabel('flip'), n: rules.luck.p10 > 0 ? 10 : 3 }) : nx.key === 'vote' ? wtt(lang, 'nextN', { t: stepLabel('vote'), n: 1 }) : wtt(lang, 'next', { t: stepLabel('hearts') });
@@ -251,7 +254,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
         {rs ? <p className="ta-reset">{rs.h > 0 ? wtt(lang, 'resets', { h: rs.h }) : wtt(lang, 'resetsM', { m: rs.m })}</p> : null}
         <button type="button" className="ta-help" id="taHelp" onClick={() => go(openHelp)}>{wtt(lang, 'help')}</button>
       </div>
-      {vote ? <VoteSheet lang={lang} onClose={() => { setVote(false); load(); }} /> : null}
+      {vote ? <VoteSheet lang={lang} onClose={() => { setVote(false); void tasksRefresh(); load(); }} /> : null}
     </div>
   );
 }

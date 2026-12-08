@@ -133,3 +133,7 @@
 .tw-open p { margin: 0; color: #c9cbe8; font: 700 .8125rem/1.2 var(--rv-f, system-ui); }
 .tw-open button { text-align: left; border: 0; border-radius: 16px; padding: 11px 14px; background: rgba(255, 79, 163, .16); color: #fff; font: 600 .9375rem/1.3 var(--rv-f, system-ui); cursor: pointer; }
 .tw-open button:active { background: rgba(255, 79, 163, .34); }
+
+/* 8 Dec audit: no twin yet = one useful next step, never a dead end (blue/pink only, no border) */
+.tw-none .tw-nextb { all: unset; box-sizing: border-box; display: block; margin: 0 12px 14px; padding: 11px 16px; border-radius: 999px; text-align: center; cursor: pointer;
+  background: linear-gradient(135deg, #5B6CFF, #FF4FA3); color: #fff; font: 700 .875rem/1.2 var(--rv-f, system-ui); }

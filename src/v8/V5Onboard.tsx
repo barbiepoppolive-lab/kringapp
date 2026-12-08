@@ -9,6 +9,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import './onboard.css';
+import { bfTx } from './boardFix';
 import { ONB_N, ONB_STEPS, onbAlike, onbCount, onbNext, onbStepDone, useAlikeGen, type AlikePerson, type OnbState, type OnbStep } from './onboard';
 
 const TX = {
@@ -81,7 +82,7 @@ export function OnbStrip(props: { lang: string; st: OnbState; onGo: (k: OnbStep)
     <div className={`onb${open ? ' open' : ''}`} id="onbStrip" lang={props.lang}>
       <button type="button" className="onb-line" aria-expanded={open} aria-controls="onbPanel" onClick={() => setOpen((o) => !o)}
         aria-label={`${tx.head} · ${n}/${ONB_N} · ${open ? tx.close : tx.open}`}>
-        <span className="onb-l1"><b>{next ? label(tx, next) : tx.head}</b><span className="onb-n">{n}/{ONB_N}</span></span>
+        <span className="onb-l1"><b>{next ? label(tx, next) : tx.head}</b><span className="onb-n">{bfTx(props.lang)('badge')} {n}/{ONB_N}</span></span>
         <Bar n={n} />
         <svg className="onb-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
       </button>

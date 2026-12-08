@@ -79,3 +79,8 @@
 .v8-app-root #s-feed.onb-on .reel-sound, .v8-app-root #s-feed.onb-on .reel-sound.has-hint.has-hint { top: calc(env(safe-area-inset-top, 0px) + 100px) !important; }
 /* while the steps are open, the sound button (under the strip) steps out of the way */
 .v8-app-root #s-feed.onb-on:has(.onb.open) .reel-sound { opacity: 0 !important; }
+
+/* 8 Dec audit: the strip stops before the floating Rings button (it used to run under it and hide the counter); the counter says which count it is */
+.v8-app-root .onb { left: 12px; right: 76px; width: auto; margin: 0; }
+.v8-app-root .onb-line { padding-right: 30px; }
+.v8-app-root .onb-n { letter-spacing: .01em; }

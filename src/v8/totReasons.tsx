@@ -104,12 +104,19 @@ export function TotReasons(p: {
   );
 }
 
+/** a member's own guessed days needed before the "right N of M days" line shows */
+export const OWN_MIN = 3;
 export function TotStreak({ tx, s }: { tx: TaskTx; s: VoteStreak }) {
   // first-ever vote: no finished day has been counted yet, so there is no run and no week to draw
   if (!s || s.days <= 0) return <div className="tor-stk"><span className="tor-fire" aria-hidden="true">🔥</span><span className="tor-sl">{tx.streakNew}</span></div>;
+  // 8 Dec (audit: "guessed right 0 of 18 days" on a first day): s.days / s.hits count every day since the question began, not the member's own.
+  // Her own days are the ones in the week strip she voted on; below 3 of them the failure line stays hidden and the week strip with it.
+  const mineDays = (s.last || []).filter((d) => d.mine);
+  const ownDays = mineDays.length, ownHits = mineDays.filter((d) => d.hit).length;
+  if (s.current < 1 && ownDays < OWN_MIN) return <div className="tor-stk"><span className="tor-fire" aria-hidden="true">🔥</span><span className="tor-sl">{tx.streakNew}</span></div>;
   const line = s.current >= 2 ? fmt(tx.streakRun, s.current)
     : s.current === 1 ? tx.streakOne
-    : fmt(tx.streakSome, s.hits, s.days);
+    : fmt(tx.streakSome, ownHits, ownDays);
   const days = [...(s.last || [])].reverse();                      // server sends newest first; read left → right
   const pad = Math.max(0, DOTS - days.length);                     // fewer than 7 counted days is normal early on
   return (

@@ -16,6 +16,8 @@ import { GENDERS, genderLabel, type Gender } from './V5Gender';
 import { v5MyAura, v5VoteTwins, type MyAura, type TwinThread, type VoteTwin, type VoteTwins } from './v5Live';
 import './twins.css';
 import { TwinPromise } from './tot2';
+import { bfTx } from './boardFix';
+import { dailySet, type DailySet } from './soiApi';
 
 type Tx = (en: string) => string;
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.split(`{${i}}`).join(String(v)), s);
@@ -113,6 +115,22 @@ function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a:
   );
 }
 
+/** 8 Dec (audit: the vote promised a twin and ended in a dead end): no twin yet = one plain line + the member's next useful step (flip the luck card, or answer an Ask BKK question) */
+function TwinNone(props: { lang: string; title: string }) {
+  const bf = bfTx(props.lang);
+  const [ds, setDs] = useState<DailySet | null>(null);
+  useEffect(() => { let off = false; void dailySet().then((r) => { if (!off) setDs(r); }).catch(() => undefined); return () => { off = true; }; }, []);
+  const flip = !ds?.flip;
+  const go = () => { try { window.dispatchEvent(new CustomEvent('kr8:soi', { detail: flip ? 'luck' : 'qs' })); } catch { /* old browser */ } };
+  return (
+    <section className="tw-sec tw-none" id="voteTwins" lang={props.lang}>
+      <div className="tw-head"><h3>{props.title}</h3></div>
+      <p className="tw-nonep" id="voteTwinsNone">{bf('twinWait')}</p>
+      <button type="button" className="tw-nextb" id="voteTwinsNext" onClick={go}>{flip ? bf('twinNextFlip') : bf('twinNextAsk')}</button>
+    </section>
+  );
+}
+
 /** under today's This or That (after the vote) */
 export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => string; onHi: (t: VoteTwin, d: VoteTwins) => void; toast: (m: string) => void }) {
   const tx = twinTx(props.lang);
@@ -162,15 +180,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
     );
   }
   const twins = d.twins || [];
-  if (!twins.length) {
-    // 8 Dec: never vanish after a vote: a friendly line instead of nothing
-    return (
-      <section className="tw-sec tw-none" id="voteTwins" lang={props.lang}>
-        <div className="tw-head"><h3>{tx.title}</h3></div>
-        <p className="tw-nonep" id="voteTwinsNone">{tx.none}</p>
-      </section>
-    );
-  }
+  if (!twins.length) return <TwinNone lang={props.lang} title={tx.title} />;
   const n = d.total || twins.length;
   const hi = (t: VoteTwin) => { setOpen(false); props.onHi(t, d); };
   const rv = rv7On();
