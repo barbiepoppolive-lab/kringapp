@@ -1,9 +1,9 @@
--- m330 (8 Dec 2026, founder): the Lucky card goal is picked ONCE per Bangkok day, and the server remembers it. NOT APPLIED to live (branch luckfix-8dec).
+-- m332 (8 Dec 2026, founder): the Lucky card goal is picked ONCE per Bangkok day, and the server remembers it. NOT APPLIED to live (branch luckfix-8dec).
 -- Audit of live 8 Dec: kr8_luck_flip is already once-a-day (one kr8_luck_draws row per member + day, a second call returns 'already' and changes nothing,
 -- advisory lock against races). What the server did NOT hold is the picked goal: it lived only in this phone's localStorage, so another device or cleared
 -- storage showed the five goal chips again. This adds the goal to today's draw: first pick wins, a second call changes nothing and returns the stored goal.
 -- Client (luckfix-8dec) works with or without this migration (it calls kr8_luck_set_goal best-effort and reads luck.goal if present).
--- Undo: m330_luck_goal_once_a_day_UNDO.sql (restores kr8_luck_today without goal; leaves the column, harmless).
+-- Undo: m332_luck_goal_once_a_day_UNDO.sql (restores kr8_luck_today without goal; leaves the column, harmless).
 begin;
 
 alter table public.kr8_luck_draws add column if not exists goal text;
