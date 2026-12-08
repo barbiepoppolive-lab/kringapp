@@ -6,6 +6,7 @@
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
 import { ReachBoard, type ReachRow } from './V7ReachBoard';
+import { PrizeTicket } from './V7PrizeTicket';
 import { HowCards, ringsOf } from './V7Earn';
 import { shareMyLink } from './V7DailySet';
 import { AlertsCard } from './V7Alerts';
@@ -52,6 +53,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [race, setRace] = useState<A.RaceToday | null | undefined>(undefined);
   const [week, setWeek] = useState<KxRanking | null | undefined>(() => kxBoardPeek(props.myId) || undefined);
   const [gate, setGate] = useState<A.GateMe | null>(null);
+  const [gateFr, setGateFr] = useState<A.GateFriends | null>(null);   // m334: who joined this week + Daily-set days
   const [fair, setFair] = useState<A.FairMe | null | undefined>(undefined);
   const [now, setNow] = useState(Date.now());
   const [shareOpen, setShareOpen] = useState(false);
@@ -65,6 +67,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     void A.v3Rules().then((r) => { if (!dead && r) setRules(mergeRules(r)); });
     void A.raceToday().then((r) => { if (!dead) setRace(r); });
     void A.gateMe().then((g) => { if (!dead) setGate(g); });
+    void A.gateFriendsMe().then((g) => { if (!dead && g && Array.isArray(g.friends)) setGateFr(g); });
     void A.fairMe().then((f) => { if (!dead) setFair(f); });
     void A.reachToday().then((r) => { if (!dead) setReach(r); });
     kxLastWeekWinners().then((x) => { if (dead || !x || !x.weekly?.length) return; void ensureBoardPhotos(x.weekly);
@@ -131,7 +134,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const oneLine = (s: string) => (s === 'today' ? t('bdDayHead', baht(rules.race.top_thb[0] || 0)) : t('bdWeekHead', baht(wp5.reduce((a, b) => a + b, 0)), wp5.length));   // round 25: the whole pot and how many names, from config
   /** 4 circles: this week's new friends (bright = stayed 3 task days); before the server sends photos, the stayed count as plain circles */
   const fcOf = (id: string | null | undefined): A.FriendSum => (id && fcMap[id]) || { photos: [], n: id ? friends[id] ?? 0 : 0, stayed: id ? friends[id] ?? 0 : 0 };
-  const myFc: A.FriendSum = props.myId && fcMap[props.myId] ? fcMap[props.myId] : { photos: [], n: myF + (gate?.friends_pending ?? 0), stayed: myF };
+  const myFc0: A.FriendSum = props.myId && fcMap[props.myId] ? fcMap[props.myId] : { photos: [], n: myF + (gate?.friends_pending ?? 0), stayed: myF };
+  const myFc: A.FriendSum = typeof gate?.friends_week === 'number' ? { ...myFc0, stayed: gate.friends_week } : myFc0;   // the gate's own count wins
   const friendR = rules.rv5.friend || 25;
   const left = (end: number) => { const h = Math.max(1, Math.ceil((end - now) / 3600e3)); return h >= 48 ? t('tDays', Math.ceil(h / 24)) : t('tHrs', h); };
   /** the member's own bottom bar: "33 Rings · 1 friend = +25 → #3" (live), "Hold #1 · 2h left today" once on top */
@@ -143,6 +147,23 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     const to = 1 + all.filter((x) => !x.me && x.score > mine + friendR).length;
     return <>{lead}<small className="rb7-ysub">{t('bdNudge', mine, friendR, to)}</small></>;
   };
+  /** pinned "You" bar: ONE most useful gap line */
+  const gapOf = (all: { rank: number; score: number; me: boolean }[], myRank: number | null, mine: number, week: boolean, stayed: number): string | null => {
+    if (myRank == null) return null;
+    const prizeAt = (r: number) => (week ? wp5[r - 1] || 0 : rules.race.top_thb[r - 1] || 0);
+    if (week && stayed < minF && myRank <= paidN) { const m = Math.max(1, minF - stayed); return m === 1 ? t('lbGapF1') : t('lbGapFn', m); }
+    if (myRank === 1) return t(week ? 'bdHoldW' : 'bdHold', left(week ? wEnd : dEnd));
+    const above = all.find((x) => x.rank === myRank - 1); if (!above) return null;
+    const need = Math.max(1, above.score - mine + 1); const pz = prizeAt(myRank - 1);
+    return pz > 0 ? t('lbToPrize', need, baht(pz)) : t('lbToRank', need, myRank - 1);
+  };
+  const [tkVis, setTkVis] = useState(false);   // the prize ticket's own Invite button is on screen → the pinned bar hides its copy
+  useEffect(() => {
+    const e = document.getElementById('bv7Ticket');
+    if (!e || typeof IntersectionObserver === 'undefined') { setTkVis(false); return undefined; }
+    const io = new IntersectionObserver((en) => setTkVis(!!en[0]?.isIntersecting), { threshold: 0.6 }); io.observe(e);
+    return () => io.disconnect();
+  }, [sec, rows.length, week === undefined]);
   // round 25: the headline always fits one line — shrink the font a little, never cut it
   useLayoutEffect(() => {
     const e = document.getElementById('bv7One'); if (!e) return;
@@ -156,7 +177,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           wr: r.me ? myRings.have : wrOf[r.member.id] ?? null, fc: fcOf(r.member.id) }; });   // round 23: people = Rings today
       const me = rr.find((x) => x.me) || (race?.me && race.me.rank ? { id: props.myId || 'me', rank: race.me.rank, name: props.myName, photo: props.myPhoto, people: race.me.points, thb: 0, rings: 0, me: true } : null);
       const dn = nudge(rr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? race?.me?.points ?? 0, false, true, 0);
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} fillUnder={rr.length < 6} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} nudge={dn} myFc={myFc}
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('today')}</p><ReachBoard lang={lang} rows={rr} paid={3} lineLabel={t('bdLineDay')} fillUnder={rr.length < 6} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} nudge={dn} myFc={myFc} gapLine={gapOf(rr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? race?.me?.points ?? 0, false, 0)}
         emptyText={t('bdEmpty')} onShare={share5} loading={race === undefined} myRings={myRings} need={tkNeed}
         seatThb={rules.race.top_thb} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
@@ -168,7 +189,10 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       const me = wr.find((x) => x.me) || null;
       const myStayed = myFc.stayed;
       const wn = nudge(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed >= minF, myStayed);
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc}
+      const ticket = props.ghost || !props.myId ? null : (
+        <PrizeTicket lang={lang} minF={minF} activeDays={gate?.active_days ?? rules.rv5.active_days ?? 3}
+          friends={gateFr ? gateFr.friends : null} activeN={myF} pendingN={gate?.friends_pending ?? 0} inviterRings={rules.invite.inviter} postRings={rules.invite.first_post} onInvite={share5} />);
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptRule', minF)}</p>{ticket}<ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc} hideInvite={tkVis} gapLine={gapOf(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed)}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}
         seatThb={wp5} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
@@ -249,7 +273,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         <div className="bv7-tbl">{tbl.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
         {/* round 5 (Thai user test): one topic per block with a short heading; weekly prizes as a 2-column list */}
         <div className="bv7-sum" id="bv7Prizes">
-          <div className="bv7-sb"><h4>{t('hwH1')}</h4><p>{t('hwH1V', rules.seat_min_rings)}</p></div>
+          <div className="bv7-sb"><h4>{t('hwH1')}</h4><p>{t('hwH1V', rules.rv5.min_friends || 4, rules.rv5.active_days || 3)}</p></div>
           <div className="bv7-sb"><h4>{t('hwH2')}</h4><p>{t('hwTop10')}</p><p>{t('hwTop3', rules.race.top_thb.map(baht).join(' / '))}</p></div>
           <div className="bv7-sb"><h4>{t('hwH3')}</h4>
             <ol className="bv7-pz">{rules.weekly_prizes.map((v, i) => <li key={i}><span>#{i + 1}</span><b>{baht(v)}</b></li>)}</ol></div>

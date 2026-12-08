@@ -1,6 +1,6 @@
 /* After a new member saves their card: a small "card saved" moment, then a soft nudge to post a first Reel.
    Shown once per member (stored on the phone), never blocks: tap outside, ✕ or "Later" closes it.
-   Merit ranking only. The prize line reads the live rules (kr8_rings_rules): "Top 8 share ฿4,400 · a prize seat needs 25 Rings"
+   Merit ranking only. The prize line reads the live rules (kr8_rings_rules): "Top 8 share ฿4,400"
    (audit P1-3, 16 Nov: was a hard-coded "Top 5 · up to ฿4,000 … when the app opens on 1 Dec").
    Thai phones see Thai with English under; every other language sees one language (audit P3-15). */
 import { useEffect, useState } from 'react';
@@ -9,12 +9,12 @@ import { PerksStrip } from './V5Perks';
 import { fmtBaht, ringsRules, weeklySeats, weeklyTotal, type RingsRules } from './rewardsConfig';
 import { kxRules } from './v5Kx';
 
-/** "Every week the Top 8 share ฿4,400 · a prize seat needs 25 Rings" in Thai and English, from the rules. */
+/** "Every week the Top 8 share ฿4,400" in Thai and English, from the rules. */
 export function prizeLine(r: RingsRules): { th: string; en: string } {
-  const n = String(weeklySeats(r)), tot = fmtBaht(weeklyTotal(r)), floor = r.min_rings_for_paid_seat;
+  const n = String(weeklySeats(r)), tot = fmtBaht(weeklyTotal(r));
   return {
-    th: `ทุกสัปดาห์ ท็อป ${n} แบ่งกัน ${tot}` + (floor > 0 ? ` · ต้องมี ${floor} ริงขึ้นไปถึงจะได้รางวัล` : ''),
-    en: `Every week the Top ${n} share ${tot}` + (floor > 0 ? ` · a prize seat needs ${floor} Rings` : ''),
+    th: `ทุกสัปดาห์ ท็อป ${n} แบ่งกัน ${tot}`,
+    en: `Every week the Top ${n} share ${tot}`,
   };
 }
 
@@ -54,8 +54,7 @@ export function ReelNudgeSheet(props: { poster: string; video?: string; onPost: 
   const bi = (th: string, en: string) => (thai ? <>{th}</> : <>{L(en)}</>);
   const R = ringsRules(server);
   const line = prizeLine(R);
-  const lineL = L('Every week the Top {0} share {1}').replace('{0}', String(weeklySeats(R))).replace('{1}', fmtBaht(weeklyTotal(R)))
-    + (R.min_rings_for_paid_seat > 0 ? ` · ${L('a prize seat needs {0} Rings').replace('{0}', String(R.min_rings_for_paid_seat))}` : '');
+  const lineL = L('Every week the Top {0} share {1}').replace('{0}', String(weeklySeats(R))).replace('{1}', fmtBaht(weeklyTotal(R)));
   return (
     <>
       {props.backdrop && <div className="sheet-backdrop rn-backdrop" onClick={props.onLater} />}

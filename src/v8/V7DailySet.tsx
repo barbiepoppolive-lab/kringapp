@@ -129,7 +129,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
               {one('ask', RI.qs, q.ask, null, <RingsN n={rules.answer_back.rings} />, false, () => go(() => openQuest('ask')))}
               {one('invite', IcInvite, q.invite, null, <RingsN n={rules.invite.inviter} />, false, () => go(() => openQuest('invite')))}
               {/* round 17: one row for friends this week: +30 Rings at 3, and the weekly prize gate at min_friends */}
-              {one('friends4', IcInvite, t('tkFr4', rules.rv5.min_friends || 4), gateF !== null ? `${Math.min(gateF, rules.rv5.min_friends || 4)}/${rules.rv5.min_friends || 4}` : null, <RingsN n={rules.reach.friends3} />, gateF !== null && gateF >= (rules.rv5.min_friends || 4), () => go(shareMyLink))}
+              {one('friends4', IcInvite, t('tkFr4'), gateF !== null ? (gateF >= (rules.rv5.min_friends || 4) ? `${gateF}` : `${gateF}/${rules.rv5.min_friends || 4}`) : null, <RingsN n={rules.reach.friends3} />, false, () => go(shareMyLink))}
               <p className="qs7-frsub" id="qsFriendsSub">{t('tkFrSub', rules.rv5.active_days || 3)}{gateP > 0 ? ` · ${t('tkOnWay', gateP)}` : ''}</p>
               {streak ? one('streak', IcFire, q.streak, `${streak.days}/${streak.next_at}`, <RingsN n={streak.next_rings || rules.streak.d3} />, !!streak.today_counts, () => go(() => openSoi('thread'))) : null}
               {one('luck', RI.luck, t('hwLuck'), null, <><span className="qs7-ln long">{ringsNode('+1 · +3 · +10')}</span><span className="qs7-ln short">{t('tkUpTo', 10)}</span></>, !!d?.flip && !!d?.posted_today, () => go(() => openSoi('luck')))}

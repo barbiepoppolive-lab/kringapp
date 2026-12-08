@@ -15,7 +15,7 @@ describe('weekly prize ladder (locked 15 Nov, audit P1-3 16 Nov)', () => {
   it('follows the server rules, never a hard-coded Top 5', () => {
     const r = ringsRules({ prize_6: 0, min_rings_for_paid_seat: 30 });
     expect(weeklySeats(r)).toBe(5);
-    expect(prizeLine(r).en).toBe('Every week the Top 5 share ฿2,650 · a prize seat needs 30 Rings');
+    expect(prizeLine(r).en).toBe('Every week the Top 5 share ฿2,650');
     expect(prizeLine(ringsRules()).th).toContain('ท็อป 8 แบ่งกัน ฿3,000');
   });
 });

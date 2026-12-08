@@ -86,9 +86,9 @@ describe('round 13: the Sunday payout in ฿50 steps (m319)', () => {
 describe('round 13b: the older Me / Rewards goal line', () => {
   it('under 50: "N more Rings to qualify · no limit"; at 50+: "Qualified ✓ · keep going"; never ลุ้น', async () => {
     const { goalLine, RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO } = await import('./rv7Strings');
-    expect(goalLine('en', 33, 50)).toBe('17 more Rings to qualify · no limit');
-    expect(goalLine('en', 62, 50, { rings: 70, rank: 3 })).toBe('Qualified ✓ · keep going');
-    expect(goalLine('th', 33, 50)).toBe('อีก 17 ริงก็ผ่านเกณฑ์ · ไม่มีเพดาน');
+    expect(goalLine('en', 33, 50)).toBe('17 more Rings to climb · no limit');
+    expect(goalLine('en', 62, 50, { rings: 70, rank: 3 })).toBe('Keep climbing · no limit');
+    expect(goalLine('th', 33, 50)).toBe('อีก 17 ริงเพื่อไต่อันดับ · ไม่มีเพดาน');
     for (const d of [RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO]) for (const k of ['gateTo', 'gate', 'gateOpen', 'hwH1V'] as const) expect(d[k]).not.toMatch(/ลุ้น|解锁|ปลดล็อก/);
   });
 });
@@ -267,7 +267,7 @@ describe('round 25: This week headline from config, friends never framed as 4', 
     const b = readFileSync('src/v8/V7Board.tsx', 'utf8');
     expect(b).toContain("t('bdWeekHead', baht(wp5.reduce((a, b) => a + b, 0)), wp5.length)");
     const r = readFileSync('src/v8/V7ReachBoard.tsx', 'utf8');
-    expect(r).toContain('👥 {fc.n}');
+    expect(r).toContain('lb8-fr');   // 8 Dec level-up: a drawn person icon + stayed/min on prize ranks under the friend minimum, no emoji
     expect(r).not.toContain('[0, 1, 2, 3].map');
     expect(readFileSync('supabase/migrations/m327_board_friends_n.sql', 'utf8')).toContain("'n', x.n");
   });
