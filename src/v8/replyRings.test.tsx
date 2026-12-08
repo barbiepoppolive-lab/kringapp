@@ -93,7 +93,7 @@ describe('rules text', () => {
   it('How Rings work (EN + its Thai) and How to win list comments +2, replies +2 each, +3 at reveal, max 3 a day', () => {
     expect(HOW_RINGS).toContain('face reveal with a vote twin +3 each');
     expect(HOW_RINGS).toContain('someone replies to your hello +2 (up to 3 a day)');
-    expect(src('v5Strings.ts')).toContain('ทักแฝดโหวตหรือตอบรีล พอเขาตอบกลับ ได้ +2 ทั้งคู่ (วันละไม่เกิน 3 แชต)');
+    expect(src('v5Strings.ts')).toContain('เขาตอบคำทักของคุณ +2 (วันละไม่เกิน 3');
     const r = src('V5KxRules.tsx');
     expect(r).toContain('Vote twin replies +2 each'); expect(r).toContain('Max 3 chats a day'); expect(r).toContain('💬 Comment +2');
     expect(r).not.toContain('comments and reactions give no Rings');

@@ -27,12 +27,12 @@ describe('revamp 7 Dec switch', () => {
 describe('Rings v3 rules (SPEC §2–3)', () => {
   it('defaults match the spec table', () => {
     const r = mergeRules(null);
-    expect(r.post).toEqual({ reel: 5, photo: 3, per_day: 2 });
+    expect(r.post).toEqual({ reel: 5, photo: 2, per_day: 2 });
     expect(r.heart.member).toBe(1); expect(r.heart.pair_cap_day).toBe(3); expect(r.heart.burst_n).toBe(20); expect(r.heart.visitor).toBe(0);
-    expect(r.daily_set).toBe(5); expect(r.luck).toEqual({ p1: 75, p3: 22, p10: 3 });
+    expect(r.daily_set).toBe(3); expect(r.luck).toEqual({ p1: 75, p3: 22, p10: 3 });
     expect(r.answer_back).toEqual({ rings: 2, max_per_answer: 10, min_chars: 30 });
     expect(r.streak).toEqual({ d3: 3, d7: 10 });
-    expect(r.invite).toEqual({ inviter: 20, friend: 10, first_post: 5, per_day: 5 });
+    expect(r.invite).toEqual({ inviter: 25, friend: 0, first_post: 0, per_day: 5 });
     expect(r.race.top_rings).toEqual([10, 6, 3, 3, 3, 2, 2, 1, 1, 1]); expect(r.race.top_thb).toEqual([60, 30, 20]); expect(r.race.climber_rings).toBe(5);
     expect(r.weekly_prizes.reduce((a, b) => a + b, 0)).toBe(3000);
     expect(r.seat_min_rings).toBe(50); expect(r.cashout_min_thb).toBe(100);
@@ -40,7 +40,7 @@ describe('Rings v3 rules (SPEC §2–3)', () => {
   });
   it('server numbers win; junk falls back to the defaults', () => {
     const r = mergeRules({ on: true, post: { reel: 6, photo: 'x' }, race: { top_thb: [70, 40, 20], top_rings: 'bad' }, seat_min_rings: 60 });
-    expect(r.on).toBe(true); expect(r.post.reel).toBe(6); expect(r.post.photo).toBe(3);
+    expect(r.on).toBe(true); expect(r.post.reel).toBe(6); expect(r.post.photo).toBe(2);
     expect(r.race.top_thb).toEqual([70, 40, 20]); expect(r.race.top_rings).toEqual(V3_DEFAULTS.race.top_rings);
     expect(r.seat_min_rings).toBe(60);
   });

@@ -38,14 +38,14 @@ describe('m305 Connectors rule switch', () => {
     expect(connOf(d, true)).toBe(2);
     expect(connOf(null, true)).toBe(2);
   });
-  it('Help FAQ answer follows the clock', () => {
-    vi.useFakeTimers(); vi.setSystemTime(BEFORE);
-    const f = faqById('connectors')!;
-    expect(f.aEn).toContain('daily tasks on 3 days');
-    expect(f.aEn).toContain('New from Monday 7 Dec');
-    vi.setSystemTime(AFTER);
-    expect(f.aEn).toContain('come back on another day');
-    expect(f.aEn).not.toContain('daily tasks');
-    expect(f.aTh).toContain('กลับมาเปิดกริ๊ง!อีกวัน');
+  it('Help FAQ answer: a friend counts after one Daily set, the same before and after 7 Dec', () => {
+    vi.useFakeTimers();
+    for (const d of [BEFORE, AFTER]) {
+      vi.setSystemTime(d);
+      const f = faqById('connectors')!;
+      expect(f.aEn).toContain('finish the Daily set once');
+      expect(f.aEn).toContain('+25');
+      expect(f.aTh).toContain('Daily set ครบหนึ่งครั้ง');
+    }
   });
 });

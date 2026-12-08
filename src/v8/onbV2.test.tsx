@@ -54,7 +54,7 @@ describe('This or That v2', () => {
   it('before the vote: the twin hook and a words-only vote line (no counts, no per-side numbers); a tap is the vote', () => {
     const pick = vi.fn();
     const { container } = render(<TotTeaser lang="en" d={{ ...TOT_DEMO, a_blur: ['data:image/jpeg;base64,AA=='], b_blur: [] }} onPick={pick} />);
-    expect(container.querySelector('#t2Tease')!.textContent).toContain('Vote and meet your Kring twin');
+    expect(container.querySelector('#t2Tease')!.textContent).toContain('Vote +1 Ring and meet your Kring twin');
     expect(container.textContent).toContain('Kring is voting');   // 4 Dec: never a member count
     expect(container.textContent).not.toMatch(/\d+ votes?/);
     expect(container.textContent).not.toMatch(/\d+%/);
@@ -70,7 +70,7 @@ describe('This or That v2', () => {
   it('after the vote: the promise never shows a face before 5 messages each', () => {
     const hi = vi.fn();
     const { container } = render(<TwinPromise lang="th" choice="รูฟท็อปบาร์" onHi={hi} />);
-    expect(container.textContent).toContain('ครบ 5 ข้อความเห็นหน้ากัน');
+    expect(container.textContent).toContain('คนละ 5 ข้อความเห็นหน้ากัน');
     fireEvent.click(container.querySelector('#twinHiBig')!);
     expect(hi).toHaveBeenCalled();
   });

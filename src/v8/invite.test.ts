@@ -93,11 +93,11 @@ describe('one tap', () => {
 describe('copy: one language at a time, founder wording, no banned words', () => {
   it('reward hint, Thai mode = Thai only, English mode = English only, X from config', () => {
     // founder 18 Nov (2nd round): "Friend joins = +10 each" (both get the Rings)
-    expect(inviteHint('th')).toBe('เพื่อนสมัคร = ได้ +10 ริง ทั้งคู่');
-    expect(inviteHint('en')).toBe('Friend joins = +10 Rings each');
+    expect(inviteHint('th')).toBe('เพื่อนสมัคร = ได้ +25 ริง ทั้งคู่');
+    expect(inviteHint('en')).toBe('Friend joins = +25 Rings each');
     expect(inviteHint('th', 25)).toBe('เพื่อนสมัคร = ได้ +25 ริง ทั้งคู่');
     expect(inviteHint('en')).not.toMatch(/likes|climb/);
-    expect(inviteHint('en', 0)).toContain('+10');   // 0 / missing → default
+    expect(inviteHint('en', 0)).toContain('+25');   // 0 / missing → default
     expect(inviteHint('th')).not.toMatch(/[A-Za-z]/);
     expect(inviteHint('en')).not.toMatch(/[฀-๿]/);
   });
@@ -165,7 +165,7 @@ describe('app wiring: every share goes through the one tap with my code', () => 
     expect(app).toContain("!['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => q0.get(k))");
   });
   it('hint only next to existing share buttons (Board + post-success)', () => {
-    expect(readFileSync('src/v8/V5KxRanking.tsx', 'utf8')).toContain('<InviteHint lang={lang} x={cfg?.invite} />');   // board-1 v3: inside the Share sheet
+    expect(readFileSync('src/v8/V5KxRanking.tsx', 'utf8')).toContain('<InviteHint lang={lang} />');   // board-1 v3: inside the Share sheet
     expect(app.match(/<InviteHint /g)).toHaveLength(1);   // post-success only (the Board has its own)
   });
 });

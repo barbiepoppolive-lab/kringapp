@@ -31,7 +31,7 @@ describe('open onboarding prompts', () => {
   });
   it('the invite nudge says friends can join without the face check and the +10 still needs it', () => {
     expect(openInviteLine('en')).toMatch(/no face check to start/);
-    expect(openInviteLine('en')).toMatch(/\+10 when they do it/);
+    expect(openInviteLine('en')).toMatch(/\+25 when they join/);
     expect(THAI.test(openInviteLine('th'))).toBe(true);
   });
 });

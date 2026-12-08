@@ -9,7 +9,7 @@ const KEYS = Object.keys(RV7_EN) as Rv7Key[];
 const ph = (s: string) => (s.match(/\{\d\}/g) || []).sort().join(',');
 const plus = (s: string) => (s.match(/\+\d+/g) || []).sort().join(',');
 // names that stay as they are in every language (brand, product and place names, units the app keeps in English)
-const KEEP = /\b(Kring|Rings?|RINGS?|Reels?|Ask BKK|BKK|LINE|Google|TrueMoney|Grab|This or That|GO|pt|Mango|Kaew)\b/g;   // round 21: the parrots' names
+const KEEP = /\b(Kring|Rings?|RINGS?|Reels?|Ask BKK|BKK|LINE|Google|TrueMoney|Grab|This or That|GO|pt|Mango|Kaew)\b|https?:\/\/\S+/g;   // round 21: the parrots' names
 
 describe('revamp strings: all six app languages', () => {
   for (const [lang, d] of Object.entries(LANGS)) {

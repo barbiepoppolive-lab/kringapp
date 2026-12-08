@@ -83,7 +83,7 @@ describe('Help panel logic', () => {
   it('quick replies are English only', () => {
     const q = quickReplies();
     expect(q.length).toBeGreaterThanOrEqual(4);
-    expect(quickReplies({ min_rings_for_paid_seat: 40 }).find((r) => r.id === 'prize')?.text).toContain('at least 4 active friends');
+    expect(quickReplies({ min_rings_for_paid_seat: 40 }).find((r) => r.id === 'prize')?.text).toContain('Daily: most Rings earned today wins');
     for (const r of q) { expect(THAI.test(r.label + r.text)).toBe(false); expect(r.text.length).toBeGreaterThan(20); }
   });
 });

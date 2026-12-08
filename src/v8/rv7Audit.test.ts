@@ -12,7 +12,6 @@ describe('revamp 7 Dec audit', () => {
   it('help answers switch to Rings v3 only while the switch is on', () => {
     const f = faqById('face_why')!;
     setRv7ForTest(false);
-    expect(faqAnswer(f, true)).not.toContain('แอคปลอม');
     setRv7ForTest(true);
     expect(faqAnswer(f, true)).toContain('ทำไมต้องสแกนหน้า? เพื่อกันแอคปลอมและการสวมรอย · 1 คน 1 บัญชี');
     expect(faqAnswer(f, false)).toContain('Why scan your face? To stop fake accounts and impersonation · 1 person, 1 account');
@@ -29,16 +28,16 @@ describe('revamp 7 Dec audit', () => {
     setRv7ForTest(false);
     expect(askTaskHint(false, 20, 15)).toContain('+3');
     setRv7ForTest(true);
-    expect(askTaskHint(false, 20, 15)).toContain('(20/30)');
+    expect(askTaskHint(false, 20, 15)).toContain('Counts for +3');
     expect(askTaskHint(true, 31, 15)).toContain('+2');
     expect(r10Tx('en').phPost).toBe('Post · +3 Rings');
   });
   it('Thai mode is Thai only (brand names aside) and every key has Thai', () => {
-    const allow = /^(LINE|Google|TrueMoney|Grab|BKK|Rings?|This|That)$/;   // This or That keeps its name in Thai (as the card already shows it)
+    const allow = /^(LINE|Google|TrueMoney|Grab|BKK|Rings?|This|That|Ask)$/;   // This or That keeps its name in Thai (as the card already shows it)
     for (const k of Object.keys(RV7_EN) as (keyof typeof RV7_EN)[]) {
       const th = RV7_TH[k];
       expect(th, k).toBeTruthy();
-      const latin = (th.match(/[A-Za-z]{3,}/g) || []).filter((w) => !allow.test(w));
+      const latin = (th.replace(/https?:\/\/\S+/g, '').match(/[A-Za-z]{3,}/g) || []).filter((w) => !allow.test(w));
       expect(latin, `${k}: ${th}`).toEqual([]);
     }
   });

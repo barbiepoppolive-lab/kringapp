@@ -31,7 +31,7 @@ describe('m282 vote twins', () => {
     await screen.findByText('Today’s vote twins');
     expect(screen.getByText('See all 14 ›')).toBeTruthy();
     // This or That v2: the reveal promise + one big Say hi (never a face before both sent 5)
-    expect(document.querySelector('#twinPromise')!.textContent).toMatch(/Your twin picked .+ too · say hi, faces show at 5/);
+    expect(document.querySelector('#twinPromise')!.textContent).toMatch(/Your twin picked .+ too\. Say hi, faces show after 5 messages each/);
     fireEvent.click(document.querySelector('#twinHiBig')!);
     expect(onHi).toHaveBeenCalledTimes(1);
     onHi.mockClear();

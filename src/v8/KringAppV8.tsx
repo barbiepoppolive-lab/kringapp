@@ -5572,6 +5572,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <span className="kr7-float"><Kr7Rings /></span><i className="kr7-shadow" aria-hidden="true" />
           </button>
         ) : null}
+        {/* one-8dec: a small Help entry on every tab (not over full-screen Reels) */}
+        {live && signedIn && v5Card && !sheet && !goPlayer && !adminView && !(tab === 'feed' && feedMode === 'reels') ? (
+          <button type="button" className="kr8-qhelp" id="kr8QHelp" aria-label={L('Help')} onClick={() => setSheet('help')}>?</button>
+        ) : null}
         {/* revamp 7 Dec: Who visited your profile (Me, bottom-right above the tabs; hidden with 0 visitors in 7 days) */}
         {rv7 && live && signedIn && v5Card && v5Uid && tab === 'me' && !sheet && !goPlayer && !adminView ? (
           <V7Visitors lang={lang} uid={v5Uid} onPerson={(id) => void openProfile(id)}

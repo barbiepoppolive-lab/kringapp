@@ -5,7 +5,6 @@
  * Best score ≥ MATCH_MIN wins; otherwise "not sure" + Talk to the team.
  */
 import { RISING_NAME } from './risingName';
-import { connRuleV2 } from './connRule';
 import { RINGS, fmtBaht, ringsRules, sumBaht, weeklyLadder, type RingsRules } from './rewardsConfig';
 
 export type HelpCat = 'start' | 'rings' | 'codes' | 'safe' | 'acct';
@@ -60,12 +59,8 @@ export const HELP_FAQS: HelpFaq[] = [
     th: [['ชวนเพื่อน', 3], ['ลิงก์ชวน', 3], ['เพื่อนสมัคร', 3]], en: [['invite', 3], ['friend', 2], ['referral', 3], ['bring friends', 3]] },
   { id: 'connectors', cat: 'rings', qTh: 'คอนเนคเตอร์คืออะไร?', qEn: 'What is Kring Connectors?', chipTh: 'คอนเนคเตอร์', chipEn: 'Connectors',
     // m305 (founder 5 Dec): the friend rule changes on Mon 7 Dec 00:00 Bangkok; read at the moment the answer is shown
-    get aTh() { return connRuleV2()
-      ? 'บอร์ดที่สองของทุกสัปดาห์ จัดอันดับตามจำนวนเพื่อนที่ใช้งานจริงที่คุณชวนมา เพื่อนจะนับเมื่อสมัครผ่านลิงก์ส่วนตัวของคุณ สแกนหน้าผ่าน และกลับมาเปิดกริ๊ง!อีกวัน (ภายใน 7 วันแรก) ไม่ต้องทำภารกิจ ต้องมีเพื่อนที่ใช้งานจริงอย่างน้อย 3 คน และริงของตัวเอง 25 ริงในสัปดาห์นั้น 4 อันดับแรกได้รางวัล ดูได้ในแอปที่ บอร์ด → คอนเนคเตอร์ ชนะได้ทั้งสองบอร์ดครับ'
-      : 'บอร์ดที่สองของทุกสัปดาห์ จัดอันดับตามจำนวนเพื่อนที่ใช้งานจริงที่คุณชวนมา เพื่อนที่ใช้งานจริง = สมัครผ่านลิงก์ส่วนตัวของคุณ + สแกนหน้าผ่าน + ทำภารกิจรายวันครบ 3 วัน (ภายใน 7 วันแรก) ต้องมีเพื่อนที่ใช้งานจริงอย่างน้อย 3 คน และริงของตัวเอง 25 ริงในสัปดาห์นั้น 4 อันดับแรกได้รางวัล ดูได้ในแอปที่ บอร์ด → คอนเนคเตอร์ ชนะได้ทั้งสองบอร์ด ใหม่ตั้งแต่วันจันทร์ 7 ธ.ค.: เพื่อนจะนับเมื่อสแกนหน้าผ่าน และกลับมาเปิดกริ๊ง!อีกวันครับ'; },
-    get aEn() { return connRuleV2()
-      ? 'The second board every week, ranked by the active friends you bring. A friend counts when they join via your personal link, pass the face check and come back on another day (within their first 7 days). No tasks needed. You need at least 3 active friends and 25 of your own Rings that week. The top 4 win prizes, shown in the app under board → Connectors. You can win both boards.'
-      : 'The second board every week, ranked by the active friends you bring. Active friend = joined via your personal link + passed the face check + did daily tasks on 3 days (within their first 7 days). You need at least 3 active friends and 25 of your own Rings that week. The top 4 win prizes, shown in the app under board → Connectors. You can win both boards. New from Monday 7 Dec: a friend counts when they pass the face check and come back on another day.'; },
+    aTh: 'บอร์ดที่สองของทุกสัปดาห์ จัดอันดับตามจำนวนเพื่อนที่คุณชวนมา เพื่อนจะนับเมื่อสมัครผ่านลิงก์ส่วนตัวของคุณและทำ Daily set ครบหนึ่งครั้ง ทุกคนที่เพิ่มมา +25 ริง ชวน 3 คนขึ้นไปจึงเข้าชิงรางวัลบอร์ดนี้ ผู้ชนะ 4 อันดับแรกดูรางวัลได้ในแอปที่บอร์ด → คอนเนคเตอร์ และคุณชนะได้ทั้งสองบอร์ด',
+    aEn: 'The second board every week, ranked by the friends you bring. A friend counts when they join via your personal link and finish the Daily set once. Every friend is +25 Rings. Bring 3 or more to be in the race. The top 4 win prizes, shown in the app under board → Connectors. You can win both boards.',
     th: [['คอนเนคเตอร์', 3], ['เพื่อนที่ใช้งานจริง', 3], ['บอร์ดชวนเพื่อน', 3]], en: [['connector', 3], ['connectors', 3], ['active friend', 3]] },
   { id: 'rising50', cat: 'rings', qTh: `${RISING_NAME.th} คืออะไร?`, qEn: `What is ${RISING_NAME.en}?`, chipTh: RISING_NAME.th, chipEn: RISING_NAME.en,
     aTh: `โปรพิเศษสำหรับคนสมัครใหม่สัปดาห์นี้! 🎉 แค่สแกนหน้าผ่าน แล้วเก็บให้ครบ 50 ริง รับโค้ดรางวัล ฿50 ไปเลย (จำกัด 10 คนแรก) รางวัลเข้าหน้ารางวัลภายใน 5 นาทีหลังครบ 50 ริง ส่วนใครสมัครก่อนหน้านี้ ชวนเพื่อนมาล่าด้วยกันได้!`,

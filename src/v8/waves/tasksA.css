@@ -77,3 +77,4 @@
 .v8-app-root .ta-rg { margin-left: 0; }
 .v8-app-root .ta-next .ta-rg circle.b, .v8-app-root .ta-next .ta-rg circle.p { stroke: #fff; }
 .v8-app-root .ta-next .ta-rg { vertical-align: -1px; }
+.v8-app-root .ta-help { display: block; margin: 6px auto 2px; background: none; border: 0; color: rgba(255,255,255,.62); font: 600 .8rem/1 inherit; padding: 10px 14px; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }

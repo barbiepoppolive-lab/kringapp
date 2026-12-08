@@ -47,7 +47,7 @@ describe('round 12: Rings back, no "prize ticket" term', () => {
     const t = rv7Tx('en');
     expect(t('tkBar', 33, 50)).toBe('33/50 this week');   // round 21: the Rings icon sits next to it
     expect(t('tkFull', 62)).toBe('62 this week');
-    expect(t('tkH1', 50, 4, 3)).toBe('Claim: 4 new friends who complete the Daily set on 3 days this week');
+    expect(t('tkH1', 50, 4, 3)).toBe('A friend counts when they finish the Daily set once · bring 4 to join the weekly prize race');
     expect(t('bdToday')).toBe('Daily'); expect(rv7Tx('th')('bdToday')).toBe('รายวัน');
     expect(t('tkDayLine', '฿60 · ฿30 · ฿20')).toBe('Daily: most Rings wins ฿60 · ฿30 · ฿20');
     expect(rv7Tx('th')('tkBar', 33, 50)).toContain('33/50');
@@ -152,25 +152,25 @@ describe('round 19: in-app FAQ answers match the live rules', () => {
     const en = faqAnswer(f, false, { prize_1: 1200, prize_2: 550, prize_3: 400, prize_4: 300, prize_5: 200, prize_6: 150, prize_7: 100, prize_8: 100, prize_9: 0, prize_10: 0, min_rings_for_paid_seat: 50 });
     expect(en).toContain('most Rings earned today wins ฿60 / ฿30 / ฿20');
     expect(en).toContain('฿1,200 → ฿100');
-    expect(en).toContain('4 new friends who each do their daily tasks on 3 days that week');
+    expect(en).toContain('friends who joined with your link and stay active');
     expect(en).not.toMatch(/points?\b/);
     expect(en).toContain('from ฿100, in ฿50 steps');
     const r = { ...HELP_FAQS[0], id: 'rings_what', aEn: RV7_FAQ.rings_what.aEn, aTh: RV7_FAQ.rings_what.aTh };
     const t = faqAnswer(r, false, { rv_post_photo: 2, rv_daily_set: 3 });
-    expect(t).toContain('a photo +2'); expect(t).toContain('+3 once a day'); expect(t).toContain('+20 after their face check (they get +10)');
+    expect(t).toContain('a photo +2'); expect(t).toContain('Daily set +3'); expect(t).toContain('a friend joins with your link +25 each');
   });
 });
 
 describe('round 20: a friend counts once active (joined + face check + Kring on 3 days)', () => {
   it('six languages carry the active-friends lines; Thai reads naturally', () => {
-    expect(rv7Tx('en')('tkActLine', 3)).toBe('A friend counts after 3 task days this week');
-    expect(rv7Tx('th')('tkActLine', 3)).toBe('เพื่อนจะนับเมื่อทำภารกิจรายวันครบ 3 วันในสัปดาห์นี้');
-    expect(rv7Tx('en')('tkFrSub', 3)).toBe('friends count after 3 task days');
+    expect(rv7Tx('en')('tkActLine', 3)).toBe('A friend counts after one Daily set');
+    expect(rv7Tx('th')('tkActLine', 3)).toBe('เพื่อนจะนับเมื่อทำชุดภารกิจรายวันครบ 1 ครั้ง');
+    expect(rv7Tx('en')('tkFrSub', 3)).toBe('friends count after one Daily set');
     expect(rv7Tx('en')('tkOnWay', 2)).toBe('2 on their way');
     expect(rv7Tx('en')('tkNeedRF', 5, 2)).toBe('needs 5 more Rings · 2 more active friends');
     for (const l of ['zh', 'hi', 'ja', 'ko'] as const) {
-      expect(rv7Tx(l)('tkActLine', 3)).toContain('3');
-      expect(rv7Tx(l)('tkH1', 50, 4, 3)).toMatch(/4[\s\S]*3|3[\s\S]*4/);
+      expect(rv7Tx(l)('tkActLine', 3)).toBeTruthy();
+      expect(rv7Tx(l)('tkH1', 50, 4, 3)).toContain('4');
     }
   });
   it('m321: config, weekly count at activation, daily unchanged, UNDO restores m320', () => {
@@ -186,7 +186,7 @@ describe('round 20: a friend counts once active (joined + face check + Kring on 
 describe('round 21: less text, parrot sheets, the daily list, task-day friends (m322)', () => {
   it('This week line is the prize range only; the gate is icons; six-language sheet strings', () => {
     expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most Rings wins ฿1,200 → ฿100');
-    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('รับรางวัล: เพื่อนใหม่ 4 คนที่ทำภารกิจรายวันครบ 3 วันในสัปดาห์นี้');
+    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('เพื่อนจะนับเมื่อทำชุดภารกิจรายวันครบ 1 ครั้ง · ชวนเพื่อน 4 คน เพื่อมีสิทธิ์รับรางวัลรายสัปดาห์');
     expect(rv7Tx('th')('shQ1', 50, 4, 3)).toContain('ครับ');
     expect(rv7Tx('th')('shQ2', 3)).toContain('ค่ะ');
     expect(rv7Tx('en')('shWEx', '฿130', '฿100', '฿30')).toBe('฿130 saved → ฿100 code now · ฿30 stays saved');

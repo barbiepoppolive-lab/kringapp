@@ -86,17 +86,18 @@ describe('Kring Helper FAQ matcher', () => {
 describe('T-392 FAQ truth check: answers match the code', () => {
   const en = (id: string, r?: Record<string, number>) => faqAnswer(faqById(id)!, false, r);
   const th = (id: string, r?: Record<string, number>) => faqAnswer(faqById(id)!, true, r);
-  it('prize_win: the best Reel of each day counts (board v2), with the ladder, floor and Founding Local from the rules', () => {
-    expect(en('prize_win')).toBe('Every week the top 8 on the board share ฿3,000 (฿1,200 for #1). You need at least 4 active friends this week (joined with your link + face check + Daily set 3 days), your best Reel of each day counts, and Reels with you in them. The first 50 members with an approved Reel also get ฿100 (Founding Local).');
-    expect(th('prize_win')).toContain('นับรีลที่ดีที่สุดของแต่ละวัน');
-    expect(th('prize_win')).toMatch(/ครับ$/);
-    for (const t of [en('prize_win'), th('prize_win')]) expect(t).not.toMatch(/\{|best 2|2 รีล/);
+  it('prize_win: daily + weekly money from the rules, friends rule points to the board line, no raw tokens', () => {
+    const e = en('prize_win');
+    expect(e).toContain('Daily: most Rings earned today wins');
+    expect(e).toContain('฿1,200');
+    expect(e).toContain('top 8');
+    expect(th('prize_win')).toContain('รายวัน');
+    for (const t of [e, th('prize_win')]) expect(t).not.toMatch(/\{|best 2|2 รีล/);
   });
   it('prize_win follows a config change without a code edit', () => {
-    const t = en('prize_win', { best_reels: 2, min_rings_for_paid_seat: 30, prize_4: 0, founding_on: 0 });
-    expect(t).toContain('top 3 on the board share ฿2,150');   // rules v3 ladder 1200 + 550 + 400
-    expect(t).toContain('at least 4 active friends');
-    expect(t).not.toContain('Founding Local');
+    const t = en('prize_win', { weekly_prizes_1: 1500 } as any);
+    expect(t).toContain('This week: most Rings earned this week wins');
+    expect(t).not.toMatch(/\{/);
   });
   it('"how much is the prize" finds prize_win', () => {
     expect(matchHelp('how much is the prize').faq?.id).toBe('prize_win');
