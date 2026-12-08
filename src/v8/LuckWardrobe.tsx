@@ -1,17 +1,19 @@
 /**
  * Lucky card (8 Dec, founder-approved prototype "wardrobe5" + audit): top of the Soi tab. A black shirt on a hanger, two parrots,
  * "What do you want luck for today?" and five goal chips. A tap pours the true lucky colour from the collar (no colour roulette).
- * One language at a time (Thai / English; other app languages read English here). The chosen goal is remembered for the day.
+ * One language at a time (Thai / English; other app languages read English here).
+ * ONE pick per Bangkok day (founder 8 Dec): once a goal is picked (or the server already holds today's draw) the card is locked to today's result; no re-pick, no second dye.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ringsNode, RingsN } from './IconRail';
 import { avoidColour, goalColour, GOALS, LuckStage, preloadLuck, type Goal } from './luckWardrobe';
 import { dayLong } from './revamp7';
+import { lockedGoal } from './luckCard';
 
 const EN = {
   q: 'What do you want luck for today?', hint: 'Pick one and we dye your shirt in today’s lucky colour', bonus: '+ bonus Rings',
   busy: (g: string) => `Dyeing your ${g} shirt…`, big: (c: string, g: string) => `${c} · your ${g} colour today`, avoid: (c: string) => `Avoid: ${c}`,
-  cta: (n: number | null) => `Post your outfit (+${n ?? ''}${n == null ? '' : ' '}Rings)`, change: 'Change goal', bonusL: 'Bonus Rings', lands: 'lands when you post',
+  cta: (n: number | null) => `Post your outfit (+${n ?? ''}${n == null ? '' : ' '}Rings)`, done: 'Outfit posted ✓', bonusL: 'Bonus Rings', lands: 'lands when you post',
   goals: { money: ['Money', '💰'], love: ['Love', '💗'], work: ['Work', '💼'], luck: ['Luck', '🍀'], charm: ['Charm', '✨'] } as Record<Goal, string[]>,
   fort: { money: () => 'Money moves toward you today.', love: () => 'Warm hearts come your way today.', work: () => 'Your work shines today.',
     luck: () => 'Luck finds you today.', charm: () => 'People will want to talk to you today.' } as Record<Goal, (c: string) => string>,
@@ -22,7 +24,7 @@ const EN = {
 const TH = {
   q: 'วันนี้อยากเสริมดวงเรื่องอะไรครับ?', hint: 'เลือกหนึ่งอย่าง เราจะย้อมเสื้อเป็นสีมงคลของวันนี้ครับ', bonus: '+ โบนัสริง',
   busy: (_g: string) => 'กำลังย้อมเสื้อสายมูของคุณครับ…', big: (c: string, g: string) => `${c} · สีเสริม${g}ของคุณวันนี้`, avoid: (c: string) => `เลี่ยง: ${c}`,
-  cta: (n: number | null) => `โพสต์ลุคของคุณ (+${n ?? ''}${n == null ? '' : ' '}ริง)`, change: 'เปลี่ยนเป้าหมาย', bonusL: 'โบนัสริง', lands: 'ได้เมื่อโพสต์ครับ',
+  cta: (n: number | null) => `โพสต์ลุคของคุณ (+${n ?? ''}${n == null ? '' : ' '}ริง)`, done: 'โพสต์ลุคแล้ว ✓', bonusL: 'โบนัสริง', lands: 'ได้เมื่อโพสต์ครับ',
   goals: { money: ['การเงิน', '💰'], love: ['ความรัก', '💗'], work: ['การงาน', '💼'], luck: ['โชคลาภ', '🍀'], charm: ['เสน่ห์', '✨'] } as Record<Goal, string[]>,
   fort: { money: () => 'เงินทองไหลเข้าหาคุณวันนี้ครับ', love: () => 'คนรอบตัวใจดีกับคุณวันนี้ครับ', work: () => 'งานของคุณเด่นวันนี้ครับ',
     luck: () => 'โชคมาหาคุณวันนี้ครับ', charm: () => 'ใครเห็นก็อยากคุยกับคุณวันนี้ครับ' } as Record<Goal, (c: string) => string>,
@@ -33,23 +35,29 @@ const TH = {
 export const lwTx = (lang: string) => (lang === 'th' ? TH : EN);
 const KEY = 'kr8_luck_goal';
 const readGoal = (day: string): Goal | null => { try { const [d, g] = (localStorage.getItem(KEY) || '').split('|'); return d === day && (GOALS as readonly string[]).includes(g) ? (g as Goal) : null; } catch { return null; } };
-const saveGoal = (day: string, g: Goal | null) => { try { if (g) localStorage.setItem(KEY, `${day}|${g}`); else localStorage.removeItem(KEY); } catch { /* private mode */ } };
+const saveGoal = (day: string, g: Goal) => { try { localStorage.setItem(KEY, `${day}|${g}`); } catch { /* private mode */ } };
+/** today's goal: this phone's pick, else the one the server holds, else (draw exists but goal unknown, e.g. another device) the Luck goal. Null = not picked yet. */
+export const todayGoal = (day: string, flipped: boolean, serverGoal?: string | null): Goal | null => lockedGoal(readGoal(day), serverGoal, flipped);
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
 
 export interface LuckWardrobeProps {
   lang: string; day: string;
   hold?: boolean;   // the composer is open: the parrots' speech bubbles hide behind it
-  boost: number | null; golden: boolean; status: string | null; collected: boolean;   // the existing seal logic from V7Soi
+  boost: number | null; golden: boolean; status: string | null; collected: boolean; flipped: boolean; serverGoal?: string | null;   // the existing seal logic from V7Soi
   onPick: (g: Goal) => void; onPost: (colourEn: string, colourTh: string) => void;
 }
 
 export function LuckWardrobe(p: LuckWardrobeProps) {
   const th = p.lang === 'th'; const tx = lwTx(p.lang); const day = p.day;
-  const [goal, setGoal] = useState<Goal | null>(() => readGoal(day));
-  const [phase, setPhase] = useState<'idle' | 'busy' | 'done'>(() => (readGoal(day) ? 'done' : 'idle'));
-  const [ready, setReady] = useState(() => !!readGoal(day));
-  const [warm, setWarm] = useState(() => !!readGoal(day));   // chips wait (max 4 s) until the parrots' strips are loaded
-  useEffect(() => { if (ready) return; let on = true; void preloadLuck(import.meta.env.BASE_URL || '/').then(() => { if (on) setReady(true); }); return () => { on = false; }; }, [ready]);
+  const g0 = todayGoal(day, p.flipped, p.serverGoal);
+  const [goal, setGoal] = useState<Goal | null>(g0);
+  const [phase, setPhase] = useState<'idle' | 'busy' | 'done'>(() => (g0 ? 'done' : 'idle'));
+  const [ready, setReady] = useState(() => !!g0);
+  const [warm, setWarm] = useState(() => !!g0);   // chips wait (max 4 s) until the parrots' strips are loaded
+  // the parrots' strips are always preloaded, also when the card opens already dyed (8 Dec: that case skipped the preload and the parrots never showed)
+  useEffect(() => { let on = true; void preloadLuck(import.meta.env.BASE_URL || '/').then(() => { if (on) setReady(true); }); return () => { on = false; }; }, []);
+  // the server says today's draw exists (another device, cleared storage): lock the card to it, never offer the chips again
+  useEffect(() => { if (goal || !(p.flipped || p.serverGoal)) return; const g = todayGoal(day, p.flipped, p.serverGoal); if (g) { setGoal(g); setPhase('done'); eng.current?.setDyed(infoFor(g)); } }, [p.flipped, p.serverGoal]);   // eslint-disable-line react-hooks/exhaustive-deps
   const stageEl = useRef<HTMLDivElement>(null); const sealEl = useRef<HTMLDivElement>(null); const eng = useRef<LuckStage | null>(null);
   const goalRef = useRef(goal); goalRef.current = goal;
   const infoFor = (g: Goal) => { const c = goalColour(day, g); const nm = th ? c.th : c.en;
@@ -66,10 +74,9 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
   }, [th, day]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (g: Goal) => {
-    if (phase !== 'idle' || !ready || !warm || !eng.current) return;
+    if (phase !== 'idle' || goal || p.flipped || !ready || !warm || !eng.current) return;   // once per day
     setGoal(g); setPhase('busy'); saveGoal(day, g); p.onPick(g); eng.current.reveal(infoFor(g));
   };
-  const change = () => { eng.current?.reset(); setGoal(null); setPhase('idle'); saveGoal(day, null); setWarm(false); window.setTimeout(() => { void eng.current?.warm(GOALS.map((g) => goalColour(day, g).hex)).then(() => setWarm(true)); }, 700); };
   const boostN = (() => { try { if (p.boost != null) { localStorage.setItem('kr8_luck_boost', `${day}|${p.boost}`); return p.boost; } const [d, n] = (localStorage.getItem('kr8_luck_boost') || '').split('|'); return d === day && Number(n) > 0 ? Number(n) : null; } catch { return p.boost; } })();
   const c = goal ? goalColour(day, goal) : null; const av = avoidColour(day);
   const cn = c ? (th ? c.th : c.en) : ''; const gl = goal ? tx.goals[goal][0] : '';
@@ -87,7 +94,7 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
       <div className="lw-bot">
         <div className="lw-chips">
           <div className="lw-chiprow">{GOALS.map((g) => (
-            <button key={g} type="button" className={`lw-chip${goal === g ? ' on' : ''}`} data-goal={g} disabled={phase !== 'idle' || !ready || !warm} onClick={() => pick(g)}>{tx.goals[g][0]} <span aria-hidden="true">{tx.goals[g][1]}</span></button>))}</div>
+            <button key={g} type="button" className={`lw-chip${goal === g ? ' on' : ''}`} data-goal={g} disabled={phase !== 'idle' || !!goal || !ready || !warm} onClick={() => pick(g)}>{tx.goals[g][0]} <span aria-hidden="true">{tx.goals[g][1]}</span></button>))}</div>
           <p className="lw-hint">{tx.hint}<br /><b>{tx.bonus}</b></p>
         </div>
         <div className="lw-busy" aria-live="polite"><p>{tx.busy(gl)}</p><i className="lw-shim" /></div>
@@ -95,8 +102,9 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
           {goal && c ? <p className="lw-fort">{tx.fort[goal]('')}</p> : null}
           <p className="lw-av"><i style={{ background: av.hex }} />{tx.avoid(th ? av.th : av.en)}</p>
           {p.status ? <p className="lw-sl">{tx.bonusL}: {ringsNode(p.status)}{p.collected ? '' : <> · {tx.lands}</>}</p> : null}
-          <button type="button" className="lw-cta" id="luckPost" onClick={() => p.onPost(c?.en || '', c?.th || '')}>{tx.cta(boostN)}</button>
-          <button type="button" className="lw-chg" id="luckChange" onClick={change}>{tx.change}</button>
+          {p.collected
+            ? <p className="lw-posted" id="luckPosted">{tx.done}</p>
+            : <button type="button" className="lw-cta" id="luckPost" onClick={() => p.onPost(c?.en || '', c?.th || '')}>{tx.cta(boostN)}</button>}
         </div>
       </div>
     </section>

@@ -38,7 +38,8 @@ export const soiMissingReset = () => missing.clear();
 export interface SoiAuthor { id: string; name: string; photo: string | null; visitor: boolean; me: boolean }
 export interface LuckDay { day: string; colour: string; colour_hex: string; flipped: boolean; boost: number | null; golden: boolean; paid: boolean }
 export interface LuckToday { on: boolean; visitor?: boolean; day: string; colour: string; colour_hex: string; colour_th: string; prompt_th: string; prompt_en: string;
-  fortune_th: string; fortune_en: string; flipped: boolean; boost: number | null; golden: boolean; posted: boolean; paid: boolean; week: LuckDay[] }
+  fortune_th: string; fortune_en: string; flipped: boolean; boost: number | null; golden: boolean; posted: boolean; paid: boolean; week: LuckDay[];
+  /** the goal picked today (m-luck-goal migration; absent on a server without it) */ goal?: string | null }
 export interface LuckFlip { day: string; boost: number; golden: boolean; colour: string; colour_hex: string; fortune_th: string; fortune_en: string; already: boolean; posted: boolean; paid: boolean }
 export interface SoiItem { id: string; kind: string; author: SoiAuthor; body: string; photo: string | null; created_at: string; day: string; colour?: string; hearts: number; liked: boolean; replies: number; top?: boolean }
 export interface SoiQ { id: string; author: SoiAuthor; body: string; details: string | null; created_at: string; status: 'approved' | 'pending'; answers: number; backs: number; backed: boolean;
@@ -57,6 +58,8 @@ export interface VisitorMe { signed_in: boolean; member: boolean; visitor: boole
 export const v3Rules = () => read<Record<string, unknown>>('kr8_rv_rules');
 export const luckToday = () => read<LuckToday>('kr8_luck_today');
 export const luckFlip = () => call<LuckFlip>('kr8_luck_flip');
+/** best effort: tell the server which goal was picked today (first pick wins; a server without kr8_luck_set_goal just ignores it) */
+export const luckGoal = (g: string) => call<unknown>('kr8_luck_set_goal', { p_goal: g }).catch(() => null);
 export const soiFeed = (before?: string | null) => read<{ items: SoiItem[]; next: string | null }>('kr8_soi_feed', { p_before: before || null, p_limit: 30 });
 export const soiPost = (body: string, photo?: string | null) => call<{ id: string; status: string; day: string; luck_paid: number; first_today: boolean }>('kr8_soi_post', { p_body: body, p_photo: photo || null });
 export const soiAsk = (body: string) => call<{ id: string; status: 'approved' | 'pending'; left_today: number }>('kr8_soi_ask', { p_body: body, p_details: null });

@@ -1029,6 +1029,7 @@ html.rv7 .lw { position: relative; border-radius: 24px; overflow: hidden; color:
 .lw-cta { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 48px; border-radius: 999px; background: #ff4fa3; display: flex; align-items: center; justify-content: center; font: 800 15.5px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; margin-top: 10px; }
 .lw-cta:active { opacity: .85; }
 .lw-chg { all: unset; cursor: pointer; display: inline-block; margin-top: 12px; padding: 6px 10px; font: 700 13px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; color: rgba(255, 255, 255, .66); }
+.lw-posted { margin: 4px 0 0; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .86); font: 800 15px/1 Inter, 'Noto Sans Thai', system-ui, sans-serif; }
 @media (prefers-reduced-motion: reduce) { .lw-shim::after { animation: none; width: 100%; } .lw-bot > div, .lw-hs h3, .lw-seal { transition-duration: .25s !important; } }
 /* composer: today's prompt + two clear photo buttons (no fake viewfinder) */
 .soi-lwprompt { border-radius: 14px; background: rgba(255, 255, 255, .07); padding: 10px 12px; margin: 0 0 10px; }

@@ -88,3 +88,16 @@ export async function winStory(o: { title: string; sub: string; amount: string; 
     return await new Promise<Blob | null>((res) => c.toBlob((b) => res(b), 'image/png'));
   } catch { return null; }
 }
+
+/**
+ * Once-a-day rule (founder 8 Dec): the goal is picked ONE time per Bangkok day. Today's goal is this phone's pick, else the one the server holds,
+ * else, when the server already has today's draw but no goal (another device / cleared storage / server without m330), the Luck goal.
+ * null = nothing picked yet today, so the five chips may show. Once non-null the card is locked: no chips, no change, no second dye.
+ */
+export const GOAL_KEYS = ['money', 'love', 'work', 'luck', 'charm'] as const;
+export function lockedGoal(local: string | null | undefined, server: string | null | undefined, flipped: boolean): (typeof GOAL_KEYS)[number] | null {
+  const ok = (g: string | null | undefined) => (GOAL_KEYS as readonly string[]).includes(g || '');
+  if (ok(local)) return local as (typeof GOAL_KEYS)[number];
+  if (ok(server)) return server as (typeof GOAL_KEYS)[number];
+  return flipped ? 'luck' : null;
+}
