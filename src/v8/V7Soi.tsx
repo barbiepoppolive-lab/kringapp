@@ -259,9 +259,9 @@ export function V7Soi(p: SoiProps) {
       <div className="soi-pad">
         {/* 8 Dec lucky card: shirt + parrots + goal chips; renders nothing while the luck switch is off (luckToday → null) or for visitors */}
         {luck ? (
-          <LuckWardrobe lang={p.lang} day={day} boost={boost} hold={!!sheet} golden={!!luck.golden} collected={posted || !!luck.paid}
+          <LuckWardrobe lang={p.lang} day={day} boost={boost} hold={!!sheet} golden={!!luck.golden} collected={posted || !!luck.paid} flipped={flipped} serverGoal={luck.goal}
             status={flipped && boost != null ? (posted || luck.paid ? t('collectedN', boost) : t('waiting', boost)) : null}
-            onPick={() => flip(true)}
+            onPick={(g) => { flip(true); void A.luckGoal(g); }}
             onPost={(en, thn) => { const w = th ? thn.replace(/^สี/, '') : en.toLowerCase(); setLwCol(w); openComposer('post'); }} />
         ) : null}
         {/* round 7 (founder): share as a 9:16 story, the next-card countdown, and a small "more luck" area under the card */}
