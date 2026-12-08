@@ -9,7 +9,7 @@ import type { Rv7Key } from './rv7Strings';
 export const RV7_ZH: Record<Rv7Key, string> = {
   soi: '巷子', luck: '好运', thread: '动态', questions: '提问',
   todaysCard: '今日卡牌', tapFlip: '点一下翻开', luckyColour: '幸运色', postCollect: '发帖领取', collected: '已领取 ✓', rings: 'RING',
-  weekLuck: '你这周的运气', inRow: '连续 {0} 天', inRow1: '1 天',
+  weekLuck: '你这周的运气', weekShort: '本周运气', inRow: '连续 {0} 天', inRow1: '1 天',
   showColour: '晒一个今天的{0}色瞬间', waiting: '+{0} 待领取', collectedN: '已领取 +{0} ✓',
   whatColour: '你今天的{0}色是什么？', post: '发布', ask: '提问', askAnything: '关于泰国，想问什么都行…',
   caughtUp: '都看完啦 · 明天有新动态', caughtUp2: '都看完啦',
@@ -80,7 +80,7 @@ export const RV7_ZH: Record<Rv7Key, string> = {
 export const RV7_HI: Record<Rv7Key, string> = {
   soi: 'सोई', luck: 'लक', thread: 'थ्रेड', questions: 'सवाल',
   todaysCard: 'आज का कार्ड', tapFlip: 'पलटने के लिए टैप करें', luckyColour: 'लकी रंग', postCollect: 'पोस्ट करें, पाएँ', collected: 'मिल गया ✓', rings: 'RINGS',
-  weekLuck: 'आपका इस हफ़्ते का लक', inRow: 'लगातार {0} दिन', inRow1: '1 दिन',
+  weekLuck: 'आपका इस हफ़्ते का लक', weekShort: 'इस हफ़्ते का लक', inRow: 'लगातार {0} दिन', inRow1: '1 दिन',
   showColour: 'अपने दिन की कोई {0} चीज़ दिखाएँ', waiting: '+{0} आपका इंतज़ार कर रहे', collectedN: '+{0} मिल गए ✓',
   whatColour: 'आज आपके दिन में {0} क्या है?', post: 'पोस्ट', ask: 'पूछें', askAnything: 'थाईलैंड के बारे में कुछ भी पूछें…',
   caughtUp: 'सब देख लिया · कल नया थ्रेड', caughtUp2: 'सब देख लिया',
@@ -151,7 +151,7 @@ export const RV7_HI: Record<Rv7Key, string> = {
 export const RV7_JA: Record<Rv7Key, string> = {
   soi: 'ソイ', luck: '運勢', thread: 'スレッド', questions: '質問',
   todaysCard: '今日のカード', tapFlip: 'タップでめくる', luckyColour: 'ラッキーカラー', postCollect: '投稿で受け取る', collected: '受け取り済み ✓', rings: 'RING',
-  weekLuck: '今週の運勢', inRow: '{0}日連続', inRow1: '1日',
+  weekLuck: '今週の運勢', weekShort: '今週の運勢', inRow: '{0}日連続', inRow1: '1日',
   showColour: '今日の「{0}」を見せて', waiting: '+{0} 受け取り待ち', collectedN: '+{0} 受け取り済み ✓',
   whatColour: '今日のあなたの「{0}」は？', post: '投稿', ask: '質問', askAnything: 'タイのこと、なんでも聞いてね…',
   caughtUp: 'ぜんぶ見たよ · 明日また新しいスレッド', caughtUp2: 'ぜんぶ見たよ',
@@ -222,7 +222,7 @@ export const RV7_JA: Record<Rv7Key, string> = {
 export const RV7_KO: Record<Rv7Key, string> = {
   soi: '소이', luck: '행운', thread: '스레드', questions: '질문',
   todaysCard: '오늘의 카드', tapFlip: '탭해서 뒤집기', luckyColour: '행운의 색', postCollect: '포스트하고 받기', collected: '받음 ✓', rings: 'RING',
-  weekLuck: '이번 주 나의 행운', inRow: '{0}일 연속', inRow1: '1일',
+  weekLuck: '이번 주 나의 행운', weekShort: '이번 주 행운', inRow: '{0}일 연속', inRow1: '1일',
   showColour: '오늘 하루의 {0} 순간을 보여 줘요', waiting: '+{0} 대기 중', collectedN: '+{0} 받음 ✓',
   whatColour: '오늘 당신의 {0}은 뭐예요?', post: '포스트', ask: '질문', askAnything: '태국에 대해 뭐든 물어보세요…',
   caughtUp: '다 봤어요 · 내일 새 스레드', caughtUp2: '다 봤어요',

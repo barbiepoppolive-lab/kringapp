@@ -1145,4 +1145,5 @@ html.rv7 .soi .soi-ic::before { content: ""; position: absolute; left: -2px; rig
 html.rv7 .soi .soi-lkmore { white-space: nowrap; flex: none; }
 html.rv7 .soi .soi-lkcd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 html.rv7 .soi .soi-tw .at-tr.at-ic { width: 44px; height: 44px; min-height: 44px; top: 0; right: 40px; color: rgba(255, 255, 255, .62); }
-@media (max-height: 700px) { html.rv7 .soi .soi-wkrow { padding-right: 84px; } html.rv7 .soi .soi-wkrow svg { position: absolute; right: 84px; } }
+@media (max-height: 700px) { html.rv7 .soi .soi-wkrow { padding-left: 44px; padding-right: 84px; } html.rv7 .soi .soi-wkrow svg { position: absolute; right: 84px; } }
+html.rv7 .soi .soi-lkshare { background: #5b6cff !important; background-image: none !important; }

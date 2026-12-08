@@ -2,7 +2,7 @@
 export const RV7_EN = {
   soi: 'Soi', luck: 'Luck', thread: 'Thread', questions: 'Questions',
   todaysCard: 'Today’s card', tapFlip: 'Tap to flip', luckyColour: 'Lucky colour', postCollect: 'Post to collect', collected: 'Collected ✓', rings: 'RINGS',
-  weekLuck: 'Your week of luck', inRow: '{0} days in a row', inRow1: '1 day', 
+  weekLuck: 'Your week of luck', weekShort: 'This week’s luck', inRow: '{0} days in a row', inRow1: '1 day', 
   showColour: 'Show something {0} from your day', waiting: '+{0} waiting', collectedN: '+{0} collected ✓',
   whatColour: 'What’s {0} in your day?', post: 'Post', ask: 'Ask', askAnything: 'Ask anything about Bangkok…',
   caughtUp: 'You’re all caught up · new thread tomorrow', caughtUp2: 'You’re all caught up',
@@ -82,7 +82,7 @@ export { RV7_ZH, RV7_HI, RV7_JA, RV7_KO };
 export const RV7_TH: Record<Rv7Key, string> = {
   soi: 'ซอย', luck: 'ดวง', thread: 'เธรด', questions: 'คำถาม',
   todaysCard: 'การ์ดวันนี้', tapFlip: 'แตะเปิดเลย', luckyColour: 'สีมงคล', postCollect: 'โพสต์รับริง', collected: 'รับแล้ว ✓', rings: 'ริง',
-  weekLuck: 'ดวงสัปดาห์นี้ของคุณ', inRow: 'ติดกัน {0} วัน', inRow1: '1 วัน', 
+  weekLuck: 'ดวงสัปดาห์นี้ของคุณ', weekShort: 'ดวงสัปดาห์นี้', inRow: 'ติดกัน {0} วัน', inRow1: '1 วัน', 
   showColour: 'วันนี้มีอะไรสี{0} โชว์หน่อย', waiting: '+{0} รออยู่', collectedN: 'รับ +{0} แล้ว ✓',
   whatColour: 'วันนี้มีอะไรสี{0}บ้าง?', post: 'โพสต์', ask: 'ถาม', askAnything: 'ถามอะไรก็ได้เกี่ยวกับกรุงเทพฯ…',
   caughtUp: 'ดูครบแล้ว · เธรดใหม่พรุ่งนี้', caughtUp2: 'ดูครบแล้ว',

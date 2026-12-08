@@ -39,6 +39,8 @@ export interface SoiProps {
   open?: 'luck' | 'thread' | 'qs' | null;
   /** round 7: the member's own share link for the lucky card story (kringapp.com + their ref) */
   luckLink?: () => string;
+  /** false while another bottom tab is open (the Back layer below only counts while Soi is on screen) */
+  active?: boolean;
 }
 
 const BG: Record<string, string> = { luck: bgLuck, thread: bgThread, qs: bgQs };
@@ -110,6 +112,10 @@ export function V7Soi(p: SoiProps) {
   const [flipping, setFlipping] = useState(false);
   const [lwCol, setLwCol] = useState<string | null>(null);   // the colour the member picked on the lucky card (composer prompt)
   const [sheet, setSheet] = useState<null | 'post' | 'ask' | 'signin' | 'more'>(null);
+  // 8 Dec: Back from Thread / Questions goes to the first sub-tab (Luck) before Soi itself closes; one history step however many sub-tab taps
+  const [armed, setArmed] = useState(false);
+  useEffect(() => { setArmed(true); }, []);   // after the app's own Soi layer, so Back closes this one first
+  useBackLayer(armed && p.active !== false && sec !== ids[0], () => setSec(ids[0]));
   useBackLayer(!!sheet, () => setSheet(null));   // 8 Dec QA: Android Back closes the composer / sheets, never the app
   const [why, setWhy] = useState<'ask' | 'heart' | 'report' | 'read'>('ask');
   const [menu, setMenu] = useState<null | { kind: 'post' | 'q'; id: string; author: A.SoiAuthor; step: 'menu' | 'why' }>(null);
@@ -285,7 +291,7 @@ export function V7Soi(p: SoiProps) {
         <div className={`soi-week${weekOpen ? ' open' : ''}`}>
           {/* 8 Dec: the whole week block is ONE collapsible glass row (closed by default, remembered per phone) */}
           <button type="button" className="soi-wkrow" id="soiWeekToggle" aria-expanded={weekOpen} aria-controls="soiWeekBody" onClick={() => setWeekOpen(!weekOpen)}>
-            <b>{t('weekLuck')}</b>
+            <b>{t('weekShort')}</b>
             <span className="soi-mini" aria-hidden="true">{wk.map((w) => <i key={w.day} className={`${w.flipped ? 'done' : ''}${w.day === day && !w.flipped ? ' now' : ''}`} />)}</span>
             {run > 0 ? <span className="soi-wkrun">{run === 1 ? t('inRow1') : t('inRow', run)}</span> : null}
             <svg className={weekOpen ? 'up' : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>

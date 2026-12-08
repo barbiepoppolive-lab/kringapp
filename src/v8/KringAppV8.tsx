@@ -3607,6 +3607,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }).catch(() => undefined);
   };
   // 4 Dec (member report "Back closes the app"): screens on top of a tab are Back layers; Android Back (app) and browser Back close them first
+  // 8 Dec: Back from Soi goes to Reels before it leaves the app (V7Soi adds its own layer for Thread / Questions -> Luck)
+  useBackLayer(!!rv7 && tab === 'feed' && feedMode === 'soi', () => setFeedMode('reels'));
   useBackLayer(!!goPlayer, () => setGoPlayer(null));
   useBackLayer(!!rrOpen, () => setRrOpen(null));
   useBackLayer(!!kxMathFor, () => setKxMathFor(null));
@@ -5633,7 +5635,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onPerson={(p) => (p.official ? setSheet('official') : void openProfile(p.id))} />
           )}
           {rv7 && feedMode === 'soi' ? (
-            <V7Soi key={`soi-${soiOpen.n}`} lang={lang} uid={v5Uid || null} who={live && signedIn && v5Card ? 'member' : live && v5Uid ? 'visitor' : 'out'} verified={!unvRef.current}
+            <V7Soi key={`soi-${soiOpen.n}`} active={tab === 'feed'} lang={lang} uid={v5Uid || null} who={live && signedIn && v5Card ? 'member' : live && v5Uid ? 'visitor' : 'out'} verified={!unvRef.current}
               myName={v5Card?.first_name || user.name || ''} myPhoto={meProfile?.photo || v5Card?.photo || null} toast={showToast} open={soiOpen.s}
               onJoin={() => requireSignInForAction(() => undefined)} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }}
               onComments={(id) => openComments(id)} onQuestion={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }}
