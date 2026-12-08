@@ -1258,3 +1258,12 @@ html.rv7 .rb7-one-sub.pt7-rule { margin: 8px 6px 8px; font-size: 13.5px; font-we
 /* 8 Dec one-build: the floating board button is small and perches on the tab bar, so it never covers Collect / Go / content */
 html.rv7 .kr7-ring:not(.top) { width: 40px !important; height: 30px !important; right: 8px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 6px) !important; }
 html.rv7 .kr7-ring:not(.top) .kr7-float, html.rv7 .kr7-ring:not(.top) .kr7-float svg { width: 38px; height: 26px; }
+/* 8 Dec: every counted friend gets a pink tick; pending = grey + ⏳ and tappable (nudge sheet) */
+html.rv7 button.pt7-d { border: 0; padding: 0; cursor: pointer; }
+html.rv7 .pt7-d u.on { background: #e25aa8; color: #fff; }
+html.rv7 .pt7-d u.wait { background: #1b1c2a; font-size: 9px; }
+html.rv7 .pt7-sheet { text-align: center; padding-top: 22px; }
+html.rv7 .pt7-sface { display: block; width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; background: #3a3b4a center/cover; filter: grayscale(.6); }
+html.rv7 .pt7-sheet h3 { margin: 0 0 6px; }
+html.rv7 .pt7-sheet p { margin: 0 0 14px; opacity: .85; line-height: 1.4; }
+html.rv7 .pt7-nudge { width: 100%; }
