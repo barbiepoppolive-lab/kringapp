@@ -1161,3 +1161,13 @@ html.rv7 .pt7 { display: flex; align-items: center; justify-content: space-betwe
 html.rv7 .pt7-dots { margin: 0; flex: 1; min-width: 0; padding-bottom: 0; }
 html.rv7 .pt7-btn { padding: 11px 18px; }
 html.rv7 .rb7-one-sub.pt7-rule { margin: 8px 6px 8px; font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.3; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+
+/* 8 Dec: every counted friend gets a pink tick; pending = grey + ⏳ and tappable (nudge sheet) */
+html.rv7 button.pt7-d { border: 0; padding: 0; cursor: pointer; }
+html.rv7 .pt7-d u.on { background: #e25aa8; color: #fff; }
+html.rv7 .pt7-d u.wait { background: #1b1c2a; font-size: 9px; }
+html.rv7 .pt7-sheet { text-align: center; padding-top: 22px; }
+html.rv7 .pt7-sface { display: block; width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; background: #3a3b4a center/cover; filter: grayscale(.6); }
+html.rv7 .pt7-sheet h3 { margin: 0 0 6px; }
+html.rv7 .pt7-sheet p { margin: 0 0 14px; opacity: .85; line-height: 1.4; }
+html.rv7 .pt7-nudge { width: 100%; }
