@@ -20,15 +20,29 @@ const base = () => ((import.meta as unknown as { env?: Record<string, string> })
 
 /* ───────────────────────────── art ───────────────────────────── */
 type Pose = 'tilt' | 'talk' | 'point' | 'land' | 'up' | 'down';
-/** natural sizes of the art (px). Kaew = all green, no ring; Mango = red neck ring. Poses are shown at SC; the fly strips at FLY_H tall. */
-const POSE_DIM: Record<Who, Record<Pose, [number, number]>> = {
-  kaew: { tilt: [213, 240], talk: [200, 240], point: [400, 212], land: [263, 240], up: [244, 240], down: [328, 240] },
-  mango: { tilt: [241, 240], talk: [200, 240], point: [400, 227], land: [288, 240], up: [286, 240], down: [325, 240] },
+/**
+ * The art, with the point where its FEET touch (ax, ay = native pixels inside that picture) and a scale `s` (x SC) that keeps the bird's head the same size in every pose.
+ * Every picture is placed so its feet anchor sits exactly on the bird's anchor (the bottom centre of its box): swapping poses never moves the feet.
+ * Kaew = all green, no ring; Mango = red neck ring.
+ */
+type PA = { w: number; h: number; ax: number; ay: number; s: number };
+const POSE_ART: Record<Who, Record<Pose, PA>> = {
+  kaew: {
+    tilt: { w: 213, h: 240, ax: 146, ay: 181, s: 1 }, talk: { w: 200, h: 240, ax: 144, ay: 183, s: 1 }, point: { w: 400, h: 212, ax: 284, ay: 187, s: 0.77 },
+    land: { w: 263, h: 240, ax: 184, ay: 174, s: 1.15 }, up: { w: 244, h: 240, ax: 114, ay: 218, s: 1.08 }, down: { w: 328, h: 240, ax: 200, ay: 135, s: 0.9 },
+  },
+  mango: {
+    tilt: { w: 241, h: 240, ax: 182, ay: 172, s: 1 }, talk: { w: 200, h: 240, ax: 128, ay: 189, s: 1 }, point: { w: 400, h: 227, ax: 275, ay: 219, s: 0.77 },
+    land: { w: 288, h: 240, ax: 201, ay: 154, s: 1.15 }, up: { w: 286, h: 240, ax: 150, ay: 237, s: 1.08 }, down: { w: 325, h: 240, ax: 122, ay: 105, s: 0.9 },
+  },
 };
-const FLY: Record<Who, { n: number; w: number; h: number }> = { kaew: { n: 12, w: 184, h: 200 }, mango: { n: 13, w: 195, h: 200 } };
-const SC = 0.27, FLY_H = 80, FLY_FPS = 24;
-const BW = 140, BH = 92;   // the box a bird stands in (feet at the bottom centre)
+/** the fly cycle strips (n frames of w x h), the feet anchor inside a frame, shown at FS so the head matches the perched bird */
+const FLY: Record<Who, { n: number; w: number; h: number; ax: number; ay: number }> = { kaew: { n: 12, w: 184, h: 200, ax: 96, ay: 166 }, mango: { n: 13, w: 195, h: 200, ax: 96, ay: 158 } };
+const SC = 0.27, FS = 0.6, FLY_FPS = 24;
+const BW = 140, BH = 92;   // the box a bird stands in (the feet anchor is its bottom centre)
 const BIRD_H = 65;         // a standing bird is about this tall
+const CONTACT = 2.3;       // the wire is 4.6 thick: the feet rest on its top edge, this far above its centre line
+const CROUCH = 120;        // ms of crouch before a take-off
 const NAME_COLOR: Record<Who, string> = { kaew: '#6f8cff', mango: '#ff6be1' };
 const bird = (who: Who, f: string) => `${base()}media/parrots/${who}_${f}.webp`;
 const asset = (p: string) => `${base()}media/parrots/${p}`;
@@ -36,7 +50,7 @@ let preloaded = false;
 export function preloadParrots(): void {
   if (preloaded || typeof Image === 'undefined') return;
   preloaded = true;
-  for (const w of ['kaew', 'mango'] as Who[]) for (const f of ['fly_cycle', 'tilt', 'talk', 'point', 'land', 'down']) { const i = new Image(); i.decoding = 'async'; i.src = bird(w, f); }
+  for (const w of ['kaew', 'mango'] as Who[]) for (const f of ['fly_cycle', 'tilt', 'talk', 'point', 'land', 'up', 'down']) { const i = new Image(); i.decoding = 'async'; i.src = bird(w, f); }
   for (const m of ['think', 'feet', 'phone', 'taxi', 'pigeon']) { const i = new Image(); i.decoding = 'async'; i.src = asset(`memes/${m}.webp`); }
   for (const w of WINNERS) { const i = new Image(); i.decoding = 'async'; i.src = asset(w.photo); }
 }
@@ -54,7 +68,7 @@ export function useReducedMotion(): boolean {
 }
 
 type Pt = { x: number; y: number };
-type Act = 'none' | 'bob' | 'hop' | 'nod' | 'bounce';
+type Act = 'none' | 'bob' | 'chat' | 'nod' | 'bounce';
 /** a point on the flight curve (quadratic bezier, eased) */
 const curve = (a: Pt, c: Pt, b: Pt, t: number): Pt => { const u = 1 - t; return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }; };
 /** the control point of a flight that never crosses an obstacle (the lit element, Skip): the plain arc if it is clear, else the shortest clear detour found on a grid */
@@ -105,28 +119,41 @@ function pickWireY(vw: number, hole: Rect | null): number {
   }
   return WIRE_MIN;
 }   // below the top tab row (Reels / Ask BKK / Soi), the sub-tabs under it (Thread / Questions) and Skip: perched birds (65 tall) never cover a label
-/** height of the main line at x (a quadratic curve, level ends, sagging in the middle) */
-export const wireAt = (x: number, vw: number): number => { const t = Math.max(0, Math.min(1, x / Math.max(1, vw))); return WIRE_Y * (1 - t) * (1 - t) + 2 * t * (1 - t) * (WIRE_Y + 2 * WIRE_SAG) + t * t * WIRE_Y; };
-const perchOf = (who: Who, vw: number): Pt => { const x = Math.round(vw * (who === 'kaew' ? 0.42 : 0.7)); return { x, y: Math.round(wireAt(x, vw)) + 1 }; };
+/** the width of the screen the line is drawn for (set by the stage) */
+let WIRE_VW = 390;
+/** the line is the curve M-12 0 Q vw/2 2*SAG vw+12 0 moved down by WIRE_Y: x is linear in t, so the height at x is exact */
+const wt = (x: number, vw: number) => Math.max(0, Math.min(1, (x + 12) / (Math.max(1, vw) + 24)));
+/** height of the line's centre at x */
+export const wireAt = (x: number, vw: number): number => { const t = wt(x, vw); return WIRE_Y + 4 * WIRE_SAG * t * (1 - t); };
+/** slope (dy/dx) of the line at x */
+export const wireSlope = (x: number, vw: number): number => { const t = wt(x, vw); return (4 * WIRE_SAG * (1 - 2 * t)) / (Math.max(1, vw) + 24); };
+/** where a bird at x on the line puts its feet: on the top edge of the line */
+export const wireFeet = (x: number, vw: number): number => wireAt(x, vw) - CONTACT;
+const perchOf = (who: Who, vw: number): Pt => { const x = Math.round(vw * (who === 'kaew' ? 0.42 : 0.7)); return { x, y: wireFeet(x, vw) }; };
 
 /* ───────────────────────────── one parrot ───────────────────────────── */
-export interface BirdH { move: (m: Move) => void; shuffle: (dx: number) => void; tilt: (deg?: number) => void; jolt: () => void; preen: () => void; perched: () => boolean; offset: () => number }
+export interface BirdH { move: (m: Move) => void; shuffle: (dx: number) => void; tilt: (deg?: number) => void; jolt: () => void; preen: () => void; perched: () => boolean; offset: () => number; dip: (kf: Keyframe[], ms: number) => void }
 interface BirdP {
   who: Who; at: Pt | null; face: 1 | -1; pose: Pose; act: Act; from: Pt; delay?: number; reduced: boolean; epoch: string; id: string; quick?: boolean; avoid?: () => { x: number; y: number; w: number; h: number }[];
   onLanded?: (epoch: string) => void; onTake?: () => void; onTouch?: () => void; perch: boolean;
 }
 /**
- * `at` = where its feet go (null = stay where it is). When `at` changes the bird FLIES there (fly strip, curved path, ~1 s, moved with transforms), lands
- * (land pose 250 ms), then holds `pose` with `act`. Reduced motion: no flight, it just stands there.
+ * `at` = where its feet go (null = stay where it is). When `at` changes the bird crouches (the line dips and springs), FLIES there (fly strip facing the way it
+ * travels, curved path, ~1 s, moved with transforms), arrives with wings spread (land pose, feet first), settles (squash, the line dips) and then holds `pose` with `act`.
+ * Every picture is placed by its feet anchor, so the feet are on `at` in every pose. On the line the bird leans with the line's slope and dips with it.
+ * Reduced motion: no flight, it just stands there.
  */
 const Bird = forwardRef<BirdH, BirdP>(function Bird(p, hRef) {
   const ref = useRef<HTMLDivElement>(null);
   const shRef = useRef<HTMLDivElement>(null);
+  const rtRef = useRef<HTMLDivElement>(null);
   const biRef = useRef<HTMLDivElement>(null);
   const pos = useRef<Pt | null>(null);
   const tgt = useRef<Pt | null>(null);
   const anim = useRef<Animation | null>(null);
+  const dipA = useRef<Animation | null>(null);
   const timers = useRef<number[]>([]);
+  const ovT = useRef(0);   // the timer that ends a temporary pose: never cancelled by a new flight (a pose must never get stuck)
   const sx = useRef(0);
   const [mode, setMode] = useState<'fly' | 'land' | 'pose'>('pose');
   const [ovr, setOvr] = useState<Pose | null>(null);
@@ -134,99 +161,152 @@ const Bird = forwardRef<BirdH, BirdP>(function Bird(p, hRef) {
   const cb = useRef(p); cb.current = p;
   const lastEpoch = useRef('');
   const modeRef = useRef(mode); modeRef.current = mode;
-  const place = (el: HTMLElement, t: Pt) => { el.style.transform = `translate3d(${Math.round(t.x - BW / 2)}px, ${Math.round(t.y - BH)}px, 0)`; };
-  const ax = p.at ? Math.round(p.at.x) : null, ay = p.at ? Math.round(p.at.y) : null;
+  const place = (el: HTMLElement, t: Pt) => { el.style.transform = `translate3d(${(t.x - BW / 2).toFixed(2)}px, ${(t.y - BH).toFixed(2)}px, 0)`; };
+  /** a few px move (the line itself was re-hung): ease with the same curve and time as the line so the feet never leave it */
+  const placeSoft = (el: HTMLElement, t: Pt) => {
+    el.style.transition = 'transform .45s ease'; place(el, t);
+    timers.current.push(window.setTimeout(() => { el.style.transition = ''; }, 480));
+  };
+  const ax = p.at ? p.at.x : null, ay = p.at ? p.at.y : null;
+  /** y of the line under the feet when the bird has shuffled sideways by dx */
+  const lineDy = (dx: number) => { const t = tgt.current; return t ? wireAt(t.x + dx, WIRE_VW) - wireAt(t.x, WIRE_VW) : 0; };
+  /** lean with the line (only on the line) */
+  const lean = (on: boolean) => {
+    const el = rtRef.current, t = tgt.current; if (!el) return;
+    const deg = on && t ? (Math.atan(wireSlope(t.x + sx.current, WIRE_VW)) * 180) / Math.PI : 0;
+    el.style.transform = deg ? `rotate(${deg.toFixed(2)}deg)` : '';
+  };
+  const air = (ms: number) => { const el = ref.current; if (!el) return; el.dataset.air = '1'; timers.current.push(window.setTimeout(() => { el.dataset.air = '0'; }, ms)); };
   useImperativeHandle(hRef, () => ({
-    /** a punchline or a reaction: its own pose and motion (forward = the way the bird faces) */
+    /** a punchline or a reaction: its own pose and motion (forward = the way the bird faces); turns about the feet */
     move: (m: Move) => {
       const el = biRef.current; if (!el || typeof el.animate !== 'function') return;
       const A = (fr: Keyframe[], d: number, e = 'ease-in-out') => { el.animate(fr, { duration: d, easing: e }); };
-      const P = (po: Pose, ms: number) => { setOvr(po); timers.current.push(window.setTimeout(() => setOvr(null), ms)); };
+      const P = (po: Pose, ms: number) => { setOvr(po); window.clearTimeout(ovT.current); ovT.current = window.setTimeout(() => setOvr(null), ms); };
       const tf = (t: string): Keyframe => ({ transform: t });
       switch (m) {
         case 'deadpan': A([tf('none'), tf('rotate(-4deg) scale(1.1)'), tf('rotate(-4deg) scale(1.1)'), tf('none')], 1000); break;
-        case 'shrug': P('up', 700); A([tf('translateY(0)'), tf('translateY(-7px) scale(1.06)'), tf('translateY(1px)'), tf('translateY(-5px) scale(1.04)'), tf('translateY(0)')], 800); break;
+        case 'shrug': P('up', 700); air(800); A([tf('translateY(0)'), tf('translateY(-7px) scale(1.06)'), tf('translateY(0)'), tf('translateY(-5px) scale(1.04)'), tf('translateY(0)')], 800); break;
         case 'lean': P('point', 800); A([tf('translateX(0)'), tf('translateX(9px) rotate(5deg)'), tf('translateX(9px) rotate(5deg)'), tf('translateX(0)')], 900); break;
-        case 'hopfreeze': A([tf('translateY(0)'), tf('translateY(-18px)'), tf('translateY(0)'), tf('translateY(0) scale(.96)'), tf('translateY(0) scale(.96)')], 700, 'cubic-bezier(.3,.9,.4,1)'); P('land', 520); break;
+        case 'hopfreeze': air(700); A([tf('translateY(0)'), tf('translateY(-18px)'), tf('translateY(0)'), tf('translateY(0) scale(.96)'), tf('translateY(0) scale(.96)')], 700, 'cubic-bezier(.3,.9,.4,1)'); P('land', 520); break;
         case 'sulk': P('down', 900); A([tf('none'), tf('translateX(-8px) rotate(-9deg)'), tf('translateX(-8px) rotate(-9deg)'), tf('none')], 1000); break;
         case 'sideeye': A([tf('rotate(0)'), tf('rotate(15deg) scale(1.05)'), tf('rotate(15deg) scale(1.05)'), tf('rotate(0)')], 950); break;
         case 'point': P('point', 700); A([tf('none'), tf('translateX(7px)'), tf('translateX(7px)'), tf('none')], 800); break;
-        case 'bounce': A([tf('translateY(0)'), tf('translateY(-11px)'), tf('translateY(0)'), tf('translateY(-8px)'), tf('translateY(0)')], 560, 'ease-out'); break;
-        case 'cheer': P('up', 620); A([tf('translateY(0) rotate(0)'), tf('translateY(-10px) rotate(-4deg)'), tf('translateY(0) rotate(3deg)'), tf('translateY(-6px) rotate(-2deg)'), tf('none')], 640); break;
-        case 'hopback': A([tf('none'), tf('translate(-16px,-9px) rotate(-7deg)'), tf('translate(-14px,0)'), tf('translate(-14px,0)'), tf('none')], 900); break;
+        case 'bounce': air(560); A([tf('translateY(0)'), tf('translateY(-11px)'), tf('translateY(0)'), tf('translateY(-8px)'), tf('translateY(0)')], 560, 'ease-out'); break;
+        case 'cheer': P('up', 620); air(640); A([tf('translateY(0) rotate(0)'), tf('translateY(-10px) rotate(-4deg)'), tf('translateY(0) rotate(3deg)'), tf('translateY(-6px) rotate(-2deg)'), tf('none')], 640); break;
+        case 'hopback': air(900); A([tf('none'), tf('translate(-16px,-9px) rotate(-7deg)'), tf('translate(-14px,0)'), tf('translate(-14px,0)'), tf('none')], 900); break;
         case 'flap': P('land', 560); A([tf('rotate(0)'), tf('rotate(-6deg)'), tf('rotate(6deg)'), tf('rotate(-5deg)'), tf('rotate(0)')], 560, 'linear'); break;
         case 'snap': A([tf('rotate(0)'), tf('rotate(-17deg)'), tf('rotate(-17deg)'), tf('rotate(0)')], 600, 'cubic-bezier(.2,.9,.3,1)'); break;
-        case 'startle': P('up', 420); A([tf('translateY(0) scale(1)'), tf('translateY(-6px) scale(1.12)'), tf('translateY(0) scale(1)')], 420, 'ease-out'); break;
+        case 'startle': P('up', 420); air(420); A([tf('translateY(0) scale(1)'), tf('translateY(-6px) scale(1.12)'), tf('translateY(0) scale(1)')], 420, 'ease-out'); break;
       }
     },
+    /** a sideways step along the line: the feet follow its curve and the bird leans to its slope */
     shuffle: (dx: number) => {
       const el = shRef.current; if (!el || typeof el.animate !== 'function') return;
       const a = sx.current, b = sx.current + dx; sx.current = b;
-      el.animate([{ transform: `translate3d(${a}px,0,0)` }, { transform: `translate3d(${(a + b) / 2}px,-7px,0)`, offset: 0.5 }, { transform: `translate3d(${b}px,0,0)` }], { duration: 380, easing: 'ease-in-out', fill: 'forwards' });
+      el.animate([{ transform: `translate3d(${a}px,${lineDy(a)}px,0)` }, { transform: `translate3d(${(a + b) / 2}px,${lineDy((a + b) / 2) - 1.5}px,0)`, offset: 0.5 }, { transform: `translate3d(${b}px,${lineDy(b)}px,0)` }], { duration: 380, easing: 'ease-in-out', fill: 'forwards' });
+      lean(true);
     },
     tilt: (deg = -9) => { const el = biRef.current; if (el && typeof el.animate === 'function') el.animate([{ transform: 'rotate(0)' }, { transform: `rotate(${deg}deg)`, offset: 0.25 }, { transform: `rotate(${deg}deg)`, offset: 0.75 }, { transform: 'rotate(0)' }], { duration: 900, easing: 'ease-in-out' }); },
-    jolt: () => { const el = shRef.current; if (el && typeof el.animate === 'function') el.animate([{ transform: `translate3d(${sx.current}px,0,0) rotate(0)` }, { transform: `translate3d(${sx.current + 7}px,-2px,0) rotate(6deg)`, offset: 0.35 }, { transform: `translate3d(${sx.current}px,0,0) rotate(0)` }], { duration: 420, easing: 'ease-out' }); },
-    preen: () => { setOvr('down'); timers.current.push(window.setTimeout(() => setOvr(null), 1100)); },
+    jolt: () => { const el = shRef.current; if (el && typeof el.animate === 'function') el.animate([{ transform: `translate3d(${sx.current}px,${lineDy(sx.current)}px,0) rotate(0)` }, { transform: `translate3d(${sx.current + 7}px,${lineDy(sx.current + 7)}px,0) rotate(6deg)`, offset: 0.35 }, { transform: `translate3d(${sx.current}px,${lineDy(sx.current)}px,0) rotate(0)` }], { duration: 420, easing: 'ease-out' }); },
+    preen: () => { setOvr('down'); window.clearTimeout(ovT.current); ovT.current = window.setTimeout(() => setOvr(null), 1100); },
     perched: () => modeRef.current === 'pose' && !anim.current && cb.current.perch,
     offset: () => sx.current,
+    /** the line dips (landing, take-off, a bump): a bird standing on it goes down and up with it */
+    dip: (kf: Keyframe[], ms: number) => {
+      const el = ref.current; if (!el || typeof el.animate !== 'function' || anim.current || modeRef.current === 'fly' || !cb.current.perch) return;
+      dipA.current?.cancel();
+      dipA.current = el.animate(kf, { duration: ms, easing: 'ease-out', composite: 'add' });
+    },
   }), []);
   useLayoutEffect(() => {
     const el = ref.current; if (!el) return undefined;
-    if (!pos.current) { pos.current = p.from; place(el, p.from); }   // first time: off screen, ready to fly in
+    if (!pos.current) { pos.current = p.from; place(el, p.from); el.dataset.air = '0'; }   // first time: off screen, ready to fly in
     return undefined;
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el || ax === null || ay === null) return undefined;
     const to = { x: ax, y: ay };
     const clear = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
     const fresh = lastEpoch.current !== p.epoch; lastEpoch.current = p.epoch;
     const ep = p.epoch;
+    const onLine = () => cb.current.perch;
     // the same target again within the same beat (a re-measure of a few px): just stay put
-    if (!fresh && tgt.current && Math.hypot(tgt.current.x - to.x, tgt.current.y - to.y) < 14 && !anim.current) { tgt.current = to; pos.current = to; place(el, to); return undefined; }
-    clear();
+    if (!fresh && tgt.current && Math.hypot(tgt.current.x - to.x, tgt.current.y - to.y) < 14 && !anim.current) { tgt.current = to; pos.current = to; placeSoft(el, to); lean(onLine()); el.dataset.line = onLine() ? '1' : '0'; return undefined; }
+    clear(); el.dataset.line = '0';
+    const wasFlying = !!anim.current;
     let start = pos.current || p.from;
     if (anim.current) { const r = el.getBoundingClientRect(); start = { x: r.left + BW / 2, y: r.bottom }; anim.current.cancel(); anim.current = null; }
     tgt.current = to;
     sx.current = 0; if (shRef.current) { try { shRef.current.getAnimations().forEach((a) => a.cancel()); } catch { /* old webview */ } }
     const dist = Math.hypot(to.x - start.x, to.y - start.y);
-    const land = () => {
-      anim.current = null; pos.current = to; place(el, to); setMode('land');
-      if (cb.current.perch) cb.current.onTouch?.();
-      timers.current.push(window.setTimeout(() => setMode('pose'), 250));
-      cb.current.onLanded?.(ep);
+    const settle = () => {
+      const bi = biRef.current;
+      if (bi && typeof bi.animate === 'function') bi.animate([{ transform: 'none' }, { transform: 'scale(1.035, .955)', offset: 0.32 }, { transform: 'scale(.99, 1.015)', offset: 0.68 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
     };
-    if (p.reduced || dist < 24) { pos.current = to; place(el, to); setMode('pose'); cb.current.onLanded?.(ep); return clear; }
-    setDir(Math.abs(to.x - start.x) < 8 ? p.face : to.x >= start.x ? 1 : -1);
-    setMode('fly');
-    if (Math.abs(start.y - (WIRE_Y + WIRE_SAG)) < 40 && start.x > 0 && start.x < window.innerWidth) cb.current.onTake?.();   // it left the line: the wire sways
-        const dur = Math.max(700, Math.min(900, 620 + dist * 0.3));
+    const land = () => {
+      anim.current = null; pos.current = to; place(el, to); modeRef.current = 'land'; setMode('land'); lean(onLine()); el.dataset.fl = '0'; el.dataset.line = onLine() ? '1' : '0';
+      if (cb.current.perch) cb.current.onTouch?.();
+      settle();
+      timers.current.push(window.setTimeout(() => setMode('pose'), 240));
+      // on the line the first words may start at once; on a lit element they wait until the wings are folded (the land pose hangs below the feet, where the words go)
+      if (onLine()) cb.current.onLanded?.(ep); else timers.current.push(window.setTimeout(() => cb.current.onLanded?.(ep), 200));
+    };
+    if (p.reduced || dist < 24) {
+      pos.current = to; setMode('pose');
+      if (dist < 1 || p.reduced) place(el, to); else placeSoft(el, to);
+      lean(onLine()); el.dataset.line = onLine() ? '1' : '0';
+      window.setTimeout(() => cb.current.onLanded?.(ep), 0);   // after the stage has stored this beat's epoch (a layout effect runs before its parent's)
+      return clear;
+    }
+    if (typeof el.animate !== 'function') { land(); return clear; }
+    const face = Math.abs(to.x - start.x) < 8 ? cb.current.face : to.x >= start.x ? 1 : -1;
+    const dur = Math.max(700, Math.min(900, 620 + dist * 0.3));
     const lift = Math.min(90, 28 + dist * 0.2);
     const ctrl = routeCtrl(start, to, lift, cb.current.avoid ? cb.current.avoid() : []);
-    const frames = Array.from({ length: 21 }, (_, i) => { const q = curve(start, ctrl, to, ease(i / 20)); return { transform: `translate3d(${(q.x - BW / 2).toFixed(1)}px, ${(q.y - BH).toFixed(1)}px, 0)` }; });
-    if (typeof el.animate !== 'function') { land(); return clear; }
-    const an = el.animate(frames, { duration: dur, delay: p.delay || 0, easing: 'linear', fill: 'both' });
-    anim.current = an;
-    an.onfinish = () => { an.cancel(); land(); };
+    const frames = Array.from({ length: 21 }, (_, i) => { const q = curve(start, ctrl, to, ease(i / 20)); return { transform: `translate3d(${(q.x - BW / 2).toFixed(2)}px, ${(q.y - BH).toFixed(2)}px, 0)` }; });
+    const standing = !wasFlying && start.x > 0 && start.x < window.innerWidth;
+    const d0 = p.delay || 0, crouch = standing ? CROUCH : 0;
+    const launch = () => {
+      dipA.current?.cancel(); dipA.current = null; lean(false); setDir(face); setOvr(null); setMode('fly'); el.dataset.fl = '1';
+      const an = el.animate(frames, { duration: dur, easing: 'linear', fill: 'both' });
+      anim.current = an;
+      an.onfinish = () => { an.cancel(); land(); };
+      timers.current.push(window.setTimeout(() => { if (anim.current === an) setMode('land'); }, dur * 0.8));   // wings spread, feet first, for the last stretch
+    };
+    anim.current = null;
+    const go = () => {
+      if (standing) {   // crouch; the line dips under the push and springs back as it leaves
+        const bi = biRef.current;
+        if (bi && typeof bi.animate === 'function') bi.animate([{ transform: 'none' }, { transform: 'scale(1.05, .88)', offset: 0.7 }, { transform: 'scale(1.05, .88)' }], { duration: crouch, easing: 'ease-in' });
+        if (Math.abs(start.y - (WIRE_Y + WIRE_SAG)) < 40) cb.current.onTake?.();
+      }
+      timers.current.push(window.setTimeout(launch, crouch));
+    };
+    if (d0 > 0) timers.current.push(window.setTimeout(go, d0)); else go();
     return clear;
   }, [ax, ay, p.epoch, p.reduced]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { timers.current.forEach((t) => window.clearTimeout(t)); anim.current?.cancel(); }, []);
+  useEffect(() => () => { timers.current.forEach((t) => window.clearTimeout(t)); window.clearTimeout(ovT.current); anim.current?.cancel(); }, []);
   const f = FLY[p.who];
-  const fw = Math.round((f.w * FLY_H) / f.h);
+  const fw = f.w * FS, fh = f.h * FS;
   const pose: Pose = mode === 'land' ? 'land' : ovr || p.pose;
-  const [pw, ph] = POSE_DIM[p.who][pose];
+  const pa = POSE_ART[p.who][pose], k = SC * pa.s;
   return (
-    <div className="tr-bird" ref={ref} data-who={p.who} data-id={p.id} data-mode={mode} aria-hidden="true" style={{ width: BW, height: BH }}>
+    <div className="tr-bird" ref={ref} data-who={p.who} data-id={p.id} data-mode={mode} data-air="0" data-fl="0" data-line="0" aria-hidden="true" style={{ width: BW, height: BH }}>
       <div className="tr-sh" ref={shRef}>
-        <div className="tr-bm" style={{ transform: `scaleX(${mode === 'fly' ? dir : p.face})` }}>
-          <div className={`tr-bi${mode === 'pose' && !ovr ? ` tr-${p.act}` : ''}`} ref={biRef}>
-            {mode === 'fly' ? (
-              <span className="tr-sp" style={{ width: fw, height: FLY_H }}>
-                <img src={bird(p.who, 'fly_cycle')} alt="" draggable={false} style={{ width: f.n * fw, height: FLY_H, ['--tr-end' as string]: `-${f.n * fw}px`, animation: `tr-strip ${(f.n / FLY_FPS).toFixed(3)}s steps(${f.n}) infinite` }} />
-              </span>
-            ) : (
-              <img className="tr-pose" src={bird(p.who, pose)} alt="" draggable={false} style={{ width: Math.round(pw * SC), height: Math.round(ph * SC) }} />
-            )}
+        <div className="tr-rt" ref={rtRef}>
+          <div className="tr-bm" style={{ transform: `scaleX(${mode === 'pose' ? p.face : dir})` }}>
+            <div className={`tr-bi${mode === 'pose' && !ovr ? ` tr-${p.act}` : ''}`} ref={biRef}>
+              <i className="tr-ft" style={{ left: BW / 2, top: BH }} />
+              {mode === 'fly' ? (
+                <span className="tr-sp" style={{ width: fw, height: fh, left: BW / 2 - f.ax * FS, top: BH - f.ay * FS }}>
+                  <img src={bird(p.who, 'fly_cycle')} alt="" draggable={false} style={{ width: f.n * fw, height: fh, ['--tr-end' as string]: `-${f.n * fw}px`, animation: `tr-strip ${(f.n / FLY_FPS).toFixed(3)}s steps(${f.n}) infinite` }} />
+                </span>
+              ) : (
+                <img className="tr-pose" src={bird(p.who, pose)} alt="" draggable={false} style={{ width: pa.w * k, height: pa.h * k, left: BW / 2 - pa.ax * k, top: BH - pa.ay * k }} />
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -405,7 +485,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const [meme, setMeme] = useState<{ id: MemeId; key: number; pos: { x: number; y: number; w: number; rot: number; dx: number; dy: number } } | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [wy, setWy] = useState(WIRE_MIN);
-  WIRE_Y = wy;
+  WIRE_Y = wy; WIRE_VW = vw;
   const wireRef = useRef<SVGSVGElement>(null);
   const kRef = useRef<BirdH>(null), mRef = useRef<BirdH>(null);
   const H = (w: Who) => (w === 'kaew' ? kRef : mRef);
@@ -497,7 +577,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     const place = placeFor(hole, vh);
     if (place === 'wire') return null;
     const gx = Math.max(52, Math.min(vw - 52, hole.x + hole.w / 2));
-    const y = place === 'down' ? hole.y + hole.h + 10 + BIRD_H : hole.y - 6;
+    const y = place === 'down' ? hole.y + hole.h + 10 + BIRD_H : hole.y - 1;
     return { pt: { x: gx, y }, place, f: gx < vw / 2 ? 1 : -1 };
   }, [ui, hole, vh, vw, ph, fin, perchBlocked]);
   const gEl = !!guideAt;
@@ -530,7 +610,10 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   useEffect(() => { if (ph === 'ret') { const x = window.setTimeout(() => setPhs({ id, v: 'go' }), 1800); return () => window.clearTimeout(x); } return undefined; }, [ph, id]);
   const sway = useCallback(() => {
     const el = wireRef.current; if (!el || reduced || typeof el.animate !== 'function') return;
-    el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(3.5px)', offset: 0.2 }, { transform: 'translateY(-2px)', offset: 0.45 }, { transform: 'translateY(1.2px)', offset: 0.7 }, { transform: 'translateY(0)' }], { duration: 800, easing: 'ease-out' });
+    // the line and every bird standing on it go down and up together (same keyframes, same time, same easing)
+    const kf = (): Keyframe[] => [0, 3.5, -2, 1.2, 0].map((d, i) => ({ transform: `translateY(${d}px)`, offset: [0, 0.2, 0.45, 0.7, 1][i] }));
+    el.animate(kf(), { duration: 800, easing: 'ease-out' });
+    kRef.current?.dip(kf(), 800); mRef.current?.dip(kf(), 800);
   }, [reduced]);
 
   const needed: Who[] = id === 'hello' ? ['kaew', 'mango'] : [guide];
@@ -663,7 +746,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       const dx = bx - (r.left + r.width / 2), dy = by - (r.top + r.height / 2);
       el.animate([
         { transform: `translate(${dx}px, ${dy}px) scale(0.2) rotate(${face * -8}deg)`, opacity: 0 },
-        { transform: 'translate(0,0) scale(1.18) rotate(2deg)', opacity: 1, offset: 0.62 },
+        { transform: 'translate(0,0) scale(1.1) rotate(2deg)', opacity: 1, offset: 0.62 },
         { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
       ], { duration: 380, delay: k * 52, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'both' });
     });
@@ -729,10 +812,11 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const poseOf = (w: Who): Pose => {
     if (reduced) return 'tilt';
     const up = w === guide && !!guideAt && guideAt.place === 'up';
+    if (fireworks && board) return w === spk && talk ? 'talk' : 'up';   // cheering with wings up, feet planted on the line
     if (w === spk) return talk ? 'talk' : up ? 'point' : 'tilt';
     return up ? 'point' : 'tilt';
   };
-  const actOf = (w: Who): Act => { if (reduced) return 'none'; if (fireworks && board) return 'bounce'; if (w === spk && talk) return 'hop'; return w === guide && gEl ? 'bob' : 'nod'; };
+  const actOf = (w: Who): Act => { if (reduced) return 'none'; if (fireworks && board) return 'bounce'; if (w === spk && talk) return 'chat'; return w === guide && gEl ? 'bob' : 'nod'; };
   const faceOf = (w: Who): 1 | -1 => {
     if (w === guide && guideAt) return guideAt.f;
     if (crowded && guideAt) return spotOf(w).f;

@@ -14,7 +14,7 @@
 .tr-words.out { opacity: 0; }
 .tr-words.measure { visibility: hidden; left: 14px; }
 .tr-w { display: inline; opacity: 0; white-space: normal; }
-.tr-ww { display: inline-block; margin-right: .26em; }
+.tr-ww { display: inline-block; margin-right: .34em; }
 .tr-w.on { opacity: 1; }
 .tr-stage:lang(th) .tr-words { line-height: 1.45; }
 .tr-count { position: fixed; left: 0; right: 0; z-index: 3; margin: 0; text-align: center; font: 800 3rem/1.05 var(--rv-f, system-ui); letter-spacing: -.02em; text-shadow: 0 2px 4px rgba(0,0,0,.55), 0 4px 22px rgba(0,0,0,.6); animation: tr-pop .3s ease both; }
@@ -38,22 +38,24 @@
 @keyframes tr-drop { to { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) rotate(calc(var(--rot, -5deg) * 3)) scale(.12); } }
 /* the parrots: one box per bird (feet at the bottom centre), moved with transforms only. Art faces RIGHT; the inner box mirrors it. */
 .tr-bird { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; will-change: transform; display: flex; align-items: flex-end; justify-content: center; }
-.tr-sh { width: 100%; height: 100%; }
-.tr-bm { width: 100%; height: 100%; }
-.tr-bi { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; }
-.tr-pose { display: block; max-width: none; }
-.tr-sp { display: block; overflow: hidden; position: relative; flex: 0 0 auto; }
+.tr-sh { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.tr-rt { width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform .25s ease; }
+.tr-bm { width: 100%; height: 100%; transform-origin: 50% 50%; }
+.tr-bi { position: relative; width: 100%; height: 100%; transform-origin: 50% 100%; filter: drop-shadow(0 2px 2.5px rgba(0, 0, 0, .5)); }
+.tr-ft { position: absolute; width: 0; height: 0; pointer-events: none; }
+.tr-pose { position: absolute; display: block; max-width: none; }
+.tr-sp { position: absolute; display: block; overflow: hidden; }
 .tr-sp img { display: block; max-width: none; will-change: transform; }
 .tr-bob { animation: tr-bob 1.5s ease-in-out infinite; }
-.tr-hop { animation: tr-hop 1.05s ease-in-out infinite; }
-.tr-nod { animation: tr-nod 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.tr-chat { animation: tr-chat .62s ease-in-out infinite; }
+.tr-nod { animation: tr-nod 2.4s ease-in-out infinite; }
 .tr-bounce { animation: tr-bounce .56s cubic-bezier(.3, .6, .4, 1) infinite; }
 .tr-bump { animation: tr-bumpr .6s ease-in-out 1 !important; }
 @keyframes tr-strip { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tr-end), 0, 0); } }
-@keyframes tr-bob { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -4px, 0); } }
-@keyframes tr-hop { 0%, 100% { transform: translate3d(0, 0, 0); } 28% { transform: translate3d(0, -9px, 0); } 52% { transform: translate3d(0, 0, 0); } 72% { transform: translate3d(0, -4px, 0); } }
+@keyframes tr-bob { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.03); } }
+@keyframes tr-chat { 0%, 100% { transform: scale(1, 1) rotate(0); } 30% { transform: scale(.99, 1.035) rotate(-1.2deg); } 62% { transform: scale(1.012, .985) rotate(1deg); } }
 @keyframes tr-nod { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-3deg); } 70% { transform: rotate(2deg); } }
-@keyframes tr-bounce { 0%, 100% { transform: translate3d(0, 0, 0); } 45% { transform: translate3d(0, -16px, 0); } }
+@keyframes tr-bounce { 0%, 100% { transform: scale(1, 1) rotate(0); } 25% { transform: scale(.97, 1.06) rotate(-3deg); } 55% { transform: scale(1.03, .96) rotate(2deg); } 80% { transform: scale(.99, 1.03) rotate(-1deg); } }
 @keyframes tr-bumpr { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0); } 40% { transform: translate3d(12px, -3px, 0) rotate(5deg); } }
 
 /* the voted card: who picked the same */

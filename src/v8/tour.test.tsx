@@ -8,7 +8,7 @@ import {
 } from './tourLogic';
 import { TourLayer, TourVoted, TourStage, tourTx, useTourFlow, placeFor, BEAT_UI } from './Tour';
 import { tourLines, tourUtts, plain, breaths, wordCount, WINNERS, MEME_CAP } from './tourScript';
-import { wireAt } from './TourStage';
+import { wireAt, wireFeet, wireSlope } from './TourStage';
 import { Fx } from './V5Celebrate';
 import type { TotPublic } from './tot2';
 
@@ -193,6 +193,17 @@ describe('tour: parrot lines (v3 script)', () => {
   });
   it('the power line is level at the edges and sags in the middle', () => {
     expect(wireAt(0, 390)).toBeCloseTo(wireAt(390, 390), 5); expect(wireAt(195, 390)).toBeGreaterThan(wireAt(0, 390) + 5);
+  });
+  it('the feet sit exactly on the drawn curve: the height and slope at x match the bezier the svg draws', () => {
+    // the svg path is M-12 0 Q vw/2 14 vw+12 0 (moved down by WIRE_Y): sample the real bezier and compare
+    for (const vw of [360, 390, 430]) for (const x of [0, 40, 0.42 * vw, 0.7 * vw, vw]) {
+      const t = (x + 12) / (vw + 24);
+      const bx = (1 - t) * (1 - t) * -12 + 2 * t * (1 - t) * (vw / 2) + t * t * (vw + 12), by = 2 * t * (1 - t) * 14;
+      expect(bx).toBeCloseTo(x, 6);
+      expect(wireAt(x, vw) - wireAt(-12, vw)).toBeCloseTo(by, 6);
+      const h = 0.01; expect(wireSlope(x, vw)).toBeCloseTo((wireAt(x + h, vw) - wireAt(x - h, vw)) / (2 * h), 4);
+      expect(wireFeet(x, vw)).toBeCloseTo(wireAt(x, vw) - 2.3, 6);
+    }
   });
 });
 
