@@ -28,7 +28,6 @@ describe('first-Reel nudge after the card is saved', () => {
     const txt = document.body.textContent || '';
     expect(txt).toContain('โพสต์รีลแรกไว้ก่อนเลย');
     expect(txt).toContain('ท็อป 8 แบ่งกัน ฿3,000');                  // audit P1-3: same ladder the server pays
-    expect(txt).toContain('25 ริง');
     // 24 Nov audit: a Thai phone sees Thai ONLY — the English line under every Thai one is gone
     expect(txt).not.toMatch(/Top 8 share|Post a Reel|Later|Rules|Bang Pu/);
     expect(txt).not.toMatch(/Top 5|฿4,000|1 Dec|฿30/);
@@ -42,7 +41,7 @@ describe('first-Reel nudge after the card is saved', () => {
     render(<ReelNudgeSheet poster="/p.jpg" onPost={() => {}} onLater={() => {}} rules={{}} lang="en" />);
     const txt = document.getElementById('sh-reelnudge')?.textContent || '';
     expect(txt).toContain('Post your first Reel now');
-    expect(txt).toContain('Every week the Top 8 share ฿3,000 · a prize seat needs 25 Rings');
+    expect(txt).toContain('Every week the Top 8 share ฿3,000');
     expect(txt).not.toMatch(/[\u0E01-\u0E3E\u0E40-\u0E7F]/);  // Thai letters (฿ U+0E3F is fine)
   });
 

@@ -256,7 +256,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         <div className="bv7-tbl">{tbl.map(([a, b]) => <React.Fragment key={a}><span>{a}</span><b>{ringsNode(b)}</b></React.Fragment>)}</div>
         {/* round 5 (Thai user test): one topic per block with a short heading; weekly prizes as a 2-column list */}
         <div className="bv7-sum" id="bv7Prizes">
-          <div className="bv7-sb"><h4>{t('hwH1')}</h4><p>{t('hwH1V', rules.seat_min_rings)}</p></div>
+          <div className="bv7-sb"><h4>{t('hwH1')}</h4><p>{t('hwH1V', rules.rv5.min_friends || 4, rules.rv5.active_days || 3)}</p></div>
           <div className="bv7-sb"><h4>{t('hwH2')}</h4><p>{t('hwTop10')}</p><p>{t('hwTop3', rules.race.top_thb.map(baht).join(' / '))}</p></div>
           <div className="bv7-sb"><h4>{t('hwH3')}</h4>
             <ol className="bv7-pz">{rules.weekly_prizes.map((v, i) => <li key={i}><span>#{i + 1}</span><b>{baht(v)}</b></li>)}</ol></div>

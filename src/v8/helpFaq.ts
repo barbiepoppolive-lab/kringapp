@@ -103,8 +103,8 @@ export const HELP_FAQS: HelpFaq[] = [
     en: [['line!', 2], ['no rings', 3], ['shared', 1], ['share', 1], ['my link', 1], ['didn\'t count', 2], ['not counting', 2], ['don\'t count', 2], ['opens', 1]] },
   { id: 'prize_win', cat: 'rings', qTh: 'ต้องทำยังไงถึงได้รางวัลประจำสัปดาห์?', qEn: 'How do I win a weekly prize?',
     // T-392: every number is a {token} filled from the live rules (kr8_rings_config over rewardsConfig RINGS) by faqAnswer()
-    aTh: 'ทุกสัปดาห์ {seats} อันดับแรกบนบอร์ดแบ่งกัน {total} (อันดับ 1 ได้ {first}) ต้องมีอย่างน้อย {floor} ริง {best_th} และในรีลมีตัวคุณอยู่ด้วย{founding_th} ครับ',
-    aEn: 'Every week the top {seats} on the board share {total} ({first} for #1). You need at least {floor} Rings, {best_en}, and Reels with you in them.{founding_en}',
+    aTh: 'ทุกสัปดาห์ {seats} อันดับแรกบนบอร์ดแบ่งกัน {total} (อันดับ 1 ได้ {first}) ต้องมีเพื่อนที่ใช้งานอย่างน้อย {minf} คนในสัปดาห์นี้ (สมัครผ่านลิงก์ของคุณ + ผ่านการตรวจใบหน้า + ทำภารกิจรายวันครบ {adays} วัน) {best_th} และในรีลมีตัวคุณอยู่ด้วย{founding_th} ครับ',
+    aEn: 'Every week the top {seats} on the board share {total} ({first} for #1). You need at least {minf} active friends this week (joined with your link + face check + Daily set {adays} days), {best_en}, and Reels with you in them.{founding_en}',
     th: [['ได้รางวัล', 3], ['รางวัลประจำสัปดาห์', 3], ['ชนะ', 3], ['ถึงได้รางวัล', 3], ['อันดับ', 1], ['8อันดับ', 2], ['รางวัล', 1], ['เท่าไหร่', 2]],
     en: [['win', 3], ['weekly prize', 3], ['prize', 2], ['top 8', 2], ['top eight', 2], ['rank', 1], ['reward', 1], ['25 rings', 2], ['how much', 2]] },
   // m259 (founder 29 Nov): shy members — no full face needed; back, hands, outfit or voice is enough

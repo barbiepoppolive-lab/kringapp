@@ -86,9 +86,9 @@ describe('round 13: the Sunday payout in ฿50 steps (m319)', () => {
 describe('round 13b: the older Me / Rewards goal line', () => {
   it('under 50: "N more Rings to qualify · no limit"; at 50+: "Qualified ✓ · keep going"; never ลุ้น', async () => {
     const { goalLine, RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO } = await import('./rv7Strings');
-    expect(goalLine('en', 33, 50)).toBe('17 more Rings to qualify · no limit');
-    expect(goalLine('en', 62, 50, { rings: 70, rank: 3 })).toBe('Qualified ✓ · keep going');
-    expect(goalLine('th', 33, 50)).toBe('อีก 17 ริงก็ผ่านเกณฑ์ · ไม่มีเพดาน');
+    expect(goalLine('en', 33, 50)).toBe('17 more Rings to climb · no limit');
+    expect(goalLine('en', 62, 50, { rings: 70, rank: 3 })).toBe('Keep climbing · no limit');
+    expect(goalLine('th', 33, 50)).toBe('อีก 17 ริงเพื่อไต่อันดับ · ไม่มีเพดาน');
     for (const d of [RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO]) for (const k of ['gateTo', 'gate', 'gateOpen', 'hwH1V'] as const) expect(d[k]).not.toMatch(/ลุ้น|解锁|ปลดล็อก/);
   });
 });
