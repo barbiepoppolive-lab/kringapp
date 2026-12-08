@@ -430,6 +430,13 @@ export function buildInbox(s: Snapshot): { items: InboxItem[]; handled: Handled[
         continue;
       }
       const strong = strongFace(l) || l.reason === 'device';
+      // 8 Dec (founder, twice): weak look-alikes never become a decision card; only same phone or AWS 95 %+ reach Review
+      if (!strong) {
+        handled.push({ key: 'w:' + label, at: l.at || newer.joined_at, text: `${label}: faces only loosely similar, not a decision`, kind: 'settled',
+          who: [older, newer].map((p) => ({ user_id: p.user_id, no: p.no, name: p.name })),
+          why: `#${newer.no ?? '?'} and #${older.no ?? '?'} are only loosely similar (not the same phone, not a 95 %+ face match), so the admin does not ask.` });
+        continue;
+      }
       const facts = [newer.reels?.live ? `${newer.reels.live} live Reel${newer.reels.live === 1 ? '' : 's'}` : '', newer.claims?.paid ? `paid ฿${newer.claims.thb}` : '',
         newer.check?.status === 'rejected' ? 'face check refused' : ''].filter(Boolean);
       push({ key: `l:${older.user_id},${newer.user_id}`, kind: 'lookalike', tone: 'a', rank: 80 + (strong ? 5 : 0), at: l.at || newer.joined_at,

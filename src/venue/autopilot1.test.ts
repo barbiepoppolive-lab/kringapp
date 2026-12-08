@@ -203,8 +203,9 @@ describe('T-370 Autopilot Step 1', () => {
     });
 
     const inbox = buildInbox(snap);
-    // 19 Nov: an AWS 86 % look-alike stays a founder decision in Needs you
-    expect(inbox.items.some((i) => i.kind === 'lookalike' && i.question === '#30 and #31 look alike. Same person?')).toBe(true);
+    // 8 Dec (founder): an AWS 86 % look-alike is no longer a decision card; it is listed as settled
+    expect(inbox.items.some((i) => i.kind === 'lookalike' && i.question === '#30 and #31 look alike. Same person?')).toBe(false);
+    expect(inbox.handled.some((h) => h.key.startsWith('w:') && h.text.includes('#30'))).toBe(true);
     // >= 0.60 auto-ghosted duplicate appears in Handled automatically with undoDup
     const dupRow = inbox.handled.find((h) => h.undoDup === 'u-dup99');
     expect(dupRow).toBeTruthy();
