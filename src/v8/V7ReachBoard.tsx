@@ -47,7 +47,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   // Weekly pill: filled ✓ once 4/4 friends stayed, an outline pill with the same amount until then (the circles show what's missing).
   const prizeOf = (x: ReachRow) => (x.thb > 0 ? baht(x.thb) : null);
   const minF = props.myFriends?.need ?? 4;
-  const qual = (x: ReachRow) => !props.week || ((x.fc ? x.fc.stayed >= minF : !x.needs) && (x.wr ?? x.people) >= props.need);   // 8 Dec: Prize ✓ = 50 Rings AND the friend minimum
+  const qual = (x: ReachRow) => !props.week || ((x.fc ? x.fc.stayed >= minF : !x.needs) );   // 8 Dec: Prize ✓ = the friend minimum only (what kr8_week_qualifies pays in revamp weeks)
   const pill = (x: ReachRow, cls: string) => (x.thb > 0 ? <em className={`${cls} rb7-pill ${qual(x) ? 'fill' : 'out'}`}>{props.week && !qual(x) ? <Lock /> : null}{baht(x.thb)}</em> : null);
   // round 25 (founder): friends are never "4": 👥 N (new friends this week, no cap), pink once 4+ stayed; up to 3 photos stacked, no empty dots
   const circles = (fc: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number } | undefined, cls = '') => (fc ? (
@@ -152,7 +152,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
             <span className="rb7-yt"><b className="rb7-ys">{props.nudge}</b>{props.week ? circles(props.myFc, ' me') : null}</span>
           </div>
         ) : null}
-        <button type="button" className="rb7-share" id="bv7ShareBring" onClick={props.onShare}><ShareIc />{t('bdShare')}</button>
+        {props.week ? null : <button type="button" className="rb7-share" id="bv7ShareBring" onClick={props.onShare}><ShareIc />{t('bdShare')}</button>}
       </div>
     </div>
   );

@@ -173,9 +173,9 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       const myStayed = myFc.stayed;
       const wn = nudge(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed >= minF, myStayed);
       const ticket = props.ghost || !props.myId ? null : (
-        <PrizeTicket lang={lang} rings={gate?.rings_week ?? meW?.rings ?? week?.me?.rings ?? 0} need={tkNeed} minF={minF} activeDays={gate?.active_days ?? rules.rv5.active_days ?? 3}
+        <PrizeTicket lang={lang} minF={minF} activeDays={gate?.active_days ?? rules.rv5.active_days ?? 3}
           friends={gateFr ? gateFr.friends : null} activeN={myF} pendingN={gate?.friends_pending ?? 0} inviterRings={rules.invite.inviter} postRings={rules.invite.first_post} onInvite={share5} />);
-      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptRule', tkNeed, minF)}</p>{ticket}<ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc}
+      return <div className="bv7-pad rb7-pad"><p className="rb7-one" id="bv7One">{oneLine('week')}</p><p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptRule', minF)}</p>{ticket}<ReachBoard lang={lang} rows={wr} paid={paidN} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}
         seatThb={wp5} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
