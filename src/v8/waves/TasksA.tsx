@@ -243,7 +243,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
                       <span className={`ta-go${r.claim ? ' claim' : ''}`}>{wtt(lang, r.claim ? 'claim' : 'go')}</span>
                     </button>
                   )}
-                {!r.done && rowSub(r) ? <p className="ta-sub">{rowSub(r)}</p> : null}
+                {!r.done && rowSub(r) ? <p className="ta-sub"><RI s={rowSub(r)} /></p> : null}
               </div>
             ))}
           </div></div>

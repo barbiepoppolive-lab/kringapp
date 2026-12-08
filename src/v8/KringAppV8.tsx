@@ -1654,7 +1654,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       let n = 0;
       const tryScroll = () => {
         const el = document.getElementById('voteTwins') || document.getElementById('twinPromise');
-        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { el.scrollIntoView(); } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); return; }
+        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { el.scrollIntoView(); } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); return; }
         if (++n < 14) window.setTimeout(tryScroll, 350);
       };
       window.setTimeout(tryScroll, 500);

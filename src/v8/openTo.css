@@ -65,4 +65,5 @@
 .v8-app-root #s-people .kot-later { background: rgba(255,255,255,.1); color: #fff; }
 
 /* one-8dec: small Help '?' perched on the tab bar, left side */
+.v8-app-root #voteTwins, .v8-app-root #twinPromise { scroll-margin-top: 92px; }
 .v8-app-root .kr8-qhelp { position: fixed; z-index: 40; left: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 6px); width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(14,16,30,.82); color: #fff; font: 700 15px/1 inherit; display: flex; align-items: center; justify-content: center; padding: 0; }
