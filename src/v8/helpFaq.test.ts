@@ -112,7 +112,7 @@ describe('T-392 FAQ truth check: answers match the code', () => {
     expect(e).toMatch(/delete your face data in Settings/);
     expect(t).not.toMatch(/^ไม่ครับ|ไม่ใช่รูปภาพ/);
     expect(t).toContain('เซลฟี่ 1 รูป');
-    expect(t).toMatch(/ครับ$/);
+    expect(t).not.toMatch(/ครับ|ค่ะ/);   // 8 Dec: rules and answers carry no gender-marked particle
   });
   it('delete_data says what the 1-year prize rule covers; code_late has no 24-hour promise', () => {
     expect(en('delete_data')).toMatch(/face codes and selfies/);

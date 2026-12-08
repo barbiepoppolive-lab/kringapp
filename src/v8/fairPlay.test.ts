@@ -6,7 +6,7 @@ import { HELP_BANNED, HELP_FAQS, faqById, matchHelp } from './helpFaq';
 const all = (t: typeof FP_EN) => [t.title, t.sub, t.ask.h, t.ask.p, t.ask.btn, t.back, t.short, t.read, ...t.rules.flatMap((r) => [r.h, r.p])];
 describe('Fair play rules page strings', () => {
   it('Thai mode is Thai only, English mode is English only (one language at a time)', () => {
-    for (const s of all(FP_TH)) expect(s).not.toMatch(/[A-Za-z]{3,}/);
+    for (const s of all(FP_TH)) expect(s.replace(/Rings|LINE|@194hsqbc/g, '')).not.toMatch(/[A-Za-z]{3,}/);   // "Rings" glossed once and the LINE name are allowed
     for (const s of all(FP_EN)) expect(s).not.toMatch(/[ก-๙]/);
   });
   it('Thai is natural: no ลุ้น, and the same six topics as English', () => {
@@ -36,7 +36,7 @@ describe('Fair play rules page strings', () => {
   });
   it('the help bot answers about accounts, phones and prizes and links the page', () => {
     const f = faqById('fair_phone')!; expect(f).toBeTruthy();
-    expect(f.aEn).toContain(FAIRPLAY_URL); expect(f.aTh).toContain(FAIRPLAY_URL); expect(f.aTh).toMatch(/ครับ/);
+    expect(f.aEn).toContain(FAIRPLAY_URL); expect(f.aTh).toContain(FAIRPLAY_URL); expect(f.aTh).not.toMatch(/ครับ|ค่ะ/);
     for (const q of ['can I use two accounts on the same phone', 'why am I paused from prizes', 'ใช้มือถือเครื่องเดียวกันหลายบัญชี']) expect(matchHelp(q).faq?.id).toBe('fair_phone');
     for (const s of [f.aEn, f.aTh, f.qEn, f.qTh]) for (const w of HELP_BANNED) expect(s.toLowerCase()).not.toContain(w);
     expect(HELP_FAQS.filter((x) => x.id === 'fair_phone')).toHaveLength(1);

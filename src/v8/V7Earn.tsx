@@ -48,7 +48,7 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
           <li className="dim">{t('tkPzDay10')}</li>
           <li className="pay" id="tkPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</li>
           <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`)}</li>
-          <li className="dim">{t('tkH1', r.seat_min_rings || 50, mf, r.rv5.active_days || 3)}</li>
+          <li className="dim">{t('tkH1', r.seat_min_rings || 50, mf, r.rv5.active_days || 1)}</li>
           <li>{t('tkPzNew', r.rising.slots, baht(r.rising.thb), r.rising.rings)}</li>
         </ul>
       ) : null}
@@ -88,7 +88,7 @@ export function HowSheet(props: { lang: string; rules: V3Rules; k: HowK; onClose
     <div className={`hs7-b${ex ? ' ex' : ''}`} data-parrot={p}>{ex ? null : <ParrotAv p={p} size={34} />}<span lang={props.lang}>{txt}</span></div>
   );
   const body: Record<HowK, [string, React.ReactNode, string, () => void]> = {
-    q: [t('shQT'), <>{B('mango', t('shQ1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3))}{B('kaew', t('shQ2', v.active_days || 3))}{B('kaew', t('shQEx'), true)}</>, t('shQBtn'), props.onShare],
+    q: [t('shQT'), <>{B('mango', t('shQ1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 1))}{B('kaew', t('shQ2', v.active_days || 1))}{B('kaew', t('shQEx'), true)}</>, t('shQBtn'), props.onShare],
     e: [t('shET'), <>{B('mango', t('shE1', r.post.reel))}{B('kaew', t('shE2', r.heart.member))}<div className="hs7-b both" data-parrot="both"><ParrotAv p="mango" size={30} /><ParrotAv p="kaew" size={30} /><span lang={props.lang}>{t('shE3', v.friend)}</span></div>{B('mango', t('shEEx', 2 * r.post.reel + 6 * r.heart.member + v.friend), true)}</>, t('shEBtn'), props.onShare],
     w: [t('shWT'), <>{B('mango', t('shW1', r.race.top_thb.map(baht).join(' · ')))}{B('mango', t('shW2', wp.length, `${baht(wp[0] || 0)} → ${baht(wp[wp.length - 1] || 0)}`))}{B('kaew', t('shW3', baht(step)))}{B('kaew', t('shWEx', baht(saved), baht(paidNow), baht(saved - paidNow)), true)}</>, t('shWBtn'), props.onToday],
   };
@@ -112,7 +112,7 @@ export function HowCards(props: { lang: string; rules: V3Rules; onShare?: () => 
   const day = r.race.top_thb.length ? `${baht(r.race.top_thb[0])}/${r.race.top_thb.slice(1).map((x) => Math.round(x)).join('/')}` : '';
   const week = `${baht(wp[0] || 0)}→${baht(wp[wp.length - 1] || 0)}`;
   const cards: [HowK, string, React.ReactNode, React.ReactNode][] = [
-    ['q', '1', IcPeople, <><b>{t('hcFriendA', v.friend || 25)}</b><small className="tk7-hsm">{t('tkH1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 3)}</small></>],   // round 25: unlimited reward first, the claim rule smaller
+    ['q', '1', IcPeople, <><b>{t('hcFriendA', v.friend || 25)}</b><small className="tk7-hsm">{t('tkH1', r.seat_min_rings || 50, v.min_friends || 4, v.active_days || 1)}</small></>],   // round 25: unlimited reward first, the claim rule smaller
     ['e', '2', IcPeople, <><b>{t('shET')}</b><ParrotPts lang={props.lang} rules={r} compact /></>],
     ['w', '3', IcWin, <b>{t('tkH3', day, week)}</b>],
   ];

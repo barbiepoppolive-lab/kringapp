@@ -7,28 +7,28 @@ export const FAIRPLAY_URL = `https://kringapp.com${FAIRPLAY_PATH}`;
 export interface FairPlayText { title: string; sub: string; rules: { h: string; p: string }[]; ask: { h: string; p: string; btn: string }; back: string; short: string; read: string }
 
 export const FP_EN: FairPlayText = {
-  title: 'Fair play rules', sub: 'Short and simple. Kring is for real people.',
+  title: 'Fair play rules', sub: 'Short and simple. Rings are your points. Kring is for real people.',
   rules: [
     { h: 'One person, one account', p: 'Every account is a real person. Please do not make a second account.' },
-    { h: 'One phone, one prize spot a week', p: 'If more than one account is used on the same phone, only the account with the most Rings keeps a prize spot, weekly and daily. The other accounts stay on Kring but sit out the prizes, and the next member moves up.' },
-    { h: 'No Rings between accounts on one phone', p: 'Accounts on the same phone do not earn Rings from each other. Invites, friend Rings, hello replies, backed answers and face reveals pay 0 between them, and they do not count as each other’s friends for the weekly prize.' },
-    { h: 'Your own face', p: 'The face check must be your own real face, live on camera. A photo of a photo, someone else’s face or a second check for another account is refused.' },
+    { h: 'One phone, one prize spot a week', p: 'A prize spot is a seat in the prizes: top 8 weekly, top 3 daily. If more than one account is used on the same phone, only the account with the most Rings keeps the prize spot. The other accounts stay on Kring but sit out the prizes, and the next member moves up.' },
+    { h: 'No Rings between accounts on one phone', p: 'Accounts on the same phone do not earn Rings from each other. Invites, friend Rings, hello replies, backed answers and face reveals pay 0 between them, and they do not count as each other’s friends for the weekly prize. Invite Rings count in the daily race only under the same one-phone and face-check rules as the weekly board.' },
+    { h: 'Your own face', p: 'The face check must be your own real face, live on camera. A photo of a photo, someone else’s face or a second check for another account is not accepted.' },
     { h: 'If we find more accounts', p: 'The extra accounts are paused from prizes and we write to you in your Kring Team chat. The account you use on its own phone stays as it is.' },
   ],
-  ask: { h: 'Think we got it wrong?', p: 'Family or flatmates sharing a phone? Open Help and tell the team. A person checks it, and your prizes go back on if it was a mistake.', btn: 'Ask the team' },
-  back: 'Back', short: 'One person, one account. One phone gets one prize spot a week. Accounts on the same phone do not earn Rings from each other.', read: 'Read all rules ›',
+  ask: { h: 'Think we got it wrong?', p: 'Family or flatmates sharing a phone? Open Me > Help or message LINE @194hsqbc and tell the team. A person checks it, and your prizes go back on if it was a mistake.', btn: 'Ask the team' },
+  back: 'Back', short: 'One person, one account. One phone gets one prize spot a week (a seat in the top 8 weekly or top 3 daily prizes). Accounts on the same phone do not earn Rings from each other.', read: 'Read all rules ›',
 };
 export const FP_TH: FairPlayText = {
-  title: 'กติกาแฟร์เพลย์', sub: 'สั้น ๆ เข้าใจง่าย กริ๊ง! สำหรับคนจริง',
+  title: 'กติกาแฟร์เพลย์', sub: 'สั้น ๆ อ่านง่าย · ริง (Rings) คือคะแนนของคุณ กริ๊ง! สำหรับคนจริง ๆ',
   rules: [
-    { h: 'หนึ่งคน หนึ่งบัญชี', p: 'ทุกบัญชีคือคนจริง ๆ ขอให้ไม่สร้างบัญชีที่สอง' },
-    { h: 'หนึ่งมือถือ ได้ที่รางวัลหนึ่งที่ต่อสัปดาห์', p: 'ถ้ามีหลายบัญชีใช้บนมือถือเครื่องเดียวกัน บัญชีที่ได้ริงมากที่สุดเท่านั้นที่ได้ที่รางวัล ทั้งรายสัปดาห์และรายวัน บัญชีอื่นยังอยู่ในกริ๊งต่อได้ แต่ไม่ได้รางวัล และคนถัดไปจะขยับขึ้นมาแทน' },
-    { h: 'บัญชีบนมือถือเครื่องเดียวกันไม่ได้ริงจากกัน', p: 'การชวนเพื่อน ริงจากเพื่อน การตอบคำทักทาย คำตอบที่ได้รับโหวต และการเปิดหน้ากัน ได้ 0 ริงระหว่างบัญชีเหล่านี้ และไม่นับเป็นเพื่อนของกันสำหรับรางวัลรายสัปดาห์' },
-    { h: 'ใช้หน้าตัวเองเท่านั้น', p: 'การสแกนหน้าต้องเป็นหน้าจริงของคุณ สแกนสดผ่านกล้อง รูปถ่ายซ้อนรูป หน้าของคนอื่น หรือการสแกนครั้งที่สองให้บัญชีอื่น จะไม่ผ่าน' },
-    { h: 'ถ้าเราพบว่ามีหลายบัญชี', p: 'บัญชีที่เกินมาจะถูกพักจากรางวัล และเราจะเขียนหาคุณในแชททีมกริ๊ง บัญชีที่คุณใช้บนมือถือของตัวเองยังเหมือนเดิม' },
+    { h: 'หนึ่งคน หนึ่งบัญชี', p: 'ทุกบัญชีคือคนจริง ๆ อย่าสร้างบัญชีที่สองนะ' },
+    { h: 'หนึ่งมือถือ ได้สิทธิ์รับรางวัลหนึ่งที่ต่อสัปดาห์', p: 'สิทธิ์รับรางวัล คือที่นั่งในรางวัล ท็อป 8 รายสัปดาห์และท็อป 3 รายวัน ถ้ามีหลายบัญชีใช้บนมือถือเครื่องเดียวกัน บัญชีที่มีริงมากที่สุดจะได้สิทธิ์นี้ไว้ บัญชีอื่นยังใช้กริ๊ง!ต่อได้ แต่จะไม่ได้รางวัล และคนถัดไปจะขยับขึ้นมาแทน' },
+    { h: 'บัญชีบนมือถือเครื่องเดียวกันไม่ได้ริงจากกัน', p: 'การชวนเพื่อน ริงจากเพื่อน การตอบคำทักทาย คำตอบที่มีคนโหวต และการเปิดหน้ากับแฝดโหวต ได้ 0 ริงระหว่างบัญชีเหล่านี้ และไม่นับเป็นเพื่อนของกันสำหรับรางวัลรายสัปดาห์ ส่วนริงจากการชวนเพื่อนในบอร์ดรายวัน จะนับภายใต้กติกาเดียวกับบอร์ดรายสัปดาห์ คือหนึ่งมือถือและสแกนหน้าตัวเอง' },
+    { h: 'ใช้หน้าตัวเองเท่านั้น', p: 'การสแกนหน้าต้องเป็นหน้าจริงของคุณเอง สแกนสดต่อหน้ากล้อง ใช้รูปถ่ายหรือหน้าของคนอื่นไม่ได้ และสแกนครั้งที่สองให้บัญชีอื่นก็ไม่ได้' },
+    { h: 'ถ้าเราพบว่ามีหลายบัญชี', p: 'บัญชีที่เกินมาจะถูกพักจากรางวัล และทีมงานจะส่งข้อความหาคุณในแชททีมกริ๊ง ส่วนบัญชีที่คุณใช้บนมือถือของตัวเองยังเหมือนเดิม' },
   ],
-  ask: { h: 'คิดว่าเราเข้าใจผิดไหม', p: 'ใช้มือถือร่วมกับคนในบ้านหรือเพื่อนร่วมห้องอยู่หรือเปล่า เปิดช่วยเหลือแล้วบอกทีมงานได้เลย มีคนตรวจให้ และถ้าเป็นความเข้าใจผิด เราจะเปิดรางวัลคืนให้', btn: 'ถามทีมงาน' },
-  back: 'กลับ', short: 'หนึ่งคน หนึ่งบัญชี หนึ่งมือถือได้ที่รางวัลหนึ่งที่ต่อสัปดาห์ บัญชีบนมือถือเครื่องเดียวกันไม่ได้ริงจากกัน', read: 'อ่านกติกาทั้งหมด ›',
+  ask: { h: 'คิดว่าเราเข้าใจผิดไหม', p: 'ใช้มือถือร่วมกับคนในบ้านหรือเพื่อนร่วมห้องอยู่หรือเปล่า ไปที่ ฉัน > ช่วยเหลือ หรือทัก LINE @194hsqbc แล้วบอกทีมงานได้เลย จะมีคนตรวจให้ และถ้าเป็นความเข้าใจผิด เราจะเปิดรางวัลคืนให้', btn: 'ถามทีมงาน' },
+  back: 'กลับ', short: 'หนึ่งคน หนึ่งบัญชี หนึ่งมือถือได้สิทธิ์รับรางวัลหนึ่งที่ต่อสัปดาห์ (ที่นั่งในรางวัลท็อป 8 รายสัปดาห์หรือท็อป 3 รายวัน) บัญชีบนมือถือเครื่องเดียวกันไม่ได้ริงจากกัน', read: 'อ่านกติกาทั้งหมด ›',
 };
 export const fairPlayText = (lang: string): FairPlayText => (lang === 'th' ? FP_TH : FP_EN);
 

@@ -28,7 +28,7 @@ describe('round 10: reach wins it (m318)', () => {
   });
   it('the rules feed turns the reach board on', () => {
     expect(mergeRules(null).rv5.on).toBe(false);
-    expect(mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5).toEqual({ on: true, view: 1, vheart: 2, friend: 25, min_friends: 4, active_days: 3 });
+    expect(mergeRules({ rv5: { on: true, view: 1, vheart: 2, friend: 25 } }).rv5).toEqual({ on: true, view: 1, vheart: 2, friend: 25, min_friends: 4, active_days: 1 });   // 8 Dec: rv5.friend = the Rings an invite pays (invite.inviter 25, founder)
   });
 });
 
@@ -164,7 +164,7 @@ describe('round 19: in-app FAQ answers match the live rules', () => {
 describe('round 20: a friend counts once active (joined + face check + Kring on 3 days)', () => {
   it('six languages carry the active-friends lines; Thai reads naturally', () => {
     expect(rv7Tx('en')('tkActLine', 3)).toBe('A friend counts after one Daily set');
-    expect(rv7Tx('th')('tkActLine', 3)).toBe('เพื่อนจะนับเมื่อทำชุดภารกิจรายวันครบ 1 ครั้ง');
+    expect(rv7Tx('th')('tkActLine', 3)).toBe('เพื่อนจะนับเมื่อทำภารกิจรายวันครบ 1 ครั้ง');
     expect(rv7Tx('en')('tkFrSub', 3)).toBe('friends count after one Daily set');
     expect(rv7Tx('en')('tkOnWay', 2)).toBe('2 on their way');
     expect(rv7Tx('en')('tkNeedRF', 5, 2)).toBe('needs 5 more Rings · 2 more active friends');
@@ -186,9 +186,9 @@ describe('round 20: a friend counts once active (joined + face check + Kring on 
 describe('round 21: less text, parrot sheets, the daily list, task-day friends (m322)', () => {
   it('This week line is the prize range only; the gate is icons; six-language sheet strings', () => {
     expect(rv7Tx('en')('tkWeekLine', '฿1,200 → ฿100')).toBe('Most Rings wins ฿1,200 → ฿100');
-    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('เพื่อนจะนับเมื่อทำชุดภารกิจรายวันครบ 1 ครั้ง · ชวนเพื่อน 4 คน เพื่อมีสิทธิ์รับรางวัลรายสัปดาห์');
-    expect(rv7Tx('th')('shQ1', 50, 4, 3)).toContain('ครับ');
-    expect(rv7Tx('th')('shQ2', 3)).toContain('ค่ะ');
+    expect(rv7Tx('th')('tkH1', 50, 4, 3)).toBe('เพื่อนจะนับเมื่อทำภารกิจรายวันครบ 1 ครั้ง · ชวนเพื่อน 4 คน เพื่อมีสิทธิ์รับรางวัลรายสัปดาห์');
+    expect(rv7Tx('th')('shQ1', 50, 4, 3)).not.toMatch(/ครับ|ค่ะ/);   // 8 Dec: no gender-marked particle
+    expect(rv7Tx('th')('shQ2', 3)).not.toMatch(/ครับ|ค่ะ/);
     expect(rv7Tx('en')('shWEx', '฿130', '฿100', '฿30')).toBe('฿130 saved → ฿100 code now · ฿30 stays saved');
     for (const l of ['en', 'th', 'zh', 'hi', 'ja', 'ko'] as const) for (const k of ['shQT', 'shET', 'shWT', 'shQBtn', 'shEBtn', 'shWBtn', 'tkPtsS'] as const) expect(rv7Tx(l)(k)).toBeTruthy();
   });
