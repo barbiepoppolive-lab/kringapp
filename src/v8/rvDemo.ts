@@ -67,7 +67,7 @@ export function rvDemoInstall(): void {
   const tasks = () => {
     let mode = 'fresh'; try { mode = localStorage.getItem('rvdemo_tasks') || 'fresh'; } catch { /* */ }
     const n = mode === 'all' ? 6 : mode === 'mid' ? 3 : 0;
-    const mk = (id: string, rings: number, i: number, extra: Record<string, unknown> = {}) => ({ id, rings, done: i < n || (id === 'vote' && !!vote.pick), claimed: i < n, ...extra });
+    const mk = (id: string, rings: number, i: number, extra: Record<string, unknown> = {}) => ({ id, rings, done: i < n || mode === 'ready' || (id === 'vote' && !!vote.pick), claimed: i < n, ...extra });
     return { on: true, day, resets_at: new Date(Date.now() + 6 * 3600e3).toISOString(), verified: true, max: 12, rings_today: mode === 'all' ? 12 : mode === 'mid' ? 3 : 0, streak: [true, true, false, false, false, false, false],
       tasks: [mk('open', 1, 0), mk('vote', 1, 1, { vote }), mk('watch', 1, 2, { progress: n > 2 ? 3 : 1, goal: 3 }), mk('ask', 3, 3, { question: { id: 'a1000000-0000-4000-8000-000000000002', body: 'A friend visits for one day. Where would you take them?' }, min_chars: 15 }), mk('photo', 3, 4), mk('post', 3, 5)] };
   };

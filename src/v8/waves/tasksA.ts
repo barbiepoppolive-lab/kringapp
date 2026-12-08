@@ -12,18 +12,22 @@ export const isClaimed = (t: TaskRow) => !!t.claimed;
 export const isReady = (t: TaskRow) => !!t.done && !t.claimed;
 
 export interface RingStats { done: number; total: number; ringsLeft: number; all: boolean }
-export function ringStats(d: TasksToday | null | undefined): RingStats {
+/** Rings v3: only post (pays via rvpost) and open (check-in) pay 0 through 'task'; vote, watch, ask and photo still pay on Collect. */
+export const deadV3 = (t: TaskRow, v3: boolean) => v3 && (t.id === 'open' || t.id === 'post');
+const isDone = (t: TaskRow, v3: boolean) => (deadV3(t, v3) ? !!t.done || !!t.claimed : isClaimed(t));
+const isReadyV = (t: TaskRow, v3: boolean) => !deadV3(t, v3) && isReady(t);
+export function ringStats(d: TasksToday | null | undefined, v3 = false): RingStats {
   const rows = doableRows(d);
-  const left = rows.filter((t) => !t.claimed);
-  return { done: rows.length - left.length, total: rows.length, ringsLeft: left.reduce((n, t) => n + Math.max(0, t.rings || 0), 0), all: rows.length > 0 && left.length === 0 };
+  const left = rows.filter((t) => !isDone(t, v3));
+  return { done: rows.length - left.length, total: rows.length, ringsLeft: left.filter((t) => !deadV3(t, v3)).reduce((n, t) => n + Math.max(0, t.rings || 0), 0), all: rows.length > 0 && left.length === 0 };
 }
 /** The one big button: a finished-but-uncollected task first, then the cheapest undone one. null = everything collected. */
-export function nextTask(d: TasksToday | null | undefined): { task: TaskRow; collect: boolean } | null {
+export function nextTask(d: TasksToday | null | undefined, v3 = false): { task: TaskRow; collect: boolean } | null {
   const rows = doableRows(d);
   const rank = (t: TaskRow) => { const i = NEXT_ORDER.indexOf(t.id); return i < 0 ? 99 : i; };
-  const ready = rows.filter(isReady).sort((a, b) => rank(a) - rank(b))[0];
+  const ready = rows.filter((t) => isReadyV(t, v3)).sort((a, b) => rank(a) - rank(b))[0];
   if (ready) return { task: ready, collect: true };
-  const go = rows.filter((t) => !t.claimed).sort((a, b) => rank(a) - rank(b))[0];
+  const go = rows.filter((t) => !isDone(t, v3)).sort((a, b) => rank(a) - rank(b))[0];
   return go ? { task: go, collect: false } : null;
 }
 export interface GroupStats { id: GroupId; rows: TaskRow[]; done: number; total: number; ringsLeft: number }
@@ -46,9 +50,10 @@ export function resetsParts(iso: string | undefined, now = Date.now()): { h: num
 
 /** One line in a group. `key` decides the label, icon and tap action in the sheet. Every task of the old sheet lives here. */
 export type RowKey = 'set' | 'open' | 'vote' | 'watch' | 'streak' | 'luck' | 'reel' | 'qphoto' | 'photo' | 'ask' | 'bring' | 'invite' | 'friends4' | 'hi';
-export interface ARow { key: RowKey; done: boolean; rings: number; prog?: string; task?: TaskRow; claim?: boolean }
+export interface ARow { key: RowKey; done: boolean; rings: number; prog?: string; task?: TaskRow; claim?: boolean; auto?: boolean }
 export interface AGroup { id: GroupId; rows: ARow[]; done: number; total: number; ringsLeft: number }
 export interface ExtraIn {
+  v3?: boolean;
   set?: { done: number; paid: boolean; rings: number } | null;
   streak?: { days: number; next_at: number; today_counts: boolean; rings: number } | null;
   luckDone?: boolean;
@@ -61,6 +66,7 @@ export function buildGroups(d: TasksToday | null | undefined, x: ExtraIn): AGrou
   const byId = (id: TaskId): ARow | null => {
     const t = (d?.tasks || []).find((r) => r.id === id);
     if (!t || !isDoable(t)) return null;
+    if (deadV3(t, !!x.v3)) return { key: id as RowKey, task: t, done: !!t.done || !!t.claimed, rings: 0, claim: false, auto: id === 'post' };
     return { key: id as RowKey, task: t, done: !!t.claimed, rings: Math.max(0, t.rings || 0), claim: isReady(t) };
   };
   const nn = <T,>(a: (T | null)[]) => a.filter((v): v is T => v !== null);
@@ -86,3 +92,4 @@ export function buildGroups(d: TasksToday | null | undefined, x: ExtraIn): AGrou
     return { id, rows, done: rows.length - left.length, total: rows.length, ringsLeft: left.reduce((n, r) => n + r.rings, 0) };
   });
 }
+

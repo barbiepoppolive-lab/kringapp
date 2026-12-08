@@ -59,3 +59,15 @@
 .v8-app-root .ta-x:active { background: rgba(255,255,255,.1); }
 .v8-app-root .ta-go { min-height: 44px; border: 0; }
 .v8-app-root .ta-row small, .v8-app-root .ta-rt small { font-size: .8125rem; line-height: 1.35; color: rgba(255,255,255,.72); }
+
+/* Kring ring animation when Rings really land (old claim burst, bigger): rings rise from the counter */
+.v8-app-root .ta-burst { position: absolute; left: 0; right: 0; top: 34px; height: 0; pointer-events: none; z-index: 5; display: flex; justify-content: center; }
+.v8-app-root .ta-burst .dt-rings { position: absolute; opacity: 0; animation: taRise 1s cubic-bezier(.22,1,.36,1) forwards; }
+.v8-app-root .ta-burst .dt-rings:nth-child(1) { --dx: 0px; }
+.v8-app-root .ta-burst .dt-rings:nth-child(2) { --dx: -46px; animation-delay: .08s; }
+.v8-app-root .ta-burst .dt-rings:nth-child(3) { --dx: 44px; animation-delay: .14s; }
+.v8-app-root .ta-burst .dt-rings:nth-child(4) { --dx: -22px; animation-delay: .2s; }
+.v8-app-root .ta-burst .dt-rings:nth-child(5) { --dx: 24px; animation-delay: .26s; }
+@keyframes taRise { 0% { opacity: 0; transform: translate(0, 90px) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -26px) scale(1.3); } }
+@keyframes taFade { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .ta-burst .dt-rings { animation: taFade .6s ease forwards; transform: translate(var(--dx), 0); } }

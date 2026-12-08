@@ -77,6 +77,19 @@ describe('tasks design A', () => {
     expect(g[0]).toMatchObject({ id: 'quick', total: 6 });
     expect(g[2].ringsLeft).toBe(5 + 20 + 30);
   });
+  it('Rings v3: vote/watch/ask/photo still collect; open/post never', () => {
+    const r = day([mk('open', 1, false, true), mk('vote', 1, false, true), mk('post', 3, false, true), mk('photo', 3)]);
+    expect(nextTask(r, true)).toMatchObject({ collect: true });
+    expect(nextTask(r, true)?.task.id).toBe('vote');
+    const only = day([mk('open', 1, false, true), mk('post', 3, false, true)]);
+    expect(nextTask(only, true)).toBeNull();
+    expect(ringStats(r, true).ringsLeft).toBe(4);
+    const g = buildGroups(day([mk('open', 1, false, true), mk('vote', 1, false, true), mk('watch', 1, false, true)]), { v3: true });
+    const rows = g.flatMap((x) => x.rows);
+    expect(rows.find((x) => x.key === 'open')).toMatchObject({ claim: false, rings: 0, done: true });
+    expect(rows.find((x) => x.key === 'vote')).toMatchObject({ claim: true, rings: 1 });
+    expect(rows.find((x) => x.key === 'watch')).toMatchObject({ claim: true, rings: 1 });
+  });
   it('resets line', () => {
     expect(resetsParts(new Date(Date.now() + 6.5 * 3600_000).toISOString())?.h).toBe(6);
   });
