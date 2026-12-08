@@ -88,7 +88,7 @@ describe('round 13b: the older Me / Rewards goal line', () => {
     const { goalLine, RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO } = await import('./rv7Strings');
     expect(goalLine('en', 33, 50)).toBe('17 more Rings to climb · no limit');
     expect(goalLine('en', 62, 50, { rings: 70, rank: 3 })).toBe('Keep climbing · no limit');
-    expect(goalLine('th', 33, 50)).toBe('อีก 17 ริงเพื่อไต่อันดับ · ไม่มีเพดาน');
+    expect(goalLine('th', 33, 50)).toBe('อีก 17 ริงเพื่อไต่อันดับ · เก็บได้ไม่จำกัด');
     for (const d of [RV7_TH, RV7_ZH, RV7_HI, RV7_JA, RV7_KO]) for (const k of ['gateTo', 'gate', 'gateOpen', 'hwH1V'] as const) expect(d[k]).not.toMatch(/ลุ้น|解锁|ปลดล็อก/);
   });
 });

@@ -187,7 +187,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       const ticket = props.ghost || !props.myId ? null : (
         <Collapse id="week.friends" defaultOpen={friendsOpenDefault(myStayed, minF)} cls="cv7-fr"
           label={myStayed >= minF ? t('cvFriends') : myStayed === minF - 1 ? bf('needFOne') : bf('needF', minF)} meta={<><span className="cv7-dots" aria-hidden="true">{Array.from({ length: minF }, (_, i) => <i key={i} className={i < myStayed ? 'on' : ''} />)}</span><span className="cv7-n">{myStayed >= minF ? `${myStayed}/${minF}` : bf('ofN', myStayed, minF)}</span></>}>
-          <p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptJoin', minF, rules.rv5.friend || 25)}</p>
+          <p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptJoin', minF, rules.rv5.friend || 25, tkNeed)}</p>
           <PrizeTicket lang={lang} minF={minF}
             friends={gateFr ? gateFr.friends : null} activeN={myF} pendingN={gate?.friends_pending ?? 0} onInvite={share5} />
         </Collapse>);

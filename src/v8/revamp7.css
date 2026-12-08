@@ -1321,3 +1321,10 @@ html.rv7 .cv7-fr .cv7-m { flex: none; gap: 6px; }
 html.rv7 .hr7-sub { flex-wrap: wrap; row-gap: 4px; justify-content: flex-start; column-gap: 10px; }
 html.rv7 .hr7-chips { flex: none; }
 html.rv7 .hr7-left { margin-left: auto; }
+
+/* 8 Dec Thai-user audit: at 360px wide the big prize line must not be cut ("฿3,000 this w...") and the four board tabs get a little air */
+@media (max-width: 380px) {
+  html.rv7 .hr7-amt { font-size: 25px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  html.rv7 .rb7-tabs { margin-left: 10px; margin-right: 10px; }
+  html.rv7 .rb7-tabs button { font-size: 14px; padding: 0 4px; }
+}
