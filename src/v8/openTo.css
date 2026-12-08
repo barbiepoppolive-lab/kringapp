@@ -65,7 +65,7 @@
 .v8-app-root #s-people .kot-later { background: rgba(255,255,255,.1); color: #fff; }
 
 /* one-8dec: small Help '?' perched on the tab bar, left side */
-.v8-app-root #voteTwins, .v8-app-root #twinPromise { scroll-margin-top: 150px; }
+.v8-app-root #voteTwins, .v8-app-root #twinPromise { scroll-margin-top: calc(150px + env(safe-area-inset-top, 0px)); }
 .v8-app-root .kr8-qhelp { position: fixed; z-index: 40; left: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 4px); width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(14,16,30,.7); color: rgba(255,255,255,.85); font: 700 13px/1 inherit; display: flex; align-items: center; justify-content: center; padding: 0; }
 
 /* one-8dec tester: small phones - drop the 7 dots so "This week's luck" is not cut; ring icon gets air in the Soi hint */

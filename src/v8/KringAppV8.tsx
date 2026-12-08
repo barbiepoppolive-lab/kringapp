@@ -1656,7 +1656,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       let n = 0;
       const tryScroll = () => {
         const el = document.getElementById('voteTwins') || document.getElementById('twinPromise');
-        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { el.scrollIntoView(); } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); window.setTimeout(() => { try { let sc: HTMLElement | null = el.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (sc) sc.scrollTo({ top: sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 150, behavior: 'smooth' }); } catch { /* */ } }, 2700); return; }   // second pass: the vote card above shrinks after the first scroll
+        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { el.scrollIntoView(); } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); window.setTimeout(() => { try { let sc: HTMLElement | null = el.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (sc) sc.scrollTo({ top: sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 150 - (parseFloat(getComputedStyle(el).scrollMarginTop) > 150 ? parseFloat(getComputedStyle(el).scrollMarginTop) - 150 : 0), behavior: 'smooth' }); } catch { /* */ } }, 2700); return; }   // second pass: the vote card above shrinks after the first scroll
 
         if (++n < 14) window.setTimeout(tryScroll, 350);
       };
