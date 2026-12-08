@@ -39,6 +39,8 @@ export interface KxMeet { photo: string; online: boolean }
 /** m293 (applied with release2-4dec): 5 real faces (women and men, recently active first) for the invite landing. Photo + online only. */
 export const kxMeetFaces = (seed: number) => rpc<KxMeet[]>('kr8_meet_faces', { p_seed: seed | 0 });
 export const kxRefCard = (code: string) => rpc<{ name: string; photo: string | null; friends?: { name: string; photo: string | null }[]; friends_n?: number } | null>('kr8_ref_card', { p_code: code });
+/** m329 (not applied yet): the inviter's newest public Reel id, for the first-visit tour. Missing function / nothing public → null. */
+export const kxRefPost = (code: string) => rpc<string | null>('kr8_ref_latest_post', { p_code: code }).catch(() => null);
 
 // ───────────── the next step (pinned row) ─────────────
 export interface KxGap { state: GapState; rank: number | null; rings: number; floor: number; prize_now: number;
