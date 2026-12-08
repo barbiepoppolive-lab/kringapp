@@ -22,3 +22,18 @@ describe('admin v3 helpers', () => {
     expect(errText(new Error('Failed to fetch'))).toMatch(/connection/i);
   });
 });
+
+import { newAdminAsked } from './adminV3Logic';
+describe('which admin opens (8 Dec: the earlier admin is the default)', () => {
+  it('plain /app/admin and old/new tab links open the earlier admin', () => {
+    for (const h of ['', 'home', 'inbox', 'today', 'growth', 'people', 'more', 'tools', 'listings']) expect(newAdminAsked('', false, h)).toBe(false);
+  });
+  it('the 5-tab admin opens only after the New admin button this visit, with ?v=3, or from #m/ and #hide/ ding links', () => {
+    expect(newAdminAsked('', true, '')).toBe(true);
+    expect(newAdminAsked('?v=3', false, '')).toBe(true);
+    expect(newAdminAsked('?x=1&v=3', false, 'inbox')).toBe(true);
+    expect(newAdminAsked('', false, 'm')).toBe(true);
+    expect(newAdminAsked('', false, 'hide')).toBe(true);
+    expect(newAdminAsked('?v=30', false, '')).toBe(false);
+  });
+});

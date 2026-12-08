@@ -24,7 +24,7 @@ import { pausedView } from './adminPaused';
 import { mountPhoneFlags } from './adminPhoneFlags';
 import { faceState } from './adminHomeLogic';
 import { helpPanelLeave, helpPanelView } from './helpPanel';
-import { glossThai, hasThai, ago, errText, kindLabel, whenBkk } from './adminV3Logic';
+import { glossThai, hasThai, ago, errText, kindLabel, whenBkk, newAdminAsked } from './adminV3Logic';
 import { chart, boardChart, isSeries, type Series } from './adminV3Charts';
 import './admin2.css';
 import './adminV2.css';
@@ -614,6 +614,8 @@ function postSheet() {
 
 // ───────────────────────────── router ─────────────────────────────
 let toolsOn = false; let toolsMod: typeof import('./adminApp') | null = null;
+/** 8 Dec: true only after the "New admin" button in this visit; never stored, so the next visit opens the earlier admin again */
+let newAdminChosen = false;
 /** 4th tab: the old admin, loaded as its own chunk only now. Every old screen, route and RPC is unchanged; polling runs only while it is open. */
 async function openTools(h: string) {
   helpPanelLeave(); toastEl?.remove(); toastEl = null; lastTab = 'tools';
@@ -625,7 +627,7 @@ async function openTools(h: string) {
     await toolsMod.mountTools();
     if (!document.getElementById('a3-newadmin')) {
       const pill = el('a', { id: 'a3-newadmin', class: 'a3-newadmin', href: '#home' }, 'New admin');
-      pill.onclick = (e) => { e.preventDefault(); leaveTools(); };
+      pill.onclick = (e) => { e.preventDefault(); newAdminChosen = true; leaveTools(); };
       document.body.append(pill);
     }
   } catch (e) { toolsOn = false; app().replaceChildren(el('div', { class: 'scr a3-scr' }, head('All tools'), failBox(e, () => void openTools(h)))); }
@@ -667,6 +669,8 @@ function routeTo(hash: string) {
   toastEl?.remove(); toastEl = null;
   const h = decodeURIComponent(hash.replace(/^#/, ''));
   const [a, b] = h.split('/');
+  // 8 Dec: the earlier admin is the default; the 5-tab admin only when asked for (button, ?v=3, #m/ and #hide/ ding links)
+  if (!toolsOn && !newAdminAsked(location.search, newAdminChosen, a)) return void openTools(a);
   if (a === 'numbers' || a === 'growth') return void numbersView();
   if (a === 'members' || a === 'people') return void membersView4(withTab('members'), b);
   if (a === 'm' && b) return void memberView(b);

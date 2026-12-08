@@ -46,3 +46,14 @@ export function errText(e: unknown): string {
   for (const k of Object.keys(ERR)) if (m.includes(k)) return ERR[k];
   return /fetch|network|load failed/i.test(m) ? 'No connection. Try again' : m.slice(0, 120) || 'Something went wrong';
 }
+
+/**
+ * 8 Dec (founder): /app/admin opens the EARLIER admin (Growth · Today · Needs you · People · More, with the pink "New admin" button).
+ * The 5-tab admin opens only when asked for: the "New admin" button (this visit only, nothing is stored), the address ?v=3, or a
+ * ding link that only the new screens handle (#m/<member>, #hide/<reel>). Returns true when the 5-tab admin was asked for.
+ */
+export function newAdminAsked(search: string, chosenThisVisit: boolean, hashHead: string): boolean {
+  if (chosenThisVisit) return true;
+  if (/(^|[?&])v=3(&|$)/.test(search)) return true;
+  return hashHead === 'm' || hashHead === 'hide';
+}
