@@ -286,3 +286,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .pz-msg { margin-top: 2px; } .pz-msg summary { font: 600 13px var(--b); color: var(--dim); cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none; } .pz-msg summary::-webkit-details-marker { display: none; } .pz-msg summary::after { content: '\203A'; margin-left: 6px; font-size: 16px; transition: transform .15s; } .pz-msg[open] summary::after { transform: rotate(90deg); }
 .pz-msg p { white-space: pre-wrap; font-size: 12.5px; color: var(--dim); margin: 6px 0; } .pz-th { color: var(--text); margin-bottom: 16px; }
 .pf-opened { margin: 6px 0 0; color: var(--faint); font-size: 12.5px; }
+/* 8 Dec: handled cards fold into one row so the founder sees what is left */
+.pz-warned.done { color: #8fe3b0; }
+.pz-done { margin-top: 6px; } .pz-done > summary { font: 700 14px var(--b); color: var(--dim); min-height: 44px; display: flex; align-items: center; list-style: none; cursor: pointer; }
+.pz-done > summary::-webkit-details-marker { display: none; } .pz-done > summary::after { content: '\203A'; margin-left: 6px; font-size: 16px; }
+.pz-done[open] > summary::after { transform: rotate(90deg); } .pz-done > .pz-card { margin-top: 10px; opacity: .85; }

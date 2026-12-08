@@ -4,7 +4,7 @@
  * Every action is logged server-side in kr8_admin_actions_log. English only (the warning text shows its Thai with the English beside it).
  */
 import { el, rpc, v5Client } from './shared';
-import { isPausedList, kindLabel, phoneText, reasonText, pausedPill, sortPaused, actionsFor, actionToast, actionRpc, WARN_TH, WARN_EN, type PausedAccount, type PausedAction, type PausedList } from './adminPausedLogic';
+import { isPausedList, kindLabel, phoneText, reasonText, sortPaused, actionsFor, actionToast, actionRpc, isHandled, doneToast, WARN_TH, WARN_EN, type PausedAccount, type PausedAction, type PausedList } from './adminPausedLogic';
 
 export interface PausedCtx {
   screen: (...kids: (Node | null)[]) => HTMLElement; head: (title: string, sub?: string) => HTMLElement;
@@ -41,7 +41,7 @@ export function pausedCard(a: PausedAccount, selfies: Record<string, string>, ct
     let undone = false;
     const timer = window.setTimeout(() => {
       if (undone) return;
-      void rpc(actionRpc(act), { p_user: a.user_id }).then(() => { pending.delete(a.user_id); reload(); })
+      void rpc(actionRpc(act), { p_user: a.user_id }).then(() => { pending.delete(a.user_id); ctx.toast(doneToast(act, a.no), { ms: 3500 }); reload(); })
         .catch((e) => { pending.delete(a.user_id); ctx.toast(`Did not save: ${(e as Error).message}`, { ms: 6000 }); redraw(); });
     }, WAIT);
     void key;
@@ -58,14 +58,14 @@ export function pausedCard(a: PausedAccount, selfies: Record<string, string>, ct
     el('div', { class: 'pz-top' }, photo, selfie,
       el('div', { class: 'pz-id' }, el('a', { href: `#m/${a.user_id}` }, el('b', {}, `#${a.no ?? '?'} ${a.name || 'Member'}`)),
         el('small', {}, `Joined ${ctx.ago(a.joined_at)}`),
-        a.warned_at ? el('em', { class: 'pz-warned' }, `Warned ${ctx.ago(a.warned_at)}`) : null)),
+        a.ghost ? el('em', { class: 'pz-warned done' }, 'Removed from Kring ✓') : a.warned_at ? el('em', { class: 'pz-warned done' }, `Warning sent ${ctx.ago(a.warned_at)} ✓`) : null)),
     el('div', { class: 'pz-tags' }, ...a.kinds.map((k) => el('span', { class: `pz-tag ${k}` }, kindLabel(k)))),
     el('p', { class: 'pz-phone' }, phoneText(a)),
     el('div', { class: 'pz-nums' }, el('span', {}, el('b', {}, String(a.rings_week)), ' Rings this week'), el('span', {}, el('b', {}, String(a.rings_total)), ' Rings total'),
       el('span', {}, el('b', {}, String(a.prizes)), ` prize${a.prizes === 1 ? '' : 's'}`)),
     why(a),
     el('div', { class: 'pz-acts' }, ...actionsFor(a).map(btn)),
-    a.ghost ? null : msg);
+    a.ghost || a.warned_at || !actionsFor(a).includes('warn') ? null : msg);
 }
 
 export async function pausedView(ctx: PausedCtx) {
@@ -75,8 +75,12 @@ export async function pausedView(ctx: PausedCtx) {
   const draw = () => {
     if (!list) return;
     const shown = sortPaused(list.accounts).filter((a) => !pending.has(a.user_id));
-    host.replaceChildren(el('p', { class: 'a3-sub pz-count', id: 'pzCount' }, pausedPill(shown.length)),
-      ...(shown.length ? shown.map((a) => pausedCard(a, selfies, ctx, draw, () => void load(true))) : [el('div', { class: 'a3-empty' }, el('b', {}, 'Nothing paused'), el('span', {}, 'Every account is playing fair right now.'))]));
+    const todo = shown.filter((a) => !isHandled(a)); const done = shown.filter(isHandled);
+    const card = (a: PausedAccount) => pausedCard(a, selfies, ctx, draw, () => void load(true));
+    const doneBox = done.length ? el('details', { class: 'pz-done', id: 'pzDone' }, el('summary', {}, `Already handled · ${done.length}`), ...done.map(card)) : null;
+    host.replaceChildren(el('p', { class: 'a3-sub pz-count', id: 'pzCount' }, todo.length ? `${todo.length} waiting for you` : 'Nothing waiting for you'),
+      ...(todo.length ? todo.map(card) : [el('div', { class: 'a3-empty' }, el('b', {}, 'All done'), el('span', {}, 'Every paused account has been handled.'))]),
+      ...(doneBox ? [doneBox] : []));
   };
   const load = async (quiet = false) => {
     try {

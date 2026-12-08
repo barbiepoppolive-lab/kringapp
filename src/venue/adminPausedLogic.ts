@@ -26,9 +26,17 @@ export function sortPaused(list: PausedAccount[]): PausedAccount[] {
   return [...list].sort((a, b) => Number(!!a.warned_at) - Number(!!b.warned_at) || (b.no ?? 0) - (a.no ?? 0));
 }
 /** which buttons a card offers: a hidden/removed account can only be restored */
-export function actionsFor(a: Pick<PausedAccount, 'ghost' | 'kinds'>): PausedAction[] {
-  return a.ghost ? ['restore'] : ['warn', 'remove', 'restore'];
+export function actionsFor(a: Pick<PausedAccount, 'ghost' | 'kinds' | 'phone' | 'warned_at'>): PausedAction[] {
+  if (a.ghost) return ['restore'];
+  // 8 Dec (founder): the warning text is about a shared phone, so it is only offered when a shared phone is the reason, and only once
+  const phoneCase = a.kinds.includes('phone') || a.phone.length > 0;
+  return phoneCase && !a.warned_at ? ['warn', 'remove', 'restore'] : ['remove', 'restore'];
 }
 export const actionToast = (a: PausedAction, no: number | null): string =>
   a === 'remove' ? `Removing #${no ?? '?'} from Kring` : a === 'warn' ? `Sending the warning to #${no ?? '?'}` : `Restoring #${no ?? '?'}`;
 export const actionRpc = (a: PausedAction): string => (a === 'remove' ? 'kr8_admin_paused_remove' : a === 'warn' ? 'kr8_admin_paused_warn' : 'kr8_admin_paused_restore');
+
+/** 8 Dec (founder: "how do I know I acted on them?"): cards still waiting for a decision vs cards already handled (warned or removed) */
+export const isHandled = (a: PausedAccount): boolean => a.ghost || !!a.warned_at;
+export const doneToast = (act: PausedAction, no: number | null): string =>
+  act === 'remove' ? `Removed #${no ?? '?'} from Kring ✓` : act === 'warn' ? `Warning sent to #${no ?? '?'} ✓` : `Restored #${no ?? '?'} ✓`;

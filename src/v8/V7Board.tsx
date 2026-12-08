@@ -209,7 +209,9 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           <div className="bv7-sb"><h4>{t('hwH5')}</h4><p>{t('hwH5V')}</p></div>
         </div>
         <h4 className="er7-fph">{t('fair')}</h4>
+        <p className="bv7-fpl" id="bv7FairBlock">{fairPlayText(lang).short}</p>
         <ul className="bv7-fs" id="bv7FairRules">{fp5.map((a) => <li key={a}>{ringsNode(a)}</li>)}</ul>
+        <button type="button" className="bv7-fpread" id="bv7FairRead" onClick={openFairPlay}>{fairPlayText(lang).read}</button>
       </div>
     );
   };
@@ -288,7 +290,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           <div className="bv7-sb"><h4>{t('hwH4', rules.rising.rings)}</h4><p>{t('hwH4V', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div>
           <div className="bv7-sb"><h4>{t('hwH5')}</h4><p>{t('hwH5V')}</p></div>
           <div className="bv7-sb" id="bv7FairBlock"><h4>{fairPlayText(lang).title}</h4><p>{fairPlayText(lang).short}</p>
-            <button type="button" className="bv7-fp" id="bv7FairRead" onClick={openFairPlay}>{fairPlayText(lang).read}</button></div>
+            <button type="button" className="bv7-fpread" id="bv7FairRead" onClick={openFairPlay}>{fairPlayText(lang).read}</button></div>
           <p className="bv7-sb dim">{t('hwZero')}</p>
         </div>
       </div>

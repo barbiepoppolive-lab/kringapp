@@ -13,3 +13,5 @@
 .fp-ask { margin-top: 14px; border-radius: 20px; padding: 16px; background: linear-gradient(135deg, rgba(255, 79, 154, .22), rgba(91, 107, 255, .22)); }
 .fp-ask button { margin-top: 12px; min-height: 44px; width: 100%; border: 0; border-radius: 14px; font: 700 15px inherit; background: #fff; color: #14101f; }
 .bv7-fp { display: block; margin-top: 6px; min-height: 36px; padding: 0; border: 0; background: none; color: #ff9fd0; font: 700 14px inherit; text-align: left; }
+.bv7-fpread { display: block; margin: 4px 0 8px; min-height: 40px; padding: 0; border: 0; background: none; color: #ff9fd0; font: 700 15px inherit; text-align: left; cursor: pointer; }
+.bv7-fpl { margin: 2px 0 6px; color: rgba(255,255,255,.82); font-size: 14px; line-height: 1.45; }
