@@ -7,7 +7,8 @@
  * Headline (Today / 7 days / Week before) · quality strip · funnel with its biggest leak · 30-day members trend ·
  * where people come from (with conversion) · day-1 / day-7 return · activity per day. Every number opens the list behind it.
  */
-import { el } from './shared';
+import { el, rpc } from './shared';
+import { countryLabel, summarizeVisitors, visitorSource, type VisitorRow } from './visitorSource';
 import { openSheet, xrow, xsec, type SheetWho } from './adminSheet';
 import { countryName, flag } from './growthLogic';
 import {
@@ -68,7 +69,37 @@ function visitorsSheet(g: GrowthTrack) {
     evidence: [...perDay(g, 'visitors'), xsec('Countries'), ...(g.countries.length ? g.countries.map((c) => xrow(`${flag(c.c) || ''} ${countryName(c.c)}`.trim(), undefined, { right: num(c.n) }))
       : ['No visitors in this period yet.']),
     xsec('Robots hidden'), ...g.robots_by.map((r) => xrow(r.k, undefined, { right: num(r.n) })),
-    'Robot rule: opened exactly 1 page on a desktop browser. Kring is a phone app, so real people use a phone and open more than one page.'] });
+    'Robot rule: opened exactly 1 page on a desktop browser. Kring is a phone app, so real people use a phone and open more than one page.'],
+    load: (box) => loadVisitors(box, g) });
+}
+const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false });
+const dayhhmm = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+/** 8 Dec: who came in, with source and country. Same people as the headline (kr8_gt_visits: new, not members, not test, robots out). */
+async function loadVisitors(box: HTMLElement, g: GrowthTrack): Promise<void> {
+  const slot = el('div', { id: 'gtVisitorList' }, el('small', { class: 'xs-line' }, 'Loading who came in…'));
+  const why = box.querySelector('#xSheetWhy');
+  if (why) why.after(slot); else box.prepend(slot);
+  let rows: VisitorRow[];
+  try { const r = await rpc<{ visitors?: VisitorRow[] }>('kr8_admin_visitors', { p_view: g.view }); rows = Array.isArray(r?.visitors) ? r.visitors : []; }
+  catch { slot.replaceChildren(el('small', { class: 'xs-line' }, 'Could not load the visitor list. Pull down and try again.')); return; }
+  if (!rows.length) { slot.replaceChildren(el('small', { class: 'xs-line' }, 'No visitors in this period yet.')); return; }
+  const { bySource, byCountry } = summarizeVisitors(rows);
+  const per = (title: string, t: { label: string; n: number }[], id: string) => [xsec(title), ...t.slice(0, 12).map((x) => xrow(x.label, undefined, { right: num(x.n), id: `${id}-${x.label}` }))];
+  const detail = (r: VisitorRow) => {
+    const src = visitorSource(r.ref, r.referrer);
+    openSheet({ kind: 'gt', id: `visitor:${r.sid}`, title: `Visitor from ${src.label}`, why: `One new person who opened Kring ${dayhhmm(r.at)} (Bangkok time) from ${countryLabel(r.country).replace(/^\S+\s/, '')}.`,
+      evidence: [xrow('Country', countryLabel(r.country)), xrow('Source', src.label, { tone: 'g' }), src.via ? xrow('Came through', src.via) : null,
+        xrow('Pages opened', String(r.pages)), xrow('First page', r.path || '/'),
+        xrow('Link code', r.ref || 'none'), xrow('Sent from site', r.referrer || 'none (typed, app or hidden)')].filter(Boolean) as HTMLElement[],
+      faint: `Visit ${r.sid}` });
+  };
+  const rowOf = (r: VisitorRow) => { const src = visitorSource(r.ref, r.referrer);
+    return xrow(countryLabel(r.country), `${src.label}${src.via ? ` · via ${src.via}` : ''} · ${g.view === 'today' ? hhmm(r.at) : dayhhmm(r.at)} · ${r.pages} page${r.pages === 1 ? '' : 's'}`, { onTap: () => detail(r), id: `gtv-${r.sid}` }); };
+  const list = el('div', { class: 'gt-vlist' }, ...rows.slice(0, 40).map(rowOf));
+  const more = rows.length > 40 ? el('button', { type: 'button', class: 'v2btn', id: 'gtVisMore' }, `Show all ${rows.length}`) : null;
+  if (more) more.onclick = () => { list.replaceChildren(...rows.map(rowOf)); more.remove(); };
+  slot.replaceChildren(...per(`${g.view === 'today' ? "Today's" : 'These'} visitors by source`, bySource, 'gtvs'), ...per('By country', byCountry, 'gtvc'),
+    xsec(`Every visitor (${fmtN(rows.length)})`), list, ...(more ? [more] : []));
 }
 function membersSheet(g: GrowthTrack) {
   const c = g.cohort;

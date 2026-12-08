@@ -183,3 +183,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .a3-embed .v2btn.bad { background: rgba(255, 79, 163, 0.16); color: #ff8cc4; } .a3-embed .v2btn.bad.solid { background: var(--pink); color: #fff; }
 .a3-embed .v2chip.g, .a3-embed .v2chip.b { background: rgba(91, 108, 255, 0.2); color: #a9b3ff; } .a3-embed .v2chip.a, .a3-embed .v2chip.r, .a3-embed .v2chip.p { background: rgba(255, 79, 163, 0.18); color: #ff8cc4; }
 .a3-embed .v2kpi.hot { box-shadow: none; }
+
+/* 8 Dec: member page, face-check photos + chat history */
+.a3-xbox { padding-bottom: 10px; }
+.a3-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 8px; }
+.a3-facecard { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; padding: 8px; border-radius: 14px; background: var(--s2); color: var(--text); }
+.a3-facecard small { color: var(--faint); font-size: 12px; } .a3-face { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--s3); display: grid; place-items: center; color: var(--faint); font-size: 12px; }
+.a3-facebig { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; }
+.a3-mav.sm { width: 36px; height: 36px; flex: none; font-size: 15px; }
+.a3-chat { width: 100%; background: none; text-align: left; border-top: 1px solid var(--s3); }
+.a3-thread { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.a3-msg { max-width: 88%; padding: 8px 12px; border-radius: 16px; background: var(--s2); color: var(--text); }
+.a3-msg.me { align-self: flex-end; background: rgba(91, 108, 255, 0.22); } .a3-msg.them { align-self: flex-start; }
+.a3-msg p { margin: 2px 0 0; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; } .a3-who { font-size: 11.5px; color: var(--faint); }
+.a3-en { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--s3); color: #ff9fcf; font-size: 13.5px; } .a3-en.wait { color: var(--faint); font-style: italic; }
+.gt-vlist { display: block; }
