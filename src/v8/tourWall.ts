@@ -25,8 +25,10 @@ export function loadWall(): Promise<Wall | null> {
 export const resetWall = () => { cache = null; };
 
 /** where everything of the wall lies for a screen: integer tile size, 6 columns, the scroll from below to the last row at the bottom */
-export interface WallGeo { tw: number; rows: number; x0: number; H: number; y0: number; y1: number; bgW: number; bgH: number }
+export interface WallGeo { cols: number; tw: number; rows: number; x0: number; H: number; y0: number; y1: number; bgW: number; bgH: number }
 export function wallGeometry(w: Wall, vw: number, vh: number): WallGeo {
-  const tw = Math.floor(vw / WALL_COLS), rows = Math.ceil(w.n / WALL_COLS), H = rows * tw;
-  return { tw, rows, x0: Math.round((vw - tw * WALL_COLS) / 2), H, y0: Math.round(vh * 0.6), y1: H > vh ? vh - H : 0, bgW: w.cols * tw, bgH: Math.ceil(w.n / w.cols) * tw };
+  // 9 Dec: the wall shows only women (a short list): fewer, bigger tiles so it still fills the screen (3 to 6 columns)
+  const cols = Math.max(3, Math.min(WALL_COLS, Math.floor(Math.sqrt((w.n * vw) / vh))));
+  const tw = Math.floor(vw / cols), rows = Math.ceil(w.n / cols), H = rows * tw;
+  return { cols, tw, rows, x0: Math.round((vw - tw * cols) / 2), H, y0: Math.round(vh * 0.6), y1: H > vh ? vh - H : 0, bgW: w.cols * tw, bgH: Math.ceil(w.n / w.cols) * tw };
 }

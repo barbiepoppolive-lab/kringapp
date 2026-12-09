@@ -134,14 +134,16 @@ describe('tour: segments and scripts', () => {
     expect(BEATS.thai.map((b) => b.step)).toEqual([1, 2, 2, 3, 4, 5, 6]);   // the vote and its twins are one funnel step
     expect(BEATS.traveller.map((b) => b.step)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(BEATS.thai.find((b) => b.id === 'vote')!.go).toBe('ask'); expect(BEATS.thai.find((b) => b.id === 'post')!.go).toBe('soi_thread');
-    expect(BEATS.traveller.find((b) => b.id === 'ask')!.go).toBe('reels'); expect(BEATS.traveller.find((b) => b.id === 'join')!.go).toBe('join');
-    for (const k of ['thai', 'traveller'] as const) expect(BEATS[k].find((b) => b.id === 'faces')!.go).toBeNull();   // the wall is dealt by the stage itself: the app stays where it is
+    expect(BEATS.traveller.find((b) => b.id === 'ask')!.go).toBe('ask'); expect(BEATS.traveller.find((b) => b.id === 'join')!.go).toBe('join');
+    // 9 Dec (tour5): every feature beat opens its real tab under the birds; the wall rises over the People tab
+    for (const k of ['thai', 'traveller'] as const) expect(BEATS[k].find((b) => b.id === 'faces')!.go).toBe('people');
+    expect(BEATS.thai.find((b) => b.id === 'rewards')!.go).toBe('me'); expect(BEATS.traveller.find((b) => b.id === 'treasure')!.go).toBe('deals'); expect(BEATS.traveller.find((b) => b.id === 'people')!.go).toBe('people');
     for (const k of ['thai', 'traveller'] as const) for (const b of BEATS[k]) {
       const ui = BEAT_UI[b.id]!; expect(ui, b.id).toBeTruthy(); expect(ui.board || ui.cards || ui.t.length > 0).toBe(true);
       expect(ui.tap).toBe(b.id === 'join' ? 'hole' : b.id === 'vote' ? 'vote' : 'next');
     }
-    expect(BEAT_UI.twins!.t[0].s).toBe('#tourResult'); expect(BEAT_UI.post!.t[0].s).toBe('#soiPin'); expect(BEAT_UI.people!.t[0].s).toBe('[data-tab=people]');
-    expect(BEAT_UI.treasure!.t[0].s).toBe('[data-tab=deals]'); expect(BEAT_UI.vote!.t[0].s).toBe('#totTease'); expect(BEAT_UI.rewards!.board).toBe(true);
+    expect(BEAT_UI.twins!.t[0].s).toBe('#tourResult'); expect(BEAT_UI.post!.t[0].s).toBe('#soiPin'); expect(BEAT_UI.people!.t[0].s).toBe('#pplGrid .pcard');
+    expect(BEAT_UI.treasure!.t[0].s).toBe('.tvx7-hero'); expect(BEAT_UI.vote!.t[0].s).toBe('#totTease'); expect(BEAT_UI.rewards!.board).toBe(true);
   });
   it('where the pair stands: under a lit element in the top half, above one in the bottom half, mid-screen with nothing lit', () => {
     expect(placeFor(null, 844)).toBe('mid');
@@ -278,7 +280,7 @@ describe('tour v4.1: the wall sprite (real, face-checked members; built by scrip
     const dir = `${process.cwd()}/public/media/parrots`;
     const j = JSON.parse(fs.readFileSync(`${dir}/wall.json`, 'utf8'));
     expect(Object.keys(j).sort()).toEqual(['cols', 'lead', 'n', 'tile']);
-    expect(j.tile).toBe(72); expect(j.n).toBeGreaterThan(8); expect(j.lead).toBeGreaterThan(0); expect(j.lead).toBeLessThanOrEqual(10);
+    expect(j.tile).toBe(144); expect(j.n).toBeGreaterThan(8); expect(j.lead).toBeGreaterThan(0); expect(j.lead).toBeLessThanOrEqual(10);
     expect(fs.statSync(`${dir}/wall.webp`).size).toBeLessThanOrEqual(250_000);
   });
   it('wall geometry: 6 integer-sized columns, centred, all faces, scrolls from below up to the last row at the bottom (360 / 390 / 430)', () => {
@@ -364,7 +366,7 @@ describe('tour: the flow', () => {
     act(() => m.f().next()); expect(m.f().beat!.id).toBe('vote');
     act(() => m.f().next()); expect(m.f().beat!.id).toBe('post');
   });
-  it('traveller walk: Treasure > People tab > Ask BKK > face-verified wall > Join; no prize anywhere; the app goes back to the Reels for Ask BKK', async () => {
+  it('traveller walk: Treasure > People tab > Ask BKK > face-verified wall > Join; no prize anywhere; each feature beat opens its real tab', async () => {
     const log = vi.fn(); const onGo = vi.fn();
     const m = mount({ q: 'tourseg=traveller', args: { log, onGo } }); m.claim();
     expect(m.f().seg).toBe('traveller'); expect(m.f().script).toBe('traveller');
@@ -372,7 +374,7 @@ describe('tour: the flow', () => {
     const seen: string[] = [];
     for (let i = 0; i < 5; i++) { act(() => m.f().next()); seen.push(m.f().beat!.id); }
     expect(seen).toEqual(['treasure', 'people', 'ask', 'faces', 'join']);
-    expect(onGo.mock.calls.map((c) => c[0])).toEqual(['reels', 'join']);
+    expect(onGo.mock.calls.map((c) => c[0])).toEqual(['deals', 'people', 'ask', 'people', 'join']);   // 9 Dec: each feature beat opens its real tab
     expect(m.r.container.textContent).not.toMatch(/prize|Rings|฿/);
   });
   it('an invited visitor on a traveller phone still gets the Thai / invited script with the prize', () => {
@@ -507,7 +509,7 @@ describe('tour: the flow', () => {
     pin.remove();
   });
   it('the traveller People tab is lit, three beats; the pigeon meme comes on the third (Mango\'s second line in a row)', async () => {
-    const tab = lit('[data-tab=people]', 100, 700, 90, 60); tab.setAttribute('data-tab', 'people');
+    const grid = document.createElement('div'); grid.id = 'pplGrid'; document.body.appendChild(grid); const card = document.createElement('div'); card.className = 'pcard'; grid.appendChild(card); card.getBoundingClientRect = () => ({ left: 20, top: 120, right: 180, bottom: 320, width: 160, height: 200, x: 20, y: 120, toJSON: () => ({}) }); const tab = grid;
     const onNext = vi.fn(); const r = stage('people', 'en', 'traveller', { onNext });
     await settle(r, '3'); expect(r.container.querySelector('#tourWords')!.textContent).toContain('Real Bangkok people.'); expect(r.container.querySelector('#tourMeme')).toBeNull();
     fireEvent.click(r.container.querySelector('.tr-tap')!);

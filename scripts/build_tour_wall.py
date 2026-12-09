@@ -3,7 +3,7 @@
 Build-time sprite for the tour's People step (read-only): reads ALL pages of the public rpc kr8_people_peek (the same anonymous call a signed-out visitor's People tab makes, with the
 app's own publishable key from .env.production.local or the VITE_SUPABASE_* environment), skips the Kring Team account, test-looking names and anyone without a photo, centre-crops every
 photo to a 72x72 tile and writes ONE sprite (public/media/parrots/wall.webp) plus a tiny JSON (public/media/parrots/wall.json: tile size, columns, count, how many lead tiles).
-Order: the recorded women first, then Nut (member #19) and Otop (member #16) via kr8_ref_card (codes k00019 / k00016), then everyone else in the list's order. No names, ids or numbers are
+9 Dec: ONLY women (gender recorded as female), best photos (sharpness x size) first. No names, ids or numbers are
 written anywhere. Nothing is written to the database. Run: python3 scripts/build_tour_wall.py   (needs Pillow)
 """
 import base64, io, json, math, os, re, sys, urllib.request
@@ -11,7 +11,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'public', 'media', 'parrots')
-TILE = 72
+TILE = 144
 TEAM_OR_TEST = re.compile(r'kring\s*team|^\s*(test|demo|qa|admin)\b|\btest\s*\d*\s*$', re.I)
 
 def env():
@@ -42,6 +42,14 @@ def tile(im):
     x = (w - s) // 2; y = int((h - s) * 0.2)   # centre-crop, a little toward the top where faces are
     return im.crop((x, y, x + s, y + s)).resize((TILE, TILE), Image.LANCZOS)
 
+def photo_score(im):
+    # best photos first: sharp (edge energy) and big source image
+    from PIL import ImageFilter, ImageStat
+    g = im.convert('L'); w, h = g.size; s = min(w, h)
+    c = g.crop(((w - s) // 2, 0, (w - s) // 2 + s, s)).resize((96, 96))
+    e = ImageStat.Stat(c.filter(ImageFilter.FIND_EDGES)).var[0]
+    return min(e, 900) * min(1.0, s / 400.0)
+
 rows, off = [], 0
 while True:
     page = rpc('kr8_people_peek', {'p_who': None, 'p_lang': None, 'p_int': None, 'p_new': False, 'p_q': None, 'p_q_ints': None, 'p_limit': 60, 'p_offset': off, 'p_have': []})
@@ -54,21 +62,11 @@ for r in rows:
     if r.get('verified') is not True or TEAM_OR_TEST.search(r.get('first_name') or ''): continue
     im = load(r.get('photo'))
     if im is None: continue
-    people.append((r.get('gender'), tile(im)))
+    people.append((r.get('gender'), tile(im), photo_score(im)))
 def sig(t): return list(t.convert('L').resize((16, 16), Image.BILINEAR).getdata())
 def same(a, b): return sum(abs(x - y) for x, y in zip(a, b)) / 256 < 7
-women = [t for g, t in people if g == 'female']
-pins = []
-for code in ('k00019', 'k00016'):
-    try:
-        c = rpc('kr8_ref_card', {'p_code': code}); im = load(c and c.get('photo'))
-        if im is not None: pins.append(tile(im))
-    except Exception as e: print('pin', code, 'failed', e, file=sys.stderr)
-rest = [t for g, t in people if g != 'female']
-# nobody twice: a pinned member already in the list (same photo) is taken out of the list; identical photos collapse to one
-pin_sigs = [sig(t) for t in pins]
-def not_pin(t): return not any(same(sig(t), ps) for ps in pin_sigs)
-women, rest = [t for t in women if not_pin(t)], [t for t in rest if not_pin(t)]
+# 9 Dec (founder): the tour shows ONLY women (face-verified), best photos first. No men, no pinned members.
+women = [t for g, t, sc in sorted(people, key=lambda x: -x[2]) if g == 'female']
 out, osig = [], []
 def uniq(ts):
     r = []
@@ -77,9 +75,10 @@ def uniq(ts):
         if any(same(sg, o) for o in osig): continue
         osig.append(sg); r.append(t)
     return r
-lead_w = uniq(women[:8]); pins = uniq(pins); more_w = uniq(women[8:]); rest = uniq(rest)
-tiles = lead_w + pins + more_w + rest
-lead = len(lead_w) + len(pins)
+women = uniq(women)
+tiles = women
+pins = []
+lead = min(10, len(tiles))
 cols = 14; rws = math.ceil(len(tiles) / cols)
 sheet = Image.new('RGB', (cols * TILE, rws * TILE), (10, 10, 20))
 for i, t in enumerate(tiles): sheet.paste(t, ((i % cols) * TILE, (i // cols) * TILE))

@@ -135,7 +135,7 @@ import { winEmit, ringsGained, rankImproved } from './waves/winShare';
 import { GenderAskSheet, genderSkipped, onbSignupTab } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { inviterShort, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
-import { TourLayer, TourVoted, useTourFlow } from './Tour';   // 8 Dec: first-visit tour (tourLogic.ts, Tour.tsx)
+import { TourLayer, TourVoted, tourPageIn, useTourFlow } from './Tour';   // 8 Dec: first-visit tour (tourLogic.ts, Tour.tsx)
 import { loadHostLanding } from './hostLanding';
 import { shellUp, shellDone, takeShellTap } from './landingShell';
 import { retryImagesNow } from './imgRetry';
@@ -2444,12 +2444,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   }, [pplFindKey]);
   const pplRemoteNow = pplFindKey && pplRemote && pplRemote.key === pplFindKey ? pplRemote : null;
   const pplWaiting = !!pplFindKey && !pplRemoteNow;
+  // 9 Dec (founder): while the first-visit tour has the People tab open it lists only face-verified women (this tour only; members' People tab is untouched)
+  const [tourWomen, setTourWomen] = useState(false);
   const filteredPeople = useMemo(() => {
-    if (!pplRemoteNow) return localFiltered;
-    const list = pplRemoteNow.list.filter((p) => !blockedIds.includes(p.id) && !blockedIds.includes(p.name));
+    const tw = (l: V8Person[]) => (tourWomen ? l.filter((p) => p.gender === 'female' && p.verified !== false) : l);
+    if (!pplRemoteNow) return tw(localFiltered);
+    const list = tw(pplRemoteNow.list).filter((p) => !blockedIds.includes(p.id) && !blockedIds.includes(p.name));
     const key = (p: V8Person) => (p.verified ? 0 : 4) + (p.img === NEUTRAL_IMG ? 2 : 0) + (p.who === 'traveller' ? 1 : 0);   // m276: face-checked first (same order as the server)
     return list.map((p, i) => [p, i] as const).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).map((x) => x[0]);
-  }, [pplRemoteNow, localFiltered, blockedIds]);
+  }, [pplRemoteNow, localFiltered, blockedIds, tourWomen]);
   const pplMoreLeft = pplRemoteNow ? Math.max(0, pplRemoteNow.ids ? pplRemoteNow.ids.length - (pplRemoteNow.at ?? 0) : pplRemoteNow.total - pplRemoteNow.list.length) : 0;
   // 4 Dec (founder audit): no member counts on screen at all (a small number downsells Kring). The header is just "People";
   // the filters that are on are named in words in the "Women · Online now · Clear all" line (replaces the 30 Nov / 2 Dec counts).
@@ -4356,15 +4359,18 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const tour = useTourFlow({
     live, ready: v5AuthReady, signedIn, hasSession: !!v5Uid, log: v5LogClient, totPub, lang,
     onGo: (w) => {   // the parrot's next stop: put the real app on that screen
-      setSheet(null);
+      setSheet(null); setTourWomen(w === 'people');
+      // 9 Dec (tour5): a beat that introduces a feature opens the real tab / page under the birds, as if the visitor had tapped it
+      if (w === 'deals' || w === 'people' || w === 'me') { setTab(w); tourPageIn(w); return; }
       setTab('feed');
-      if (w === 'reels') { pickFeedMode('reels'); return; }
-      if (w === 'ask') { pickFeedMode('ask'); return; }
-      if (w === 'join') { pickFeedMode('reels'); markJoinPromptSeen(); setJpWhy('tour'); return; }   // the real Join card; the tour lights its real buttons
-      pickFeedMode('soi'); setSoiOpen((o) => (o.s === 'thread' ? o : { s: 'thread', n: o.n + 1 }));
+      if (w === 'reels') { pickFeedMode('reels'); tourPageIn('feed'); return; }
+      if (w === 'ask') { pickFeedMode('ask'); tourPageIn('feed'); return; }
+      if (w === 'join') { pickFeedMode('reels'); markJoinPromptSeen(); setJpWhy('tour'); tourPageIn('feed'); return; }   // the real Join card; the tour lights its real buttons
+      pickFeedMode('soi'); setSoiOpen((o) => (o.s === 'thread' ? o : { s: 'thread', n: o.n + 1 })); tourPageIn('feed');
     },
     onJoin: () => { setSignInNotice(''); setSheet('signin'); },
     onEnd: (e) => {
+      setTourWomen(false);
       if (e.reason === 'join') return;   // the visitor tapped the real Join button: sign-in is under way
       setJpWhy(null);
       setIvMode((m) => m || (ivInviterRef.current ? 'bar' : null));
