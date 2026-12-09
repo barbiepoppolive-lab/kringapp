@@ -4,150 +4,149 @@
    "hello": [
     [
      "M",
-     "Oh look. A human. Finally.",
+     "Bangkok humans have 300 friends on LINE…",
      ""
     ],
     [
      "K",
-     "Be nice. Hi! Want to see something only Bangkok people know?",
-     ""
+     "…and eat 7-Eleven toasties alone. Let’s fix that.",
+     "meme_01_toastie"
     ]
    ],
    "vote": [
     [
      "K",
-     "Quick, pick one. Don’t think.",
-     ""
-    ],
-    [
-     "M",
-     "They always think.",
-     "think"
+     "Rooftop bar or night market? Choose wisely. People are watching.",
+     "meme_04_vote"
     ]
    ],
    "twins": [
     [
-     "K",
-     "Someone in Bangkok picked exactly like you.",
-     ""
-    ],
-    [
      "M",
-     "Could be a new friend. Could be cuter than that. Face unlocks after 5 messages each.",
+     "Congrats, you have a twin. Relax, it’s not me.",
      ""
     ]
    ],
    "post": [
     [
      "K",
-     "Post your Bangkok. Travellers ask locals like you where to go.",
+     "I posted a sunset at Rama VIII. 40 hearts.",
      ""
     ],
     [
      "M",
-     "Kaew posted her own feet. Eleven hearts. I’m still upset.",
-     "feet"
+     "I posted the same sunset. She hearted it. Then unhearted it.",
+     "meme_02_sunset"
     ]
    ],
    "rewards": [
     [
+     "K",
+     "Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.",
+     ""
+    ],
+    [
      "M",
-     "Now the part you actually came for.",
+     "I’ve earned zero. “Screaming at 6am” isn’t a task.",
+     "meme_08_balcony"
+    ]
+   ],
+   "faces": [
+    [
+     "M",
+     "Every face here is real. I wore a fake mustache.",
      ""
     ],
     [
      "K",
-     "Real people. Real prizes. {t} every week.",
-     ""
-    ],
-    [
-     "M",
-     "To enter: 4 friends who finish the Daily set once.",
-     ""
+     "The app said: “That’s a mango.”",
+     "meme_03_mustache"
     ]
    ],
    "join": [
     [
-     "K",
-     "Free. LINE or Google. Ten seconds.",
+     "M",
+     "Joining takes 10 seconds.",
      ""
     ],
     [
-     "M",
-     "I timed Kaew. Forty. She has wings, not thumbs.",
-     "phone"
+     "K",
+     "Mango took 40. No thumbs. Don’t be Mango.",
+     "meme_09_join"
     ]
    ]
   },
   "traveller": {
    "hello": [
     [
-     "K",
-     "Hi! New in Bangkok?",
+     "M",
+     "Bangkok humans have 300 friends on LINE…",
      ""
     ],
     [
-     "M",
-     "She says that to everyone. It works.",
-     ""
+     "K",
+     "…and eat 7-Eleven toasties alone. Let’s fix that.",
+     "meme_01_toastie"
     ]
    ],
    "treasure": [
     [
-     "K",
-     "First rule: never pay airport prices.",
-     ""
-    ],
-    [
      "M",
-     "The taxi queue is our natural predator.",
-     "taxi"
+     "Local deals, no tourist price.",
+     ""
     ],
     [
      "K",
-     "eSIM, rides, tickets. Locals’ prices.",
-     ""
+     "He still paid ฿200 for a coconut. He’s a parrot.",
+     "meme_07_coconut"
     ]
    ],
    "people": [
     [
+     "M",
+     "You type in Thai, they read it in English.",
+     ""
+    ],
+    [
      "K",
-     "Real Bangkok people. They love showing their city.",
-     ""
-    ],
-    [
-     "M",
-     "Some came for one tip and left with dinner plans. Just saying.",
-     ""
-    ],
-    [
-     "M",
-     "They actually reply. Unlike my ex. She was a pigeon.",
-     "pigeon"
+     "Finally, something that understands Mango.",
+     "meme_05_translate"
     ]
    ],
    "ask": [
     [
      "K",
-     "Ask anything. People who live here answer.",
+     "Ask Bangkok anything. Like: best mango sticky rice?",
      ""
     ],
     [
      "M",
-     "Yes, the street food is safe. Next question.",
+     "PLEASE don’t. I have family there.",
+     "meme_06_mango"
+    ]
+   ],
+   "faces": [
+    [
+     "M",
+     "Every face here is real. I wore a fake mustache.",
      ""
+    ],
+    [
+     "K",
+     "The app said: “That’s a mango.”",
+     "meme_03_mustache"
     ]
    ],
    "join": [
     [
-     "K",
-     "Free. LINE or Google. Ten seconds.",
+     "M",
+     "Joining takes 10 seconds.",
      ""
     ],
     [
-     "M",
-     "I timed Kaew. Forty. She has wings, not thumbs.",
-     "phone"
+     "K",
+     "Mango took 40. No thumbs. Don’t be Mango.",
+     "meme_09_join"
     ]
    ]
   }
@@ -157,150 +156,149 @@
    "hello": [
     [
      "M",
-     "โอ้โห มนุษย์ ในที่สุดก็มา",
+     "คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…",
      ""
     ],
     [
      "K",
-     "ใจดีหน่อยสิ สวัสดี! อยากดูของ ที่มีแต่คนกรุงเทพฯ รู้ไหม",
-     ""
+     "…แต่กินโทสต์เซเว่นคนเดียวค่ะ มาแก้กันนะคะ",
+     "meme_01_toastie"
     ]
    ],
    "vote": [
     [
      "K",
-     "เร็ว เลือกข้อเดียว ห้ามคิด",
-     ""
-    ],
-    [
-     "M",
-     "ทุกคนคิดตลอด",
-     "think"
+     "รูฟท็อปบาร์ หรือตลาดนัดกลางคืน เลือกดี ๆ นะคะ มีคนดูอยู่",
+     "meme_04_vote"
     ]
    ],
    "twins": [
     [
-     "K",
-     "มีคนในกรุงเทพฯ เลือกเหมือนคุณเป๊ะ",
-     ""
-    ],
-    [
      "M",
-     "อาจได้เพื่อนใหม่ อาจได้มากกว่านั้น เห็นหน้ากัน เมื่อคุยครบ คนละ 5 ข้อความ",
+     "ยินดีด้วย คุณมีแฝดแล้วครับ ใจเย็น ไม่ใช่ผมนะ",
      ""
     ]
    ],
    "post": [
     [
      "K",
-     "โพสต์กรุงเทพฯ ของคุณสิ นักท่องเที่ยว ถามคนท้องถิ่น อย่างคุณ ว่าไปไหนดี",
+     "แก้วโพสต์พระอาทิตย์ตกที่สะพานพระราม 8 ได้หัวใจ 40 ดวงค่ะ",
      ""
     ],
     [
      "M",
-     "แก้วโพสต์ รูปเท้าตัวเอง ได้หัวใจ 11 ดวง เรายังงอนอยู่",
-     "feet"
+     "ผมโพสต์พระอาทิตย์ตกเหมือนกัน เขากดหัวใจ แล้วก็ยกเลิกครับ",
+     "meme_02_sunset"
     ]
    ],
    "rewards": [
     [
+     "K",
+     "โพสต์ ทักทาย สะสม ริงส์ ค่ะ รางวัลรายสัปดาห์ (฿3,000) เป็นโบนัสนะคะ",
+     ""
+    ],
+    [
      "M",
-     "ถึงส่วนที่คุณ มาหาจริง ๆ แล้ว",
+     "ผมได้ศูนย์ริงส์ครับ “ร้องตอนตีหก” ไม่ใช่ภารกิจ",
+     "meme_08_balcony"
+    ]
+   ],
+   "faces": [
+    [
+     "M",
+     "ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป",
      ""
     ],
     [
      "K",
-     "คนจริง รางวัลจริง {t} ทุกสัปดาห์",
-     ""
-    ],
-    [
-     "M",
-     "เงื่อนไข: ชวนเพื่อน 4 คน ที่ทำภารกิจรายวันครบหนึ่งครั้ง",
-     ""
+     "แอปบอกว่า “นั่นมะม่วงค่ะ”",
+     "meme_03_mustache"
     ]
    ],
    "join": [
     [
-     "K",
-     "ฟรี สมัครด้วย LINE หรือ Google สิบวินาที",
+     "M",
+     "สมัครแค่ 10 วินาทีครับ",
      ""
     ],
     [
-     "M",
-     "เรากดเวลาแก้ว สี่สิบวินาที ก็ปีกมี นิ้วโป้งไม่มี",
-     "phone"
+     "K",
+     "มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง อย่าเป็นมะม่วงนะคะ",
+     "meme_09_join"
     ]
    ]
   },
   "traveller": {
    "hello": [
     [
-     "K",
-     "สวัสดี! มากรุงเทพฯ ครั้งแรกใช่ไหม",
+     "M",
+     "คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…",
      ""
     ],
     [
-     "M",
-     "แก้วพูดกับทุกคน แต่ได้ผล",
-     ""
+     "K",
+     "…แต่กินโทสต์เซเว่นคนเดียวค่ะ มาแก้กันนะคะ",
+     "meme_01_toastie"
     ]
    ],
    "treasure": [
     [
-     "K",
-     "กฎข้อแรก อย่าจ่ายราคาสนามบิน",
-     ""
-    ],
-    [
      "M",
-     "คิวแท็กซี่คือ ศัตรูตาม ธรรมชาติของเรา",
-     "taxi"
+     "ดีลคนท้องถิ่น ไม่ใช่ราคานักท่องเที่ยวครับ",
+     ""
     ],
     [
      "K",
-     "eSIM รถ ตั๋ว ราคาคนท้องถิ่น",
-     ""
+     "แต่เขายังจ่ายมะพร้าว ฿200 ค่ะ ก็เป็นนกแก้วนี่นะคะ",
+     "meme_07_coconut"
     ]
    ],
    "people": [
     [
+     "M",
+     "คุณพิมพ์ไทย เขาอ่านเป็นอังกฤษครับ",
+     ""
+    ],
+    [
      "K",
-     "คนกรุงเทพฯ ตัวจริง ชอบพาคน เที่ยวเมืองตัวเอง",
-     ""
-    ],
-    [
-     "M",
-     "บางคนมาขอทิปข้อเดียว กลับไปพร้อม นัดกินข้าว พูดเฉย ๆ นะ",
-     ""
-    ],
-    [
-     "M",
-     "เขาตอบแชทจริง ไม่เหมือนแฟนเก่าเรา ที่เป็นนกพิราบ",
-     "pigeon"
+     "ในที่สุด ก็มีอะไร เข้าใจมะม่วงสักทีค่ะ",
+     "meme_05_translate"
     ]
    ],
    "ask": [
     [
      "K",
-     "ถามอะไรก็ได้ คนที่อยู่ ที่นี่ตอบให้",
+     "ถามกรุงเทพฯ ได้ทุกเรื่องค่ะ เช่น ข้าวเหนียวมะม่วงร้านไหนอร่อยสุด?",
      ""
     ],
     [
      "M",
-     "ใช่ สตรีทฟู้ดปลอดภัย ข้อต่อไป",
+     "อย่าถามเลยครับ ผมมีญาติอยู่ที่นั่น",
+     "meme_06_mango"
+    ]
+   ],
+   "faces": [
+    [
+     "M",
+     "ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป",
      ""
+    ],
+    [
+     "K",
+     "แอปบอกว่า “นั่นมะม่วงค่ะ”",
+     "meme_03_mustache"
     ]
    ],
    "join": [
     [
-     "K",
-     "ฟรี สมัครด้วย LINE หรือ Google สิบวินาที",
+     "M",
+     "สมัครแค่ 10 วินาทีครับ",
      ""
     ],
     [
-     "M",
-     "เรากดเวลาแก้ว สี่สิบวินาที ก็ปีกมี นิ้วโป้งไม่มี",
-     "phone"
+     "K",
+     "มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง อย่าเป็นมะม่วงนะคะ",
+     "meme_09_join"
     ]
    ]
   }

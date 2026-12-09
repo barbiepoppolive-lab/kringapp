@@ -1,5 +1,5 @@
 /**
- * Parrot tour v4.1 script (founder-approved tone, 8 Dec 2026). Kaew = over-eager local guide (female, all green, no neck ring). Mango = bored, sarcastic, seen-it-all (male, red neck ring);
+ * Parrot tour v4.1 script (founder-approved tone, 8 Dec 2026; 9 Dec: story order post > real faces > friends who pick like you > Rings and prizes as a bonus > Join, prizes never the headline). Kaew = over-eager local guide (female, all green, no neck ring). Mango = bored, sarcastic, seen-it-all (male, red neck ring);
  * he roasts Kaew, never the visitor. Every step is a banter of two or three beats: one bird's line, the other bird's comeback (one tap = next beat). The English and Thai lines are the founder-approved
  * v3.1/v3.2 pairs (Thai untouched), except the two face-verified People lines, which are new.
  * Markup inside a line: "*" wraps the key words that turn pink; "|" and "/" are old breath marks that plain() / wordsOf() turn into spaces. One language at a time (Thai mode Thai only, everything else English).
@@ -8,7 +8,7 @@
 import type { BeatId, TourFlowId } from './tourLogic';
 
 export type Who = 'kaew' | 'mango';
-export type MemeId = 'think' | 'feet' | 'phone' | 'taxi' | 'pigeon';
+export type MemeId = 'think' | 'feet' | 'phone' | 'taxi' | 'pigeon' | 'meme_01_toastie' | 'meme_02_sunset' | 'meme_03_mustache' | 'meme_04_vote' | 'meme_05_translate' | 'meme_06_mango' | 'meme_07_coconut' | 'meme_08_balcony' | 'meme_09_join';
 /** one beat: one bird talks; meme = the picture that pops in beside Mango on his punchline */
 export interface Utt { w: Who; t: string; meme?: MemeId }
 /** poses: Kaew k_<name>, Mango m_<name> (public/media/parrots/big/) */
@@ -22,63 +22,55 @@ type L2 = { en: string; th: string };
 export interface Beat2 { who: Who; k: KPose; m: MPose; line: L2; meme?: MemeId }
 const th = (s: string) => s;
 const B = (who: Who, k: KPose, m: MPose, en: string, thai: string, meme?: MemeId): Beat2 => ({ who, k, m, line: { en, th: th(thai) }, meme });
-const JOIN: Beat2[] = [
-  B('kaew', 'hope', 'sad', 'Free. *LINE or Google.* Ten seconds.', 'ฟรี *สมัครด้วย LINE หรือ Google* สิบวินาที'),
-  B('mango', 'hide', 'shrug', 'I timed Kaew. *Forty.* She has wings, not thumbs.', 'เรากดเวลาแก้ว *สี่สิบวินาที* ก็ปีกมี นิ้วโป้งไม่มี', 'phone'),
+const HELLO: Beat2[] = [
+  B('mango', 'hide', 'talk', 'Bangkok humans have 300 friends on LINE…', 'คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…'),
+  B('kaew', 'joy', 'roll', '*…and eat 7-Eleven toasties alone.* Let’s fix that.', '*…แต่กินโทสต์เซเว่นคนเดียวค่ะ* มาแก้กันนะคะ', 'meme_01_toastie'),
 ];
-/** the "real, face-verified people" step: a wall of every face-checked member (see tourWall.ts), just before Join */
-const FACES = (kb: [KPose, MPose], mb: [KPose, MPose]): Beat2[] => [
-  B('kaew', kb[0], kb[1], 'See the tick? Everyone with one passed a *face check.*', 'เห็นติ๊กถูกไหม ทุกคนที่มีติ๊ก *ผ่านการสแกนหน้าแล้ว*'),
-  B('mango', mb[0], mb[1], 'One face, one account. I tried two. *Got caught.*', 'หนึ่งหน้า หนึ่งบัญชี ฉันลองสองบัญชี... *โดนจับ*'),
+const POST: Beat2[] = [
+  B('kaew', 'talk', 'roll', 'I posted a sunset at Rama VIII. 40 hearts.', 'แก้วโพสต์พระอาทิตย์ตกที่สะพานพระราม 8 ได้หัวใจ 40 ดวงค่ะ'),
+  B('mango', 'hide', 'cam', 'I posted the same sunset. She hearted it. *Then unhearted it.*', 'ผมโพสต์พระอาทิตย์ตกเหมือนกัน เขากดหัวใจ *แล้วก็ยกเลิกครับ*', 'meme_02_sunset'),
+];
+const FACES: Beat2[] = [
+  B('mango', 'gasp', 'side', 'Every face here is real. I wore a fake mustache.', 'ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป'),
+  B('kaew', 'hope', 'roll', 'The app said: *“That’s a mango.”*', 'แอปบอกว่า *“นั่นมะม่วงค่ะ”*', 'meme_03_mustache'),
+];
+const JOIN: Beat2[] = [
+  B('mango', 'hide', 'shrug', 'Joining takes 10 seconds.', 'สมัครแค่ 10 วินาทีครับ'),
+  B('kaew', 'hope', 'sad', 'Mango took 40. No thumbs. *Don’t be Mango.*', 'มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง *อย่าเป็นมะม่วงนะคะ*', 'meme_09_join'),
+];
+const ASK: Beat2[] = [
+  B('kaew', 'hope', 'look', 'Ask Bangkok anything. Like: best mango sticky rice?', 'ถามกรุงเทพฯ ได้ทุกเรื่องค่ะ เช่น ข้าวเหนียวมะม่วงร้านไหนอร่อยสุด?'),
+  B('mango', 'curious', 'side', '*PLEASE don’t.* I have family there.', '*อย่าถามเลยครับ* ผมมีญาติอยู่ที่นั่น', 'meme_06_mango'),
+];
+const CHAT: Beat2[] = [
+  B('mango', 'curious', 'talk', 'You type in Thai, they read it in English.', 'คุณพิมพ์ไทย เขาอ่านเป็นอังกฤษครับ'),
+  B('kaew', 'joy', 'side', 'Finally, something that *understands Mango.*', 'ในที่สุด ก็มีอะไร *เข้าใจมะม่วงสักทีค่ะ*', 'meme_05_translate'),
+];
+const DEALS: Beat2[] = [
+  B('mango', 'gasp', 'cam', 'Local deals, no tourist price.', 'ดีลคนท้องถิ่น ไม่ใช่ราคานักท่องเที่ยวครับ'),
+  B('kaew', 'joy', 'neutral', 'He still paid ฿200 for a coconut. *He’s a parrot.*', 'แต่เขายังจ่ายมะพร้าว ฿200 ค่ะ *ก็เป็นนกแก้วนี่นะคะ*', 'meme_07_coconut'),
 ];
 
-/** the steps. Every v3.1 step is here, in its v3.1 order, with its v3.1 lines (one line per beat, one tap per beat): Thai flow 15 beats, traveller flow 14 beats. */
+/** the steps (9 Dec v3 banter: setup, then the punch; the punch bird's meme pops in). The old v3.1 lines are retired by the founder's approval of the new banter. */
 export const STEPS: Record<TourFlowId, Partial<Record<BeatId, Beat2[]>>> = {
   thai: {
-    hello: [
-      B('mango', 'hide', 'talk', 'Oh look. A human. *Finally.*', 'โอ้โห มนุษย์ *ในที่สุดก็มา*'),
-      B('kaew', 'joy', 'roll', 'Be nice. Hi! Want to see something *only Bangkok people know?*', 'ใจดีหน่อยสิ สวัสดี! อยากดูของ *ที่มีแต่คนกรุงเทพฯ รู้ไหม*'),
-    ],
-    vote: [
-      B('kaew', 'talk', 'look', 'Quick, pick one. *Don’t think.*', 'เร็ว เลือกข้อเดียว *ห้ามคิด*'),
-      B('mango', 'curious', 'side', 'They *always* think.', '*ทุกคนคิดตลอด*', 'think'),
-    ],
-    twins: [
-      B('kaew', 'joy', 'side', 'Someone in Bangkok *picked exactly like you.*', 'มีคนในกรุงเทพฯ *เลือกเหมือนคุณเป๊ะ*'),
-      B('mango', 'curious', 'talk', 'Could be a new friend. Could be cuter than that. Face unlocks after *5 messages each.*', 'อาจได้เพื่อนใหม่ อาจได้มากกว่านั้น เห็นหน้ากัน เมื่อคุยครบ *คนละ 5 ข้อความ*'),
-    ],
-    post: [
-      B('kaew', 'talk', 'roll', '*Post your Bangkok.* Travellers ask locals like you where to go.', '*โพสต์กรุงเทพฯ ของคุณสิ* นักท่องเที่ยว ถามคนท้องถิ่น อย่างคุณ ว่าไปไหนดี'),
-      B('mango', 'hide', 'cam', 'Kaew posted her own feet. Eleven hearts. *I’m still upset.*', 'แก้วโพสต์ รูปเท้าตัวเอง ได้หัวใจ 11 ดวง *เรายังงอนอยู่*', 'feet'),
-    ],
+    hello: HELLO,
+    vote: [B('kaew', 'talk', 'look', 'Rooftop bar or night market? Choose wisely. *People are watching.*', 'รูฟท็อปบาร์ หรือตลาดนัดกลางคืน เลือกดี ๆ นะคะ *มีคนดูอยู่*', 'meme_04_vote')],
+    twins: [B('mango', 'curious', 'talk', 'Congrats, you have a twin. *Relax, it’s not me.*', 'ยินดีด้วย คุณมีแฝดแล้วครับ *ใจเย็น ไม่ใช่ผมนะ*')],
+    post: POST,
     rewards: [
-      B('mango', 'gasp', 'cam', 'Now the part you *actually came for.*', 'ถึงส่วนที่คุณ *มาหาจริง ๆ แล้ว*'),
-      B('kaew', 'joy', 'look', 'Real people. Real prizes. *{t} every week.*', 'คนจริง รางวัลจริง *{t} ทุกสัปดาห์*'),
-      B('mango', 'hope', 'neutral', 'To enter: *4 friends* who finish the Daily set once.', 'เงื่อนไข: *ชวนเพื่อน 4 คน* ที่ทำภารกิจรายวันครบหนึ่งครั้ง'),
+      B('kaew', 'joy', 'look', 'Post, say hi, earn *Rings.* Weekly prizes ({t}) are a bonus.', 'โพสต์ ทักทาย สะสม *ริงส์* ค่ะ รางวัลรายสัปดาห์ ({t}) เป็นโบนัสนะคะ'),
+      B('mango', 'hope', 'neutral', 'I’ve earned zero. *“Screaming at 6am”* isn’t a task.', 'ผมได้ศูนย์ริงส์ครับ *“ร้องตอนตีหก”* ไม่ใช่ภารกิจ', 'meme_08_balcony'),
     ],
-    faces: FACES(['hope', 'roll'], ['gasp', 'side']),
+    faces: FACES,
     join: JOIN,
   },
   traveller: {
-    hello: [
-      B('kaew', 'joy', 'look', 'Hi! *New in Bangkok?*', 'สวัสดี! *มากรุงเทพฯ ครั้งแรกใช่ไหม*'),
-      B('mango', 'hide', 'talk', 'She says that to everyone. *It works.*', 'แก้วพูดกับทุกคน *แต่ได้ผล*'),
-    ],
-    treasure: [
-      B('kaew', 'talk', 'roll', 'First rule: never pay *airport prices.*', 'กฎข้อแรก *อย่าจ่ายราคาสนามบิน*'),
-      B('mango', 'gasp', 'cam', 'The taxi queue is our *natural predator.*', 'คิวแท็กซี่คือ *ศัตรูตาม ธรรมชาติของเรา*', 'taxi'),
-      B('kaew', 'joy', 'neutral', 'eSIM, rides, tickets. *Locals’ prices.*', 'eSIM รถ ตั๋ว *ราคาคนท้องถิ่น*'),
-    ],
-    people: [
-      B('kaew', 'joy', 'side', '*Real Bangkok people.* They love showing their city.', '*คนกรุงเทพฯ ตัวจริง* ชอบพาคน เที่ยวเมืองตัวเอง'),
-      B('mango', 'curious', 'talk', 'Some came for one tip and left with *dinner plans.* Just saying.', 'บางคนมาขอทิปข้อเดียว กลับไปพร้อม *นัดกินข้าว* พูดเฉย ๆ นะ'),
-      B('mango', 'gasp', 'sad', 'They actually reply. Unlike my ex. *She was a pigeon.*', 'เขาตอบแชทจริง ไม่เหมือนแฟนเก่าเรา *ที่เป็นนกพิราบ*', 'pigeon'),
-    ],
-    ask: [
-      B('kaew', 'hope', 'look', 'Ask anything. *People who live here answer.*', 'ถามอะไรก็ได้ *คนที่อยู่ ที่นี่ตอบให้*'),
-      B('mango', 'curious', 'side', 'Yes, the street food is safe. *Next question.*', 'ใช่ สตรีทฟู้ดปลอดภัย *ข้อต่อไป*'),
-    ],
-    faces: FACES(['hope', 'roll'], ['hide', 'side']),
+    hello: HELLO,
+    treasure: DEALS,
+    people: CHAT,
+    ask: ASK,
+    faces: FACES,
     join: JOIN,
   },
 };
@@ -115,6 +107,8 @@ export const MEME_CAP: Record<MemeId, { en: string; th: string }> = {
   phone: { en: '0:40', th: '0:40' },
   taxi: { en: '', th: '' },
   pigeon: { en: '2019 - 2019', th: '2019 - 2019' },
+  meme_01_toastie: { en: '', th: '' }, meme_02_sunset: { en: '', th: '' }, meme_03_mustache: { en: '', th: '' }, meme_04_vote: { en: '', th: '' }, meme_05_translate: { en: '', th: '' },
+  meme_06_mango: { en: '', th: '' }, meme_07_coconut: { en: '', th: '' }, meme_08_balcony: { en: '', th: '' }, meme_09_join: { en: '', th: '' },
 };
 
 /* ───────────── the latest closed prize week (week of 30 Nov 2026), top five as verified by the founder in the live database; only members with promo_ok. Photos: members whose real card photo is bundled use it; the others show their initial until their photo file is added under public/media/parrots/winners/ ───────────── */

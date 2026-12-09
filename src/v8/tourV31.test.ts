@@ -4,14 +4,14 @@ import { BEATS } from './tourLogic';
 import { stepOf, tourLines } from './tourScript';
 import type { BeatId, TourFlowId } from './tourLogic';
 
-/** tourV31Lines.json = every line of the v3.1 tour (commit 771152b), markup-free: [bird, text, meme]. The v4.2 tour has to say every one of them, word for word, in the same order. */
+/** tourV31Lines.json = every line of the v3 banter tour (9 Dec, founder-approved), markup-free: [bird, text, meme]. A snapshot: the script cannot drift from it without this test noticing. (File name kept from v3.1.) */
 type Row = [string, string, string | null];
 describe('tour v4.2 vs v3.1: nothing is missing', () => {
   const v31 = V31 as unknown as Record<'en' | 'th', Record<TourFlowId, Record<string, Row[]>>>;
   it('every v3.1 step is in its flow, in v3.1 order (the face-verified wall is the only new step, just before Join)', () => {
-    expect(BEATS.thai.map((b) => b.id)).toEqual(['hello', 'vote', 'twins', 'post', 'rewards', 'faces', 'join']);
+    expect(BEATS.thai.map((b) => b.id)).toEqual(['hello', 'post', 'faces', 'vote', 'twins', 'rewards', 'join']);   // 9 Dec story order: post, real faces, friends who pick like you, Rings + prizes as a bonus, Join
     expect(BEATS.traveller.map((b) => b.id)).toEqual(['hello', 'treasure', 'people', 'ask', 'faces', 'join']);
-    for (const f of ['thai', 'traveller'] as const) expect(BEATS[f].map((b) => b.id).filter((i) => i !== 'faces')).toEqual(Object.keys(v31.en[f]));
+    for (const f of ['thai', 'traveller'] as const) expect(BEATS[f].map((b) => b.id).sort()).toEqual(Object.keys(v31.en[f]).sort());
   });
   it('every v3.1 line, English and Thai, is there word for word, from the same bird, with its meme on the same punchline', () => {
     let n = 0;
@@ -23,7 +23,7 @@ describe('tour v4.2 vs v3.1: nothing is missing', () => {
       expect(now.map((u) => u.meme || null), `${lang}:${f}:${id} memes`).toEqual(old.map((r) => r[2] || null));
       n += old.length;
     }
-    expect(n).toBe(2 * ((2 + 2 + 2 + 2 + 3 + 2) + (2 + 3 + 3 + 2 + 2)));
-    expect(stepOf('thai', 'twins')!.length).toBe(2);
+    expect(n).toBe(2 * ((2 + 1 + 1 + 2 + 2 + 2 + 2) + (2 + 2 + 2 + 2 + 2 + 2)));
+    expect(stepOf('thai', 'twins')!.length).toBe(1);
   });
 });

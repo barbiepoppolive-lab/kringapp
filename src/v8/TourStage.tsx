@@ -25,8 +25,8 @@ const asset = (p: string) => `${base()}media/parrots/${p}`;
 /* ───────────────────────────── art ───────────────────────────── */
 /** the cut-outs (public/media/parrots/big/*.webp): every pose of a bird shares one canvas, feet pinned to the same spot (fx = feet x, wy = the line's height in the canvas, both in image px) */
 export const ART = {
-  kaew: { w: 335, h: 360, fx: 216, wy: 252, poses: K_POSES as string[], pre: 'k_' },
-  mango: { w: 389, h: 341, fx: 141, wy: 239, poses: M_POSES as string[], pre: 'm_' },
+  kaew: { w: 335, h: 360, fx: 168, wy: 352, poses: K_POSES as string[], pre: 'k_' },
+  mango: { w: 389, h: 341, fx: 195, wy: 336, poses: M_POSES as string[], pre: 'm_' },
 };
 /** image px -> CSS px: a bird is about 156 px tall at any phone width */
 export const SC = 0.433;
@@ -36,7 +36,7 @@ export function preloadParrots(): void {
   if (preloaded || typeof Image === 'undefined') return;
   preloaded = true;
   for (const w of ['kaew', 'mango'] as Who[]) for (const p of ART[w].poses) { const i = new Image(); i.decoding = 'async'; i.src = pose(w, p); }
-  for (const m of ['think', 'feet', 'phone', 'taxi', 'pigeon']) { const i = new Image(); i.decoding = 'async'; i.src = asset(`memes/${m}.webp`); }
+  for (const m of ['meme_01_toastie', 'meme_02_sunset', 'meme_03_mustache', 'meme_04_vote', 'meme_05_translate', 'meme_06_mango', 'meme_07_coconut', 'meme_08_balcony', 'meme_09_join']) { const i = new Image(); i.decoding = 'async'; i.src = asset(`memes/${m}.webp`); }
   for (const w of WINNERS) if (w.photo) { const i = new Image(); i.decoding = 'async'; i.src = asset(w.photo); }
 }
 
@@ -234,7 +234,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const hole: Rect | null = board ? rewardsRect : hs.id === id ? hs.r : null;   // a position measured for another beat is never used
   const n = step.id === id ? step.n : 0;
   const bi = sb.id === id ? sb.i : 0;
-  const counted = useCountUp(p.totalN, board && bi >= 1, reduced);
+  const counted = useCountUp(p.totalN, board && bi >= 0, reduced);
   const u = p.utts[Math.min(bi, p.utts.length - 1)];
 
   // new beat: start over
@@ -405,7 +405,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
           ))}
         </div>
       ) : null}
-      {board && n >= 1 && bi >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * 46 + 6 }}>{fmt(counted)} <span>{t.every}</span></p> : null}
+      {board && n >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * 46 + 6 }}>{fmt(counted)} <span>{t.every}</span></p> : null}
       {ready && ui?.page && !board ? <i className="tr-wfade" aria-hidden="true" style={{ top: Math.max(0, lay.wordsTop - 40), height: Math.min(vh, lay.wire + T_DN + 24) - Math.max(0, lay.wordsTop - 40) }} /> : null}
       {ready ? (
         <svg className="tr-wire" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
@@ -430,11 +430,11 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         </div>
       ) : null}
       {meme && n >= 3 ? (() => {
-        const mw = 104, tilt = ({ think: -5, phone: 5, taxi: -4, feet: -3, pigeon: 4 } as Record<MemeId, number>)[meme.id];
-        const cx = Math.min(vw - 6 - 56, lay.xm + 84), cy = lay.wire - 49;
+        const mw = 132, mh = 74, tilt = ({ think: -5, phone: 5, taxi: -4, feet: -3, pigeon: 4 } as Partial<Record<MemeId, number>>)[meme.id] ?? (who === 'kaew' ? -3 : 3);
+        const cx = Math.max(mw / 2 + 6, Math.min(vw - 6 - mw / 2, (lay.xk + lay.xm) / 2)), cy = lay.wire - 62;
         return (
-          <div className={`tr-meme${out ? ' gone' : ''}${reduced ? ' still' : ''}`} id="tourMeme" data-meme={meme.id} key={`${id}.${bi}`} style={{ left: Math.round(cx - mw / 2), top: Math.round(cy - mw / 2), width: mw, ['--rot' as string]: `${tilt}deg` }}>
-            <img src={asset(`memes/${meme.id}.webp`)} alt="" draggable={false} width={mw} height={mw} />
+          <div className={`tr-meme${out ? ' gone' : ''}${reduced ? ' still' : ''}`} id="tourMeme" data-meme={meme.id} key={`${id}.${bi}`} style={{ left: Math.round(cx - mw / 2), top: Math.round(cy - mh / 2), width: mw, ['--rot' as string]: `${tilt}deg` }}>
+            <img src={asset(`memes/${meme.id}.webp`)} alt="" draggable={false} width={mw} height={mh} />
             {meme.cap ? <span className="tr-mc">{meme.cap}</span> : null}
           </div>
         );

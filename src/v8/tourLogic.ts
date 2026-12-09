@@ -31,8 +31,8 @@ export const TOUR_STEPS = 6;   // v4.2 (big still birds, banter beats): every v3
 export const BEATS: Record<TourFlowId, Beat[]> = {
   /* 9 Dec (tour5): every beat that introduces a feature opens that real tab / page under the birds (Feed, Ask BKK, Soi, Me = the prize page, People) */
   thai: [
-    { id: 'hello', step: 1, go: null }, { id: 'vote', step: 2, go: 'ask' }, { id: 'twins', step: 2, go: null },
-    { id: 'post', step: 3, go: 'soi_thread' }, { id: 'rewards', step: 4, go: 'me' }, { id: 'faces', step: 5, go: 'people' }, { id: 'join', step: 6, go: 'join' },
+    { id: 'hello', step: 1, go: null }, { id: 'post', step: 2, go: 'soi_thread' }, { id: 'faces', step: 3, go: 'people' },
+    { id: 'vote', step: 4, go: 'ask' }, { id: 'twins', step: 4, go: null }, { id: 'rewards', step: 5, go: 'me' }, { id: 'join', step: 6, go: 'join' },
   ],
   traveller: [
     { id: 'hello', step: 1, go: null }, { id: 'treasure', step: 2, go: 'deals' }, { id: 'people', step: 3, go: 'people' },
