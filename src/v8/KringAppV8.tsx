@@ -2409,9 +2409,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // m304 (5 Dec live bug): a signed-out visitor browses People through kr8_people_peek. Online now / Open to more / Nearby / Has clips /
   // Show me are member-only filters: for a visitor they are ignored and their chips ask to sign in instead of toggling.
   const pplVisitor = live && !signedIn && !adminView;
+  const [tourWomen, setTourWomen] = useState(false);   // 9 Dec: first-visit tour on the People tab = Women chip on, face-verified women only
   const [pplLockNote, setPplLockNote] = useState(false);
   const [pplTry, setPplTry] = useState(0);   // "Try again" after a failed load
-  const vShowMe = pplVisitor ? '' : showMe, vOnline = !pplVisitor && filterOnline, vMore = !pplVisitor && fMore, vClips = !pplVisitor && fClips;
+  const vShowMe = tourWomen ? 'female' : pplVisitor ? '' : showMe, vOnline = !pplVisitor && filterOnline, vMore = !pplVisitor && fMore, vClips = !pplVisitor && fClips;
   const vNear = !pplVisitor && pplNear;
   const pplLocked = () => { setPplLockNote(true); setPplPanel(''); };
   const pplFindKey = live && pplSeen
@@ -2445,7 +2446,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const pplRemoteNow = pplFindKey && pplRemote && pplRemote.key === pplFindKey ? pplRemote : null;
   const pplWaiting = !!pplFindKey && !pplRemoteNow;
   // 9 Dec (founder): while the first-visit tour has the People tab open it lists only face-verified women (this tour only; members' People tab is untouched)
-  const [tourWomen, setTourWomen] = useState(false);
   const filteredPeople = useMemo(() => {
     const tw = (l: V8Person[]) => (tourWomen ? l.filter((p) => p.gender === 'female' && p.verified !== false) : l);
     if (!pplRemoteNow) return tw(localFiltered);
