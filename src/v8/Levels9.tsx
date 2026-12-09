@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './levels9.css';
-import { LEVEL_FROM, TIER_FIRST_LEVEL, levelProgress, lvRememberMax, lvRememberTier, lvSeenMax, tierName, tierOf, tierUpDue, type LvGender, type Tier } from './levels9';
+import { LEVEL_FROM, TIER_FIRST_LEVEL, levelProgress, levelUpDue, lvRememberMax, lvSeenMax, tierName, tierOf, type LvGender, type Tier } from './levels9';
 
 const S = {
   en: { lv: 'Lv', yourLevel: 'Your level', to: (n: number, lv: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'Ring' : 'Rings'} to Lv ${lv}`, max: 'Top level',
-    close: 'Close', up: (lv: number, name: string) => ({ a: `Lv ${lv}`, b: name }), upSub: 'You just reached a new tier', share: 'Share', later: 'Close',
+    close: 'Close', up: (lv: number, name: string) => ({ a: `Lv ${lv}`, b: name }), upSub: 'You just reached a new level', share: 'Share', later: 'Close',
     card: (lv: number, name: string) => `I’m Lv ${lv} · ${name} on Kring`, file: 'kring-level.png' },
   th: { lv: 'Lv', yourLevel: 'เลเวลของคุณ', to: (n: number, lv: number) => `อีก ${n.toLocaleString('en-US')} ริงถึง Lv ${lv}`, max: 'เลเวลสูงสุด',
-    close: 'ปิด', up: (lv: number, name: string) => ({ a: `Lv ${lv}`, b: name }), upSub: 'คุณขึ้นระดับใหม่แล้ว', share: 'แชร์', later: 'ปิด',
+    close: 'ปิด', up: (lv: number, name: string) => ({ a: `Lv ${lv}`, b: name }), upSub: 'คุณขึ้นเลเวลใหม่แล้ว', share: 'แชร์', later: 'ปิด',
     card: (lv: number, name: string) => `ฉันเลเวล ${lv} · ${name} บนกริ๊ง`, file: 'kring-level.png' },
 };
 const base = () => (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/';
-const rangeOf = (t: Tier) => (t === 5 ? `Lv 41–50` : `Lv ${TIER_FIRST_LEVEL[t - 1]}–${TIER_FIRST_LEVEL[t - 1] + 9}`);
+const rangeOf = (t: Tier) => (t === 1 ? 'Lv 0–10' : `Lv ${TIER_FIRST_LEVEL[t - 1]}–${TIER_FIRST_LEVEL[t - 1] + 9}`);
 
 const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); setTimeout(() => res(null), 4000); i.src = src; });
 
@@ -56,21 +56,19 @@ const Spark = ({ c }: { c: string }) => (<svg className={`lv9-sp ${c}`} viewBox=
 /** The Me pill + the ladder sheet + the once-per-tier celebration. lifetime = null while Rings are still loading (nothing shows). */
 export function Levels9(props: { lang: string; lifetime: number | null | undefined; gender?: LvGender; demoTierUp?: boolean }) {
   const t = props.lang === 'th' ? S.th : S.en;
-  const [floor] = useState(() => lvSeenMax() || 1);
+  const [floor] = useState(() => lvSeenMax());
   const known = props.lifetime !== null && props.lifetime !== undefined;
   const p = levelProgress(props.lifetime ?? 0, floor);
   const [open, setOpen] = useState(false);
   const [spark, setSpark] = useState(false);
-  const [tierUp, setTierUp] = useState<Tier | null>(null);
+  const [tierUp, setTierUp] = useState<number | null>(null);
   const done = useRef(false);
   useEffect(() => {
     if (!known || done.current) return;
     done.current = true;
-    const prev = floor;
+        const due = levelUpDue(p.lv);
     lvRememberMax(p.lv);
-    if (prev > 1 && p.lv > prev) { setSpark(true); window.setTimeout(() => setSpark(false), 3200); }
-    const due = tierUpDue(p.lv);
-    if (due) window.setTimeout(() => { setTierUp(due); lvRememberTier(due); }, 700);
+    if (due) { setSpark(true); window.setTimeout(() => setSpark(false), 3200); window.setTimeout(() => setTierUp(p.lv), 700); }
   }, [known]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!known) return null;
   const name = (tr: Tier) => tierName(props.lang, tr, props.gender);
@@ -99,11 +97,11 @@ export function Levels9(props: { lang: string; lifetime: number | null | undefin
           <div className="lv9-sheet lv9-up" id="lvUp" role="dialog" aria-modal="true" aria-label={t.upSub} onClick={(e) => e.stopPropagation()}>
             <span className="lv9-grab" />
             <div className="lv9-birds"><img src={base() + 'media/parrots/big/k_joy.webp'} alt="" /><img src={base() + 'media/parrots/big/m_talk.webp'} alt="" /></div>
-            <h2>{t.lv} {Math.max(TIER_FIRST_LEVEL[tierUp - 1], Math.min(p.lv, TIER_FIRST_LEVEL[tierUp - 1] + 9))} · <em>{name(tierUp)}</em></h2>
+            <h2>{t.lv} {tierUp} · <em>{name(tierOf(tierUp))}</em></h2>
             <p>{t.upSub}</p>
             <div className="lv9-btns">
               <button type="button" className="no" onClick={() => setTierUp(null)}>{t.later}</button>
-              <button type="button" className="go" id="lvShare" onClick={() => { void shareLevelCard(props.lang, p.lv, name(tierUp)); }}>{t.share}</button>
+              <button type="button" className="go" id="lvShare" onClick={() => { void shareLevelCard(props.lang, tierUp, name(tierOf(tierUp))); }}>{t.share}</button>
             </div>
           </div>
         </div></Top>
