@@ -6,6 +6,8 @@
  * (launch · Go Live · resume · release at the meet). Nothing else in the app chimes, so the sound stays special.
  * `clink` is kept as a name for older callers but is a short wooden tick (no glass, no drinking meaning).
  */
+import { playSample, prefetchSamples, type SampleName } from './sampleSfx'
+
 export type SfxName = 'kring' | 'kringSoft' | 'clink' | 'success' | 'combo' | 'jackpot' | 'warning' | 'error' | 'send' | 'fold'
 
 let ctx: AudioContext | null = null
@@ -441,7 +443,7 @@ export function registerKringHaptic(fn: (v: KringVariant) => void): void {
   kringHapticHook = fn
 }
 
-const RECIPES: Record<SfxName, (c: AudioContext) => void> = {
+const SYNTH: Record<SfxName, (c: AudioContext) => void> = {
   // KRING T2: the old E6→B6 bell is gone — both names now ring the Ching (golive / resume cuts)
   kring: (c) => { current = buildKring(c, c.destination, 'golive', c.currentTime + 0.005) },
   kringSoft: (c) => { current = buildKring(c, c.destination, 'resume', c.currentTime + 0.005) },
@@ -455,6 +457,9 @@ const RECIPES: Record<SfxName, (c: AudioContext) => void> = {
   fold: (c) => { tone(c, 740, 0, 0.05, 'sine', 0.025) },
 }
 
+/** SfxName -> calibrated sample (public/sfx, about -20 LUFS). 'kring' / 'kringSoft' stay the synthesised Ching sound logo. */
+const SAMPLE_FOR: Partial<Record<SfxName, SampleName>> = { clink: 'clink', success: 'success', combo: 'combo', jackpot: 'jackpot', warning: 'warning', error: 'error', send: 'send', fold: 'fold' }
+
 export function playSfx(name: SfxName): void {
   try {
     if (!sfxEnabled()) return
@@ -463,7 +468,10 @@ export function playSfx(name: SfxName): void {
     if (!ctx && !hasGesture()) return
     const c = ac()
     if (!c) return
-    RECIPES[name](c)
+    const smp = SAMPLE_FOR[name]
+    if (smp) prefetchSamples(c)
+    if (smp && playSample(c, smp)) return
+    SYNTH[name](c)
   } catch {
     // audio is best-effort
   }
