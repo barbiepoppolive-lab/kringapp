@@ -142,7 +142,7 @@ export function niceMax(v: number): number {
 /** the series the charts draw; colours follow the entity everywhere on the page (validated on the night surface with the dataviz checker) */
 export type SeriesKey = 'visitors' | 'members' | 'face' | 'active';
 export const SERIES: { key: SeriesKey; label: string; color: string }[] = [
-  { key: 'visitors', label: 'Real visitors', color: '#FFF7EC' },   // context layer: a soft cream area, not a hue
+  { key: 'visitors', label: 'Real visitors', color: '#4DA3FF' },   // the lead: a soft sky-blue area with a thin line; the other three are thin lines
   { key: 'members', label: 'New members', color: '#737BFF' },      // Kring ring blue
   { key: 'face', label: 'Face checks', color: '#E24D8B' },         // Kring pink, one step deeper for the night surface
   { key: 'active', label: 'Active members', color: '#BE8B35' },    // Kring gold, one step deeper so the line holds

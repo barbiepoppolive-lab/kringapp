@@ -228,10 +228,11 @@ function daySheet(d: TrackDay, cohorts: TrackCohort[]) {
       row('Votes', d.votes), row('Ask BKK answers', d.answers), row('Hellos (new chats)', d.hellos), row('Chat messages', d.messages), row('Rings earned', d.rings),
       ...people(c ? c.who.map((p) => who(p, `joined ${shortDay(d.day)}`)) : [], 'Joined that day')] });
 }
-function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range): HTMLElement {
+function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range, width = 358): HTMLElement {
   const ds = lastDays(g.daily, range);
   const keys = SERIES.filter((s) => on.has(s.key) && hasSeries(ds, s.key));
-  const W = 358, H = 196, L = 30, R = 34, T = 14, B = 24;
+  // drawn 1:1 in CSS pixels (the box width), so labels are a true 12px on every phone and lines stay crisp
+  const W = Math.max(300, Math.round(width)), H = 214, L = 34, R = 46, T = 12, B = 28;
   const pw = W - L - R, ph = H - T - B, base = T + ph;
   const top = yTop(ds, keys.map((s) => s.key));
   const x = (i: number) => L + (ds.length < 2 ? pw / 2 : (i / (ds.length - 1)) * pw);
@@ -239,24 +240,40 @@ function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range): HTMLEleme
   const last = ds[ds.length - 1];
   const svg = svgEl(W, H, 'gt-chart', `${keys.map((s) => s.label).join(', ')} per day for the last ${range} days. Latest day ${last ? shortDay(last.day) : ''}: `
     + keys.map((s) => `${s.label} ${last ? val(last, s.key) ?? 0 : 0}`).join(', ') + '.');
-  const grid = [0, top / 2, top].map((v) => `<line x1="${L}" x2="${L + pw}" y1="${y(v)}" y2="${y(v)}" class="gt-grid${v === 0 ? ' base' : ''}"/><text x="${L - 7}" y="${y(v) + 3.5}" class="gt-ax" text-anchor="end">${fmtN(Math.round(v))}</text>`).join('');
-  const xi = [0, Math.floor((ds.length - 1) / 2), ds.length - 1];
-  const xl = xi.map((i, k) => `<text x="${x(i)}" y="${H - 7}" class="gt-ax" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}">${ds[i] ? shortDay(ds[i].day) : ''}</text>`).join('');
+  svg.setAttribute('width', String(W)); svg.setAttribute('height', String(H));
+  const ticks = Number.isInteger(top / 2) ? [0, top / 2, top] : [0, top];
+  const grid = ticks.map((v) => `<line x1="${L}" x2="${L + pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="gt-grid${v === 0 ? ' base' : ''}"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" class="gt-ax" text-anchor="end">${fmtN(Math.round(v))}</text>`).join('');
+  const xi = [...new Set([0, Math.floor((ds.length - 1) / 2), ds.length - 1])];
+  const xl = xi.map((i, k) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" class="gt-ax" text-anchor="${k === 0 ? 'start' : k === xi.length - 1 ? 'end' : 'middle'}">${ds[i] ? shortDay(ds[i].day) : ''}</text>`).join('');
+  // the period picked at the top: a gentle tinted band behind the data (no outline)
   const wi = ds.map((d, i) => (inWindow(d.day, g) ? i : -1)).filter((i) => i >= 0);
-  const band = wi.length && wi.length < ds.length ? `<rect x="${x(wi[0]) - (wi.length === 1 ? 5 : 0)}" y="${T}" width="${Math.max(10, x(wi[wi.length - 1]) - x(wi[0]) + (wi.length === 1 ? 10 : 0))}" height="${ph}" class="gt-band"/>` : '';
-  const lines = keys.map((s) => {
+  let band = '';
+  if (wi.length && wi.length < ds.length) {
+    const step = ds.length > 1 ? pw / (ds.length - 1) : pw;
+    const bx0 = Math.max(L, x(wi[0]) - step / 2), bx1 = Math.min(L + pw + 6, x(wi[wi.length - 1]) + step / 2);
+    band = `<rect x="${bx0.toFixed(1)}" y="${T}" width="${Math.max(8, bx1 - bx0).toFixed(1)}" height="${ph}" rx="6" class="gt-band"/>`;
+  }
+  const defs = `<defs><linearGradient id="gtAreaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL.visitors}" stop-opacity="0.42"/><stop offset="1" stop-color="${COL.visitors}" stop-opacity="0"/></linearGradient>`
+    + `<linearGradient id="gtBandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#737BFF" stop-opacity="0.20"/><stop offset="1" stop-color="#737BFF" stop-opacity="0.04"/></linearGradient></defs>`;
+  // draw the thin lines over the area; the visitors area goes first
+  const ordered = [...keys].sort((a, b) => (a.key === 'visitors' ? -1 : 0) - (b.key === 'visitors' ? -1 : 0));
+  const lines = ordered.map((s) => {
     const vals = ds.map((d) => val(d, s.key));
     return s.key === 'visitors'
-      ? `<path d="${areaPath(vals, x, y, base)}" class="gt-area"/><path d="${linePath(vals, x, y)}" class="gt-ln vis"/>`
+      ? `<path d="${areaPath(vals, x, y, base)}" fill="url(#gtAreaG)" class="gt-area"/><path d="${linePath(vals, x, y)}" class="gt-ln vis" stroke="${s.color}"/>`
       : `<path d="${linePath(vals, x, y)}" class="gt-ln" stroke="${s.color}"/>`;
   }).join('');
-  // direct labels at the line ends (the number only; the chips above name the series), pushed apart when they would touch
+  // direct labels at the line ends: stacked with a 15px gap so they never touch, each tied to its dot by a hairline
   const ends = keys.map((s) => ({ s, v: last ? val(last, s.key) : null })).filter((e) => e.v !== null)
-    .map((e) => ({ ...e, y: y(e.v as number) })).sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
+    .map((e) => ({ ...e, y: y(e.v as number), ly: y(e.v as number) })).sort((a, b) => a.y - b.y);
+  const GAP = 15, lo = T + 6, hi = base - 2;
+  for (let i = 0; i < ends.length; i++) ends[i].ly = Math.max(ends[i].ly, i ? ends[i - 1].ly + GAP : lo);
+  for (let i = ends.length - 1; i >= 0; i--) ends[i].ly = Math.min(ends[i].ly, i < ends.length - 1 ? ends[i + 1].ly - GAP : hi);
   const ex = x(ds.length - 1);
-  const endMarks = ends.map((e) => `<circle cx="${ex}" cy="${y(e.v as number)}" r="3.5" fill="${e.s.color}" class="gt-dot"/><text x="${ex + 8}" y="${e.y + 4}" class="gt-end">${fmtN(e.v as number)}</text>`).join('');
-  svg.innerHTML = band + grid + xl + lines + endMarks
+  const endMarks = ends.map((e) => (Math.abs(e.ly - e.y) > 3 ? `<path d="M${ex + 4},${e.y.toFixed(1)}L${ex + 11},${e.ly.toFixed(1)}" class="gt-lead" stroke="${e.s.color}"/>` : '')
+    + `<circle cx="${ex.toFixed(1)}" cy="${e.y.toFixed(1)}" r="3.5" fill="${e.s.color}" class="gt-dot"/>`
+    + `<text x="${ex + 14}" y="${(e.ly + 4.2).toFixed(1)}" class="gt-end">${fmtN(e.v as number)}</text>`).join('');
+  svg.innerHTML = defs + band + grid + xl + lines + endMarks
     + `<line class="gt-cross" x1="0" x2="0" y1="${T}" y2="${base}" visibility="hidden"/>`
     + keys.map((s) => `<circle class="gt-hd" data-k="${s.key}" r="4.5" fill="${s.color}" visibility="hidden"/>`).join('')
     + `<rect class="gt-hit" x="${L - 10}" y="0" width="${pw + 20}" height="${H}" fill="transparent"/>`;
@@ -279,9 +296,7 @@ function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range): HTMLEleme
       ...keys.map((s) => el('span', {}, el('i', { class: `gt-sw ${s.key}`, style: `background:${s.color}` }), el('em', {}, s.label), el('strong', {}, fmtN(val(d, s.key) ?? 0)))), open);
     tip.hidden = false;
     // keep the box inside the chart, on the side away from the finger
-    const left = (cx / W) * 100;
-    tip.style.left = left > 55 ? '' : `${Math.max(2, left + 4)}%`;
-    tip.style.right = left > 55 ? `${Math.max(2, 100 - left + 4)}%` : '';
+    if (cx > W / 2) { tip.style.left = ''; tip.style.right = `${Math.max(4, W - cx + 12)}px`; } else { tip.style.right = ''; tip.style.left = `${Math.max(4, cx + 12)}px`; }
   };
   const hide = () => { at = -1; tip.hidden = true; svg.querySelectorAll('.gt-cross, .gt-hd').forEach((n) => n.setAttribute('visibility', 'hidden')); };
   const pick = (ev: PointerEvent): number => {
@@ -298,11 +313,12 @@ function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range): HTMLEleme
     else if (e.key === 'Enter' && at >= 0) daySheet(ds[at], g.cohorts);
     else if (e.key === 'Escape') hide();
   });
+  (wrap as HTMLElement & { __show?: (i: number) => void }).__show = show;
   if (!keys.length) wrap.append(el('div', { class: 'gt-empty' }, 'Switch on a line above.'));
   return wrap;
 }
 let trendOn: Set<SeriesKey> | null = null;
-function trend(g: GrowthTrack): HTMLElement[] {
+export function trend(g: GrowthTrack): HTMLElement[] {
   if (!trendOn) {
     const saved = (LS('kr8-gt-lines') || '').split(',').filter((k) => SERIES.some((s) => s.key === k)) as SeriesKey[];
     trendOn = new Set(saved.length ? saved : SERIES.map((s) => s.key));
@@ -311,11 +327,14 @@ function trend(g: GrowthTrack): HTMLElement[] {
   let range = (Number(LS('kr8-gt-range')) || 14) as Range;
   if (!RANGES.includes(range)) range = 14;
   const box = el('div', { class: 'gt-trendbox' });
-  const paint = () => box.replaceChildren(trendChart(g, on, range));
+  let bw = 0;
+  const paint = () => { bw = box.clientWidth || bw || 358; box.replaceChildren(trendChart(g, on, range, bw)); };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const w = box.clientWidth; if (w && Math.abs(w - bw) > 1) paint(); }).observe(box);
   const chips = el('div', { class: 'gt-chips2', id: 'gtLines', role: 'group', 'aria-label': 'Lines on the chart' }, ...SERIES.map((s) => {
     const off = !hasSeries(g.daily, s.key);
     const b = el('button', { type: 'button', class: `gt-tog${on.has(s.key) ? ' on' : ''}`, id: `gtLine-${s.key}`, 'aria-pressed': String(on.has(s.key)), disabled: off },
       el('i', { class: `gt-sw ${s.key}`, style: `background:${s.color}`, 'aria-hidden': 'true' }), s.label);
+    b.style.setProperty('--c', s.color);
     b.onclick = () => {
       if (on.has(s.key)) on.delete(s.key); else on.add(s.key);
       b.classList.toggle('on', on.has(s.key)); b.setAttribute('aria-pressed', String(on.has(s.key)));
