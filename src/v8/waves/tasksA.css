@@ -78,3 +78,19 @@
 .v8-app-root .ta-next .ta-rg circle.b, .v8-app-root .ta-next .ta-rg circle.p { stroke: #fff; }
 .v8-app-root .ta-next .ta-rg { vertical-align: -1px; }
 .v8-app-root .ta-help { display: block; margin: 6px auto 2px; background: none; border: 0; color: rgba(255,255,255,.62); font: 600 .8rem/1 inherit; padding: 10px 14px; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 9 Dec balanced: the top ways to earn are open from the start (same row look as the Daily set rows) */
+.v8-app-root .ta-top { display: flex; flex-direction: column; gap: 2px; }
+.v8-app-root .ta-top .ta-row { min-height: 52px; }
+.v8-app-root .ta-top .ta-sub { margin-bottom: 6px; }
+.v8-app-root .ta-wrap .ta-sheet { max-height: calc(100% - 60px); min-height: calc(100% - 60px); }
+.v8-app-root .ta-ringbox { width: 100px; height: 100px; margin-top: 2px; }
+.v8-app-root .ta-ringbox .ta-mid b { font-size: 1.25rem; }
+.v8-app-root .ta-line { margin: 4px 0 8px; }
+.v8-app-root .ta-next { min-height: 52px; }
+.v8-app-root .ta-bh { margin: 10px 4px 2px; }
+.v8-app-root .ta-top .ta-row, .v8-app-root .ta-set .ta-row { min-height: 46px; }
+.v8-app-root .ta-groups { margin-top: 0; }
+.v8-app-root .ta-gh { min-height: 48px; }
+.v8-app-root .ta-reset { margin-top: 6px; }
+.v8-app-root .ta-ringbox .ta-mid small { font-size: .5625rem; margin-top: 0; max-width: 64px; line-height: 1.15; }

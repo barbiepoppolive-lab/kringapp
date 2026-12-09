@@ -82,6 +82,7 @@ const T = {
   collect: { en: 'Collect: {t} (+{n} ◎)', th: 'รับ: {t} (+{n} ◎)' },
   setH: { en: 'Daily set', th: 'ชุดประจำวัน' },
   moreH: { en: 'More ways to earn', th: 'วิธีหาริงเพิ่ม' },
+  topH: { en: 'Earn more today', th: 'หาริงเพิ่มวันนี้' },
   ringsN: { en: '+{n} ◎', th: '+{n} ◎' },
   sFlip: { en: 'Flip your Luck card', th: 'พลิกการ์ดนำโชค' },
   sVote: { en: 'Vote This or That', th: 'โหวตอันไหนดี' },
