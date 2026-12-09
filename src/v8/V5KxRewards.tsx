@@ -140,7 +140,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         </div>
         <button type="button" className={`n${data ? '' : ' wait'}`} id="kxWeekMath" aria-label={L('See the math')} onClick={props.onMath}><span id="kxWeekN">{fmtN(data ? data.week ?? 0 : props.fallbackWeek ?? 0)}</span><RingGlyph white size={40} /></button>
         {data && data.streak >= 2 ? <i className="kx-stk" id="kxStreak">{rv7 ? null : '🔥 '}{Lf('{0} days in a row', String(data.streak))}</i> : null}
-        <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>
+        {rv7 ? null : <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>}
       </div>
       {rv7 ? <V7Saved lang={props.lang} onCashed={() => props.onCashed?.()} /> : null}
       <div className="kx-sec"><h2>{L('My prizes')}</h2><span>{L('One tap to claim')}</span></div>

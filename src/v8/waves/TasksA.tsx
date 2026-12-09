@@ -158,16 +158,6 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   };
   const stepLabel = (k: StepKey) => wtt(lang, k === 'flip' ? 'sFlip' : k === 'vote' ? 'sVote' : 'sHearts');
   const rowLabel = (r: ARow): string => ({ watch: wtt(lang, 'tWatch'), ask: wtt(lang, 'tAsk'), photo: wtt(lang, 'tPhoto'), reel: wtt(lang, 'tReel'), streak: wtt(lang, 'tStreak'), invite: wtt(lang, 'tInvite'), hi: wtt(lang, 'tHi') } as Record<string, string>)[r.key];
-  const rowSub = (r: ARow): string => {
-    switch (r.key) {
-      case 'ask': return wtt(lang, 'tAskS');
-      case 'reel': return wtt(lang, 'tPostS', { r: rules.post.reel, p: rules.post.photo });
-      case 'streak': return wtt(lang, 'tStreakS', { a: rules.streak.d3, b: rules.streak.d7 });
-      case 'invite': return wtt(lang, 'tInviteS');
-      case 'hi': return wtt(lang, 'tHiS', { n: rules.hello_reply.rings });
-      default: return '';
-    }
-  };
   const rowIcon = (r: ARow): string => ({ streak: 'fire', invite: 'invite', hi: 'hi', reel: 'reel' } as Record<string, string>)[r.key] || r.key;
   const top = rows.slice(0, 4), rest = rows.slice(4);   // 9 Dec balanced
   const rs = resetsParts(data.resets_at);
@@ -187,7 +177,6 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const onNext = () => { if (!nx) return; if (nx.kind === 'step') doStep(nx.key); else doTask(nx.task, nx.kind === 'collect'); };
   const stepRow = (k: StepKey, done: boolean, prog?: string) => {
     const rw = k === 'flip' ? <RI s={`${t7('tkUpTo', 10)} ◎`} /> : k === 'vote' ? <RI s="+1 ◎" /> : null;
-    const sub = k === 'flip' ? wtt(lang, 'luckS') : '';
     return (
       <div key={k}>
         {done
@@ -200,7 +189,6 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
               <span className="ta-go">{wtt(lang, 'go')}</span>
             </button>
           )}
-        {!done && sub ? <p className="ta-sub">{sub}</p> : null}
       </div>
     );
   };
@@ -245,7 +233,6 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
                       <span className={`ta-go${r.claim ? ' claim' : ''}`}>{wtt(lang, r.claim ? 'claim' : 'go')}</span>
                     </button>
                   )}
-                {!r.done && rowSub(r) ? <p className="ta-sub"><RI s={rowSub(r)} /></p> : null}
               </div>
           ))}
         </div>
@@ -267,7 +254,6 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
                       <span className={`ta-go${r.claim ? ' claim' : ''}`}>{wtt(lang, r.claim ? 'claim' : 'go')}</span>
                     </button>
                   )}
-                {!r.done && rowSub(r) ? <p className="ta-sub"><RI s={rowSub(r)} /></p> : null}
               </div>
             ))}
           </div></div>

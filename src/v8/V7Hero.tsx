@@ -3,6 +3,7 @@
  * under an hour). A slow ring shimmer is the only motion (none when the browser asks for reduced motion).
  */
 import { rv7Tx } from './rv7Strings';
+import { Tip } from './V9Info';
 import { RingsMark } from './IconRail';
 
 /** "5d 12h" · "5h 12m" (under 24 h) · "12m 05s" (under 1 h) · "0m 00s" once over. units = the language's d|h|m|s (may carry spaces). */
@@ -19,7 +20,7 @@ export const unitsOf = (lang: string): string[] => { const u = rv7Tx(lang)('cvUn
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 const SHOWN = 3;
 
-export function PrizeHero(props: { lang: string; kind: 'week' | 'day'; prizes: number[]; end: number; now: number }) {
+export function PrizeHero(props: { lang: string; kind: 'week' | 'day'; prizes: number[]; end: number; now: number; info?: string }) {
   const t = rv7Tx(props.lang);
   const list = props.prizes.filter((x) => x > 0);
   const total = list.reduce((a, b) => a + b, 0);
@@ -29,7 +30,7 @@ export function PrizeHero(props: { lang: string; kind: 'week' | 'day'; prizes: n
     <section className="hr7" id="bv7Hero" data-kind={props.kind}>
       <span className="hr7-ring" aria-hidden="true"><i /><RingsMark /></span>
       <div className="hr7-t">
-        <b className="hr7-amt">{t(props.kind === 'week' ? 'heroWeek' : 'heroDay', baht(total))}</b>
+        <b className="hr7-amt">{t(props.kind === 'week' ? 'heroWeek' : 'heroDay', baht(total))}{props.info ? <Tip lang={props.lang} text={props.info} /> : null}</b>
         <div className="hr7-sub">
           <span className="hr7-chips">{list.slice(0, SHOWN).map((x, i) => <em key={i}>{baht(x)}</em>)}{list.length > SHOWN ? <em className="more">{t('cvMore', list.length - SHOWN)}</em> : null}</span>
           <span className="hr7-left" id="bv7HeroLeft" role="timer">{t('heroLeft', left)}</span>

@@ -9,6 +9,7 @@
  * Logged with kr8_log_client 'alerts_btn' tap / on / denied / error / line_go (detail '<where> <route>'). Reach: kr8_reach_me (m316);
  * before m316 the button trusts this phone's own push state.
  */
+import { b9 } from './bal9Strings';
 import { useEffect, useState } from 'react';
 import { inAppOf } from './escape';
 import { pushConfigured, pushEnable, pushEnvNow, pushState, pushSupport } from './push';
@@ -104,10 +105,10 @@ export function AlertsCard(props: { lang: string; uid: string | null; where: 'me
   return (
     <div className="al7" id={props.where === 'me' ? 'meAlerts' : 'boardAlerts'} data-route={a.route}>
       <i className="al7-ic"><Bell /></i>
-      <span className="al7-t"><b>{t('alH')}</b><small>{t('alSub')}</small></span>
+      <span className="al7-t"><b>{props.where === 'me' ? b9(props.lang)('alH') : t('alH')}</b>{props.where === 'me' ? null : <small>{t('alSub')}</small>}</span>
       <button type="button" className={`al7-go${line ? ' line' : ''}`} disabled={busy}
         onClick={async () => { setBusy(true); const ok = await turnOn(a.route as AlertRoute, props.where, props.toast || appToast, props.lang); setBusy(false); if (ok) a.done(); }}>
-        {line ? <LineMark /> : null}{line ? t('alLine') : t('alBtn')}
+        {line ? <LineMark /> : null}{line && props.where !== 'me' ? t('alLine') : t('alBtn')}
       </button>
     </div>
   );

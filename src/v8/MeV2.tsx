@@ -7,6 +7,7 @@
  * muted #A6A4B5. No pink. One primary action: "Post a Reel" (no Reels yet) or the board line (active members).
  * Every old function stays reachable: edit, share card, my code, settings, install, aura, traveller tag, opening question, activity, help.
  */
+import { Tip } from './V9Info';
 import { AlertsCard } from './V7Alerts';
 import { V7VisitorHearts } from './V7VisitorHearts';
 import React, { useEffect, useState } from 'react';
@@ -127,6 +128,14 @@ export function MeV2(p: MeV2Props) {
   const [photos7, setPhotos7] = useState<MemberPhoto[] | null>(null);
   useEffect(() => { if (rv7 && p.p.user_id) void memberPhotos(p.p.user_id).then((x) => setPhotos7(x || []), () => setPhotos7([])); }, [rv7, p.p.user_id]);
   const posters7 = usePosters(rv7 ? (p.gridReels || []).map((r) => r.poster_path) : []);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!rv7) return;
+    const el = document.getElementById('s-me'); if (!el) return;
+    const on = () => setScrolled(el.scrollTop > 6);
+    el.addEventListener('scroll', on, { passive: true }); on();
+    return () => el.removeEventListener('scroll', on);
+  }, [rv7]);
   if (rv7) {
     const tiles = [
       ...(p.gridReels || []).map((r, i) => ({ key: 'r' + r.id, img: posters7[r.poster_path] || '', reel: true, open: () => p.onOpenReel?.(i) })),
@@ -144,7 +153,7 @@ export function MeV2(p: MeV2Props) {
     })() : '';
     const friends = p.pReady === false && p.p.followers == null ? sk : (Number(p.p.followers) || 0);
     return (
-      <div className="m7" id="meV2" lang={p.lang}>
+      <div className={`m7${scrolled ? ' sc' : ''}`} id="meV2" lang={p.lang}>
         <div className="m7-top">
           <span className="m2-inst">{p.installSlot}</span>
           <button type="button" className="m7-tic" aria-label={t.share} onClick={p.onShare}>{Ic.share}</button>
@@ -154,9 +163,9 @@ export function MeV2(p: MeV2Props) {
           <span className="m7-ring">{p.p.photo ? <img src={p.p.photo} alt="" /> : <span className="m7-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}</span>
           <h1>{p.p.first_name}{p.p.verified ? <span className="m7-v" title={t.verified}>{Ic.check}</span> : null}</h1>
           <p className="m7-sub">{sub}</p>
-          <button type="button" className="m7-rank" id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)} onClick={goBoard}>{rankHead ? <b className="m7-rk1">{rankHead}</b> : sk}{rankGoal ? <span className="m7-rk2">{rankGoal}</span> : null}</button>
+          <div className="m7-rkw"><button type="button" className="m7-rank" id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)} onClick={goBoard}>{rankHead ? <b className="m7-rk1">{rankHead}</b> : sk}</button>{rankGoal ? <Tip lang={p.lang} text={rankGoal} /> : null}</div>
           <div className="m7-win">
-            <span className="m7-prize">{t.prize}</span>
+            <span className="m7-prize">{t.prize.split(' + ')[0]}</span>
             {p.onPrizes ? (
               <button type="button" className="m7-myp" id="mePrizes" data-dot={(p.kx?.prizes ?? 0) > 0 ? '1' : '0'} onClick={p.onPrizes}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 13h16M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z" /></svg>
