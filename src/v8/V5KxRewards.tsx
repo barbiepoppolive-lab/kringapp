@@ -21,6 +21,7 @@ import { v5ErrText } from './v5Strings';
 import { ClaimFace, TE } from './V5ClaimFace';
 import { NeonCard, RingGlyph } from './V5KxCard';
 import { baht, ownRow } from './V5KxRanking';
+import { Chips9, Rewards9, rwvOf, useSaved9 } from './rewards9';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -124,33 +125,13 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
     try { return new Date(c.used_at).toLocaleDateString(props.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; }
   };
   const conn = useConn(props.myId, !!props.myId);
-  return (
-    <div className="kx-page kx-rw" id="kxRewards">
-      <div className="kx-hd2">
-        <button type="button" className="kx-bk" aria-label={L('Back')} onClick={props.onBack}><BackIcon /></button>
-        <h1>{L('Rewards')}</h1>
-        <button type="button" className="kx-soft" id="kxHistoryBtn" onClick={props.onHistory}>{L('History')}</button>
-      </div>
-      <div className="kx-bal wk" id="kxWeek">
-        {rv7 ? null : <RingGlyph white size={150} />}
-        {/* 16 Nov fix: the label and the Ranking pill share one row (the pill never overlaps), the streak sits on its own line */}
-        <div className="kx-wk-top">
-          <span className="cap">{L('THIS WEEK')}</span>
-          <button type="button" className="kx-rankchip" id="kxWeekRank" onClick={props.onRanking}>{data?.rank ? `#${data.rank}` : '#—'} <small>{L('Ranking')} ›</small></button>
-        </div>
-        <button type="button" className={`n${data ? '' : ' wait'}`} id="kxWeekMath" aria-label={L('See the math')} onClick={props.onMath}><span id="kxWeekN">{fmtN(data ? data.week ?? 0 : props.fallbackWeek ?? 0)}</span><RingGlyph white size={40} /></button>
-        {data && data.streak >= 2 ? <i className="kx-stk" id="kxStreak">{rv7 ? null : '🔥 '}{Lf('{0} days in a row', String(data.streak))}</i> : null}
-        {rv7 ? null : <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>}
-      </div>
-      {rv7 ? <V7Saved lang={props.lang} onCashed={() => props.onCashed?.()} /> : null}
-      <div className="kx-sec"><h2>{L('My prizes')}</h2><span>{L('One tap to claim')}</span></div>
-      <div className="kx-pzs" id="kxPrizes">
+  const rowsNode = (<>
         {inSeat ? (
           <p className="kx-pz-seat" id="kxSeatNow">
             {props.lang === 'th' ? `ตอนนี้คุณอยู่อันดับ ${data!.rank}${rv7 ? '' : ' 🏆'} รางวัลจะขึ้นที่นี่หลังปิดสัปดาห์คืนวันอาทิตย์` : `You’re #${data!.rank} this week${rv7 ? '.' : ' 🏆'} Your prize appears here after the week closes Sunday night`}
           </p>
         ) : null}
-        {prizes.length === 0 ? inSeat ? null : <p className="kx-pz-none" id="kxNoPrizes">{rv7 ? rv7Tx(props.lang)('svCodes') : L('No prizes yet. Finish the week in the top 8 and yours shows up here.')}</p> : prizes.map((p) => {
+                {prizes.map((p) => {
           const c = claimOf(p);
           return (
             <div className={`kx-pzc ${p.status}${c?.used_at ? ' used' : ''}`} key={p.id} data-prize-id={p.id} data-status={p.status} data-kind={p.kind}>
@@ -166,9 +147,44 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
             </div>
           );
         })}
+      </>);
+  // 9 Dec polish: three variants of the body under the hero (?rwv=1|2|3); no ?rwv = the page as it was
+  const rwv = rwvOf();
+  const saved9 = useSaved9();
+  return (
+    <div className="kx-page kx-rw" id="kxRewards" data-rwv={rwv || undefined}>
+      <div className="kx-hd2">
+        <button type="button" className="kx-bk" aria-label={L('Back')} onClick={props.onBack}><BackIcon /></button>
+        <h1>{L('Rewards')}</h1>
+        <button type="button" className="kx-soft" id="kxHistoryBtn" onClick={props.onHistory}>{L('History')}</button>
+      </div>
+      <div className="kx-bal wk" id="kxWeek">
+        {rv7 ? null : <RingGlyph white size={150} />}
+        {/* 16 Nov fix: the label and the Ranking pill share one row (the pill never overlaps), the streak sits on its own line */}
+        <div className="kx-wk-top">
+          <span className="cap">{L('THIS WEEK')}</span>
+          <button type="button" className="kx-rankchip" id="kxWeekRank" onClick={props.onRanking}>{data?.rank ? `#${data.rank}` : '#—'} <small>{L('Ranking')} ›</small></button>
+        </div>
+        <button type="button" className={`n${data ? '' : ' wait'}`} id="kxWeekMath" aria-label={L('See the math')} onClick={props.onMath}><span id="kxWeekN">{fmtN(data ? data.week ?? 0 : props.fallbackWeek ?? 0)}</span><RingGlyph white size={40} /></button>
+        {data && data.streak >= 2 ? <i className="kx-stk" id="kxStreak">{rv7 ? null : '🔥 '}{Lf('{0} days in a row', String(data.streak))}</i> : null}
+        {rwv === 1 ? <Chips9 lang={props.lang} saved={saved9} prizeN={prizes.length} hasRows={prizes.length > 0 || inSeat} /> : null}
+        {rv7 ? null : <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>}
+      </div>
+      {rwv ? (
+        <Rewards9 v={rwv} P={{ lang: props.lang, ladder: paid, floor: data?.floor ?? R.min_rings_for_paid_seat, myRank: data?.rank ?? null, week: data?.week ?? props.fallbackWeek ?? 0,
+          conn, saved: saved9, prizeN: prizes.length, rows: rowsNode, hasRows: prizes.length > 0 || inSeat, onPrizes: undefined, onRanking: props.onRanking }} />
+      ) : (
+        <>
+      {rv7 ? <V7Saved lang={props.lang} onCashed={() => props.onCashed?.()} /> : null}
+      <div className="kx-sec"><h2>{L('My prizes')}</h2><span>{L('One tap to claim')}</span></div>
+      <div className="kx-pzs" id="kxPrizes">
+        {rowsNode}
+        {prizes.length === 0 && !inSeat ? <p className="kx-pz-none" id="kxNoPrizes">{rv7 ? rv7Tx(props.lang)('svCodes') : L('No prizes yet. Finish the week in the top 8 and yours shows up here.')}</p> : null}
       </div>
       {/* rules v3 (29 Nov, screen 06 C): Weekly top 8 | Connectors top 4 + Weekly 50 */}
       <PrizesBlock lang={props.lang} d={conn} ladder={paid} floor={data?.floor ?? R.min_rings_for_paid_seat} myRank={data?.rank ?? null} />
+        </>
+      )}
       <div className="kx-liveline" id="kxLive">
         {live && live[0] ? <LiveRow L={L} Lf={Lf} r={live[0]} chip /> : <span className="kx-livechip empty"><span className="kx-dot" />{live === null ? '…' : L('No claims yet. Yours could be the first.')}</span>}
       </div>

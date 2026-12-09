@@ -301,6 +301,7 @@ import './revamp7.css';   // revamp 7 Dec: the new skin, scoped under html.rv7 (
 import './balanced9.css';   // 9 Dec balanced preview: Saturday's brighter look on the new layout (after revamp7.css)
 import './lbfix9.css';
 import './calm9.css';   // 9 Dec calm: removes coloured glows (last so it wins)
+import './polish9.css';   // 9 Dec polish: slimmer Me alerts, small orb halo, small Answer buttons
 /** 9 Dec Ask BKK page layout flag: 0 = today's page, 1 = slim This or That strip on top, 2 = Ask first + compact card after the first question,
  *  3 = "Ask | This or That" sub-tabs, 4 = floating vote chip + sheet. Build-time VITE_ASK_LAYOUT, or ?askv=N in the address bar for review. */
 const ASK_LAYOUT: 0 | 1 | 2 | 3 | 4 = (() => {

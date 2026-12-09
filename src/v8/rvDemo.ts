@@ -88,7 +88,7 @@ export function rvDemoInstall(): void {
     const tw = (n: string, f: string, i: number) => ({ face: true, i: n[0], area: 'Ari', blur: '', name: n, photo: B + f, k: 'demo' + i });
     M.kr8_ref_card = (a: any) => (String(a.p_code || '').toLowerCase() === 'k00114' ? { name: 'Fah', photo: B + 'lena.jpg', friends: [], friends_n: 0 } : null);
     M.kr8_ref_latest_post = () => null;
-    M.kr8_meet_faces = [{ photo: B + 'f1.jpg', online: true }, { photo: B + 'f2.jpg', online: true }, { photo: B + 'f3.jpg', online: false }, { photo: B + 'lena.jpg', online: false }];
+    M.kr8_meet_faces = [['wf0', 1], ['wf2', 1], ['wf3', 0], ['wf4', 0], ['wf5', 1], ['lena', 0]].map(([f, o]) => ({ photo: B + f + '.jpg', online: !!o }));
     M.kr8_tot_reveal = () => ({ ...M.kr8_tot_public, reveal: true, a_tw: [tw('Mint', 'f1.jpg', 1), tw('Ploy', 'f2.jpg', 2), tw('Nok', 'f3.jpg', 3)], b_tw: [tw('Aom', 'f3.jpg', 4), tw('Ton', 'f2.jpg', 5)] }); }
   // soi feed/questions reflect the local writes
   M.kr8_soi_feed = () => ({ items: posts.map((x) => ({ id: x.id, kind: 'soi', author: { id: x.author_id, name: x.name, photo: x.photo, visitor: !!x.visitor, me: !!x.me }, body: x.body, photo: x.media, created_at: x.created_at, day, colour: 'yellow', hearts: x.hearts, liked: !!x.hearted, replies: x.comments, top: !!x.top_today })), next: null });

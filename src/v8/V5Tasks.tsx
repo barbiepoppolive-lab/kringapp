@@ -4,6 +4,7 @@
  * The server decides everything (v5Tasks.ts); this file only shows state and asks.
  */
 import { TotUnder, type TotPublic } from './tot2';
+import { TotNext9 } from './totNext9';
 import { v5TotPublic } from './v5Live';
 import { TotHero, totPickWord } from './totHero';
 import { TotReasons, TotStreak } from './totReasons';
@@ -557,6 +558,8 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   const myReason = rsn?.reasons?.find((r) => r.mine) || null;
   const after = shown ? (
     <>
+      {/* 9 Dec polish: the faces from the "next reveal" strip, clear now that I voted */}
+      {props.inline && v.kind === 'pair' && !props.compact ? <TotNext9 lang={props.lang} voted /> : null}
       {/* m282: today's vote twins right under the pair (v3 mock-up); was m214's named "answered like you" row */}
       {props.alike && day ? props.alike(day) : null}
       {/* m216: reasons stay face-checked (words from an unchecked account never show), so the unchecked voter sees the result only */}
@@ -592,7 +595,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   }
   if (props.inline && v.kind === 'pair' && !props.compact) {
     return (
-      <TotHero tease={<TotUnder lang={props.lang} d={pub} />} th={L === 'th'} q={L === 'th' ? v.q_th : v.q_en} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
+      <TotHero tease={<><TotUnder lang={props.lang} d={pub} /><TotNext9 lang={props.lang} voted={false} /></>} th={L === 'th'} q={L === 'th' ? v.q_th : v.q_en} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
         pick={(v.pick as 'a' | 'b' | null) || null} busy={(busy as 'a' | 'b' | null) || null} shown={shown} grow={grow} fresh={fresh}
         onPick={(k) => void pick(k)} summary={summary} counted={tx.counted} locked={tx.locked} cap={<><Rings s={13} />{tx.thisOrThat}</>}
         nums={nums} countLine={countLine} who={shown ? <VoteWho rows={who} tx={tx} /> : null} team={L === 'th' ? 'ทีมเรา' : 'Your team'}
