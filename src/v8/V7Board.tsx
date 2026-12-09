@@ -59,6 +59,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [fair, setFair] = useState<A.FairMe | null | undefined>(undefined);
   const [now, setNow] = useState(Date.now());
   const [shareOpen, setShareOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [reach, setReach] = useState<A.ReachToday | null>(null);   // round 9: Reach of the day
   const [friends, setFriends] = useState<Record<string, number>>({});   // round 17: friends joined this week per member
   const [fcMap, setFcMap] = useState<Record<string, A.FriendSum>>({});   // round 25: this week's new friends (👥 N + up to 3 photos)
@@ -325,11 +326,19 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         /* round 10 (founder-approved top): Today · This week · How to win */
         <>
           <div className="rb7-tabs" role="tablist" id="bv7Rail">
-            {([['today', t('bdToday')], ['week', t('bdWeek')], ['how', t('howWin')]] as const).map(([k, l]) => (
-              <button type="button" key={k} role="tab" data-s={k} aria-selected={sec5 === k} className={sec5 === k ? 'on' : ''} onClick={() => setSec(k)}>{l}</button>
+            {([['today', t('bdToday')], ['week', t('bdWeek')]] as const).map(([k, l]) => (
+              <button type="button" key={k} role="tab" data-s={k} aria-selected={sec5 === k} className={sec5 === k ? 'on' : ''} onClick={() => { setSec(k); setMoreOpen(false); }}>{l}</button>
             ))}
-            {/* 8 Dec (founder): Fair play as its own tab, opens the full rules page */}
-            <button type="button" role="tab" data-s="fair" aria-selected={false} id="bv7FairTab" onClick={openFairPlay}>{t('fair')}</button>
+          </div>
+          {/* 9 Dec balanced v3: How to win and Fair play live behind ONE small "More" row (one tap opens it) */}
+          <div className={`bm9${moreOpen ? ' open' : ''}`} id="bv7More">
+            <button type="button" className="bm9-h" id="bv7MoreBtn" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
+              <span>{th ? 'เพิ่มเติม' : 'More'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            <div className="bm9-b" hidden={!moreOpen}>
+              <button type="button" role="tab" data-s="how" aria-selected={sec5 === 'how'} className={sec5 === 'how' ? 'on' : ''} onClick={() => { setSec('how'); setMoreOpen(false); }}>{t('howWin')}</button>
+              <button type="button" role="tab" data-s="fair" aria-selected={false} id="bv7FairTab" onClick={() => { setMoreOpen(false); openFairPlay(); }}>{t('fair')}</button>
+            </div>
           </div>
           <div className="rb7-stage" key={sec5}>{render(sec5)}</div>
         </>
