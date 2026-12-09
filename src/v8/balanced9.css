@@ -49,7 +49,7 @@ html.rv7 .bv7 {
 .m7-acts { margin-top: 16px; }
 .m7-stats { margin-top: 14px; background: linear-gradient(90deg, rgba(10, 10, 24, 0), rgba(10, 10, 24, .52) 14%, rgba(10, 10, 24, .52) 86%, rgba(10, 10, 24, 0)); }
 .m7-postbig { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); height: 52px; margin: 14px 16px 0; border-radius: 26px;
-  background: linear-gradient(135deg, #6d6cff, #ec46b6); color: #fff; font: 800 16.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: 0 8px 22px rgba(236, 70, 182, .28); -webkit-tap-highlight-color: transparent; }
+  background: linear-gradient(135deg, #6d6cff, #ec46b6); color: #fff; font: 800 16.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: none; -webkit-tap-highlight-color: transparent; }
 .m7-postbig b { font-size: 22px; font-weight: 700; line-height: 1; }
 .m7-postbig:active { transform: scale(.98); }
 .m7-tile.first { grid-column: 1 / -1; aspect-ratio: 16 / 7; }

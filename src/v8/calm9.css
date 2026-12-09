@@ -1,0 +1,33 @@
+/* 9 Dec calm9 (founder: "too glowy" again; no glow on everything). Loaded last. Removes coloured box-shadow / text-shadow / drop-shadow glows.
+   Kept on purpose: Ranking #1-3 halos (lbfix9.css), the Me orb (.lv9-halo), the tour "Join" button, the parrots. Dark legibility scrims on text over photos stay. No text, flow or rule changes. */
+
+/* Ranking podium: the gold ring/halo is now the single soft halo from lbfix9.css; drop the extra glows on avatar and step */
+html.rv7 .lb8-pc.p1 .lb8-ph { box-shadow: none !important; }
+html.rv7 .lb8-pc.p2 .lb8-ph { box-shadow: 0 0 0 4px #c9d3ff !important; }
+html.rv7 .lb8-pc.p3 .lb8-ph { box-shadow: 0 0 0 4px #ff9cc6 !important; }
+html.rv7 .lb8-pc.p1 .lb8-step { box-shadow: none !important; }
+html.rv7 .lb8-pc .lb8-ph::after { filter: none; }
+
+/* Ask BKK: Answer buttons are flat blue, no shadow */
+html.rv7 .v8-app-root .rva-ans, html.rv7 .at-tw.rv4-q .rva-ans, .v8-app-root .rva-noans .rva-ans.big { background: #6d6cff !important; box-shadow: none !important; }
+
+/* Feed / Soi: tab underline, daily-set segments, ring, orb pulse, rail + event buttons, dock icon */
+html.rv7 .v8-app-root .at-sw button.on::after { box-shadow: none !important; }
+.v8-app-root .dt-wbar .segs i.on { box-shadow: none !important; }
+.v8-app-root .dt-ring .fl { filter: none !important; }
+.v8-app-root .dt-orb { animation: none !important; }
+.v8-app-root .rails .rail.hi, .v8-app-root .kp-sb.ring { box-shadow: none !important; }
+.v8-app-root .dock button.active .dk-ic { filter: none !important; }
+
+/* Rewards */
+html.rv7 #kxRewards .kx-bal.wk { box-shadow: none !important; }
+html.rv7 #kxRewards .kx-ladder span:first-child { box-shadow: none !important; }
+.v8-app-root .kx-dot { box-shadow: none !important; }
+.v8-app-root .kx-bal .tr i { box-shadow: none !important; }
+.v8-app-root .kx-streak i.on { box-shadow: none !important; }
+
+/* This or That hero: the blue glow behind the "?" marks */
+.toth-qm { text-shadow: 0 2px 18px rgba(0, 0, 0, .55) !important; }
+
+/* Ask BKK composer tool (when active) */
+.v8-app-root .at-tool.on { filter: none !important; }
