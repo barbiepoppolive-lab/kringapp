@@ -18,6 +18,7 @@ import { usePosters, type GoReel } from './V5Go';
 import { memberPhotos, type MemberPhoto } from './ret10';
 import { PHOTO_VIEW } from './V5Ret10';
 import './meV2.css';
+import { Levels9 } from './Levels9';
 import type { V5Profile } from './v5Live';
 import type { KxCardExtras, KxRanking } from './v5Kx';
 import type { ChipTasks } from './V5Me';
@@ -81,6 +82,7 @@ export interface MeV2Props {
   /** funnel revamp (4 Dec): the next action for an active member, invite a friend for Rings */ onInvite?: () => void;
   /** 0061 ghost account (the founder's #117 via kringapp.com/ghost): hidden from the board, can't post */
   ghost?: boolean;
+  /** 9 Dec levels: lifetime Rings when the card extras have not arrived yet (comes from the Rewards load) */ lifetime?: number | null;
   /** 4 Dec hotfix (member #74 report): Me v2 had no way into Rewards / My prizes (the old Rings chip sheet was the only door).
    *  "Rings this week" and a small "My prizes 🎁" pill under the board line now open the Rewards page at My prizes. */
   onPrizes?: () => void;
@@ -162,6 +164,7 @@ export function MeV2(p: MeV2Props) {
         </div>
         <header className="m7-id">
           <span className="m7-ring">{p.p.photo ? <img src={p.p.photo} alt="" /> : <span className="m7-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}</span>
+          <Levels9 lang={p.lang} lifetime={p.lifetime ?? (p.kx ? p.kx.lifetime ?? 0 : null)} gender={(p.p as { gender?: string | null }).gender} />
           <h1>{p.p.first_name}{p.p.verified ? <span className="m7-v" title={t.verified}>{Ic.check}</span> : null}</h1>
           <p className="m7-sub">{sub}</p>
           <div className="m7-rkw"><button type="button" className="m7-rank" id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)} onClick={goBoard}>{rankHead ? <b className="m7-rk1">{rankHead}</b> : sk}</button>{rankGoal ? <Tip lang={p.lang} text={rankGoal} /> : null}</div>
