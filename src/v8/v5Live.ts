@@ -828,8 +828,47 @@ interface MsgRow { id: number; mine: boolean; body: string; created_at: string }
 /** 0160 (20 Nov): the member opened this thread, so its unread dot stays off after a reload (server-side read marker). */
 export const v5MarkThreadRead = (thread: string) => rpcRaw<void>('kr8_mark_thread_read', { p_thread: thread }).catch(() => undefined);
 export async function v5Messages(thread: string): Promise<V8ChatMessage[]> {
-  const [rows, en] = await Promise.all([rpc<MsgRow[]>('kr8_thread_messages', { p_thread: thread, p_after: 0 }), teamEnglish()]);
-  return (rows || []).map((m) => ({ id: String(m.id), sender: m.mine ? 'me' : 'them', text: (!m.mine && en.byMsg.get(String(m.id))) || m.body, createdAt: v5TimeLabel(m.created_at), at: m.created_at }));
+  const [rows, en, imgs] = await Promise.all([rpc<MsgRow[]>('kr8_thread_messages', { p_thread: thread, p_after: 0 }), teamEnglish(), v5ThreadShots(thread)]);
+  return (rows || []).map((m) => ({ id: String(m.id), sender: m.mine ? 'me' : 'them', text: (!m.mine && en.byMsg.get(String(m.id))) || m.body, createdAt: v5TimeLabel(m.created_at), at: m.created_at,
+    ...(imgs.has(String(m.id)) ? { image: imgs.get(String(m.id)) } : {}) }));
+}
+/** m337 (9 Dec): photos in the Kring Team help chat. Private bucket kr8-help-shots, signed links, 5 a day (server), resized to 1600 px, EXIF dropped. */
+export const HELP_SHOT_MAX_PX = 1600;
+export const HELP_SHOT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+/** scale to <= 1600 px and re-encode as JPEG through a canvas: the camera EXIF (GPS, device) never leaves the phone */
+export async function v5PrepareShot(file: Blob): Promise<Blob> {
+  if (!HELP_SHOT_TYPES.includes(file.type)) throw new V5Error('BAD_PHOTO');
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions).catch(() => createImageBitmap(file));
+  const k = Math.min(1, HELP_SHOT_MAX_PX / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d'); if (!cx) throw new V5Error('BAD_PHOTO');
+  cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h);
+  try { bmp.close(); } catch { /* old browser */ }
+  const out = await new Promise<Blob | null>((ok) => cv.toBlob(ok, 'image/jpeg', 0.85));
+  if (!out || out.size > 5 * 1024 * 1024) throw new V5Error('BAD_PHOTO');
+  return out;
+}
+/** upload into my own folder, then send it as a message in the Kring Team thread; returns the message id */
+export async function v5SendHelpShot(thread: string, blob: Blob, caption?: string): Promise<number> {
+  const ses = await v5Session(); const uid = ses?.user?.id;
+  if (!uid) throw new V5Error('SIGN_IN');
+  const c = await v5Client();
+  const path = `${uid}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const up = await c.storage.from('kr8-help-shots').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  if (up.error) throw new V5Error('BAD_PHOTO');
+  return rpc<number>('kr8_send_help_image', { p_thread: thread, p_path: path, p_body: caption || null });
+}
+/** message id -> signed link (1 h) for the photos of this thread; empty before m337 or in a normal chat */
+export async function v5ThreadShots(thread: string): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  try {
+    const rows = await rpc<{ id: number; image_path: string }[]>('kr8_thread_images', { p_thread: thread, p_after: 0 });
+    if (!rows || !rows.length) return out;
+    const { data } = await (await v5Client()).storage.from('kr8-help-shots').createSignedUrls(rows.map((r) => r.image_path), 3600);
+    (data || []).forEach((d, i) => { if (d && d.signedUrl && rows[i]) out.set(String(rows[i].id), d.signedUrl); });
+  } catch { /* the text still shows */ }
+  return out;
 }
 /**
  * Live updates: Supabase Realtime on kr8_messages / kr8_threads (RLS limits rows to my own threads).

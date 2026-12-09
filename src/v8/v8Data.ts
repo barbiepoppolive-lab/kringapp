@@ -136,6 +136,8 @@ export interface V8ChatMessage {
   createdAt: string;
   /** 21 Nov: the real send time (ISO) for the bubble time and the day separators */
   at?: string;
+  /** m337 (9 Dec): a photo the member sent to the Kring Team (a short-lived signed link) */
+  image?: string;
 }
 
 export interface V8ChatThread {

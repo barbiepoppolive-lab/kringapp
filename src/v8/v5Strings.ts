@@ -985,6 +985,8 @@ export function v5ErrText(code: string, name = ''): [string, string?] {
     case 'NEED_PLACE_REEL': return ['To claim the ฿100, post a Reel at a real place (add the place) and get it approved.'];
     case 'REEL_WAIT': return ['Your Reel is approved! The ฿100 can be claimed 24 hours after you posted it.'];
     case 'NO_TEAM': return ['The team chat isn’t ready yet. Email ops@kringapp.com.'];
+    case 'IMG_LIMIT': return ['You can send 5 photos a day. Try again tomorrow.'];
+    case 'BAD_PATH': case 'NO_IMAGE': case 'HELP_ONLY': return ['That photo didn’t work. Try another one.'];
     case 'NO_LINKS': return ['For everyone’s safety, links can’t be sent in chat. Swap Instagram once you trust each other.'];
     case 'OWN_REEL': return ['That’s your own Reel.'];
     case 'NO_REEL': case 'NO_POST': return ['This Reel isn’t available any more.'];
@@ -1334,6 +1336,10 @@ export const KX_L: Record<string, Record<string, string>> = {
     'Original. Tap to see the translation.': 'ข้อความต้นฉบับ แตะเพื่อดูคำแปล',
     'We only notify you when someone replies to your hello. Zero spam.': 'เราแจ้งเตือนเฉพาะตอนมีคนตอบคำทักทายของคุณ ไม่มีสแปม',
     'Write a message…': 'พิมพ์ข้อความ…',
+    'You can send 5 photos a day. Try again tomorrow.': 'ส่งรูปได้วันละ 5 รูป พรุ่งนี้ลองใหม่นะ',
+    'Send a photo to the team': 'ส่งรูปให้ทีมงาน',
+    'Remove photo': 'เอารูปออก',
+    'Close photo': 'ปิดรูป',
     // 15 Nov: Reel file fixes (Android HEVC, empty cloud files)
     'This clip is HEVC (High efficiency video), which this browser can’t open. Fix: Camera settings → turn off “High efficiency video” and film again, or send the clip to yourself in LINE and pick that copy.': 'คลิปนี้เป็นไฟล์ HEVC (วิดีโอประสิทธิภาพสูง) ที่เบราว์เซอร์นี้เปิดไม่ได้ · วิธีแก้: ตั้งค่ากล้อง → ปิด “วิดีโอประสิทธิภาพสูง” แล้วถ่ายใหม่ หรือส่งคลิปให้ตัวเองใน LINE แล้วเลือกคลิปนั้น',
     'This browser can’t open this clip. The file may be damaged, or still only in the cloud. Try another clip, or send it to yourself in LINE and pick that copy.': 'เบราว์เซอร์นี้เปิดคลิปนี้ไม่ได้ ไฟล์อาจเสีย หรือยังอยู่แค่บนคลาวด์ ลองเลือกคลิปอื่น หรือส่งคลิปให้ตัวเองใน LINE แล้วเลือกไฟล์นั้น',

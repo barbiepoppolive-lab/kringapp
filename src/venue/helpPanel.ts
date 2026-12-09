@@ -6,7 +6,7 @@
  *                 draft + one-tap quick replies. Sending uses the same path as the Needs you cards (sendTeamReply).
  * Refreshes every 20 s without touching what the founder is typing. English-only chrome; Thai only reaches the member.
  */
-import { el, rpc } from './shared';
+import { el, rpc, v5Client } from './shared';
 import { closeHelpNoReply, sendFailReason, sendTeamReply } from './adminHelp';
 import { hasThaiText, helpQuestion, sortHelpCases, type HelpCase } from './adminHelpLogic';
 import { flagKeyLabel, type ProtectFlagKey } from './autopilotLogic';
@@ -304,6 +304,17 @@ function lastRunStart(list: HelpThreadMsg[]): string | null {
   return start;
 }
 
+/** m337: the member's photo; the signed link (10 min) is made when the bubble is drawn, a tap opens it full size */
+const shotCache = new Map<string, { url: string; at: number }>();
+function shotImg(path: string): HTMLElement {
+  const img = el('img', { class: 'hp-shot', alt: 'Photo from the member', loading: 'lazy', style: 'max-width:240px;max-height:280px;border-radius:12px;display:block;margin:0 0 6px;cursor:zoom-in' }) as HTMLImageElement;
+  const show = (url: string) => { img.src = url; img.onclick = () => window.open(url, '_blank', 'noopener'); };
+  const hit = shotCache.get(path);
+  if (hit && Date.now() - hit.at < 8 * 60_000) show(hit.url);
+  else void v5Client().then((c) => c.storage.from('kr8-help-shots').createSignedUrl(path, 600)).then(({ data }) => { if (data?.signedUrl) { shotCache.set(path, { url: data.signedUrl, at: Date.now() }); show(data.signedUrl); } }).catch(() => undefined);
+  return img;
+}
+
 function bubbles(list: HelpThreadMsg[], memberName: string | null): HTMLElement[] {
   const out: HTMLElement[] = [];
   let day = '';
@@ -315,7 +326,8 @@ function bubbles(list: HelpThreadMsg[], memberName: string | null): HTMLElement[
     const tr = (m.translation_en || '').trim();
     out.push(el('div', { class: `hp-b ${m.from}${m.pending ? ' pending' : ''}`, 'data-msg': m.id != null ? String(m.id) : undefined },
       el('div', { class: 'hp-b-body' },
-        el('p', { class: 'hp-b-text' }, text),
+        m.image_path ? shotImg(m.image_path) : null,
+        m.image_path && text === '📷' ? null : el('p', { class: 'hp-b-text' }, text),
         thai ? el('p', { class: `hp-b-en${tr ? '' : ' none'}` }, tr ? `EN: ${tr}` : `EN: ${englishOf(text, null)}`) : null),
       el('small', { class: 'hp-b-meta' }, `${m.from === 'team' ? 'Kring Team' : memberName || 'Member'} · ${clockIst(m.at)} IST${m.pending ? ' · sending' : ''}`)));
   }

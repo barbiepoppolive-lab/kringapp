@@ -73,6 +73,8 @@ import {
   v5PeopleIds,
   v5Report,
   v5SendMessage,
+  v5PrepareShot,
+  v5SendHelpShot,
   v5LinkTry,
   v5ForgetMyFace,
   v5Session,
@@ -1582,6 +1584,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [threads, setThreads] = useState<V8ChatThread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string>('');
   const [chatInput, setChatInput] = useState<string>('');
+  /** m337: a photo picked for the Kring Team help chat (preview before sending) and the full-size viewer */
+  const [helpShot, setHelpShot] = useState<{ blob: Blob; url: string } | null>(null);
+  const [shotView, setShotView] = useState<string | null>(null);
+  const shotInput = useRef<HTMLInputElement>(null);
   const [plusMenuOpen, setPlusMenuOpen] = useState<boolean>(false);
 
   // Posting / Ask BKK / Answer state
@@ -5121,6 +5127,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       if (pth && ptxt) { if (!customText) setChatInput(''); parrotSend(pth, ptxt.slice(0, 280)); }
       return;
     }
+    if (live && helpShot && (activeThread as V5Thread | null)?.official) {   // m337: the photo (+ the typed line as its caption) goes to the Kring Team
+      const th = activeThread as V5Thread; const cap = chatInput.trim(); const shot = helpShot;
+      void v5Once('msg', async () => {
+        try { await v5SendHelpShot(th.id, shot.blob, cap); } catch (e) { showToast(v5Msg(e, th.name)); return; }
+        URL.revokeObjectURL(shot.url); setHelpShot(null); setChatInput('');
+        await v5LoadMessages(th.id); await v5RefreshInbox();
+      });
+      return;
+    }
     if (live) {
       const th = activeThread as V5Thread | null;
       const txt = (customText ?? chatInput).trim();
@@ -8491,7 +8506,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     onClick: () => setTrOrig((p) => ({ ...p, [m.id]: !p[m.id] })),
                     onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTrOrig((p) => ({ ...p, [m.id]: !p[m.id] })); } } } : {})}
                 >
-                  <span className={hasThaiScript(shown) ? 'th' : ''} data-text="1">{shown}</span>
+                  {m.image ? <img className="hs-img" src={m.image} alt={L('Photo')} loading="lazy" onClick={(e) => { e.stopPropagation(); setShotView(m.image || null); }} /> : null}
+                  {m.image && m.text === '📷' ? null : <span className={hasThaiScript(shown) ? 'th' : ''} data-text="1">{shown}</span>}
                   {trText ? (
                     <svg className={`go-tri${orig ? ' on' : ''}`} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M4 5h9M8.5 3v2M6 5c.6 3 2.6 5.6 5.5 7M11 5c-.7 3.4-3 6.3-6.5 8" /><path d="M13 21l4-9 4 9M14.5 18h5" />
@@ -8609,6 +8625,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 {Lf('Waiting for {0} to reply. Chat opens when they do.', activeThread.name)}
               </p>
             )}
+            {helpShot ? (
+              <div className="hs-prev" data-hs-prev="1">
+                <img src={helpShot.url} alt={L('Photo')} />
+                <button type="button" aria-label={L('Remove photo')} onClick={() => setHelpShot((p) => { if (p) URL.revokeObjectURL(p.url); return null; })}>✕</button>
+              </div>
+            ) : null}
             <div className="composer">
               {!live && (
                 <button
@@ -8620,6 +8642,20 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   +
                 </button>
               )}
+              {live && activeThread?.official ? (
+                <>
+                  <input ref={shotInput} type="file" accept="image/jpeg,image/png,image/webp" hidden data-hs-file="1"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]; e.target.value = '';
+                      if (!f) return;
+                      void v5PrepareShot(f).then((blob) => setHelpShot((p) => { if (p) URL.revokeObjectURL(p.url); return { blob, url: URL.createObjectURL(blob) }; }))
+                        .catch(() => showToast(v5Msg('BAD_PHOTO')));
+                    }} />
+                  <button type="button" className="plus hs-btn" aria-label={L('Send a photo to the team')} onClick={() => shotInput.current?.click()}>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="M4.5 17l4.5-4.5 3 3 2.5-2.5 4.5 4.5" /></svg>
+                  </button>
+                </>
+              ) : null}
               <input
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
@@ -8639,6 +8675,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             </div>
           </div>
         )}
+
+        {shotView ? (
+          <div className="hs-view" role="dialog" aria-label={L('Photo')} onClick={() => setShotView(null)}>
+            <img src={shotView} alt={L('Photo')} />
+            <button type="button" aria-label={L('Close photo')} onClick={() => setShotView(null)}>✕</button>
+          </div>
+        ) : null}
 
         {sheet === 'redeem' && activeRedeemDeal && (
           <div className="v8-sheet" id="sh-redeem">

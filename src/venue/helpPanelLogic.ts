@@ -14,6 +14,8 @@ export interface HelpThread {
 }
 export interface HelpThreadMsg {
   id?: number; from: 'member' | 'team'; body: string; at: string;
+  /** m337: a photo the member sent (private storage path; the panel makes a signed link) */
+  image_path?: string | null;
   translation_en?: string | null; suggested_reply?: string | null; suggested_reply_en?: string | null;
   /** shown at once after Send, replaced by the real row on the next load */
   pending?: boolean;
