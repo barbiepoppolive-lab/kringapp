@@ -67,7 +67,9 @@ export function mocks(who, flag, opts) {
     kr8_board_photos: [],
     kr8_people: people, kr8_people_extras2: people.map((p, i) => ({ user_id: p.user_id, interests: ['coffee', 'music'], reels: i % 3, badges: [], last_rank: null, gender: null, open_to: ['friends'], is_new: i === 2, active: i % 2 === 0 })),
     kr8_people_find2: people.map((p, i) => ({ ...p, interests: ['coffee', 'music'], reels: i % 3, badges: [], last_rank: null, gender: i % 2 ? 'male' : 'female', open_to: ['friends'], is_new: i === 2, active: i % 2 === 0, total: people.length })),
-    kr8_people_peek: people.map((p, i) => ({ user_id: p.user_id, first_name: p.first_name, photo: p.photo, area: p.area, langs: p.langs, who: p.who, verified: true, interests: ['coffee'], gender: ['Nut', 'Nat', 'Ton'].includes(p.first_name) ? 'male' : 'female', is_new: i === 2 })),
+    // 9 Dec: the signed-out People list = real-looking face cards (women with a face photo, men as before); demo only
+    kr8_people_peek: [...[['Jeed', 'wf0.jpg', 'Riverside'], ['ผึ้ง', 'wf2.jpg', 'Ratchada'], ['แป้นน', 'wf3.jpg', 'Thonglor'], ['Grace', 'wf4.jpg', 'Chatuchak'], ['Yaya', 'wf5.jpg', 'Old Town'], ['โบว์', 'wf6.jpg', 'Bangkok']].map((w, k) => ({ user_id: uid(20 + k), first_name: w[0], photo: P(w[1]), area: w[2], langs: ['th', 'en'], who: 'local', verified: true, interests: ['coffee'], gender: 'female', is_new: false })),
+      ...people.filter((p) => ['Nut', 'Nat', 'Ton'].includes(p.first_name)).map((p) => ({ user_id: p.user_id, first_name: p.first_name, photo: p.photo, area: p.area, langs: p.langs, who: p.who, verified: true, interests: ['coffee'], gender: 'male', is_new: false }))],
     // round 4: Ask BKK = Kring asks, members answer (the Kring team's daily questions)
     kr8_ask_feed: (() => {
       const K = '6f1c2b1e-0000-4000-8000-0000000000ee';

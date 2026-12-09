@@ -126,3 +126,6 @@ body.tr-joinglow .jp-row .jp-line, body.tr-joinglow .jp-row .jp-goog, body.tr-jo
   .v8-screen.tr-pgin, .dock button.tr-tapped .dk-pill { animation: none !important; }
   body.tr-joinglow .jp-row .jp-line, body.tr-joinglow .jp-row .jp-goog, body.tr-joinglow .jp-row .jp-plain { animation: none !important; box-shadow: 0 0 0 2px rgba(255,111,181,.6), 0 0 20px 4px rgba(255,111,181,.5); }
 }
+
+/* 9 Dec: the birds' line has its own clear area on a real page: a soft dark fade behind the words and the pair */
+.tr-wfade { position: fixed; left: 0; right: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(6,6,14,0) 0, rgba(6,6,14,.78) 30%, rgba(6,6,14,.9) 100%); }

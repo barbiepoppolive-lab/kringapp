@@ -337,7 +337,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const full = `M0 0H${vw}V${vh}H0Z${dimHole ? holePath(dimHole) : ''}`;
   const frame = hole;
   const bgOn = (board || cards || (!hole && gave)) && !ui?.page;   // a plain, dark or empty screen behind the birds: the app's own Bangkok night photo instead
-  const dim = board ? 0.8 : cards ? 0.32 : ui?.dim != null ? ui.dim : id === 'hello' ? 0.55 : id === 'twins' || id === 'post' ? 0.9 : 0.8;
+  const dim = board ? 0.8 : cards ? 0.6 : ui?.dim != null ? ui.dim : id === 'hello' ? 0.55 : id === 'twins' || id === 'post' ? 0.9 : 0.8;
   const joinFall = id === 'join' && gave && !hs.r;
   const tapR = hs.id === id ? hs.tr : null;   // only the real buttons are open; everything else is blocked (the card's close button, the feed behind)
   const tapMode: 'next' | 'hole' | 'vote' = !ui ? 'next' : ui.tap === 'vote' && !tapR && gave ? 'next' : ui.tap;   // no vote card on this screen (it did not load): a tap anywhere moves on
@@ -406,6 +406,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         </div>
       ) : null}
       {board && n >= 1 && bi >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * 46 + 6 }}>{fmt(counted)} <span>{t.every}</span></p> : null}
+      {ready && ui?.page && !board ? <i className="tr-wfade" aria-hidden="true" style={{ top: Math.max(0, lay.wordsTop - 40), height: Math.min(vh, lay.wire + T_DN + 24) - Math.max(0, lay.wordsTop - 40) }} /> : null}
       {ready ? (
         <svg className="tr-wire" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
           <defs><linearGradient id="trWg" gradientUnits="userSpaceOnUse" x1={wx0} x2={wx1} y1="0" y2="0"><stop offset="0" stopColor="#0b0b16" stopOpacity="0" /><stop offset=".16" stopColor="#0b0b16" /><stop offset=".84" stopColor="#0b0b16" /><stop offset="1" stopColor="#0b0b16" stopOpacity="0" /></linearGradient>
