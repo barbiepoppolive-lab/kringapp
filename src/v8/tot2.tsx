@@ -249,12 +249,12 @@ export function TwinJoinSheet(p: { lang: string; d: TotPublic; k: K; lineOn: boo
 const LineMark = () => <svg className="t2-lm" viewBox="0 0 40 40" width="22" height="22" aria-hidden="true" focusable="false"><path fill="#fff" d="M20 3C10.1 3 2 9.6 2 17.7c0 7.2 6.4 13.3 15 14.4.6.1 1.4.4 1.6.9.2.5.1 1.2.1 1.7l-.3 1.6c-.1.5-.4 1.8 1.6 1 2-.8 10.7-6.3 14.6-10.8 2.7-2.9 4-5.9 4-8.8C38 9.6 29.9 3 20 3z" /><g fill="#06C755"><path d="M10.5 13.2h1.7v7.1h3.6v1.5h-5.3zM17.3 13.2H19v8.6h-1.7zM20.5 13.2h1.6l3.2 4.5v-4.5H27v8.6h-1.6l-3.2-4.5v4.5h-1.7zM28.5 13.2h5v1.5h-3.3v1.4h3.3v1.5h-3.3v1.4h3.3v1.5h-5z" /></g></svg>;
 
 /** After the vote, above the twin cards: the reveal promise and one big Say hi. */
-export function TwinPromise(p: { lang: string; choice: string; onHi: () => void }) {
+export function TwinPromise(p: { lang: string; choice: string; onHi: () => void; /** 9 Dec: hi counter text */ label?: string; off?: boolean }) {
   const t = totTx(p.lang);
   return (
     <div className="t2-promise" id="twinPromise" lang={p.lang}>
       <p>{t.twinP(p.choice)}<Tip text={t.twinR} lang={p.lang} id="twinRings" /></p>
-      <button type="button" className="t2-btn pink" id="twinHiBig" onClick={p.onHi}>{t.hi}</button>
+      <button type="button" className={`t2-btn pink${p.off ? ' off' : ''}`} id="twinHiBig" disabled={!!p.off} onClick={p.onHi}>{p.label || t.hi}</button>
       <button type="button" className="t2-sharelink" id="twinShare" onClick={() => { try { window.dispatchEvent(new Event('kr8:sharelink')); } catch { /* old browser */ } }}>{t.share}</button>
     </div>
   );

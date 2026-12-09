@@ -171,6 +171,9 @@ import { v5ReelHello, v5ReelReplyInfo, v5ReelRepliesOn, v5SetReelReplies } from 
 import { ReelReplySheet, RrReelCard, type ReelReplyInfo, type ReelReplyTarget } from './V5ReelReply';
 import { rrError, rrShortName, rrTx, stickerBody, stickerEmoji, stickerLabel, type StickerCode } from './reelReply';
 import { AuraCard, TwinAvatar, TwinChatHead, TwinOpeners, TwinProgress, TwinReveal, TwinSysLine, VoteTwinsRow, twinChoice, twinTx } from './VoteTwins';
+import { bkkDayKey, hiLeft as hiLeftCalc, isParrotId, markParrotMet, newParrot, parrotOf, parrotThreadId, parrotTurn, recordHi, type ParrotState } from './parrotTwins/engine';
+import { PARROT_CARD, type ParrotWho } from './parrotTwins/lines';
+import { ParrotReveal, parrotAsset } from './parrotTwins/ParrotReveal';
 import { v5DeviceSeen, v5HandoffBoot, v5LogClient, v5MyVerification, V5_AREAS } from './v5Live';
 import { founderGhostBoot, mountFounderGhostScreen } from './founderGhost';
 import { v5AcceptTerms, V5_TERMS_VERSION } from './v5Live';
@@ -1857,7 +1860,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
   };
   const v5LoadMessages = async (tid: string) => {
-    if (tid.startsWith('twin-new:')) return;   // m282: a twin chat not started yet has no messages on the server
+    if (tid.startsWith('twin-new:') || isParrotId(tid)) return;   // m282: a twin chat not started yet has no messages on the server (9 Dec: a parrot chat never has any)
     try {
       const msgs = await v5Messages(tid);
       void v5MarkThreadRead(tid);   // 0160: read on the server too, so the dot does not come back after a reload
@@ -1879,7 +1882,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       const { threads: th, requests: rq } = await v5Inbox();
       setThreads((prev) => [
         // m282: the twin chat being written (not on the server yet) stays while it is open
-        ...prev.filter((o) => o.id.startsWith('twin-new:') && o.id === activeThreadIdRef.current),
+        ...prev.filter((o) => (o.id.startsWith('twin-new:') || isParrotId(o.id)) && o.id === activeThreadIdRef.current),
         ...th
           // a hello waiting for my answer lives in "requests" until I open it (m282: a secret chat never does)
           .filter((t) => !(t.v5Status === 'pending' && !t.v5OpenedByMe) || t.id === activeThreadIdRef.current || (!!t.twin && !t.twin.revealed))
@@ -5105,6 +5108,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   };
 
   const handleSendChatMessage = (customText?: string) => {
+    if (isParrotId(activeThreadId)) {   // 9 Dec: a parrot chat never leaves the phone
+      const pth = activeThread as V5Thread | null; const ptxt = (customText ?? chatInput).trim();
+      if (pth && ptxt) { if (!customText) setChatInput(''); parrotSend(pth, ptxt.slice(0, 280)); }
+      return;
+    }
     if (live) {
       const th = activeThread as V5Thread | null;
       const txt = (customText ?? chatInput).trim();
@@ -5113,8 +5121,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         const tok = th.id.slice('twin-new:'.length);
         void v5Once('msg', async () => {
           let tid: string | null = null;
-          try { tid = (await v5TwinHello(tok, txt))?.thread || null; } catch (e) { showToast(v5Msg(e)); return; }
+          try { tid = (await v5TwinHello(tok, txt))?.thread || null; } catch (e) { showToast(v5ErrCode(e) === 'TWIN_HI_LIMIT' ? twinTx(lang).hi0 : v5Msg(e)); return; }
           if (!tid) { showToast(v5Msg('UNKNOWN')); return; }
+          recordHi(v5Uid, tok); setHiTick((n) => n + 1);   // 9 Dec: counts toward the 2 hi a day
           if (!customText) setChatInput('');
           activeThreadIdRef.current = tid;
           setThreads((prev) => prev.map((x) => (x.id === th.id ? { ...x, id: tid as string } : x)));
@@ -5311,8 +5320,64 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     [threads, activeThreadId]
   );
   // m282: vote twins. "Say hi" opens the secret chat (or the one already going); the first message creates it on the server.
+  /** 9 Dec: real hellos left today (2 a day). The inbox is the truth; recordHi() fills the gap until it reloads. Parrot chats never count. */
+  const [hiTick, setHiTick] = useState(0);
+  const twinHiLeft = useMemo(() => hiLeftCalc((threads as V5Thread[]).filter((x) => !!x.twin && !!x.twin.opened_by_me && !x.id.startsWith('twin-new:') && !isParrotId(x.id)
+    && bkkDayKey(Date.parse(x.twin.started || '')) === bkkDayKey()).length, v5Uid), [threads, v5Uid, hiTick]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [parrotTick, setParrotTick] = useState(0);
+  const parrotSt = useRef<Record<string, ParrotState>>({});
+  /** a parrot chat: a normal secret-chat sheet that lives only on this phone (no server call, no real message, no Rings) */
+  const parrotHi = (w: ParrotWho, d: VoteTwins) => {
+    if (unvRef.current || d.can_chat === false) { setFaceIntro('hi'); return; }
+    const c = PARROT_CARD[w];
+    const id = parrotThreadId(w);
+    parrotSt.current[id] = newParrot(w);
+    const tw: TwinThread = { thread_id: id, revealed: false, reveal_new: false, day: d.day || null, opened_by_me: true, started: new Date().toISOString(),
+      choice_en: d.choice_en || null, choice_th: d.choice_th || null, gender: c.gender, who: c.who, area: c.area, thumb: parrotAsset(c.blur),
+      mine: 0, theirs: 0, name: null, other_id: null, photo: null, my_photo: null };
+    const th: V5Thread = { id, personId: '', name: twinTx(lang).twin, avatar: parrotAsset(c.blur), langs: '', verified: false, lastPreview: '', timeLabel: '',
+      unread: false, messages: [], v5Status: 'open', v5OpenedByMe: true, twin: tw };
+    activeThreadIdRef.current = id;
+    setThreads((prev) => [th, ...prev.filter((x) => x.id !== id)]);
+    setActiveThreadId(id);
+    setChatInput('');
+    setSheet('thread');
+  };
+  /** the member wrote to a parrot: scripted answer after a short "typing" pause; the 5th beat (or a rude line) opens the reveal */
+  const parrotSend = (th: V5Thread, txt: string) => {
+    const id = th.id; const st0 = parrotSt.current[id] || newParrot(parrotOf(id) || 'kaew');
+    if (st0.done) return;
+    const choice = twinChoice(lang, th.twin as TwinThread);
+    const turn = parrotTurn(st0, txt, lang, choice);
+    parrotSt.current[id] = turn.state;
+    const now = () => new Date().toISOString();
+    setThreads((prev) => prev.map((x) => (x.id === id ? ({ ...x, lastPreview: txt, messages: [...x.messages, { id: `pm-${Date.now()}`, sender: 'me', text: txt, createdAt: 'Now', at: now() }],
+      twin: { ...(x as V5Thread).twin, mine: Math.min(5, turn.state.sent) } } as V8ChatThread) : x)));
+    window.setTimeout(() => {
+      setThreads((prev) => prev.map((x) => (x.id === id ? ({ ...x, lastPreview: turn.text, messages: [...x.messages, { id: `pr-${Date.now()}`, sender: 'them', text: turn.text, createdAt: 'Now', at: now() }],
+        twin: { ...(x as V5Thread).twin, theirs: Math.min(5, turn.state.replies) } } as V8ChatThread) : x)));
+      if (turn.reveal) {
+        window.setTimeout(() => {
+          markParrotMet(v5Uid, turn.state.who);
+          setThreads((prev) => prev.map((x) => (x.id === id ? ({ ...x, twin: { ...(x as V5Thread).twin, reveal_new: true } } as V8ChatThread) : x)));
+        }, 1700);
+      }
+    }, 950);
+  };
+  const parrotDone = (goHi: boolean) => {
+    const id = activeThreadIdRef.current;
+    delete parrotSt.current[id];
+    setThreads((prev) => prev.filter((x) => x.id !== id));
+    activeThreadIdRef.current = '';
+    setActiveThreadId('');
+    setSheet(null);
+    setParrotTick((n) => n + 1);
+    try { window.dispatchEvent(new Event('kr8-twins-poke')); } catch { /* old browser */ }
+    if (goHi) { try { document.getElementById('voteTwins')?.scrollIntoView({ block: 'center' }); } catch { /* old browser */ } }
+  };
   const twinHi = async (t: VoteTwin, d: VoteTwins) => {
     if (unvRef.current || d.can_chat === false) { setFaceIntro('hi'); return; }
+    if (twinHiLeft <= 0 && !t.chat) { showToast(twinTx(lang).hi0); return; }
     try {
       const r = await v5TwinHello(t.k, null);
       if (r?.thread) { activeThreadIdRef.current = r.thread; setActiveThreadId(r.thread); await v5RefreshInbox(); setSheet('thread'); return; }
@@ -5329,10 +5394,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setChatInput('');
     setSheet('thread');
   };
-  const twinOpen = live && sheet === 'thread' && !!(activeThread as V5Thread | null)?.twin && !(activeThread as V5Thread).twin?.revealed && !activeThread?.id.startsWith('twin-new:');
+  const twinOpen = live && sheet === 'thread' && !!(activeThread as V5Thread | null)?.twin && !(activeThread as V5Thread).twin?.revealed && !activeThread?.id.startsWith('twin-new:') && !isParrotId(activeThread?.id);
   /** This or That v2: a twin said hi first and this member has not answered yet */
-  const twinIn = live && signedIn ? (threads as V5Thread[]).find((x) => !!x.twin && !x.twin.revealed && !x.twin.opened_by_me && x.twin.mine === 0 && !x.id.startsWith('twin-new:')) : undefined;
-  const twinAny = live && threads.some((x) => !!(x as V5Thread).twin && !(x as V5Thread).twin?.revealed && !x.id.startsWith('twin-new:'));
+  const twinIn = live && signedIn ? (threads as V5Thread[]).find((x) => !!x.twin && !x.twin.revealed && !x.twin.opened_by_me && x.twin.mine === 0 && !x.id.startsWith('twin-new:') && !isParrotId(x.id)) : undefined;
+  const twinAny = live && threads.some((x) => !!(x as V5Thread).twin && !(x as V5Thread).twin?.revealed && !x.id.startsWith('twin-new:') && !isParrotId(x.id));
   useEffect(() => {   // m282: secret chats skip Realtime (RLS), so an open one reads every 5 s and the list every 30 s
     if (!twinOpen && !twinAny) return undefined;
     const id = window.setInterval(() => { if (document.visibilityState === 'visible') void v5RefreshInbox(); }, twinOpen ? 5000 : 30000);
@@ -5746,8 +5811,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {feedMode === 'ask' && (
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
               askLayout={live && signedIn && v5Card && !adminView ? ASK_LAYOUT : 0}
-              totSlot={(mode) => (mode === 'chip' ? <ThisOrThatChip lang={lang} /> : <><ThisOrThatCard lang={lang} inline compact={mode === 'hero' ? undefined : mode} alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} />{rv7 && mode === 'hero' ? <V7TotRule lang={lang} /> : null}</>)}
-              topSlot={live && !signedIn && totPub ? (tour.phase && tour.voted ? <TourVoted lang={lang} d={totPub} k={tour.voted} onPick={totPick} /> : <TotTeaser lang={lang} d={totPub} onPick={totPick} />) : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
+              totSlot={(mode) => (mode === 'chip' ? <ThisOrThatChip lang={lang} /> : <><ThisOrThatCard lang={lang} inline compact={mode === 'hero' ? undefined : mode} alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 && mode === 'hero' ? <V7TotRule lang={lang} /> : null}</>)}
+              topSlot={live && !signedIn && totPub ? (tour.phase && tour.voted ? <TourVoted lang={lang} d={totPub} k={tour.voted} onPick={totPick} /> : <TotTeaser lang={lang} d={totPub} onPick={totPick} />) : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
               defaultArea={(live && v5Card?.area) || 'Bangkok'} need={requireSignInForAction} officialOnly={rv7} toast={showToast} refCode={getMyRef()}
               shareLink={(url, text) => void shareNow(url, text)}
@@ -8312,7 +8377,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {sheet === 'thread' && activeThread && (
           <div className={`v8-sheet full${(activeThread as V5Thread).twin ? ' tw-secret' : ''}`} id="sh-thread">
             <div className="grab" />
-            {(activeThread as V5Thread).twin?.reveal_new ? (
+            {(activeThread as V5Thread).twin?.reveal_new && isParrotId(activeThread.id) ? (
+              <ParrotReveal lang={lang} who={parrotOf(activeThread.id) || 'kaew'} hiLeft={twinHiLeft} myPhoto={v5Card?.photo || null}
+                onBack={() => parrotDone(false)} onHi={() => parrotDone(true)} />
+            ) : (activeThread as V5Thread).twin?.reveal_new ? (
               <TwinReveal lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} myPhoto={v5Card?.photo || null}
                 onCard={() => { const tw = (activeThread as V5Thread).twin; twinSeen(activeThread.id); if (tw?.other_id) void openProfile(tw.other_id); }}
                 onKeep={() => twinSeen(activeThread.id)} />
@@ -8372,7 +8440,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </button>
             </div>
 
-            {(activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed ? <TwinProgress lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} /> : null}
+            {(activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed ? <TwinProgress lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} noRings={isParrotId(activeThread.id)} /> : null}
             {(activeThread as V5Thread).reel ? (() => {
               const rf = (activeThread as V5Thread).reel!;
               return (
@@ -8697,7 +8765,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 tabIndex={0}
                 onClick={() => {
                   const target = safetyFromChat ? activeThread?.personId : undefined;
-                  const twinTh = safetyFromChat && !!(activeThread as V5Thread | null)?.twin && !activeThread?.id.startsWith('twin-new:');   // m282: no id in a secret chat
+                  const twinTh = safetyFromChat && !!(activeThread as V5Thread | null)?.twin && !activeThread?.id.startsWith('twin-new:') && !isParrotId(activeThread?.id);   // m282: no id in a secret chat
                   if (!target && !twinTh) {
                     showToast(qx('pickFirst'));
                     return;
@@ -8736,7 +8804,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 tabIndex={0}
                 onClick={() => {
                   // m282: a secret chat blocks through the thread (the app never knows who it is)
-                  if (live && safetyFromChat && activeThread && (activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed && !activeThread.id.startsWith('twin-new:')) { handleBlockThread(activeThread.id); return; }
+                  if (live && safetyFromChat && activeThread && (activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed && !activeThread.id.startsWith('twin-new:') && !isParrotId(activeThread.id)) { handleBlockThread(activeThread.id); return; }
                   handleBlockTarget((safetyFromChat && activeThread?.personId) || 'user');
                 }}
                 style={{ color: '#FF5A6B' }}

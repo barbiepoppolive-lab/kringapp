@@ -18,6 +18,9 @@ import './twins.css';
 import { TwinPromise } from './tot2';
 import { bfTx } from './boardFix';
 import { dailySet, type DailySet } from './soiApi';
+import { PARROT_CARD, type ParrotWho } from './parrotTwins/lines';
+import { parrotsToShow } from './parrotTwins/engine';
+import { parrotAsset } from './parrotTwins/ParrotReveal';
 
 type Tx = (en: string) => string;
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.split(`{${i}}`).join(String(v)), s);
@@ -26,6 +29,7 @@ const TX = {
   en: {
     team: 'Your team', title: 'Today’s vote twins', seeAll: 'See all {0} ›', sub: 'Say hi! Send 5 messages each and you’ll see each other’s faces.',
     female: 'Woman', male: 'Man', kathoey: 'LGBTQ+', online: 'Online now', local: 'Bangkok local', traveller: 'Traveller', hi: 'Say hi',
+    hi2: '{0} hi left today', hi1: '1 hi left', hi0: 'Come back tomorrow',
     openT: 'Start with one tap', openers: ['Hi! We picked the same. What made you pick it?', 'Hey twin! Where is your favourite spot in Bangkok for this?', 'Hi 👋 how is your day going?'],
     share: 'Share',
     none: 'No twin yet. Your twins appear here as more people vote the same as you.', noneT: 'We will show them here',
@@ -40,6 +44,7 @@ const TX = {
   th: {
     team: 'ทีมเรา', title: 'แฝดโหวตวันนี้', seeAll: 'ดูทั้ง {0} คน ›', sub: 'ทักไปเลย! คุยครบคนละ 5 ข้อความ ได้เปิดหน้าเห็นกัน',
     female: 'ผู้หญิง', male: 'ผู้ชาย', kathoey: 'LGBTQ+', online: 'ออนไลน์อยู่', local: 'คนไทย', traveller: 'นักท่องเที่ยว', hi: 'ทักทาย',
+    hi2: 'ทักได้อีก {0} ครั้งวันนี้', hi1: 'ทักได้อีก 1 ครั้ง', hi0: 'พรุ่งนี้มาใหม่นะ',
     openT: 'เริ่มคุยด้วยการแตะเดียว', openers: ['สวัสดี! เราเลือกเหมือนกันเลย ทำไมถึงเลือกอันนี้เหรอ', 'ว่าไงแฝด! ที่ไหนในกรุงเทพฯ ที่คุณชอบที่สุดสำหรับเรื่องนี้', 'สวัสดี 👋 วันนี้เป็นไงบ้าง'],
     share: 'แชร์',
     none: 'ยังไม่มีแฝด แฝดของคุณจะขึ้นที่นี่เมื่อมีคนโหวตเหมือนคุณมากขึ้น', noneT: 'เราจะแสดงให้ที่นี่',
@@ -94,7 +99,10 @@ export function TwinAvatar(props: { thumb: string | null | undefined; size?: 'sm
   );
 }
 
-function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a: string) => string; onHi: (t: VoteTwin) => void }) {
+/** 9 Dec: "2 hi left today" / "1 hi left" / "Come back tomorrow" (real twins only; parrot chats never count) */
+export function hiText(tx: TwinTx, left: number): string { return left <= 0 ? tx.hi0 : left === 1 ? tx.hi1 : fmt(tx.hi2, left); }
+
+function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a: string) => string; onHi: (t: VoteTwin) => void; hiLeft?: number }) {
   const tx = twinTx(props.lang);
   const { t } = props;
   const icons = (t.interests || []).map((k) => INTEREST[k]?.[0]).filter(Boolean).slice(0, 2);
@@ -110,7 +118,11 @@ function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a:
         <b>{t.area ? props.area(t.area) : who}</b>
         <span className="tw-meta">{t.area ? who : ''}{t.area && icons.length ? ' · ' : ''}{icons.join(' ')}</span>
       </div>
-      <button type="button" className="tw-hi" onClick={() => props.onHi(t)}><RingsIc />{tx.hi}</button>
+      {props.hiLeft !== undefined && !t.chat ? (
+        <button type="button" className={`tw-hi cnt${props.hiLeft <= 0 ? ' off' : ''}`} data-hi-left={props.hiLeft} disabled={props.hiLeft <= 0} onClick={() => props.onHi(t)}><RingsIc />{hiText(tx, props.hiLeft)}</button>
+      ) : (
+        <button type="button" className="tw-hi" onClick={() => props.onHi(t)}><RingsIc />{tx.hi}</button>
+      )}
     </div>
   );
 }
@@ -132,7 +144,9 @@ function TwinNone(props: { lang: string; title: string }) {
 }
 
 /** under today's This or That (after the vote) */
-export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => string; onHi: (t: VoteTwin, d: VoteTwins) => void; toast: (m: string) => void }) {
+export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => string; onHi: (t: VoteTwin, d: VoteTwins) => void; toast: (m: string) => void;
+  /** 9 Dec: real hellos left today (undefined = no limit shown) */ hiLeft?: number;
+  /** 9 Dec: Kaew and Mango as mystery twins (the card is a blurred twin, no "parrot" tag) */ parrots?: { uid: string; tick?: number; onParrot: (w: ParrotWho, d: VoteTwins) => void } }) {
   const tx = twinTx(props.lang);
   const [d, setD] = useState<VoteTwins | null>(null);
   const [all, setAll] = useState<VoteTwins | null>(null);
@@ -180,15 +194,26 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
     );
   }
   const twins = d.twins || [];
-  if (!twins.length) return <TwinNone lang={props.lang} title={tx.title} />;
   const n = d.total || twins.length;
+  const pw: ParrotWho[] = props.parrots ? parrotsToShow(props.parrots.uid, n, today()) : [];
+  if (!twins.length && !pw.length) return <TwinNone lang={props.lang} title={tx.title} />;
   const hi = (t: VoteTwin) => { setOpen(false); props.onHi(t, d); };
+  const hiP = (w: ParrotWho) => { setOpen(false); props.parrots?.onParrot(w, d); };
+  const pcard = (w: ParrotWho): VoteTwin => { const c = PARROT_CARD[w]; return { k: c.k, gender: c.gender, area: c.area, who: c.who, interests: c.interests, online: c.online, chat: false, thumb: parrotAsset(c.blur) }; };
+  const pCards = () => pw.map((w) => <TwinCard key={`p-${w}`} lang={props.lang} t={pcard(w)} choice={twinChoice(props.lang, d)} area={props.area} onHi={() => hiP(w)} />);
+  const shown = n + pw.length;
+  const realTarget = twins.find((x) => !x.chat) || twins[0];
+  const limited = props.hiLeft !== undefined && props.hiLeft <= 0;
+  const bigReal = !!realTarget && (!limited || !!realTarget.chat);
+  const bigOff = !!realTarget && !bigReal;
   const rv = rv7On();
   const body = (
     <>
-      <TwinPromise lang={props.lang} choice={twinChoice(props.lang, d)} onHi={() => hi(twins.find((x) => !x.chat) || twins[0])} />
+      <TwinPromise lang={props.lang} choice={twinChoice(props.lang, d)} onHi={() => (realTarget ? (bigReal ? hi(realTarget) : undefined) : pw.length ? hiP(pw[0]) : undefined)}
+        label={realTarget && props.hiLeft !== undefined && !realTarget.chat ? hiText(tx, props.hiLeft) : undefined} off={bigOff} />
       <div className="tw-row">
-        {twins.map((t) => <TwinCard key={t.k} lang={props.lang} t={t} choice={twinChoice(props.lang, d)} area={props.area} onHi={hi} />)}
+        {twins.map((t) => <TwinCard key={t.k} lang={props.lang} t={t} choice={twinChoice(props.lang, d)} area={props.area} onHi={hi} hiLeft={props.hiLeft} />)}
+        {pCards()}
       </div>
     </>
   );
@@ -198,7 +223,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
         /* round 7 (founder): the twins row folds under a header (title · count · chevron); open on the first visit, then remembered */
         <div className="tw-head">
           <button type="button" className="tw-fold" id="voteTwinsFold" aria-expanded={rowOpen} aria-controls="voteTwinsBody" onClick={() => setRowOpen(!rowOpen)}>
-            <h3>{tx.title}</h3><span className="tw-n">{n}</span>
+            <h3>{tx.title}</h3><span className="tw-n">{shown}</span>
             <svg className="tw-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
           {rowOpen && n > twins.length ? <button type="button" className="tw-all" onClick={() => setOpen(true)}>{fmt(tx.seeAll, n)}</button> : null}
@@ -217,7 +242,8 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
             <div className="tw-head"><h3>{tx.title}</h3><button type="button" className="tw-x" aria-label={tx.close} onClick={() => setOpen(false)}>✕</button></div>
             <div className="tw-sub">{tx.sub}</div>
             <div className="tw-grid">
-              {(all?.twins || twins).map((t) => <TwinCard key={t.k} lang={props.lang} t={t} choice={twinChoice(props.lang, d)} area={props.area} onHi={hi} />)}
+              {(all?.twins || twins).map((t) => <TwinCard key={t.k} lang={props.lang} t={t} choice={twinChoice(props.lang, d)} area={props.area} onHi={hi} hiLeft={props.hiLeft} />)}
+              {pCards()}
             </div>
           </div>
         </div>, document.body) : null}
@@ -239,14 +265,14 @@ export function TwinChatHead(props: { lang: string; tw: TwinThread; area: (a: st
     </>
   );
 }
-export function TwinProgress(props: { lang: string; tw: TwinThread }) {
+export function TwinProgress(props: { lang: string; tw: TwinThread; /** 9 Dec: a parrot chat gives no Rings */ noRings?: boolean }) {
   const tx = twinTx(props.lang);
   const mine = Math.min(5, props.tw.mine || 0), theirs = Math.min(5, props.tw.theirs || 0);
   const dots = (n: number) => [0, 1, 2, 3, 4].map((i) => <i key={i} className={i < n ? 'on' : ''} />);
   const left = 5 - theirs;
   return (
     <div className="tw-unl" id="twinProgress" lang={props.lang}>
-      <div className="tw-top">{tx.box}<span>{tx.boxR}</span></div>
+      <div className="tw-top">{tx.box}{props.noRings ? null : <span>{tx.boxR}</span>}</div>
       <div className="tw-prow"><span className="tw-whoi">{tx.you}</span><div className="tw-dots">{dots(mine)}</div><span className="tw-n">{mine}/5</span></div>
       <div className="tw-prow"><span className="tw-whoi">{tx.them}</span><div className="tw-dots">{dots(theirs)}</div><span className="tw-n">{theirs}/5</span></div>
       {mine >= 5 && left > 0 ? <div className="tw-hint">{left === 1 ? tx.tease1 : fmt(tx.teaseN, left)}</div> : null}
