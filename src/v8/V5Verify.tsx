@@ -499,7 +499,7 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
           title={mode === 'claim' ? L('One quick step to get your prize') : props.nudge ? L('New: 10-second face check') : L('Verify in 10 seconds')}
           text={mode === 'claim' ? L('A 10-second face check keeps every prize one person, one account.')
             : props.nudge ? L('Do it once. It keeps your ✓ and your prizes safe.')
-            : L('Why a face check? To stop fake accounts and people pretending to be someone else.')}>
+            : L('One person, one account.')}>
           {inApp && <p className="kfv2-small kfv2-inapp" id="verifyInApp" role="note">{L('You’re in an app’s built-in browser, where the camera often doesn’t work. If it doesn’t start, open this page in Chrome (or Safari).')}</p>}
           {/* face-fixes 19 Nov: inside LINE, one tap opens this check in the phone's own browser (Instagram / TikTok: camGuard help) */}
           {inApp === 'line' && <button type="button" className="kfv2-2nd kfv2-out" id="verifyOpenOutside" disabled={leaving} onClick={() => void openOutside()}>{L('Open in browser')}</button>}
