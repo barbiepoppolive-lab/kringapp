@@ -1,0 +1,84 @@
+/* Balanced build (9 Dec 2026, preview only): Saturday's brighter, livelier look on top of the 8 Dec layout and features.
+   Colours stay dark black, blue and pink; gold only for ranks #1-3. Loaded after revamp7.css. Nothing here changes a flow, a rule or a prize amount. */
+
+/* ───────── 1. Backgrounds: the Bangkok photo is bright again at the top and melts into the night below (was ~half as bright) ───────── */
+html.rv7 #s-me.v8-screen {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .16) 0, rgba(8, 9, 22, .30) 200px, rgba(8, 9, 22, .76) 400px, #0a0b1a 520px) 0 0 / 100% 520px no-repeat local,
+    url('./art/b9/me-sky.webp') 58% 0 / auto 520px no-repeat local,
+    #0a0b1a;
+}
+html.rv7 #s-deals.v8-screen {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .38) 0, rgba(8, 9, 22, .50) 140px, rgba(8, 9, 22, .82) 360px, #0a0b1a 470px) 0 0 / 100% 470px no-repeat local,
+    url('./art/b9/sky.webp') 40% 0 / auto 470px no-repeat local,
+    #0a0b1a;
+}
+html.rv7 #s-people.v8-screen {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .42) 0, rgba(8, 9, 22, .54) 130px, rgba(8, 9, 22, .85) 330px, #0a0b1a 430px) 0 0 / 100% 430px no-repeat local,
+    url('./art/b9/sky.webp') 70% 0 / auto 430px no-repeat local,
+    #0a0b1a;
+}
+html.rv7 #kxRewards {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .22) 0, rgba(8, 9, 22, .34) 220px, rgba(8, 9, 22, .80) 460px, #0a0b1a 580px) 0 0 / 100% 580px no-repeat local,
+    url('./art/b9/sky.webp') 45% 0 / auto 580px no-repeat local,
+    #0a0b1a;
+}
+html.rv7 .bv7 {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .10) 0, rgba(8, 9, 22, .22) 260px, rgba(8, 9, 22, .70) 540px, #0a0b1a 700px) 0 0 / 100% 700px no-repeat,
+    url('./art/b9/sky.webp') 38% 0 / auto 700px no-repeat,
+    #0a0b1a;
+}
+
+/* ───────── 2. Me: Saturday's photo header, the big "You're #N this week" headline, today's buttons and stats below ───────── */
+.v8-app-root .m7 { background: none; }
+.m7 .m7-top { padding-bottom: 4px; }
+.m7-id { position: relative; align-items: flex-start; text-align: left; padding: 8px 20px 0; }
+.m7-ring { position: absolute; right: 20px; top: 4px; width: 84px; height: 84px; }
+.m7-id h1 { margin: 56px 0 0; font-size: 32px; }
+.m7-sub { margin-top: 0; color: rgba(255, 255, 255, .86); }
+.m7-rank { display: block; margin-top: 16px; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.m7-rank .m7-rk1 { display: block; font: 800 25px/1.15 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); letter-spacing: 0; text-wrap: balance; }
+.m7-rank .m7-rk2 { display: block; margin-top: 3px; font: 600 14px/1.35 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .88); }
+.m7-win { flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 8px; }
+.m7-prize { color: #ffb3da; font-size: 15px; line-height: 1.35; }
+.m7-myp { background: rgba(10, 11, 24, .62); }
+.m7-acts { margin-top: 16px; }
+.m7-stats { margin-top: 14px; background: linear-gradient(90deg, rgba(10, 10, 24, 0), rgba(10, 10, 24, .52) 14%, rgba(10, 10, 24, .52) 86%, rgba(10, 10, 24, 0)); }
+.m7-postbig { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); height: 52px; margin: 14px 16px 0; border-radius: 26px;
+  background: linear-gradient(135deg, #6d6cff, #ec46b6); color: #fff; font: 800 16.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: 0 8px 22px rgba(236, 70, 182, .28); -webkit-tap-highlight-color: transparent; }
+.m7-postbig b { font-size: 22px; font-weight: 700; line-height: 1; }
+.m7-postbig:active { transform: scale(.98); }
+.m7-tile.first { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
+.m7-tile.first::before { background: linear-gradient(rgba(10, 10, 24, .25), rgba(10, 10, 24, .7)); }
+.m7-tile.first span { padding: 12px 14px; font-size: 15px; }
+
+/* ───────── 3. Rewards: Saturday's purple/pink hero card on top, then today's daily race winnings and the prize grid; gold #1-3 ───────── */
+html.rv7 #kxRewards .kx-bal.wk { position: relative; overflow: hidden; margin: 10px 16px 6px; padding: 16px 20px 18px; border-radius: 28px; text-shadow: none;
+  background: linear-gradient(135deg, #3b1670 0, #7b2a8f 55%, #c23aa8 100%) !important; box-shadow: 0 14px 34px rgba(123, 42, 143, .38) !important; }
+html.rv7 #kxRewards .kx-bal.wk .cap { color: #fff; opacity: .9; }
+html.rv7 #kxRewards .kx-rankchip { background: rgba(10, 8, 24, .42) !important; }
+html.rv7 #kxRewards .kx-stk { background: rgba(10, 8, 24, .36) !important; padding: 4px 10px; border-radius: 10px; color: #fff; }
+html.rv7 #kxRewards #kxWeekNext { color: #ffe3f3 !important; margin-top: 8px; }
+html.rv7 #kxRewards .kx-ladder span { background: rgba(255, 255, 255, .09) !important; }
+html.rv7 #kxRewards .kx-ladder span b { color: #ffe4f1; }
+html.rv7 #kxRewards .kx-ladder span:nth-child(-n+3) b { color: #ffd36b; }
+html.rv7 #kxRewards .kx-ladder span:first-child { background: linear-gradient(160deg, rgba(255, 211, 107, .30), rgba(236, 70, 182, .14)) !important; box-shadow: 0 6px 18px rgba(255, 190, 80, .18) !important; }
+html.rv7 #kxRewards .kx-ladder span:first-child b { color: #ffe08a; }
+html.rv7 #kxRewards .kx-ladder span:first-child i { color: #ffe08a; }
+
+/* ───────── 4. Ranking: Saturday's podium glow (gold #1, silver #2, rose #3) over the photo; Daily / This week / How to win / Fair play stay ───────── */
+html.rv7 .lb8-step { background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(12, 13, 30, .58)); }
+html.rv7 .lb8-pc.p1 .lb8-step { background: linear-gradient(180deg, rgba(255, 211, 107, .36), rgba(34, 22, 58, .62)); box-shadow: 0 0 34px rgba(255, 200, 90, .26); }
+html.rv7 .lb8-pc.p2 .lb8-step { background: linear-gradient(180deg, rgba(170, 184, 255, .30), rgba(12, 13, 30, .58)); }
+html.rv7 .lb8-pc.p3 .lb8-step { background: linear-gradient(180deg, rgba(255, 150, 195, .28), rgba(12, 13, 30, .58)); }
+html.rv7 .lb8-pc.p1 .lb8-ph { box-shadow: 0 0 0 3px #ffd36b, 0 0 24px rgba(255, 200, 90, .5); }
+html.rv7 .lb8-pc.p2 .lb8-ph { box-shadow: 0 0 0 3px #c9d3ff; }
+html.rv7 .lb8-pc.p3 .lb8-ph { box-shadow: 0 0 0 3px #ff9cc6; }
+html.rv7 .lb8-pc.p1 .lb8-amt { color: #ffd36b; }
+html.rv7 .lb8-row.me { background: linear-gradient(90deg, rgba(109, 108, 255, .36), rgba(236, 70, 182, .30)); }
+
+html.rv7 #kxRewards .kx-bal.wk { min-height: 0; }

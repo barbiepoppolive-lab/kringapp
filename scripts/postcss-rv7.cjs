@@ -74,7 +74,7 @@ function plugin() {
     postcssPlugin: 'kring-rv7',
     Once(root, { result }) {
       const file = (root.source && root.source.input && root.source.input.file) || (result.opts && result.opts.from) || '';
-      if (!/src[\\/]v8[\\/]/.test(file) || /revamp7\.css$/.test(file)) return;
+      if (!/src[\\/]v8[\\/]/.test(file) || /(revamp7|balanced9)\.css$/.test(file)) return;
       const add = [];
       root.walkRules((rule) => {
         if (rule.parent && rule.parent.type === 'atrule' && /keyframes/i.test(rule.parent.name)) return;

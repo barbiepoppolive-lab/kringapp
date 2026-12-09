@@ -298,6 +298,7 @@ import './appFix4dec.css';   // 4 Dec: signed-in visual audit fixes (after glass
 import './waves/qaFix.css';   // 8 Dec QA fixes (tap targets, spacing)
 import './qaFix5dec.css';   // 5 Dec: overnight iPhone QA fixes (last so they win)
 import './revamp7.css';   // revamp 7 Dec: the new skin, scoped under html.rv7 (the revamp_7dec switch); after everything so it wins
+import './balanced9.css';   // 9 Dec balanced preview: Saturday's brighter look on the new layout (after revamp7.css)
 
 const V9_L: Record<string, Record<string, string>> = {
   th: {

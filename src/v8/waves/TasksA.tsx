@@ -169,6 +169,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
     }
   };
   const rowIcon = (r: ARow): string => ({ streak: 'fire', invite: 'invite', hi: 'hi', reel: 'reel' } as Record<string, string>)[r.key] || r.key;
+  const top = rows.slice(0, 4), rest = rows.slice(4);   // 9 Dec balanced
   const rs = resetsParts(data.resets_at);
   const pct = st.done / 3;
   const R = 62, C = 2 * Math.PI * R;
@@ -229,12 +230,32 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
         ) : <div className="ta-next done" id="taNext" aria-live="polite">{wtt(lang, 'seeTomorrow')}</div>}
         <p className="ta-bh" id="taSetH">{wtt(lang, 'setH')}</p>
         <div className="ta-set" id="taSet">{setSteps(set).map((x) => stepRow(x.key, x.done, x.prog))}</div>
+        {/* 9 Dec balanced: the top 4 ways to earn are shown straight away (Saturday had every task on one screen); the rest stay under the button */}
+        <p className="ta-bh" id="taTopH">{wtt(lang, 'topH')}</p>
+        <div className="ta-top" id="taTop">
+          {top.map((r) => (
+              <div key={r.key}>
+                {r.done
+                  ? <p className="ta-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>{wtt(lang, 'doneLine', { t: rowLabel(r) })}</p>
+                  : (
+                    <button type="button" className="ta-row" data-task={r.key} onClick={() => actRow(r)}>
+                      <Icon id={rowIcon(r)} /><span className="ta-rt">{rowLabel(r)}</span>
+                      {r.prog ? <span className="ta-pg">{r.prog}</span> : null}
+                      {r.rings > 0 ? <span className="ta-rw"><RI s={wtt(lang, 'ringsN', { n: r.rings })} /></span> : null}
+                      <span className={`ta-go${r.claim ? ' claim' : ''}`}>{wtt(lang, r.claim ? 'claim' : 'go')}</span>
+                    </button>
+                  )}
+                {!r.done && rowSub(r) ? <p className="ta-sub"><RI s={rowSub(r)} /></p> : null}
+              </div>
+          ))}
+        </div>
+        {rest.length ? (
         <section className={`ta-g${more ? ' open' : ''}`} data-g="more">
           <button type="button" className="ta-gh" id="taMore" aria-expanded={more} onClick={() => setMore(!more)}>
             <b>{wtt(lang, 'moreH')}</b><i className="ta-chev" aria-hidden="true" />
           </button>
           <div className="ta-gb"><div className="ta-gi">
-            {rows.map((r) => (
+            {rest.map((r) => (
               <div key={r.key}>
                 {r.done
                   ? <p className="ta-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>{wtt(lang, 'doneLine', { t: rowLabel(r) })}</p>
@@ -251,6 +272,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
             ))}
           </div></div>
         </section>
+        ) : null}
         {rs ? <p className="ta-reset">{rs.h > 0 ? wtt(lang, 'resets', { h: rs.h }) : wtt(lang, 'resetsM', { m: rs.m })}</p> : null}
         <button type="button" className="ta-help" id="taHelp" onClick={() => go(openHelp)}>{wtt(lang, 'help')}</button>
       </div>

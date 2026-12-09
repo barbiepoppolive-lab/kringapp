@@ -136,12 +136,12 @@ export function MeV2(p: MeV2Props) {
       <button type="button" className="m2-row" id={id} onClick={on}><span><svg className="m7-ri" viewBox="0 0 24 24" aria-hidden="true">{ic}</svg>{label}{dot ? <i className="m2-dot" aria-hidden="true" /> : null}</span>{Ic.chev}</button>
     );
     const goBoard = meBoardAction(!!me, !!p.ghost) === 'ranking' ? p.onRanking : p.onPost;
-    const rankLine = !p.week && !p.ghost ? null : p.ghost && !me ? t.ghost
-      : me ? (() => {
-        const rk = me.all_rank || me.rank; const up = (p.week?.rows || []).find((r) => r.rank === rk - 1);
-        const goal = goalLine(p.lang, me.rings, p.week?.floor || 50, up ? { rings: up.rings, rank: up.rank } : null);
-        return `${rv7Tx(p.lang)('meRank', rk)}${goal ? ` · ${goal}` : ''}`;
-      })() : t.boardNo;
+    // 9 Dec balanced: the Saturday headline "You're #9 this week" is back as the big line, the Rings-to-climb goal sits under it
+    const rankHead = !p.week && !p.ghost ? null : p.ghost && !me ? t.ghost : me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo;
+    const rankGoal = me ? (() => {
+      const rk = me.all_rank || me.rank; const up = (p.week?.rows || []).find((r) => r.rank === rk - 1);
+      return goalLine(p.lang, me.rings, p.week?.floor || 50, up ? { rings: up.rings, rank: up.rank } : null);
+    })() : '';
     const friends = p.pReady === false && p.p.followers == null ? sk : (Number(p.p.followers) || 0);
     return (
       <div className="m7" id="meV2" lang={p.lang}>
@@ -154,7 +154,7 @@ export function MeV2(p: MeV2Props) {
           <span className="m7-ring">{p.p.photo ? <img src={p.p.photo} alt="" /> : <span className="m7-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}</span>
           <h1>{p.p.first_name}{p.p.verified ? <span className="m7-v" title={t.verified}>{Ic.check}</span> : null}</h1>
           <p className="m7-sub">{sub}</p>
-          <button type="button" className="m7-rank" id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)} onClick={goBoard}>{rankLine ?? sk}</button>
+          <button type="button" className="m7-rank" id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)} onClick={goBoard}>{rankHead ? <b className="m7-rk1">{rankHead}</b> : sk}{rankGoal ? <span className="m7-rk2">{rankGoal}</span> : null}</button>
           <div className="m7-win">
             <span className="m7-prize">{t.prize}</span>
             {p.onPrizes ? (
@@ -170,6 +170,8 @@ export function MeV2(p: MeV2Props) {
           <button type="button" id="meShareCard" onClick={p.onShare}><i>{Ic.share}</i><span>{t.share}</span></button>
           <button type="button" id="meCode" onClick={p.onCode}><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2" /></svg></i><span>{t.code}</span></button>
         </div>
+        {/* 9 Dec balanced: the big full-width "Post a Reel" button of Saturday is back (always visible, same action as the tile) */}
+        <button type="button" className="m7-postbig" id="mePostBig" onClick={p.onPost}><b aria-hidden="true">+</b>{t.post}</button>
         {p.lockSlot}
         {/* round 8 (founder): one tap to get prize & friend alerts, only for members Kring can't reach yet */}
         <AlertsCard lang={p.lang} uid={p.p.user_id || null} where="me" />
