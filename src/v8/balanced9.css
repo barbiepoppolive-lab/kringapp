@@ -176,3 +176,13 @@ html.rv7 .rb7-pad { padding-bottom: 120px; }
 html.rv7 .lb8-pc.p1 .lb8-ph { border: 4px solid #ffd36b !important; box-shadow: 0 0 34px rgba(255, 200, 90, .6) !important; }
 html.rv7 .lb8-pc.p2 .lb8-ph { border: 4px solid #c9d3ff !important; box-shadow: 0 0 22px rgba(170, 184, 255, .4) !important; }
 html.rv7 .lb8-pc.p3 .lb8-ph { border: 4px solid #ff9cc6 !important; box-shadow: 0 0 22px rgba(255, 140, 190, .4) !important; }
+
+/* ═════════ Round 3: Ask BKK, This or That, Soi, face check ═════════ */
+.v8-app-root .toth-tfade { height: 58%; background: linear-gradient(180deg, rgba(7, 6, 14, .9) 0%, rgba(7, 6, 14, .62) 55%, rgba(7, 6, 14, 0) 100%); }
+.v8-app-root .toth-sub { font-size: 13px; color: rgba(255, 255, 255, .9); }
+.v8-app-root .toth-nm { text-shadow: 0 2px 12px rgba(0, 0, 0, .85); font-size: 20px; }
+.v8-app-root .rva-noans > span:not(.rva-rings) { display: none; }
+.v8-app-root .rva-noans { padding: 28px 28px 12px; }
+.v8-app-root .rva-noans .rva-ans.big { min-height: 48px; border-radius: 24px; padding: 0 28px; margin-top: 10px; background: linear-gradient(135deg, #ff4fa3, #7a5cff); color: #fff; border: 0; font-weight: 700; }
+/* the Reels | Ask BKK | Soi bar: a soft dark fade so scrolled cards never run through the tab names */
+.v8-app-root .v8-screen.at-on .at-sw::before { content: ''; position: absolute; z-index: -1; left: 50%; width: 100vw; max-width: 100vw; transform: translateX(-50%); top: calc(-1 * var(--at-top) - 16px); bottom: -16px; background: linear-gradient(180deg, rgba(8, 9, 22, .96) 0%, rgba(8, 9, 22, .86) 72%, rgba(8, 9, 22, 0) 100%); pointer-events: none; }
