@@ -84,7 +84,10 @@
 .gt-grid { stroke: rgba(255, 247, 236, 0.07); stroke-width: 1; shape-rendering: crispEdges; }
 .gt-grid.base { stroke: rgba(255, 247, 236, 0.14); }
 .gt-ax { fill: rgba(255, 247, 236, 0.5); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
-.gt-end { fill: var(--text); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gt-end { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gt-endn { font-size: 12px; font-weight: 500; }
+.gt-ctitle { font-size: 13px; font-weight: 600; color: var(--dim); margin: 14px 2px 0; }
+.gt-ctitle:first-child { margin-top: 4px; }
 .gt-ln { fill: none; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
 .gt-ln.vis { stroke-width: 1.5; }
 .gt-lead { fill: none; stroke-width: 1; opacity: .55; }
@@ -95,7 +98,7 @@
   font-size: 12.5px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 247, 236, 0.08); z-index: 2; }
 .gt-tip b { display: block; font-size: 13px; margin-bottom: 4px; }
 .gt-tip span { display: flex; align-items: center; gap: 7px; line-height: 1.65; }
-.gt-tip em { font-style: normal; color: var(--dim); flex: 1; }
+.gt-tip em { font-style: normal; color: var(--dim); flex: 1; font-size: 12.5px; }
 .gt-tip strong { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
 .gt-tipgo { border: 0; border-radius: 0; display: block; width: 100%; margin-top: 5px; padding: 5px 0 1px; border-top: 1px solid var(--line); text-align: left; font-size: 12px; font-weight: 650; color: var(--gt-blue) !important; background: none; }
 

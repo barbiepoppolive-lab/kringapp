@@ -228,11 +228,16 @@ function daySheet(d: TrackDay, cohorts: TrackCohort[]) {
       row('Votes', d.votes), row('Ask BKK answers', d.answers), row('Hellos (new chats)', d.hellos), row('Chat messages', d.messages), row('Rings earned', d.rings),
       ...people(c ? c.who.map((p) => who(p, `joined ${shortDay(d.day)}`)) : [], 'Joined that day')] });
 }
-function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range, width = 358): HTMLElement {
+/** end-label inks (lighter steps of the line colours so the small text holds on the night surface) and the one-word names */
+const LABEL_INK: Record<SeriesKey, string> = { visitors: '#7DBDFF', members: '#A3A9FF', face: '#F274A9', active: '#DDAA55' };
+const SHORT: Record<SeriesKey, string> = { visitors: 'visitors', members: 'new', face: 'face', active: 'active' };
+/** one chart: `group` = the series drawn on it (own scale); the tooltip always lists every series that is switched on */
+function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range, width: number, group: SeriesKey[], o: { id: string; H: number; xlabels: boolean }): HTMLElement {
   const ds = lastDays(g.daily, range);
-  const keys = SERIES.filter((s) => on.has(s.key) && hasSeries(ds, s.key));
+  const allKeys = SERIES.filter((s) => on.has(s.key) && hasSeries(ds, s.key));
+  const keys = allKeys.filter((s) => group.includes(s.key));
   // drawn 1:1 in CSS pixels (the box width), so labels are a true 12px on every phone and lines stay crisp
-  const W = Math.max(300, Math.round(width)), H = 214, L = 34, R = 46, T = 12, B = 28;
+  const W = Math.max(300, Math.round(width)), H = o.H, L = 34, R = 78, T = 12, B = o.xlabels ? 28 : 8;
   const pw = W - L - R, ph = H - T - B, base = T + ph;
   const top = yTop(ds, keys.map((s) => s.key));
   const x = (i: number) => L + (ds.length < 2 ? pw / 2 : (i / (ds.length - 1)) * pw);
@@ -244,41 +249,41 @@ function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range, width = 35
   const ticks = Number.isInteger(top / 2) ? [0, top / 2, top] : [0, top];
   const grid = ticks.map((v) => `<line x1="${L}" x2="${L + pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="gt-grid${v === 0 ? ' base' : ''}"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" class="gt-ax" text-anchor="end">${fmtN(Math.round(v))}</text>`).join('');
   const xi = [...new Set([0, Math.floor((ds.length - 1) / 2), ds.length - 1])];
-  const xl = xi.map((i, k) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" class="gt-ax" text-anchor="${k === 0 ? 'start' : k === xi.length - 1 ? 'end' : 'middle'}">${ds[i] ? shortDay(ds[i].day) : ''}</text>`).join('');
+  const xl = !o.xlabels ? '' : xi.map((i, k) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" class="gt-ax" text-anchor="${k === 0 ? 'start' : k === xi.length - 1 ? 'end' : 'middle'}">${ds[i] ? shortDay(ds[i].day) : ''}</text>`).join('');
   // the period picked at the top: a gentle tinted band behind the data (no outline)
   const wi = ds.map((d, i) => (inWindow(d.day, g) ? i : -1)).filter((i) => i >= 0);
   let band = '';
   if (wi.length && wi.length < ds.length) {
     const step = ds.length > 1 ? pw / (ds.length - 1) : pw;
     const bx0 = Math.max(L, x(wi[0]) - step / 2), bx1 = Math.min(L + pw + 6, x(wi[wi.length - 1]) + step / 2);
-    band = `<rect x="${bx0.toFixed(1)}" y="${T}" width="${Math.max(8, bx1 - bx0).toFixed(1)}" height="${ph}" rx="6" class="gt-band"/>`;
+    band = `<rect x="${bx0.toFixed(1)}" y="${T}" width="${Math.max(8, bx1 - bx0).toFixed(1)}" height="${ph}" rx="6" fill="url(#gtBandG${o.id})"/>`;
   }
-  const defs = `<defs><linearGradient id="gtAreaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL.visitors}" stop-opacity="0.42"/><stop offset="1" stop-color="${COL.visitors}" stop-opacity="0"/></linearGradient>`
-    + `<linearGradient id="gtBandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#737BFF" stop-opacity="0.20"/><stop offset="1" stop-color="#737BFF" stop-opacity="0.04"/></linearGradient></defs>`;
+  const defs = `<defs><linearGradient id="gtAreaG${o.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL.visitors}" stop-opacity="0.42"/><stop offset="1" stop-color="${COL.visitors}" stop-opacity="0"/></linearGradient>`
+    + `<linearGradient id="gtBandG${o.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#737BFF" stop-opacity="0.20"/><stop offset="1" stop-color="#737BFF" stop-opacity="0.04"/></linearGradient></defs>`;
   // draw the thin lines over the area; the visitors area goes first
   const ordered = [...keys].sort((a, b) => (a.key === 'visitors' ? -1 : 0) - (b.key === 'visitors' ? -1 : 0));
   const lines = ordered.map((s) => {
     const vals = ds.map((d) => val(d, s.key));
     return s.key === 'visitors'
-      ? `<path d="${areaPath(vals, x, y, base)}" fill="url(#gtAreaG)" class="gt-area"/><path d="${linePath(vals, x, y)}" class="gt-ln vis" stroke="${s.color}"/>`
+      ? `<path d="${areaPath(vals, x, y, base)}" fill="url(#gtAreaG${o.id})" class="gt-area"/><path d="${linePath(vals, x, y)}" class="gt-ln vis" stroke="${s.color}"/>`
       : `<path d="${linePath(vals, x, y)}" class="gt-ln" stroke="${s.color}"/>`;
   }).join('');
   // direct labels at the line ends: stacked with a 15px gap so they never touch, each tied to its dot by a hairline
   const ends = keys.map((s) => ({ s, v: last ? val(last, s.key) : null })).filter((e) => e.v !== null)
     .map((e) => ({ ...e, y: y(e.v as number), ly: y(e.v as number) })).sort((a, b) => a.y - b.y);
-  const GAP = 15, lo = T + 6, hi = base - 2;
+  const GAP = 16, lo = T + 6, hi = base - 2;
   for (let i = 0; i < ends.length; i++) ends[i].ly = Math.max(ends[i].ly, i ? ends[i - 1].ly + GAP : lo);
   for (let i = ends.length - 1; i >= 0; i--) ends[i].ly = Math.min(ends[i].ly, i < ends.length - 1 ? ends[i + 1].ly - GAP : hi);
   const ex = x(ds.length - 1);
   const endMarks = ends.map((e) => (Math.abs(e.ly - e.y) > 3 ? `<path d="M${ex + 4},${e.y.toFixed(1)}L${ex + 11},${e.ly.toFixed(1)}" class="gt-lead" stroke="${e.s.color}"/>` : '')
     + `<circle cx="${ex.toFixed(1)}" cy="${e.y.toFixed(1)}" r="3.5" fill="${e.s.color}" class="gt-dot"/>`
-    + `<text x="${ex + 14}" y="${(e.ly + 4.2).toFixed(1)}" class="gt-end">${fmtN(e.v as number)}</text>`).join('');
+    + `<text x="${ex + 14}" y="${(e.ly + 4.2).toFixed(1)}" class="gt-end" fill="${LABEL_INK[e.s.key]}">${fmtN(e.v as number)}<tspan class="gt-endn" dx="4">${SHORT[e.s.key]}</tspan></text>`).join('');
   svg.innerHTML = defs + band + grid + xl + lines + endMarks
     + `<line class="gt-cross" x1="0" x2="0" y1="${T}" y2="${base}" visibility="hidden"/>`
     + keys.map((s) => `<circle class="gt-hd" data-k="${s.key}" r="4.5" fill="${s.color}" visibility="hidden"/>`).join('')
     + `<rect class="gt-hit" x="${L - 10}" y="0" width="${pw + 20}" height="${H}" fill="transparent"/>`;
-  const tip = el('div', { class: 'gt-tip', id: 'gtTip', hidden: true, role: 'status' });
-  const wrap = el('div', { class: 'gt-chartwrap', id: 'gtTrend' }, svg, tip);
+  const tip = el('div', { class: 'gt-tip', id: `gtTip${o.id}`, hidden: true, role: 'status' });
+  const wrap = el('div', { class: 'gt-chartwrap', id: o.id ? `gtTrend${o.id}` : 'gtTrend' }, svg, tip);
   let at = -1;
   const show = (i: number) => {
     const d = ds[i]; if (!d) return;
@@ -293,7 +298,7 @@ function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range, width = 35
     const open = el('button', { type: 'button', class: 'gt-tipgo', id: 'gtTipOpen' }, 'Open the day ›');
     open.onclick = (e) => { e.stopPropagation(); daySheet(d, g.cohorts); };
     tip.replaceChildren(el('b', {}, `${shortDay(d.day)}${d.day === g.today ? ' · so far' : ''}`),
-      ...keys.map((s) => el('span', {}, el('i', { class: `gt-sw ${s.key}`, style: `background:${s.color}` }), el('em', {}, s.label), el('strong', {}, fmtN(val(d, s.key) ?? 0)))), open);
+      ...allKeys.map((s) => el('span', {}, el('i', { class: `gt-sw ${s.key}`, style: `background:${s.color}` }), el('em', {}, s.label), el('strong', {}, fmtN(val(d, s.key) ?? 0)))), open);
     tip.hidden = false;
     // keep the box inside the chart, on the side away from the finger
     if (cx > W / 2) { tip.style.left = ''; tip.style.right = `${Math.max(4, W - cx + 12)}px`; } else { tip.style.right = ''; tip.style.left = `${Math.max(4, cx + 12)}px`; }
@@ -314,7 +319,6 @@ function trendChart(g: GrowthTrack, on: Set<SeriesKey>, range: Range, width = 35
     else if (e.key === 'Escape') hide();
   });
   (wrap as HTMLElement & { __show?: (i: number) => void }).__show = show;
-  if (!keys.length) wrap.append(el('div', { class: 'gt-empty' }, 'Switch on a line above.'));
   return wrap;
 }
 let trendOn: Set<SeriesKey> | null = null;
@@ -328,7 +332,16 @@ export function trend(g: GrowthTrack): HTMLElement[] {
   if (!RANGES.includes(range)) range = 14;
   const box = el('div', { class: 'gt-trendbox' });
   let bw = 0;
-  const paint = () => { bw = box.clientWidth || bw || 358; box.replaceChildren(trendChart(g, on, range, bw)); };
+  const paint = () => {
+    bw = box.clientWidth || bw || 358;
+    const ds = lastDays(g.daily, range);
+    const live = (ks: SeriesKey[]) => SERIES.some((s) => ks.includes(s.key) && on.has(s.key) && hasSeries(ds, s.key));
+    const parts: HTMLElement[] = [];
+    if (live(['visitors'])) parts.push(el('div', { class: 'gt-ctitle' }, 'Real visitors'), trendChart(g, on, range, bw, ['visitors'], { id: '', H: 156, xlabels: false }));
+    if (live(['members', 'face', 'active'])) parts.push(el('div', { class: 'gt-ctitle' }, 'Members'), trendChart(g, on, range, bw, ['members', 'face', 'active'], { id: '2', H: 164, xlabels: true }));
+    if (!parts.length) parts.push(el('div', { class: 'gt-empty' }, 'Switch on a line above.'));
+    box.replaceChildren(...parts);
+  };
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const w = box.clientWidth; if (w && Math.abs(w - bw) > 1) paint(); }).observe(box);
   const chips = el('div', { class: 'gt-chips2', id: 'gtLines', role: 'group', 'aria-label': 'Lines on the chart' }, ...SERIES.map((s) => {
     const off = !hasSeries(g.daily, s.key);
@@ -348,7 +361,7 @@ export function trend(g: GrowthTrack): HTMLElement[] {
     return b;
   }));
   paint();
-  return [sec('Day by day', 'Tap or slide on the chart for that day’s exact numbers · the shaded part is the period picked at the top', 'gtTrendHd'),
+  return [sec('Day by day', 'Tap a day for exact numbers', 'gtTrendHd'),
     el('div', { class: 'gt-trendctl' }, chips, seg), box];
 }
 
