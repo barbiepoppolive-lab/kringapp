@@ -338,6 +338,7 @@ function TasksSheetV5(props: TasksSheetProps) {
       setPopping(id);
       const d = await taskClaim(id);
       window.setTimeout(() => { tasksSet(d); setPopping(null); burst(); }, 650);
+      if (!(d.tasks || []).find((x) => x.id === id)?.claimed) setFailMsg(tx.noPay);   // 9 Dec: claimed=false / paid 0 is never silent
     } catch (e) {
       setPopping(null);
       if ((e as { code?: string }).code === 'TASK_FACE') props.onFace(); else setFailMsg(tx.claimFail);

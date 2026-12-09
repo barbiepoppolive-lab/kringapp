@@ -68,6 +68,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const [more, setMore] = useState(false);
   const [vote, setVote] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [noPay, setNoPay] = useState(false);
   const [d, setD] = useState<A.DailySet | null>(null);
   const [rules, setRules] = useState<V3Rules>(() => mergeRules(null));
   const [luck, setLuck] = useState<A.LuckToday | null>(null);
@@ -132,8 +133,8 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   }
   const claim = async (id: TaskId) => {
     if (!data.verified) { props.onFace(); return; }
-    setBusy(true);
-    try { const before = data.rings_today || 0; const nd = await taskClaim(id); tasksSet(nd); if ((nd.rings_today || 0) > before) setBurst((n) => n + 1); } catch (e) { if ((e as { code?: string }).code === 'TASK_FACE') props.onFace(); } finally { setBusy(false); }
+    setBusy(true); setNoPay(false);
+    try { const before = data.rings_today || 0; const nd = await taskClaim(id); tasksSet(nd); if ((nd.rings_today || 0) > before) setBurst((n) => n + 1); else setNoPay(true); } catch (e) { if ((e as { code?: string }).code === 'TASK_FACE') props.onFace(); } finally { setBusy(false); }
   };
   const go = (fn: () => void) => { props.onClose(); fn(); };
   const doStep = (k: StepKey) => {
@@ -197,6 +198,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
       <div className="dt-dim" onClick={props.onClose} />
       <div className="dt-sheet ta-sheet" id="dtSheet">
         <div className="dt-grab" />
+        {noPay ? <p className="dt-msg err" role="alert">{wtt(lang, 'noPay')}</p> : null}
         {burst > 0 ? <span key={burst} className="ta-burst" aria-hidden="true"><Rings s={22} /><Rings s={16} /><Rings s={12} /><Rings s={18} /><Rings s={13} /></span> : null}
         <button type="button" className="ta-x" id="taClose" aria-label={L === 'th' ? 'ปิด' : 'Close'} onClick={props.onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         <div className="ta-sum" id="taSum">

@@ -7,7 +7,7 @@ import type { TaskId, TaskRow, TasksToday } from '../v5Tasks';
 export const NEXT_ORDER: TaskId[] = ['watch', 'ask', 'photo'];
 
 /** the task ids that pay 0 through kr8_task_claim under Rings v3 (open = old check-in, post = pays on approval through the post path) */
-export const deadV3 = (t: TaskRow, v3: boolean) => v3 && (t.id === 'open' || t.id === 'post');
+export const deadV3 = (t: TaskRow, v3: boolean) => v3 && (t.id === 'open' || t.id === 'post' || t.id === 'photo');   // 9 Dec: a photo post is paid by its own post row (rvpost), kr8_task_claim('photo') pays 0
 const isDoable = (t: TaskRow) => !t.soon && t.id !== 'bonus' && t.id !== 'say' && t.id !== 'open' && t.id !== 'post';
 export const doableRows = (d: TasksToday | null | undefined): TaskRow[] => (d?.tasks || []).filter(isDoable);
 export const isClaimed = (t: TaskRow) => !!t.claimed;
@@ -67,7 +67,8 @@ export function buildMore(d: TasksToday | null | undefined, x: ExtraIn): ARow[] 
   const byId = (id: 'watch' | 'ask' | 'photo'): ARow | null => {
     const t = (d?.tasks || []).find((r) => r.id === id);
     if (!t || !isDoable(t)) return null;
-    return { key: id, task: t, done: !!t.claimed, rings: Math.max(0, t.rings || x[id] || 0), claim: isReady(t),
+    const paidByPost = !!x.v3 && id === 'photo';   // 9 Dec: Paid ✓ once the photo is posted, never a dead Collect
+    return { key: id, task: t, done: !!t.claimed || (paidByPost && !!t.done), rings: Math.max(0, t.rings || x[id] || 0), claim: paidByPost ? false : isReady(t),
       prog: id === 'watch' && !t.claimed && (t.progress ?? 0) > 0 ? `${t.progress}/${t.goal ?? 3}` : undefined };
   };
   const nn = <T,>(a: (T | null)[]) => a.filter((v): v is T => v !== null);

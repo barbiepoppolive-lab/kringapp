@@ -90,6 +90,7 @@ const T = {
   tWatch: { en: 'Watch 3 Reels', th: 'ดู 3 รีล' },
   tAsk: { en: 'Answer Ask BKK', th: 'ตอบใน ถาม BKK' },
   tAskS: { en: 'Write 15+ characters', th: 'พิมพ์อย่างน้อย 15 ตัวอักษร' },
+  noPay: { en: 'Nothing to collect right now.', th: 'ตอนนี้ยังไม่มีอะไรให้รับ' },
   tPhoto: { en: 'Post a photo', th: 'โพสต์รูป' },
   tReel: { en: 'Post a Reel', th: 'โพสต์รีล' },
   tPostS: { en: '2 paying posts a day: Reel +{r}, photo +{p}. Rings come when it is approved', th: 'ได้ริงวันละ 2 โพสต์: รีล +{r} รูป +{p} · ริงเข้าเมื่อโพสต์ผ่านการอนุมัติ' },
