@@ -64,6 +64,8 @@ describe('Me v2 · a way into My prizes', () => {
 vi.mock('./V5Conn', async (orig) => ({ ...(await orig<typeof import('./V5Conn')>()), useConn: () => null }));
 vi.mock('./v5Kx', async (orig) => ({ ...(await orig<typeof import('./v5Kx')>()), kxRecentClaims: () => new Promise(() => undefined) }));
 import { RewardsPage } from './V5KxRewards';
+// 9 Dec: V1 is the default Rewards page; this block covers the old body (?rwv=0)
+try { sessionStorage.setItem('kr9_rwv', '0'); } catch { /* none */ }
 const rw = (o: Record<string, unknown>) => ({ week: 207, rank: 1, lifetime: 900, level: 3, gap: null, ends_at: '2026-12-06T17:00:00Z', member_no: 74, floor: 25, rules: null,
   ladder: [1200, 550, 400, 300, 200, 150, 100, 100], streak: 2, prizes: [], claims: [], ...o }) as never;
 describe('Rewards · My prizes for a member in a prize seat and with used codes', () => {

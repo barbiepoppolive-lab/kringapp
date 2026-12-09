@@ -30,6 +30,8 @@ const rewards = (extra: Partial<KxRewards> = {}): KxRewards => ({ week: 0, rank:
 const prize = (extra: Partial<KxPrize> = {}): KxPrize => ({ id: 'pz1', kind: 'weekly', week: '2026-11-09', rank: 4, founding_no: null, amount: 500, rings: 198, status: 'won', claim_id: null, created_at: new Date().toISOString(), ...extra });
 const claim = (extra: Partial<KxClaim> = {}): KxClaim => ({ id: 'c1', brand: 'grab', amount: 500, status: 'assigned', value: 500, code: 'TEST-GRAB-0001', activation_url: null, used_at: null,
   created_at: new Date().toISOString(), assigned_at: new Date().toISOString(), kind: 'weekly', week: '2026-11-09', rank: 4, founding_no: null, ...extra });
+// 9 Dec: V1 is now the default Rewards page; these tests cover the old body (?rwv=0)
+try { sessionStorage.setItem('kr9_rwv', '0'); } catch { /* none */ }
 beforeEach(() => { kxMock.kxRecentClaims.mockResolvedValue([]); kxMock.kxClaimPrize.mockReset(); kxMock.kxBreakdown.mockReset(); kxMock.kxRanking.mockReset(); });
 afterEach(() => cleanup());
 
