@@ -224,6 +224,7 @@ import { recordProfileView, V7Visitors } from './V7Visitors';
 import { createAskApi, type AskPerson } from './askThai';
 import { lazyPart, prefetchParts } from './lazyPart';
 import { PrizeBanner } from './V5PrizeBanner';
+import { E9Banner, E9Popups, RecapRow, useEngage9 } from './Engage9';   // 9 Dec engagement picks
 import { NextStepCard } from './V5NextStep';
 import { hideNextStep, hideVerifyRow, nextStepHidden, pickNextStep, verifyRowHidden } from './nextStep';
 import { onbActive, onbCount, onbHide, onbRefresh as onbRefreshNow, useOnb, type OnbStep } from './onboard';
@@ -4394,8 +4395,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       }
     },
   });
+  // 9 Dec engagement picks (A2 claim, C1 passed, D1b last day, E1 hearts, F1 comeback, G1 Monday recap). One pop-up per open (engage9.ts).
+  const e9 = useEngage9({
+    lang, uid: v5Uid || '', name: v5Card?.first_name || '', live, signedIn: signedIn && !!v5Card, isDemo, rv7,
+    idle: tab === 'feed' && !sheet && !kxCeleb && !onbFeed && !buildOpen && !faceIntro && !postedShare && !firstRun && !rrOpen && !fhOpen && !f3Open && !b5Open && !tour.phase && !adminView && !unvRef.current,
+    week: kxWeek, feed: feedItems as unknown as Parameters<typeof useEngage9>[0]['feed'],
+  });
+  const e9Link = () => withRef(kxInviteLink(null), getMyRef());
   const [jpWhy, setJpWhy] = useState<string | null>(null);
-  const jpOk = live && v5AuthReady && !signedIn && !v5Uid && !adminWantedRef.current && !mirrorActive() && !tour.phase;   // 8 Dec: every visitor, not only a shared Reel
+  const jpOk =live && v5AuthReady && !signedIn && !v5Uid && !adminWantedRef.current && !mirrorActive() && !tour.phase;   // 8 Dec: every visitor, not only a shared Reel
   jpShowRef.current = (why: string) => {
     if (!jpOk || joinPromptSeen()) return false;
     markJoinPromptSeen();
@@ -5841,6 +5849,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           ) : b5BanOn && !attnBubble ? (
             /* Retention 10: 17:00–19:00 Bangkok the "Bangkok at 5" banner takes the ticker's place (in-app only, no push) */
             <B5Banner lang={lang} onOpen={() => setB5Open(true)} onHidden={() => setB5Tick((n) => n + 1)} />
+          ) : e9.banner && !nextStep && feedMode === 'reels' && !adminView ? (
+            <E9Banner lang={lang} kind={e9.banner} passed={e9.passed} last={e9.last} me={meProfile?.photo || v5Card?.photo || null} onHide={e9.hideBanner} onPost={() => { setTab('me'); kxPostAt(); }} />
           ) : PRIZE_TICKER_ON_FEED && !nextStep && feedMode === 'reels' && live && signedIn && v5Card && v5Uid && kxWeek ? (
             <PrizeBanner variant="ticker" lang={lang} uid={v5Uid} week={kxWeek} hideTick={prizeHideTick} onHide={() => setPrizeHideTick((n) => n + 1)}
               onOpen={() => { setTab('me'); setSheet('ranking'); }} />
@@ -5869,6 +5879,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {jpWhy && ivMode !== 'card' && !signedIn && tab === 'feed' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}
+          <E9Popups e={e9} lang={lang} name={v5Card?.first_name || ''} base={import.meta.env.BASE_URL || '/'} link={e9Link()} toast={showToast}
+            onThanks={(id) => { if (id) void openProfile(id); }} onLuck={() => { try { window.dispatchEvent(new CustomEvent('kr8:soi', { detail: 'luck' })); } catch { /* old browser */ } }} />
           {nfOn && tab === 'feed' && feedMode === 'reels' ? (
             <NewFacesRow L={L} items={newFaces} away={!nfShow} onReel={openNewFaceReel}
               lead={b5Row10?.items?.length ? <B5Tile lang={lang} onOpen={() => setB5Open(true)} /> : null}
@@ -6745,6 +6757,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               unread={activityUnread}
               installSlot={<InstallChip L={L} id="installChipMe" />}
               lockSlot={unvRef.current ? <UnvMeLine lang={lang} onVerify={() => setFaceIntro('me')} /> : null}
+              recapSlot={e9.rowOn && e9.recap ? <RecapRow lang={lang} recap={e9.recap} onOpen={e9.openRecap} /> : null}
               moreSlot={(<>
                 {meProfile?.verified && r10On ? <OpenQMeLine lang={lang} uid={v5Uid} /> : null}
                 <FriendsTrips lang={lang} />

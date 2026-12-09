@@ -87,7 +87,7 @@ function LevelsSrv(props: { lang: string; fallback: number | null; gender?: stri
 export interface MeV2Props {
   lang: string; L: Tx; p: V5Profile; kx: KxCardExtras | null | undefined; week: KxRanking | null | undefined;
   reelCount?: number; joinedAt?: string | null; tasks: ChipTasks | null | undefined; examplePoster?: string | null;
-  reelsSlot: React.ReactNode; lockSlot?: React.ReactNode; moreSlot?: React.ReactNode; installSlot?: React.ReactNode; unread?: boolean;
+  reelsSlot: React.ReactNode; lockSlot?: React.ReactNode; /** 9 Dec: the Monday-to-Sunday recap row */ recapSlot?: React.ReactNode; moreSlot?: React.ReactNode; installSlot?: React.ReactNode; unread?: boolean;
   onPost: () => void; onRanking: () => void; onTasks: () => void; onEdit: () => void; onShare: () => void; onCode: () => void;
   onSettings: () => void; onActivity: () => void; onHelp: () => void; onTraveller: () => void; onQa?: () => void; onFriends: () => void; onSaved: () => void;
   /** funnel revamp (4 Dec): the next action for an active member, invite a friend for Rings */ onInvite?: () => void;
@@ -201,6 +201,7 @@ export function MeV2(p: MeV2Props) {
         {/* 9 Dec balanced: the big full-width "Post a Reel" button of Saturday is back (always visible, same action as the tile) */}
         <button type="button" className="m7-postbig" id="mePostBig" onClick={p.onPost}><b aria-hidden="true">+</b>{t.post}</button>
         {p.lockSlot}
+        {p.recapSlot}
         {/* round 8 (founder): one tap to get prize & friend alerts, only for members Kring can't reach yet */}
         <AlertsCard lang={p.lang} uid={p.p.user_id || null} where="me" />
         <div className="m7-stats" role="list">
@@ -280,6 +281,7 @@ export function MeV2(p: MeV2Props) {
         <button type="button" id="meCode" onClick={p.onCode}>{t.code}</button>
       </div>
       {p.lockSlot}
+      {p.recapSlot}
       <div className="m3-stats" role="list">
         <button type="button" role="listitem" id="meRings" onClick={p.onPrizes || p.onRanking}><b>{ringsKnown ? weekRings : sk}</b><span>{t.rings}</span></button>
         <div role="listitem"><b>{reels === null ? sk : reels}</b><span>{t.reels}</span></div>
