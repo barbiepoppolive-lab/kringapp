@@ -1,0 +1,35 @@
+/* Lifetime levels (9 Dec). Own file so it never collides with the glow work. Black, blue, pink only. No glow, no shadows. */
+.lv9-pillw { position: absolute; right: 20px; top: 94px; width: 84px; display: flex; justify-content: center; z-index: 3; text-shadow: none; }
+.lv9-pill { position: relative; border: 0; margin: 0; padding: 0 12px; height: 26px; min-width: 52px; border-radius: 13px; background: #4f5dff; color: #fff; font: 700 13px/26px 'RvInter', 'Noto Sans Thai', system-ui, sans-serif; letter-spacing: 0; cursor: pointer; text-shadow: none; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+.lv9-pill:active { transform: scale(.96); }
+.lv9-sp { position: absolute; pointer-events: none; width: 12px; height: 12px; opacity: 0; fill: #ff4fb4; }
+.lv9-sp.a { right: -4px; top: -6px; animation: lv9tw 1.3s ease-out 2; }
+.lv9-sp.b { left: -3px; bottom: -5px; width: 9px; height: 9px; fill: #fff; animation: lv9tw 1.3s ease-out .35s 2; }
+@keyframes lv9tw { 0% { opacity: 0; transform: scale(.2) rotate(0); } 35% { opacity: 1; transform: scale(1.1) rotate(25deg); } 100% { opacity: 0; transform: scale(.6) rotate(60deg); } }
+
+.lv9-bg { position: fixed; inset: 0; z-index: 9400; background: rgba(0, 0, 0, .62); display: flex; align-items: flex-end; justify-content: center; }
+.lv9-sheet { width: 100%; max-width: 480px; box-sizing: border-box; background: #0b0c18; color: #fff; border-radius: 22px 22px 0 0; padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px)); position: relative; font-family: 'RvInter', 'Noto Sans Thai', system-ui, sans-serif; text-shadow: none; box-shadow: none; }
+.lv9-grab { display: block; width: 38px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .28); margin: 0 auto 14px; }
+.lv9-x { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border: 0; background: transparent; color: rgba(255, 255, 255, .7); font-size: 26px; line-height: 36px; cursor: pointer; }
+.lv9-big { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 14px; }
+.lv9-big b { font-size: 34px; font-weight: 800; }
+.lv9-big span { font-size: 17px; font-weight: 700; color: #ff4fb4; }
+.lv9-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.lv9-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #4f5dff, #ff4fb4); }
+.lv9-to { margin: 10px 0 18px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .86); }
+.lv9-tiers { list-style: none; margin: 0; padding: 0; }
+.lv9-tiers li { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .78); }
+.lv9-tiers li small { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .5); }
+.lv9-tiers li.on { color: #ff4fb4; }
+.lv9-tiers li.on small { color: #ff4fb4; }
+
+.lv9-up { text-align: center; padding-top: 18px; }
+.lv9-up h2 { margin: 8px 0 4px; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.lv9-up h2 em { font-style: normal; color: #ff4fb4; }
+.lv9-up p { margin: 0 0 14px; font-size: 14px; color: rgba(255, 255, 255, .72); }
+.lv9-birds { display: flex; justify-content: center; align-items: flex-end; gap: 6px; height: 150px; }
+.lv9-birds img { height: 150px; width: auto; object-fit: contain; }
+.lv9-btns { display: flex; gap: 10px; margin-top: 6px; }
+.lv9-btns button { flex: 1; height: 48px; border-radius: 24px; border: 0; font: 700 16px 'RvInter', 'Noto Sans Thai', system-ui, sans-serif; cursor: pointer; }
+.lv9-btns .go { background: #4f5dff; color: #fff; }
+.lv9-btns .no { background: rgba(255, 255, 255, .1); color: #fff; }
