@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Fx, PALETTES } from './V5Celebrate';
 import type { Beat, BeatId, TourFlowId } from './tourLogic';
-import { loadWall, wallGeometry, WALL_COLS, type Wall } from './tourWall';
+import { loadWall, wallGeometry, type Wall } from './tourWall';
 import { K_POSES, M_POSES, MEME_CAP, WINNERS, WINNERS_WEEK, plain, stepOf, wordsOf, type MemeId, type Utt, type Who } from './tourScript';
 
 export type { Who } from './tourScript';
@@ -63,21 +63,24 @@ export interface BeatUi {
   /** the part of the lit area that a real tap goes to (the Join step: the sign-in buttons, not the heading; the vote: the two sides of the card) */ tapSel?: string; tapN?: number;
   /** the words never start above this height (the Feed's own chips sit under the tab row) */ minTop?: number;
   /** the lit thing sits near the top and the app under it is empty: the pair and words settle half way down the free space, so the dark gap under them is no bigger than on the other steps */ settle?: boolean;
+  /** how dark the app under the lit element is (a real page opening behind the birds stays readable); default 0.8 */ dim?: number;
+  /** the real page under the birds stays visible (no night-photo backdrop): the tab the tour opened is the point of the step */ page?: boolean;
 }
 export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
   hello: { t: [{ s: '.at-sw' }], tap: 'next', minTop: 96 },
-  vote: { t: [{ s: '#totTease' }], tap: 'vote', tapSel: '#totTease .t2-side', tapN: 2 },
+  vote: { t: [{ s: '#totTease' }], dim: 0.64, tap: 'vote', tapSel: '#totTease .t2-side', tapN: 2 },
+  /* 9 Dec (tour5): the real tab is open under the birds; the spotlight sits on the part of it that is being explained */
   /* the face reveal after the visitor's real vote: the voted card's result block (who picked the same) */
-  twins: { t: [{ s: '#tourResult' }], tap: 'next' },
+  twins: { t: [{ s: '#tourResult' }], tap: 'next', dim: 0.74 },
   /* the Soi thread's post bar ("Show something pink from your day") */
-  post: { t: [{ s: '#soiPin' }], tap: 'next', settle: true },
-  rewards: { t: [], tap: 'next', board: true },
+  post: { t: [{ s: '#soiPin' }], tap: 'next', settle: true, dim: 0.74 },
+  rewards: { t: [], tap: 'next', board: true, page: true },
   join: { t: [{ s: '.jp-h' }, { s: '.jp-s' }, { s: '.jp-row' }], tap: 'hole', tapSel: '.jp-row' },
-  treasure: { t: [{ s: '[data-tab=deals]' }], tap: 'next' },
-  people: { t: [{ s: '[data-tab=people]' }], tap: 'next' },
-  ask: { t: [{ s: '.at-sw [role=tab]:nth-child(2)' }], tap: 'next' },
+  treasure: { t: [{ s: '.tvx7-hero' }, { s: '.tvx7-li' }], tap: 'next', dim: 0.6, page: true },
+  people: { t: [{ s: '#pplGrid .pcard', n: 2 }], tap: 'next', dim: 0.6, page: true },
+  ask: { t: [{ s: '.at-tw', n: 1 }], tap: 'next', dim: 0.6, page: true },
   /* real, face-checked people: a fan of member cards the stage deals itself (nothing of the app is lit) */
-  faces: { t: [], tap: 'next', cards: true },
+  faces: { t: [], tap: 'next', cards: true, page: true },
 };
 export type Rect = { x: number; y: number; w: number; h: number };
 const sameRect = (a: Rect | null, b: Rect | null) => (a === b) || (!!a && !!b && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.w - b.w) < 1 && Math.abs(a.h - b.h) < 1);
@@ -293,6 +296,13 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     return () => window.clearTimeout(x);
   }, [id, bi, n]);   // eslint-disable-line react-hooks/exhaustive-deps
 
+  // the last step: the real Join button glows (soft pink pulse; a still glow with reduced motion, see tour.css)
+  useEffect(() => {
+    if (id !== 'join') return undefined;
+    document.body.classList.add('tr-joinglow');
+    return () => document.body.classList.remove('tr-joinglow');
+  }, [id]);
+
   // the visitor's REAL tap on the lit element (the Join step): it passes through to the app, then the tour ends
   useEffect(() => {
     if (!ui || ui.tap !== 'hole') return undefined;
@@ -326,8 +336,8 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const dimHole = board ? null : hole;
   const full = `M0 0H${vw}V${vh}H0Z${dimHole ? holePath(dimHole) : ''}`;
   const frame = hole;
-  const bgOn = board || cards || (!hole && gave);   // a plain, dark or empty screen behind the birds: the app's own Bangkok night photo instead
-  const dim = board || cards ? 0.32 : id === 'hello' ? 0.55 : id === 'twins' || id === 'post' ? 0.9 : 0.8;
+  const bgOn = (board || cards || (!hole && gave)) && !ui?.page;   // a plain, dark or empty screen behind the birds: the app's own Bangkok night photo instead
+  const dim = board ? 0.8 : cards ? 0.6 : ui?.dim != null ? ui.dim : id === 'hello' ? 0.55 : id === 'twins' || id === 'post' ? 0.9 : 0.8;
   const joinFall = id === 'join' && gave && !hs.r;
   const tapR = hs.id === id ? hs.tr : null;   // only the real buttons are open; everything else is blocked (the card's close button, the feed behind)
   const tapMode: 'next' | 'hole' | 'vote' = !ui ? 'next' : ui.tap === 'vote' && !tapR && gave ? 'next' : ui.tap;   // no vote card on this screen (it did not load): a tap anywhere moves on
@@ -360,9 +370,9 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       {wg && wall ? (
         <>
           <div className={`tr-wall${reduced ? ' still' : ''}`} id="tourWall" data-count={wall.n} aria-hidden="true" style={{ ['--y0' as string]: `${wg.y0}px`, ['--y1' as string]: `${wg.y1}px`, ['--wu' as string]: `url('${wall.url}')`, ['--ws' as string]: `${wg.bgW}px ${wg.bgH}px`, width: vw, height: wg.H }}>
-            <div className="tr-wd" style={{ left: wg.x0, width: wg.tw * WALL_COLS }}>
+            <div className="tr-wd" style={{ left: wg.x0, width: wg.tw * wg.cols }}>
               {Array.from({ length: wall.n }, (_, i) => {
-                const r = Math.floor(i / WALL_COLS), c = i % WALL_COLS;
+                const r = Math.floor(i / wg.cols), c = i % wg.cols;
                 return <i key={i} className="tr-wt" style={{ width: wg.tw, height: wg.tw, left: c * wg.tw, top: r * wg.tw, backgroundPosition: `${-(i % wall.cols) * wg.tw}px ${-Math.floor(i / wall.cols) * wg.tw}px`, ['--d' as string]: `${1500 + r * 55 + (c % 3) * 12}ms` }} />;
               })}
             </div>
@@ -396,6 +406,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         </div>
       ) : null}
       {board && n >= 1 && bi >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * 46 + 6 }}>{fmt(counted)} <span>{t.every}</span></p> : null}
+      {ready && ui?.page && !board ? <i className="tr-wfade" aria-hidden="true" style={{ top: Math.max(0, lay.wordsTop - 40), height: Math.min(vh, lay.wire + T_DN + 24) - Math.max(0, lay.wordsTop - 40) }} /> : null}
       {ready ? (
         <svg className="tr-wire" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
           <defs><linearGradient id="trWg" gradientUnits="userSpaceOnUse" x1={wx0} x2={wx1} y1="0" y2="0"><stop offset="0" stopColor="#0b0b16" stopOpacity="0" /><stop offset=".16" stopColor="#0b0b16" /><stop offset=".84" stopColor="#0b0b16" /><stop offset="1" stopColor="#0b0b16" stopOpacity="0" /></linearGradient>

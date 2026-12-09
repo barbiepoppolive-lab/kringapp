@@ -25,6 +25,21 @@ import { loadWall } from './tourWall';
 export { tourTx, TourStage, BEAT_UI, readHole, placeFor, useReducedMotion, tourLines, tourUtts };
 export type { Place, Utt };
 
+/** 9 Dec (tour5): the page the tour opens arrives as if the visitor had tapped the tab: the tab bar button pops, the page fades and slides in (no motion with reduced motion: tour.css) */
+export function tourPageIn(tab: string): void {
+  if (typeof document === 'undefined') return;
+  const run = () => {
+    try {
+      const scr = document.querySelector('.v8-screen.active') as HTMLElement | null;
+      const btn = document.querySelector(`.dock [data-tab="${tab}"]`) as HTMLElement | null;
+      for (const el of [scr, btn]) if (el) { el.classList.remove('tr-pgin', 'tr-tapped'); }
+      if (scr) { void scr.offsetWidth; scr.classList.add('tr-pgin'); window.setTimeout(() => scr.classList.remove('tr-pgin'), 520); }
+      if (btn) { void btn.offsetWidth; btn.classList.add('tr-tapped'); window.setTimeout(() => btn.classList.remove('tr-tapped'), 620); }
+    } catch { /* decoration only */ }
+  };
+  window.requestAnimationFrame(() => window.requestAnimationFrame(run));
+}
+
 /* ───────────────────────────── the flow (state machine) ───────────────────────────── */
 export interface TourFlowArgs {
   live: boolean; ready: boolean; signedIn: boolean; hasSession: boolean; log: Logger; totPub: TotPublic | null;
