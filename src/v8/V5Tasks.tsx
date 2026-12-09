@@ -460,7 +460,9 @@ const placeImg = (f: string | null) => (f ? `${((import.meta as unknown as { env
 /** 20 Nov (founder): "This or that": Kring-made, one a day, one locked vote per member. Shown as the FIRST card of Ask BKK
  *  (inline) and from the Daily tasks "Quick vote" row (sheet). Before voting: the two pictures only, no numbers (the server
  *  doesn't send them either). After the vote: glow ring + check on the pick, the other side dims, bars fill, "Vote counted ✓". */
-export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?: () => void; alike?: (day: string) => React.ReactNode }) {
+/** 9 Dec Ask BKK page variants (flag ASK_LAYOUT): `compact` renders today's pair small instead of the full-bleed hero.
+ *  'strip' = a slim two-panel strip (vote | what happens next), 'card' = the plain compact card. */
+export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?: () => void; alike?: (day: string) => React.ReactNode; compact?: 'strip' | 'card' }) {
   const L = tLang(props.lang);
   // This or That v2: blurred voters + live count before the vote (m297, server blurs only)
   const [pub, setPub] = useState<TotPublic | null>(null);
@@ -565,7 +567,30 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
     </>
   ) : null;
   // 20 Nov (founder): at the top of Ask BKK the pair question is a full-bleed hero that folds into a slim strip after the vote
-  if (props.inline && v.kind === 'pair') {
+  if (props.inline && v.kind === 'pair' && props.compact === 'strip') {
+    const th = L === 'th';
+    return (
+      <div className={`totc${shown ? ' shown' : ''}`} id="totStrip" lang={L}>
+        <div className="totc-track">
+          <div className="totc-p">
+            {(['a', 'b'] as const).map((k) => {
+              const me = (v.pick || busy) === k;
+              return (
+                <button type="button" key={k} data-side={k} className={`totc-th${me ? ' mine' : mine ? ' other' : ''}`} disabled={!!mine} aria-pressed={me} onClick={() => void pick(k)}
+                  style={{ backgroundImage: `url('${placeImg(k === 'a' ? v.a_img : v.b_img)}')` }}>
+                  <span className="totc-nm">{lab(k)}</span>{me ? <span className="totc-ok" aria-hidden="true">✓</span> : null}
+                </button>
+              );
+            })}
+            <div className="totc-mid"><span className="totc-cap"><Rings s={12} />{tx.thisOrThat}</span><b>{th ? v.q_th : v.q_en}</b></div>
+          </div>
+          <div className="totc-p totc-p2">{shown ? <span className="totc-sum">{summary || fmt(tx.youPicked, lab((v.pick || 'a') as 'a' | 'b'))}</span> : <TotUnder lang={props.lang} d={pub} />}</div>
+        </div>
+        <div className="totc-dots" aria-hidden="true"><i className="on" /><i /></div>
+      </div>
+    );
+  }
+  if (props.inline && v.kind === 'pair' && !props.compact) {
     return (
       <TotHero tease={<TotUnder lang={props.lang} d={pub} />} th={L === 'th'} q={L === 'th' ? v.q_th : v.q_en} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
         pick={(v.pick as 'a' | 'b' | null) || null} busy={(busy as 'a' | 'b' | null) || null} shown={shown} grow={grow} fresh={fresh}
@@ -629,8 +654,29 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
       {shown && props.alike && day ? props.alike(day) : null}
     </div>
   );
-  if (props.inline) return card;
+  if (props.inline) return props.compact === 'card' ? <div className="totk">{card}</div> : card;
   return <div className="tot-scrim" role="dialog" aria-label={tx.thisOrThat} onClick={props.onClose}><div className="tot-sheet" onClick={(e) => e.stopPropagation()}>{card}</div></div>;
+}
+/** 9 Dec Ask BKK variant 4: a small floating chip (today's question + both photos); a tap opens the same vote as a sheet */
+export function ThisOrThatChip(props: { lang: string }) {
+  const L = tLang(props.lang);
+  const tx = TX[L];
+  const { data } = useTasks();
+  useEffect(() => { if (!store.data) void tasksRefresh(); }, []);
+  const [open, setOpen] = useState(false);
+  const t = data?.tasks?.find((x) => x.id === 'vote');
+  const v = t?.vote ?? (data?.gated ? data.vote : null);
+  if (!v || v.kind !== 'pair') return null;
+  const voted = !!v.pick;
+  return (
+    <>
+      <button type="button" className={`totchip${voted ? ' done' : ''}`} id="totChip" onClick={() => setOpen(true)} aria-label={tx.thisOrThat}>
+        <span className="totchip-ph"><i style={{ backgroundImage: `url('${placeImg(v.a_img)}')` }} /><i style={{ backgroundImage: `url('${placeImg(v.b_img)}')` }} /></span>
+        <span className="totchip-t"><small>{tx.thisOrThat}</small><b>{voted ? (L === 'th' ? 'โหวตแล้ว ✓' : 'Voted ✓') : (L === 'th' ? 'โหวตวันนี้ +1 ริง' : 'Vote today · +1 Ring')}</b></span>
+      </button>
+      {open ? <ThisOrThatCard lang={props.lang} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
 }
 /** the Daily tasks "Quick vote" row opens the same card */
 export function VoteSheet(props: { lang: string; onClose: () => void }) {

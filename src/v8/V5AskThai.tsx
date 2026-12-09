@@ -608,9 +608,18 @@ export interface AskThaiViewProps {
   composeText?: string;
   /** revamp round 4 (founder): Ask BKK = Kring asks, members answer. Only the Kring team's questions show here (Soi has the open Questions) */
   officialOnly?: boolean;
+  /** 9 Dec Ask BKK page variants (flag ASK_LAYOUT in KringAppV8): 0 = today's page (This or That hero on top), 1 = slim strip on top,
+   *  2 = Ask BKK first, This or That as a compact card after the first question, 3 = "Ask | This or That" sub-tabs, 4 = floating vote chip + sheet.
+   *  `totSlot(mode)` returns the This or That node for that mode (null when there is none to show). */
+  askLayout?: 0 | 1 | 2 | 3 | 4;
+  totSlot?: (mode: 'hero' | 'strip' | 'card' | 'chip') => React.ReactNode;
 }
 export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
-  const { L, api, me, areas, areaLabel, defaultArea = 'Bangkok', need, toast, openThread, openCompose, composeText, refCode, shareLink, topSlot, alikeSlot } = props;
+  const { L, api, me, areas, areaLabel, defaultArea = 'Bangkok', need, toast, openThread, openCompose, composeText, refCode, shareLink, alikeSlot } = props;
+  const lay = props.askLayout || 0;
+  const [sub, setSub] = useState<'ask' | 'tot'>('ask');
+  const ts = props.totSlot;
+  const topSlot = lay === 0 || !ts ? props.topSlot : lay === 1 ? ts('strip') : lay === 3 && sub === 'tot' ? ts('hero') : null;
   // 5 Dec (iPhone QA #14): the last list shows at once (kept on this phone), then the fresh one replaces it quietly
   const [items, setItems] = useState<AskQuestion[] | null>(() => { try { const j = JSON.parse(localStorage.getItem(ASK_LAST_KEY) || 'null'); return Array.isArray(j) && j.length ? (j as AskQuestion[]) : null; } catch { return null; } });
   const [err, setErr] = useState(false);
@@ -683,8 +692,14 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
     <PersonCtx.Provider value={openPerson}>
     <div className="at-root">
       <div className="at-list" ref={listRef} onScroll={onScroll} aria-busy={items === null}>
+        {lay === 3 && ts ? (
+          <div className="ask9-sub" role="tablist">
+            <button type="button" role="tab" aria-selected={sub === 'ask'} className={sub === 'ask' ? 'on' : ''} onClick={() => setSub('ask')}>{L('Ask BKK')}</button>
+            <button type="button" role="tab" aria-selected={sub === 'tot'} className={sub === 'tot' ? 'on' : ''} onClick={() => setSub('tot')}>{/[\u0E00-\u0E7F]/.test(L('Add an answer')) ? 'เลือกข้าง' : 'This or That'}</button>
+          </div>
+        ) : null}
         {topSlot || null}
-        <AskAwardLine lang={/[\u0E00-\u0E7F]/.test(L('Add an answer')) ? 'th' : 'en'} />
+        {lay === 3 && sub === 'tot' ? null : <><AskAwardLine lang={/[\u0E00-\u0E7F]/.test(L('Add an answer')) ? 'th' : 'en'} />
         {/* 24 Nov (founder): the Ask box is gone. m199 locked question-writing to the Kring team on 23 Nov, so this row
             only ever produced KR8_ASK_TEAM_ONLY. Members still answer and vote on every question — that part is untouched. */}
         {err && <button type="button" className="at-retry" onClick={refresh}>{L('Try again')}</button>}
@@ -696,12 +711,17 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
             <span>{L('Be the first to ask Bangkok.')}</span>
           </div>
         )}
-        {items && (props.officialOnly ? items.filter((q) => q.by.official) : items).map((q) => (
-          <Post key={q.id} q={q} L={L} areaLabel={areaLabel} onOpen={() => { setAnswerNow(false); setThread(q.id); }}
-            onAnswer={() => need(() => { setAnswerNow(true); setThread(q.id); })} onVote={() => vote(q)} onShare={() => void share(q)} />
+        {items && (props.officialOnly ? items.filter((q) => q.by.official) : items).map((q, i) => (
+          <React.Fragment key={q.id}>
+            <Post q={q} L={L} areaLabel={areaLabel} onOpen={() => { setAnswerNow(false); setThread(q.id); }}
+              onAnswer={() => need(() => { setAnswerNow(true); setThread(q.id); })} onVote={() => vote(q)} onShare={() => void share(q)} />
+            {lay === 2 && ts && i === 0 ? ts('card') : null}
+          </React.Fragment>
         ))}
+        </>}
         <div className="at-pad" />
       </div>
+      {lay === 4 && ts && !thread && !compose ? <div className="ask9-chipw">{ts('chip')}</div> : null}
       {thread && (
         <Thread L={L} api={api} id={thread} me={me} areaLabel={areaLabel} need={need} toast={toast} onChanged={patch} focusAnswer={answerNow} refCode={refCode} alikeSlot={alikeSlot}
           onClose={() => { setThread(null); }} onShare={(q) => void share(q)}
