@@ -41,7 +41,7 @@ export const VIEWS: [TrackView, string][] = [['today', 'Today'], ['7d', '7 days'
 /** what the comparison window is called, for "vs …" lines */
 export const VS: Record<TrackView, string> = { today: 'yesterday', '7d': 'week before', prev7: 'week before' };
 
-export const fmtN = (n: number) => n.toLocaleString('en-US');
+export const fmtN = (n: number) => Math.round(n).toLocaleString('en-US');   // whole numbers only (Rings earned can be fractional in the data)
 export const pct = (n: number, of: number) => (of > 0 ? Math.round((n / of) * 100) : 0);
 
 /** "+21 vs yesterday by this time" · "same as …" · "−3 vs …" */

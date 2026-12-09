@@ -81,6 +81,7 @@
 .gt-chartwrap { position: relative; padding: 6px 0 0; min-height: 120px; }
 .gt-chart { display: block; max-width: 100%; touch-action: pan-y; cursor: crosshair; -webkit-tap-highlight-color: transparent; overflow: visible; }
 .gt-chart text { stroke: none; paint-order: normal; font-family: var(--b); text-rendering: optimizeLegibility; }
+.gt-chart rect, .gt-chart .gt-hit, .gt-chart .gt-area { stroke: none; }   /* the admin page sets a light stroke on every svg shape; the hit area and the filled area must not show it as a white frame */
 .gt-grid { stroke: rgba(255, 247, 236, 0.07); stroke-width: 1; shape-rendering: crispEdges; }
 .gt-grid.base { stroke: rgba(255, 247, 236, 0.14); }
 .gt-ax { fill: rgba(255, 247, 236, 0.5); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
