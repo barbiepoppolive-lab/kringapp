@@ -207,7 +207,7 @@ const V5MintSheet = lazyPart(() => import('./V5KxCard').then((m) => m.V5MintShee
 const V5ShareCard = lazyPart(() => import('./V5ShareCard').then((m) => m.V5ShareCard));
 import { FirstReelChip, ReelNudgeSheet, markReelNudgeSeen, setReelNudgeLater, showFirstReelChip } from './V5ReelNudge';
 import { V5ReelVideo, holdReels, reelsHeld, toggleReelSound } from './V5ReelVideo';
-import { TasksFeed, TasksFromMe, tasksClaimReady, tasksRefresh, ThisOrThatCard, useTasksSummary } from './V5Tasks';
+import { TasksFeed, TasksFromMe, tasksClaimReady, tasksRefresh, ThisOrThatCard, ThisOrThatChip, useTasksSummary } from './V5Tasks';
 import { FaceIntroSheet, LockIc, UnvMeLine, openInviteLine, unvLikeShown, unvLikeTick, unvWhy, type UnvWhy } from './V5Unverified';
 import { startOpenBeacon } from './openBeacon';
 import { restoredTab, rememberTab } from './tabMemory';
@@ -299,6 +299,14 @@ import './waves/qaFix.css';   // 8 Dec QA fixes (tap targets, spacing)
 import './qaFix5dec.css';   // 5 Dec: overnight iPhone QA fixes (last so they win)
 import './revamp7.css';   // revamp 7 Dec: the new skin, scoped under html.rv7 (the revamp_7dec switch); after everything so it wins
 import './balanced9.css';   // 9 Dec balanced preview: Saturday's brighter look on the new layout (after revamp7.css)
+import './lbfix9.css';
+/** 9 Dec Ask BKK page layout flag: 0 = today's page, 1 = slim This or That strip on top, 2 = Ask first + compact card after the first question,
+ *  3 = "Ask | This or That" sub-tabs, 4 = floating vote chip + sheet. Build-time VITE_ASK_LAYOUT, or ?askv=N in the address bar for review. */
+const ASK_LAYOUT: 0 | 1 | 2 | 3 | 4 = (() => {
+  let n = Number(import.meta.env.VITE_ASK_LAYOUT || 0);
+  try { const m = /[?&]askv=([0-4])\b/.exec(location.search); if (m) n = Number(m[1]); } catch { /* no location */ }
+  return (n >= 1 && n <= 4 ? n : 0) as 0 | 1 | 2 | 3 | 4;
+})();   // 9 Dec lbfix: ranking timer pill, podium spotlight, More outline, Me orb
 
 const V9_L: Record<string, Record<string, string>> = {
   th: {
@@ -5735,6 +5743,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <AskSwitch L={L} mode={feedMode} onMode={pickFeedMode} dot={!askSeen} soi={rv7} />
           {feedMode === 'ask' && (
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
+              askLayout={live && signedIn && v5Card && !adminView ? ASK_LAYOUT : 0}
+              totSlot={(mode) => (mode === 'chip' ? <ThisOrThatChip lang={lang} /> : <><ThisOrThatCard lang={lang} inline compact={mode === 'hero' ? undefined : mode} alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} />{rv7 && mode === 'hero' ? <V7TotRule lang={lang} /> : null}</>)}
               topSlot={live && !signedIn && totPub ? (tour.phase && tour.voted ? <TourVoted lang={lang} d={totPub} k={tour.voted} onPick={totPick} /> : <TotTeaser lang={lang} d={totPub} onPick={totPick} />) : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
               defaultArea={(live && v5Card?.area) || 'Bangkok'} need={requireSignInForAction} officialOnly={rv7} toast={showToast} refCode={getMyRef()}

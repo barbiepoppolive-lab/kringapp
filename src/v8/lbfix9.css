@@ -1,0 +1,94 @@
+/* 9 Dec lbfix (founder feedback on the live app): Ranking timer pill, podium spotlight, "More" outline, Me orb. Loaded after balanced9.css.
+   Colours: black, blue, pink; gold only on #1-3. Animation is opacity/transform only and stops with "reduce motion". */
+
+/* ───────── 1. Ranking timer: one clean pill under the prize line ───────── */
+html.rv7 .hr7-t { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; }
+html.rv7 .hr7-sub { margin-left: 0; width: auto; }
+html.rv7 .hr7-left { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px 0 11px; margin: 0; border-radius: 999px; background: rgba(9, 10, 24, .72);
+  font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .78); text-shadow: none; }
+html.rv7 .hr7-left b { font-weight: 800; font-size: 14px; color: #fff; letter-spacing: .2px; font-variant-numeric: tabular-nums; }
+html.rv7 .hr7-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #ff5cae; box-shadow: 0 0 0 3px rgba(255, 92, 174, .22); animation: lb9dot 1.6s ease-in-out infinite; }
+@keyframes lb9dot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ───────── 2. Podium spotlight: soft beams from above, #1 gold and strongest, #2 / #3 softer ───────── */
+html.rv7 .lb8-pod { position: relative; isolation: isolate; margin-top: 14px; }
+html.rv7 .lb8-pc { position: relative; }
+html.rv7 .lb8-pc .lb8-step { z-index: 2; }
+html.rv7 .lb8-pc .lb8-ph { z-index: 3; }
+html.rv7 .lb8-pc::before { content: ''; position: absolute; z-index: 1; pointer-events: none; left: -12%; right: -12%; top: -78px; height: 250px; transform-origin: 50% 0;
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); background: linear-gradient(180deg, rgba(190, 205, 255, 0) 0, rgba(190, 205, 255, .30) 38%, rgba(190, 205, 255, .06) 100%); animation: lb9beam 6s ease-in-out infinite; }
+html.rv7 .lb8-pc.p1::before { top: -112px; height: 330px; left: -26%; right: -26%; background: linear-gradient(180deg, rgba(255, 232, 130, 0) 0, rgba(255, 228, 120, .9) 42%, rgba(255, 210, 110, .16) 100%); animation-duration: 5s; }
+html.rv7 .lb8-pc.p2::before { background: linear-gradient(180deg, rgba(190, 205, 255, 0) 0, rgba(190, 205, 255, .34) 38%, rgba(190, 205, 255, .07) 100%); animation-delay: -1.7s; }
+html.rv7 .lb8-pc.p3::before { background: linear-gradient(180deg, rgba(255, 160, 205, 0) 0, rgba(255, 160, 205, .32) 38%, rgba(255, 160, 205, .07) 100%); animation-delay: -3.4s; }
+/* light pooling on the photo and the top of the step */
+html.rv7 .lb8-pc::after { content: ''; position: absolute; z-index: 1; pointer-events: none; left: 50%; top: 8px; width: 150%; height: 130px; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(190, 205, 255, .30), rgba(190, 205, 255, 0)); }
+html.rv7 .lb8-pc.p1::after { top: 14px; width: 170%; height: 190px; background: radial-gradient(closest-side, rgba(255, 214, 110, .50), rgba(255, 214, 110, 0)); }
+html.rv7 .lb8-pc.p3::after { background: radial-gradient(closest-side, rgba(255, 160, 205, .28), rgba(255, 160, 205, 0)); }
+@keyframes lb9beam { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html.rv7 .lb8-pc::before, html.rv7 .hr7-dot { animation: none; } }
+
+/* ───────── 3. "More": a visible blue outline so it reads as a button ───────── */
+.bm9-h { min-height: 38px; margin: 3px 0; padding: 0 12px 0 16px; border-radius: 999px; border: 1.5px solid #6d6cff; background: rgba(109, 108, 255, .16); color: #fff; gap: 6px; }
+.bm9-h:focus-visible { outline: 2px solid #ff9fd0; outline-offset: 2px; }
+.bm9.open .bm9-h { background: rgba(109, 108, 255, .3); }
+
+/* ───────── 4. Me: the levitating, glowing Kring rings orb → leaderboard ───────── */
+.m7-win { position: relative; align-self: stretch; }
+.lv9-orb { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -6px; bottom: -14px; width: 84px; height: 84px; z-index: 3; -webkit-tap-highlight-color: transparent; perspective: 300px; }
+.lv9-halo { position: absolute; left: 50%; top: 40%; width: 110px; height: 110px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(236, 70, 182, .75), rgba(109, 108, 255, .38) 55%, rgba(109, 108, 255, 0)); animation: lv9glow 3.2s ease-in-out infinite; }
+.lv9-fl { position: absolute; left: 50%; top: 14px; width: 62px; height: 42px; margin-left: -31px; animation: lv9bob 3.2s ease-in-out infinite; transform-style: preserve-3d; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
+.lv9-fl svg { width: 62px; height: 42px; display: block; }
+.lv9-sh { position: absolute; left: 50%; bottom: 8px; width: 40px; height: 8px; margin-left: -20px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .6), rgba(0, 0, 0, 0) 70%); animation: lv9sh 3.2s ease-in-out infinite; }
+.lv9-orb:active .lv9-fl { transform: scale(.92); }
+.lv9-orb:focus-visible { outline: 2px solid #ff9fd0; border-radius: 50%; }
+@keyframes lv9bob { 0%, 100% { transform: translateY(0) rotateY(-9deg); } 50% { transform: translateY(-7px) rotateY(9deg); } }
+@keyframes lv9sh { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.7); opacity: .5; } }
+@keyframes lv9glow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lv9-fl, .lv9-sh, .lv9-halo { animation: none; } }
+
+/* ───────── 5. Ask BKK page variants (flag ASK_LAYOUT; 0 = off). Same data and vote as the full This or That hero, in less room ───────── */
+/* V1 · slim strip: today's pair in one 88 px row, swipe sideways for the second panel */
+.v8-app-root .totc { position: relative; margin: 4px 12px 10px; border-radius: 22px; background: rgba(10, 11, 26, .72); overflow: hidden; color: #fff; font-family: var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.v8-app-root .totc-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.v8-app-root .totc-track::-webkit-scrollbar { display: none; }
+.v8-app-root .totc-p { flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; gap: 10px; padding: 8px; min-height: 92px; }
+.v8-app-root .totc-p2 { display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 16px; font-size: 14px; color: rgba(255, 255, 255, .85); }
+.v8-app-root .totc-p2 > * { max-width: 100%; }
+.v8-app-root .totc-th { all: unset; box-sizing: border-box; cursor: pointer; position: relative; width: 76px; height: 76px; border-radius: 16px; background: #1a1b2c center / cover no-repeat; overflow: hidden; display: flex; align-items: flex-end; -webkit-tap-highlight-color: transparent; }
+.v8-app-root .totc-th::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(8, 9, 22, 0) 40%, rgba(8, 9, 22, .85)); }
+.v8-app-root .totc-th.other { opacity: .5; }
+.v8-app-root .totc-th.mine { box-shadow: inset 0 0 0 3px #ec46b6; }
+.v8-app-root .totc-nm { position: relative; width: 100%; padding: 0 5px 5px; font: 800 11.5px/1.15 var(--rv-f, system-ui); text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); overflow-wrap: anywhere; }
+.v8-app-root .totc-ok { position: absolute; top: 4px; right: 5px; font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.v8-app-root .totc-mid { order: 0; grid-column: 2; grid-row: 1; text-align: center; min-width: 0; }
+.v8-app-root .totc-th[data-side="a"] { grid-column: 1; grid-row: 1; }
+.v8-app-root .totc-th[data-side="b"] { grid-column: 3; grid-row: 1; }
+.v8-app-root .totc-cap { display: inline-flex; align-items: center; gap: 5px; font: 800 10.5px var(--rv-f, system-ui); letter-spacing: .12em; text-transform: uppercase; color: #ff8cc8; }
+.v8-app-root .totc-mid b { display: block; margin-top: 3px; font: 800 14.5px/1.25 var(--rv-f, system-ui); text-wrap: balance; }
+.v8-app-root .totc-dots { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 4px; pointer-events: none; }
+.v8-app-root .totc-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .3); }
+.v8-app-root .totc-dots i.on { background: #ff8cc8; }
+
+/* V2 · compact card after the first question: the plain card, pink caption, no gold */
+.v8-app-root .totk .tot { margin: 6px 12px 12px; padding: 12px 12px 10px; border-radius: 22px; background: rgba(10, 11, 26, .72); }
+.v8-app-root .totk .tot-cap { color: #ff8cc8; }
+.v8-app-root .totk .tot-q { margin: 4px 0 8px; font-size: 16px; line-height: 1.25; }
+.v8-app-root .totk .tot-side { min-height: 104px; }
+
+/* V3 · sub-tabs inside the page */
+.v8-app-root .ask9-sub { display: flex; gap: 4px; margin: 4px 16px 10px; padding: 4px; border-radius: 999px; background: rgba(10, 11, 26, .72); }
+.v8-app-root .ask9-sub button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; height: 38px; display: grid; place-items: center; border-radius: 999px; font: 700 14.5px var(--rv-f, system-ui); color: rgba(255, 255, 255, .72); -webkit-tap-highlight-color: transparent; }
+.v8-app-root .ask9-sub button.on { color: #fff; background: linear-gradient(135deg, #6d6cff, #ec46b6); }
+
+/* V4 · floating vote chip, opens the vote as a sheet */
+.v8-app-root .ask9-chipw { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 108px); display: flex; justify-content: center; pointer-events: none; z-index: 30; }
+.v8-app-root .totchip { all: unset; box-sizing: border-box; cursor: pointer; pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px 0 8px; border-radius: 999px; background: rgba(10, 11, 26, .94); color: #fff; box-shadow: 0 8px 22px rgba(0, 0, 0, .5); -webkit-tap-highlight-color: transparent; }
+.v8-app-root .totchip-ph { position: relative; width: 52px; height: 36px; flex: none; }
+.v8-app-root .totchip-ph i { position: absolute; top: 0; width: 36px; height: 36px; border-radius: 50%; background: #1a1b2c center / cover no-repeat; box-shadow: 0 0 0 2px rgba(10, 11, 26, .94); }
+.v8-app-root .totchip-ph i:first-child { left: 0; } .v8-app-root .totchip-ph i:last-child { left: 16px; }
+.v8-app-root .totchip-t { display: flex; flex-direction: column; line-height: 1.2; }
+.v8-app-root .totchip-t small { font: 800 10px var(--rv-f, system-ui); letter-spacing: .12em; text-transform: uppercase; color: #ff8cc8; }
+.v8-app-root .totchip-t b { font: 800 14px var(--rv-f, system-ui); }
+.v8-app-root .totchip.done .totchip-t b { color: rgba(255, 255, 255, .8); }

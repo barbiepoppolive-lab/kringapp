@@ -22,6 +22,7 @@ import type { V5Profile } from './v5Live';
 import type { KxCardExtras, KxRanking } from './v5Kx';
 import type { ChipTasks } from './V5Me';
 import { MyPrizesBtn } from './V5Ret10';
+import { Kr7Rings } from './Kr7Rings';
 
 type Tx = (en: string) => string;
 const T = {
@@ -172,6 +173,10 @@ export function MeV2(p: MeV2Props) {
                 {rv7Tx(p.lang)('myPrizes')}{(p.kx?.prizes ?? 0) > 0 ? <i className="dot" /> : null}
               </button>
             ) : null}
+            {/* 9 Dec (founder): the glowing levitating Kring-rings orb is back on Me: one tap to the leaderboard. It sits beside "My prizes" (scrolls with the page, never over a button) */}
+            <button type="button" className="lv9-orb" id="meOrb" aria-label={rv7Tx(p.lang)('rankingH')} onClick={p.onRanking}>
+              <i className="lv9-halo" aria-hidden="true" /><span className="lv9-fl" aria-hidden="true"><Kr7Rings /></span><i className="lv9-sh" aria-hidden="true" />
+            </button>
           </div>
         </header>
         <div className="m7-acts">
