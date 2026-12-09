@@ -4,6 +4,8 @@
  */
 import { useEffect, useState } from 'react';
 import { rv7Tx } from './rv7Strings';
+import { b9 } from './bal9Strings';
+import { Tip } from './V9Info';
 import { visitorHeartsMe } from './soiApi';
 
 export const SHARE_REEL_EVENT = 'kr8:sharereel';
@@ -15,7 +17,7 @@ export function V7VisitorHearts(props: { lang: string; uid: string | null }) {
   return (
     <div className="vh7" id="meVisitorHearts">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" /></svg>
-      <span>{n === 1 ? t('vhMe1') : t('vhMe', n)}</span>
+      <span>{n === 1 ? b9(props.lang)('heart1') : b9(props.lang)('hearts', n)}<Tip lang={props.lang} text={n === 1 ? t('vhMe1') : t('vhMe', n)} /></span>
       <button type="button" className="vh7-go" onClick={() => { try { window.dispatchEvent(new Event(SHARE_REEL_EVENT)); } catch { /* old browser */ } }}>{t('vhShare')}</button>
     </div>
   );

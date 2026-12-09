@@ -3,6 +3,8 @@
  * the Coming soon teaser (variant B) and the profile "Brought X friends" card. Every number comes from the server
  * (kr8_rules_v3_me / kr8_conn_profile / kr8_last_week_winners, m261). One language at a time: Thai mode = Thai, every other mode = English.
  */
+import { b9 } from './bal9Strings';
+import { Tip } from './V9Info';
 import { useRv7 } from './revamp7';
 import React, { useEffect, useState } from 'react';
 import './conn.css';
@@ -458,7 +460,7 @@ export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: n
           <div className="kx-ladder" id="kxLadder">
             {wk.map((amt, i) => <span key={i} className={props.myRank === i + 1 ? 'me' : ''} data-rank={i + 1} data-amount={amt}><i>#{i + 1}</i><b>{baht(amt)}</b></span>)}
           </div>
-          <p className="kx-ladder-note" id="kxLadderNote">{T.weeklyNote(props.floor)}</p>
+          <p className="kx-ladder-note" id="kxLadderNote">{rv7 ? <>{b9(props.lang)('needs', props.floor)}<Tip lang={props.lang} text={T.weeklyNote(props.floor)} /></> : T.weeklyNote(props.floor)}</p>
         </>
       ) : (
         <>
@@ -470,7 +472,7 @@ export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: n
       )}
       <div className={`cn-w50${w50.mine ? ' got' : ''}`} id="cnW50" data-left={w50.left}>
         <i aria-hidden="true">⚡</i>
-        <span><b>{T.w50Card(w50.amount)}</b><small>{w50.mine ? T.w50Got : w50.new === false ? T.riseOld : T.w50Sub(w50.slots, w50.target, w50.left)}</small></span>
+        <span><b>{T.w50Card(w50.amount)}</b><small>{w50.mine ? T.w50Got : w50.new === false ? T.riseOld : rv7 ? <>{b9(props.lang)('left', w50.left, w50.slots)}<Tip lang={props.lang} text={T.w50Sub(w50.slots, w50.target, w50.left)} /></> : T.w50Sub(w50.slots, w50.target, w50.left)}</small></span>
       </div>
     </div>
   );
@@ -579,12 +581,13 @@ export function LastWeekSheet(props: { lang: string; onClose: () => void }) {
 // ───── Coming soon teaser, variant B (founder pick 29 Nov): two half-width photo cards, in-app only, no dates, no amounts ─────
 export function ComingSoon(props: { lang: string }) {
   const T = connTx(props.lang);
+  const rv7 = useRv7();
   return (
     <div className="cs-b" id="kxComingSoon">
       <div className="cs-h">{T.soon}</div>
       <div className="cs-grid">
-        <div className="cs-card"><div className="cs-ph cs-cafe" /><i className="cs-stk" aria-hidden="true" /><div className="cs-cap"><b>{T.cafeT}</b><small>{T.cafeS}</small></div></div>
-        <div className="cs-card"><div className="cs-ph cs-roof" /><div className="cs-cap"><b>{T.nightT}</b><small>{T.nightS}</small></div></div>
+        <div className="cs-card"><div className="cs-ph cs-cafe" /><i className="cs-stk" aria-hidden="true" /><div className="cs-cap"><b>{T.cafeT}</b>{rv7 ? <Tip lang={props.lang} text={T.cafeS} /> : <small>{T.cafeS}</small>}</div></div>
+        <div className="cs-card"><div className="cs-ph cs-roof" /><div className="cs-cap"><b>{T.nightT}</b>{rv7 ? <Tip lang={props.lang} text={T.nightS} /> : <small>{T.nightS}</small>}</div></div>
       </div>
     </div>
   );

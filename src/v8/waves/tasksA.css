@@ -94,3 +94,5 @@
 .v8-app-root .ta-gh { min-height: 48px; }
 .v8-app-root .ta-reset { margin-top: 6px; }
 .v8-app-root .ta-ringbox .ta-mid small { font-size: .5625rem; margin-top: 0; max-width: 64px; line-height: 1.15; }
+/* 9 Dec v2: helper lines removed, so "More ways to earn" fits on one screen */
+.v8-app-root .ta-top .ta-row, .v8-app-root .ta-set .ta-row { min-height: 48px; }

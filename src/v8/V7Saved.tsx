@@ -4,6 +4,8 @@
  * the payout is a 'saved' prize in My prizes (TrueMoney), at the same time as the weekly board prizes. No Cash out button. Hidden when kr8_saved_balance is missing (before m314) or off.
  */
 import { useEffect, useState } from 'react';
+import { b9 } from './bal9Strings';
+import { Tip } from './V9Info';
 import { rv7Tx } from './rv7Strings';
 import { payoutSplit } from './revamp7';
 import * as A from './soiApi';
@@ -25,11 +27,8 @@ export function V7Saved(props: { lang: string; onCashed: () => void; toast?: (m:
     <div className="sv7" id="kxSaved" data-balance={b.balance_thb} data-next={next.pay}>
       <small>{t('savedTitle')}</small>
       <div className="amt">{baht(b.balance_thb)}</div>
-      <p id="kxSavedAuto">{t('svAuto', baht(b.balance_thb), baht(min), baht(step))}</p>
+      <p id="kxSavedAuto">{b9(props.lang)('paid')}<Tip lang={props.lang} text={[t('svAuto', baht(b.balance_thb), baht(min), baht(step)), ...hist.filter((h) => h.kind === 'race' && h.thb > 0).map((h) => b9(props.lang)('raceRow', h.rank ?? '', Math.round(h.thb)))].join(' · ')} /></p>
       {next.pay ? null : <div className="sv7-bar" aria-hidden="true"><b style={{ width: `${pct}%` }} /></div>}
-      {hist.length ? (
-        <div className="sv7-hist">{hist.map((h, i) => <div key={i}><span>{h.kind === 'race' ? t('raceWin', h.rank ?? '') : h.kind === 'refund' ? t('refunded') : h.kind === 'adjust' ? t('adjusted') : t('cashed')}</span><b>{h.thb > 0 ? t('wonRow', Math.round(h.thb).toLocaleString('en-US')) : `−${baht(Math.abs(h.thb))}`}</b></div>)}</div>
-      ) : null}
     </div>
   );
 }

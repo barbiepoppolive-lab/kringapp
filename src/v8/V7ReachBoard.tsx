@@ -121,7 +121,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
           {props.hero}
           {podium}
           {props.afterPodium}
-          {isDay && rows.length ? <p className="lb8-ptscap" id="bv7PtsCap">{bf('ptsCap')}</p> : null}
+          {isDay && rows.length ? <p className="lb8-ptscap" id="bv7PtsCap" hidden>{bf('ptsCap')}</p> : null}
           {fewRows ? <>{howLast ? <div className="rb7-empty" id="bv7EmptyBoard">{howLast}</div> : null}</> : (
             <>
               <div className={`lb8-list${rows.some((x) => x.rank > 3 && x.thb > 0) ? '' : ' nochip'}`}>
