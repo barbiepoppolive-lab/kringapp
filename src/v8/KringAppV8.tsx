@@ -303,7 +303,7 @@ import './lbfix9.css';
 /** 9 Dec Ask BKK page layout flag: 0 = today's page, 1 = slim This or That strip on top, 2 = Ask first + compact card after the first question,
  *  3 = "Ask | This or That" sub-tabs, 4 = floating vote chip + sheet. Build-time VITE_ASK_LAYOUT, or ?askv=N in the address bar for review. */
 const ASK_LAYOUT: 0 | 1 | 2 | 3 | 4 = (() => {
-  let n = Number(import.meta.env.VITE_ASK_LAYOUT || 0);
+  let n = Number(import.meta.env.VITE_ASK_LAYOUT || 3);
   try { const m = /[?&]askv=([0-4])\b/.exec(location.search); if (m) n = Number(m[1]); } catch { /* no location */ }
   return (n >= 1 && n <= 4 ? n : 0) as 0 | 1 | 2 | 3 | 4;
 })();   // 9 Dec lbfix: ranking timer pill, podium spotlight, More outline, Me orb
