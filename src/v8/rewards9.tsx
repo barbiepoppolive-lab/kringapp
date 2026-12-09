@@ -1,6 +1,6 @@
 /**
  * 9 Dec polish (founder: the Rewards body under the hero "is shit"): three tidy variants of the part under the purple hero card.
- * ?rwv=1 podium + chips in the hero · ?rwv=2 one prize ladder · ?rwv=3 Bangkok photo cards. No ?rwv = the current page, unchanged.
+ * ?rwv=1 podium + chips in the hero · ?rwv=2 one prize ladder · ?rwv=3 Bangkok photo cards. No ?rwv = V1 (default since 9 Dec); ?rwv=0 = the old page.
  * Same data, same words and amounts as the current page (no prize amount or rule text is new); the hero, the claim flow and My prizes rows are the same code.
  * Black, blue, pink; gold only for ranks #1-3. No glow.
  */
@@ -20,7 +20,7 @@ export function rwvOf(): Rwv {
   if (RWV !== null) return RWV;
   let v: string | null = null;
   try { v = new URLSearchParams(location.search).get('rwv') || sessionStorage.getItem('kr9_rwv'); } catch { /* private mode */ }
-  RWV = v === '1' ? 1 : v === '2' ? 2 : v === '3' ? 3 : 0;
+  RWV = v === '0' ? 0 : v === '2' ? 2 : v === '3' ? 3 : 1;   // 9 Dec: V1 (podium + chips) is the default; ?rwv=0 is the old page
   try { if (RWV) sessionStorage.setItem('kr9_rwv', String(RWV)); } catch { /* private mode */ }
   return RWV;
 }

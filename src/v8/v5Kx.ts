@@ -60,6 +60,8 @@ export interface KxRewards { week: number; rank: number | null; lifetime: number
   prizes: KxPrize[]; claims: KxClaim[];
   /** 0066 (absent before the migration) */
   line_linked?: boolean; claim_needs_line?: boolean; claim_face_check?: boolean }
+/** 9 Dec: level data from the Rings ledger (read-only, own data) */
+export const kxMyLevel = () => rpc<{ lifetime: number; level: number; banned: boolean }>('kr8_my_level');
 export const kxMyRewards = () => rpc<KxRewards>('kr8_my_rewards');
 export const kxRules = () => rpc<Record<string, number>>('kr8_rings_rules');
 export interface KxWeekResult { week: string; rank: number; rings: number; reel: string | null; prize: { id: string; amount: number; status: 'won' | 'claimed' } | null; line_need: number | null; line_prize: number }

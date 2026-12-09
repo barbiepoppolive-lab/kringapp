@@ -20,7 +20,7 @@ import { PHOTO_VIEW } from './V5Ret10';
 import './meV2.css';
 import { Levels9 } from './Levels9';
 import type { V5Profile } from './v5Live';
-import type { KxCardExtras, KxRanking } from './v5Kx';
+import { kxMyLevel, type KxCardExtras, type KxRanking } from './v5Kx';
 import type { ChipTasks } from './V5Me';
 import { MyPrizesBtn } from './V5Ret10';
 import { Kr7Rings } from './Kr7Rings';
@@ -72,6 +72,17 @@ const Ic = {
   chev: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>,
   check: <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="11" fill="#737BFF" /><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
+
+/** 9 Dec: the level counts only Rings earned (ledger), read from kr8_my_level(); if the call fails the phone's own count is used */
+function LevelsSrv(props: { lang: string; fallback: number | null; gender?: string | null }) {
+  const [srv, setSrv] = useState<number | null | undefined>(undefined);
+  useEffect(() => {
+    let off = false;
+    kxMyLevel().then((r) => { if (!off) setSrv(r && typeof r.lifetime === 'number' ? r.lifetime : null); }).catch(() => { if (!off) setSrv(null); });
+    return () => { off = true; };
+  }, []);
+  return <Levels9 lang={props.lang} lifetime={srv === undefined ? null : srv ?? props.fallback} gender={props.gender as never} />;
+}
 
 export interface MeV2Props {
   lang: string; L: Tx; p: V5Profile; kx: KxCardExtras | null | undefined; week: KxRanking | null | undefined;
@@ -164,7 +175,7 @@ export function MeV2(p: MeV2Props) {
         </div>
         <header className="m7-id">
           <span className="m7-ring">{p.p.photo ? <img src={p.p.photo} alt="" /> : <span className="m7-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}</span>
-          <Levels9 lang={p.lang} lifetime={p.lifetime ?? (p.kx ? p.kx.lifetime ?? 0 : null)} gender={(p.p as { gender?: string | null }).gender} />
+          <LevelsSrv lang={p.lang} fallback={p.lifetime ?? (p.kx ? p.kx.lifetime ?? 0 : null)} gender={(p.p as { gender?: string | null }).gender} />
           <h1>{p.p.first_name}{p.p.verified ? <span className="m7-v" title={t.verified}>{Ic.check}</span> : null}</h1>
           <p className="m7-sub">{sub}</p>
           <div className="m7-rkw"><button type="button" className="m7-rank" id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)} onClick={goBoard}>{rankHead ? <b className="m7-rk1">{rankHead}</b> : sk}</button>{rankGoal ? <Tip lang={p.lang} text={rankGoal} /> : null}</div>
