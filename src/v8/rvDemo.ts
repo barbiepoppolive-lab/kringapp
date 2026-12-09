@@ -81,7 +81,7 @@ export function rvDemoInstall(): void {
   W.kr8_task_vote = (a) => { vote.pick = a.p_pick; vote.pct = { a: 62, b: 38, n: 41 }; return tasks(); };
   M.kr8_task_vote_who = () => [{ first_name: 'Nut', photo: (import.meta.env.BASE_URL || '/') + 'demo/nut.jpg', pick: 'a', n: 25 }, { first_name: 'Jasmines', photo: (import.meta.env.BASE_URL || '/') + 'demo/jas.jpg', pick: 'a', n: 25 }];
   M.kr8_vote_twins = () => (vote.pick ? { ok: true, voted: true, can_chat: true, day, pick: vote.pick, choice_en: vote.pick === 'a' ? 'Rooftop bar' : 'Night market', choice_th: vote.pick === 'a' ? 'รูฟท็อปบาร์' : 'ตลาดนัดกลางคืน', total: 25,
-    twins: [{ k: 'tw1', gender: 'female', area: 'Ari', who: 'local', interests: ['coffee'], online: true, chat: true, thumb: null }, { k: 'tw2', gender: 'male', area: 'Silom', who: 'local', interests: ['music'], online: false, chat: true, thumb: null }, { k: 'tw3', gender: 'female', area: 'Thonglor', who: 'traveller', interests: ['food'], online: true, chat: true, thumb: null }] } : { ok: true, voted: false });
+    twins: [{ k: 'tw1', gender: 'female', area: 'Ari', who: 'local', interests: ['coffee'], online: true, chat: false, thumb: null }, { k: 'tw2', gender: 'male', area: 'Silom', who: 'local', interests: ['music'], online: false, chat: false, thumb: null }, { k: 'tw3', gender: 'female', area: 'Thonglor', who: 'traveller', interests: ['food'], online: true, chat: false, thumb: null }] } : { ok: true, voted: false });
   W.kr8_twin_hello = () => ({ thread: null });
   // 8 Dec (first-visit tour QA): an invite code that resolves (k00114 = Fah), a This or That reveal with faces, three faces for the cold landing
   { const B = (import.meta.env.BASE_URL || '/') + 'demo/';

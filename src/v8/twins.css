@@ -137,3 +137,9 @@
 /* 8 Dec audit: no twin yet = one useful next step, never a dead end (blue/pink only, no border) */
 .tw-none .tw-nextb { all: unset; box-sizing: border-box; display: block; margin: 0 12px 14px; padding: 11px 16px; border-radius: 999px; text-align: center; cursor: pointer;
   background: linear-gradient(135deg, #5B6CFF, #FF4FA3); color: #fff; font: 700 .875rem/1.2 var(--rv-f, system-ui); }
+
+/* 9 Dec: Kaew and Mango as vote twins: the hi counter on the card button, the parrot reveal's last line */
+.tw-hi.off { background: rgba(255, 255, 255, .12); color: #cfcbe0; cursor: default; }
+.tw-hi.cnt { font-size: 13px; padding: 0 6px; white-space: nowrap; }
+.pr-hi { margin: 10px 0 0; font: 700 15px/1.4 var(--rv-f, system-ui); color: var(--tw-gd); }
+.t2-btn.off { opacity: .55; cursor: default; }
