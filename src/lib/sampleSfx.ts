@@ -22,10 +22,12 @@ export function loadSample(c: BaseAudioContext, name: SampleName): void {
 export function prefetchSamples(c: BaseAudioContext): void { NAMES.forEach((n) => loadSample(c, n)) }
 /** Play a decoded sample. Returns false when it is not ready, so the caller plays its synthesised fallback. */
 export function playSample(c: AudioContext, name: SampleName, o: { rate?: number; gain?: number } = {}): boolean {
-  const b = store(c).get(name)
-  if (!b) { loadSample(c, name); return false }
-  const s = c.createBufferSource(); s.buffer = b
-  s.playbackRate.value = Math.min(1.3, Math.max(0.8, o.rate ?? 1))
-  const g = c.createGain(); g.gain.value = Math.min(1, Math.max(0, o.gain ?? 1))
-  s.connect(g); g.connect(c.destination); s.start(); return true
+  try {
+    const b = store(c).get(name)
+    if (!b) { loadSample(c, name); return false }
+    const s = c.createBufferSource(); s.buffer = b
+    s.playbackRate.value = Math.min(1.3, Math.max(0.8, o.rate ?? 1))
+    const g = c.createGain(); g.gain.value = Math.min(1, Math.max(0, o.gain ?? 1))
+    s.connect(g); g.connect(c.destination); s.start(); return true
+  } catch { return false } // never throw into the UI (iOS); caller falls back to synth
 }
