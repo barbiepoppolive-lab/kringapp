@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { v8sfx } from './v8sfx';
 import { createPortal } from 'react-dom';
 import './levels9.css';
 import { LEVEL_FROM, TIER_FIRST_LEVEL, levelProgress, levelUpDue, lvRememberMax, lvSeenMax, tierName, tierOf, type LvGender, type Tier } from './levels9';
@@ -68,7 +69,7 @@ export function Levels9(props: { lang: string; lifetime: number | null | undefin
     done.current = true;
         const due = levelUpDue(p.lv);
     lvRememberMax(p.lv);
-    if (due) { setSpark(true); window.setTimeout(() => setSpark(false), 3200); window.setTimeout(() => setTierUp(p.lv), 700); }
+    if (due) { setSpark(true); window.setTimeout(() => setSpark(false), 3200); window.setTimeout(() => { setTierUp(p.lv); v8sfx('chime'); }, 700); }
   }, [known]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!known) return null;
   const name = (tr: Tier) => tierName(props.lang, tr, props.gender);

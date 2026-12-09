@@ -2,8 +2,8 @@
  * Every file in /public/sfx is trimmed, faded and calibrated to about -20 LUFS (K-weighted over its own length), peak <= -1.4 dBFS,
  * taps <= 200 ms, confirms <= 800 ms. Callers keep their old WebAudio synthesis as the fallback (file not loaded yet / offline / decode error).
  * Mute rules live in the callers (sfxEnabled() in sfx.ts, S.sound in v6/core/sound.ts); nothing here plays on its own. */
-export type SampleName = 'tap' | 'fold' | 'confirm' | 'chime' | 'clink' | 'send' | 'warning' | 'error' | 'success' | 'combo' | 'jackpot'
-const NAMES: SampleName[] = ['tap', 'fold', 'confirm', 'chime', 'clink', 'send', 'warning', 'error', 'success', 'combo', 'jackpot']
+export type SampleName = 'tap' | 'fold' | 'confirm' | 'chime' | 'clink' | 'send' | 'warning' | 'error' | 'success' | 'combo' | 'jackpot' | 'chirp'
+const NAMES: SampleName[] = ['tap', 'fold', 'confirm', 'chime', 'clink', 'send', 'warning', 'error', 'success', 'combo', 'jackpot', 'chirp']
 const cache = new WeakMap<BaseAudioContext, Map<SampleName, AudioBuffer>>()
 const pending = new WeakMap<BaseAudioContext, Set<SampleName>>()
 const base = (): string => ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/')
@@ -18,6 +18,7 @@ export function loadSample(c: BaseAudioContext, name: SampleName): void {
   fetch(`${base()}sfx/${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('sfx')))).then((ab) => new Promise<AudioBuffer>((ok, bad) => c.decodeAudioData(ab, ok, bad)))
     .then((b) => { have.set(name, b) }).catch(() => { p?.delete(name) })
 }
+export function hasSample(c: BaseAudioContext, name: SampleName): boolean { return store(c).has(name) }
 /** Warm all samples after the first user gesture (about 55 KB in total). */
 export function prefetchSamples(c: BaseAudioContext): void { NAMES.forEach((n) => loadSample(c, n)) }
 /** Play a decoded sample. Returns false when it is not ready, so the caller plays its synthesised fallback. */

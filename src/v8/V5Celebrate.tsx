@@ -6,6 +6,7 @@
  * One language at a time; sound synthesised in celebrateSound.ts; reduced-motion respected.
  */
 import { useEffect, useRef, useState } from 'react';
+import { v8sfx } from './v8sfx';
 import './celebrate.css';
 import { bell, boom, isMuted, setMuted, sparkle, swell, unlockAudio, whoosh } from './celebrateSound';
 
@@ -316,8 +317,8 @@ export function Celebrate(p: CelebProps) {
     // sounds are scheduled on the audio clock from this tap, so they land exactly with the rings
     const lock = reduced() ? 0.5 : 1.128;
     whoosh(0.08, lock - 0.12, 0.12);
-    clinkAt(lock); bell(lock + 0.22, 660, 0.32);
-    swell(lock + 1.25);
+    // 9 Dec: one calibrated, shorter sample (about -20 LUFS) replaces the bell + swell; the synth stays as the fallback if it is not loaded yet
+    if (!v8sfx('success', { delay: lock })) { clinkAt(lock); bell(lock + 0.22, 660, 0.32); swell(lock + 1.25); }
     story.current = p.makeStory ? p.makeStory().catch(() => null) : null;
   };
   const onLock = () => {

@@ -4,6 +4,7 @@
  * Read-only apart from A2 (kr8_daily_claim, engage9/claim.sql, off until approved). In demo builds ?e9=a2|c1|d1|e1|f1|g1 shows one with sample data.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { v8sfx } from './v8sfx';
 import './engage9.css';
 import { v5Client } from './v5Live';
 import { kxCheckin, type KxRanking } from './v5Kx';
@@ -242,7 +243,7 @@ export function ClaimSheet(p: { lang: string; claim: ClaimState; onClaim: () => 
   const go = async () => {
     if (st !== 'idle') return;
     setSt('busy');
-    try { const n = await p.onClaim(); setGot(n || total); setSt('done'); window.setTimeout(p.onClose, 1100); } catch { setSt('idle'); p.toast(tx.a2Err); }
+    try { const n = await p.onClaim(); v8sfx('confirm'); setGot(n || total); setSt('done'); window.setTimeout(p.onClose, 1100); } catch { setSt('idle'); p.toast(tx.a2Err); }
   };
   return (
     <div className="e9-ov" role="dialog" aria-modal="true" aria-labelledby="e9a2t" data-e9="A2" onClick={(e) => { if (e.target === e.currentTarget) p.onClose(); }}>

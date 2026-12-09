@@ -2,6 +2,7 @@
  *  button for the next task (tap = straight into it), then three groups (Quick · Share · Friends) collapsed by default.
  *  Finished tasks shrink to a small tick line. Same data as before (kr8_tasks_today); the server still decides every Ring. */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { v8sfx } from '../v8sfx';
 import { taskClaim, type TaskId, type TaskRow } from '../v5Tasks';
 import { Rings, VoteSheet, tasksRefresh, tasksSet, useTasks } from '../V5Tasks';
 import { openPhotoSheet } from '../V5Ret10';
@@ -134,7 +135,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const claim = async (id: TaskId) => {
     if (!data.verified) { props.onFace(); return; }
     setBusy(true); setNoPay(false);
-    try { const before = data.rings_today || 0; const nd = await taskClaim(id); tasksSet(nd); if ((nd.rings_today || 0) > before) setBurst((n) => n + 1); else setNoPay(true); } catch (e) { if ((e as { code?: string }).code === 'TASK_FACE') props.onFace(); } finally { setBusy(false); }
+    try { const before = data.rings_today || 0; const nd = await taskClaim(id); tasksSet(nd); if ((nd.rings_today || 0) > before) { setBurst((n) => n + 1); v8sfx('confirm'); } else setNoPay(true); } catch (e) { if ((e as { code?: string }).code === 'TASK_FACE') props.onFace(); } finally { setBusy(false); }
   };
   const go = (fn: () => void) => { props.onClose(); fn(); };
   const doStep = (k: StepKey) => {

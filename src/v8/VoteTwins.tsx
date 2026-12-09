@@ -9,6 +9,7 @@
  */
 import { rv7On } from './revamp7';
 import { useCallback, useEffect, useState } from 'react';
+import { v8sfx } from './v8sfx';
 import { createPortal } from 'react-dom';
 import { INTEREST } from './V5Me';
 import { kxSetGender } from './v5Kx';
@@ -287,6 +288,7 @@ export function TwinReveal(props: { lang: string; tw: TwinThread; myPhoto: strin
   const tx = twinTx(props.lang);
   const name = props.tw.name || '';
   const mine = props.tw.my_photo || props.myPhoto;
+  useEffect(() => { v8sfx('chirp'); }, []);   // 9 Dec: playful chirp when the twin is revealed
   return (
     <div className="tw-ov" role="dialog" aria-modal="true" aria-labelledby="twRevT" id="twinReveal">
       <div className="tw-rcard" lang={props.lang}>

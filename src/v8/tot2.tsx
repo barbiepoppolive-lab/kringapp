@@ -12,6 +12,7 @@
  *    → the main button becomes "Say hi to <name>". "Faces show after 5 messages" stays inside chat only. Never fake people:
  *    without m303 rows the sheet is the plain one.
  */
+import { v8sfx } from './v8sfx';
 import { Tip } from './V9Info';
 import { useEffect, useRef, useState } from 'react';
 import { KX_AREA_TH } from './v5Strings';
@@ -122,6 +123,7 @@ export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; on
 /** A soft two-strike glass clink (Web Audio, no file). Only ever called from a tap, so the browser allows the sound. */
 let clinkAc: AudioContext | null = null;
 export function totClink(): void {
+  if (v8sfx('clink', { gain: 0.9 })) return;   // 9 Dec: calibrated sample first; the synth below stays as the fallback
   try {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
@@ -151,6 +153,7 @@ const areaOf = (lang: string, a: string | null) => (!a ? '' : lang === 'th' ? KX
 export function TwinReveal(p: { lang: string; tw: TotTwin[]; open: boolean }) {
   const t = totTx(p.lang);
   const fi = Math.max(0, p.tw.findIndex((x) => x.face));
+  useEffect(() => { if (p.open) v8sfx('chirp'); }, [p.open]);   // 9 Dec: one playful chirp as the twin row opens (after a tap, muted = silent)
   // the face card sits in the middle of the row, so the one unblur is the focal point
   const mid = Math.floor((p.tw.length - 1) / 2);
   const order = p.tw.map((_, i) => i).filter((i) => i !== fi);
