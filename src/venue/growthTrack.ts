@@ -13,7 +13,7 @@ import { openSheet, xrow, xsec, type SheetWho } from './adminSheet';
 import { countryName, flag } from './growthLogic';
 import {
   ACT_NAME, HOSTS, RANGES, SERIES, STEP_SHORT, areaPath, biggestLeak, deltaWords, fmtN, funnelSteps, hasSeries, heatAlpha, inWindow, lastDays, leakSentence, linePath,
-  pct, pickIndex, retentionAvg, shortDay, sourceName, sourceRate, stepRate, val, yTop,
+  mergeSources, pct, pickIndex, retentionAvg, shortDay, sourceName, sourceRate, stepRate, val, yTop,
   type FunnelStep, type GrowthTrack, type Range, type SeriesKey, type TrackCohort, type TrackDay, type TrackSource,
 } from './growthTrackLogic';
 import './growthTrack.css';
@@ -213,7 +213,7 @@ function funnel(g: GrowthTrack): HTMLElement[] {
   });
   const leakEl = tap(el('button', { type: 'button', class: `gt-leak${leak ? '' : ' none'}`, id: 'gtLeak' }, el('i', { 'aria-hidden': 'true' }, '!'), el('span', {}, leakSentence(leak))),
     () => (leak ? stepSheet(g, leak.to, leak.from) : openSheet({ kind: 'gt', id: `${g.view}:leak`, title: 'Biggest leak', why: leakSentence(null) })));
-  return [sec('From visit to habit', `Each bar counts the people who also passed the bar above · ${periodWords(g)} · tap a bar for the people`, 'gtFunnelHd'), leakEl,
+  return [sec('From visit to habit', 'People who passed each step · tap a bar', 'gtFunnelHd'), leakEl,
     el('div', { class: 'gt-funnel', id: 'gtFunnel' }, ...kids)];
 }
 
@@ -377,17 +377,19 @@ function sourceSheet(g: GrowthTrack, s: TrackSource) {
       xrow('Passed the face check', undefined, { right: num(s.face) }), xrow('Voted, posted or said hello', undefined, { right: num(s.act) }),
       ...people(s.who.map((p) => who(p)), 'Joined'), ...ev] });
 }
-function sources(g: GrowthTrack): HTMLElement[] {
-  const list = g.sources.filter((s) => s.visitors || s.members);
+export function sources(g: GrowthTrack): HTMLElement[] {
+  const list = mergeSources(g.sources.filter((s) => s.visitors || s.members));
   const vMax = Math.max(1, ...list.map((s) => Math.max(s.visitors, s.members)));
-  const bar = (n: number, cls: string) => el('span', { class: `gt-pb ${cls}` }, el('i', { style: `width:${n ? Math.max(1.5, (n / vMax) * 100).toFixed(1) : 0}%` }), el('em', {}, fmtN(n)));
   const row = (s: TrackSource) => {
     const rate = sourceRate(s);
+    const vw = s.visitors ? Math.max(2, (s.visitors / vMax) * 100) : 0, mw = s.members ? Math.max(2, (s.members / vMax) * 100) : 0;
     return tap(el('div', { class: 'v2li gt-src', 'data-src': s.key, 'aria-label': `${sourceName(s)}: ${s.visitors} visits, ${s.members} joined${rate !== null ? `, ${rate}%` : ''}` },
-      el('div', { class: 'gt-srct' }, el('b', {}, sourceName(s)), el('span', { class: `gt-rate${rate !== null && rate >= 20 ? ' hi' : ''}` }, rate === null ? '—' : `${rate}% joined`)),
-      bar(s.visitors, 'v'), bar(s.members, 'm')), () => sourceSheet(g, s));
+      el('div', { class: 'gt-srct' }, el('b', {}, sourceName(s)), s.visitors > 0 && rate !== null ? el('span', { class: `gt-rate${rate >= 20 ? ' hi' : ''}` }, `${rate}% joined`) : null),
+      el('div', { class: 'gt-srcb' },
+        el('span', { class: 'gt-track' }, el('i', { class: 'v', style: `width:${vw.toFixed(1)}%` }), el('i', { class: 'm', style: `width:${mw.toFixed(1)}%` })),
+        el('span', { class: 'gt-srcn' }, el('em', { class: 'v' }, `${fmtN(s.visitors)} visit${s.visitors === 1 ? '' : 's'}`), ' · ', el('em', { class: 'm' }, `${fmtN(s.members)} joined`)))), () => sourceSheet(g, s));
   };
-  const legend = el('div', { class: 'gt-legend' }, el('span', {}, el('i', { class: 'gt-sw vbar' }), 'Visits'), el('span', {}, el('i', { class: 'gt-sw', style: `background:${COL.members}` }), 'Joined'));
+  const legend = el('div', { class: 'gt-legend' }, el('span', {}, el('i', { class: 'gt-sw vbar' }), 'Visits'), el('span', {}, el('i', { class: 'gt-sw jbar' }), 'Joined'));
   const first = list.slice(0, 6), rest = list.slice(6);
   const more = rest.length ? el('details', { class: 'gt-more', id: 'gtSrcMore' }, el('summary', {}, `${rest.length} more source${rest.length === 1 ? '' : 's'}`), ...rest.map(row)) : null;
   const cMax = g.countries.reduce((a, c) => a + c.n, 0);
@@ -397,20 +399,20 @@ function sources(g: GrowthTrack): HTMLElement[] {
     el('span', { class: 'gt-go', 'aria-hidden': 'true' }, '›')), () => openSheet({ kind: 'gt', id: `${g.view}:countries`, title: 'Visitor countries',
       why: `Where this period's ${fmtN(cMax)} real visitors opened Kring from. Members do not share a country, so joining is shown by source above.`,
       evidence: g.countries.map((c) => xrow(`${flag(c.c) || '🌐'} ${countryName(c.c)}`, `${pct(c.n, cMax)}% of visitors`, { right: num(c.n) })) }));
-  return [sec('Where people come from', `Visits and new members by the link they came with · ${periodWords(g)} · tap a source`, 'gtSrcHd'),
+  return [sec('Where people come from', 'Visits and joins by link · tap a source', 'gtSrcHd'),
     el('div', { class: 'gt-card gt-srcs', id: 'gtSources' }, legend, ...(first.length ? first.map(row) : [el('div', { class: 'gt-none' }, 'No visits or new members in this period yet.')]), more, countries)];
 }
 
 // ───────── 5 · retention heat grid ─────────
 function addDay(d: string, n: number): string { const t = new Date(`${d}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
-function retention(g: GrowthTrack): HTMLElement[] {
+export function retention(g: GrowthTrack): HTMLElement[] {
   const cs = g.cohorts;
   const d1 = retentionAvg(cs, 'd1'), d7 = retentionAvg(cs, 'd7');
   const cell = (n: number | null, size: number, open: boolean, label: string) => {
-    if (!size) return el('span', { class: 'gt-rc none', 'aria-label': `${label}: nobody joined` }, '·');
-    if (n === null) return el('span', { class: 'gt-rc wait', 'aria-label': `${label}: not yet` }, 'not yet');
+    if (!size) return el('span', { class: 'gt-rc none', 'aria-label': `${label}: nobody joined` }, '–');
+    if (n === null) return el('span', { class: 'gt-rc wait', 'aria-label': `${label}: not yet` }, '–');
     const p = pct(n, size); const a = heatAlpha(p);
-    return el('span', { class: `gt-rc${a > 0.5 ? ' hot' : ''}`, style: `--a:${a}`, 'aria-label': `${label}: ${p}%, ${n} of ${size}` }, el('b', {}, `${p}%`), el('small', {}, `${n}/${size}${open ? '…' : ''}`));
+    return el('span', { class: 'gt-rc hot', style: `--a:${a};--p:${p}`, 'aria-label': `${label}: ${p}%, ${n} of ${size}` }, el('b', {}, `${p}%`), el('small', {}, `${n}/${size}${open ? '…' : ''}`));
   };
   const back = (v: boolean | null) => (v === null ? 'not yet' : v ? 'came back' : 'no');
   const row = (c: TrackCohort) => tap(el('div', { class: `v2li gt-ret${c.size ? '' : ' zero'}`, 'data-day': c.day },
@@ -429,7 +431,7 @@ function retention(g: GrowthTrack): HTMLElement[] {
   const head = el('div', { class: 'gt-reth', 'aria-hidden': 'true' }, el('span', {}, 'Joined'), el('span', { class: 'r' }, 'People'), el('span', { class: 'c' }, 'Day 1'), el('span', { class: 'c' }, 'Day 7'));
   const scale = el('div', { class: 'gt-heatkey', 'aria-hidden': 'true' }, el('span', {}, '0%'), el('i', {}), el('span', {}, '100% came back'));
   const first = cs.slice(0, 7), rest = cs.slice(7);
-  return [sec('Do they come back?', 'Each sign-up day of the last 14 · day 1 = opened Kring the next day, day 7 = a week later · tap a day', 'gtRetHd'),
+  return [sec('Do they come back?', 'Came back the next day, and a week later', 'gtRetHd'),
     el('div', { class: 'gt-card', id: 'gtRetention' }, el('div', { class: 'gt-retsum', id: 'gtRetSum' }, big(d1, 'came back on day 1', 'gtRet1'), big(d7, 'came back on day 7', 'gtRet7')),
       head, ...first.map(row),
       rest.length ? el('details', { class: 'gt-more', id: 'gtRetMore' }, el('summary', {}, `${rest.length} earlier days`), ...rest.map(row)) : null, scale)];
@@ -445,7 +447,7 @@ const METRICS: Metric[] = [
   { key: 'rings', label: 'Rings earned' },
 ];
 function miniBars(g: GrowthTrack, ds: TrackDay[], k: keyof TrackDay, cap: HTMLElement, capDefault: string, wide = false): SVGSVGElement {
-  const W = wide ? 340 : 160, H = 46, n = ds.length, gap = 2, LBL = 10;
+  const W = wide ? 340 : 160, H = 54, n = ds.length, gap = 2, LBL = 15;
   const bw = (W - gap * (n - 1)) / n;
   const vals = ds.map((d) => val(d, k) ?? 0);
   const top = Math.max(1, ...vals);
@@ -455,8 +457,8 @@ function miniBars(g: GrowthTrack, ds: TrackDay[], k: keyof TrackDay, cap: HTMLEl
   s.removeAttribute('aria-hidden');
   const draw = (sel: number) => {
     s.innerHTML = vals.map((v, i) => {
-      const h = v ? Math.max(2, (v / top) * (H - LBL - 1)) : 1; const x = i * (bw + gap); const yy = H - h; const r = Math.min(2, bw / 2, h);
-      const cls = i === sel ? 'sel' : v ? (inWindow(ds[i].day, g) ? 'on' : 'off') : 'zero';
+      const h = v ? Math.max(2, (v / top) * (H - LBL - 1)) : 1; const x = i * (bw + gap); const yy = H - h; const r = Math.min(3, bw / 2, h);
+      const cls = i === sel ? 'sel' : ds[i].day === g.today ? 'today' : v ? 'on' : 'zero';
       return `<path d="M${x},${H}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + bw - r}Q${x + bw},${yy} ${x + bw},${yy + r}V${H}Z" class="${cls}"/>`;
     }).join('') + (sel >= 0 ? `<text x="${Math.min(W - 2, Math.max(2, sel * (bw + gap) + bw / 2))}" y="${Math.max(8, H - Math.max(2, (vals[sel] / top) * (H - LBL - 1)) - 3)}" text-anchor="${sel < 2 ? 'start' : sel > n - 3 ? 'end' : 'middle'}" class="gt-bv">${fmtN(vals[sel])}</text>` : '');
   };
@@ -474,7 +476,7 @@ function miniBars(g: GrowthTrack, ds: TrackDay[], k: keyof TrackDay, cap: HTMLEl
   s.addEventListener('click', (e) => e.stopPropagation());
   return s;
 }
-function activity(g: GrowthTrack): HTMLElement[] {
+export function activity(g: GrowthTrack): HTMLElement[] {
   const last14 = lastDays(g.daily, 14);
   const win = g.daily.filter((d) => inWindow(d.day, g));
   const sum = (k: keyof TrackDay) => win.reduce((a, d) => a + Number(d[k] || 0), 0);
@@ -490,7 +492,7 @@ function activity(g: GrowthTrack): HTMLElement[] {
     headBtn.onclick = open;
     return el('div', { class: 'gt-mini', 'data-k': String(m.key) }, headBtn, cap, miniBars(g, last14, m.key, cap, capDefault, wide));
   });
-  return [sec('Activity, per day', `Last 14 days · brighter bars = the period picked at the top · tap a bar for its number`, 'gtActHd'), el('div', { class: 'gt-minis', id: 'gtActivity' }, ...cards)];
+  return [sec('Activity, per day', 'Last 14 days · tap a bar for its number', 'gtActHd'), el('div', { class: 'gt-minis', id: 'gtActivity' }, ...cards)];
 }
 
 /** the whole tab body for one payload */

@@ -108,6 +108,25 @@ export function sourceName(s: Pick<TrackSource, 'key' | 'owner'>): string {
   return k;
 }
 /** members ÷ visitors as a whole %, or null when it cannot be read (no tracked visit, or more joined than visited) */
+/** one row per inviter: "invite:k0074", "invite:k74" and the link "host-74" are the same person, so their visits and joins are added up (founder 9 Dec) */
+export function sourceGroup(s: Pick<TrackSource, 'key' | 'owner'>): string {
+  const k = s.key;
+  const m = /^invite:k?0*(\d+)$/.exec(k) || /^ref:host-0*(\d+)$/i.exec(k);
+  if (m) return `inv:${s.owner ? s.owner.no : Number(m[1])}`;
+  return k;
+}
+export function mergeSources(list: TrackSource[]): TrackSource[] {
+  const by = new Map<string, TrackSource>();
+  for (const s of list) {
+    const g = sourceGroup(s), cur = by.get(g);
+    if (!cur) { by.set(g, { ...s, who: [...s.who] }); continue; }
+    cur.visitors += s.visitors; cur.members += s.members; cur.face += s.face; cur.act += s.act;
+    for (const w of s.who) if (!cur.who.some((x) => x.uid === w.uid)) cur.who.push(w);
+    if (!cur.owner && s.owner) cur.owner = s.owner;
+    if (!cur.key.startsWith('invite:') && s.key.startsWith('invite:')) cur.key = s.key;   // name the row by the invite, not the bare link
+  }
+  return [...by.values()].sort((a, b) => b.visitors - a.visitors || b.members - a.members);
+}
 export function sourceRate(s: Pick<TrackSource, 'visitors' | 'members'>): number | null {
   if (s.visitors <= 0 || s.members > s.visitors) return null;
   return pct(s.members, s.visitors);

@@ -628,13 +628,14 @@ async function openTools(h: string) {
     if (!document.getElementById('a3-newadmin')) {
       const pill = el('a', { id: 'a3-newadmin', class: 'a3-newadmin', href: '#home' }, 'New admin');
       pill.onclick = (e) => { e.preventDefault(); newAdminChosen = true; leaveTools(); };
-      document.body.append(pill);
+      const bar = el('div', { id: 'a3-topbar', class: 'a3-topbar' }, pill);   // 9 Dec: a slim top bar of its own, so the pill never sits on content
+      document.body.append(bar); document.body.classList.add('a3-hastop');
     }
   } catch (e) { toolsOn = false; app().replaceChildren(el('div', { class: 'scr a3-scr' }, head('All tools'), failBox(e, () => void openTools(h)))); }
 }
 function leaveTools() {
   toolsMod?.unmountTools(); toolsOn = false;
-  document.getElementById('a3-newadmin')?.remove();
+  document.getElementById('a3-topbar')?.remove(); document.body.classList.remove('a3-hastop');
   window.onhashchange = route;
   if (location.hash !== '#home') location.hash = '#home'; else route();
 }
