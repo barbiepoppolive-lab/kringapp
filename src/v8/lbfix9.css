@@ -1,0 +1,49 @@
+/* 9 Dec lbfix (founder feedback on the live app): Ranking timer pill, podium spotlight, "More" outline, Me orb. Loaded after balanced9.css.
+   Colours: black, blue, pink; gold only on #1-3. Animation is opacity/transform only and stops with "reduce motion". */
+
+/* ───────── 1. Ranking timer: one clean pill under the prize line ───────── */
+html.rv7 .hr7-t { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; }
+html.rv7 .hr7-sub { margin-left: 0; width: auto; }
+html.rv7 .hr7-left { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px 0 11px; margin: 0; border-radius: 999px; background: rgba(9, 10, 24, .72);
+  font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .78); text-shadow: none; }
+html.rv7 .hr7-left b { font-weight: 800; font-size: 14px; color: #fff; letter-spacing: .2px; font-variant-numeric: tabular-nums; }
+html.rv7 .hr7-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #ff5cae; box-shadow: 0 0 0 3px rgba(255, 92, 174, .22); animation: lb9dot 1.6s ease-in-out infinite; }
+@keyframes lb9dot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ───────── 2. Podium spotlight: soft beams from above, #1 gold and strongest, #2 / #3 softer ───────── */
+html.rv7 .lb8-pod { position: relative; isolation: isolate; margin-top: 14px; }
+html.rv7 .lb8-pc { position: relative; }
+html.rv7 .lb8-pc .lb8-step { z-index: 2; }
+html.rv7 .lb8-pc .lb8-ph { z-index: 3; }
+html.rv7 .lb8-pc::before { content: ''; position: absolute; z-index: 1; pointer-events: none; left: -12%; right: -12%; top: -78px; height: 250px; transform-origin: 50% 0;
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); background: linear-gradient(180deg, rgba(190, 205, 255, 0) 0, rgba(190, 205, 255, .30) 38%, rgba(190, 205, 255, .06) 100%); animation: lb9beam 6s ease-in-out infinite; }
+html.rv7 .lb8-pc.p1::before { top: -112px; height: 330px; left: -26%; right: -26%; background: linear-gradient(180deg, rgba(255, 232, 130, 0) 0, rgba(255, 228, 120, .9) 42%, rgba(255, 210, 110, .16) 100%); animation-duration: 5s; }
+html.rv7 .lb8-pc.p2::before { background: linear-gradient(180deg, rgba(190, 205, 255, 0) 0, rgba(190, 205, 255, .34) 38%, rgba(190, 205, 255, .07) 100%); animation-delay: -1.7s; }
+html.rv7 .lb8-pc.p3::before { background: linear-gradient(180deg, rgba(255, 160, 205, 0) 0, rgba(255, 160, 205, .32) 38%, rgba(255, 160, 205, .07) 100%); animation-delay: -3.4s; }
+/* light pooling on the photo and the top of the step */
+html.rv7 .lb8-pc::after { content: ''; position: absolute; z-index: 1; pointer-events: none; left: 50%; top: 8px; width: 150%; height: 130px; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(190, 205, 255, .30), rgba(190, 205, 255, 0)); }
+html.rv7 .lb8-pc.p1::after { top: 14px; width: 170%; height: 190px; background: radial-gradient(closest-side, rgba(255, 214, 110, .50), rgba(255, 214, 110, 0)); }
+html.rv7 .lb8-pc.p3::after { background: radial-gradient(closest-side, rgba(255, 160, 205, .28), rgba(255, 160, 205, 0)); }
+@keyframes lb9beam { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html.rv7 .lb8-pc::before, html.rv7 .hr7-dot { animation: none; } }
+
+/* ───────── 3. "More": a visible blue outline so it reads as a button ───────── */
+.bm9-h { min-height: 38px; margin: 3px 0; padding: 0 12px 0 16px; border-radius: 999px; border: 1.5px solid #6d6cff; background: rgba(109, 108, 255, .16); color: #fff; gap: 6px; }
+.bm9-h:focus-visible { outline: 2px solid #ff9fd0; outline-offset: 2px; }
+.bm9.open .bm9-h { background: rgba(109, 108, 255, .3); }
+
+/* ───────── 4. Me: the levitating, glowing Kring rings orb → leaderboard ───────── */
+.m7-win { position: relative; align-self: stretch; }
+.lv9-orb { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -6px; bottom: -14px; width: 84px; height: 84px; z-index: 3; -webkit-tap-highlight-color: transparent; perspective: 300px; }
+.lv9-halo { position: absolute; left: 50%; top: 40%; width: 110px; height: 110px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(236, 70, 182, .75), rgba(109, 108, 255, .38) 55%, rgba(109, 108, 255, 0)); animation: lv9glow 3.2s ease-in-out infinite; }
+.lv9-fl { position: absolute; left: 50%; top: 14px; width: 62px; height: 42px; margin-left: -31px; animation: lv9bob 3.2s ease-in-out infinite; transform-style: preserve-3d; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
+.lv9-fl svg { width: 62px; height: 42px; display: block; }
+.lv9-sh { position: absolute; left: 50%; bottom: 8px; width: 40px; height: 8px; margin-left: -20px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .6), rgba(0, 0, 0, 0) 70%); animation: lv9sh 3.2s ease-in-out infinite; }
+.lv9-orb:active .lv9-fl { transform: scale(.92); }
+.lv9-orb:focus-visible { outline: 2px solid #ff9fd0; border-radius: 50%; }
+@keyframes lv9bob { 0%, 100% { transform: translateY(0) rotateY(-9deg); } 50% { transform: translateY(-7px) rotateY(9deg); } }
+@keyframes lv9sh { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.7); opacity: .5; } }
+@keyframes lv9glow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lv9-fl, .lv9-sh, .lv9-halo { animation: none; } }
