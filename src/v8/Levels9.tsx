@@ -55,7 +55,7 @@ const Top = ({ children }: { children: ReactNode }) => (typeof document === 'und
 const Spark = ({ c }: { c: string }) => (<svg className={`lv9-sp ${c}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" /></svg>);
 
 /** The Me pill + the ladder sheet + the once-per-tier celebration. lifetime = null while Rings are still loading (nothing shows). */
-export function Levels9(props: { lang: string; lifetime: number | null | undefined; gender?: LvGender; demoTierUp?: boolean; /** 10 Dec Me tidy: bump to open the ladder from elsewhere (the Level stat) */ openSignal?: number }) {
+export function Levels9(props: { lang: string; lifetime: number | null | undefined; gender?: LvGender; demoTierUp?: boolean }) {
   const t = props.lang === 'th' ? S.th : S.en;
   const [floor] = useState(() => lvSeenMax());
   const known = props.lifetime !== null && props.lifetime !== undefined;
@@ -64,7 +64,6 @@ export function Levels9(props: { lang: string; lifetime: number | null | undefin
   const [spark, setSpark] = useState(false);
   const [tierUp, setTierUp] = useState<number | null>(null);
   const done = useRef(false);
-  useEffect(() => { if (props.openSignal) setOpen(true); }, [props.openSignal]);
   useEffect(() => {
     if (!known || done.current) return;
     done.current = true;

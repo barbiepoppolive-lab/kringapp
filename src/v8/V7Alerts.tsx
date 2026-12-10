@@ -95,19 +95,26 @@ const LineMark = () => (
 );
 
 /** the slim card (Me, Ranking) */
-export function AlertsCard(props: { lang: string; uid: string | null; where: 'me' | 'board'; toast?: (m: string) => void }) {
+export function AlertsCard(props: { lang: string; uid: string | null; where: 'me' | 'board'; toast?: (m: string) => void; /** 10 Dec Me tidy v2: a small bell button for the Me top bar (same one-tap turn-on) */ compact?: boolean; cls?: string }) {
   const a = useAlerts(props.uid);
   const [busy, setBusy] = useState(false);
   useEffect(() => { const f = () => a.done(); window.addEventListener('kr8:alerts-on', f); return () => window.removeEventListener('kr8:alerts-on', f); });
   if (!a.show || !a.route) return null;
   const t = rv7Tx(props.lang);
   const line = a.route !== 'push';
+  if (props.compact) {
+    return (
+      <button type="button" className={props.cls || 'm7-tic al7-bell'} id="meAlerts" data-route={a.route} disabled={busy} aria-label={props.where === 'me' ? b9(props.lang)('alH') : t('alH')}
+        onClick={async () => { setBusy(true); const ok = await turnOn(a.route as AlertRoute, props.where, props.toast || appToast, props.lang); setBusy(false); if (ok) a.done(); }}>
+        <Bell /><i className="al7-bdot" aria-hidden="true" />
+      </button>
+    );
+  }
   return (
     <div className="al7" id={props.where === 'me' ? 'meAlerts' : 'boardAlerts'} data-route={a.route}>
       <i className="al7-ic"><Bell /></i>
       <span className="al7-t"><b>{props.where === 'me' ? b9(props.lang)('alH') : t('alH')}</b>{props.where === 'me' ? null : <small>{t('alSub')}</small>}</span>
       <button type="button" className={`al7-go${line ? ' line' : ''}`} disabled={busy}
-        {...(props.where === 'me' ? { role: 'switch', 'aria-checked': false, 'aria-label': b9(props.lang)('alH') } : {})}
         onClick={async () => { setBusy(true); const ok = await turnOn(a.route as AlertRoute, props.where, props.toast || appToast, props.lang); setBusy(false); if (ok) a.done(); }}>
         {line ? <LineMark /> : null}{line && props.where !== 'me' ? t('alLine') : t('alBtn')}
       </button>

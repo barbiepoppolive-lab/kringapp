@@ -1,70 +1,80 @@
-/* 10 Dec Me tidy (founder: "this is looking very shoddy, revamp this section with minimal changes").
-   Only the top of Me (class m7t). No faint half-visible circles; one dark glass rank card (rank · Rings · logo · My prizes · alerts);
-   icon + label actions with the label right under the icon; even 16px rhythm. Black, blue, pink only. No glow, no borders. */
+/* 10 Dec Me tidy v2 (founder: "this is looking very shoddy" then "Why so much big things, can't you revamp"). Only the top of Me (class m7t).
+   Compact and light: no big boxes, no faint half-visible circles, one slim rank line, a small pink prize line, the alerts bell in the
+   top bar, the actions and a slim Post a Reel on one row, the numbers as one short line. Black, blue, pink only. No glow, no borders. */
 
-/* top bar: Install app is a clean pill that matches the share / settings / help buttons */
-html.rv7 .m7.m7t .m7-top { gap: 8px; }
-html.rv7 .m7.m7t .m7-top .a2s-chip { height: 44px; min-height: 44px; padding: 0 16px 0 12px; gap: 8px; border: 0 !important; border-radius: 22px;
-  background: rgba(10, 11, 20, .55) !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; color: #fff; font-weight: 600; }
+/* top bar: Install app is a clean pill that matches the round buttons; the alerts bell sits with ? / share / settings */
+html.rv7 .m7.m7t .m7-top { gap: 6px; }
+html.rv7 .m7.m7t .m7-top .a2s-chip { height: 44px; min-height: 44px; padding: 0 14px 0 11px; gap: 7px; border: 0 !important; border-radius: 22px;
+  background: rgba(10, 11, 20, .55) !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; color: #fff; font-weight: 600; font-size: 13px; }
 /* the two-rings mark is drawn with a gradient, not a border (the rv7 build step makes every box border transparent, which hid it) */
 html.rv7 .m7.m7t .m7-top .a2s-chip-ic i { border: 0 !important; background: radial-gradient(circle closest-side, transparent 4.6px, #8b93ff 5px 6.6px, transparent 7px); }
 html.rv7 .m7.m7t .m7-top .a2s-chip-ic i:last-child { background: radial-gradient(circle closest-side, transparent 4.6px, #ff7ac0 5px 6.6px, transparent 7px); }
+html.rv7 .m7.m7t .m7-tic { flex: none; }
 html.rv7 .m7.m7t .m7-tic svg { display: block; }
+html.rv7 .m7.m7t .m7-top #meAlerts.al7-bell { position: relative; flex: none; width: 44px !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 50% !important; display: grid !important; place-items: center; background: rgba(10, 11, 20, .55) !important; box-shadow: none !important; color: #fff; }
+html.rv7 .m7.m7t .al7-bell svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .m7.m7t .al7-bell .al7-bdot { position: absolute; top: 11px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: #ff4fa3; }
+html.rv7 .m7.m7t .al7-bell:disabled { opacity: .6; }
 
-/* the rank card */
-html.rv7 .m7.m7t .m7-card { position: relative; margin: 16px 16px 0; padding: 10px 10px 6px 16px; border-radius: 20px; border: 0;
-  background: rgba(10, 11, 24, .7); box-shadow: none; color: #fff; }
-html.rv7 .m7.m7t .m7-card, html.rv7 .m7.m7t .m7-card * { text-shadow: none !important; }
-html.rv7 .m7.m7t .m7-c1 { display: flex; align-items: center; gap: 10px; }
-html.rv7 .m7.m7t .m7-rkw { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; margin: 0; }
-html.rv7 .m7.m7t .m7-rank { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; margin: 0; }
-html.rv7 .m7.m7t .m7-rank .m7-rk1 { display: inline; font: 800 21px/1.2 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
-html.rv7 .m7.m7t .m7-rk2 { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; white-space: nowrap;
-  font: 700 17px/1.2 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #a9afff; }
+/* one soft scrim from the name down through the actions (the header's own scrim ended in a visible line above the rank) */
+html.rv7 .m7.m7t .m7-id::before { bottom: -190px; background: linear-gradient(rgba(8, 9, 22, 0), rgba(8, 9, 22, .48) 22%, rgba(8, 9, 22, .5) 70%, rgba(8, 9, 22, 0)); }
+
+html.rv7 .m7.m7t .m7-rl, html.rv7 .m7.m7t .m7-acts, html.rv7 .m7.m7t .m7-sl { position: relative; z-index: 1; }
+
+/* rank: one slim line, no box */
+html.rv7 .m7.m7t .m7-rl { margin: 12px 16px 0; padding: 0; color: #fff; }
+html.rv7 .m7.m7t .m7-rl, html.rv7 .m7.m7t .m7-rl * { text-shadow: 0 1px 2px rgba(0, 0, 0, .6) !important; }
+html.rv7 .m7.m7t .m7-c1 { display: flex; align-items: center; gap: 4px; min-height: 40px; }
+html.rv7 .m7.m7t .m7-rkw { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px; margin: 0; }
+html.rv7 .m7.m7t .m7-rank { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; margin: 0; }
+html.rv7 .m7.m7t .m7-rank .m7-rk1 { display: inline; font: 800 15px/1.25 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); letter-spacing: 0; color: #fff; }
 html.rv7 .m7.m7t .m7-rkt { display: inline-flex; align-items: center; white-space: nowrap; }
-html.rv7 .m7.m7t .m7-rk2 span { color: rgba(255, 255, 255, .5); }
-html.rv7 .m7.m7t .m7-card .i9 { margin: -13px -10px -13px -8px; }
-html.rv7 .m7.m7t .m7-orb { all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: 48px; height: 44px; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
-html.rv7 .m7.m7t .m7-orb svg { width: 46px; height: 32px; display: block; }
+html.rv7 .m7.m7t .m7-rk2 { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 40px; white-space: nowrap;
+  font: 700 15px/1.25 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #a9afff; }
+html.rv7 .m7.m7t .m7-rk2 span { color: rgba(255, 255, 255, .55); }
+html.rv7 .m7.m7t .m7-rl .i9 { width: 36px; height: 40px; margin: 0 -8px 0 -6px; }
+html.rv7 .m7.m7t .m7-rl .i9 svg { width: 16px; height: 16px; }
+html.rv7 .m7.m7t .m7-orb { all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: 32px; height: 40px; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+html.rv7 .m7.m7t .m7-orb svg { width: 28px; height: 19px; display: block; }
 html.rv7 .m7.m7t .m7-orb:active svg { transform: scale(.94); }
-html.rv7 .m7.m7t .m7-orb:focus-visible { outline: 2px solid #ff9fd0; outline-offset: 2px; border-radius: 12px; }
-html.rv7 .m7.m7t .m7-c2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-html.rv7 .m7.m7t .m7-card .m7-prize { flex: 1; min-width: 0; color: #ffb3da; font: 600 14px/1.35 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
-html.rv7 .m7.m7t .m7-c2 { padding-right: 4px; }
-html.rv7 .m7.m7t .m7-card .m7-myp { flex: none; position: relative; min-height: 34px; height: 34px; padding: 0 13px 0 11px; gap: 6px; border-radius: 17px;
-  background: rgba(115, 123, 255, .24); color: #fff; font: 700 13px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: none; }
-html.rv7 .m7.m7t .m7-card .m7-myp::after { content: ''; position: absolute; inset: -5px -2px; }
-html.rv7 .m7.m7t .m7-card .m7-myp svg { width: 16px; height: 16px; }
-html.rv7 .m7.m7t .m7-card .m7-myp .dot { top: -1px; right: -1px; background: #ff4fa3; }
+html.rv7 .m7.m7t .m7-rl .m7-myp { flex: none; position: relative; min-height: 30px; height: 30px; padding: 0 10px 0 8px; gap: 4px; border-radius: 15px;
+  background: rgba(115, 123, 255, .26); color: #fff; font: 700 12px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: none; text-shadow: none !important; }
+html.rv7 .m7.m7t .m7-rl .m7-myp::after { content: ''; position: absolute; inset: -7px -2px; }
+html.rv7 .m7.m7t .m7-rl .m7-myp svg { width: 14px; height: 14px; }
+html.rv7 .m7.m7t .m7-rl .m7-myp .dot { top: -1px; right: -1px; background: #ff4fa3; }
+html.rv7 .m7.m7t .m7-rl .m7-prize { display: block; margin: -4px 0 0; color: #ffb3da; font: 600 12.5px/1.35 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
 
-/* Prize alerts: a slim off-switch row inside the card (same one-tap turn-on) */
-html.rv7 .m7.m7t #meRankCard #meAlerts { display: flex !important; align-items: center; gap: 10px; margin: 0 !important; padding: 0 !important; min-height: 44px !important;
-  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
-html.rv7 .m7.m7t #meRankCard #meAlerts .al7-ic { width: 20px; height: 20px; flex: none; display: grid; place-items: center; background: none !important; }
-html.rv7 .m7.m7t #meRankCard #meAlerts .al7-ic svg { width: 18px; height: 18px; }
-html.rv7 .m7.m7t #meRankCard #meAlerts .al7-t b { font: 600 14px/1.3 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .9); }
-html.rv7 .m7.m7t #meRankCard #meAlerts .al7-go { position: relative; flex: none; width: 44px !important; min-width: 0 !important; height: 26px !important; min-height: 26px !important; margin: 0 !important; padding: 0 !important;
-  border: 0 !important; border-radius: 13px !important; background: rgba(255, 255, 255, .2) !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; overflow: visible; }
-html.rv7 .m7.m7t #meRankCard #meAlerts .al7-go svg { display: none; }
-html.rv7 .m7.m7t #meRankCard #meAlerts .al7-go::before { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
-html.rv7 .m7.m7t #meRankCard #meAlerts .al7-go::after { content: ''; position: absolute; inset: -9px -6px; }
-html.rv7 .m7.m7t #meRankCard #meAlerts .al7-go:disabled { opacity: .6; }
+/* Edit profile / Share card / My code + a slim Post a Reel on one row */
+html.rv7 .m7.m7t .m7-acts { display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin: 14px 16px 0; }
+html.rv7 .m7.m7t .m7-acts button:not(.m7-postbig) { flex: none; width: auto; min-width: 54px; min-height: 48px; padding: 0 3px; gap: 4px; justify-content: center; color: #fff;
+  font: 600 11.5px/1.2 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); white-space: nowrap; }
+html.rv7 .m7.m7t .m7-acts i { width: 20px; height: 20px; border-radius: 0; background: none !important; box-shadow: none !important; }
+html.rv7 .m7.m7t .m7-acts i svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+html.rv7 .m7.m7t .m7-acts button:not(.m7-postbig):active { opacity: .7; }
+html.rv7 .m7.m7t .m7-acts .m7-postbig { box-sizing: border-box; cursor: pointer; flex: 1; min-width: 0; width: auto; height: 44px; margin: 0 0 0 4px; padding: 0 10px;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; border-radius: 22px; background: linear-gradient(135deg, #6d6cff, #ec46b6); color: #fff;
+  font: 700 15px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); white-space: nowrap; box-shadow: none; text-shadow: none; }
+html.rv7 .m7.m7t .m7-acts .m7-postbig:active { transform: scale(.98); }
+html.rv7 .m7.m7t .m7-acts .m7-postbig b { font-size: 18px; font-weight: 700; }
 
-/* Edit profile / Share card / My code: the icon with its label right under it, no circle behind */
-html.rv7 .m7.m7t .m7-acts { display: flex; justify-content: space-around; gap: 0; margin: 16px 16px 0; }
-html.rv7 .m7.m7t .m7-acts button { flex: 1; width: auto; min-height: 52px; gap: 6px; justify-content: center; color: #fff; font: 600 13px/1.2 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
-html.rv7 .m7.m7t .m7-acts i { width: 24px; height: 24px; border-radius: 0; background: none !important; box-shadow: none !important; }
-html.rv7 .m7.m7t .m7-acts svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
-html.rv7 .m7.m7t .m7-acts button:active { opacity: .7; }
+/* the numbers: one short line */
+html.rv7 .m7.m7t .m7-sl { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 16px 0; min-height: 36px;
+  font: 500 14px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .72); }
+html.rv7 .m7.m7t .m7-sl > div, html.rv7 .m7.m7t .m7-sl > button { all: unset; cursor: default; display: inline-flex; align-items: baseline; gap: 5px; min-height: 36px; align-items: center; }
+html.rv7 .m7.m7t .m7-sl > button { cursor: pointer; }
+html.rv7 .m7.m7t .m7-sl b { font: 800 16px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff; }
+html.rv7 .m7.m7t .m7-sl i { font-style: normal; color: rgba(255, 255, 255, .4); }
+html.rv7 .m7.m7t .m7-tasks { margin-top: 4px; }
 
-/* even rhythm below */
-html.rv7 .m7.m7t .m7-postbig { margin-top: 16px; }
-html.rv7 .m7.m7t .m7-stats { margin-top: 16px; }
-html.rv7 .m7.m7t .m7-tasks { margin-top: 8px; }
-
-/* small phones (360 wide): the rank line stays on one line */
+/* small phones (360 wide) */
 @media (max-width: 379px) {
-  html.rv7 .m7.m7t .m7-rank .m7-rk1 { font-size: 18px; }
-  html.rv7 .m7.m7t .m7-rk2 { font-size: 15px; gap: 5px; }
-  html.rv7 .m7.m7t .m7-card .m7-prize { font-size: 13px; }
+  html.rv7 .m7.m7t .m7-top { gap: 4px; }
+  html.rv7 .m7.m7t .m7-top .a2s-chip { padding: 0 11px 0 9px; font-size: 12px; }
+  html.rv7 .m7.m7t .m7-rank .m7-rk1, html.rv7 .m7.m7t .m7-rk2 { font-size: 14px; }
+  html.rv7 .m7.m7t .m7-acts button:not(.m7-postbig) { min-width: 50px; font-size: 11px; }
+  html.rv7 .m7.m7t .m7-rl .m7-myp svg { display: none; }
+  html.rv7 .m7.m7t .m7-rl .m7-myp { padding: 0 10px; }
+  html.rv7 .m7.m7t .m7-acts { flex-wrap: wrap; justify-content: space-around; row-gap: 8px; }
+  html.rv7 .m7.m7t .m7-acts .m7-postbig { flex: 1 0 100%; margin: 0; }
 }
