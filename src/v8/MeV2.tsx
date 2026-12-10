@@ -19,6 +19,8 @@ import { memberPhotos, type MemberPhoto } from './ret10';
 import { PHOTO_VIEW } from './V5Ret10';
 import './meV2.css';
 import { Levels9 } from './Levels9';
+import { levelProgress, lvSeenMax } from './levels9';
+import './meTidy10.css';
 import type { V5Profile } from './v5Live';
 import { kxMyLevel, type KxCardExtras, type KxRanking } from './v5Kx';
 import type { ChipTasks } from './V5Me';
@@ -32,38 +34,44 @@ const T = {
     first: 'Post your first Reel', firstP: 'A short clip of your city. Likes and saves become Rings.', firstBtn: 'Post a Reel', example: 'Like this one',
     edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', shareApp: 'Share Kring', rate: 'Rate Kring', settings: 'Settings', verified: 'Verified', saved: 'Saved',
     invite: 'Invite a friend', inviteS: 'Earn Rings when they verify', post: 'Post a Reel', postS: 'Likes and saves become Rings',
-    ghost: 'Ghost mode · nobody can see you', ghostSee: 'See this week’s leaderboard' },
+    ghost: 'Ghost mode · nobody can see you', ghostSee: 'See this week’s leaderboard',
+    rankR: '#{0} this week', ringsN: '{0} Rings', ring1: '1 Ring', level: 'Level' },
   th: { since: 'ตั้งแต่ {0}', board: 'คุณอยู่อันดับ {0} สัปดาห์นี้', boardNo: 'ลงรีลเพื่อขึ้นบอร์ดสัปดาห์นี้', toPrize: 'อีก {0} ริงได้รางวัล', prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน',
     rings: 'ริงสัปดาห์นี้', reels: 'รีล', friends: 'เพื่อน', tasks: 'ภารกิจวันนี้', tasksN: 'ทำแล้ว {0} จาก {1}', tasksGo: 'ไปทำเลย',
     first: 'ลงรีลแรกของคุณ', firstP: 'คลิปสั้นๆ จากเมืองของคุณ ไลก์และเซฟกลายเป็นริง', firstBtn: 'ลงรีล', example: 'แบบนี้เลย',
     edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', shareApp: 'แชร์กริ๊ง!', rate: 'ให้คะแนนกริ๊ง!', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้',
     invite: 'ชวนเพื่อน', inviteS: 'ได้ริงเมื่อเพื่อนยืนยันหน้า', post: 'ลงรีล', postS: 'ไลก์และเซฟกลายเป็นริง',
-    ghost: 'โหมดล่องหน · ไม่มีใครเห็นคุณ', ghostSee: 'ดูอันดับสัปดาห์นี้' },
+    ghost: 'โหมดล่องหน · ไม่มีใครเห็นคุณ', ghostSee: 'ดูอันดับสัปดาห์นี้',
+    rankR: 'อันดับ {0} สัปดาห์นี้', ringsN: '{0} ริง', ring1: '1 ริง', level: 'เลเวล' },
   // round 6 (the whole revamp in all six app languages)
   zh: { since: '{0} 加入', board: '本周第 {0} 名', boardNo: '发一条 Reel 就能上本周榜单', toPrize: '再 {0} 个 Ring 拿奖品', prize: '最高每周 ฿1,200 + 每天 ฿60',
     rings: '本周 Ring', reels: 'Reels', friends: '好友', tasks: '今日任务', tasksN: '已完成 {0}/{1}', tasksGo: '去完成',
     first: '发你的第一条 Reel', firstP: '拍一段你城市的短片。点赞和收藏都会变成 Ring。', firstBtn: '发 Reel', example: '比如这条',
     edit: '编辑资料', share: '分享名片', code: '我的码', more: '更多', trav: '旅行者标签', qa: '今日问题', act: '动态', help: '帮助', shareApp: '分享 Kring', rate: '给 Kring 评分', settings: '设置', verified: '已验证', saved: '收藏',
     invite: '邀请好友', inviteS: '好友完成验证后你得 Ring', post: '发 Reel', postS: '点赞和收藏都会变成 Ring',
-    ghost: '隐身模式 · 没人看得到你', ghostSee: '看本周排行榜' },
+    ghost: '隐身模式 · 没人看得到你', ghostSee: '看本周排行榜',
+    rankR: '本周第 {0} 名', ringsN: '{0} 个 Ring', ring1: '1 个 Ring', level: '等级' },
   hi: { since: '{0} से', board: 'इस हफ़्ते आप #{0} हैं', boardNo: 'इस हफ़्ते की रैंकिंग में आने के लिए Reel पोस्ट करें', toPrize: 'इनाम तक {0} Rings', prize: 'हफ़्ते में ฿1,200 + रोज़ ฿60 तक जीतें',
     rings: 'इस हफ़्ते के Rings', reels: 'Reels', friends: 'दोस्त', tasks: 'आज के टास्क', tasksN: '{1} में से {0} पूरे', tasksGo: 'करें',
     first: 'अपनी पहली Reel पोस्ट करें', firstP: 'अपने शहर की एक छोटी क्लिप। लाइक और सेव Rings बनते हैं।', firstBtn: 'Reel पोस्ट करें', example: 'जैसे यह',
     edit: 'प्रोफ़ाइल बदलें', share: 'कार्ड शेयर करें', code: 'मेरा कोड', more: 'और', trav: 'ट्रैवलर टैग', qa: 'आज का सवाल', act: 'गतिविधि', help: 'मदद', shareApp: 'Kring शेयर करें', rate: 'Kring को रेट करें', settings: 'सेटिंग्स', verified: 'वेरिफ़ाइड', saved: 'सेव किए',
     invite: 'दोस्त को बुलाएँ', inviteS: 'उनके वेरिफ़ाई करने पर Rings पाएँ', post: 'Reel पोस्ट करें', postS: 'लाइक और सेव Rings बनते हैं',
-    ghost: 'घोस्ट मोड · आपको कोई नहीं देख सकता', ghostSee: 'इस हफ़्ते की रैंकिंग देखें' },
+    ghost: 'घोस्ट मोड · आपको कोई नहीं देख सकता', ghostSee: 'इस हफ़्ते की रैंकिंग देखें',
+    rankR: 'इस हफ़्ते #{0}', ringsN: '{0} Rings', ring1: '1 Ring', level: 'लेवल' },
   ja: { since: '{0}から', board: '今週{0}位', boardNo: 'Reelを投稿して今週のランキングに入ろう', toPrize: 'あと{0} Ringで賞品', prize: '最大 週฿1,200 + 1日฿60',
     rings: '今週のRing', reels: 'Reels', friends: '友だち', tasks: '今日のタスク', tasksN: '{0}/{1} 完了', tasksGo: 'やる',
     first: '最初のReelを投稿', firstP: '街の短いクリップを。いいねと保存がRingになります。', firstBtn: 'Reelを投稿', example: 'こんな感じ',
     edit: 'プロフィール編集', share: 'シェア', code: 'マイコード', more: 'その他', trav: '旅行者タグ', qa: '今日の質問', act: 'アクティビティ', help: 'ヘルプ', shareApp: 'Kringをシェア', rate: 'Kringを評価', settings: '設定', verified: '認証済み', saved: '保存済み',
     invite: '友だちを招待', inviteS: '友だちが認証するとRingがもらえる', post: 'Reelを投稿', postS: 'いいねと保存がRingになります',
-    ghost: 'ゴーストモード · 誰にも見えません', ghostSee: '今週のランキングを見る' },
+    ghost: 'ゴーストモード · 誰にも見えません', ghostSee: '今週のランキングを見る',
+    rankR: '今週{0}位', ringsN: '{0} Ring', ring1: '1 Ring', level: 'レベル' },
   ko: { since: '{0}부터', board: '이번 주 {0}위', boardNo: 'Reel을 올리고 이번 주 순위에 들어가요', toPrize: '상품까지 {0}링', prize: '최대 주 ฿1,200 + 하루 ฿60',
     rings: '이번 주 링', reels: '릴스', friends: '친구', tasks: '오늘의 미션', tasksN: '{1}개 중 {0}개 완료', tasksGo: '하러 가기',
     first: '첫 Reel 올리기', firstP: '내 도시의 짧은 클립. 좋아요와 저장이 링이 돼요.', firstBtn: 'Reel 올리기', example: '이런 느낌',
     edit: '프로필 수정', share: '카드 공유', code: '내 코드', more: '더보기', trav: '여행자 태그', qa: '오늘의 질문', act: '활동', help: '도움말', shareApp: 'Kring 공유', rate: 'Kring 평가하기', settings: '설정', verified: '인증됨', saved: '저장됨',
     invite: '친구 초대', inviteS: '친구가 인증하면 링을 받아요', post: 'Reel 올리기', postS: '좋아요와 저장이 링이 돼요',
-    ghost: '고스트 모드 · 아무도 나를 못 봐요', ghostSee: '이번 주 순위 보기' },
+    ghost: '고스트 모드 · 아무도 나를 못 봐요', ghostSee: '이번 주 순위 보기',
+    rankR: '이번 주 {0}위', ringsN: '{0}링', ring1: '1링', level: '레벨' },
 };
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), s);
 const Ic = {
@@ -74,14 +82,15 @@ const Ic = {
 };
 
 /** 9 Dec: the level counts only Rings earned (ledger), read from kr8_my_level(); if the call fails the phone's own count is used */
-function LevelsSrv(props: { lang: string; fallback: number | null; gender?: string | null }) {
+function useSrvLifetime(on: boolean, fallback: number | null): number | null {
   const [srv, setSrv] = useState<number | null | undefined>(undefined);
   useEffect(() => {
+    if (!on) return;
     let off = false;
     kxMyLevel().then((r) => { if (!off) setSrv(r && typeof r.lifetime === 'number' ? r.lifetime : null); }).catch(() => { if (!off) setSrv(null); });
     return () => { off = true; };
-  }, []);
-  return <Levels9 lang={props.lang} lifetime={srv === undefined ? null : srv ?? props.fallback} gender={props.gender as never} />;
+  }, [on]);
+  return srv === undefined ? null : srv ?? fallback;
 }
 
 export interface MeV2Props {
@@ -145,6 +154,9 @@ export function MeV2(p: MeV2Props) {
   useEffect(() => { if (rv7 && p.p.user_id) void memberPhotos(p.p.user_id).then((x) => setPhotos7(x || []), () => setPhotos7([])); }, [rv7, p.p.user_id]);
   const posters7 = usePosters(rv7 ? (p.gridReels || []).map((r) => r.poster_path) : []);
   const [scrolled, setScrolled] = useState(false);
+  // 10 Dec Me tidy: one server read of lifetime Rings feeds both the avatar Lv pill and the Level stat (tap opens the same ladder)
+  const lifetime = useSrvLifetime(!!rv7, p.lifetime ?? (p.kx ? p.kx.lifetime ?? 0 : null));
+  const [lvOpen, setLvOpen] = useState(0);
   useEffect(() => {
     if (!rv7) return;
     const el = document.getElementById('s-me'); if (!el) return;
@@ -161,40 +173,56 @@ export function MeV2(p: MeV2Props) {
       <button type="button" className="m2-row" id={id} onClick={on}><span><svg className="m7-ri" viewBox="0 0 24 24" aria-hidden="true">{ic}</svg>{label}{dot ? <i className="m2-dot" aria-hidden="true" /> : null}</span>{Ic.chev}</button>
     );
     const goBoard = meBoardAction(!!me, !!p.ghost) === 'ranking' ? p.onRanking : p.onPost;
-    // 9 Dec balanced: the Saturday headline "You're #9 this week" is back as the big line, the Rings-to-climb goal sits under it
-    const rankHead = !p.week && !p.ghost ? null : p.ghost && !me ? t.ghost : me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo;
+    // 10 Dec tidy (founder: "looking very shoddy, revamp this section with minimal changes"): ONE rank card holds the rank, this week's
+    // Rings, the Rings logo, My prizes and Prize alerts. Same doors and ids as before (#meBoard, #meRings, #meOrb, #mePrizes, #meAlerts).
+    const rankHead = !p.week && !p.ghost ? null : p.ghost && !me ? t.ghost : me ? fmt(t.rankR, me.all_rank || me.rank) : t.boardNo;
     const rankGoal = me ? (() => {
       const rk = me.all_rank || me.rank; const up = (p.week?.rows || []).find((r) => r.rank === rk - 1);
       return goalLine(p.lang, me.rings, p.week?.floor || 50, up ? { rings: up.rings, rank: up.rank } : null);
     })() : '';
     const friends = p.pReady === false && p.p.followers == null ? sk : (Number(p.p.followers) || 0);
+    const lv = lifetime === null ? null : levelProgress(lifetime, lvSeenMax()).lv;
+    const prizeDot = (p.kx?.prizes ?? 0) > 0;
     return (
-      <div className={`m7${scrolled ? ' sc' : ''}`} id="meV2" lang={p.lang}>
+      <div className={`m7 m7t${scrolled ? ' sc' : ''}`} id="meV2" lang={p.lang}>
         <div className="m7-top">
           <span className="m2-inst">{p.installSlot}</span>
+          {/* 10 Dec tidy: the floating "?" (it sat over Daily set) is this round button on Me; same Help sheet */}
+          <button type="button" className="m7-tic" id="meHelpTop" aria-label={t.help} onClick={p.onHelp}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.7v.6" /><path d="M12 17.4h.01" strokeWidth="2.4" /></svg></button>
           <button type="button" className="m7-tic" aria-label={t.share} onClick={p.onShare}>{Ic.share}</button>
           <button type="button" className="m7-tic" id="meSettings" aria-label={t.settings} onClick={p.onSettings}>{Ic.gear}</button>
         </div>
         <header className="m7-id">
           <span className="m7-ring">{p.p.photo ? <img src={p.p.photo} alt="" /> : <span className="m7-ini" aria-hidden="true">{[...(p.p.first_name || '•')][0]}</span>}</span>
-          <LevelsSrv lang={p.lang} fallback={p.lifetime ?? (p.kx ? p.kx.lifetime ?? 0 : null)} gender={(p.p as { gender?: string | null }).gender} />
+          <Levels9 lang={p.lang} lifetime={lifetime} gender={(p.p as { gender?: string | null }).gender as never} openSignal={lvOpen} />
           <h1>{p.p.first_name}{p.p.verified ? <span className="m7-v" title={t.verified}>{Ic.check}</span> : null}</h1>
           <p className="m7-sub">{sub}</p>
-          <div className="m7-rkw"><button type="button" className="m7-rank" id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)} onClick={goBoard}>{rankHead ? <b className="m7-rk1">{rankHead}</b> : sk}</button>{rankGoal ? <Tip lang={p.lang} text={rankGoal} /> : null}</div>
-          <div className="m7-win">
+        </header>
+        <section className="m7-card" id="meRankCard">
+          <div className="m7-c1">
+            <div className="m7-rkw">
+              <button type="button" className="m7-rank" id="meBoard" data-go={meBoardAction(!!me, !!p.ghost)} onClick={goBoard}>{rankHead ? <b className="m7-rk1">{rankHead}</b> : sk}</button>
+              {me || rankGoal ? (
+                <span className="m7-rkt">
+                  {me ? <button type="button" className="m7-rk2" id="meRings" onClick={p.onPrizes || p.onRanking}><span aria-hidden="true">·</span>{weekRings === 1 ? t.ring1 : fmt(t.ringsN, weekRings)}</button> : null}
+                  {rankGoal ? <Tip lang={p.lang} text={rankGoal} /> : null}
+                </span>
+              ) : null}
+            </div>
+            <button type="button" className="m7-orb" id="meOrb" aria-label={rv7Tx(p.lang)('rankingH')} onClick={p.onRanking}><Kr7Rings /></button>
+          </div>
+          <div className="m7-c2">
             <span className="m7-prize">{t.prize.split(' + ')[0]}</span>
             {p.onPrizes ? (
-              <button type="button" className="m7-myp" id="mePrizes" data-dot={(p.kx?.prizes ?? 0) > 0 ? '1' : '0'} onClick={p.onPrizes}>
+              <button type="button" className="m7-myp" id="mePrizes" data-dot={prizeDot ? '1' : '0'} onClick={p.onPrizes}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 13h16M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z" /></svg>
-                {rv7Tx(p.lang)('myPrizes')}{(p.kx?.prizes ?? 0) > 0 ? <i className="dot" /> : null}
+                {rv7Tx(p.lang)('myPrizes')}{prizeDot ? <i className="dot" /> : null}
               </button>
             ) : null}
-            {/* 9 Dec (founder): the glowing levitating Kring-rings orb is back on Me: one tap to the leaderboard. It sits beside "My prizes" (scrolls with the page, never over a button) */}
-            <button type="button" className="lv9-orb" id="meOrb" aria-label={rv7Tx(p.lang)('rankingH')} onClick={p.onRanking}>
-              <i className="lv9-halo" aria-hidden="true" /><span className="lv9-fl" aria-hidden="true"><Kr7Rings /></span><i className="lv9-sh" aria-hidden="true" />
-            </button>
           </div>
-        </header>
+          {/* round 8 (founder): one tap to get prize & friend alerts, only for members Kring can't reach yet; 10 Dec: a slim row inside the card */}
+          <AlertsCard lang={p.lang} uid={p.p.user_id || null} where="me" />
+        </section>
         <div className="m7-acts">
           <button type="button" id="meEdit" onClick={p.onEdit}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg></i><span>{t.edit}</span></button>
           <button type="button" id="meShareCard" onClick={p.onShare}><i>{Ic.share}</i><span>{t.share}</span></button>
@@ -204,12 +232,10 @@ export function MeV2(p: MeV2Props) {
         <button type="button" className="m7-postbig" id="mePostBig" onClick={p.onPost}><b aria-hidden="true">+</b>{t.post}</button>
         {p.lockSlot}
         {p.recapSlot}
-        {/* round 8 (founder): one tap to get prize & friend alerts, only for members Kring can't reach yet */}
-        <AlertsCard lang={p.lang} uid={p.p.user_id || null} where="me" />
         <div className="m7-stats" role="list">
-          <button type="button" role="listitem" id="meRings" onClick={p.onPrizes || p.onRanking}><b>{ringsKnown ? weekRings : sk}</b><span>{t.rings}</span></button>
           <div role="listitem"><b>{reels === null ? sk : reels}</b><span>{t.reels}</span></div>
           <button type="button" role="listitem" onClick={p.onFriends}><b>{friends}</b><span>{t.friends}</span></button>
+          <button type="button" role="listitem" id="meLvStat" onClick={() => setLvOpen((n) => n + 1)}><b>{lv === null ? sk : lv}</b><span>{t.level}</span></button>
         </div>
         {tasksOf ? (
           <button type="button" className="m3-tasks m7-tasks" id="meTasks" onClick={p.onTasks}>
