@@ -51,7 +51,8 @@ export function _resetReelMediaGate(open = false) { mediaOk = open; mediaGateSta
 export function toggleReelSound(e: { target: EventTarget | null; currentTarget: EventTarget | null }) {
   const t = e.target as HTMLElement | null;
   if (!t || t.closest('button, a, input, textarea, select')) return;
-  const v = (e.currentTarget as HTMLElement | null)?.querySelector('video[data-reel]') as HTMLVideoElement | null;
+  // m338: a photo with music carries an <audio data-reel> (same sound rules as a Reel)
+  const v = (e.currentTarget as HTMLElement | null)?.querySelector('video[data-reel], audio[data-reel]') as HTMLMediaElement | null;
   if (!v) return;
   const on = v.muted;   // one tap turns sound on for every Reel after it (like the big apps); 17 Nov: remembered across refreshes
   v.muted = !on;

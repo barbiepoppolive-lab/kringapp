@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { v5Client } from './v5Live';
 import { rv7On } from './revamp7';
+import { musicArgs, type PmChoice } from './photoMusic';
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const c = await v5Client();
@@ -78,8 +79,11 @@ export const bestieSeen = () => call<void>('kr8_bestie_seen');
 export const bestieOf = (user: string) => call<BestieOf[]>('kr8_bestie_of', { p_user: user });
 export const fairPlay = (user: string) => call<FairPlay>('kr8_fair_play', { p_user: user });
 export interface MemberPhoto { id: string; photo: string; body: string; at: string; likes: number; feed: boolean; reason: string | null;
+  /** m338: the photo's song (null = none) */ music?: { track: string; start: number; effect: string } | null;
   /** m241: the viewer's own like / save, and the comment count */ liked?: boolean; saved?: boolean; comments?: number; place: { en: string | null; th: string | null } | null }
-export const createPhoto = (photo: string, area: string | null, body: string | null) => call<string>('kr8_create_photo', { p_photo: photo, p_area: area, p_body: body, p_place: null });
+/** m338: with music → the 7-argument form (track, start, effect checked on the server); without → the old 4-argument call, unchanged */
+export const createPhoto = (photo: string, area: string | null, body: string | null, music: PmChoice | null = null) =>
+  call<string>('kr8_create_photo', music ? { p_photo: photo, p_area: area, p_body: body, p_place: null, ...musicArgs(music) } : { p_photo: photo, p_area: area, p_body: body, p_place: null });
 export const memberPhotos = (user: string) => call<MemberPhoto[]>('kr8_member_photos', { p_user: user });
 export interface AskAward { answer_id: string; kind: 'helpful' | 'funny'; day: string }
 export const askAwardsRecent = () => call<AskAward[]>('kr8_ask_awards_recent');

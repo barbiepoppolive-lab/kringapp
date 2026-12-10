@@ -212,6 +212,8 @@ const V5MintSheet = lazyPart(() => import('./V5KxCard').then((m) => m.V5MintShee
 const V5ShareCard = lazyPart(() => import('./V5ShareCard').then((m) => m.V5ShareCard));
 import { FirstReelChip, ReelNudgeSheet, markReelNudgeSeen, setReelNudgeLater, showFirstReelChip } from './V5ReelNudge';
 import { V5ReelVideo, holdReels, reelsHeld, toggleReelSound } from './V5ReelVideo';
+import { PmSongLine, usePmLibrary, V5PhotoMusic } from './PhotoMusic';
+import { postMusic, type PmChoice } from './photoMusic';
 import { TasksFeed, TasksFromMe, tasksClaimReady, tasksRefresh, ThisOrThatCard, ThisOrThatChip, useTasksSummary } from './V5Tasks';
 import { FaceIntroSheet, LockIc, UnvMeLine, openInviteLine, unvLikeShown, unvLikeTick, unvWhy, type UnvWhy } from './V5Unverified';
 import { startOpenBeacon } from './openBeacon';
@@ -1553,6 +1555,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // Saved items
   const feedItemsRef = useRef<V8FeedItem[]>([]);
   feedItemsRef.current = feedItems;
+  // m338 (10 Dec, "Photo with music"): which feed photos carry a song (one small read per new batch of photos; fails soft)
+  const [pmMap, setPmMap] = useState<Record<string, PmChoice>>({});
+  const pmAsked = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const ids = feedItems.filter((f) => f.id && !f.video && (f as V5FeedItem).v5Kind === 'photo' && !pmAsked.current.has(f.id)).map((f) => f.id as string);
+    if (!ids.length) return;
+    ids.forEach((x) => pmAsked.current.add(x));
+    void postMusic(ids).then((m) => { if (Object.keys(m).length) setPmMap((o) => ({ ...o, ...m })); });
+  }, [feedItems]);
+  const pmLib = usePmLibrary(Object.keys(pmMap).length > 0).lib;
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>(() => {
     try {
       const raw = localStorage.getItem('kr8_saved');
@@ -5961,13 +5973,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 }
 
                 const isSaved = Boolean(p.id && savedIds[p.id]);
+                // m338: a photo with music behaves like a Reel on the feed (sound, rails, caption), apart from Share
+                const pmC = p.id && !p.video ? pmMap[p.id] : undefined;
+                const pmT = pmC && pmLib ? pmLib.find((x) => x.id === pmC.track) || null : null;
+                const rl = !!p.video || !!pmC;
                 return (
-                  <div className={`slide${p.video ? ' has-reel' : ''}`} key={p.id || idx} data-post-id={p.id} onClick={p.video ? (e) => handleReelTap(e, p) : undefined}>
+                  <div className={`slide${rl ? ' has-reel' : ''}`} key={p.id || idx} data-post-id={p.id} onClick={rl ? (e) => handleReelTap(e, p) : undefined}>
                     {p.video ? (
                       <V5ReelVideo src={p.video} poster={p.poster} first={idx === 0} label={`Reel · ${p.name || ''} · ${p.area || ''}`} soundHint={L('Tap for sound 🔊')}
                         postId={live && p.id && !p.reelPending && !(p as V5FeedItem).mine ? (p.id as string) : undefined}
                         pending={undefined /* 20 Nov founder: no 'waiting for a quick check' label on the Feed; the status lives in Me/Activity */}
                         onViewed={live && !adminView && !adminWantedRef.current && p.id && !p.reelPending && !(p as V5FeedItem).mine ? () => void v5LogView(p.id as string) : undefined} />
+                    ) : pmC ? (
+                      <V5PhotoMusic photo={p.img || ''} choice={pmC} track={pmT} first={idx === 0} label={`${L('Photo')} · ${p.name || ''} · ${p.area || ''}`} soundHint={L('Tap for sound 🔊')} />
                     ) : (
                     <div
                       className="bg"
@@ -5975,11 +5993,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     />
                     )}
                     <div className="scrim" />
-                    {p.video && heartBurst?.id === p.id && (
+                    {rl && heartBurst?.id === p.id && (
                       <span key={heartBurst.n} className="reel-heart-burst" aria-hidden="true">♥</span>
                     )}
                     <div className="rails">
-                      {(p.video || rv7) && !p.reelPending && (
+                      {(rl || rv7) && !p.reelPending && (
                         <button
                           type="button"
                           className={`rail like${p.liked ? ' on' : ''}`}
@@ -5991,10 +6009,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                           <svg viewBox="0 0 24 24">
                             <path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.7 3.1 5 6.7 5c2.1 0 3.6 1.1 4.3 2.4h2C13.7 6.1 15.2 5 17.3 5c3.6 0 5.5 3.7 4.2 6.8C19.5 16.4 12 21 12 21z" />
                           </svg>
-                          <span className="lbl">{p.likes ? p.likes : p.video ? '' : L('Like')}</span>
+                          <span className="lbl">{p.likes ? p.likes : rl ? '' : L('Like')}</span>
                         </button>
                       )}
-                      {(p.video || rv7) && !p.reelPending && live && (
+                      {(rl || rv7) && !p.reelPending && live && (
                         <button type="button" className={`rail cmt${commentInfo[p.id]?.off ? ' off' : ''}`} data-act="comments" data-off={commentInfo[p.id]?.off ? '1' : undefined}
                           aria-label={commentInfo[p.id]?.off ? L('Comments are off for this Reel.') : L('Comments')} onClick={() => openComments(p.id)}>
                           <svg viewBox="0 0 24 24">
@@ -6004,7 +6022,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                           <span className="lbl">{commentInfo[p.id]?.off ? L('off') : commentInfo[p.id]?.n ? commentInfo[p.id].n : ''}</span>
                         </button>
                       )}
-                      {!p.video && (
+                      {!rl && (
                       <button
                         type="button"
                         className="rail hi"
@@ -6015,7 +6033,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                             p.av || initialAvatar(p.name),
                             `${Lf('Replying to {0} post', kxArea(lang, p.area || 'Bangkok', L))} · ${Lf('Speaks {0}', langWords(p.langs || 'TH · EN'))}`,
                 (p as { authorId?: string }).authorId,
-                Boolean(p.video)
+                Boolean(rl)
               )
                         }
                       >
@@ -6043,16 +6061,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         <svg viewBox="0 0 24 24">
                           <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                         </svg>
-                        {p.video ? null : <span className="lbl">{isSaved ? t.saved : t.save}</span>}
+                        {rl ? null : <span className="lbl">{isSaved ? t.saved : t.save}</span>}
                       </button>
-                      {(p.video || rv7) && !p.reelPending && (
+                      {(p.video || rv7) && !p.reelPending && !pmC && (
                         <button type="button" className="rail" data-act="share" aria-label={L('Share')} onPointerDown={() => prefetchReelLink(p.id)} onClick={() => void shareReel(p)}>
                           <svg viewBox="0 0 24 24">
                             <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14" />
                           </svg>
                         </button>
                       )}
-                      {p.video && !(p as V5FeedItem).mine && (
+                      {rl && !(p as V5FeedItem).mine && (
                         <button type="button" className="rail more" data-act="more" aria-label={L('More')} onClick={() => openReelSheet(p, 'reelmore')}>
                           <svg viewBox="0 0 24 24">
                             <circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" />
@@ -6060,14 +6078,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         </button>
                       )}
                     </div>
-                    <div className={`meta${p.video ? ' reel-meta' : ''}`}>
+                    <div className={`meta${rl ? ' reel-meta' : ''}`}>
                       <div className="who">
-                        {live && ((p as V5FeedItem).authorId || (!signedIn && p.video && !p.reelPending)) ? (
+                        {live && ((p as V5FeedItem).authorId || (!signedIn && rl && !p.reelPending)) ? (
                           <button type="button" className="av-btn" data-act="author-av" aria-label={p.name || ''} onClick={(e) => { e.stopPropagation(); void openAuthor(p); }}><img className="av" src={p.av} alt="" loading="lazy" decoding="async" /></button>
                         ) : <img className="av" src={p.av} alt={p.name || ''} loading="lazy" decoding="async" />}
                         <div>
                           <div className="nm">
-                            {live && ((p as V5FeedItem).authorId || (!signedIn && p.video && !p.reelPending)) ? (
+                            {live && ((p as V5FeedItem).authorId || (!signedIn && rl && !p.reelPending)) ? (
                               <button type="button" className="reel-author" data-act="author" onClick={(e) => { e.stopPropagation(); void openAuthor(p); }}
                                 style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', cursor: 'pointer' }}>{p.name}</button>
                             ) : <span className="reel-author">{p.name}</span>}{' '}
@@ -6083,15 +6101,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                                 cursor: 'pointer',
                               }}
                             >
-                              ✓{p.video ? '' : ` ${t.verifiedLabel}`}
+                              ✓{rl ? '' : ` ${t.verifiedLabel}`}
                             </button>
                             )}
                             {p.at ? <span className="kr-pt" data-post-time="1">{postAgo(p.at)}</span> : null}
                           </div>
                           {/* S (15 Nov): handles + languages left the Reel overlay (they are on the profile, one tap on the name) */}
-                          {!p.video ? <div className="langs">{rvLangs(String(p.langs || "").split(/\s*·\s*/).filter(Boolean))}</div> : null}
+                          {!rl ? <div className="langs">{rvLangs(String(p.langs || "").split(/\s*·\s*/).filter(Boolean))}</div> : null}
                         </div>
-                        {p.video && !(p as V5FeedItem).mine && !p.reelPending ? (
+                        {rl && !(p as V5FeedItem).mine && !p.reelPending ? (
                           <button type="button" className={`rv4-hi${unvRef.current ? ' locked' : ''}`} data-act="hi" aria-label={t.sayHi}
                             onClick={(e) => { e.stopPropagation(); const pl = kxFeedX[p.id]?.places?.[0];
                               // 3 Dec (founder variant C): Say hi on a Reel = "Reply to this Reel" (the Reel card + one-tap stickers)
@@ -6111,13 +6129,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                             {unvRef.current ? <LockIc className="unv-hl" /> : <span className="rv-hi-rings" aria-hidden="true"><i /><i /></span>}{t.sayHi}
                           </button>
                         ) : null}
-                        {!p.video && p.area && <span className="atag">{p.area}</span>}
+                        {!rl && p.area && <span className="atag">{p.area}</span>}
                         {p.here && <span className="here">{t.hereNow}</span>}
                         {p.bestOfWeek && (
                           <span className="atag">{L("★ Best of week")}</span>
                         )}
                       </div>
-                      {p.video ? (() => {
+                      {rl ? (() => {
                         // S: ONE small pin "📍 place · area"; no place → the area only
                         const kp = kxFeedX[p.id]?.places?.[0];
                         // 24 Nov audit: a Reel may carry two places, and the second one was dropped here with no sign of it
@@ -6144,11 +6162,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         );
                         return p.area ? <span className="reel-pin area" data-act="area"><RvPin /><b>{kxArea(lang, p.area, L)}</b></span> : null;
                       })() : null}
-                      {p.video ? <ReelCaption text={p.cap || ''} L={L} id={p.id} /> : <div className="cap">{p.cap}</div>}
-                      {p.video && goPeople[p.id]?.length ? (
+                      {rl ? <ReelCaption text={p.cap || ''} L={L} id={p.id} /> : <div className="cap">{p.cap}</div>}
+                      {pmC ? <PmSongLine lang={lang} choice={pmC} track={pmT} /> : null}
+                      {rl && goPeople[p.id]?.length ? (
                         <p className="go-with" data-act="with">{L('with')}{goPeople[p.id].map((x) => <button type="button" key={x.user_id} onClick={() => void openProfile(x.user_id)}>@{x.first_name}</button>)}</p>
                       ) : null}
-                      {p.video && (p as V5FeedItem).mine && typeof p.views === 'number' && (
+                      {rl && (p as V5FeedItem).mine && typeof p.views === 'number' && (
                         <div className="reel-views">👁 {Lf('{0} views · only you see this', String(p.views))}</div>
                       )}
                     </div>

@@ -21,6 +21,8 @@ import { tasksRefresh, useTasks } from './V5Tasks';
 import './ret10.css';
 import { openRv7How, rv7On } from './revamp7';
 import { DEL_DONE, delTx, openDelPost } from './delPost';
+import { ClipAudio, EffectScreen, MusicSheet, usePmLibrary, V5PhotoMusic, PmSongLine, pmToggleSound } from './PhotoMusic';
+import { CLIP_S, fmtTime, isEffect, pmTx, pmUrl, type PmEffect, type PmTrack } from './photoMusic';
 
 export const R10_PLAY = 'kr8:r10-play';
 export const R10_PROFILE = 'kr8:r10-profile';
@@ -655,9 +657,18 @@ export function PhotoTaskRow(props: { lang: string; postDone: boolean; verified:
 }
 export function PhotoSheet(props: { lang: string; area: string | null; onClose: () => void; onPosted: () => void; toast: (m: string) => void }) {
   const tx = r10Tx(props.lang);
+  const px = pmTx(props.lang);
   const [img, setImg] = useState<string | null>(null);
   const [cap, setCap] = useState('');
   const [busy, setBusy] = useState(false);
+  // 10 Dec (founder, "Photo with music"): Add music → song + its trending part → effect → Post. Music is optional.
+  const [step, setStep] = useState<'sheet' | 'music' | 'fx'>('sheet');
+  const [song, setSong] = useState<{ track: PmTrack; start: number } | null>(null);
+  const [fx, setFx] = useState<PmEffect>('pulse');
+  const audio = useRef<ClipAudio | null>(null);
+  if (!audio.current) audio.current = new ClipAudio();
+  useEffect(() => () => audio.current?.destroy(), []);
+  const { lib, failed: libFailed, retry: libRetry } = usePmLibrary(!!img);
   const inp = { current: null as HTMLInputElement | null };
   const pick = async (f: File | undefined) => {
     if (!f) return;
@@ -674,13 +685,21 @@ export function PhotoSheet(props: { lang: string; area: string | null; onClose: 
         setWhy(v === 'noperson' ? tx.phNoPerson : v === 'notyou' || v === 'other' ? tx.phNotYou : v === 'text' ? tx.phText : v === 'child' ? tx.phChild : tx.phCheckErr);
         return;
       }
-      await createPhoto(img, props.area, cap.trim() || null); props.toast(tx.phPosted); props.onPosted(); props.onClose();
+      await createPhoto(img, props.area, cap.trim() || null, song ? { track: song.track.id, start: song.start, effect: fx } : null);
+      audio.current?.stop();
+      props.toast(tx.phPosted); props.onPosted(); props.onClose();
     }
-    catch (e) { const c = errCode(e); props.toast(c === 'PHOTO_DAY' ? tx.phDay : c === 'VERIFY_FIRST' ? tx.phFace : c === 'PHOTO_CHECK' ? tx.phCheckErr : tx.phBad); }
+    catch (e) { const c = errCode(e); props.toast(c === 'PHOTO_DAY' ? tx.phDay : c === 'VERIFY_FIRST' ? tx.phFace : c === 'PHOTO_CHECK' ? tx.phCheckErr : c === 'BAD_MUSIC' ? px.loadErr : tx.phBad); }
     finally { setBusy(false); }
   };
+  const openMusic = () => {
+    if (lib && lib.length) { setStep('music'); return; }
+    if (libFailed) libRetry();
+    props.toast(px.loadErr);
+  };
   return (
-    <Sheet id="r10Photo" label={tx.phTitle} onClose={props.onClose}>
+    <>
+    <Sheet id="r10Photo" label={tx.phTitle} onClose={() => { audio.current?.stop(); props.onClose(); }}>
       <div className="r10-b5h"><b>{tx.phTitle}</b><small>{tx.phLine}</small></div>
       {img ? (
         <div className="r10-phprev" style={{ backgroundImage: `url("${img}")` }} />
@@ -694,16 +713,39 @@ export function PhotoSheet(props: { lang: string; area: string | null; onClose: 
       <p className="r10-note">{tx.phRules}</p>
       {why ? <p className="r10-note r10-phwhy" id="r10PhotoWhy" role="alert">{why}</p> : null}
       {img ? <input className="r10-ta" id="r10PhotoCap" maxLength={140} placeholder={tx.phCap} value={cap} onChange={(e) => setCap(e.target.value)} /> : null}
+      {img && song ? (
+        <div className="pm-chosen" id="pmChosen">
+          <span className="pm-cover" style={{ backgroundImage: `url("${pmUrl(song.track.cover)}")` }} />
+          <span className="pm-tt"><b>{song.track.title}</b><small>{px.fx[fx]} · {fmtTime(song.start)}–{fmtTime(song.start + CLIP_S)}</small></span>
+          <button type="button" id="pmChange" onClick={openMusic}>{px.changeMusic}</button>
+          <button type="button" id="pmRemove" aria-label={px.removeMusic} onClick={() => { audio.current?.stop(); setSong(null); }}>✕</button>
+        </div>
+      ) : null}
       {/* m242: camera or gallery; the server check makes sure the member is in it (no screenshots / internet pictures) */}
       <input ref={(el) => { inp.current = el; }} id="r10PhotoInput" type="file" accept="image/*" hidden
         onChange={(e) => { setWhy(''); void pick(e.target.files?.[0]); e.target.value = ''; }} />
       {img ? (
         <>
+          {song ? null : (
+            <button type="button" className="pm-main pm-add" id="pmAddMusic" onClick={openMusic}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg>{px.addMusic}
+            </button>
+          )}
           <button type="button" className="r10-main" id="r10PhotoPost" disabled={busy} onClick={() => void post()}>{busy ? tx.phChecking : tx.phPost}</button>
           <button type="button" className="r10-link" onClick={() => document.getElementById('r10PhotoInput')?.click()}>{tx.phRetake}</button>
         </>
       ) : <button type="button" className="r10-main" id="r10PhotoTake" onClick={() => document.getElementById('r10PhotoInput')?.click()}>{tx.phPick}</button>}
     </Sheet>
+    {img && lib && step === 'music' ? (
+      <MusicSheet lang={props.lang} photo={img} lib={lib} audio={audio.current} initial={song ? { track: song.track.id, start: song.start } : null}
+        onBack={() => { if (!song) audio.current?.stop(); setStep('sheet'); }}
+        onDone={(track, start) => { setSong({ track, start }); setStep('fx'); }} />
+    ) : null}
+    {img && song && step === 'fx' ? (
+      <EffectScreen lang={props.lang} photo={img} track={song.track} start={song.start} audio={audio.current} effect={fx} busy={busy} why={why}
+        postLabel={busy ? tx.phChecking : tx.phPost} onEffect={setFx} onBack={() => setStep('music')} onPost={() => void post()} />
+    ) : null}
+    </>
   );
 }
 /** m242 (27 Nov, founder: "people don't know"): one-time intro to the photo of the day, with the 3 example photos */
@@ -755,8 +797,13 @@ export function PhotoViewer(props: { lang: string; onComment?: (postId: string) 
     window.addEventListener(DEL_DONE, on);
     return () => window.removeEventListener(DEL_DONE, on);
   }, []);
+  // m338 (10 Dec): a photo with music plays its song part + effect here too (same sound rules as Reels)
+  const pmLib = usePmLibrary(!!p?.music).lib;
+  const pvRef = useRef<HTMLDivElement>(null);
   if (!p) return null;
   const [t, tip] = p.reason ? poReason(props.lang, p.reason) : ['', ''];
+  const pm = p.music && isEffect(p.music.effect) ? { track: p.music.track, start: Number(p.music.start) || 0, effect: p.music.effect } : null;
+  const pmTrack = pm && pmLib ? pmLib.find((x) => x.id === pm.track) || null : null;
   // m241 (27 Nov, founder): a daily photo can be liked, saved and commented on, like a Reel
   const like = async () => {
     if (p.mine || busy) return;
@@ -771,7 +818,9 @@ export function PhotoViewer(props: { lang: string; onComment?: (postId: string) 
   };
   return (
     <Sheet id="r10PhotoView" label={tx.phTitle} onClose={() => setP(null)} cls="r10-pv">
-      <div className="r10-pvimg" style={{ backgroundImage: `url("${p.photo}")`, position: 'relative' }} onDoubleClick={() => { if (!p.liked) void like(); }}>
+      <div className="r10-pvimg" ref={pvRef} style={{ backgroundImage: `url("${p.photo}")`, position: 'relative' }} onDoubleClick={() => { if (!p.liked) void like(); }}
+        onClick={pm && pmTrack ? (e) => { if (!(e.target as HTMLElement).closest('button')) pmToggleSound(pvRef.current); } : undefined}>
+        {pm && pmTrack ? <V5PhotoMusic photo={p.photo} choice={pm} track={pmTrack} label={tx.phTitle} always /> : null}
         {p.mine ? (
           <button type="button" className="kdel-vmore kdel-pvmore" id="r10PvMore" aria-label={delTx(props.lang).more}
             onClick={(e) => { e.stopPropagation(); openDelPost({ id: p.id, kind: 'photo', step: 'menu' }); }}>
@@ -787,6 +836,7 @@ export function PhotoViewer(props: { lang: string; onComment?: (postId: string) 
         <button type="button" id="r10PvSave" className={p.saved ? 'on' : ''} aria-pressed={!!p.saved} aria-label={p.saved ? tx.pvSaved : tx.pvSave} onClick={() => void save()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z" /></svg></button>
       </div>
+      {pm && pmTrack ? <PmSongLine lang={props.lang} choice={pm} track={pmTrack} /> : null}
       {p.body ? <p className="r10-sub"><PvCap id={p.id} text={p.body} skip={!!p.mine} /></p> : null}
       {p.mine && !p.feed ? <p className="r10-note">{tx.poTag}</p> : null}
       {p.mine && p.reason ? <div className="r10-why"><small>{tx.poWhy}</small><b>{t}</b><span>{tip}</span></div> : null}
