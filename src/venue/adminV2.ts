@@ -764,7 +764,25 @@ export function growthView() {
 let inboxFilter: 'all' | InboxItem['kind'] = (LS('kr8-v2-if') as 'all' | InboxItem['kind']) || 'all';
 /** #inbox/case/<key>: the one case to scroll to and flash after the list paints */
 let focusCase = '';
+/** 10 Dec (founder): glowing Reddit card at the very top of Needs you, one tap to the posting queue. Hidden when nothing waits. */
+function redditSection(): HTMLElement {
+  const box = el('div', { id: 'v2Reddit' });
+  if (!document.getElementById('kr-glow-css')) document.head.append(el('style', { id: 'kr-glow-css' },
+    '@keyframes krGlow{0%,100%{box-shadow:0 0 0 1.5px #ff4fa3,0 0 14px 2px rgba(255,79,163,.55)}50%{box-shadow:0 0 0 1.5px #4f8cff,0 0 26px 6px rgba(79,140,255,.65)}}' +
+    '.kr-glow{animation:krGlow 2.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.kr-glow{animation:none;box-shadow:0 0 0 1.5px #ff4fa3}}' +
+    '#v2Reddit a{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:16px;border-radius:16px;background:#15131d;color:#fff;text-decoration:none}' +
+    '#v2Reddit .n{font:800 28px/1 inherit;color:#ff4fa3;min-width:30px;text-align:center}#v2Reddit b{display:block;font-size:16px}#v2Reddit small{display:block;color:#a9a3b8;margin-top:3px;font-size:13px}'));
+  void rpc<{ status: string }[]>('kr8_admin_social_list', { p_status: 'pending' }).then((rows) => {
+    const n = (rows || []).filter((r) => r.status === 'pending').length;
+    if (!n) return;
+    box.replaceChildren(el('a', { class: 'kr-glow', href: '#q/replies', id: 'v2RedditGo' }, el('span', { class: 'n' }, String(n)),
+      el('span', { style: 'flex:1' }, el('b', {}, 'Post on Reddit'), el('small', {}, 'Fresh replies ready · tap, copy, post · next unlocks after 15 min')),
+      el('span', { style: 'font-size:22px;color:#4f8cff' }, '›')));
+  }).catch(() => { /* card just stays hidden */ });
+  return box;
+}
 export function inboxView() {
+  const reddit = redditSection();
   const help = helpSection(setHelpWaiting);   // 0097: created once per visit, so a half-typed reply survives the 30 s refresh
   const bugs = bugSection(setBugsWaiting);    // 0110: "Spot a bug" notes from View as member, one case per card
   const farm = farmSection();                 // 0123: Ring-farming check cards, top of Needs you
@@ -789,6 +807,7 @@ export function inboxView() {
     const redN = alerts.filter((a) => a.severity === 'red').length;
     const filterName = INBOX_FILTERS.find((f) => f.key === inboxFilter)?.label || 'All';
     screen('inbox', header('Needs you', open.length + bugsWaiting ? `${open.length + bugsWaiting} decision${open.length + bugsWaiting === 1 ? '' : 's'}` : 'Inbox zero'),
+      reddit,
       acct,
       farm,
       // 6 alert boxes → one status line (opens to the same Alert centre)

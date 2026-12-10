@@ -18,7 +18,7 @@ const T = {
   copied: ['คัดลอกแล้ว · เปิดกระทู้ กดค้างที่ช่องคอมเมนต์ แล้ววาง', 'Copied · open the thread, long-press the comment box, paste'],
   copyFail: ['คัดลอกไม่ได้ · เลือกข้อความด้านล่างแล้วคัดลอกเอง', 'Could not copy · select the text below and copy it'],
   sentOk: ['โพสต์แล้ว', 'Posted'],
-  rule: ['กติกา: วันละไม่เกิน 5 · ห่างกันอย่างน้อย 20 นาที · พูดถึง Kring ได้เมื่อ 9 ครั้งก่อนหน้าไม่ได้พูดถึง', 'Rules: max 5 a day · 20+ minutes apart · Kring only after 9 replies that don’t mention it'],
+  rule: ['กติกา: วันละไม่เกิน 5 · ห่างกันอย่างน้อย 15 นาที · พูดถึง Kring ได้เมื่อ 9 ครั้งก่อนหน้าไม่ได้พูดถึง', 'Rules: max 5 a day · 15+ minutes apart · Kring only after 9 replies that don’t mention it'],
 } as const satisfies Record<string, TxPair>;
 
 const ERR: Record<string, TxPair> = {

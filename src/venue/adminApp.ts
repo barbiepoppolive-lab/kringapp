@@ -103,7 +103,7 @@ const ERR: Record<string, string> = {
   KR8_ADMIN_ONLY: 'This account is not an admin', KR8_DEAL_WORDS: 'No percent sign, quiet-hours words, links or phone numbers',
   KR8_DEAL_TEXT_REQUIRED: 'Add the treat words (in baht) in at least one language', KR8_ALREADY_REVIEWED: 'Already reviewed',
   KR8_BAD_PHOTOS: 'Photo upload failed', KR8_BAD_AREA: 'Pick an area', KR8_REASON_REQUIRED: 'Give a reason (3+ characters)', KR8_NEED_PHOTO: 'At least one photo is needed',
-  KR8_NO_REEL: 'This Reel is not approved or is hidden', KR8_SOCIAL_DAY_LIMIT: '5 sent today already · send tomorrow', KR8_SOCIAL_TOO_SOON: 'Less than 20 minutes since the last one',
+  KR8_NO_REEL: 'This Reel is not approved or is hidden', KR8_SOCIAL_DAY_LIMIT: '5 sent today already · send tomorrow', KR8_SOCIAL_TOO_SOON: 'Less than 15 minutes since the last one',
   KR8_PUSH_TITLE: 'Title: 1–80 characters', KR8_PUSH_BODY: 'Message: 1–240 characters', KR8_PUSH_URL: 'The link must be a page inside the app (/app/…)',
   KR8_PUSH_TARGET: 'Pick one member or all members', KR8_NO_MEMBER: 'No member with that number',
   KR8_NO_PERSON: 'No member card on this account yet', KR8_GHOST: 'Ghost mode is on for this account',
@@ -177,7 +177,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // ───────────────────────────── shell ─────────────────────────────
 type Tab = 'todo' | 'members' | 'listings' | 'more';
-let counts: { reels: number; faces: number; reports: number; hiddenNow: number; held: number; heldReview: number; replies: number; venues: number; newToday: number | null; visits: SiteVisits | null; status: SStatus | null } | null = null;
+let counts: { reels: number; faces: number; reports: number; hiddenNow: number; held: number; heldReview: number; replies: number; reddit: number; venues: number; newToday: number | null; visits: SiteVisits | null; status: SStatus | null } | null = null;
 let me = '';
 
 function tabbar(active: Tab): HTMLElement {
@@ -242,7 +242,7 @@ async function loadCounts() {
   const hc = await rpc<{ held: number; review: number } | null>('kr8_admin_held_count').catch(() => null);
   counts = { reels: reels.length, faces: faces.length, reports: reports.length, hiddenNow: reports.filter((r) => r.post_hidden).length,
     held: Number(hc?.held) || 0, heldReview: Number(hc?.review) || 0,
-    replies: social.filter((s) => s.status === 'pending').length + redditToday().length + igToday().length, venues: apps.length, newToday: nt ? nt.real : null, visits: isSiteVisits(sv) ? sv : null, status: st };
+    replies: social.filter((s) => s.status === 'pending').length + redditToday().length + igToday().length, reddit: social.filter((s) => s.status === 'pending').length, venues: apps.length, newToday: nt ? nt.real : null, visits: isSiteVisits(sv) ? sv : null, status: st };
   return counts;
 }
 
@@ -279,7 +279,17 @@ async function todoView() {
     b.onclick = () => visitsSheet(c.visits!);
     return b;
   })() : '';
+  // 10 Dec: glowing "Needs you" card for Reddit one-tap posting (founder ask)
+  if (!document.getElementById('kr-glow-css')) document.head.append(el('style', { id: 'kr-glow-css' },
+    '@keyframes krGlow{0%,100%{box-shadow:0 0 0 1.5px #ff4fa3,0 0 14px 2px rgba(255,79,163,.55)}50%{box-shadow:0 0 0 1.5px #4f8cff,0 0 26px 6px rgba(79,140,255,.65)}}' +
+    '#todo-reddit{animation:krGlow 2.2s ease-in-out infinite;margin-bottom:12px}@media (prefers-reduced-motion:reduce){#todo-reddit{animation:none;box-shadow:0 0 0 1.5px #ff4fa3}}'));
+  const redditLine = c.reddit ? el('a', { class: 'tile wide', href: '#q/replies', id: 'todo-reddit' },
+    el('span', { class: 'n' }, String(c.reddit)),
+    el('span', { class: 'grow' }, el('span', { class: 't', style: 'display:block' }, 'Needs you · post on Reddit'),
+      el('span', { class: 'h', style: 'display:block' }, 'Fresh replies ready · tap, copy, post · next one unlocks after 15 min')),
+    el('span', { class: 'go', style: 'position:static' }, ic('chev'))) : '';
   body.replaceChildren(
+    redditLine,
     heldLine,
     newLine,
     visitsLine,
@@ -999,8 +1009,9 @@ async function replyQueue() {
   rows = rows.filter((r) => r.status === 'pending');
   const pace = rPace(rLoad());
   const rItems: QItem[] = redditToday().map((x) => ({ ...x, reddit: true as const }));
-  const note = pace.max === 0 ? el('div', { class: 'tip', id: 'redditNote', style: 'margin:0 0 12px' }, ic('info'), `Reddit: day ${pace.day} of 3 is read only, no comments today.`)
-    : !rItems.length ? el('div', { class: 'tip', id: 'redditNote', style: 'margin:0 0 12px' }, ic('info'), pace.left ? 'Reddit: all suggested comments used.' : 'Reddit: limit reached, come back tomorrow.') : null;
+  // 10 Dec: the built-in thread list (and its 3-day read-only warm-up note) is retired; fresh threads come from social_queue
+  void pace;
+  const note: HTMLElement | null = null;
   const igItems = igToday();
   const igSt = igLoad();
   const igNote = igPaused(igSt) ? `Instagram paused until ${bkkTime(igSt.pausedUntil!)} (More → Instagram).`
@@ -1033,7 +1044,7 @@ async function replyQueue() {
         text,
         (r.mentions_kring || mentionsKring(r.reply_text)) ? el('div', { class: 'warnbox', 'data-mentions': '1', style: 'color:var(--warn);border-color:rgba(255,196,77,.4);background:rgba(255,196,77,.07)' }, ic('info'), 'Mentions Kring · a disclosure line is added') : null,
         r.error ? el('p', { class: 'err' }, r.error) : null),
-      el('div', { class: 'tip' }, ic('info'), 'Max 5 a day · 20+ minutes apart · Kring only after 9 replies without it.'), out);
+      el('div', { class: 'tip' }, ic('info'), 'Max 5 a day · 15+ minutes apart · Kring only after 9 replies without it.'), out);
     const copy = btn('pri big full', [ic('copy'), 'Copy + open thread'], undefined, { id: 'socialCopy-' + r.id });
     const edit = btn('ghost sm2', [ic('edit'), 'Edit'], undefined, { id: 'socialEdit-' + r.id });
     const auto = btn('ghost sm2', [ic('send'), 'Auto-send'], undefined, { id: 'socialSend-' + r.id });
@@ -1804,8 +1815,9 @@ function igCard(c: IgCard, api: QApi): HTMLElement {
 }
 /** Today's Reddit comments for the Replies queue: only as many as the playbook allows today (none on read-only days). */
 function redditToday(): RItem[] {
-  const st = rLoad(); const p = rPace(st);
-  return R_SEED.filter((r) => !st.posted[r.id] && !st.skipped[r.id]).slice(0, p.left);
+  // 10 Dec: the built-in 13 Nov thread list is retired (threads went stale). Fresh threads come from social_queue,
+  // refilled every morning by the scheduled task.
+  return [];
 }
 /** Reddit cooldown: a new low-karma account gets "you are doing that too much" if comments come faster than ~10–15 min. */
 const R_COOL_MS = 15 * 60_000;
@@ -1959,7 +1971,7 @@ function rulesView() {
       r('Reports', 'A Reel reported by 3 different people hides itself until you decide.'),
       r('Face checks', 'Same person, clear face, not a photo of a screen. The member sees the reject reason.'),
       r('Selfies', 'Deleted 30 days after review.'),
-      r('Replies', 'Max 5 a day · 20+ minutes apart · Kring only after 9 replies without it. A disclosure line is added when Kring is mentioned.'),
+      r('Replies', 'Max 5 a day · 15+ minutes apart · Kring only after 9 replies without it. A disclosure line is added when Kring is mentioned.'),
       r('Kring Local payouts', 'Only approved Reels count: first approved Reel, and 3 approved Reels within the first 14 days.'),
       r('Recruiter pay', 'Per sign-up with their link whose first Reel is approved (Recruiters: "Paid · 1st Reel approved"). Recruiter pay needs no face check. Invite Rings (+10) count only once the invited friend passes the face check (since 21 Nov).'),
       r('Recruiter milestones', 'M1 = verified + photo, area, IG + 1 approved Reel. M2 = M1 + opened the app on a later day and sent a hello / saved 3 / 2nd Reel.'),
