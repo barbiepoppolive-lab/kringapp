@@ -37,6 +37,8 @@ if (isApply) {
       <KringAppV8 />
     </StrictMode>,
   )
+  // Kring Test (m341): the TEST badge + reset menu, only when index.html switched this tab to the test world (?test=1)
+  if ((window as unknown as { __kr8Test?: unknown }).__kr8Test) void import('../v8/v5Live').then((m) => m.v5TestWorldBoot())
   // 7 Dec: the founder-only roam Hide (⋯ on every post). Loads for everyone as a tiny chunk; turns on only when the server says founder/admin.
   void import('../v8/founderHide').then((m) => m.installFounderHide()).catch(() => undefined)
 }

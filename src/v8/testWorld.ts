@@ -21,9 +21,9 @@ export type TestWorldDeps = {
 };
 
 const CSS = `
-#kr8TestBadge{position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);
-  font:800 10px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.12em;color:#fff;background:#FF3D8B;
-  padding:4px 9px;border-radius:999px;border:0;box-shadow:0 2px 10px rgba(255,61,139,.45);cursor:pointer;opacity:.95}
+#kr8TestBadge{position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 2px);left:6px;
+  font:800 9px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.12em;color:#fff;background:#FF3D8B;
+  padding:3px 7px;border-radius:999px;border:0;box-shadow:0 2px 8px rgba(255,61,139,.45);cursor:pointer;opacity:.95}
 #kr8TestSheet{position:fixed;inset:0;z-index:2147483001;background:rgba(5,6,13,.6);display:flex;align-items:flex-end;justify-content:center}
 #kr8TestSheet .kt-card{width:min(440px,100%);background:#12123A;color:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 18px);
   font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
