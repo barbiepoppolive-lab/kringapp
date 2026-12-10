@@ -695,6 +695,7 @@ function mapFeed(all: FeedRow[], signed: Record<string, string>): V5FeedItem[] {
             ig: r.ig_handle || undefined,
             place: r.venue_id ? { venueId: r.venue_id, name: r.venue_name || '', nameTh: r.venue_name_th || undefined, dealId: r.deal_id || undefined,
               dealEn: r.deal_en || undefined, dealTh: r.deal_th || undefined } : undefined } : {}),
+          ...(r.kind === 'photo' ? { likes: r.likes || 0, liked: !!r.liked } : {}),   // m338: photos with music sit in the feed like Reels
           saved: !!r.saved }
   );
 }

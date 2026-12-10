@@ -325,6 +325,7 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
   const ref = useRef<HTMLAudioElement>(null);
   const [near, setNear] = useState(!!props.first || !!props.always);
   const [onScreen, setOnScreen] = useState(!!props.always);
+  const onScreenRef = useRef(onScreen); onScreenRef.current = onScreen;
   const [muted, setMuted] = useState(() => !soundWanted());
   const [hint, setHint] = useState(soundHintWanted);
   const start = track ? clampStart(choice.start, track.duration) : 0;
@@ -332,7 +333,11 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
     const off = () => {
       setHint(soundHintWanted());
       const a = ref.current;
-      if (a && !a.paused && a.muted === soundWanted()) { a.muted = !soundWanted(); setMuted(a.muted); }
+      if (!a) return;
+      if (!a.paused && a.muted === soundWanted()) { a.muted = !soundWanted(); setMuted(a.muted); }
+      // a browser that refused to start the song (even muted: Chrome and Safari treat a sound-only element stricter than a video)
+      // gets its first chance here, still inside the member's first tap
+      else if (a.paused && onScreenRef.current && soundWanted() && a.getAttribute('src')) { a.muted = false; setMuted(false); void a.play().catch(() => undefined); }
     };
     window.addEventListener(SOUND_PREF_EVENT, off);
     return () => window.removeEventListener(SOUND_PREF_EVENT, off);

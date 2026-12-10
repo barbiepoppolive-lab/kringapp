@@ -90,6 +90,7 @@ const shot = async (page, name) => { await page.screenshot({ path: path.join(out
 {
   const vdir = path.join(out, '_video');
   fs.rmSync(vdir, { recursive: true, force: true });
+  const t0 = Date.now();   // the recording starts with the page (± a few ms); used to line the song up with the video later
   const o = await start({ video: vdir });
   const { page } = o;
   await page.click('nav.dock [data-tab="feed"]').catch(() => undefined);
@@ -97,9 +98,19 @@ const shot = async (page, name) => { await page.screenshot({ path: path.join(out
   await page.evaluate((id) => document.querySelector(`[data-post-id="${id}"]`)?.scrollIntoView({ block: 'start' }), PID);
   await page.waitForTimeout(2500);
   await shot(page, 'step4_feed');
-  // a tap = sound on (same as a Reel)
+  // the browser holds a song back until the member's first tap (like Reels' sound): one tap on the photo = sound on
   await page.mouse.click(195, 420);
-  await page.waitForTimeout(5000);
+  const sync = [];
+  for (let i = 0; i < 10; i++) {
+    const a0 = Date.now();
+    const r = await page.evaluate((id) => { const a = document.querySelector(`[data-post-id="${id}"] audio`); return { ct: a ? a.currentTime : null, paused: a?.paused, muted: a?.muted }; }, PID);
+    sync.push({ wall: (a0 + Date.now()) / 2, ...r });
+    await page.waitForTimeout(1000);
+  }
+  log.push({ step: 'sync', t0, sync });
+  // a second tap = sound off (same as a Reel)
+  await page.mouse.click(195, 420);
+  await page.waitForTimeout(800);
   const st = await page.evaluate((id) => { const s = document.querySelector(`[data-post-id="${id}"]`); const a = s?.querySelector('audio'); return { muted: a?.muted, paused: a?.paused, t: a?.currentTime, song: s?.querySelector('.pm-songline')?.textContent }; }, PID);
   await shot(page, 'step4_feed_sound');
   log.push({ step: 'feed', audio: st, errors: page.errs, blocked: [...new Set(o.blocked)] });
