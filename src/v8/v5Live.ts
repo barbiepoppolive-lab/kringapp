@@ -12,6 +12,7 @@ import { initialAvatar, NEUTRAL_IMG } from './v8Data';
 import { demoPostAvatar } from './v5DemoAvatars';
 import { appBase, lineChannel } from './lineEnv';
 import { adminViewActive, adminViewBlocks, guardClient, mirrorActive } from './adminView';
+import { mountTestBadge, TEST_AUTH_KEY, testWorldActive } from './testWorld';
 import { sharedRead } from './rpcShare';
 import { funnelAfterRpc, funnelSignInStart } from './waves/funnel';
 import { deviceSeenDue, kr8DeviceId } from './deviceId';
@@ -56,7 +57,7 @@ export const V5_PLAN_BG =
 /** Where the sign-in is kept. The View-as-member frame (?mirror=1) uses its own key, so its lock and cross-tab channel never
  *  meet the admin page's own sign-in (same site, same browser). */
 export const MIRROR_AUTH_KEY = 'kr8-mirror-auth';
-export function v5AuthKey(): string { return mirrorActive() ? MIRROR_AUTH_KEY : 'kr8-v5-auth'; }
+export function v5AuthKey(): string { return mirrorActive() ? MIRROR_AUTH_KEY : testWorldActive() ? TEST_AUTH_KEY : 'kr8-v5-auth'; }
 
 /**
  * Admin "View as member": signs a mirror account in WITHOUT storing anything (a throwaway client, no storage, no auto refresh)
@@ -356,6 +357,7 @@ export function v5TakeLinePrefill(): { name: string; picture: string | null } | 
 // ─────────────── phone dings (push, 0059) ───────────────
 /** Stores this phone's push subscription for the signed-in member (kr8_push_subscribe: own rows only, push services only). */
 export async function v5PushSubscribe(endpoint: string, p256dh: string, auth: string, ua: string): Promise<void> {
+  if (testWorldActive()) return;   // Kring Test: this phone's dings stay with the real account (the server refuses too, m341)
   await rpc('kr8_push_subscribe', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_ua: ua.slice(0, 160) });
 }
 /** Forgets this phone for the signed-in member (kr8_push_unsubscribe deletes only the member's own row). */
@@ -1511,4 +1513,17 @@ export async function v5TotPublic(): Promise<import('./tot2').TotPublic | null> 
   try { const r = await rpcRaw<import('./tot2').TotPublic | null>('kr8_tot_public', {}); if (r && r.q_en) return { ...r, a_blur: r.a_blur || [], b_blur: r.b_blur || [] }; } catch { /* before m297 */ }
   try { if (!/(^|\.)kringapp\.com$/.test(location.hostname)) return (await import('./tot2')).TOT_DEMO; } catch { /* no window */ }
   return null;
+}
+
+/** Kring Test (m341): the TEST badge and its reset menu, only in the test app (/app/?test=1). */
+export function v5TestWorldBoot(): void {
+  if (!testWorldActive()) return;
+  mountTestBadge({
+    reset: (newMember) => rpc('kr8_test_reset', { p_new_member: newMember }),
+    signIn: async (email, password) => {
+      const { error } = await (await v5Client()).auth.signInWithPassword({ email, password });
+      if (error) throw new Error(error.message);
+    },
+    reload: () => { location.replace(location.pathname + '?test=1'); },
+  });
 }

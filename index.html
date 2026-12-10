@@ -56,6 +56,30 @@
       } catch (e) { window.__kr8MirrorBroken = true; } })();
     </script>
     <script>
+      // 10 Dec "Kring Test" (m341): kringapp.com/app/?test=1 is the founder's private test world. This tab keeps its own storage
+      // (every localStorage key gets a "kt:" prefix) so the test sign-in never mixes with his real or admin sign-in, and the page
+      // offers its own home-screen app ("Kring Test"). ?test=0 switches the tab back. Nothing changes for anyone else.
+      (function () { try {
+        var q = location.search, ss = window.sessionStorage;
+        if (/[?&]test=0(&|$)/.test(q)) ss.removeItem('kr8-test');
+        if (/[?&]test=1(&|$)/.test(q)) ss.setItem('kr8-test', '1');
+        if (window.__kr8Mirror || ss.getItem('kr8-test') !== '1') return;
+        var R = window.localStorage, P = 'kt:';
+        var keys = function () { var a = []; for (var i = 0; i < R.length; i++) { var k = R.key(i); if (k && k.indexOf(P) === 0) a.push(k.slice(P.length)); } return a; };
+        var L = { getItem: function (k) { return R.getItem(P + k); }, setItem: function (k, v) { R.setItem(P + k, String(v)); },
+          removeItem: function (k) { R.removeItem(P + k); }, clear: function () { keys().forEach(function (k) { R.removeItem(P + k); }); },
+          key: function (i) { return keys()[i] || null; }, get length() { return keys().length; } };
+        Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return L; } });
+        if (window.localStorage !== L) return;
+        window.__kr8Test = { on: 1 };
+        document.title = 'Kring Test';
+        var m = document.querySelector('link[rel="manifest"]'); if (m) m.setAttribute('href', 'test.webmanifest');
+        var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.setAttribute('content', 'Kring Test');
+        var n = document.querySelector('meta[name="application-name"]'); if (n) n.setAttribute('content', 'Kring Test');
+        var ic = document.querySelector('link[rel="apple-touch-icon"]'); if (ic) ic.setAttribute('href', 'test-icon-192.png');
+      } catch (e) {} })();
+    </script>
+    <script>
       // 13 Nov funnel fix: LINE links stay inside LINE. LINE Login is one tap there (auto login); bouncing to Chrome/Safari
       // made people type a LINE email + password they mostly never set. "Open in browser" is still offered after first value (A2HS).
       // 16 Nov perf (2): the feed with its Reel links already signed comes from our own edge (/feed0, kept 60 s at Cloudflare),

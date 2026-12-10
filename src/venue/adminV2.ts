@@ -33,7 +33,8 @@ import { REFUSE_REASONS } from '../v8/travellerLogic';   // 0138: traveller tag 
 import { photoStateChip } from './photoOk';   // 0122: one-tap Photo OK
 import { helpSection } from './adminHelp';   // 0097: Help cases (self-contained)
 import { helpPanelLeave, helpPanelView } from './helpPanel';   // 0120: full Help panel (#help, #help/<uid>)
-import { bugSection, viewAsLeave, viewAsView } from './viewAs';   // 0110: View as member + Spot a bug cases
+import { bugSection, viewAsLeave, viewAsView } from './viewAs';
+import { testWorldView } from './testWorldAdmin';   // m341: Kring Test (the founder's private test world)   // 0110: View as member + Spot a bug cases
 import { farmAlertList, farmBoardMark, farmSection } from './farmCheck';
 import { genderCaseSection } from './genderCases';   // m280: Pick gender for People search (photo check couldn't decide)
 import { accountCheckSection } from './accountChecks';   // 0171: refused duplicate faces → one-tap account checks   // 0123: Ring-farming check (self-contained)
@@ -2226,6 +2227,7 @@ function v2RouteTo(a: string, b?: string, c?: string): boolean {
   helpPanelLeave();
   if (a === 'help') { stopV2(); helpPanelView((...kids) => screen('inbox', ...kids), b, setHelpWaiting); return true; }
   if (a === 'viewas') { stopV2(); viewAsView((...kids) => screen('more', ...kids)); return true; }
+  if (a === 'ktest') { stopV2(); testWorldView((...kids) => screen('more', ...kids)); return true; }
   if (a === 'growth' || a === '') { growthView(); return true; }   // m300: one tracking page (old #growth/<day> links land here too)
   if (a === 'today') { todayView(); return true; }
   if (a === 'inbox') {
