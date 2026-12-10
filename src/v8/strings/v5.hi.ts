@@ -748,7 +748,7 @@ const T: Record<string, string> = {
   '1 Ring from {1} · one Story could do it': '{1} से बस 1 Ring दूर · एक Story काफ़ी हो सकती है',
   // 0111: face check only for prize claims
   'Do it later': 'बाद में करें',
-  'Verify your face in 10 sec and the friend who invited you gets 10 Rings': '10 सेकंड में चेहरा वेरिफ़ाई करें, आपको बुलाने वाले दोस्त को 10 Rings मिलेंगे',
+  'Verify your face in 10 sec and the friend who invited you gets 25 Rings': '10 सेकंड में चेहरा वेरिफ़ाई करें, आपको बुलाने वाले दोस्त को 25 Rings मिलेंगे',
   // fix4 (19 Nov)
   'No rush. Do it when you can, so your and your friends’ Rings count in full.': 'कोई जल्दी नहीं। जब सुविधा हो तब करें, ताकि आपके और आपके दोस्तों के Rings पूरे गिने जाएँ।',
   'Allow the camera': 'कैमरा की अनुमति दें',

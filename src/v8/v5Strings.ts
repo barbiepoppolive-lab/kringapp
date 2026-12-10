@@ -789,7 +789,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     // 0111 (18 Nov): the face check is needed only to claim a prize ("Do it later" in sign-up, a gentle row on Me, a step in the claim)
     'Do it later': 'ไว้ทีหลัง',
     // invite-face (21 Nov, founder): the face check right after a sign-up from a member's invite link (the inviter's 10 Rings wait for it)
-    'Verify your face in 10 sec and the friend who invited you gets 10 Rings': 'ยืนยันใบหน้า 10 วิ แล้วเพื่อนที่ชวนคุณได้ 10 ริง',
+    'Verify your face in 10 sec and the friend who invited you gets 25 Rings': 'ยืนยันใบหน้า 10 วิ แล้วเพื่อนที่ชวนคุณได้ 25 ริง',
     'So your and your friends’ Rings count in full. Look at the camera, turn a little, blink.': 'เพื่อให้ริงของคุณและเพื่อนนับเต็ม มองกล้อง หันหน้านิดนึง แล้วกะพริบตา',
     // fix4 (19 Nov): a timed-out face check offers "Do it later"; camera blocked shows short steps
     'No rush. Do it when you can, so your and your friends’ Rings count in full.': 'ไม่ต้องรีบนะ ทำตอนไหนก็ได้ · ทำแล้วได้ ✓ และรับรางวัลได้',

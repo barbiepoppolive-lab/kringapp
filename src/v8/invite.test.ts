@@ -102,8 +102,8 @@ describe('copy: one language at a time, founder wording, no banned words', () =>
     expect(inviteHint('en')).not.toMatch(/[฀-๿]/);
   });
   it('share text: a short challenge, one line, one language', () => {
-    expect(shareText('th', 'my_reel')).toBe('ช่วยกดไลก์คลิปนี้หน่อย! ยิ่งไลก์ยิ่งได้ขึ้นอันดับบนกริ๊ง! 🔥\nสมัครแล้วยืนยันใบหน้า 10 วิ ฉันจะได้ 10 ริง');
-    expect(shareText('en', 'my_reel')).toBe('Help me climb! Every like and save on Kring pushes me up the board 🔥\nSign up and do the 5-sec face check so I get 10 Rings');
+    expect(shareText('th', 'my_reel')).toBe('ช่วยกดไลก์คลิปนี้หน่อย! ยิ่งไลก์ยิ่งได้ขึ้นอันดับบนกริ๊ง! 🔥\nสมัครแล้วยืนยันใบหน้า 10 วิ ฉันจะได้ 25 ริง');
+    expect(shareText('en', 'my_reel')).toBe('Help me climb! Every like and save on Kring pushes me up the board 🔥\nSign up and do the 5-sec face check so I get 25 Rings');
     for (const lang of ['th', 'en']) for (const k of ['my_reel', 'my_reel_soon', 'reel', 'my_profile', 'profile', 'place', 'invite'] as const) {
       const t = shareText(lang, k, lang === 'th' ? 'มิ้นท์' : 'Mint');
       // invite-face (21 Nov): my own card / Reel shares have one extra short line asking for the 5-sec face check; others' things stay one line
@@ -115,8 +115,8 @@ describe('copy: one language at a time, founder wording, no banned words', () =>
     }
   });
   it('invite message asks for the 5-sec face check (21 Nov), one language only', () => {
-    expect(shareText('th', 'invite').split('\n')[1]).toBe('สมัครแล้วยืนยันใบหน้า 10 วิ ฉันจะได้ 10 ริง');
-    expect(shareText('en', 'invite').split('\n')[1]).toBe('Sign up and do the 5-sec face check so I get 10 Rings');
+    expect(shareText('th', 'invite').split('\n')[1]).toBe('สมัครแล้วยืนยันใบหน้า 10 วิ ฉันจะได้ 25 ริง');
+    expect(shareText('en', 'invite').split('\n')[1]).toBe('Sign up and do the 5-sec face check so I get 25 Rings');
   });
   it('invitedByMember: only another member\'s k-code counts', () => {
     expect(invitedByMember('k00184', 'k00200')).toBe(true);
@@ -234,8 +234,8 @@ describe('founder 18 Nov: share after posting for everyone, "Your Reel is live",
     const f = app.slice(app.indexOf('const sharePosted'), app.indexOf('const sharePosted') + 400);
     expect(f).toContain("if (m.mode === 'pending') { if (v5Uid) void tapShare(v5ProfileLink(v5Uid), 'my_reel_soon'); return; }");
     expect(f).toContain('void kxShareReelId(m.id)');
-    expect(shareText('en', 'my_reel_soon')).toBe('My new Reel is coming up on Kring · follow me so you don’t miss it 🔥\nSign up and do the 5-sec face check so I get 10 Rings');
-    expect(shareText('th', 'my_reel_soon')).toBe('รีลใหม่ของฉันกำลังจะขึ้นบนกริ๊ง! กดติดตามไว้ก่อนเลย 🔥\nสมัครแล้วยืนยันใบหน้า 10 วิ ฉันจะได้ 10 ริง');
+    expect(shareText('en', 'my_reel_soon')).toBe('My new Reel is coming up on Kring · follow me so you don’t miss it 🔥\nSign up and do the 5-sec face check so I get 25 Rings');
+    expect(shareText('th', 'my_reel_soon')).toBe('รีลใหม่ของฉันกำลังจะขึ้นบนกริ๊ง! กดติดตามไว้ก่อนเลย 🔥\nสมัครแล้วยืนยันใบหน้า 10 วิ ฉันจะได้ 25 ริง');
   });
   it('"Your Reel is live": newest team-approved Reel of the last 3 days, once per Reel', () => {
     const now = Date.parse('2026-11-18T12:00:00Z');

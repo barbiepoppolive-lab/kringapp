@@ -748,7 +748,7 @@ const T: Record<string, string> = {
   '1 Ring from {1} · one Story could do it': 'あと 1 Ringで {1} · ストーリー1本で届くかも',
   // 0111: face check only for prize claims
   'Do it later': 'あとで',
-  'Verify your face in 10 sec and the friend who invited you gets 10 Rings': '10秒で顔認証すると、招待してくれた友だちに 10 Rings',
+  'Verify your face in 10 sec and the friend who invited you gets 25 Rings': '10秒で顔認証すると、招待してくれた友だちに 25 Rings',
   // fix4 (19 Nov)
   'No rush. Do it when you can, so your and your friends’ Rings count in full.': '急がなくて大丈夫。都合のいいときにどうぞ。あなたと友だちの Rings がフルでカウントされます。',
   'Allow the camera': 'カメラを許可',

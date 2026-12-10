@@ -495,7 +495,7 @@ export function V5VerifySheet(props: { L: Tx; photo: string | null; nudge?: bool
       {stage === 'intro' && (
         <Panel L={L} onClose={close} icon="intro" id="verifyIntro"
           top={mode === 'signup' || inJoinFlow() ? <JoinSteps lang={funLangOf(L)} at={2} id="verifySteps" /> : undefined}
-          lead={mode === 'signup' && props.invited ? L('Verify your face in 10 sec and the friend who invited you gets 10 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
+          lead={mode === 'signup' && props.invited ? L('Verify your face in 10 sec and the friend who invited you gets 25 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
           title={mode === 'claim' ? L('One quick step to get your prize') : props.nudge ? L('New: 10-second face check') : L('Verify in 10 seconds')}
           text={mode === 'claim' ? L('A 10-second face check keeps every prize one person, one account.')
             : props.nudge ? L('Do it once. It keeps your ✓ and your prizes safe.')

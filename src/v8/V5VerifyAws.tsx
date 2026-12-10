@@ -328,7 +328,7 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       {stage === 'intro' && (
         <Panel L={L} onClose={close} icon="intro" id="verifyIntro"
           top={mode === 'signup' || inJoinFlow() ? <JoinSteps lang={funLangOf(L)} at={2} id="verifySteps" /> : undefined}
-          lead={mode === 'signup' && props.invited ? L('Verify your face in 10 sec and the friend who invited you gets 10 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
+          lead={mode === 'signup' && props.invited ? L('Verify your face in 10 sec and the friend who invited you gets 25 Rings') : mode !== 'claim' ? funTx(funLangOf(L)).face : undefined}
           title={mode === 'claim' ? L('One quick step to get your prize') : L('Verify in 10 seconds')}
           text={mode === 'claim' ? L('A 10-second face check keeps every prize one person, one account.')
             : L('Why a face check? To stop fake accounts and people pretending to be someone else.')}   /* 6 Dec (Thai user test): the why line */>

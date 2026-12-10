@@ -748,7 +748,7 @@ const T: Record<string, string> = {
   '1 Ring from {1} · one Story could do it': '再 1 个 Ring 拿 {1} · 一条快拍就够',
   // 0111: face check only for prize claims
   'Do it later': '稍后再做',
-  'Verify your face in 10 sec and the friend who invited you gets 10 Rings': '10 秒验证人脸，邀请你的朋友就能得到 10 个 Rings',
+  'Verify your face in 10 sec and the friend who invited you gets 25 Rings': '10 秒验证人脸，邀请你的朋友就能得到 25 个 Rings',
   // fix4 (19 Nov)
   'No rush. Do it when you can, so your and your friends’ Rings count in full.': '不着急，方便时做就好，让你和朋友的 Rings 全额计算。',
   'Allow the camera': '允许使用相机',
