@@ -7,6 +7,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://static.line-scdn.net https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src 'self' https://accounts.google.com/gsi/; img-src 'self' data: blob: https:; media-src 'self' blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://accounts.google.com/gsi/ https://api.line.me https://access.line.me https://liffsdk.line-scdn.net https://static.line-scdn.net https://cloudflareinsights.com https://*.supabase.co wss://*.supabase.co https://photon.komoot.io https://api.open-meteo.com https://air-quality-api.open-meteo.com https://*.ingest.us.sentry.io; base-uri 'self'; form-action 'self';" />
+    <script>
+      // 10 Dec "Desktop site" fix (touch-fit): Chrome on Android with "Desktop site" ticked (and iPhone Safari "Request Desktop
+      // Website") ignores the viewport meta above and lays the page out 980px wide, so the app showed as a thin, tiny column in the
+      // middle of the phone. On a touch phone (coarse pointer, short screen side <= 820px) whose page is laid out much wider than the
+      // screen, the page is zoomed by Z = layout width / screen width so the app fills the phone as usual. Computers, normal phones
+      // and iPads (layout width = screen width, so Z ~ 1) are untouched. With the zoom on, window sizes, element boxes and touch
+      // positions are reported in the app's own pixels so menus, the tour and swipes line up; scripts/postcss-touchfit.cjs fixes the
+      // CSS side (vh/vw units, computer-only and small-phone media rules). window.__krTouchFit = the zoom in use (1 = off).
+      (function () { try {
+        var W = window, d = document.documentElement, N = navigator, S = W.screen;
+        if (!((N.maxTouchPoints || 0) > 0) || !W.matchMedia || !W.matchMedia('(pointer: coarse)').matches || !S) return;
+        if (!(S.width > 0 && S.height > 0) || Math.min(S.width, S.height) > 820) return;
+        var desc = function (o, k) { for (var p = o; p; p = Object.getPrototypeOf(p)) { var x = Object.getOwnPropertyDescriptor(p, k); if (x) return x; } };
+        var IW = desc(W, 'innerWidth'), IH = desc(W, 'innerHeight');
+        if (!IW || !IW.get || !IH || !IH.get) return;
+        var lw = function () { return IW.get.call(W); }, lh = function () { return IH.get.call(W); };
+        var Z = 1, KW = [320,330,340,350,359,360,370,374,375,379,380,390,400,414,420,430,480,520], KH = [480,500,520,560,600,640,660,680,700,720,740,760,780,800,820];
+        var want = function () {
+          var s = Math.min(S.width, S.height), l = Math.max(S.width, S.height), w = lw(), h = lh();
+          var z = w / (w > h ? l : s);
+          return z >= 1.15 && z < 4 ? Math.round(z * 1000) / 1000 : 1;
+        };
+        var apply = function () {
+          var z = want(); if (z === Z) return; Z = z; W.__krTouchFit = z;
+          var c = d.classList, ew = lw() / z, eh = lh() / z, i;
+          for (i = 0; i < KW.length; i++) c.toggle('kr-mw-' + KW[i], z > 1 && ew <= KW[i]);
+          for (i = 0; i < KH.length; i++) c.toggle('kr-mh-' + KH[i], z > 1 && eh <= KH[i]);
+          c.toggle('kr-touchfit', z > 1);
+          if (z > 1) { d.style.setProperty('zoom', String(z)); d.style.setProperty('--krz', String(z)); }
+          else { d.style.removeProperty('zoom'); d.style.removeProperty('--krz'); }
+        };
+        if (want() === 1 && lw() < 960) return;   // a phone in its normal mode: nothing to do, nothing patched
+        // the app's own pixels while zoomed (identity when Z = 1)
+        Object.defineProperty(W, 'innerWidth', { configurable: true, get: function () { return Math.round(lw() / Z); } });
+        Object.defineProperty(W, 'innerHeight', { configurable: true, get: function () { return Math.round(lh() / Z); } });
+        var E = W.Element && W.Element.prototype, gb = E && E.getBoundingClientRect;
+        if (gb && W.DOMRect) E.getBoundingClientRect = function () { var r = gb.call(this); return Z === 1 ? r : new W.DOMRect(r.x / Z, r.y / Z, r.width / Z, r.height / Z); };
+        var div = function (P, ks) { if (!P) return; ks.forEach(function (k) { var x = desc(P, k); if (x && x.get) Object.defineProperty(P, k, { configurable: true, enumerable: x.enumerable, get: function () { return x.get.call(this) / Z; } }); }); };
+        div(W.MouseEvent && W.MouseEvent.prototype, ['clientX', 'clientY', 'x', 'y']);
+        div(W.Touch && W.Touch.prototype, ['clientX', 'clientY']);
+        div(W.VisualViewport && W.VisualViewport.prototype, ['width', 'height', 'offsetLeft', 'offsetTop']);
+        ['elementFromPoint', 'elementsFromPoint'].forEach(function (k) { var f = document[k]; if (typeof f === 'function') document[k] = function (x, y) { return f.call(document, x * Z, y * Z); }; });
+        apply();
+        W.addEventListener('resize', apply);
+        W.addEventListener('orientationchange', function () { setTimeout(apply, 250); });
+      } catch (e) { /* never block the app */ } })();
+    </script>
     <meta name="theme-color" content="#0B0A12" />
     <meta name="description" content="Kring · มาเที่ยว ได้เพื่อนใหม่ · Explore Bangkok, make new friends. Short Reels of real Bangkok spots, new friends and partner-café treats for travellers and Thai locals." />
     <!-- share preview (LINE, Instagram, WhatsApp, X): every join link shows a picture and a title -->
@@ -212,8 +259,8 @@
         @media (max-height:720px){.ks-h{font-size:30px}.ks-h:lang(th){font-size:28px}}
         @media (max-width:370px){.ks-h:lang(th){font-size:27px}}
         /* desktop: a phone-width column over the blurred skyline, like the app's landing */
-        @media (min-width:600px){.ks-bg{display:block;position:absolute;inset:-40px;background:#1B1932 center/cover no-repeat;background-image:url('/app/media/board/skyline.jpg'),url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAOABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAABgACBf/EAB8QAAICAgMAAwAAAAAAAAAAAAECAAMEEQUSIRMUsf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAERQQL/2gAMAwEAAhEDEQA/ACeGmPWQXA6+6P5O38vHIxUB3XrvQ8JhZslkIQjevZo5dhBbejIvRcQkus4mghzTZYmzKFPsO46E+GUI9YRYf//Z');filter:blur(28px) brightness(.45) saturate(1.1)}
-          .ks-col{max-width:440px;height:min(100%,900px);top:50%;transform:translateY(-50%);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}}
+        @media (min-width:600px){html:not(.kr-touchfit) .ks-bg{display:block;position:absolute;inset:-40px;background:#1B1932 center/cover no-repeat;background-image:url('/app/media/board/skyline.jpg'),url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAOABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAABgACBf/EAB8QAAICAgMAAwAAAAAAAAAAAAECAAMEEQUSIRMUsf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAERQQL/2gAMAwEAAhEDEQA/ACeGmPWQXA6+6P5O38vHIxUB3XrvQ8JhZslkIQjevZo5dhBbejIvRcQkus4mghzTZYmzKFPsO46E+GUI9YRYf//Z');filter:blur(28px) brightness(.45) saturate(1.1)}
+          html:not(.kr-touchfit) .ks-col{max-width:440px;height:min(100%,900px);top:50%;transform:translateY(-50%);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}}
     </style>
     <div id="kr-shell" hidden>
       <span class="ks-bg" aria-hidden="true"></span>

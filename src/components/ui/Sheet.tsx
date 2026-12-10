@@ -177,10 +177,10 @@ export const Sheet: React.FC<SheetProps> = ({
 
   const maxHeightStyle =
     activeDetent === '92%'
-      ? '92dvh'
+      ? 'calc(92dvh / var(--krz, 1))'
       : activeDetent === '60%'
-        ? '60dvh'
-        : '88dvh';
+        ? 'calc(60dvh / var(--krz, 1))'
+        : 'calc(88dvh / var(--krz, 1))';   // --krz: the "Desktop site" phone zoom set in index.html (unset = 1)
 
   return (
     <div
