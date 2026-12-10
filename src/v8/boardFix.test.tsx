@@ -13,10 +13,9 @@ import type { VoteStreak } from './v5Tasks';
 
 describe('8 Dec board trust fixes', () => {
   it('new strings: every language has every key, Thai has no gendered particles and never ลุ้น', () => {
-    const keys = ['ptsCap', 'needF', 'needFOne', 'ofN', 'badge', 'twinWait', 'twinNextFlip', 'twinNextAsk'] as const;
+    const keys = ['ptsCap', 'ofN', 'badge', 'twinWait', 'twinNextFlip', 'twinNextAsk'] as const;
     for (const l of ['en', 'th', 'zh', 'hi', 'ja', 'ko']) for (const k of keys) expect(bfTx(l)(k, 4, 4).length).toBeGreaterThan(1);
     for (const k of keys) { const s = bfTx('th')(k, 4, 4); expect(s).not.toMatch(/ครับ|ค่ะ|นะคะ|ลุ้น/); }
-    expect(bfTx('en')('needF', 4)).toBe('You need 4 friends to win');
     expect(bfTx('en')('ofN', 0, 4)).toBe('0 of 4');
   });
 

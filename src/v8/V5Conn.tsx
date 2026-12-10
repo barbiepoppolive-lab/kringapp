@@ -53,7 +53,7 @@ export function connTx(lang: string, v2: boolean = connRuleV2()) {
       'แชร์ลิงก์ส่วนตัวของคุณ กด ชวนเพื่อน',
       v2 ? 'เพื่อนสมัครและสแกนหน้าผ่าน แล้วกลับมาเปิดกริ๊ง!อีกวัน (ภายใน 7 วันแรก) ก็นับเป็นเพื่อนที่ใช้งานจริงแล้ว'
         : `เพื่อนสมัคร สแกนหน้าผ่าน และทำภารกิจรายวันครบ ${d} วันในสัปดาห์แรก ก็นับเป็นเพื่อนที่ใช้งานจริงแล้ว`,
-      `ต้องมีเพื่อนที่ใช้งานจริงอย่างน้อย ${a} คน และริงของตัวเองอย่างน้อย ${r} ริงในสัปดาห์นี้`,
+      `เพื่อนที่ใช้งานจริง ${a} คน + ริงของตัวเอง ${r} ริงในสัปดาห์นี้ ปลดล็อกรางวัล · ชวนเพิ่มได้อีกไม่จำกัด`,
       `เพื่อนช่วยเพิ่มริงด้วย: +${f} ตอนสแกนหน้าผ่าน +${p} ตอนโพสต์แรก นับได้สูงสุด ${mx} คนต่อสัปดาห์`,
       'คะแนนเท่ากัน? ใครถึงก่อนชนะ ลิงก์จากแคมเปญที่จ้างไม่นับ'],
     prizesTop4: 'รางวัลคอนเนคเตอร์ · 4 อันดับแรก',
@@ -102,7 +102,7 @@ export function connTx(lang: string, v2: boolean = connRuleV2()) {
       'Share your personal link. Tap Invite a friend.',
       v2 ? 'Your friend joins and passes the face check. When they come back on another day (in their first 7 days), they’re an active friend.'
         : `Your friend joins, passes the face scan and does daily tasks on ${d} days in their first week. Now they’re an active friend.`,
-      `Win with at least ${a} active friends and ${r} of your own Rings this week.`,
+      `${a} active friends + ${r} of your own Rings this week unlock prizes · keep inviting, no limit.`,
       `Friends add Rings too: +${f} at the face check, +${p} at their first post. Up to ${mx} friends a week.`,
       'Tie? First to get there wins. Paid campaign links don’t count.'],
     prizesTop4: 'Connectors prizes · top 4',

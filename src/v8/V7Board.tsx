@@ -7,9 +7,8 @@
  */
 import { ReachBoard, type ReachRow } from './V7ReachBoard';
 import { bfTx } from './boardFix';
-import { PrizeTicket } from './V7PrizeTicket';
+import { PrizeTicket, ticketBadge } from './V7PrizeTicket';
 import { PrizeHero, unitsOf, fmtLeft } from './V7Hero';
-import { Collapse, friendsOpenDefault } from './V7Collapse';
 import { ringsOf } from './V7Earn';
 import { shareMyLink } from './V7DailySet';
 import { AlertsCard } from './V7Alerts';
@@ -164,13 +163,6 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     const need = Math.max(1, above.score - mine + 1); const pz = prizeAt(myRank - 1);
     return <><RingsMark />{pz > 0 ? t('lbToPrize', need, baht(pz)) : t('lbToRank', need, myRank - 1)}</>;
   };
-  const [tkVis, setTkVis] = useState(false);   // the prize ticket's own Invite button is on screen → the pinned bar hides its copy
-  useEffect(() => {
-    const e = document.getElementById('bv7Ticket');
-    if (!e || typeof IntersectionObserver === 'undefined') { setTkVis(false); return undefined; }
-    const io = new IntersectionObserver((en) => setTkVis(!!en[0]?.isIntersecting), { threshold: 0.6 }); io.observe(e);
-    return () => io.disconnect();
-  }, [sec, rows.length, week === undefined]);
   // round 25: the headline always fits one line — shrink the font a little, never cut it
   useLayoutEffect(() => {
     const e = document.getElementById('bv7One'); if (!e) return;
@@ -196,14 +188,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       const me = wr.find((x) => x.me) || null;
       const myStayed = myFc.stayed;
       const wn = nudge(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed >= minF, myStayed);
-      const ticket = props.ghost || !props.myId ? null : (
-        <Collapse id="week.friends" defaultOpen={friendsOpenDefault(myStayed, minF)} cls="cv7-fr"
-          label={myStayed >= minF ? t('cvFriends') : myStayed === minF - 1 ? bf('needFOne') : bf('needF', minF)} meta={<><span className="cv7-dots" aria-hidden="true">{Array.from({ length: minF }, (_, i) => <i key={i} className={i < myStayed ? 'on' : ''} />)}</span><span className="cv7-n">{myStayed >= minF ? `${myStayed}/${minF}` : bf('ofN', myStayed, minF)}</span></>}>
-          <p className="rb7-one-sub pt7-rule" id="bv7Rule">{t('ptJoin', minF, rules.rv5.friend || 25, tkNeed)}</p>
-          <PrizeTicket lang={lang} minF={minF}
-            friends={gateFr ? gateFr.friends : null} activeN={myF} pendingN={gate?.friends_pending ?? 0} onInvite={share5} />
-        </Collapse>);
-      return <div className="bv7-pad rb7-pad"><ReachBoard lang={lang} rows={wr} paid={paidN} visibleTo={paidN} scope="week" hero={<PrizeHero lang={lang} kind="week" prizes={wp5} end={wEnd} now={now} />} afterPodium={ticket} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc} hideInvite={tkVis} gapLine={gapOf(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true)}
+      return <div className="bv7-pad rb7-pad"><ReachBoard lang={lang} rows={wr} paid={paidN} visibleTo={paidN} scope="week" hero={<PrizeHero lang={lang} kind="week" prizes={wp5} end={wEnd} now={now} />} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc} gapLine={gapOf(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true)}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}
         seatThb={wp5} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
@@ -323,6 +308,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
     );
   };
   const sec5 = sec === 'fair' ? 'how' : sec;
+  const tkOn = !props.ghost && !!props.myId && sec5 === 'week';   // prize entry is a weekly thing: only on This week
+  const tkN = gateFr ? gateFr.friends.filter((f) => f.active).length : myF;
   const myLine = sec === 'today'
     ? (meR ? (meR.to_next && meR.next_rank ? t('heartsTo', Math.max(1, Math.ceil(meR.to_next / 2)), meR.next_rank) : t('hearts', Math.ceil(meR.points / 2))) : race ? t('notYet') : '')
     : (meW ? goalLine(lang, meW.rings, g.need, aboveW ? { rings: aboveW.rings, rank: aboveW.rank } : null) || t('ringsU', meW.rings) : '');
@@ -344,9 +331,11 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           {/* 9 Dec balanced v3: How to win and Fair play live behind ONE small "More" row (one tap opens it) */}
           <div className={`bm9${moreOpen ? ' open' : ''}`} id="bv7More">
             <button type="button" className="bm9-h" id="bv7MoreBtn" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
-              <span>{th ? 'เพิ่มเติม' : 'More'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+              <span>{th ? 'เพิ่มเติม' : 'More'}</span>{tkOn ? <em className={`bm9-n${tkN >= minF ? ' ok' : ''}`} id="bv7MoreBadge">{ticketBadge(tkN, minF)}</em> : null}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </button>
             <div className="bm9-b" hidden={!moreOpen}>
+              {/* 10 Dec (founder-approved): the prize entry lives here, inside More — never a "you need 4 friends" strip on the board */}
+              {tkOn ? <PrizeTicket lang={lang} minF={minF} friendR={friendR} friends={gateFr ? gateFr.friends : null} activeN={myF} pendingN={gate?.friends_pending ?? 0} onInvite={share5} /> : null}
               <button type="button" role="tab" data-s="how" aria-selected={sec5 === 'how'} className={sec5 === 'how' ? 'on' : ''} onClick={() => { setSec('how'); setMoreOpen(false); }}>{t('howWin')}</button>
               <button type="button" role="tab" data-s="fair" aria-selected={false} id="bv7FairTab" onClick={() => { setMoreOpen(false); openFairPlay(); }}>{t('fair')}</button>
             </div>
