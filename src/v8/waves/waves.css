@@ -29,3 +29,13 @@
 .v8-app-root .dock .dk-pill .wv-dk-n { position: absolute; top: -4px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; display: grid; place-items: center; font: 800 .6875rem/1 var(--rv-f, system-ui); font-style: normal; color: #fff; background: #FF4FA3; box-shadow: 0 0 0 2px #0E0F19; }
 .v8-app-root .dock .dk-pill .wv-dk-n.dot { top: 0; right: 12px; min-width: 9px; width: 9px; height: 9px; padding: 0; border-radius: 50%; }
 .v8-app-root .at-sw button::before { content: ''; position: absolute; inset: -12px -8px; }
+
+/* Rate Kring strip (10 Dec 2026): same strip as the win one, Kring blue→pink button instead of LINE green */
+.v8-app-root .wv-rate-star { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
+.v8-app-root .wv-rate-star svg { width: 22px; height: 22px; fill: #FF4FA3; }
+.v8-app-root .wv-rate-go { background: linear-gradient(90deg, #5B6CFF, #FF4FA3); }
+
+/* Back-to-exit hint (10 Dec): an Android-style toast, small dark pill centred above the tab bar, no bell, no border */
+.v8-app-root #toast.v8-toast-exit, .v8-app-root .v8-toast.v8-toast-exit { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 48px); padding: 10px 18px; border: 0; border-radius: 999px;
+  background: rgba(14,12,22,.92); box-shadow: 0 8px 24px rgba(0,0,0,.35); font-size: .8125rem; font-weight: 600; color: #fff; }
+.v8-app-root #toast.v8-toast-exit::before, .v8-app-root .v8-toast.v8-toast-exit::before { content: none; }

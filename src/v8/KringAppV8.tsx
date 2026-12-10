@@ -6,7 +6,9 @@ import { AlertsSheetHost } from './V7Alerts';
 import { visitorHeart as visitorHeartApi } from './soiApi';
 import { reelWatchedMs } from './V5ReelVideo';
 import { initNativeBack } from './native';
-import { closeTop, popHandled, useBackLayer } from './backStack';
+import { initExitGuard, isTwa, rateMoment } from './playApp';
+import { RateStrip, rateNow } from './RateStrip';
+import { closeTop, openLayers, popHandled, useBackLayer } from './backStack';
 import { rememberLike, withLike } from './likeMemo';
 import { kxSetUiLang } from './v5Kx';
 import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
@@ -3401,6 +3403,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }).catch(() => undefined);
   };
   const shareWinUrl = () => withRef(kxInviteLink(null), getMyRef());
+  /** 10 Dec (Play testers): "Share Kring" in Me and Settings = the same invite entry as everywhere (kr8:sharelink → Bring your friends
+   *  panel with my ?ref= link; no account → one-tap share of the app link). Call straight from the tap. */
+  const shareKringApp = () => { funnel(v5LogClient, 'share_app', tab); window.dispatchEvent(new Event('kr8:sharelink')); };
   // rules v3 (29 Nov): Bring your friends sheet (screen 05 C) and Last week's winners for both boards (13 B)
   const [connInvite, setConnInvite] = useState(false);
   const [lastWeekOpen, setLastWeekOpen] = useState(false);
@@ -3721,6 +3726,21 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (tabNowRef.current !== 'feed') { setTab('feed'); return true; }
     return false;
   }, () => toastRefBack.current('Press Back again to exit')), []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // 10 Dec (Play testers): the Play Store app is a TWA, where the Capacitor Back above never runs. One guard history step under the
+  // app: Back on the Feed with nothing open shows the same hint first, a second Back leaves (playApp.ts initExitGuard).
+  useEffect(() => initExitGuard({
+    atRoot: () => openLayers() === 0 && !histSheetRef.current && tabNowRef.current === 'feed',
+    hint: () => toastRefBack.current('Press Back again to exit'),
+  }), []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // 10 Dec rate moment: leaving a chat where the other person replied (and I wrote too) is a happy moment (RateStrip decides)
+  const threadMsgsRef = useRef<{ sender: string }[] | null>(null);
+  const prevSheetRate = useRef(sheet);
+  useEffect(() => {
+    const was = prevSheetRate.current; prevSheetRate.current = sheet;
+    if (was !== 'thread' || sheet === 'thread') return;
+    const m = threadMsgsRef.current || [];
+    if (m.some((x) => x.sender === 'them') && m.some((x) => x.sender === 'me')) rateMoment('reply');
+  }, [sheet]);
   // ── Retention 10 (26 Nov): sheets and rows play Reels / open profiles through two window events (V5Ret10.tsx) ──
   const goOpenPlayerRef = useRef(goOpenPlayer); goOpenPlayerRef.current = goOpenPlayer;
   const openProfileR10 = useRef<(id: string) => void>(() => undefined);
@@ -5454,6 +5474,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   };
   // automatic chat translation (free on the device where the browser can; the server for everyone else)
   const chatTr = useChatTranslate(live && sheet === 'thread', activeThread?.id ?? null, activeThread?.messages ?? [], lang);
+  if (sheet === 'thread') threadMsgsRef.current = (activeThread?.messages as { sender: string }[] | undefined) || null;
   // 30 Nov (live audit): the chat list shows the other person's last message in the reader's language (stored translations),
   // and never a line in the other language: if no translation is stored yet, a short "New message · tap to read" instead
   const [inboxTr, setInboxTr] = useState<Record<string, string>>({});
@@ -6811,6 +6832,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onPost={() => kxPostAt()} onRanking={() => setSheet('ranking')} onTasks={() => setMeTasks(true)}
               onEdit={() => setSheet('v5card')} onShare={() => { if (meProfile) void shareProfile(meProfile); }} onCode={() => setSheet('mycode')}
               onSettings={() => setSheet('settings')} onHelp={() => setSheet('help')}
+              onShareApp={shareKringApp} onRate={isTwa() ? rateNow : undefined}
               onActivity={() => {
                 try { setActivitySeenAt(localStorage.getItem('kr8_activity_seen') || ''); } catch { setActivitySeenAt(''); }
                 setSheet('activity'); setActivityUnread(false);
@@ -9030,6 +9052,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </div>
             </div>
             <div className="kme-grp">
+              {/* 10 Dec (Play testers): share the app with my invite link; rate it on Google Play (Android app only, opens the Play Store page) */}
+              <div className="srow" role="button" tabIndex={0} id="setShareApp" onClick={() => { setSheet(null); shareKringApp(); }}>
+                <span>{L('Share Kring')}<small className="kpa-sub">{L('Invite friends with your link')}</small></span><em>›</em>
+              </div>
+              {isTwa() ? (
+                <div className="srow" role="button" tabIndex={0} id="setRate" onClick={rateNow}>
+                  <span>{L('Rate Kring')}<small className="kpa-sub">{L('On Google Play')}</small></span><em>↗</em>
+                </div>
+              ) : null}
+            </div>
+            <div className="kme-grp">
               {/* 18 Nov (0097): Help opens Kring Helper (the email is a small line inside it) */}
               <div className="srow" role="button" tabIndex={0} id="setContact" onClick={() => setSheet('help')}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet('help'); } }}>
@@ -9181,6 +9214,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   <a className="srow sub-row" id="setPartnerTerms" href="/partner-terms.html" target="_blank" rel="noopener" style={{ color: 'inherit', textDecoration: 'none' }}><span>{L('Partner terms')}</span><span>↗</span></a>
                 </>
               )}
+              <div className="srow" role="button" tabIndex={0} id="setShareApp" onClick={() => { setSheet(null); shareKringApp(); }}>
+                <span>{L('Share Kring')}</span>
+                <span>›</span>
+              </div>
+              {isTwa() ? (
+                <div className="srow" role="button" tabIndex={0} id="setRate" onClick={rateNow}>
+                  <span>{L('Rate Kring')}</span>
+                  <span>↗</span>
+                </div>
+              ) : null}
               <div className="srow" role="button" tabIndex={0} id="setContact" onClick={() => setSheet('help')}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet('help'); } }}>
                 <span>{L('Help and contact')}</span>
@@ -9372,6 +9415,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {live && signedIn && !!v5Card && (
           <WinShare lang={lang} blocked={!!sheet || !!goPlayer || installAsking || pushOptOpen || buildOpen || photoOpen || shareWin || !!kxCeleb}
             onSend={(txt, k) => { funnel(v5LogClient, 'share_tap', 'win_' + k); const u = lineOut(lineInviteUrl(shareWinUrl(), shareLang)); openOut(lineShareUrl(txt, u)); }} />
+        )}
+        {/* 10 Dec (Play testers): Rate Kring strip after a happy moment, Android app only (RateStrip.tsx) */}
+        {((live && signedIn && !!v5Card) || isDemo) && (
+          <RateStrip lang={lang} blocked={!!sheet || !!goPlayer || installAsking || pushOptOpen || buildOpen || photoOpen || shareWin || !!kxCeleb || connInvite} />
         )}
         {live && signedIn && !!v5Card && (
           <PushOptInHost lang={lang} toast={showToast} onOpenChange={setPushOptOpen}
@@ -9970,7 +10017,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {/* People tab Variant B: one-time prompt on opening People or tapping Say hi (replaces the old full-card sheet) */}
         {/* Toast Notification (only mounted when active) */}
         {toastMsg && (
-          <div className="v8-toast" id="toast">
+          <div className={`v8-toast${toastMsg === L('Press Back again to exit') ? ' v8-toast-exit' : ''}`} id="toast">
             {toastMsg}
           </div>
         )}

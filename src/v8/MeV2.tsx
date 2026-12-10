@@ -30,38 +30,38 @@ const T = {
   en: { since: 'since {0}', board: 'You’re #{0} this week', boardNo: 'Post a Reel to get on this week’s board', toPrize: '{0} Rings to a prize', prize: 'Win up to ฿1,200 a week + ฿60 a day',
     rings: 'Rings this week', reels: 'Reels', friends: 'Friends', tasks: 'Today’s tasks', tasksN: '{0} of {1} done', tasksGo: 'Do them',
     first: 'Post your first Reel', firstP: 'A short clip of your city. Likes and saves become Rings.', firstBtn: 'Post a Reel', example: 'Like this one',
-    edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', settings: 'Settings', verified: 'Verified', saved: 'Saved',
+    edit: 'Edit profile', share: 'Share card', code: 'My code', more: 'More', trav: 'Traveller tag', qa: 'Today’s question', act: 'Activity', help: 'Help', shareApp: 'Share Kring', rate: 'Rate Kring', settings: 'Settings', verified: 'Verified', saved: 'Saved',
     invite: 'Invite a friend', inviteS: 'Earn Rings when they verify', post: 'Post a Reel', postS: 'Likes and saves become Rings',
     ghost: 'Ghost mode · nobody can see you', ghostSee: 'See this week’s leaderboard' },
   th: { since: 'ตั้งแต่ {0}', board: 'คุณอยู่อันดับ {0} สัปดาห์นี้', boardNo: 'ลงรีลเพื่อขึ้นบอร์ดสัปดาห์นี้', toPrize: 'อีก {0} ริงได้รางวัล', prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน',
     rings: 'ริงสัปดาห์นี้', reels: 'รีล', friends: 'เพื่อน', tasks: 'ภารกิจวันนี้', tasksN: 'ทำแล้ว {0} จาก {1}', tasksGo: 'ไปทำเลย',
     first: 'ลงรีลแรกของคุณ', firstP: 'คลิปสั้นๆ จากเมืองของคุณ ไลก์และเซฟกลายเป็นริง', firstBtn: 'ลงรีล', example: 'แบบนี้เลย',
-    edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้',
+    edit: 'แก้ไขโปรไฟล์', share: 'แชร์การ์ด', code: 'โค้ดของฉัน', more: 'เพิ่มเติม', trav: 'แท็กนักท่องเที่ยว', qa: 'คำถามวันนี้', act: 'กิจกรรม', help: 'ช่วยเหลือ', shareApp: 'แชร์กริ๊ง!', rate: 'ให้คะแนนกริ๊ง!', settings: 'ตั้งค่า', verified: 'ยืนยันแล้ว', saved: 'ที่บันทึกไว้',
     invite: 'ชวนเพื่อน', inviteS: 'ได้ริงเมื่อเพื่อนยืนยันหน้า', post: 'ลงรีล', postS: 'ไลก์และเซฟกลายเป็นริง',
     ghost: 'โหมดล่องหน · ไม่มีใครเห็นคุณ', ghostSee: 'ดูอันดับสัปดาห์นี้' },
   // round 6 (the whole revamp in all six app languages)
   zh: { since: '{0} 加入', board: '本周第 {0} 名', boardNo: '发一条 Reel 就能上本周榜单', toPrize: '再 {0} 个 Ring 拿奖品', prize: '最高每周 ฿1,200 + 每天 ฿60',
     rings: '本周 Ring', reels: 'Reels', friends: '好友', tasks: '今日任务', tasksN: '已完成 {0}/{1}', tasksGo: '去完成',
     first: '发你的第一条 Reel', firstP: '拍一段你城市的短片。点赞和收藏都会变成 Ring。', firstBtn: '发 Reel', example: '比如这条',
-    edit: '编辑资料', share: '分享名片', code: '我的码', more: '更多', trav: '旅行者标签', qa: '今日问题', act: '动态', help: '帮助', settings: '设置', verified: '已验证', saved: '收藏',
+    edit: '编辑资料', share: '分享名片', code: '我的码', more: '更多', trav: '旅行者标签', qa: '今日问题', act: '动态', help: '帮助', shareApp: '分享 Kring', rate: '给 Kring 评分', settings: '设置', verified: '已验证', saved: '收藏',
     invite: '邀请好友', inviteS: '好友完成验证后你得 Ring', post: '发 Reel', postS: '点赞和收藏都会变成 Ring',
     ghost: '隐身模式 · 没人看得到你', ghostSee: '看本周排行榜' },
   hi: { since: '{0} से', board: 'इस हफ़्ते आप #{0} हैं', boardNo: 'इस हफ़्ते की रैंकिंग में आने के लिए Reel पोस्ट करें', toPrize: 'इनाम तक {0} Rings', prize: 'हफ़्ते में ฿1,200 + रोज़ ฿60 तक जीतें',
     rings: 'इस हफ़्ते के Rings', reels: 'Reels', friends: 'दोस्त', tasks: 'आज के टास्क', tasksN: '{1} में से {0} पूरे', tasksGo: 'करें',
     first: 'अपनी पहली Reel पोस्ट करें', firstP: 'अपने शहर की एक छोटी क्लिप। लाइक और सेव Rings बनते हैं।', firstBtn: 'Reel पोस्ट करें', example: 'जैसे यह',
-    edit: 'प्रोफ़ाइल बदलें', share: 'कार्ड शेयर करें', code: 'मेरा कोड', more: 'और', trav: 'ट्रैवलर टैग', qa: 'आज का सवाल', act: 'गतिविधि', help: 'मदद', settings: 'सेटिंग्स', verified: 'वेरिफ़ाइड', saved: 'सेव किए',
+    edit: 'प्रोफ़ाइल बदलें', share: 'कार्ड शेयर करें', code: 'मेरा कोड', more: 'और', trav: 'ट्रैवलर टैग', qa: 'आज का सवाल', act: 'गतिविधि', help: 'मदद', shareApp: 'Kring शेयर करें', rate: 'Kring को रेट करें', settings: 'सेटिंग्स', verified: 'वेरिफ़ाइड', saved: 'सेव किए',
     invite: 'दोस्त को बुलाएँ', inviteS: 'उनके वेरिफ़ाई करने पर Rings पाएँ', post: 'Reel पोस्ट करें', postS: 'लाइक और सेव Rings बनते हैं',
     ghost: 'घोस्ट मोड · आपको कोई नहीं देख सकता', ghostSee: 'इस हफ़्ते की रैंकिंग देखें' },
   ja: { since: '{0}から', board: '今週{0}位', boardNo: 'Reelを投稿して今週のランキングに入ろう', toPrize: 'あと{0} Ringで賞品', prize: '最大 週฿1,200 + 1日฿60',
     rings: '今週のRing', reels: 'Reels', friends: '友だち', tasks: '今日のタスク', tasksN: '{0}/{1} 完了', tasksGo: 'やる',
     first: '最初のReelを投稿', firstP: '街の短いクリップを。いいねと保存がRingになります。', firstBtn: 'Reelを投稿', example: 'こんな感じ',
-    edit: 'プロフィール編集', share: 'シェア', code: 'マイコード', more: 'その他', trav: '旅行者タグ', qa: '今日の質問', act: 'アクティビティ', help: 'ヘルプ', settings: '設定', verified: '認証済み', saved: '保存済み',
+    edit: 'プロフィール編集', share: 'シェア', code: 'マイコード', more: 'その他', trav: '旅行者タグ', qa: '今日の質問', act: 'アクティビティ', help: 'ヘルプ', shareApp: 'Kringをシェア', rate: 'Kringを評価', settings: '設定', verified: '認証済み', saved: '保存済み',
     invite: '友だちを招待', inviteS: '友だちが認証するとRingがもらえる', post: 'Reelを投稿', postS: 'いいねと保存がRingになります',
     ghost: 'ゴーストモード · 誰にも見えません', ghostSee: '今週のランキングを見る' },
   ko: { since: '{0}부터', board: '이번 주 {0}위', boardNo: 'Reel을 올리고 이번 주 순위에 들어가요', toPrize: '상품까지 {0}링', prize: '최대 주 ฿1,200 + 하루 ฿60',
     rings: '이번 주 링', reels: '릴스', friends: '친구', tasks: '오늘의 미션', tasksN: '{1}개 중 {0}개 완료', tasksGo: '하러 가기',
     first: '첫 Reel 올리기', firstP: '내 도시의 짧은 클립. 좋아요와 저장이 링이 돼요.', firstBtn: 'Reel 올리기', example: '이런 느낌',
-    edit: '프로필 수정', share: '카드 공유', code: '내 코드', more: '더보기', trav: '여행자 태그', qa: '오늘의 질문', act: '활동', help: '도움말', settings: '설정', verified: '인증됨', saved: '저장됨',
+    edit: '프로필 수정', share: '카드 공유', code: '내 코드', more: '더보기', trav: '여행자 태그', qa: '오늘의 질문', act: '활동', help: '도움말', shareApp: 'Kring 공유', rate: 'Kring 평가하기', settings: '설정', verified: '인증됨', saved: '저장됨',
     invite: '친구 초대', inviteS: '친구가 인증하면 링을 받아요', post: 'Reel 올리기', postS: '좋아요와 저장이 링이 돼요',
     ghost: '고스트 모드 · 아무도 나를 못 봐요', ghostSee: '이번 주 순위 보기' },
 };
@@ -91,6 +91,8 @@ export interface MeV2Props {
   onPost: () => void; onRanking: () => void; onTasks: () => void; onEdit: () => void; onShare: () => void; onCode: () => void;
   onSettings: () => void; onActivity: () => void; onHelp: () => void; onTraveller: () => void; onQa?: () => void; onFriends: () => void; onSaved: () => void;
   /** funnel revamp (4 Dec): the next action for an active member, invite a friend for Rings */ onInvite?: () => void;
+  /** 10 Dec (Play testers): "Share Kring" opens the same Bring-your-friends panel (my ?ref= link); "Rate Kring" only inside the Android app */
+  onShareApp?: () => void; onRate?: () => void;
   /** 0061 ghost account (the founder's #117 via kringapp.com/ghost): hidden from the board, can't post */
   ghost?: boolean;
   /** 9 Dec levels: lifetime Rings when the card extras have not arrived yet (comes from the Rewards load) */ lifetime?: number | null;
@@ -234,6 +236,8 @@ export function MeV2(p: MeV2Props) {
           {row7('meTrav', t.trav, p.onTraveller, <><path d="M3 14l18-7-5 13-4-5-4 2z" /><path d="M12 15l4-5" /></>)}
           {p.onQa ? row7('meQa', t.qa, p.onQa, <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6M12 17h.01" /></>) : null}
           {row7('meActivity', t.act, p.onActivity, <path d="M12 21a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zM6 17V11a6 6 0 0 1 12 0v6l2 2H4z" />, !!p.unread)}
+          {p.onShareApp ? row7('meShareApp', t.shareApp, p.onShareApp, <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" /></>) : null}
+          {p.onRate ? row7('meRate', t.rate, p.onRate, <path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" />) : null}
           {row7('meHelp', t.help, p.onHelp, <><circle cx="12" cy="12" r="9" /><path d="M12 16v.01M12 8v5" /></>)}
         </nav>
         {p.moreSlot ? <div className="m2-extra">{p.moreSlot}</div> : null}
@@ -319,6 +323,8 @@ export function MeV2(p: MeV2Props) {
         {row('meTrav', t.trav, p.onTraveller)}
         {p.onQa ? row('meQa', t.qa, p.onQa) : null}
         {row('meActivity', t.act, p.onActivity, !!p.unread)}
+        {p.onShareApp ? row('meShareApp', t.shareApp, p.onShareApp) : null}
+        {p.onRate ? row('meRate', t.rate, p.onRate) : null}
         {row('meHelp', t.help, p.onHelp)}
       </nav>
       {p.moreSlot ? <div className="m2-extra">{p.moreSlot}</div> : null}
