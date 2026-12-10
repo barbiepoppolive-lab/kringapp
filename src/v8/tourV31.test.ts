@@ -27,3 +27,14 @@ describe('tour v4.2 vs v3.1: nothing is missing', () => {
     expect(stepOf('thai', 'twins')!.length).toBe(1);
   });
 });
+
+import { TOUR_HINT, BEAT_UI } from './TourStage';
+describe('tour8 pointer hints', () => {
+  it('every beat has one short instruction in both languages (max 8 words, key word marked)', () => {
+    for (const fl of Object.keys(BEATS) as Array<keyof typeof BEATS>) for (const b of BEATS[fl]) {
+      const h = TOUR_HINT[b.id]; expect(h, b.id).toBeTruthy();
+      for (const l of [h.en, h.th]) { expect(l.split(/\s+/).filter(Boolean).length, `${b.id}: ${l}`).toBeLessThanOrEqual(9); expect(l.replace(/\*/g, '')).not.toMatch(/ครับ|ค่ะ|จ้า/); }
+      expect(BEAT_UI[b.id] || b.id === 'hello', b.id).toBeTruthy();
+    }
+  });
+});

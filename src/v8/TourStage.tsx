@@ -8,16 +8,18 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Fx, PALETTES } from './V5Celebrate';
-import type { Beat, BeatId, TourFlowId } from './tourLogic';
+import { TOUR_STEPS, type Beat, type BeatId, type TourFlowId } from './tourLogic';
 import { loadWall, wallGeometry, type Wall } from './tourWall';
 import { K_POSES, M_POSES, MEME_CAP, WINNERS, WINNERS_WEEK, plain, stepOf, wordsOf, type MemeId, type Utt, type Who } from './tourScript';
 
 export type { Who } from './tourScript';
 
 const TX = {
-  en: { skip: 'Skip', next: 'Next', join: 'Join', kaew: 'Kaew', mango: 'Mango', label: 'Kring tour', every: 'every week' },
-  th: { skip: 'ข้าม', next: 'ถัดไป', join: 'สมัคร', kaew: 'แก้ว', mango: 'มะม่วง', label: 'ทัวร์กริ๊ง', every: 'ทุกสัปดาห์' },
+  en: { skip: 'Skip', next: 'Next', step: 'Step', join: 'Join', kaew: 'Kaew', mango: 'Mango', label: 'Kring tour', every: 'every week' },
+  th: { skip: 'ข้าม', next: 'ถัดไป', step: 'ขั้นที่', join: 'สมัคร', kaew: 'แก้ว', mango: 'มะม่วง', label: 'ทัวร์กริ๊ง', every: 'ทุกสัปดาห์' },
 };
+/** the second line of a step follows the first by itself after this long (short in the unit tests) */
+const AUTO_MS = (import.meta as unknown as { env?: Record<string, string> }).env?.MODE === 'test' ? 600 : 2700;
 export const tourTx = (lang: string) => (lang === 'th' ? TX.th : TX.en);
 const base = () => ((import.meta as unknown as { env?: Record<string, string> }).env?.BASE_URL) || '/';
 const asset = (p: string) => `${base()}media/parrots/${p}`;
@@ -73,7 +75,7 @@ export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
   /* the face reveal after the visitor's real vote: the voted card's result block (who picked the same) */
   twins: { t: [{ s: '#tourResult' }], tap: 'next', dim: 0.74 },
   /* the Soi thread's post bar ("Show something pink from your day") */
-  post: { t: [{ s: '#soiPin' }], tap: 'next', settle: true, dim: 0.74 },
+  post: { t: [{ s: '#soiPin' }], tap: 'next', settle: true, dim: 0.84, page: true },
   rewards: { t: [], tap: 'next', board: true, page: true },
   join: { t: [{ s: '.jp-h' }, { s: '.jp-s' }, { s: '.jp-row' }], tap: 'hole', tapSel: '.jp-row' },
   treasure: { t: [{ s: '.tvx7-hero' }, { s: '.tvx7-li' }], tap: 'next', dim: 0.6, page: true },
@@ -82,6 +84,31 @@ export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
   /* real, face-checked people: a fan of member cards the stage deals itself (nothing of the app is lit) */
   faces: { t: [], tap: 'next', cards: true, page: true },
 };
+/** 9 Dec (tour8): ONE short instruction per step, next to the thing to tap (max 8 words, one language). *word* = pink. A step without a lit element points at the big Next button. */
+export const TOUR_HINT: Record<BeatId, { en: string; th: string }> = {
+  hello: { en: 'Tap *here* to start', th: 'แตะ *ตรงนี้* เพื่อเริ่ม' },
+  post: { en: 'Tap to see where you *post*', th: 'แตะดูว่าโพสต์ *ตรงไหน*' },
+  faces: { en: 'Real faces. Tap *Next*', th: 'หน้าจริงทุกคน แตะ *ถัดไป*' },
+  vote: { en: 'Tap *your pick*', th: 'แตะ *ตัวเลือกของคุณ*' },
+  twins: { en: 'They picked like you. Tap to go on', th: 'เลือกเหมือนคุณ แตะเพื่อไปต่อ' },
+  rewards: { en: 'Post, say hi, earn. Tap *Next*', th: 'โพสต์ ทักทาย สะสม แตะ *ถัดไป*' },
+  join: { en: 'Tap a *sign-in button* to join', th: 'แตะ *ปุ่มเข้าสู่ระบบ* เพื่อสมัคร' },
+  treasure: { en: 'Tap to see local *deals*', th: 'แตะดู *ดีล* คนท้องถิ่น' },
+  people: { en: 'Tap to meet real *people*', th: 'แตะเจอ *คนจริง ๆ*' },
+  ask: { en: 'Tap to *ask Bangkok*', th: 'แตะเพื่อ *ถามกรุงเทพฯ*' },
+  soi: { en: 'Tap *Next*', th: 'แตะ *ถัดไป*' },
+};
+/** 9 Dec QA fix: step 1 points at the tab the NEXT screen really opens (Thai flow: Soi; traveller flow: Treasure), and says so */
+export const HELLO_HINT: Record<TourFlowId, { en: string; th: string }> = {
+  thai: { en: 'Tap *Soi* to start', th: 'แตะ *ซอย* เพื่อเริ่ม' },
+  traveller: { en: 'Tap *Treasure* to start', th: 'แตะ *สมบัติ* เพื่อเริ่ม' },
+};
+export function beatUi(id: BeatId, script: TourFlowId, vh = 844): BeatUi | undefined {
+  if (id === 'treasure' && vh < 700) return { ...BEAT_UI.treasure!, t: [BEAT_UI.treasure!.t[0]] };   // short phones: light the hero card only, so the pair and Next fit below it
+  if (id !== 'hello') return BEAT_UI[id];
+  const t: Tgt = script === 'traveller' ? { s: '.dock button[data-tab="deals"]', alt: ['.at-sw'] } : { s: '#atSoi', alt: ['.at-sw'] };
+  return { ...BEAT_UI.hello!, t: [t] };
+}
 export type Rect = { x: number; y: number; w: number; h: number };
 const sameRect = (a: Rect | null, b: Rect | null) => (a === b) || (!!a && !!b && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.w - b.w) < 1 && Math.abs(a.h - b.h) < 1);
 /** the padded union of what a beat lights, or null while it is not on screen yet */
@@ -116,24 +143,54 @@ const T_UP = Math.max(ART.kaew.wy, ART.mango.wy) * SC;                          
 const T_DN = Math.max(ART.kaew.h - ART.kaew.wy, ART.mango.h - ART.mango.wy) * SC;   // the tail below the line
 const K_L = ART.kaew.fx * SC, K_R = (ART.kaew.w - ART.kaew.fx) * SC, M_L = ART.mango.fx * SC, M_R = (ART.mango.w - ART.mango.fx) * SC;
 const GAP = 10, MARGIN = 18;
-export interface Lay { place: Place; wire: number; xk: number; xm: number; wordsTop: number; wordsW: number }
-/** all positions of one step. hole = the lit element (null = nothing found); wh = the height of the words block */
-export function layoutFor(hole: Rect | null, vw: number, vh: number, wh: number, minTop = 0, low = false, settle = false): Lay {
+export interface Lay { place: Place; wire: number; xk: number; xm: number; wordsTop: number; wordsW: number; s: number }
+/** all positions of one step. hole = the lit element (null = nothing found); wh = the height of the words block.
+ *  limit (9 Dec QA fix) = the lowest y the birds' tails may reach (the top of the Next button block): when the pair does not fit above it, the other side of the lit element is tried, then the birds shrink (s < 1). */
+export function layoutFor(hole: Rect | null, vw: number, vh: number, wh: number, minTop = 0, low = false, settle = false, limit?: number): Lay {
+  const wordsW = Math.min(vw - 2 * MARGIN, 330);
+  const geo = (s: number) => { const dx = (K_R + M_L) * s + GAP, span = K_L * s + dx + M_R * s; const xk = Math.round((vw - span) / 2 + K_L * s); return { xk, xm: Math.round(xk + dx) }; };
+  if (limit != null) {
+    const S = [1, 0.9, 0.8, 0.7, 0.6];
+    const pref = placeFor(hole, vh);
+    const fin = (place: Place, wire: number, wordsTop: number, s: number): Lay => ({ place, wire, ...geo(s), wordsTop: Math.max(46, wordsTop), wordsW, s });
+    if (!hole) {
+      for (const s of S) {
+        const tUp = T_UP * s, tDn = T_DN * s;
+        const wire = Math.min(low ? Math.round(vh - 156 - tDn) : Math.round(vh * 0.64), Math.round(limit - tDn));
+        const wordsTop = Math.round(wire - tUp - 6 - wh);
+        if (wordsTop >= 52 || s === S[S.length - 1]) return fin('mid', wire, wordsTop, s);
+      }
+    } else {
+      const h = hole;
+      const down = (s: number) => { const wordsTop = Math.max(minTop, h.y + h.h + 12); return { wordsTop, wire: Math.round(wordsTop + wh + 6 + T_UP * s) }; };
+      const up = (s: number) => { const wire = Math.round(h.y - 10 - T_DN * s); return { wire, wordsTop: Math.round(wire - T_UP * s - 6 - wh) }; };
+      const order: ('down' | 'up')[] = pref === 'up' ? ['up', 'down'] : ['down', 'up'];
+      for (const s of S) {
+        for (const pl of order) {
+          let L = pl === 'down' ? down(s) : up(s);
+          if (pl === 'down' && settle && s === 1) { const spare = limit - (L.wire + T_DN * s); if (spare > 120) { const sh = Math.min(170, Math.round(spare / 2)); L = { wire: L.wire + sh, wordsTop: L.wordsTop + sh }; } }
+          const ok = L.wire + T_DN * s <= limit && (pl === 'down' || L.wordsTop >= 52);
+          if (ok) return fin(pl, L.wire, L.wordsTop, s);
+        }
+      }
+      const s = S[S.length - 1], L = down(s), wire = Math.min(L.wire, Math.round(limit - T_DN * s));
+      return fin('down', wire, wire - T_UP * s - 6 - wh, s);
+    }
+  }
   const dx = K_R + M_L + GAP, span = K_L + dx + M_R;
   const xk = Math.round((vw - span) / 2 + K_L), xm = Math.round(xk + dx);
-  const wordsW = Math.min(vw - 2 * MARGIN, 330);
   let place = placeFor(hole, vh);
   const down = (h: Rect) => { const wordsTop = Math.max(minTop, h.y + h.h + 12); return { wordsTop, wire: Math.round(wordsTop + wh + 6 + T_UP) }; };
   const up = (h: Rect) => { const wire = Math.round(h.y - 10 - T_DN); return { wire, wordsTop: Math.round(wire - T_UP - 6 - wh) }; };
   let L: { wire: number; wordsTop: number };
-  if (!hole) { const wire = low ? Math.round(vh - 36 - T_DN) : Math.round(vh * 0.64); L = { wire, wordsTop: Math.round(wire - T_UP - 6 - wh) }; }
+  if (!hole) { const wire = low ? Math.round(vh - 156 - T_DN) : Math.round(vh * 0.64); L = { wire, wordsTop: Math.round(wire - T_UP - 6 - wh) }; }
   else {
     L = place === 'down' ? down(hole) : up(hole);
     if (settle && place === 'down') { const spare = (vh - 70) - (L.wire + T_DN); if (spare > 120) { const sh = Math.min(170, Math.round(spare / 2)); L = { wire: L.wire + sh, wordsTop: L.wordsTop + sh }; } }
     if (place === 'down' && L.wire + T_DN > vh - 70) { const u = up(hole); if (u.wordsTop >= 52) { L = u; place = 'up'; } }
     if (place === 'up' && L.wordsTop < 52) { const d = down(hole); if (d.wire + T_DN <= vh - 70) { L = d; place = 'down'; } }
   }
-  return { place, wire: L.wire, xk, xm, wordsTop: Math.max(46, L.wordsTop), wordsW };
+  return { place, wire: L.wire, xk, xm, wordsTop: Math.max(46, L.wordsTop), wordsW, s: 1 };
 }
 const fmt = (n: number) => `฿${n.toLocaleString('en-US')}`;
 
@@ -162,14 +219,16 @@ export function fanLayout(count: number, vw: number, top: number, bottom: number
 
 /* ───────────────────────────── one parrot ───────────────────────────── */
 /** all poses are stacked in one box (so a swap never flickers); only the current one shows. The box's origin is the bird's feet. */
-function Bird(p: { who: Who; x: number; wire: number; cur: string; popped: boolean; reduced: boolean; bounce: number; delay: number }) {
+function Bird(p: { who: Who; x: number; wire: number; cur: string; popped: boolean; reduced: boolean; bounce: number; delay: number; s?: number }) {
   const a = ART[p.who];
   const w = Math.round(a.w * SC), h = Math.round(a.h * SC), fx = a.fx * SC, wy = a.wy * SC;
   return (
     <div className={`tr-bird${p.popped ? ' in' : ''}`} data-who={p.who} data-pose={p.cur} aria-hidden="true" style={{ left: Math.round(p.x - fx), top: Math.round(p.wire - wy), width: w, height: h, transformOrigin: `${fx}px ${wy}px`, animationDelay: p.reduced ? undefined : `${p.delay}ms`, visibility: p.popped ? 'visible' : 'hidden' }}>
-      <div className={`tr-bn${p.bounce && !p.reduced ? ' bn' : ''}`} key={p.bounce} style={{ transformOrigin: `${fx}px ${wy}px` }}>
-        <div className="tr-br" style={{ transformOrigin: `${fx}px ${wy}px` }}>
-          {a.poses.map((q) => <img key={q} className={`tr-pose${q === p.cur ? ' on' : ''}`} src={pose(p.who, q)} alt="" draggable={false} width={w} height={h} />)}
+      <div className="tr-bs" style={{ transformOrigin: `${fx}px ${wy}px`, transform: p.s && p.s < 1 ? `scale(${p.s})` : undefined }}>
+        <div className={`tr-bn${p.bounce && !p.reduced ? ' bn' : ''}`} key={p.bounce} style={{ transformOrigin: `${fx}px ${wy}px` }}>
+          <div className="tr-br" style={{ transformOrigin: `${fx}px ${wy}px` }}>
+            {a.poses.map((q) => <img key={q} className={`tr-pose${q === p.cur ? ' on' : ''}`} src={pose(p.who, q)} alt="" draggable={false} width={w} height={h} />)}
+          </div>
         </div>
       </div>
     </div>
@@ -204,22 +263,37 @@ function useCountUp(to: number, run: boolean, reduced: boolean): number {
   return v;
 }
 
+/** the tapping finger (translate / scale / opacity only). x, y = the fingertip; nx = anchored on the Next button instead */
+function Hand(p: { x?: number; y?: number; nx?: boolean; reduced: boolean }) {
+  return (
+    <span className={`tr-hand${p.nx ? ' tr-hand-nx' : ''}${p.reduced ? ' still' : ''}`} aria-hidden="true" style={p.nx ? undefined : { left: p.x, top: p.y }}>
+      <i className="tr-rip" />
+      <svg className="tr-fg" width="46" height="58" viewBox="0 0 46 58"><path d="M15 3.5c-3 0-5 2.2-5 5V30l-3.2-3.4c-2-2-5-1.6-6.4.5-1 1.6-.7 3.3.6 4.8L12 49c2.2 3.6 5.6 5.5 10 5.5h8.5c7.4 0 12.5-5 12.5-12.5V27c0-2.7-2-4.6-4.4-4.6-1.2 0-2.3.4-3 1.2-.6-2-2.3-3.1-4.2-3.1-1.4 0-2.6.5-3.4 1.4-.7-1.7-2.3-2.8-4.2-2.8-.7 0-1.4.2-2 .5V8.5c0-2.8-2.2-5-5-5z" transform="translate(2 0)" fill="#fff" stroke="#0b0b16" strokeWidth="2.4" strokeLinejoin="round" /></svg>
+    </span>
+  );
+}
+
 /* ───────────────────────────── the stage ───────────────────────────── */
 export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utts: Utt[]; totalTx: string; totalN: number; onNext: () => void; onSkip: () => void; onHole: () => void; onJoinFallback: () => void; onShown: () => void }) {
   const t = tourTx(p.lang);
   const reduced = useReducedMotion();
   const id = p.beat.id;
-  const ui = BEAT_UI[id];
   const st = stepOf(p.script, id);
   const nb = st ? st.length : 2;
   const [vw, setVw] = useState(typeof window === 'undefined' ? 390 : window.innerWidth);
   const [vh, setVh] = useState(typeof window === 'undefined' ? 844 : window.innerHeight);
+  const ui = beatUi(id, p.script, vh);
   const [hs, setHs] = useState<{ id: BeatId; r: Rect | null; tr: Rect | null }>({ id, r: null, tr: null });   // r = the lit area, tr = the part of it a real tap goes to
   const [gave, setGave] = useState(false);   // gave up waiting for the element: the birds stand mid-screen and the Join step shows a plain Join button
   const [step, setStep] = useState<{ id: BeatId; n: number }>({ id, n: 0 });   // 0 waiting, 1 birds popped in, 2 speaker talks (line in), 3 the other bird reacts
   const [wh, setWh] = useState(64);
+  const [sab, setSab] = useState(0);   // the bottom safe-area inset (iPhone home bar), read once from CSS env()
+  useLayoutEffect(() => {
+    try { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none'; document.body.appendChild(d); const h = d.offsetHeight; d.remove(); setSab(h || 0); } catch { /* no env(): 0 */ }
+  }, []);
   const [sb, setSb] = useState<{ id: BeatId; i: number }>({ id, i: 0 });   // which beat of the step (0 = the first line, 1 = the comeback, 2 = the last line of a three-beat step)
   const [nudge, setNudge] = useState(0);   // the vote step's last beat: a tap beside the card pulses the frame instead of moving on
+  const [sh, setSh] = useState(0);   // a tap on the dim area: the hint shakes
   const [out, setOut] = useState(false);   // the line (and meme) of the beat that is ending fades first
   const busy = useRef(false);
   const [bn, setBn] = useState<{ k: number; m: number }>({ k: 0, m: 0 });
@@ -230,7 +304,8 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const cards = !!ui?.cards;
   const [wall, setWall] = useState<Wall | null | undefined>(undefined);   // the sprite of real members (undefined = still loading, null = not available)
   useEffect(() => { let on = true; if (cards) void loadWall().then((w) => { if (on) setWall(w); }); return () => { on = false; }; }, [cards]);
-  const rewardsRect: Rect = (() => { const bw = Math.min(330, vw - 40); return { x: Math.round((vw - bw) / 2 - 14), y: 56, w: bw + 28, h: 22 + WINNERS.length * 46 + 14 + 46 }; })();
+  const rowH = vh < 700 ? 38 : 46;   // short phones: the winners rows get a little tighter so the pair and Next fit under the board
+  const rewardsRect: Rect = (() => { const bw = Math.min(330, vw - 40); return { x: Math.round((vw - bw) / 2 - 14), y: 56, w: bw + 28, h: 22 + WINNERS.length * rowH + 14 + 46 }; })();
   const hole: Rect | null = board ? rewardsRect : hs.id === id ? hs.r : null;   // a position measured for another beat is never used
   const n = step.id === id ? step.n : 0;
   const bi = sb.id === id ? sb.i : 0;
@@ -322,7 +397,27 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     if (h > 0 && Math.abs(h - wh) > 1) setWh(h);
   }, [p.utts.map((x) => x.t).join('|'), vw, p.lang, id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lay = layoutFor(hole, vw, vh, wh, ui?.minTop || 0, cards, !!ui?.settle);
+  // the instruction pill sits on the side of the lit element that the birds are NOT on; when that side has no room, the birds move over to make room
+  const PH = 46, HAND = 50;   // PH = height the pill needs; HAND = the finger hangs this far below its tip (a pill under the element starts below the finger)
+  const litHole = !!hole && !board && !cards;
+  const place0 = placeFor(hole, vh);
+  const pillBelow = litHole && hole ? (place0 === 'down' ? hole.y < 92 : vh - (hole.y + hole.h) >= 70 + HAND) : false;
+  const layHole: Rect | null = litHole && hole ? (place0 === 'down' && pillBelow ? { ...hole, h: hole.h + PH + HAND } : place0 === 'up' && !pillBelow ? { ...hole, y: hole.y - PH, h: hole.h + PH } : hole) : hole;
+  const tapR = hs.id === id ? hs.tr : null;   // only the real buttons are open; everything else is blocked (the card's close button, the feed behind)
+  const tapMode: 'next' | 'hole' | 'vote' = !ui ? 'next' : ui.tap === 'vote' && !tapR && gave ? 'next' : ui.tap;   // no vote card on this screen (it did not load): the Next button moves on
+  const openR: Rect | null = tapMode === 'next' ? (litHole ? hole : null) : tapR;
+  // the Next button's own zone (safe-area aware): the birds, words and pill stay above it, and it hides itself when the lit element sits in that zone (the bottom tab bar)
+  const hint = id === 'hello' ? HELLO_HINT[p.script] : (TOUR_HINT[id] || TOUR_HINT.soi);
+  const hintWords = wordsOf(p.lang === 'th' ? hint.th : hint.en);
+  const short = vh <= 720;
+  const NXB = (short ? 12 : 40) + sab, NXH = short ? 46 : 52;
+  const nxBtn: Rect = { x: Math.round((vw - 236) / 2), y: vh - NXB - NXH, w: 236, h: NXH };
+  const hideNx = litHole && !!hole && tapMode === 'next' && hole.x < nxBtn.x + nxBtn.w && hole.x + hole.w > nxBtn.x && hole.y < nxBtn.y + nxBtn.h + 8 && hole.y + hole.h > nxBtn.y - 8;
+  const hintChars = hintWords.reduce((a, w) => a + w.s.length + 1, 0), pillInner = Math.min(vw - 32, 300) - 32;
+  const pillLines = Math.max(1, Math.ceil(hintChars * (p.lang === 'th' ? 9.6 : 8.8) / pillInner));
+  const nxPillH = openR ? 0 : (short ? 12 : 18) + pillLines * (short ? 19 : 20) + (short ? 6 : 10);
+  const limit = (hideNx ? vh : nxBtn.y - nxPillH) - 8;
+  const lay = layoutFor(layHole, vw, vh, wh, ui?.minTop || 0, cards, !!ui?.settle, limit);
   const cb = st ? st[Math.min(bi, nb - 1)] : null;
   const who: Who = cb ? cb.who : 'kaew';
   const prevPose = (w: Who): string => { const q = st && bi > 0 ? st[Math.min(bi, nb) - 1] : null; return !q ? 'neutral' : w === 'kaew' ? q.k : q.m; };
@@ -332,22 +427,44 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     if (w === who) return n >= 2 ? mine : prevPose(w);
     return n >= 3 ? mine : prevPose(w);
   };
-  const tapNext = useCallback(() => { if (n >= 2 || (n >= 1 && reduced)) advance(); }, [n, advance, reduced]);
+  /** 9 Dec QA fix: a tap on the lit area or on Next moves to the NEXT STEP at once (the second line of the banter plays by itself a moment after the first). Only the vote step keeps beat-by-beat taps. */
+  const skipStep = useCallback(() => {
+    if (busy.current) return;
+    busy.current = true; setOut(true);
+    const go = () => { busy.current = false; setOut(false); cbs.current.next(); };
+    if (reduced) go(); else timers.current.push(window.setTimeout(go, 190));
+  }, [reduced]);
+  const tapNext = useCallback(() => { if (n >= 1) { if (ui?.tap === 'vote') advance(); else skipStep(); } }, [n, advance, skipStep, ui]);
+  // the second line follows the first by itself (a step is two lines; nobody has to tap to hear the comeback)
+  useEffect(() => {
+    if (!ui || ui.tap === 'hole' || ui.tap === 'vote' || bi >= nb - 1 || n < 3 || reduced) return undefined;
+    const x = window.setTimeout(() => advance(), AUTO_MS);
+    return () => window.clearTimeout(x);
+  }, [id, bi, n, reduced]);   // eslint-disable-line react-hooks/exhaustive-deps
   const dimHole = board ? null : hole;
   const full = `M0 0H${vw}V${vh}H0Z${dimHole ? holePath(dimHole) : ''}`;
   const frame = hole;
   const bgOn = (board || cards || (!hole && gave)) && !ui?.page;   // a plain, dark or empty screen behind the birds: the app's own Bangkok night photo instead
-  const dim = board ? 0.8 : cards ? 0.6 : ui?.dim != null ? ui.dim : id === 'hello' ? 0.55 : id === 'twins' || id === 'post' ? 0.9 : 0.8;
+  const dim = board ? 0.9 : cards ? 0.6 : ui?.dim != null ? ui.dim : id === 'hello' ? 0.55 : id === 'twins' || id === 'post' ? 0.9 : 0.8;
   const joinFall = id === 'join' && gave && !hs.r;
-  const tapR = hs.id === id ? hs.tr : null;   // only the real buttons are open; everything else is blocked (the card's close button, the feed behind)
-  const tapMode: 'next' | 'hole' | 'vote' = !ui ? 'next' : ui.tap === 'vote' && !tapR && gave ? 'next' : ui.tap;   // no vote card on this screen (it did not load): a tap anywhere moves on
-  const blockTap = () => { if (n < 3) return; if (bi < nb - 1) advance(); else if (ui?.tap === 'vote') setNudge((x) => x + 1); };   // a tap beside the real buttons brings the next line (the vote's last line waits for the vote)
-  const blockers = tapMode === 'hole' || tapMode === 'vote' ? (tapR ? (<>
-    <i className="tr-dim" onClick={blockTap} style={{ left: 0, right: 0, top: 0, height: tapR.y }} />
-    <i className="tr-dim" onClick={blockTap} style={{ left: 0, right: 0, top: tapR.y + tapR.h, bottom: 0 }} />
-    <i className="tr-dim" onClick={blockTap} style={{ left: 0, width: tapR.x, top: tapR.y, height: tapR.h }} />
-    <i className="tr-dim" onClick={blockTap} style={{ left: tapR.x + tapR.w, right: 0, top: tapR.y, height: tapR.h }} />
-  </>) : <i className="tr-dim" onClick={blockTap} style={{ inset: 0 }} />) : null;
+  /** tour8: a tap on the dim area never does nothing: the instruction shakes (and the line never moves on by accident) */
+  const blockTap = () => { setSh((x) => x + 1); setNudge((x) => x + 1); };
+  /** the open area: the lit element itself (Next mode: a tap on it moves on; hole / vote mode: the tap goes through to the real app) */
+  const blockers = openR ? (<>
+    <i className="tr-dim" onClick={blockTap} style={{ left: 0, right: 0, top: 0, height: openR.y }} />
+    <i className="tr-dim" onClick={blockTap} style={{ left: 0, right: 0, top: openR.y + openR.h, bottom: 0 }} />
+    <i className="tr-dim" onClick={blockTap} style={{ left: 0, width: openR.x, top: openR.y, height: openR.h }} />
+    <i className="tr-dim" onClick={blockTap} style={{ left: openR.x + openR.w, right: 0, top: openR.y, height: openR.h }} />
+    {tapMode === 'next' ? <button type="button" className="tr-hole" aria-label={t.next} onClick={tapNext} style={{ left: openR.x, top: openR.y, width: openR.w, height: openR.h }} /> : null}
+  </>) : <i className="tr-dim" onClick={blockTap} style={{ inset: 0 }} />;
+  const showNx = ready && n >= 2 && (tapMode !== 'hole' || joinFall) && !hideNx;
+  /** where the finger and the pulsing ring go: the real element to tap, else the big Next button (nx) */
+  const tgt: Rect | null = openR && ready && n >= 1 ? openR : null;
+  const fx0 = tgt ? Math.round(tgt.x + tgt.w * (ui?.tapN === 2 ? 0.27 : 0.5)) : 0;
+  const fy0 = tgt ? Math.round(pillBelow ? tgt.y + tgt.h - 8 : Math.min(tgt.y + tgt.h - 14, Math.max(tgt.y + 14, tgt.y + tgt.h * 0.55))) : 0;
+  const pillW = Math.min(vw - 32, 300);
+  const pillL = tgt && hole ? Math.round(Math.max(16, Math.min(vw - 16 - pillW, hole.x + hole.w / 2 - pillW / 2))) : 0;
+  const pill = tgt && hole ? (pillBelow ? { top: Math.round(hole.y + hole.h + 8 + HAND) } : { bottom: Math.round(vh - hole.y + 8) }) : null;
   const lead = cards && wall && n >= 1 ? Math.min(wall.lead, 10) : 0;
   const fan = lead ? fanLayout(lead, vw, 58, Math.min(lay.wordsTop - 12, Math.round(vh * 0.5))) : [];
   const wg = cards && wall && n >= 1 ? wallGeometry(wall, vw, vh) : null;
@@ -366,7 +483,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         <path d={full} fill="#06060e" fillOpacity={dim} fillRule="evenodd" />
         {frame ? <rect key={nudge} className={`tr-frame${nudge && !reduced ? ' nd' : ''}`} x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={Math.min(20, frame.h / 2)} fill="none" stroke="#FF6FB5" strokeWidth="2" /> : null}
       </svg>
-      {tapMode === 'next' ? <button type="button" className="tr-tap" aria-label={t.next} onClick={tapNext} /> : blockers}
+      {blockers}
       {wg && wall ? (
         <>
           <div className={`tr-wall${reduced ? ' still' : ''}`} id="tourWall" data-count={wall.n} aria-hidden="true" style={{ ['--y0' as string]: `${wg.y0}px`, ['--y1' as string]: `${wg.y1}px`, ['--wu' as string]: `url('${wall.url}')`, ['--ws' as string]: `${wg.bgW}px ${wg.bgH}px`, width: vw, height: wg.H }}>
@@ -393,7 +510,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       ) : null}
       {board && n >= 1 && !reduced ? <Fireworks /> : null}
       {board && n >= 1 ? (
-        <div className="tr-board" id="tourBoard" style={{ top: rewardsRect.y + 12, width: Math.min(330, vw - 40) }} lang={p.lang}>
+        <div className="tr-board" id="tourBoard" style={{ top: rewardsRect.y + 12, width: Math.min(330, vw - 40), ['--rh' as string]: `${rowH}px` }} lang={p.lang}>
           <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : WINNERS_WEEK.en}</p>
           {WINNERS.map((w) => (
             <div className="tr-wr" key={w.rank} data-rank={w.rank}>
@@ -405,7 +522,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
           ))}
         </div>
       ) : null}
-      {board && n >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * 46 + 6 }}>{fmt(counted)} <span>{t.every}</span></p> : null}
+      {board && n >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * rowH + 6 }}>{fmt(counted)} <span>{t.every}</span></p> : null}
       {ready && ui?.page && !board ? <i className="tr-wfade" aria-hidden="true" style={{ top: Math.max(0, lay.wordsTop - 40), height: Math.min(vh, lay.wire + T_DN + 24) - Math.max(0, lay.wordsTop - 40) }} /> : null}
       {ready ? (
         <svg className="tr-wire" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
@@ -419,6 +536,23 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         </svg>
       ) : null}
       <button type="button" className="tr-skip" id="tourSkip" onClick={p.onSkip}>{t.skip}</button>
+      <p className="tr-ctr" id="tourCtr" aria-label={`${t.step} ${p.beat.step} / ${TOUR_STEPS}`}>{p.beat.step} / {TOUR_STEPS}</p>
+      {tgt ? (
+        <>
+          <i className={`tr-ring${reduced ? ' still' : ''}`} aria-hidden="true" style={{ left: tgt.x - 3, top: tgt.y - 3, width: tgt.w + 6, height: tgt.h + 6, borderRadius: Math.min(22, tgt.h / 2 + 3) }} />
+          {pill ? <div className="tr-pill" id="tourHint" style={{ left: pillL, width: pillW, ...pill }}><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
+          <Hand x={fx0} y={fy0} reduced={reduced} />
+        </>
+      ) : null}
+      {showNx ? (
+        <div className="tr-nx" id="tourNx">
+          {!tgt ? <div className="tr-pill tr-pill-nx" id="tourHint"><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
+          <div className="tr-nb">
+            <button type="button" className="tr-next" id="tourNext" onClick={joinFall ? p.onJoinFallback : tapNext}>{joinFall ? t.join : t.next}</button>
+            {!tgt ? <><i className={`tr-ring tr-ring-nx${reduced ? ' still' : ''}`} aria-hidden="true" /><Hand nx reduced={reduced} /></> : null}
+          </div>
+        </div>
+      ) : null}
       {st ? (
         <div className="tr-meas" ref={measRef} aria-hidden="true" style={{ width: lay.wordsW }}>
           {p.utts.map((x, k) => <div key={k} className="tr-words tr-m">{wordsOf(x.t).map((w, i) => <span key={i} className="tr-ww">{w.s}{' '}</span>)}</div>)}
@@ -441,11 +575,10 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       })() : null}
       {ready ? (
         <>
-          <Bird who="kaew" x={lay.xk} wire={lay.wire} cur={curPose('kaew')} popped={n >= 1} reduced={reduced} bounce={bn.k} delay={who === 'kaew' ? 0 : 90} />
-          <Bird who="mango" x={lay.xm} wire={lay.wire} cur={curPose('mango')} popped={n >= 1} reduced={reduced} bounce={bn.m} delay={who === 'mango' ? 0 : 90} />
+          <Bird s={lay.s} who="kaew" x={lay.xk} wire={lay.wire} cur={curPose('kaew')} popped={n >= 1} reduced={reduced} bounce={bn.k} delay={who === 'kaew' ? 0 : 90} />
+          <Bird s={lay.s} who="mango" x={lay.xm} wire={lay.wire} cur={curPose('mango')} popped={n >= 1} reduced={reduced} bounce={bn.m} delay={who === 'mango' ? 0 : 90} />
         </>
       ) : null}
-      {joinFall ? <button type="button" className="tr-next" id="tourNext" onClick={p.onJoinFallback}>{t.join}</button> : null}
       <p className="tr-sr" aria-live="polite">{u ? plain(u.t) : ''}</p>
     </div>
   );

@@ -424,27 +424,24 @@ describe('tour: the flow', () => {
   it('one tap = next beat: tap 1 swaps to the other bird\'s comeback (the old line fades first), tap 2 moves to the next step; the Join step ignores taps outside the real buttons', async () => {
     const onNext = vi.fn();
     const r = stage('hello', 'en', 'thai', { onNext });
-    await waitFor(() => expect(r.container.querySelector('.tr-tap')).toBeTruthy());
+    await waitFor(() => expect(r.container.querySelector('#tourNext')).toBeTruthy());
     await settle(r, '3');
     expect(r.container.querySelector('#tourWords')!.textContent).toContain('Bangkok humans have 300'); expect(r.container.querySelector('#tourStage')!.getAttribute('data-who')).toBe('mango');
-    fireEvent.click(r.container.querySelector('.tr-tap')!);
-    expect(r.container.querySelector('#tourWords')!.className).toContain('out');   // the line fades before the next pops
     await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('toasties alone'), { timeout: 2000 });
     expect(onNext).not.toHaveBeenCalled(); expect(r.container.querySelector('#tourStage')!.getAttribute('data-who')).toBe('kaew');
     expect(r.container.querySelector('.tr-bird[data-who=kaew]')!.getAttribute('data-pose')).toBe('joy');
     await settle(r, '3');
     expect(r.container.querySelector('.tr-bird[data-who=mango]')!.getAttribute('data-pose')).toBe('roll');
-    fireEvent.click(r.container.querySelector('.tr-tap')!);
+    fireEvent.click(r.container.querySelector('#tourNext')!);
     await waitFor(() => expect(onNext).toHaveBeenCalledTimes(1), { timeout: 2000 });
     const r2 = stage('join');
-    expect(r2.container.querySelector('.tr-tap')).toBeNull();
+    expect(r2.container.querySelector('#tourNext')).toBeNull();
   });
   it('the words block keeps one height for both beats, so the birds never jump', async () => {
     const r = stage('hello');
     await settle(r, '3');
     const top = () => (r.container.querySelector('.tr-bird[data-who=kaew]') as HTMLElement).style.top;
     const h = (r.container.querySelector('#tourWords') as HTMLElement).style.height, t0 = top();
-    fireEvent.click(r.container.querySelector('.tr-tap')!);
     await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('toasties alone'), { timeout: 2000 });
     expect((r.container.querySelector('#tourWords') as HTMLElement).style.height).toBe(h); expect(top()).toBe(t0);
   });
@@ -468,10 +465,10 @@ describe('tour: the flow', () => {
     document.querySelectorAll('div.t2-side').forEach((e) => tease.appendChild(e));
     const r = stage('vote');
     await waitFor(() => expect(r.container.querySelectorAll('.tr-dim').length).toBe(4), { timeout: 3000 });   // four blockers around one open hole = the two sides
-    expect(r.container.querySelector('.tr-tap')).toBeNull();
+    expect(r.container.querySelector('#tourNext')).toBeNull();
     tease.remove(); document.querySelectorAll('div.t2-side').forEach((e) => e.remove());
     const onNext = vi.fn(); const r2 = stage('vote', 'en', 'thai', { onNext });
-    await waitFor(() => expect(r2.container.querySelector('.tr-tap')).toBeTruthy(), { timeout: 5000 });   // gave up waiting for a card that never came
+    await waitFor(() => expect(r2.container.querySelector('#tourNext')).toBeTruthy(), { timeout: 5000 });   // gave up waiting for a card that never came
   });
   it('the twins step lights the voted card\'s result block (who picked the same), tap anywhere = next beat; the post step lights the Soi post bar', async () => {
     const res = lit('#tourResult', 20, 330, 350, 70);
@@ -479,13 +476,12 @@ describe('tour: the flow', () => {
     await settle(r, '3');
     const rect = r.container.querySelector('rect.tr-frame')!; expect(parseFloat(rect.getAttribute('y')!)).toBeLessThan(330); expect(parseFloat(rect.getAttribute('y')!) + parseFloat(rect.getAttribute('height')!)).toBeGreaterThan(400);
     expect(r.container.querySelector('#tourWords')!.textContent).toContain('you have a twin');
-    fireEvent.click(r.container.querySelector('.tr-tap')!);
+    fireEvent.click(r.container.querySelector('#tourNext')!);
     await waitFor(() => expect(onNext).toHaveBeenCalledTimes(1), { timeout: 2000 });
     res.remove(); r.unmount();
     const pin = lit('#soiPin', 12, 300, 366, 54);
     const r2 = stage('post'); await settle(r2, '3');
     expect(r2.container.querySelector('#tourWords')!.textContent).toContain('a sunset at Rama VIII'); expect(r2.container.querySelector('rect.tr-frame')).toBeTruthy();
-    fireEvent.click(r2.container.querySelector('.tr-tap')!);
     await waitFor(() => expect(r2.container.querySelector('#tourMeme')).toBeTruthy(), { timeout: 3000 });
     expect(r2.container.querySelector('#tourMeme')!.getAttribute('data-meme')).toBe('meme_02_sunset');
     pin.remove();
@@ -494,11 +490,10 @@ describe('tour: the flow', () => {
     const grid = document.createElement('div'); grid.id = 'pplGrid'; document.body.appendChild(grid); const card = document.createElement('div'); card.className = 'pcard'; grid.appendChild(card); card.getBoundingClientRect = () => ({ left: 20, top: 120, right: 180, bottom: 320, width: 160, height: 200, x: 20, y: 120, toJSON: () => ({}) }); const tab = grid;
     const onNext = vi.fn(); const r = stage('people', 'en', 'traveller', { onNext });
     await settle(r, '3'); expect(r.container.querySelector('#tourWords')!.textContent).toContain('You type in Thai'); expect(r.container.querySelector('#tourMeme')).toBeNull();
-    fireEvent.click(r.container.querySelector('.tr-tap')!);
     await waitFor(() => expect(r.container.querySelector('#tourMeme')).toBeTruthy(), { timeout: 3000 });
     expect(r.container.querySelector('#tourMeme')!.getAttribute('data-meme')).toBe('meme_05_translate');
     expect(onNext).not.toHaveBeenCalled(); await settle(r, '3');
-    fireEvent.click(r.container.querySelector('.tr-tap')!);
+    fireEvent.click(r.container.querySelector('#tourNext')!);
     await waitFor(() => expect(onNext).toHaveBeenCalledTimes(1), { timeout: 2000 });
     tab.remove();
   });
@@ -510,7 +505,6 @@ describe('tour: the flow', () => {
     await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('฿3,000'), { timeout: 2000 });
     expect((r.container.querySelector('#tourWords')!.textContent || '').split('฿3,000').length - 1).toBe(1);
     await waitFor(() => expect(r.container.querySelector('#tourCount')!.textContent).toBe('฿3,000 every week'), { timeout: 8000 });
-    fireEvent.click(r.container.querySelector('.tr-tap')!);
     await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('Screaming at 6am'), { timeout: 2000 });
     expect(r.container.querySelector('#tourBoard')).toBeTruthy();
   });
@@ -523,8 +517,8 @@ describe('tour: the flow', () => {
     expect(dl.slice(0, 4)).toEqual([0, 70, 140, 210]);
     expect((r.container.querySelector('#tourFan')!.textContent || '').replace(/[✓]/g, '')).toBe(''); expect((r.container.querySelector('#tourWall')!.textContent || '')).toBe('');   // no name, no counter
     expect(r.container.querySelector('#tourWall')!.getAttribute('data-count')).toBe('40');
-    await settle(r, '3'); fireEvent.click(r.container.querySelector('.tr-tap')!);
-    await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('That’s a mango'), { timeout: 2000 });
+    await settle(r, '3');
+    await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('That’s a mango'), { timeout: 3000 });
     expect(r.container.querySelectorAll('.tr-wt').length).toBe(40);
     r.unmount();
     FIX.wall = null;

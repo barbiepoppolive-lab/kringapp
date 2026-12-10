@@ -30,16 +30,12 @@ describe('join sheet asks for One Tap a moment after it opens (never at once, ne
     const { V5SignInSheet } = await import('./V5Sheets');
     return render(<V5SignInSheet L={L} Lf={Lf} onClose={() => undefined} lang="th" />);
   };
-  it('Chrome: nothing at first, then One Tap after ~1.5 s; the Google button is still there; closing the sheet cancels it', async () => {
+  it('9 Dec QA fix: the join sheet shows its own Google button and does NOT also stack the One Tap card on top of it', async () => {
     const r = await open(UA.chrome);
-    await new Promise((ok) => setTimeout(ok, 300));
+    await new Promise((ok) => setTimeout(ok, 2000));
     expect(id.prompt).not.toHaveBeenCalled();
-    await new Promise((ok) => setTimeout(ok, 1500));
-    expect(id.initialize).toHaveBeenCalledTimes(1);
-    expect(id.prompt).toHaveBeenCalledTimes(1);
     expect(r.container.querySelector('#v5GoogleBtn')).not.toBeNull();
     r.unmount();
-    expect(id.cancel).toHaveBeenCalledTimes(1);
   });
   it('LINE in-app browser and Instagram: never', async () => {
     for (const ua of [UA.line, UA.ig]) {

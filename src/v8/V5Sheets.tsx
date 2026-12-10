@@ -150,12 +150,24 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
     }
   };
   // signin-1tap-5dec: Google One Tap ("Continue as …") a moment after the join sheet opens; the Google button below stays as the fallback
-  useGoogleOneTap('join', step === 'email', 1500, undefined, (c) => setNotice(errText(c)));
+  // 9 Dec QA fix: the sheet already shows its own Google button, so the One Tap card is NOT also stacked on top of it (it covered the email option and the fine print); One Tap stays at the This or That moment
+  useGoogleOneTap('join', false, 1500, undefined, (c) => setNotice(errText(c)));
   const google = () =>
     run(async () => {
       const r = await v5SignInGoogle();
       if (r !== 'redirect') setNotice(errText(r));
     });
+  // 9 Dec QA fix: the website's "Join with Google" button opens the app with ?via=google: go straight to Google, once per tab (nothing else changes when the param is missing)
+  useEffect(() => {
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.get('via') !== 'google') return;
+      u.searchParams.delete('via'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      if (step !== 'email' || !googleHere() || sessionStorage.getItem('kr8_via_done') === '1') return;
+      sessionStorage.setItem('kr8_via_done', '1');
+      void google();
+    } catch { /* ignore */ }
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // LIFF build + not inside LINE: "Join with LINE" opens the LINE app (liff.line.me), which asks permission natively.
   // Inside LINE (chat browser or LIFF) the one-tap web login below stays. Empty VITE_LIFF_ID: always '' (old behaviour).
   const liffJoin = import.meta.env.VITE_LIFF_ID && inAppBrowser(typeof navigator === 'undefined' ? '' : navigator.userAgent) !== 'line' ? liffUrl(v5StoredRef()) : '';
