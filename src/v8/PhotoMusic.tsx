@@ -223,8 +223,14 @@ export function MusicSheet(props: {
     setSel(t.id); setStart(s);
     props.audio.play(t, s);
   };
-  // the selected track sits first (as in the approved screen), the rest keep the library order
-  const rows = cur ? [cur, ...list.filter((t) => t.id !== cur.id)] : list;
+  // a song already chosen (Change music) sits first, as in the approved screen; the order then stays put while the member taps around
+  const first = useRef(props.initial?.track || null);
+  const rows = first.current ? [...list.filter((t) => t.id === first.current), ...list.filter((t) => t.id !== first.current)] : list;
+  useEffect(() => {   // the picked song opens its waveform in place: keep it in view
+    if (!sel) return;
+    const el = document.querySelector(`#pmMusicList .pm-row[data-track="${sel}"]`) as HTMLElement | null;
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [sel]);
   return (
     <Portal>
       <div className="pm-full pm-ms" role="dialog" aria-modal="true" aria-label={tx.addMusic} id="pmMusicSheet" onClick={(e) => e.stopPropagation()}>
@@ -287,7 +293,7 @@ export function EffectScreen(props: {
         <div className="pm-stage"><div className="pm-img" ref={img} style={{ backgroundImage: `url("${props.photo}")` }} /></div>
         <div className="pm-fx-top">
           <button type="button" className="pm-back" id="pmFxBack" aria-label={tx.back} onClick={props.onBack}><IcBack /></button>
-          <span className="pm-pill" id="pmFxSong"><IcNote /><b>{props.track.title}</b>{onTrendPart(props.track, props.start) ? <span> · {tx.trendingPart}</span> : null}<Eq on={!muted} /></span>
+          <span className="pm-pill" id="pmFxSong"><IcNote /><b>{props.track.title}</b>{onTrendPart(props.track, props.start) ? <span>· {tx.trendingPart}</span> : null}<Eq on={!muted} /></span>
           <button type="button" className="pm-snd" id="pmFxSound" aria-label={muted ? tx.soundOn : tx.soundOff} aria-pressed={!muted}
             onClick={() => { const m = !muted; props.audio.setMuted(m); setMuted(m); if (!m && !props.audio.playing) props.audio.play(props.track, props.start); }}>
             <SoundIc muted={muted} /></button>
@@ -378,7 +384,7 @@ export function PmSongLine(props: { lang: string; choice: PmChoice; track: PmTra
   if (!props.track) return null;
   return (
     <span className="pm-songline" data-act="song"><IcNote /><b>{props.track.title}</b>
-      {onTrendPart(props.track, props.choice.start) ? <span> · {tx.trendingPart}</span> : null}</span>
+      {onTrendPart(props.track, props.choice.start) ? <span>· {tx.trendingPart}</span> : null}</span>
   );
 }
 /** one tap on the viewer's sound button (photo viewer has no feed tap handler) */
