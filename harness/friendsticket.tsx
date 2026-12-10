@@ -11,5 +11,5 @@ const { V7Board } = await import('../src/v8/V7Board');
 const no = () => undefined;
 createRoot(document.getElementById('root')!).render(
   <div className="v8-app-root" style={{ position: 'relative', width: '100vw', minHeight: '100vh' }}>
-    <V7Board lang={lang} myId="u-me" myName="Barbie" myPhoto={null} ghost={false} onBack={no} onPerson={no} onPost={no} />
+    <V7Board lang={lang} myId={new URLSearchParams(location.search).get("me") || "u-me"} myName="$Jasmines$🌟" myPhoto={null} ghost={false} onBack={no} onPerson={no} onPost={no} />
   </div>);
