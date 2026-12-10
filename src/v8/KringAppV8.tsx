@@ -5759,8 +5759,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <span>{vmTx(lang).prize.split(' + ')[0].split(' + ')[0]}</span><b>{vmTx(lang).youBtn}</b>
           </button>
         ) : null}
-        {/* one-8dec: a small Help entry on every tab (not over full-screen Reels) */}
-        {live && signedIn && v5Card && !sheet && !goPlayer && !adminView && !(tab === 'feed' && feedMode === 'reels') ? (
+        {/* one-8dec: a small Help entry on every tab (not over full-screen Reels). 10 Dec tidy: on Me it is a round button in the top bar (#meHelpTop) */}
+        {live && signedIn && v5Card && !sheet && !goPlayer && !adminView && !(tab === 'feed' && feedMode === 'reels') && !(rv7 && ME_V2 && tab === 'me') ? (
           <button type="button" className="kr8-qhelp" id="kr8QHelp" aria-label={L('Help')} onClick={() => setSheet('help')}>?</button>
         ) : null}
         {/* revamp 7 Dec: Who visited your profile (Me, bottom-right above the tabs; hidden with 0 visitors in 7 days) */}

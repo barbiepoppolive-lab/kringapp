@@ -107,6 +107,7 @@ export function AlertsCard(props: { lang: string; uid: string | null; where: 'me
       <i className="al7-ic"><Bell /></i>
       <span className="al7-t"><b>{props.where === 'me' ? b9(props.lang)('alH') : t('alH')}</b>{props.where === 'me' ? null : <small>{t('alSub')}</small>}</span>
       <button type="button" className={`al7-go${line ? ' line' : ''}`} disabled={busy}
+        {...(props.where === 'me' ? { role: 'switch', 'aria-checked': false, 'aria-label': b9(props.lang)('alH') } : {})}
         onClick={async () => { setBusy(true); const ok = await turnOn(a.route as AlertRoute, props.where, props.toast || appToast, props.lang); setBusy(false); if (ok) a.done(); }}>
         {line ? <LineMark /> : null}{line && props.where !== 'me' ? t('alLine') : t('alBtn')}
       </button>
