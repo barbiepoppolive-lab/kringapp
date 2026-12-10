@@ -62,7 +62,7 @@ describe('Social queue tab', () => {
     (body.querySelector('#socialCopy-a1') as HTMLButtonElement).click();
     for (let i = 0; i < 5; i++) await tick();
     expect(copied).toBe('');
-    expect(body.textContent).toContain('Less than 20 minutes since the last one');
+    expect(body.textContent).toContain('Less than 15 minutes since the last one');
     expect(calls.map((c) => c[0])).not.toContain('kr8_admin_social_done');
   });
   it('Send without the Reddit API connected says to use Copy + Open', async () => {

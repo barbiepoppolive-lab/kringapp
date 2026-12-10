@@ -1,7 +1,7 @@
 /**
  * admin.html → "Social queue" (T-210): reply drafts the CoS queued for Reddit threads. Per card: Send (Reddit API via the
  * Edge Function `social-send`, founder's own account) · Copy + Open (no Reddit API needed) · Edit · Skip.
- * All rails (5 a day, 20 minutes apart, 9:1 Kring mentions, disclosure line) are checked in the DB (0040), for both paths.
+ * All rails (5 a day, 15 minutes apart, 9:1 Kring mentions, disclosure line) are checked in the DB (0040), for both paths.
  */
 import { bkkTime, el, rpc, tx, v5Client, type TxPair } from './shared';
 
@@ -23,7 +23,7 @@ const T = {
 
 const ERR: Record<string, TxPair> = {
   KR8_SOCIAL_DAY_LIMIT: ['ครบ 5 ครั้งวันนี้แล้ว · พรุ่งนี้ค่อยส่ง', '5 sent today already · send tomorrow'],
-  KR8_SOCIAL_TOO_SOON: ['ยังไม่ครบ 20 นาทีจากครั้งก่อน', 'Less than 20 minutes since the last one'],
+  KR8_SOCIAL_TOO_SOON: ['ยังไม่ครบ 15 นาทีจากครั้งก่อน', 'Less than 15 minutes since the last one'],
   KR8_SOCIAL_RATIO: ['ยังพูดถึง Kring ไม่ได้ · ต้องมี 9 คำตอบที่ไม่พูดถึงก่อน', 'Not yet: Kring needs 9 replies without it first'],
   KR8_SOCIAL_NOT_PENDING: ['รายการนี้ส่งหรือข้ามไปแล้ว', 'Already sent or skipped'],
   REDDIT_OFF: ['ยังไม่ได้ต่อ Reddit API · ใช้ "คัดลอก + เปิด" ไปก่อน', 'Reddit API not connected yet · use Copy + Open'],
