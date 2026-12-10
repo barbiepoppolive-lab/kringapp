@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { rememberSound, soundHintWanted, soundWanted, SOUND_PREF_EVENT } from './reelSound';
 import { reelsHeld } from './V5ReelVideo';
 import {
-  CLIP_S, clampStart, clipBeats, clipDrops, clipEnd, effectFrame, fmtTime, frameCss, loadLibrary, onTrendPart, PM_EFFECTS, pmTx, pmUrl,
+  CLIP_S, clampStart, clipBeats, clipDrops, clipEnd, effectFrame, fmtTime, frameCss, loadLibrary, onTrendPart, PM_EFFECTS, pmAudioSrc, pmAudioSrcNow, pmSilentSrc, pmTx, pmUrl,
   searchTracks, type PmChoice, type PmEffect, type PmTrack,
 } from './photoMusic';
 import './photoMusic.css';
@@ -89,7 +89,10 @@ export class ClipAudio {
   el: HTMLAudioElement | null = null;
   private start = 0;
   private end = CLIP_S;
-  private src = '';
+  private src = '';      // what the element plays: a blob: URL (or the plain URL as a fallback); '' while the song loads
+  private key = '';      // which song (its plain URL)
+  private want = '';
+  private stopped = false;
   private raf = 0;
   private get a(): HTMLAudioElement {
     if (!this.el) {
@@ -102,20 +105,39 @@ export class ClipAudio {
   /** call inside the member's tap (iPhone: sound may only start in a tap) */
   play(track: PmTrack, start: number) {
     const a = this.a;
-    const src = pmUrl(track.audio);
+    const key = pmUrl(track.audio);
     this.start = start; this.end = clipEnd(start, track.duration);
-    if (this.src !== src) { this.src = src; a.src = src; }
+    this.want = key; this.stopped = false;
     a.muted = false;
+    const ready = this.key === key && this.src ? this.src : pmAudioSrcNow(track);
+    if (ready) {
+      this.key = key;
+      if (this.src !== ready) { this.src = ready; a.src = ready; }
+      this.go(a);
+    } else {
+      // the song is still loading: start a silent clip inside this tap so iPhone lets this element play the song a moment later
+      this.key = key; this.src = '';
+      a.src = pmSilentSrc();
+      void a.play().catch(() => undefined);
+      void pmAudioSrc(track).then((u) => {
+        if (this.want !== key || this.el !== a) return;
+        this.src = u; a.src = u;
+        if (!this.stopped) this.go(a);
+      });
+    }
+    this.watch();
+  }
+  private go(a: HTMLAudioElement) {
     const seek = () => { try { a.currentTime = this.start; } catch { /* later */ } };
     if (a.readyState >= 1) seek(); else a.addEventListener('loadedmetadata', seek, { once: true });
     void a.play().catch(() => undefined);
-    this.watch();
   }
   seek(start: number, duration: number) {
     this.start = start; this.end = clipEnd(start, duration);
     const a = this.el;
+    if (!this.src) return;   // still loading: the song starts at this.start when it arrives
     if (a && a.readyState >= 1) { try { a.currentTime = start; } catch { /* ignore */ } }
-    if (a && a.paused) void a.play().catch(() => undefined);
+    if (a && a.paused && !this.stopped) void a.play().catch(() => undefined);
   }
   setMuted(m: boolean) { if (this.el) this.el.muted = m; }
   get muted() { return !!this.el?.muted; }
@@ -126,6 +148,7 @@ export class ClipAudio {
     const t = () => {
       const a = this.el;
       if (!a) return;
+      if (!this.src) { this.raf = requestAnimationFrame(t); return; }
       if (!a.paused && (a.currentTime >= this.end - 0.03 || a.currentTime < this.start - 0.5)) { try { a.currentTime = this.start; } catch { /* ignore */ } }
       if (a.ended) { try { a.currentTime = this.start; } catch { /* ignore */ } void a.play().catch(() => undefined); }
       this.raf = requestAnimationFrame(t);
@@ -133,13 +156,14 @@ export class ClipAudio {
     this.raf = requestAnimationFrame(t);
   }
   stop() {
+    this.stopped = true;
     cancelAnimationFrame(this.raf);
     if (this.el) { this.el.pause(); }
   }
   destroy() {
     this.stop();
     if (this.el) { this.el.removeAttribute('src'); try { this.el.load(); } catch { /* jsdom */ } }
-    this.el = null; this.src = '';
+    this.el = null; this.src = ''; this.key = ''; this.want = '';
   }
 }
 
@@ -325,6 +349,8 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
   const ref = useRef<HTMLAudioElement>(null);
   const [near, setNear] = useState(!!props.first || !!props.always);
   const [onScreen, setOnScreen] = useState(!!props.always);
+  // the song as a blob: URL (iPhone needs Range on a plain URL, which the host does not give); null while it loads
+  const [song, setSong] = useState<string | null>(() => (props.track ? pmAudioSrcNow(props.track) : null));
   const onScreenRef = useRef(onScreen); onScreenRef.current = onScreen;
   const [muted, setMuted] = useState(() => !soundWanted());
   const [hint, setHint] = useState(soundHintWanted);
@@ -338,6 +364,8 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
       // a browser that refused to start the song (even muted: Chrome and Safari treat a sound-only element stricter than a video)
       // gets its first chance here, still inside the member's first tap
       else if (a.paused && onScreenRef.current && soundWanted() && a.getAttribute('src')) { a.muted = false; setMuted(false); void a.play().catch(() => undefined); }
+      // the song is still loading: a silent clip inside this tap lets iPhone play the song on this element when it lands
+      else if (a.paused && onScreenRef.current && soundWanted() && !a.getAttribute('src')) { a.muted = false; setMuted(false); a.src = pmSilentSrc(); void a.play().catch(() => undefined); }
     };
     window.addEventListener(SOUND_PREF_EVENT, off);
     return () => window.removeEventListener(SOUND_PREF_EVENT, off);
@@ -351,8 +379,15 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
     return () => { io.disconnect(); io2.disconnect(); };
   }, [props.always]);
   useEffect(() => {
+    if (!track || !near) return undefined;
+    let alive = true;
+    setSong(pmAudioSrcNow(track));
+    void pmAudioSrc(track).then((u) => { if (alive) setSong(u); });
+    return () => { alive = false; };
+  }, [track, near]);
+  useEffect(() => {
     const a = ref.current;
-    if (!a || !track || !near) return undefined;
+    if (!a || !track || !near || !song) return undefined;
     if (!onScreen || reelsHeld()) { a.pause(); return undefined; }
     a.muted = !soundWanted();
     setMuted(a.muted);
@@ -364,7 +399,7 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
     const onSound = () => setMuted(a.muted);
     a.addEventListener('kr8-sound', onSound);
     return () => { a.removeEventListener('loadedmetadata', go); a.removeEventListener('kr8-sound', onSound); a.pause(); };
-  }, [onScreen, near, track, start]);
+  }, [onScreen, near, track, start, song]);
   const getA = useCallback(() => ref.current, []);
   useEffectLoop(img, { on: onScreen && !!track, effect: choice.effect, start, track, audio: getA });
   return (
@@ -372,7 +407,7 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
       <div className="pm-img" ref={img} style={{ backgroundImage: `url("${props.photo}")` }} role="img" aria-label={props.label} />
       {track ? (
         <audio ref={ref} data-reel="1" muted preload={onScreen ? 'auto' : near ? 'metadata' : 'none'}
-          src={near ? `${pmUrl(track.audio)}#t=${start}` : undefined} playsInline aria-hidden="true" />
+          src={near && song ? (song.startsWith('blob:') ? song : `${song}#t=${start}`) : undefined} playsInline aria-hidden="true" />
       ) : null}
       {track ? (
         <span className={`reel-sound${muted && hint && props.soundHint ? ' has-hint' : ''}`} aria-hidden="true" data-muted={muted ? '1' : '0'}>

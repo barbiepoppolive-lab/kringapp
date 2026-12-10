@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  CLIP_S, _resetLibrary, clampStart, clipBeats, clipDrops, effectFrame, fmtTime, isEffect, lastAtOrBefore, loadLibrary, musicArgs,
-  onTrendPart, parseLibrary, parsePostMusic, PM_EFFECTS, pmTx, searchTracks, validChoice, type PmTrack,
+  CLIP_S, _resetAudioSrc, _resetLibrary, clampStart, clipBeats, clipDrops, effectFrame, fmtTime, isEffect, lastAtOrBefore, loadLibrary, musicArgs,
+  onTrendPart, parseLibrary, parsePostMusic, PM_EFFECTS, pmAudioSrc, pmAudioSrcNow, pmSilentSrc, pmTx, searchTracks, validChoice, type PmTrack,
 } from './photoMusic';
 
 const RAW = JSON.parse(readFileSync(resolve(__dirname, '../../public/media/music/library.json'), 'utf8'));
@@ -176,5 +176,30 @@ describe('createPhoto sends the 7-argument form only with music', () => {
     expect(Object.keys(calls[0].args).sort()).toEqual(['p_area', 'p_body', 'p_photo', 'p_place']);
     expect(calls[1].args).toMatchObject({ p_music_track: 't1', p_music_start: 20, p_music_effect: 'pulse' });
     vi.doUnmock('./v5Live');
+  });
+});
+
+describe('songs play from a blob (iPhone: the host ignores Range)', () => {
+  beforeEach(() => { _resetAudioSrc(); (URL as unknown as { createObjectURL: () => string }).createObjectURL = vi.fn(() => 'blob:song1'); });
+  it('fetches each song once, whole, and hands back a blob: URL (cached per track)', async () => {
+    const f = vi.fn(async () => ({ ok: true, status: 200, blob: async () => new Blob(['x'], { type: 'audio/mp4' }) }));
+    expect(pmAudioSrcNow(T)).toBeNull();
+    const [a, b] = await Promise.all([pmAudioSrc(T, f as unknown as typeof fetch), pmAudioSrc(T, f as unknown as typeof fetch)]);
+    expect(a).toBe('blob:song1'); expect(b).toBe('blob:song1');
+    expect(f).toHaveBeenCalledTimes(1);
+    expect((f.mock.calls[0] as unknown[])[0]).toMatch(/media\/music\/t1\.m4a$/);
+    expect(pmAudioSrcNow(T)).toBe('blob:song1');
+  });
+  it('a failed fetch falls back to the plain URL and is not cached', async () => {
+    const bad = vi.fn(async () => ({ ok: false, status: 503, blob: async () => new Blob([]) }));
+    expect(await pmAudioSrc(T, bad as unknown as typeof fetch)).toMatch(/media\/music\/t1\.m4a$/);
+    const good = vi.fn(async () => ({ ok: true, status: 200, blob: async () => new Blob(['x']) }));
+    expect(await pmAudioSrc(T, good as unknown as typeof fetch)).toBe('blob:song1');
+    expect(good).toHaveBeenCalledTimes(1);
+  });
+  it('has a tiny silent WAV for unlocking sound inside the first tap', () => {
+    const s = pmSilentSrc();
+    expect(s.startsWith('data:audio/wav;base64,UklGR')).toBe(true);
+    expect(s.length).toBeLessThan(1300);
   });
 });

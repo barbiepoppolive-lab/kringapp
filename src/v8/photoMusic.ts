@@ -67,6 +67,44 @@ export function loadLibrary(fetcher: typeof fetch = fetch): Promise<PmTrack[]> {
 }
 export const _resetLibrary = () => { libP = null; };
 
+// ───────── songs as blobs (iPhone) ─────────
+// Cloudflare Pages answers a Range request for a static file with the whole file (200, not 206). iPhone Safari will not play
+// an <audio> whose server ignores Range, so each song is fetched once as a whole file and played from a blob: URL
+// (no Range needed). One blob per track for the page's life (15 tracks, ~2 MB each at most); a failed fetch is not cached
+// and falls back to the plain URL (Android/desktop still play that).
+const blobs = new Map<string, Promise<string>>();
+const blobNow = new Map<string, string>();
+export function pmAudioSrc(track: Pick<PmTrack, 'audio'>, fetcher: typeof fetch = fetch): Promise<string> {
+  const url = pmUrl(track.audio);
+  if (/^(data:|blob:)/.test(url)) return Promise.resolve(url);
+  let p = blobs.get(url);
+  if (!p) {
+    const canBlob = typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof fetcher === 'function';
+    p = !canBlob ? Promise.resolve(url) : fetcher(url, { cache: 'force-cache' })
+      .then((r) => { if (!r.ok) throw new Error('song ' + r.status); return r.blob(); })
+      .then((b) => { const u = URL.createObjectURL(b); blobNow.set(url, u); return u; })
+      .catch(() => { blobs.delete(url); return url; });
+    blobs.set(url, p);
+  }
+  return p;
+}
+/** the blob: URL if the song is already here (so a tap can start it at once), else null */
+export const pmAudioSrcNow = (track: Pick<PmTrack, 'audio'>): string | null => blobNow.get(pmUrl(track.audio)) || null;
+export const _resetAudioSrc = () => { blobs.clear(); blobNow.clear(); };
+let silent = '';
+/** a 0.1 s silent WAV: played inside the member's tap while the song is still loading, so iPhone lets this element play later */
+export function pmSilentSrc(): string {
+  if (silent) return silent;
+  const n = 800; const b = new Uint8Array(44 + n); const dv = new DataView(b.buffer);
+  const w = (o: number, s: string) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, n, true);
+  b.fill(128, 44);
+  let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  silent = 'data:audio/wav;base64,' + (typeof btoa === 'function' ? btoa(s) : '');
+  return silent;
+}
+
 // ───────── times ─────────
 /** a start (s) that keeps the whole 15 s part inside the track */
 export function clampStart(start: number, duration: number): number {
