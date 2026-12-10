@@ -37,8 +37,8 @@ let preloaded = false;
 export function preloadParrots(): void {
   if (preloaded || typeof Image === 'undefined') return;
   preloaded = true;
-  for (const w of ['kaew', 'mango'] as Who[]) for (const p of ART[w].poses) { const i = new Image(); i.decoding = 'async'; i.src = pose(w, p); }
-  for (const m of ['meme_01_toastie', 'meme_02_sunset', 'meme_03_mustache', 'meme_04_vote', 'meme_05_translate', 'meme_06_mango', 'meme_07_coconut', 'meme_08_balcony', 'meme_09_join']) { const i = new Image(); i.decoding = 'async'; i.src = asset(`memes/${m}.webp`); }
+  for (const w of ['kaew', 'mango'] as Who[]) for (const p of ART[w].poses) { const i = new Image(); i.decoding = 'async'; i.src = pose(w, p); i.decode?.().catch(() => {}); }
+  for (const m of ['meme_01_toastie', 'meme_02_sunset', 'meme_03_mustache', 'meme_04_vote', 'meme_05_translate', 'meme_06_mango', 'meme_07_coconut', 'meme_08_balcony', 'meme_09_join']) { const i = new Image(); i.decoding = 'async'; i.src = asset(`memes/${m}.webp`); i.decode?.().catch(() => {}); }
   for (const w of WINNERS) if (w.photo) { const i = new Image(); i.decoding = 'async'; i.src = asset(w.photo); }
 }
 
@@ -133,7 +133,6 @@ export function readHole(ui: BeatUi, pad: number): Rect | null {
   const x = Math.max(4, u.x - pad), y = Math.max(0, u.y - pad);
   return { x, y, w: Math.min(vw - 4, u.x + u.w + pad) - x, h: Math.min(vh, u.y + u.h + pad) - y };
 }
-const holePath = (r: Rect) => { const k = Math.min(20, r.h / 2, r.w / 2); return `M${r.x + k} ${r.y}h${r.w - 2 * k}a${k} ${k} 0 0 1 ${k} ${k}v${r.h - 2 * k}a${k} ${k} 0 0 1 ${-k} ${k}h${-(r.w - 2 * k)}a${k} ${k} 0 0 1 ${-k} ${-k}v${-(r.h - 2 * k)}a${k} ${k} 0 0 1 ${k} ${-k}z`; };
 
 /* ───────────────────────────── layout ───────────────────────────── */
 /** where the pair stands: under a lit element in the top half, above one in the bottom half */
@@ -218,21 +217,92 @@ export function fanLayout(count: number, vw: number, top: number, bottom: number
 }
 
 /* ───────────────────────────── one parrot ───────────────────────────── */
-/** all poses are stacked in one box (so a swap never flickers); only the current one shows. The box's origin is the bird's feet. */
+/** 10 Dec: the flight between two steps. Keyframes sampled along a quadratic curve that lifts above both perches (a hop), transform only, ease-out. */
+const FLY_MS = 420;
+const FLY_EASE = 'cubic-bezier(.22,.61,.36,1)';
+export function flightFrames(sx: number, sy: number, ex: number, ey: number, n = 12): Keyframe[] {
+  const dist = Math.hypot(ex - sx, ey - sy), lift = Math.min(90, 24 + dist * 0.22);
+  const cx = (sx + ex) / 2, cy = Math.min(sy, ey) - lift, out: Keyframe[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    const x = u * u * sx + 2 * u * t * cx + t * t * ex, y = u * u * sy + 2 * u * t * cy + t * t * ey;
+    out.push({ offset: t, transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)` });
+  }
+  return out;
+}
+/** all poses are stacked in one box (so a swap never flickers); only the current one shows. The box's origin is the bird's feet.
+ *  10 Dec: the box is placed with a transform (never left/top), so a new step moves it without layout: it flies there along a curve. */
 function Bird(p: { who: Who; x: number; wire: number; cur: string; popped: boolean; reduced: boolean; bounce: number; delay: number; s?: number }) {
   const a = ART[p.who];
   const w = Math.round(a.w * SC), h = Math.round(a.h * SC), fx = a.fx * SC, wy = a.wy * SC;
+  const L = Math.round(p.x - fx), T = Math.round(p.wire - wy);
+  const ref = useRef<HTMLDivElement>(null);
+  const at = useRef<{ x: number; y: number } | null>(null);
+  const fl = useRef<Animation | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current, prev = at.current;
+    at.current = { x: L, y: T };
+    if (!el || !prev || !p.popped || p.reduced || typeof el.animate !== 'function' || (prev.x === L && prev.y === T)) return;
+    let sx = prev.x, sy = prev.y;
+    if (fl.current && fl.current.playState === 'running') {   // a new step while still flying: leave from where the bird is right now
+      try { const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); sx = m.m41; sy = m.m42; } catch { /* keep prev */ }
+      fl.current.cancel();
+    }
+    try { fl.current = el.animate(flightFrames(sx, sy, L, T), { duration: FLY_MS, easing: FLY_EASE, delay: p.delay > 0 ? 50 : 0, fill: 'backwards' }); } catch { /* no WAAPI: it simply lands */ }
+  }, [L, T]);   // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className={`tr-bird${p.popped ? ' in' : ''}`} data-who={p.who} data-pose={p.cur} aria-hidden="true" style={{ left: Math.round(p.x - fx), top: Math.round(p.wire - wy), width: w, height: h, transformOrigin: `${fx}px ${wy}px`, animationDelay: p.reduced ? undefined : `${p.delay}ms`, visibility: p.popped ? 'visible' : 'hidden' }}>
-      <div className="tr-bs" style={{ transformOrigin: `${fx}px ${wy}px`, transform: p.s && p.s < 1 ? `scale(${p.s})` : undefined }}>
-        <div className={`tr-bn${p.bounce && !p.reduced ? ' bn' : ''}`} key={p.bounce} style={{ transformOrigin: `${fx}px ${wy}px` }}>
-          <div className="tr-br" style={{ transformOrigin: `${fx}px ${wy}px` }}>
-            {a.poses.map((q) => <img key={q} className={`tr-pose${q === p.cur ? ' on' : ''}`} src={pose(p.who, q)} alt="" draggable={false} width={w} height={h} />)}
+    <div ref={ref} className={`tr-bird${p.popped ? ' in' : ''}`} data-who={p.who} data-pose={p.cur} aria-hidden="true" style={{ left: 0, top: 0, transform: `translate3d(${L}px, ${T}px, 0)`, width: w, height: h, visibility: p.popped ? 'visible' : 'hidden' }}>
+      <div className="tr-bp" style={{ transformOrigin: `${fx}px ${wy}px`, animationDelay: p.reduced ? undefined : `${p.delay}ms` }}>
+        <div className="tr-bs" style={{ transformOrigin: `${fx}px ${wy}px`, transform: p.s && p.s < 1 ? `scale(${p.s})` : undefined }}>
+          <div className={`tr-bn${p.bounce && !p.reduced ? ' bn' : ''}`} key={p.bounce} style={{ transformOrigin: `${fx}px ${wy}px` }}>
+            <div className="tr-br" style={{ transformOrigin: `${fx}px ${wy}px` }}>
+              {a.poses.map((q) => <img key={q} className={`tr-pose${q === p.cur ? ' on' : ''}`} src={pose(p.who, q)} alt="" draggable={false} width={w} height={h} decoding="async" />)}
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
+}
+
+/** 10 Dec: the spotlight (the hole in the dim and its pink frame) morphs from the old target to the new one: FLIP with a transform only (the element gets its new
+ *  box once, then a transform takes it from where it was seen to identity). A hole that appears grows in from 86 %; the SVG stroke never scales (vector-effect). */
+function useFlipRect(ref: { current: SVGElement | null }, r: Rect | null, reduced: boolean) {
+  const prev = useRef<Rect | null>(null);
+  const an = useRef<Animation | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current, p0 = prev.current;
+    prev.current = r;
+    if (!el || !r || reduced || typeof el.animate !== 'function' || r.w < 1 || r.h < 1) return;
+    if (p0 && sameRect(p0, r)) return;
+    let from = p0;
+    if (p0 && an.current && an.current.playState === 'running') {   // re-target mid-morph: start from what is on screen now
+      try { const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); from = { x: m.a * p0.x + m.e, y: m.d * p0.y + m.f, w: m.a * p0.w, h: m.d * p0.h }; } catch { /* keep p0 */ }
+    }
+    an.current?.cancel();
+    try {
+      if (from) {
+        const sx = from.w / r.w, sy = from.h / r.h;
+        an.current = el.animate([{ transform: `matrix(${sx}, 0, 0, ${sy}, ${from.x - sx * r.x}, ${from.y - sy * r.y})` }, { transform: 'matrix(1, 0, 0, 1, 0, 0)' }], { duration: 400, easing: FLY_EASE });
+      } else {
+        const k = 0.86, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+        an.current = el.animate([{ transform: `matrix(${k}, 0, 0, ${k}, ${cx * (1 - k)}, ${cy * (1 - k)})`, opacity: 0 }, { transform: 'matrix(1, 0, 0, 1, 0, 0)', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+      }
+    } catch { /* no WAAPI */ }
+  }, [r?.x, r?.y, r?.w, r?.h, reduced]);   // eslint-disable-line react-hooks/exhaustive-deps
+}
+/** 10 Dec: the old line, meme and power line leave as a copy that fades and slides up while the new ones come in (a crossfade, never a blank frame) */
+function leaveCopy(box: HTMLElement | null): void {
+  const st = document.getElementById('tourStage');
+  if (!box || !st) return;
+  st.querySelectorAll<HTMLElement>('#tourWords, #tourMeme, .tr-wire').forEach((el) => {
+    if (el.id === 'tourWords' && !el.classList.contains('on')) return;
+    const c = el.cloneNode(true) as HTMLElement;
+    c.removeAttribute('id'); c.classList.remove('out', 'gone'); c.classList.add('tr-ghost'); c.setAttribute('aria-hidden', 'true');
+    box.appendChild(c);
+    const done = () => { if (c.parentNode) c.parentNode.removeChild(c); };
+    c.addEventListener('animationend', done); window.setTimeout(done, 700);
+  });
 }
 
 /** the winners show (v3.1): a few quiet bursts behind the rows as the board opens (engine shared with the week-close celebration); none with reduced motion */
@@ -296,6 +366,9 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const [sh, setSh] = useState(0);   // a tap on the dim area: the hint shakes
   const [out, setOut] = useState(false);   // the line (and meme) of the beat that is ending fades first
   const busy = useRef(false);
+  const [perched, setPerched] = useState(false);   // 10 Dec: the birds have landed once; from then on they fly from step to step instead of popping in again
+  const [holdNx, setHoldNx] = useState(false);   // 10 Dec: the Next button stays put while the next step gets ready (no blink)
+  const ghostRef = useRef<HTMLDivElement>(null);
   const [bn, setBn] = useState<{ k: number; m: number }>({ k: 0, m: 0 });
   const measRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -343,10 +416,12 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     const tm = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
     if (reduced) { setStep({ id, n: 3 }); cbs.current.shown(); return undefined; }
     setStep({ id, n: 1 });
-    tm(() => { setStep({ id, n: 2 }); setBn((o) => ({ ...o, k: b0 && b0.who === 'kaew' ? o.k + 1 : o.k, m: b0 && b0.who === 'mango' ? o.m + 1 : o.m })); cbs.current.shown(); }, 520);
-    tm(() => { setStep({ id, n: 3 }); setBn((o) => ({ ...o, k: b0 && b0.who === 'mango' ? o.k + 1 : o.k, m: b0 && b0.who === 'kaew' ? o.m + 1 : o.m })); }, 1000);
+    const fly = perched;   // already on screen: the words rise while the pair is still flying (overlaps the old line's fade)
+    tm(() => { setStep({ id, n: 2 }); setBn((o) => ({ ...o, k: b0 && b0.who === 'kaew' ? o.k + 1 : o.k, m: b0 && b0.who === 'mango' ? o.m + 1 : o.m })); cbs.current.shown(); }, fly ? 170 : 520);
+    tm(() => { setStep({ id, n: 3 }); setBn((o) => ({ ...o, k: b0 && b0.who === 'mango' ? o.k + 1 : o.k, m: b0 && b0.who === 'kaew' ? o.m + 1 : o.m })); }, fly ? 640 : 1000);
     return undefined;
   }, [ready, id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (n >= 1 && !perched) setPerched(true); if (n >= 2 && holdNx) setHoldNx(false); }, [n]);   // eslint-disable-line react-hooks/exhaustive-deps
   // beat 1, 2 (the comeback): the next bird answers at once, the one before reacts half a second later
   useEffect(() => {
     const b1 = st && bi >= 1 ? st[Math.min(bi, st.length - 1)] : null;
@@ -360,9 +435,9 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   // one tap = next beat: the line (and meme) fade first, then the next line pops (the second beat of a step ends the step)
   const advance = useCallback(() => {
     if (busy.current) return;
-    busy.current = true; setOut(true);
-    const go = () => { busy.current = false; setOut(false); if (bi < nb - 1) { setSb({ id, i: bi + 1 }); if (!reduced) setStep({ id, n: 2 }); } else cbs.current.next(); };
-    if (reduced) go(); else timers.current.push(window.setTimeout(go, 190));
+    busy.current = true;
+    const go = () => { busy.current = false; setOut(false); if (bi < nb - 1) { setSb({ id, i: bi + 1 }); if (!reduced) setStep({ id, n: 2 }); } else { setHoldNx(true); cbs.current.next(); } };
+    if (reduced) go(); else { leaveCopy(ghostRef.current); go(); }
   }, [bi, id, reduced, nb]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the Join step: a tap on the real buttons goes through to the app, so its first line gives way to the comeback by itself (or on a tap anywhere else)
   useEffect(() => {
@@ -417,7 +492,10 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const pillLines = Math.max(1, Math.ceil(hintChars * (p.lang === 'th' ? 9.6 : 8.8) / pillInner));
   const nxPillH = openR ? 0 : (short ? 12 : 18) + pillLines * (short ? 19 : 20) + (short ? 6 : 10);
   const limit = (hideNx ? vh : nxBtn.y - nxPillH) - 8;
-  const lay = layoutFor(layHole, vw, vh, wh, ui?.minTop || 0, cards, !!ui?.settle, limit);
+  const lay0 = layoutFor(layHole, vw, vh, wh, ui?.minTop || 0, cards, !!ui?.settle, limit);
+  const heldLay = useRef<Lay | null>(null);
+  if (ready) heldLay.current = lay0;
+  const lay = ready || !heldLay.current ? lay0 : heldLay.current;   // the next step is still loading: everything stays where it was (no jump, no blank)
   const cb = st ? st[Math.min(bi, nb - 1)] : null;
   const who: Who = cb ? cb.who : 'kaew';
   const prevPose = (w: Who): string => { const q = st && bi > 0 ? st[Math.min(bi, nb) - 1] : null; return !q ? 'neutral' : w === 'kaew' ? q.k : q.m; };
@@ -430,9 +508,9 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   /** 9 Dec QA fix: a tap on the lit area or on Next moves to the NEXT STEP at once (the second line of the banter plays by itself a moment after the first). Only the vote step keeps beat-by-beat taps. */
   const skipStep = useCallback(() => {
     if (busy.current) return;
-    busy.current = true; setOut(true);
-    const go = () => { busy.current = false; setOut(false); cbs.current.next(); };
-    if (reduced) go(); else timers.current.push(window.setTimeout(go, 190));
+    busy.current = true;
+    const go = () => { busy.current = false; setOut(false); setHoldNx(true); cbs.current.next(); };
+    if (reduced) go(); else { leaveCopy(ghostRef.current); go(); }
   }, [reduced]);
   const tapNext = useCallback(() => { if (n >= 1) { if (ui?.tap === 'vote') advance(); else skipStep(); } }, [n, advance, skipStep, ui]);
   // the second line follows the first by itself (a step is two lines; nobody has to tap to hear the comeback)
@@ -441,9 +519,25 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     const x = window.setTimeout(() => advance(), AUTO_MS);
     return () => window.clearTimeout(x);
   }, [id, bi, n, reduced]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const dimHole = board ? null : hole;
-  const full = `M0 0H${vw}V${vh}H0Z${dimHole ? holePath(dimHole) : ''}`;
-  const frame = hole;
+  const heldHole = useRef<Rect | null>(null);
+  if (!board && hole) heldHole.current = hole; else if (ready) heldHole.current = null;
+  const dimHole = board ? null : hole || (!ready ? heldHole.current : null);
+  const holeEl = useRef<SVGRectElement>(null), frameEl = useRef<SVGRectElement>(null);
+  useFlipRect(holeEl, dimHole, reduced);
+  useFlipRect(frameEl, dimHole, reduced);
+  // a step with nothing lit (the winners board, the faces): the old hole closes to its centre instead of vanishing
+  const lastHole = useRef<Rect | null>(null);
+  const [closing, setClosing] = useState<Rect | null>(null);
+  useEffect(() => {
+    if (dimHole) { lastHole.current = dimHole; if (closing) setClosing(null); return undefined; }
+    const lh = lastHole.current; lastHole.current = null;
+    if (!lh || reduced) return undefined;
+    setClosing(lh);
+    const t = window.setTimeout(() => setClosing(null), 380);
+    return () => window.clearTimeout(t);
+  }, [!!dimHole]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const spot = dimHole || closing;
+  const frame = spot;
   const bgOn = (board || cards || (!hole && gave)) && !ui?.page;   // a plain, dark or empty screen behind the birds: the app's own Bangkok night photo instead
   const dim = board ? 0.9 : cards ? 0.6 : ui?.dim != null ? ui.dim : id === 'hello' ? 0.55 : id === 'twins' || id === 'post' ? 0.9 : 0.8;
   const joinFall = id === 'join' && gave && !hs.r;
@@ -457,7 +551,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     <i className="tr-dim" onClick={blockTap} style={{ left: openR.x + openR.w, right: 0, top: openR.y, height: openR.h }} />
     {tapMode === 'next' ? <button type="button" className="tr-hole" aria-label={t.next} onClick={tapNext} style={{ left: openR.x, top: openR.y, width: openR.w, height: openR.h }} /> : null}
   </>) : <i className="tr-dim" onClick={blockTap} style={{ inset: 0 }} />;
-  const showNx = ready && n >= 2 && (tapMode !== 'hole' || joinFall) && !hideNx;
+  const showNx = (ready && n >= 2 && (tapMode !== 'hole' || joinFall) && !hideNx) || (holdNx && !reduced && !(ready && (tapMode === 'hole' && !joinFall || hideNx)));
   /** where the finger and the pulsing ring go: the real element to tap, else the big Next button (nx) */
   const tgt: Rect | null = openR && ready && n >= 1 ? openR : null;
   const fx0 = tgt ? Math.round(tgt.x + tgt.w * (ui?.tapN === 2 ? 0.27 : 0.5)) : 0;
@@ -480,8 +574,12 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
     <div className="tr-stage" id="tourStage" role="dialog" aria-label={t.label} lang={p.lang} data-beat={id} data-script={p.script} data-place={lay.place} data-n={n} data-who={who} data-ready={ready ? '1' : '0'} data-reduced={reduced ? '1' : '0'}>
       <div className={`tr-bg${bgOn ? ' on' : ''}`} style={{ backgroundImage: `linear-gradient(180deg, rgba(6,6,14,.62) 0%, rgba(6,6,14,.18) 34%, rgba(6,6,14,.5) 72%, rgba(6,6,14,.82) 100%), url('${base()}media/board/skyline.jpg')` }} aria-hidden="true" />
       <svg className="tr-svg" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
-        <path d={full} fill="#06060e" fillOpacity={dim} fillRule="evenodd" />
-        {frame ? <rect key={nudge} className={`tr-frame${nudge && !reduced ? ' nd' : ''}`} x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={Math.min(20, frame.h / 2)} fill="none" stroke="#FF6FB5" strokeWidth="2" /> : null}
+        <defs><mask id="trHoleMask" maskUnits="userSpaceOnUse" x="0" y="0" width={vw} height={vh}>
+          <rect x="0" y="0" width={vw} height={vh} fill="#fff" />
+          {spot ? <rect ref={holeEl} className={`tr-spot-hole${dimHole ? '' : ' cl'}`} x={spot.x} y={spot.y} width={spot.w} height={spot.h} rx={Math.min(20, spot.h / 2, spot.w / 2)} fill="#000" /> : null}
+        </mask></defs>
+        <rect className="tr-dimr" x="0" y="0" width={vw} height={vh} fill="#06060e" style={{ opacity: dim }} mask="url(#trHoleMask)" />
+        {frame ? <rect ref={frameEl} key={nudge} className={`tr-frame${nudge && !reduced ? ' nd' : ''}${dimHole ? '' : ' cl'}`} x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={Math.min(20, frame.h / 2)} fill="none" stroke="#FF6FB5" strokeWidth="2" vectorEffect="non-scaling-stroke" /> : null}
       </svg>
       {blockers}
       {wg && wall ? (
@@ -524,8 +622,8 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       ) : null}
       {board && n >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * rowH + 6 }}>{fmt(counted)} <span>{t.every}</span></p> : null}
       {ready && ui?.page && !board ? <i className="tr-wfade" aria-hidden="true" style={{ top: Math.max(0, lay.wordsTop - 40), height: Math.min(vh, lay.wire + T_DN + 24) - Math.max(0, lay.wordsTop - 40) }} /> : null}
-      {ready ? (
-        <svg className="tr-wire" width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
+      {ready || perched ? (
+        <svg className={`tr-wire${perched ? ' tr-wire2' : ''}`} key={`${lay.wire}.${lay.xk}`} width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
           <defs><linearGradient id="trWg" gradientUnits="userSpaceOnUse" x1={wx0} x2={wx1} y1="0" y2="0"><stop offset="0" stopColor="#0b0b16" stopOpacity="0" /><stop offset=".16" stopColor="#0b0b16" /><stop offset=".84" stopColor="#0b0b16" /><stop offset="1" stopColor="#0b0b16" stopOpacity="0" /></linearGradient>
             <linearGradient id="trWh" gradientUnits="userSpaceOnUse" x1={wx0} x2={wx1} y1="0" y2="0"><stop offset="0" stopColor="#e4e6ff" stopOpacity="0" /><stop offset=".2" stopColor="#e4e6ff" stopOpacity=".85" /><stop offset=".8" stopColor="#e4e6ff" stopOpacity=".85" /><stop offset="1" stopColor="#e4e6ff" stopOpacity="0" /></linearGradient></defs>
           <g fill="none" strokeLinecap="round">
@@ -546,7 +644,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       ) : null}
       {showNx ? (
         <div className="tr-nx" id="tourNx">
-          {!tgt ? <div className="tr-pill tr-pill-nx" id="tourHint"><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
+          {!tgt ? <div className="tr-pill tr-pill-nx" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
           <div className="tr-nb">
             <button type="button" className="tr-next" id="tourNext" onClick={joinFall ? p.onJoinFallback : tapNext}>{joinFall ? t.join : t.next}</button>
             {!tgt ? <><i className={`tr-ring tr-ring-nx${reduced ? ' still' : ''}`} aria-hidden="true" /><Hand nx reduced={reduced} /></> : null}
@@ -573,12 +671,13 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
           </div>
         );
       })() : null}
-      {ready ? (
+      {ready || perched ? (
         <>
-          <Bird s={lay.s} who="kaew" x={lay.xk} wire={lay.wire} cur={curPose('kaew')} popped={n >= 1} reduced={reduced} bounce={bn.k} delay={who === 'kaew' ? 0 : 90} />
-          <Bird s={lay.s} who="mango" x={lay.xm} wire={lay.wire} cur={curPose('mango')} popped={n >= 1} reduced={reduced} bounce={bn.m} delay={who === 'mango' ? 0 : 90} />
+          <Bird s={lay.s} who="kaew" x={lay.xk} wire={lay.wire} cur={curPose('kaew')} popped={n >= 1 || perched} reduced={reduced} bounce={bn.k} delay={who === 'kaew' ? 0 : 90} />
+          <Bird s={lay.s} who="mango" x={lay.xm} wire={lay.wire} cur={curPose('mango')} popped={n >= 1 || perched} reduced={reduced} bounce={bn.m} delay={who === 'mango' ? 0 : 90} />
         </>
       ) : null}
+      <div className="tr-ghosts" ref={ghostRef} aria-hidden="true" />
       <p className="tr-sr" aria-live="polite">{u ? plain(u.t) : ''}</p>
     </div>
   );

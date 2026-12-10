@@ -18,6 +18,8 @@ import { IconRail, RailStage, RI, ringsNode, RingsN, RingsMark, useRail } from '
 import { goalLine, rv7Tx } from './rv7Strings';
 import { gateView, mergeRules, paidPrizes, racePills, type V3Rules } from './revamp7';
 import * as A from './soiApi';
+import { dailyTop } from './ret10';
+import { raceFromDailyTop } from './raceFallback';
 import { kxBoardPeek, kxBoardSave, kxLastWeekWinners, kxRankingLite, type KxRanking } from './v5Kx';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { weekEnd } from './kxLogic';
@@ -68,7 +70,16 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   useEffect(() => {
     let dead = false;
     void A.v3Rules().then((r) => { if (!dead && r) setRules(mergeRules(r)); });
-    void A.raceToday().then((r) => { if (!dead) setRace(r); });
+    // 10 Dec: kr8_race_today can time out (8 s); then fill the board from the kr8_daily_top cache and try the race once more
+    void A.raceToday().then(async (r) => {
+      if (dead) return;
+      if (r) { setRace(r); return; }
+      const fb = raceFromDailyTop(await dailyTop().catch(() => null));
+      if (dead) return;
+      setRace(fb);
+      const again = await A.raceToday();
+      if (!dead && again) setRace(again);
+    });
     void A.gateMe().then((g) => { if (!dead) setGate(g); });
     void A.gateFriendsMe().then((g) => { if (!dead && g && Array.isArray(g.friends)) setGateFr(g); });
     void A.fairMe().then((f) => { if (!dead) setFair(f); });

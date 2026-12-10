@@ -75,7 +75,9 @@ export function tourVariant(isInvite: boolean, rand: () => number = Math.random)
 /** test helper */
 export function resetTourMemory(): void { memVariant = null; }
 
-export function tourSeen(key: string): boolean { if (qp('tour') === 'again') return false; try { return localStorage.getItem(K_SEEN(key)) === '1'; } catch { return false; } }
+/** 10 Dec (founder): a visitor who watched the WHOLE website parrot tour (kringapp.com sets kr_tour_site_done=1 on its last screen, same origin) never gets the in-app tour again */
+export const K_SITE_DONE = 'kr_tour_site_done';
+export function tourSeen(key: string): boolean { if (qp('tour') === 'again') return false; try { return localStorage.getItem(K_SEEN(key)) === '1' || localStorage.getItem(K_SITE_DONE) === '1'; } catch { return false; } }
 export function markTourSeen(key: string): void { try { localStorage.setItem(K_SEEN(key), '1'); } catch { /* private mode: it can show again next visit */ } }
 
 /** Bangkok calendar day (UTC+7) */

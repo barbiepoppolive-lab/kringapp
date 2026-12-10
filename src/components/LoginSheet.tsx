@@ -1,3 +1,4 @@
+import { GoogleG } from '../v8/GoogleG';
 import { useEffect, useState } from 'react'
 import { BRAND_SIGNOFF, BRAND_TAGLINE } from '../lib/brand'
 import AgeGateModal from './AgeGateModal'
@@ -240,7 +241,7 @@ export default function LoginSheet({
         onClick={() => handleLogin('google')}
         className={`sh-btn sh-btn-ghost sh-btn-block${!isGateComplete ? ' is-waiting' : ''}`}
       >
-        <span className="sh-g" aria-hidden="true">G</span>
+        <GoogleG size={22} />
         Google
       </button>
       <button type="button" data-testid="login-apple-btn" onClick={handleApple} className="sh-btn sh-btn-ghost sh-btn-block">
@@ -261,7 +262,7 @@ export default function LoginSheet({
         onClick={() => handleLogin('google')}
         className={`sh-btn sh-btn-gold sh-btn-block${!isGateComplete ? ' is-waiting' : ''}`}
       >
-        <span className="sh-g" aria-hidden="true">G</span>
+        <GoogleG size={22} />
         {L('Continue with Google', 'เข้าใช้ด้วย Google', '使用 Google 继续')}
       </button>
       <p className="sh-under">{L('No password. 5 seconds.', 'ไม่ต้องตั้งรหัส 5 วิ', '无需密码，5 秒')}</p>
@@ -294,7 +295,7 @@ export default function LoginSheet({
         onClick={() => handleLogin('google')}
         className={`sh-btn sh-btn-gold sh-btn-block${!isGateComplete ? ' is-waiting' : ''}`}
       >
-        <span className="sh-g" aria-hidden="true">G</span>
+        <GoogleG size={22} />
         {L('Continue with Google', 'เข้าใช้ด้วย Google', '使用 Google 继续')}
       </button>
       <p className="sh-quiet" aria-label={L('Other ways to sign in', 'วิธีเข้าสู่ระบบอื่น', '其他登录方式')} role="group">
@@ -419,7 +420,7 @@ export default function LoginSheet({
     <div className="sr-only">
       {LOGIN_OPTIONS.map((option) => (
         <button key={option.provider} type="button" onClick={() => handleLogin(option.provider)} className={option.buttonClass}>
-          <span>{option.icon}</span>
+          <span>{option.provider === 'google' ? <GoogleG size={22} /> : option.icon}</span>
           <span>
             <span>
               {activeLang === 'zh' ? (

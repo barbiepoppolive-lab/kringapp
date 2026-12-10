@@ -35,8 +35,8 @@
 
 /* the parrots: big and still. One box per bird, all poses stacked inside it (feet = transform origin), pop-in squash, pose-swap bounce, slow breathing. */
 .tr-bird { position: fixed; z-index: 3; pointer-events: none; }
-.tr-bird.in { animation: tr-pop .5s cubic-bezier(.3,.7,.3,1) both; }
-.tr-bs, .tr-bn, .tr-br { position: relative; width: 100%; height: 100%; }
+.tr-bird.in > .tr-bp { animation: tr-pop .5s cubic-bezier(.3,.7,.3,1) both; }
+.tr-bp, .tr-bs, .tr-bn, .tr-br { position: relative; width: 100%; height: 100%; }
 .tr-bn.bn { animation: tr-bounce .34s ease-out; }
 .tr-br { animation: tr-breath 5s ease-in-out infinite; }
 .tr-pose { position: absolute; left: 0; top: 0; display: block; max-width: none; width: 100%; height: 100%; visibility: hidden; }
@@ -61,7 +61,7 @@
 @keyframes tr-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tr-pop2 { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .tr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-@media (prefers-reduced-motion: reduce) { .tr-svg, .tr-wire { animation: none !important; } .tr-bird, .tr-bn, .tr-br { animation: none !important; } .tr-ww { opacity: 1 !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tr-svg, .tr-wire { animation: none !important; } .tr-bird, .tr-bp, .tr-bn, .tr-br { animation: none !important; } .tr-ww { opacity: 1 !important; animation: none !important; } }
 
 /* the app's own Bangkok night behind the winners board; fades in and out with the dim */
 .tr-bg { position: fixed; inset: 0; background-size: cover; background-position: center top; background-color: #0b0a14; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
@@ -159,3 +159,21 @@ body.tr-joinglow .jp-row .jp-line, body.tr-joinglow .jp-row .jp-goog, body.tr-jo
 .tr-hand.still .tr-rip { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .tr-ring, .tr-pill > span.sh, .tr-hand .tr-fg, .tr-hand .tr-rip { animation: none !important; } .tr-ring { opacity: .9; } }
 @media (max-height: 720px) { .tr-nx { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); gap: 6px; } .tr-next { min-height: 46px; } .tr-pill > span { padding: 6px 12px; font-size: .9375rem; } }
+
+/* ───── 10 Dec: smooth step-to-step. The pair flies to the new perch on a curve (transform only, TourStage.tsx), the old line / meme / wire leave as a copy that fades and
+   slides up while the new ones rise in, the spotlight morphs to the new target (FLIP transform on the mask hole and the frame), the Next button stays put. ───── */
+.tr-bird { will-change: transform; }
+.tr-bs { transition: transform .42s cubic-bezier(.22,.61,.36,1); }
+.tr-ghosts { position: static; }
+.tr-ghost { pointer-events: none !important; animation: tr-gout .28s cubic-bezier(.4,0,.6,1) forwards !important; will-change: opacity, translate; }
+.tr-ghost .tr-ww { opacity: 1 !important; animation: none !important; }
+@keyframes tr-gout { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -14px; } }
+.tr-spot-hole, .tr-frame { transform-box: view-box; transform-origin: 0 0; will-change: transform; }
+.tr-spot-hole.cl, .tr-frame.cl { transform-box: fill-box; transform-origin: 50% 50%; animation: tr-close .36s cubic-bezier(.4,0,.6,1) forwards; }
+@keyframes tr-close { to { transform: scale(.2); opacity: 0; } }
+.tr-dimr { transition: opacity .38s ease; }
+.tr-wire.tr-wire2 { animation: tr-in .26s ease .3s both; }
+.tr-wfade { animation: tr-in .3s ease both; }
+.tr-pill-nx > span.fi { animation: tr-in .3s ease both; }
+.tr-hand { animation: tr-in .3s ease .2s both; }
+@media (prefers-reduced-motion: reduce) { .tr-bs, .tr-dimr { transition: none; } .tr-ghost { display: none; } .tr-spot-hole.cl, .tr-frame.cl, .tr-wire.tr-wire2, .tr-wfade, .tr-pill-nx > span.fi, .tr-hand { animation: none !important; } }

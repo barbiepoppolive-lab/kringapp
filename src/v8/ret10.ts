@@ -84,8 +84,8 @@ export const memberPhotos = (user: string) => call<MemberPhoto[]>('kr8_member_ph
 export interface AskAward { answer_id: string; kind: 'helpful' | 'funny'; day: string }
 export const askAwardsRecent = () => call<AskAward[]>('kr8_ask_awards_recent');
 /** m228: today's top 3 + biggest climber (cache, refreshed every 5 min) */
-export interface DailyPick { rank?: number; member_id: string; rings: number; bonus: number }
-export interface DailyTop { on: boolean; state?: 'live' | 'won'; day?: string; min?: number; top?: DailyPick[]; climber?: DailyPick | null;
+export interface DailyPick { rank?: number; member_id: string; rings: number; bonus: number; /** rv days (m-rv cache) */ points?: number; thb?: number }
+export interface DailyTop { on: boolean; rv?: boolean; state?: 'live' | 'won'; day?: string; min?: number; top?: DailyPick[]; climber?: DailyPick | null;
   who?: Record<string, { first_name: string; photo: string | null; me: boolean }>; bonus?: number[]; climb?: number }
 export const dailyTop = () => call<DailyTop>('kr8_daily_top');
 export const rulesCfg = () => call<Record<string, number>>('kr8_rings_rules');
