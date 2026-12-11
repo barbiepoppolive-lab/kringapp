@@ -48,6 +48,8 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
   week?: boolean; nudge?: React.ReactNode; myFc?: { photos: { photo: string | null; stayed: boolean }[]; n: number; stayed: number };
   /** pinned "You" bar: the single most useful gap line; hideInvite = the prize ticket's own Invite button is on screen */
   gapLine?: React.ReactNode; hideInvite?: boolean;
+  /** 11 Dec: the member's own prize-friend chip ("Friends 3/4"), shown under their own name on the weekly board */
+  frChip?: React.ReactNode;
   /** v4: the prize hero (above the podium), a collapsible slot under the podium (Your friends), the last rank that is always visible, and the row-memory scope */
   hero?: React.ReactNode; afterPodium?: React.ReactNode; visibleTo?: number; scope?: string }) {
   const t = rv7Tx(props.lang); const bf = bfTx(props.lang);
@@ -66,7 +68,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
       <span className="lb8-n">{x.rank}</span>
       <button type="button" className="lb8-av" onClick={() => props.onPerson(x.id)} aria-label={x.name}
         style={x.photo ? { backgroundImage: `url('${x.photo}')` } : undefined}>{x.photo ? '' : (x.name || '?').charAt(0).toUpperCase()}</button>
-      <span className="lb8-nm"><b>{x.me ? t('you') : x.name}</b></span>
+      <span className={`lb8-nm${x.me && props.frChip ? ' fr' : ''}`}><b>{x.me ? t('you') : x.name}</b>{x.me ? props.frChip : null}</span>
       <Pts n={x.people} cls="lb8-pt" />
       <span className="lb8-chip">{prizeOf(x) ? pill(x, 'thb') : null}</span>
     </div>
@@ -81,6 +83,7 @@ export function ReachBoard(props: { lang: string; rows: ReachRow[]; paid: number
           <div className="lb8-step">
             <i className={`lb8-medal ${ringCls(r)}`}>{r}</i>
             <b className="lb8-pn">{x ? (x.me ? t('you') : x.name) : '—'}</b>
+            {x?.me ? props.frChip : null}
             {thb > 0 ? <em className={`lb8-amt${x && soft(x) ? ' dim' : ''}`}><Num n={thb} baht /></em> : null}
             {x ? <Pts n={x.people} cls="lb8-pr" /> : null}
           </div>

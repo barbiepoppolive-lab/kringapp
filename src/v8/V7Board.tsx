@@ -12,7 +12,7 @@ import { PrizeHero, unitsOf, fmtLeft } from './V7Hero';
 import { ringsOf } from './V7Earn';
 import { shareMyLink } from './V7DailySet';
 import { AlertsCard } from './V7Alerts';
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { IconRail, RailStage, RI, ringsNode, RingsN, RingsMark, useRail } from './IconRail';
 import { goalLine, rv7Tx } from './rv7Strings';
 import { gateView, mergeRules, paidPrizes, racePills, type V3Rules } from './revamp7';
@@ -190,7 +190,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       const wn = nudge(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true, myStayed >= minF, myStayed);
       return <div className="bv7-pad rb7-pad"><ReachBoard lang={lang} rows={wr} paid={paidN} visibleTo={paidN} scope="week" hero={<PrizeHero lang={lang} kind="week" prizes={wp5} end={wEnd} now={now} />} lineLabel={t('bdLineWeek', paidN)} fillUnder={wr.length < paidN} rules={rules} myFriends={myFr} onPerson={props.onPerson} me={props.ghost ? null : me} week nudge={wn} myFc={myFc} gapLine={gapOf(wr.map((x) => ({ rank: x.rank, score: x.people, me: x.me })), me?.rank ?? null, me?.people ?? myRings.have, true)}
         emptyText={t('bdEmpty')} onShare={share5} loading={week === undefined} myRings={myRings} need={tkNeed}
-        seatThb={wp5} pts={rules.rv5} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
+        seatThb={wp5} pts={rules.rv5} frChip={frChip} lastWin={lastWin ? lastWin.map((w) => ({ id: w.id, name: w.name, thb: w.thb, photo: w.pv ? boardPhoto(w.id, w.pv) : null })) : null} /></div>;
     }
     const fp5: string[] = [t('fs1', rules.heart.member), t('fs2', rules.heart.pair_cap_day), t('fs3'), t('fs4', rules.heart.burst_n), t('fs7', rules.answer_back.min_chars), t('fs8')];
     return (
@@ -310,6 +310,26 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const sec5 = sec === 'fair' ? 'how' : sec;
   const tkOn = !props.ghost && !!props.myId && sec5 === 'week';   // prize entry is a weekly thing: only on This week
   const tkN = gateFr ? gateFr.friends.filter((f) => f.active).length : myF;
+  // 11 Dec: members kept asking admin if their friends finished the tasks — show the count on the board itself,
+  // and open More (the prize ticket) by default while they are short of minF friends
+  const frKnown = !props.ghost && !!props.myId && (!!gate || !!gateFr);
+  const frShort = frKnown && tkN < minF;
+  const openTicket = () => {
+    setMoreOpen(true);
+    window.setTimeout(() => { try { document.getElementById('bv7Ticket')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* */ } }, 60);
+  };
+  const frChip = frKnown ? (
+    <button type="button" className={`lb8-fr${tkN >= minF ? ' ok' : ''}`} id="bv7FrChip" onClick={openTicket}
+      aria-label={th ? `เพื่อน ${Math.min(tkN, minF)}/${minF}` : `Friends ${Math.min(tkN, minF)}/${minF}`}>
+      {th ? 'เพื่อน' : 'Friends'} {Math.min(tkN, minF)}/{minF}{tkN >= minF ? ' ✓' : ''}
+    </button>
+  ) : null;
+  const autoMore = useRef(false);
+  useEffect(() => {
+    if (autoMore.current || !frKnown || sec5 !== 'week') return;
+    autoMore.current = true;
+    if (frShort) setMoreOpen(true);
+  }, [frKnown, frShort, sec5]);
   const myLine = sec === 'today'
     ? (meR ? (meR.to_next && meR.next_rank ? t('heartsTo', Math.max(1, Math.ceil(meR.to_next / 2)), meR.next_rank) : t('hearts', Math.ceil(meR.points / 2))) : race ? t('notYet') : '')
     : (meW ? goalLine(lang, meW.rings, g.need, aboveW ? { rings: aboveW.rings, rank: aboveW.rank } : null) || t('ringsU', meW.rings) : '');
@@ -325,7 +345,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         <>
           <div className="rb7-tabs" role="tablist" id="bv7Rail">
             {([['today', t('bdToday')], ['week', t('bdWeek')]] as const).map(([k, l]) => (
-              <button type="button" key={k} role="tab" data-s={k} aria-selected={sec5 === k} className={sec5 === k ? 'on' : ''} onClick={() => { setSec(k); setMoreOpen(false); }}>{l}</button>
+              <button type="button" key={k} role="tab" data-s={k} aria-selected={sec5 === k} className={sec5 === k ? 'on' : ''} onClick={() => { setSec(k); setMoreOpen(k === 'week' && frShort); }}>{l}</button>
             ))}
           </div>
           {/* 9 Dec balanced v3: How to win and Fair play live behind ONE small "More" row (one tap opens it) */}

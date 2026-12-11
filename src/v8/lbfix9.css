@@ -106,3 +106,9 @@ html.rv7 .lb8-pc::after { display: none; }
 .bm9-b .pt9-l { margin: 10px 0 12px; font: 500 13px/1.4 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .62); }
 .bm9-b .pt9-btn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; padding: 0 16px; border-radius: 999px; background: #e25aa8; color: #fff; font: 800 14.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-align: center; -webkit-tap-highlight-color: transparent; }
 .bm9-b .pt9-l span { display: inline-block; }
+
+/* 11 Dec: the member's own prize-friend chip under their name on This week ("Friends 3/4" pink → "Friends 4/4 ✓" blue); tap = More opens on the ticket */
+html.rv7 .lb8-nm.fr { flex-direction: column; align-items: flex-start; gap: 3px; }
+html.rv7 .lb8-fr { appearance: none; border: 0; margin: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 8px; border-radius: 999px; background: rgba(226, 90, 168, .2); color: #ff8cc8; font: 800 11.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); line-height: 1; white-space: nowrap; text-shadow: none; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+html.rv7 .lb8-fr.ok { background: rgba(75, 141, 255, .22); color: #8db8ff; }
+html.rv7 .lb8-step .lb8-fr { align-self: center; margin-top: 2px; }
