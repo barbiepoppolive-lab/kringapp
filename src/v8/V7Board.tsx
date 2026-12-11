@@ -12,7 +12,7 @@ import { PrizeHero, unitsOf, fmtLeft } from './V7Hero';
 import { ringsOf } from './V7Earn';
 import { shareMyLink } from './V7DailySet';
 import { AlertsCard } from './V7Alerts';
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { IconRail, RailStage, RI, ringsNode, RingsN, RingsMark, useRail } from './IconRail';
 import { goalLine, rv7Tx } from './rv7Strings';
 import { gateView, mergeRules, paidPrizes, racePills, type V3Rules } from './revamp7';
@@ -311,9 +311,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const tkOn = !props.ghost && !!props.myId && sec5 === 'week';   // prize entry is a weekly thing: only on This week
   const tkN = gateFr ? gateFr.friends.filter((f) => f.active).length : myF;
   // 11 Dec: members kept asking admin if their friends finished the tasks — show the count on the board itself,
-  // and open More (the prize ticket) by default while they are short of minF friends
+  // tapping the chip opens More on the prize ticket (More itself stays collapsed by default: it overlays the board)
   const frKnown = !props.ghost && !!props.myId && (!!gate || !!gateFr);
-  const frShort = frKnown && tkN < minF;
   const openTicket = () => {
     setMoreOpen(true);
     window.setTimeout(() => { try { document.getElementById('bv7Ticket')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* */ } }, 60);
@@ -324,12 +323,6 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
       {th ? 'เพื่อน' : 'Friends'} {Math.min(tkN, minF)}/{minF}{tkN >= minF ? ' ✓' : ''}
     </button>
   ) : null;
-  const autoMore = useRef(false);
-  useEffect(() => {
-    if (autoMore.current || !frKnown || sec5 !== 'week') return;
-    autoMore.current = true;
-    if (frShort) setMoreOpen(true);
-  }, [frKnown, frShort, sec5]);
   const myLine = sec === 'today'
     ? (meR ? (meR.to_next && meR.next_rank ? t('heartsTo', Math.max(1, Math.ceil(meR.to_next / 2)), meR.next_rank) : t('hearts', Math.ceil(meR.points / 2))) : race ? t('notYet') : '')
     : (meW ? goalLine(lang, meW.rings, g.need, aboveW ? { rings: aboveW.rings, rank: aboveW.rank } : null) || t('ringsU', meW.rings) : '');
@@ -345,7 +338,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
         <>
           <div className="rb7-tabs" role="tablist" id="bv7Rail">
             {([['today', t('bdToday')], ['week', t('bdWeek')]] as const).map(([k, l]) => (
-              <button type="button" key={k} role="tab" data-s={k} aria-selected={sec5 === k} className={sec5 === k ? 'on' : ''} onClick={() => { setSec(k); setMoreOpen(k === 'week' && frShort); }}>{l}</button>
+              <button type="button" key={k} role="tab" data-s={k} aria-selected={sec5 === k} className={sec5 === k ? 'on' : ''} onClick={() => { setSec(k); setMoreOpen(false); }}>{l}</button>
             ))}
           </div>
           {/* 9 Dec balanced v3: How to win and Fair play live behind ONE small "More" row (one tap opens it) */}
