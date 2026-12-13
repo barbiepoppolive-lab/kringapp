@@ -33,8 +33,11 @@ export const FriendIcon = ({ half, full, label }: { half: boolean; full: boolean
 };
 /** a line with {icon} replaced by the friend icon */
 const withIcon = (s: string, half = true, full = true) => { const [a, b] = s.split('{icon}'); return b === undefined ? s : <>{a}<FriendIcon half={half} full={full} />{b}</>; };
-const Av = ({ photo, name }: { photo: string | null | undefined; name: string }) =>
-  photo ? <img className="d2-av" src={photo} alt="" loading="lazy" /> : <span className="d2-av d2-avl">{(name || '?').charAt(0).toUpperCase()}</span>;
+/** card photo, or the first letter when there is none / it fails to load */
+const Av = ({ photo, name }: { photo: string | null | undefined; name: string }) => {
+  const [bad, setBad] = useState(false);
+  return photo && !bad ? <img className="d2-av" src={photo} alt="" loading="lazy" onError={() => setBad(true)} /> : <span className="d2-av d2-avl">{(name || '?').charAt(0).toUpperCase()}</span>;
+};
 
 function alertLine(a: D2Alert, t: D2T): [React.ReactNode, React.ReactNode] {
   if (a.kind === 'level') return [t('aLevel', a.name), t('aLevelV')];
@@ -141,7 +144,7 @@ export function HowToWin(props: { lang: string; data: RaceV2 | null; onClose: ()
   const restSame = rest.length > 0 && rest.every((v) => v === rest[0]);
   const rows: [keyof typeof IC, string, string, string, string, () => void, boolean?][] = [
     ['daily', t('tDaily'), t('tDailyV'), '+3', t('go'), () => props.act('tasks')],
-    ['post', t('tPost'), t('tPostV'), '+2 – +5', t('go'), () => props.act('reel')],
+    ['post', t('tPost'), t('tPostV'), t('postRw'), t('go'), () => props.act('reel')],
     ['share', t('tShare'), t('tShareV'), '+1', t('share'), () => { props.onClose(); shareReel(); }],
     ['ask', t('tAsk'), t('tAskV'), '+3', t('go'), () => props.act('ask')],
     ['tot', t('tTot'), t('tTotV'), '+1', t('go'), () => props.act('vote')],
