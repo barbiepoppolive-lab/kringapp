@@ -35,8 +35,8 @@ const POST: Beat2[] = [
 ];
 /** an invited visitor hears the inviter's name in the first two beats */
 const invitePost = (nm: string): (L2 & { meme?: MemeId })[] => [
-  { en: `${nm} invited you because ${nm} *loves you!*`, th: th(`${nm} ชวนคุณมาเพราะ *รักคุณค่ะ!*`) },
-  { en: `Or because the top 5 need one new friend. *You’re worth ฿150 to ${nm}.*`, th: th(`หรือเพราะท็อป 5 ต้องมีเพื่อนใหม่ 1 คน *คุณมีค่า ฿150 สำหรับ ${nm} ครับ*`), meme: 'meme_11_price' },
+  { en: `${nm} invited you because they *love you!*`, th: th(`${nm} ชวนคุณมาเพราะ *รักคุณค่ะ!*`) },
+  { en: `Or because the top 5 need one new friend. *You’re worth ฿150 to them.*`, th: th(`หรือเพราะท็อป 5 ต้องมีเพื่อนใหม่ 1 คน *คุณมีค่า ฿150 สำหรับเขาครับ*`), meme: 'meme_11_price' },
   { en: 'Your turn: one post or heart and you’re racing. *Up to ฿1,050 a week.* Mango’s on zero.', th: th('ตาคุณแล้ว: โพสต์หรือกดหัวใจครั้งเดียวก็ได้ลงแข่ง *สูงสุด ฿1,050 ต่อสัปดาห์* มะม่วงยังศูนย์อยู่เลยค่ะ') },
 ];
 const FACES: Beat2[] = [
