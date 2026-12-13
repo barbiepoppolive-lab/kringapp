@@ -174,7 +174,7 @@ function Sheet(props: { lang: string; id: string; title: string; onClose: () => 
 
 export function HowToWin(props: { lang: string; data: RaceV2 | null; onClose: () => void; onBest: () => void; act: (a: string) => void }) {
   const t = d2Tx(props.lang); const d = props.data;
-  const prizes = d?.prizes?.length ? d.prizes : [150, 80, 50, 30, 20, 10, 10, 10, 10, 10, 10, 10];
+  const prizes = d?.prizes?.length ? d.prizes : [150, 80, 50, 28, 22, 16, 13, 11, 9, 7, 5, 4, 3, 2];
   const fs = d?.full_seats ?? 5; const rest = prizes.slice(fs);
   const restSame = rest.length > 0 && rest.every((v) => v === rest[0]);
   const rows: [keyof typeof IC, string, string, string, string, () => void, boolean?][] = [

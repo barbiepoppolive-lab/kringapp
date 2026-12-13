@@ -87,7 +87,7 @@
 .d2-x { position: absolute; right: 14px; top: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #fff; font-size: 18px; }
 .d2-h1 { margin: 0; font: 700 28px/1.15 'Bricolage Grotesque', 'Anuphan', sans-serif; letter-spacing: -.4px; }
 .d2-sub { color: rgba(255, 255, 255, .74); font-size: 14px; margin: 2px 0 14px; }
-.d2-seats { display: flex; gap: 6px; margin-bottom: 18px; }
+.d2-seats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }   /* 13 Dec: 14 seats = two rows of 7 */
 .d2-seat { flex: 1; text-align: center; border-radius: 14px; padding: 8px 0 7px; background: rgba(255, 79, 163, .1); min-width: 0; }
 .d2-seat small { display: block; font-size: 11px; color: rgba(255, 255, 255, .66); }
 .d2-seat b { font: 700 15px 'Bricolage Grotesque', sans-serif; color: #FF4FA3; }

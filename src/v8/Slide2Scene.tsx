@@ -19,7 +19,7 @@ export const FriendIc = ({ s }: { s: 0 | 1 | 2 }) => {
 };
 /** Kring Rings: two interlocked rings, blue and pink */
 export const RingsIc = () => <svg className="s2-ri" viewBox="0 0 34 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="#5B6CFF" strokeWidth="3" /><circle cx="23" cy="11" r="8" fill="none" stroke="#FF4FA3" strokeWidth="3" /></svg>;
-const PZ = ['฿150', '฿80', '฿50', '฿30', '฿20'];
+const PZ = ['฿150', '฿80', '฿50', '฿28', '฿22'];   // 13 Dec: the 14-seat ladder
 export interface Slide2Props { lang: string; bi: number; name: string; photo: string | null; asset: (p: string) => string; reduced: boolean; h: number; top: number; w: number }
 
 
@@ -62,12 +62,12 @@ export function Slide2Scene(p: Slide2Props) {
               <div className="s2-ln me pass" key="me">
                 <b className="s2-n">9</b>
                 <div className="s2-tr"><i className="s2-bar" style={{ width: '16%' }} /><span className="s2-lab"><em className="you">{T.you.slice(0, 1)}</em><span>{T.you}</span></span><span className="s2-rg">1</span></div>
-                <b className="s2-pz">฿10</b>
+                <b className="s2-pz">฿9</b>
               </div>
               <div className="s2-ln mango" key="mg">
                 <b className="s2-n">10</b>
                 <div className="s2-tr"><span className="s2-lab"><img src={p.asset('big/m_roll.webp')} alt="" draggable={false} className="mg" /><span>{th ? 'มะม่วง' : 'Mango'}</span></span><span className="s2-rg">0</span></div>
-                <b className="s2-pz">฿10</b>
+                <b className="s2-pz">฿7</b>
               </div>
             </div>
           ) : null}

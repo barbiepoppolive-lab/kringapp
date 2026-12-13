@@ -12,11 +12,11 @@ export interface RaceV2 {
   best: { rings: number; today: D2Best[]; yesterday: (D2Best & { rings?: number }) | null };
 }
 
-export const D2_PRIZES = [150, 80, 50, 30, 20, 10, 10, 10, 10, 10, 10, 10];
+export const D2_PRIZES = [150, 80, 50, 28, 22, 16, 13, 11, 9, 7, 5, 4, 3, 2];
 
 /** the SQL rule (kr8_d2_seats): race order in; seats 1..fullSeats to the first members WITH a full icon, the rest (in order) fill
  *  fullSeats+1..seats; unfilled top seats stay free; members past the last seat get null */
-export function assignSeats<T extends { full: boolean }>(ordered: T[], seats = 12, fullSeats = 5, prizes = D2_PRIZES): (T & { seat: number | null; thb: number })[] {
+export function assignSeats<T extends { full: boolean }>(ordered: T[], seats = 14, fullSeats = 5, prizes = D2_PRIZES): (T & { seat: number | null; thb: number })[] {
   let top = 0; let rest = 0;
   return ordered.map((r) => {
     let seat: number | null = null;

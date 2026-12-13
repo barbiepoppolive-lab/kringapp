@@ -40,8 +40,8 @@ const T = {
 };
 /** 13 Dec (daily rules v2, fix 12): the daily race wording, only while kr8_rings_config.daily_rules_v2 = 1 */
 const D2 = {
-  en: { race: 'Today’s prize race is on', prize: 'Win up to ฿150 every day', amt: '฿150', orbLabel: 'Today’s prize race', cardSub: 'Win up to ฿150 every day', top8: '12 prizes every day · up to ฿150' },
-  th: { race: 'แข่งชิงรางวัลวันนี้เริ่มแล้ว', prize: 'รับสูงสุด ฿150 ทุกวัน', amt: '฿150', orbLabel: 'แข่งชิงรางวัลวันนี้', cardSub: 'รับสูงสุด ฿150 ทุกวัน', top8: '12 รางวัลทุกวัน สูงสุด ฿150' },
+  en: { race: 'Today’s prize race is on', prize: 'Win up to ฿150 every day', amt: '฿150', orbLabel: 'Today’s prize race', cardSub: 'Win up to ฿150 every day', top8: '14 prizes every day · up to ฿150' },
+  th: { race: 'แข่งชิงรางวัลวันนี้เริ่มแล้ว', prize: 'รับสูงสุด ฿150 ทุกวัน', amt: '฿150', orbLabel: 'แข่งชิงรางวัลวันนี้', cardSub: 'รับสูงสุด ฿150 ทุกวัน', top8: '14 รางวัลทุกวัน สูงสุด ฿150' },
 };
 export const vmTx = (lang: string) => { const b = lang === 'th' ? T.th : T.en; return d2On() ? { ...b, ...(lang === 'th' ? D2.th : D2.en) } : b; };
 

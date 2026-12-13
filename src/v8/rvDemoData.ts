@@ -107,7 +107,7 @@ export function mocks(who, flag, opts) {
     kr8_race_v2: () => {
       let on = false; try { if (new URLSearchParams(location.search).get('d2') === '1') localStorage.setItem('rvdemo_d2', '1'); on = localStorage.getItem('rvdemo_d2') === '1'; } catch { /* */ }
       if (!on) return { on: false, day };
-      const pz = [150, 80, 50, 30, 20, 10, 10, 10, 10, 10, 10, 10];
+      const pz = [150, 80, 50, 28, 22, 16, 13, 11, 9, 7, 5, 4, 3, 2];
       // 13 Dec audit: real member photos (lb3/rows.json, promo_ok members) as demo/d2_N.jpg; #1–#3 full icon, #6 a half icon, #4–#5 and #11–#12 free
       const R2 = [['Jasmines', 10, 0, 1], ['เอ็ม', 6, 0, 1], ['Happy', 3, 0, 1], ['Reaper', 3, 1, 0], ['Pichy', 3, 0, 0], ['M.n', 2, 0, 0], ['Nut', 2, 0, 0], ['ŁïpßťiçĶś', 1, 0, 0]];
       const race = EMPTY ? [] : R2;
@@ -120,7 +120,7 @@ export function mocks(who, flag, opts) {
       // 13 Dec founder: the race closes at 20:00 Bangkok (13:00 UTC); after 20:00 the next race is open
       const c20 = (() => { const t = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), 13); return t > now ? t : t + 864e5; })();
       return { on: true, v: 2, day, final: false, closes_at: new Date(c20).toISOString(), close_hour: 20,
-        racing: rows.length, seats: 12, full_seats: 5, prizes: pz, friend_rings: 12, rows, me, cashout_min: 300,
+        racing: rows.length, seats: 14, full_seats: 5, prizes: pz, friend_rings: 12, rows, me, cashout_min: 300,
         best: { rings: 10, today: [{ kind: 'soi', votes: 3, body: tx('Found this tiny rooftop bar in Ari, no sign on the door', 'เจอรูฟท็อปบาร์ลับในอารีย์ หน้าร้านไม่มีป้ายเลย'), member: mb(2) }, { kind: 'answer', votes: 2, body: tx('Take the boat from Sathorn pier, 16 baht and no traffic', 'นั่งเรือจากท่าสาทร 16 บาท ไม่ติดรถเลย'), member: mb(4) }],
           yesterday: { kind: 'reason', body: tx('Bang Krachao: fresh air and no traffic fumes', 'บางกระเจ้า อากาศดี ไม่มีควันรถ'), rings: 10, member: mb(3) } } };
     },

@@ -46,9 +46,9 @@ export function useD2(): boolean {
 /** cash-out minimum fallback while the server has not answered: ฿300 under v2, ฿100 before */
 export const cashMinDefault = (): number => (now ? 300 : 100);
 
-/** the one "what you can win" line, daily wording (biggest daily prize ฿150, 12 prizes every day) */
+/** the one "what you can win" line, daily wording (biggest daily prize ฿150, 14 prizes every day) */
 const PRIZE: Record<string, string> = {
-  en: 'Win up to ฿150 every day · 12 prizes daily', th: 'รับสูงสุด ฿150 ทุกวัน · 12 รางวัลทุกวัน',
+  en: 'Win up to ฿150 every day · 14 prizes daily', th: 'รับสูงสุด ฿150 ทุกวัน · 14 รางวัลทุกวัน',
   zh: '每天最高赢 ฿150 · 每天 12 个奖', ja: '毎日最大 ฿150 · 毎日12人に賞金', ko: '매일 최대 ฿150 · 매일 12명 상금', hi: 'रोज़ ฿150 तक जीतें · रोज़ 12 इनाम',
 };
 export const d2PrizeLine = (lang: string): string => PRIZE[lang] || PRIZE.en;
