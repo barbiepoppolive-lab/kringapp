@@ -19,49 +19,38 @@
 .d2-fi { width: 22px; height: 15px; margin-left: 7px; vertical-align: -2px; flex: none; }
 .d2 .d2-fi.full { filter: drop-shadow(0 0 4px rgba(255, 79, 163, .6)); }
 /* the scrim: one panel behind the list, dark + a little blur, so every line passes 4.5:1 on any part of the city photo */
-.d2 .d2-list { margin: 2px 8px 0; padding: 6px 8px 12px; border-radius: 22px; background: rgba(9, 9, 22, .76); backdrop-filter: blur(14px) saturate(.8); -webkit-backdrop-filter: blur(14px) saturate(.8); }
+/* 13 Dec evening: back to the FUSION board the founder signed off at noon (leaderboard_fusion_v2_13dec.png):
+   rank | one pill lane per seat (photo inside, purple fill = share of the leader's Rings, Rings count at the right end) | prize.
+   Every seat is its own line; an empty seat is a dashed lane "Free prize, nobody here yet". No box behind the list. */
+.d2 .d2-list { margin: 4px 0 0; padding: 4px 12px 14px 8px; }
 .d2.has-toast .d2-list { margin-bottom: 96px; }
-.d2 .d2-cap { margin: 6px 4px 4px; font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .86); display: flex; align-items: center; flex-wrap: wrap; }
-.d2 .d2-cap .d2-fi { width: 20px; height: 13px; margin: 0 4px; }
-.d2 .d2-b { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 6px; border: 0; background: transparent; color: #fff; text-align: left; font: inherit; }
-.d2 .d2-n { font: 800 15px 'Bricolage Grotesque', sans-serif; color: rgba(255, 255, 255, .84); width: 28px; text-align: center; flex: none; }
-.d2 .d2-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
-.d2 .d2-avl { box-sizing: border-box; display: grid; place-items: center; background: rgba(91, 108, 255, .45); font-weight: 700; }
-.d2 .d2-mid { flex: 1; min-width: 0; }
-.d2 .d2-row1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.d2 .d2-nm { font-weight: 700; font-size: 15px; display: flex; align-items: center; min-width: 0; }
+.d2 .d2-b { position: relative; display: grid; grid-template-columns: 26px 1fr 58px; align-items: center; column-gap: 8px; width: 100%; padding: 4px 0; border: 0; background: transparent; color: #fff; text-align: left; font: inherit; }
+.d2 .d2-n { font: 800 15px 'Bricolage Grotesque', sans-serif; color: rgba(255, 255, 255, .82); text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.d2 .d2-lane { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; height: 44px; padding: 0 12px 0 3px; border-radius: 999px; background: rgba(20, 20, 40, .62); overflow: hidden; }
+.d2 .d2-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, rgba(91, 108, 255, .92), rgba(104, 118, 255, .82)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.d2 .d2-b.t1 .d2-fill { background: linear-gradient(90deg, #5B6CFF, #7d6cf5); }
+.d2 .d2-av { position: relative; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none; box-sizing: border-box; padding: 2px; background: rgba(255, 255, 255, .92); }  /* ring via padding: html.rv7 strips borders and ring shadows */
+.d2 .d2-avl { display: grid; place-items: center; background: #5b6cff; outline: 2px solid rgba(255, 255, 255, .92); outline-offset: -2px; font-weight: 700; }
+.d2 .d2-avf { padding: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Ccircle cx='19' cy='19' r='17.5' fill='none' stroke='rgba(255,255,255,.5)' stroke-width='1.5' stroke-dasharray='4 3.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.d2 .d2-nm { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15.5px; text-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 .d2 .d2-nmt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.d2 .d2-g { font: 600 13px 'Bricolage Grotesque', sans-serif; color: rgba(255, 255, 255, .8); white-space: nowrap; display: flex; align-items: center; }
-.d2 .d2-trk { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); margin-top: 7px; }
-.d2 .d2-trk i { display: block; height: 100%; border-radius: 3px; background: #6f7dff; }
-.d2 .d2-pz { font: 800 16px 'Bricolage Grotesque', sans-serif; color: #fff; text-align: right; min-width: 46px; flex: none; }
-/* spotlight #1–#3: a soft glow behind the row, a medal chip, a bigger photo */
-.d2 .d2-b.t { margin: 2px 0; padding: 9px 6px; background: radial-gradient(closest-side, rgba(91, 108, 255, .34), rgba(91, 108, 255, 0)) 0 50% / 64% 100% no-repeat; }
-.d2 .d2-b.t1 { background: radial-gradient(closest-side, rgba(255, 79, 163, .46), rgba(255, 79, 163, .14) 60%, rgba(255, 79, 163, 0)) 0 50% / 84% 100% no-repeat; }
-.d2 .d2-b.t3 { background: radial-gradient(closest-side, rgba(255, 79, 163, .26), rgba(255, 79, 163, 0)) 0 50% / 60% 100% no-repeat; }
-.d2 .d2-b.t .d2-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 15px; text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
-  background: radial-gradient(circle at 32% 26%, #ffd6ea 0, #FF4FA3 48%, #5B6CFF 100%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .22), 0 0 14px rgba(255, 79, 163, .55); }
-.d2 .d2-b.t2 .d2-n { background: radial-gradient(circle at 32% 26%, #e2e6ff 0, #7d8bff 48%, #5B6CFF 100%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .22), 0 0 12px rgba(91, 108, 255, .6); }
-.d2 .d2-b.t3 .d2-n { background: radial-gradient(circle at 32% 26%, #f3dcff 0, #b66be0 48%, #5B6CFF 100%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .2), 0 0 12px rgba(182, 107, 224, .5); }
-.d2 .d2-b.t .d2-av { box-sizing: border-box; width: 50px; height: 50px; padding: 2.5px; background: linear-gradient(135deg, #FF4FA3, #5B6CFF); box-shadow: 0 0 16px rgba(255, 79, 163, .45); }
-.d2 .d2-b.t1 .d2-av { background: linear-gradient(135deg, #FF8AC4, #FF4FA3); }
-.d2 .d2-b.t2 .d2-av { background: linear-gradient(135deg, #a6b0ff, #5B6CFF); box-shadow: 0 0 16px rgba(91, 108, 255, .5); }
-.d2 .d2-b.t .d2-nm { font-size: 16px; }
-.d2 .d2-b.t .d2-trk i { background: linear-gradient(90deg, #5B6CFF, #FF4FA3); }
-.d2 .d2-b.t .d2-pz { font-size: 17px; }
-.d2 .d2-b.t1 .d2-pz { color: #FF8AC4; }
-.d2 .d2-b.me { background: rgba(91, 108, 255, .26); border-radius: 14px; }
-/* a run of free seats = one compact line (no empty bars) */
-.d2 .d2-free { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 9px 10px 9px 12px; border-radius: 16px; background: rgba(255, 255, 255, .05); }
-.d2 .d2-free.top { background: rgba(255, 79, 163, .09); }
-.d2 .d2-fm { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; }
-.d2 .d2-fm b { font: 700 14px 'Bricolage Grotesque', 'Anuphan', sans-serif; color: #fff; }
-.d2 .d2-fz { font: 700 13px 'Bricolage Grotesque', 'Anuphan', sans-serif; color: #FF8AC4; }
-.d2 .d2-fz i { font-style: normal; margin-right: 6px; }
-.d2 .d2-fm small { flex-basis: 100%; font-size: 12.5px; color: rgba(255, 255, 255, .78); }
-.d2 .d2-free .d2-go { min-height: 34px; padding: 7px 13px; font-size: 13px; }
-.d2 .d2-cut5 { display: block; height: 1px; margin: 6px 2px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .3) 0 6px, transparent 6px 11px); }
-.d2 .d2-cut { margin: 8px 0 4px; padding: 8px 4px 0; font-size: 12px; color: #c3c9ff; font-weight: 600; background: repeating-linear-gradient(90deg, rgba(143, 155, 255, .75) 0 6px, transparent 6px 11px) top / 100% 1px no-repeat; }
+.d2 .d2-g { position: relative; font: 700 15px 'Bricolage Grotesque', sans-serif; color: rgba(255, 255, 255, .85); flex: none; }
+.d2 .d2-pz { font: 800 17px 'Bricolage Grotesque', sans-serif; color: #fff; text-align: right; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.d2 .d2-chip { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-weight: 600; font-size: 12px; }
+.d2 .d2-chip .d2-fi { margin: 0; width: 20px; height: 14px; }
+.d2 .d2-chip.ok { background: rgba(255, 255, 255, .18); }
+.d2 .d2-chip.no { background: none; padding: 0; color: rgba(255, 255, 255, .62); text-shadow: none; }
+.d2 .d2-chip.no .d2-fi { opacity: .7; }
+.d2 .d2-tick { width: 12px; height: 10px; color: #fff; flex: none; }
+.d2 .d2-cap .d2-tick { margin: 0 4px 0 1px; }
+.d2 .d2-b.me::before { content: ''; position: absolute; left: -8px; right: -12px; top: 0; bottom: 0; background: linear-gradient(90deg, #5B6CFF 0 4px, rgba(91, 108, 255, .2) 4px); }
+.d2 .d2-b.me > * { position: relative; }
+.d2 .d2-free .d2-lane { background: rgba(10, 10, 24, .5); outline: 1.5px solid rgba(255, 255, 255, .2); outline-offset: -1.5px; }
+.d2 .d2-free .d2-nm { font-weight: 500; color: rgba(255, 255, 255, .72); }
+.d2 .d2-cap { margin: 6px 0 6px; padding: 9px 0 0 4px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .86); display: flex; align-items: center; flex-wrap: wrap;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .35) 0 6px, transparent 6px 11px) top / 100% 1px no-repeat; }
+.d2 .d2-cap .d2-fi { width: 20px; height: 13px; margin: 0 4px; }
+.d2 .d2-cut { margin: 8px 0 4px; padding: 9px 4px 0; font-size: 13px; color: #c3c9ff; font-weight: 600; background: repeating-linear-gradient(90deg, rgba(143, 155, 255, .85) 0 6px, transparent 6px 11px) top / 100% 1.5px no-repeat; }
 .d2 .d2-empty { color: var(--d2-soft); font-size: 14px; padding: 10px 4px; margin: 0; }
 /* Best post today: the leading post, opens the sheet */
 .d2 .d2-bt { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 12px; border: 0; border-radius: 16px; background: rgba(255, 79, 163, .16); color: #fff; text-align: left; font: inherit; }
