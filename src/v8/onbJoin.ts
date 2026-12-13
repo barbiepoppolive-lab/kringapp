@@ -29,7 +29,16 @@ export function inAppJoinPlan(on: boolean, ua: string, href: string, ref?: strin
 /** the page's own plan (reads the switch now) */
 export function inAppJoin(ref?: string | null): InAppJoin {
   if (typeof navigator === 'undefined' || typeof location === 'undefined') return NONE;
-  return inAppJoinPlan(onbOn('inapp'), navigator.userAgent, location.href, ref);
+  const plan = inAppJoinPlan(onbOn('inapp'), navigator.userAgent, location.href, ref);
+  return lineBrokenHere(navigator.userAgent) ? { ...plan, hideLine: true } : plan;
+}
+/** 13 Dec (founder): LINE web login never came back on iOS 26+ Safari (0 of 3 this week; iOS 18 fine). Hide LINE there so Google leads,
+ *  until a real-phone fix. Inside the LINE app itself LINE login stays. */
+export function lineBrokenHere(ua: string): boolean {
+  if (inAppOf(ua) === 'line') return false;
+  const m = /iPhone OS (\d+)_|iPad; CPU OS (\d+)_|CPU OS (\d+)_\d+ like Mac OS X/.exec(ua);
+  const major = m ? Number(m[1] || m[2] || m[3]) : 0;
+  return major >= 26;
 }
 export const INAPP_TX = {
   en: { open: 'Open in browser', openTip: 'Opens Kring in Chrome: join with Google there', email: 'Join with email', safari: 'or open in Safari' },
