@@ -483,9 +483,9 @@ describe('tour: the flow', () => {
     res.remove(); r.unmount();
     const r2 = stage('post'); await settle(r2, '3');   // 13 Dec: slide 2 = the daily board: seats and prizes, the subtle friend line, ฿400 every day
     expect(r2.container.querySelector('#tourWords')!.textContent).toContain('Bangkok has been waiting');
-    const bd = r2.container.querySelector('#tourBoard')!; expect(bd.textContent).toContain('Today’s board'); expect(bd.textContent).toContain('1 new friend today');
-    expect(bd.textContent).toContain('฿150'); expect(bd.textContent).toContain('6th to 12th');
-    await waitFor(() => expect(r2.container.querySelector('#tourCount')!.textContent).toContain('every day'), { timeout: 3000 });
+    const sc = r2.container.querySelector('#tourS2')!; expect(sc).toBeTruthy();   // 13 Dec: the animated slide-2 scene (race lanes, Kring Rings, friend marks)
+    expect(sc.textContent).toContain('Today’s race'); expect(sc.textContent).toContain('฿150'); expect(sc.querySelectorAll('.s2-ln').length).toBe(5);
+    expect(sc.querySelectorAll('.s2-fr').length).toBe(5); expect(r2.container.querySelector('#tourBoard')).toBeNull();
   });
   it('the traveller People tab is lit, two beats; the translate meme comes on Kaew\'s punch', async () => {
     const grid = document.createElement('div'); grid.id = 'pplGrid'; document.body.appendChild(grid); const card = document.createElement('div'); card.className = 'pcard'; grid.appendChild(card); card.getBoundingClientRect = () => ({ left: 20, top: 120, right: 180, bottom: 320, width: 160, height: 200, x: 20, y: 120, toJSON: () => ({}) }); const tab = grid;

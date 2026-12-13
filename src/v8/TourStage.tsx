@@ -10,6 +10,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Fx, PALETTES } from './V5Celebrate';
 import { TOUR_STEPS, type Beat, type BeatId, type TourFlowId } from './tourLogic';
 import { loadWall, wallGeometry, type Wall } from './tourWall';
+import { Slide2Scene } from './Slide2Scene';
 import { K_POSES, M_POSES, MEME_CAP, WINNERS, WINNERS_WEEK, plain, stepOf, wordsOf, type MemeId, type Utt, type Who } from './tourScript';
 
 export type { Who } from './tourScript';
@@ -84,7 +85,7 @@ export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
   twins: { t: [{ s: '#tourResult' }], tap: 'next', dim: 0.74 },
   /* the Soi thread's post bar ("Show something pink from your day") */
   /* 13 Dec: slide 2 is the daily board the stage draws itself (seats and prizes, the subtle top-5 friend line) */
-  post: { t: [], tap: 'next', board: true, page: true },
+  post: { t: [], tap: 'next', board: true },   // night backdrop: the Soi page behind would compete with the scene
   rewards: { t: [], tap: 'next', board: true, page: true },
   join: { t: [{ s: '.jp-h' }, { s: '.jp-s' }, { s: '.jp-row' }], tap: 'hole', tapSel: '.jp-row' },
   treasure: { t: [{ s: '.tvx7-hero' }, { s: '.tvx7-li' }], tap: 'next', dim: 0.6, page: true },
@@ -353,7 +354,7 @@ function Hand(p: { x?: number; y?: number; nx?: boolean; reduced: boolean }) {
 }
 
 /* ───────────────────────────── the stage ───────────────────────────── */
-export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utts: Utt[]; totalTx: string; totalN: number; onNext: () => void; onSkip: () => void; onHole: () => void; onJoinFallback: () => void; onShown: () => void }) {
+export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utts: Utt[]; totalTx: string; totalN: number; inviteName?: string; invitePhoto?: string | null; onNext: () => void; onSkip: () => void; onHole: () => void; onJoinFallback: () => void; onShown: () => void }) {
   const t = tourTx(p.lang);
   const reduced = useReducedMotion();
   const id = p.beat.id;
@@ -616,8 +617,9 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
           ))}
         </div>
       ) : null}
-      {board && n >= 1 && !reduced ? <Fireworks /> : null}
-      {board && n >= 1 ? (
+      {board && n >= 1 && !reduced && !daily ? <Fireworks /> : null}
+      {daily && n >= 1 ? <Slide2Scene lang={p.lang} bi={bi} name={p.inviteName || ''} photo={p.invitePhoto || null} asset={asset} reduced={reduced} h={rewardsRect.h - 8} top={rewardsRect.y + 12} w={Math.min(330, vw - 40)} /> : null}
+      {board && !daily && n >= 1 ? (
         <div className="tr-board" id="tourBoard" style={{ top: rewardsRect.y + 12, width: Math.min(330, vw - 40), ['--rh' as string]: `${rowH}px` }} lang={p.lang}>
           {daily ? <p className="tr-wk">{t.today} <small style={{ opacity: 0.6, fontWeight: 600 }}>· {t.fr}</small></p> : <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : WINNERS_WEEK.en}</p>}
           {daily ? DAILY_SEATS.map((w) => (
@@ -636,7 +638,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
           ))}
         </div>
       ) : null}
-      {board && n >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * rowH + 6 }}>{fmt(counted)} <span>{daily ? t.day : t.every}</span></p> : null}
+      {board && !daily && n >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * rowH + 6 }}>{fmt(counted)} <span>{daily ? t.day : t.every}</span></p> : null}
       {ready && ui?.page && !board ? <i className="tr-wfade" aria-hidden="true" style={{ top: Math.max(0, lay.wordsTop - 40), height: Math.min(vh, lay.wire + T_DN + 24) - Math.max(0, lay.wordsTop - 40) }} /> : null}
       {ready || perched ? (
         <svg className={`tr-wire${perched ? ' tr-wire2' : ''}`} key={`${lay.wire}.${lay.xk}`} width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">

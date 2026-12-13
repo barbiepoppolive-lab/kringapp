@@ -235,6 +235,6 @@ export function TourLayer(p: { lang: string; f: TourFlow }) {
   const framed = useFeedFrame();
   if (!f.phase || !f.beat || !booted || !framed) return null;
   const utts = tourUtts(p.lang, f.script, f.beat.id, { tot: f.prize.totalTx, name: f.inviteName });
-  return <TourStage lang={p.lang} beat={f.beat} script={f.script} utts={utts} totalTx={f.prize.totalTx} totalN={f.prize.total}
+  return <TourStage lang={p.lang} beat={f.beat} script={f.script} utts={utts} totalTx={f.prize.totalTx} totalN={f.prize.total} inviteName={f.kind === 'invite' ? f.inviteName : ''} invitePhoto={f.inviter?.photo || null}
     onNext={f.next} onSkip={f.skip} onHole={f.holeTap} onJoinFallback={f.joinFallback} onShown={() => f.bubbleShown(f.beat ? f.beat.step : 1, f.beat ? f.beat.id : 'hello')} />;
 }
