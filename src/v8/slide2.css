@@ -54,3 +54,26 @@
 .s2.sm .s2-lab img, .s2.sm .s2-lab em { width: 25px; height: 25px; }
 .s2.sm .s2-tot { margin-top: 4px; font-size: 1.375rem; } .s2.sm .s2-cut { margin-bottom: 3px; }
 .s2.sm .s2-card img, .s2.sm .s2-card i { width: 70px; height: 70px; }
+
+/* 13 Dec audit pass: readable sizes, one composition with the birds below */
+.s2 { display: flex; flex-direction: column; justify-content: center; }
+.s2-h { font-size: .75rem; margin-bottom: 8px; }
+.s2-ln { height: 44px; margin-bottom: 5px; grid-template-columns: 20px 1fr 52px; }
+.s2-tr, .s2-lab { height: 40px; } .s2-bar { border-radius: 20px; } .s2-tr { border-radius: 20px; }
+.s2-lab { font-size: .9375rem; gap: 8px; }
+.s2-lab img, .s2-lab em { width: 34px; height: 34px; }
+.s2-pz { font-size: 1rem; }
+.s2-n { font-size: .9375rem; }
+.s2-fr { font-size: .9375rem; opacity: .35; }
+.s2-cut { font-size: .75rem; margin: 4px 0 0 28px; }
+.s2-gap { margin: -2px 0 2px 26px; color: rgba(255,255,255,.4); font-size: 1rem; line-height: 1; }
+.s2-tot { margin-top: 12px; font-size: 1.875rem; }
+.s2-inv { gap: 4px; }
+.s2-card { width: 124px; }
+.s2-card img, .s2-card i { width: 112px; height: 112px; border-width: 3px; font-size: 2.25rem; box-shadow: 0 0 24px rgba(255,79,163,.35); }
+.s2-card.you i { box-shadow: none; }
+.s2-card b { font-size: 1.0625rem; } .s2-card small { font-size: .8125rem; }
+.s2-path { width: 70px; margin-bottom: 44px; } .s2-heart { font-size: 28px; }
+.s2.sm .s2-ln { height: 38px; margin-bottom: 4px; } .s2.sm .s2-tr, .s2.sm .s2-lab { height: 34px; }
+.s2.sm .s2-lab img, .s2.sm .s2-lab em { width: 30px; height: 30px; } .s2.sm .s2-lab { font-size: .875rem; }
+.s2.sm .s2-card img, .s2.sm .s2-card i { width: 96px; height: 96px; } .s2.sm .s2-tot { font-size: 1.5rem; margin-top: 8px; }

@@ -52,7 +52,7 @@ export function Slide2Scene(p: Slide2Props) {
       ) : (
         <div className="s2-race" key="race">
           <p className="s2-h"><RingsIc />{T.race}</p>
-          {racers.slice(0, 5).map((r, i) => (
+          {racers.slice(0, p.bi >= 2 ? 3 : 5).map((r, i) => (
             <div className={`s2-ln${i === 0 && invited ? ' inv' : ''}${i < 3 ? ' top' : ''}`} key={i} style={{ ['--d' as string]: `${i * 90}ms` }}>
               <b className="s2-n">{i + 1}</b>
               <div className="s2-tr"><i className="s2-bar" style={{ width: `${W[i]}%` }} />
@@ -64,7 +64,7 @@ export function Slide2Scene(p: Slide2Props) {
               <b className={`s2-pz${i === 0 && p.bi >= 1 ? ' hot' : ''}`}>{PZ[i]}</b>
             </div>
           ))}
-          <p className="s2-cut">{T.top5}</p>
+          {p.bi < 2 ? <p className="s2-cut">{T.top5}</p> : <p className="s2-gap" aria-hidden="true">⋮</p>}
           {p.bi >= 2 ? (
             <div className="s2-ln me" key="me">
               <b className="s2-n">9</b>
