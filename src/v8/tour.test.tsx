@@ -188,7 +188,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: …and eat 7-Eleven toasties alone. Let’s fix that.']);
     expect(E('thai', 'vote')).toEqual(['K: Rooftop bar or night market? Choose wisely. People are watching.']);
     expect(E('thai', 'twins')).toEqual(['M: Congrats, you have a twin. Relax, it’s not me.']);
-    expect(E('thai', 'post')).toEqual(['K: Welcome! Bangkok has been waiting for you!', 'M: Bangkok has 11 million people. It wasn’t waiting.', 'K: And you? Post and heart like on Instagram. Here, the top 12 get paid: up to ฿1,050 a week.']);
+    expect(E('thai', 'post')).toEqual(['K: Welcome! Bangkok has been waiting for you!', 'M: Bangkok has 11 million people. It wasn’t waiting.', 'K: And you? Post and heart like on 📸 🎵 💬. Here, the top 12 get paid: up to ฿1,050 a week.']);
     expect(E('thai', 'rewards', { tot: '฿3,000' })).toEqual(['K: Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.', 'M: I’ve earned zero. “Screaming at 6am” isn’t a task.']);
     expect(E('thai', 'faces')).toEqual(['M: Every face here is real. I wore a fake mustache.', 'K: The app said: “That’s a mango.”']);
     expect(E('thai', 'join')).toEqual(['M: Joining takes 10 seconds.', 'K: Mango took 40. No thumbs. Don’t be Mango.']);
