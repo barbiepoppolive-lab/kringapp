@@ -772,7 +772,7 @@ function redditSection(): HTMLElement {
     '@keyframes krGlow{0%,100%{box-shadow:0 0 0 1.5px #ff4fa3,0 0 14px 2px rgba(255,79,163,.55)}50%{box-shadow:0 0 0 1.5px #4f8cff,0 0 26px 6px rgba(79,140,255,.65)}}' +
     '.kr-glow{animation:krGlow 2.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.kr-glow{animation:none;box-shadow:0 0 0 1.5px #ff4fa3}}' +
     '#v2Reddit a{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:16px;border-radius:16px;background:#15131d;color:#fff;text-decoration:none}' +
-    '#v2Reddit .n{font:800 28px/1 inherit;color:#ff4fa3;min-width:30px;text-align:center}#v2Reddit b{display:block;font-size:16px}#v2Reddit small{display:block;color:#a9a3b8;margin-top:3px;font-size:13px}'));
+    '#v2Reddit .n{font-weight:800;font-size:28px;line-height:1;color:#ff4fa3;min-width:30px;text-align:center}#v2Reddit b{display:block;font-size:16px}#v2Reddit small{display:block;color:#a9a3b8;margin-top:3px;font-size:13px}'));
   void rpc<{ status: string }[]>('kr8_admin_social_list', { p_status: 'pending' }).then((rows) => {
     const n = (rows || []).filter((r) => r.status === 'pending').length;
     if (!n) return;
@@ -788,7 +788,7 @@ function postsSection(): HTMLElement {
   // the glow keyframes come from redditSection(), which inboxView always builds first
   if (!document.getElementById('kr-posts-css')) document.head.append(el('style', { id: 'kr-posts-css' },
     '#v2Posts a{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:16px;border-radius:16px;background:#15131d;color:#fff;text-decoration:none}' +
-    '#v2Posts .n{font:800 28px/1 inherit;color:#ff4fa3;min-width:30px;text-align:center}#v2Posts b{display:block;font-size:16px}#v2Posts small{display:block;color:#a9a3b8;margin-top:3px;font-size:13px}'));
+    '#v2Posts .n{font-weight:800;font-size:28px;line-height:1;color:#ff4fa3;min-width:30px;text-align:center}#v2Posts b{display:block;font-size:16px}#v2Posts small{display:block;color:#a9a3b8;margin-top:3px;font-size:13px}'));
   void rpc<{ platform: string; status: string }[]>('kr8_admin_social_posts', { p_status: 'pending' }).then((rows) => {
     const r = (rows || []).filter((x) => x && x.status === 'pending');
     if (!r.length) return;
