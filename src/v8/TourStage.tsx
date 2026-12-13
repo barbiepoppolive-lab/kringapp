@@ -110,12 +110,13 @@ export const TOUR_HINT: Record<BeatId, { en: string; th: string }> = {
 };
 /** 9 Dec QA fix: step 1 points at the tab the NEXT screen really opens (Thai flow: Soi; traveller flow: Treasure), and says so */
 export const HELLO_HINT: Record<TourFlowId, { en: string; th: string }> = {
-  thai: { en: 'Tap *Soi* to start', th: 'แตะ *ซอย* เพื่อเริ่ม' },
-  traveller: { en: 'Tap *Treasure* to start', th: 'แตะ *สมบัติ* เพื่อเริ่ม' },
+  thai: { en: 'Tap *Next* to start', th: 'แตะ *ถัดไป* เพื่อเริ่ม' },
+  traveller: { en: 'Tap *Next* to start', th: 'แตะ *ถัดไป* เพื่อเริ่ม' },
 };
 export function beatUi(id: BeatId, script: TourFlowId, vh = 844): BeatUi | undefined {
   if (id === 'treasure' && vh < 700) return { ...BEAT_UI.treasure!, t: [BEAT_UI.treasure!.t[0]] };   // short phones: light the hero card only, so the pair and Next fit below it
   if (id !== 'hello') return BEAT_UI[id];
+  if (script) return { ...BEAT_UI.hello!, t: [] };   // 13 Dec: the hello is the invite greeting; it points at Next, not at a tab
   const t: Tgt = script === 'traveller' ? { s: '.dock button[data-tab="deals"]', alt: ['.at-sw'] } : { s: '#atSoi', alt: ['.at-sw'] };
   return { ...BEAT_UI.hello!, t: [t] };
 }
