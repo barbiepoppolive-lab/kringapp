@@ -93,6 +93,7 @@ export function useTourFlow(a: TourFlowArgs) {
     ctxRef.current = { seg: sg, flow: sc };
     preloadParrots(); void loadWall();   // the sprite of real face-checked members for the People step
     setKind(plan); setInviter(plan === 'invite' ? inv : null); setScript(sc); setSeg(sg); setIdx(0); setPhase('hello');
+    { const b0 = BEATS[sc][0]; if (b0 && b0.go) A.current.onGo(b0.go); }   // 13 Dec: step 1 opens its own page (the real faces wall)
     void kxRules().then((r) => setRules(r)).catch(() => undefined);
     tourLog(A.current.log, 'tour_land_view', { v, ref, extra: `k=${plan};seg=${sg}` });
     ev('tour_segment', undefined, `flow=${sc}`);
