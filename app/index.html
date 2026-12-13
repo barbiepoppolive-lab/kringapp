@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 1 Dec: Kring has its own language switch; browser page-translate rewrites React text nodes and crashes the app (insertBefore/removeChild NotFoundError) -->
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://static.line-scdn.net https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src 'self' https://accounts.google.com/gsi/; img-src 'self' data: blob: https:; media-src 'self' blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://accounts.google.com/gsi/ https://api.line.me https://access.line.me https://liffsdk.line-scdn.net https://static.line-scdn.net https://cloudflareinsights.com https://*.supabase.co wss://*.supabase.co https://photon.komoot.io https://api.open-meteo.com https://air-quality-api.open-meteo.com https://*.ingest.us.sentry.io; base-uri 'self'; form-action 'self';" />
+    <script>
+      // 10 Dec "Desktop site" fix (touch-fit): Chrome on Android with "Desktop site" ticked (and iPhone Safari "Request Desktop
+      // Website") ignores the viewport meta above and lays the page out 980px wide, so the app showed as a thin, tiny column in the
+      // middle of the phone. On a touch phone (coarse pointer, short screen side <= 820px) whose page is laid out much wider than the
+      // screen, the page is zoomed by Z = layout width / screen width so the app fills the phone as usual. Computers, normal phones
+      // and iPads (layout width = screen width, so Z ~ 1) are untouched. With the zoom on, window sizes, element boxes and touch
+      // positions are reported in the app's own pixels so menus, the tour and swipes line up; scripts/postcss-touchfit.cjs fixes the
+      // CSS side (vh/vw units, computer-only and small-phone media rules). window.__krTouchFit = the zoom in use (1 = off).
+      (function () { try {
+        var W = window, d = document.documentElement, N = navigator, S = W.screen;
+        if (!((N.maxTouchPoints || 0) > 0) || !W.matchMedia || !W.matchMedia('(pointer: coarse)').matches || !S) return;
+        if (!(S.width > 0 && S.height > 0) || Math.min(S.width, S.height) > 820) return;
+        var desc = function (o, k) { for (var p = o; p; p = Object.getPrototypeOf(p)) { var x = Object.getOwnPropertyDescriptor(p, k); if (x) return x; } };
+        var IW = desc(W, 'innerWidth'), IH = desc(W, 'innerHeight');
+        if (!IW || !IW.get || !IH || !IH.get) return;
+        var lw = function () { return IW.get.call(W); }, lh = function () { return IH.get.call(W); };
+        var Z = 1, KW = [320,330,340,350,359,360,370,374,375,379,380,390,400,414,420,430,480,520], KH = [480,500,520,560,600,640,660,680,700,720,740,760,780,800,820];
+        var want = function () {
+          var s = Math.min(S.width, S.height), l = Math.max(S.width, S.height), w = lw(), h = lh();
+          var z = w / (w > h ? l : s);
+          return z >= 1.15 && z < 4 ? Math.round(z * 1000) / 1000 : 1;
+        };
+        var apply = function () {
+          var z = want(); if (z === Z) return; Z = z; W.__krTouchFit = z;
+          var c = d.classList, ew = lw() / z, eh = lh() / z, i;
+          for (i = 0; i < KW.length; i++) c.toggle('kr-mw-' + KW[i], z > 1 && ew <= KW[i]);
+          for (i = 0; i < KH.length; i++) c.toggle('kr-mh-' + KH[i], z > 1 && eh <= KH[i]);
+          c.toggle('kr-touchfit', z > 1);
+          if (z > 1) { d.style.setProperty('zoom', String(z)); d.style.setProperty('--krz', String(z)); }
+          else { d.style.removeProperty('zoom'); d.style.removeProperty('--krz'); }
+        };
+        if (want() === 1 && lw() < 960) return;   // a phone in its normal mode: nothing to do, nothing patched
+        // the app's own pixels while zoomed (identity when Z = 1)
+        Object.defineProperty(W, 'innerWidth', { configurable: true, get: function () { return Math.round(lw() / Z); } });
+        Object.defineProperty(W, 'innerHeight', { configurable: true, get: function () { return Math.round(lh() / Z); } });
+        var E = W.Element && W.Element.prototype, gb = E && E.getBoundingClientRect;
+        if (gb && W.DOMRect) E.getBoundingClientRect = function () { var r = gb.call(this); return Z === 1 ? r : new W.DOMRect(r.x / Z, r.y / Z, r.width / Z, r.height / Z); };
+        var div = function (P, ks) { if (!P) return; ks.forEach(function (k) { var x = desc(P, k); if (x && x.get) Object.defineProperty(P, k, { configurable: true, enumerable: x.enumerable, get: function () { return x.get.call(this) / Z; } }); }); };
+        div(W.MouseEvent && W.MouseEvent.prototype, ['clientX', 'clientY', 'x', 'y']);
+        div(W.Touch && W.Touch.prototype, ['clientX', 'clientY']);
+        div(W.VisualViewport && W.VisualViewport.prototype, ['width', 'height', 'offsetLeft', 'offsetTop']);
+        ['elementFromPoint', 'elementsFromPoint'].forEach(function (k) { var f = document[k]; if (typeof f === 'function') document[k] = function (x, y) { return f.call(document, x * Z, y * Z); }; });
+        apply();
+        W.addEventListener('resize', apply);
+        W.addEventListener('orientationchange', function () { setTimeout(apply, 250); });
+      } catch (e) { /* never block the app */ } })();
+    </script>
+    <meta name="theme-color" content="#0B0A12" />
+    <meta name="description" content="Kring · มาเที่ยว ได้เพื่อนใหม่ · Explore Bangkok, make new friends. Short Reels of real Bangkok spots, new friends and partner-café treats for travellers and Thai locals." />
+    <!-- share preview (LINE, Instagram, WhatsApp, X): every join link shows a picture and a title -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kring · กริ๊ง!" />
+    <meta property="og:title" content="Kring · กริ๊ง! Find your Kring twin" />
+    <meta property="og:description" content="เลือกอันนี้หรืออันนั้น เจอแฝดกริ๊ง ได้เพื่อนใหม่ รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · Pick this or that, find your Kring twin, make new friends. Win up to ฿1,200 a week + ฿60 a day." />
+    <meta property="og:url" content="https://kringapp.com/app/" />
+    <meta property="og:image" content="https://kringapp.com/assets/home/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="th_TH" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kring · กริ๊ง! Find your Kring twin" />
+    <meta name="twitter:description" content="Pick this or that, find your Kring twin, make new friends in Bangkok. Win up to ฿1,200 a week + ฿60 a day." />
+    <meta name="twitter:image" content="https://kringapp.com/assets/home/og.jpg" />
+    <link rel="preconnect" href="https://pedxoxpammnyfnizljyj.supabase.co" crossorigin />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="กริ๊ง!" />
+    <meta name="application-name" content="กริ๊ง! Kring" />
+    <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.json" />
+    <title>Kring · กริ๊ง! Make new friends in Bangkok</title>
+    <link rel="canonical" href="https://kringapp.com/app/" />
+    <script>
+      // 18 Nov "View as member" (admin → More): when the admin page frames this app with ?mirror=1, the app gets its OWN in-memory
+      // storage (held by the admin page), so the mirror sign-in, language and "seen" flags never touch this browser's real Kring
+      // storage or the admin's sign-in. Only works inside /app/admin.html on the same site; anywhere else nothing changes.
+      (function () { try {
+        if (!/[?&]mirror=1(&|$)/.test(location.search) || window.parent === window) return;
+        var P = window.parent, seed = P.__kr8MirrorSeed;
+        if (!seed || !seed.store || !/\/admin(\.html)?$/.test(P.location.pathname)) return;
+        var mk = function (d) { var has = function (k) { return Object.prototype.hasOwnProperty.call(d, k); };
+          return { getItem: function (k) { return has(k) ? String(d[k]) : null; }, setItem: function (k, v) { d[k] = String(v); },
+            removeItem: function (k) { delete d[k]; }, clear: function () { for (var k in d) if (has(k)) delete d[k]; },
+            key: function (i) { return Object.keys(d)[i] || null; }, get length() { return Object.keys(d).length; } }; };
+        var L = mk(seed.store), S = mk(seed.session || (seed.session = {}));
+        Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return L; } });
+        Object.defineProperty(window, 'sessionStorage', { configurable: true, get: function () { return S; } });
+        if (window.localStorage === L && window.sessionStorage === S) window.__kr8Mirror = { persona: seed.persona || 'visitor' };
+        else window.__kr8MirrorBroken = true;
+      } catch (e) { window.__kr8MirrorBroken = true; } })();
+    </script>
+    <script>
+      // 10 Dec "Kring Test" (m341): kringapp.com/app/?test=1 is the founder's private test world. This tab keeps its own storage
+      // (every localStorage key gets a "kt:" prefix) so the test sign-in never mixes with his real or admin sign-in, and the page
+      // offers its own home-screen app ("Kring Test"). ?test=0 switches the tab back. Nothing changes for anyone else.
+      (function () { try {
+        var q = location.search, ss = window.sessionStorage;
+        if (/[?&]test=0(&|$)/.test(q)) ss.removeItem('kr8-test');
+        if (/[?&]test=1(&|$)/.test(q)) ss.setItem('kr8-test', '1');
+        if (window.__kr8Mirror || ss.getItem('kr8-test') !== '1') return;
+        var R = window.localStorage, P = 'kt:';
+        var keys = function () { var a = []; for (var i = 0; i < R.length; i++) { var k = R.key(i); if (k && k.indexOf(P) === 0) a.push(k.slice(P.length)); } return a; };
+        var L = { getItem: function (k) { return R.getItem(P + k); }, setItem: function (k, v) { R.setItem(P + k, String(v)); },
+          removeItem: function (k) { R.removeItem(P + k); }, clear: function () { keys().forEach(function (k) { R.removeItem(P + k); }); },
+          key: function (i) { return keys()[i] || null; }, get length() { return keys().length; } };
+        Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return L; } });
+        if (window.localStorage !== L) return;
+        window.__kr8Test = { on: 1 };
+        document.title = 'Kring Test';
+        var m = document.querySelector('link[rel="manifest"]'); if (m) m.setAttribute('href', 'test.webmanifest');
+        var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.setAttribute('content', 'Kring Test');
+        var n = document.querySelector('meta[name="application-name"]'); if (n) n.setAttribute('content', 'Kring Test');
+        var ic = document.querySelector('link[rel="apple-touch-icon"]'); if (ic) ic.setAttribute('href', 'test-icon-192.png');
+      } catch (e) {} })();
+    </script>
+    <script>
+      // 13 Nov funnel fix: LINE links stay inside LINE. LINE Login is one tap there (auto login); bouncing to Chrome/Safari
+      // made people type a LINE email + password they mostly never set. "Open in browser" is still offered after first value (A2HS).
+      // 16 Nov perf (2): the feed with its Reel links already signed comes from our own edge (/feed0, kept 60 s at Cloudflare),
+      // asked for the moment the page starts, for everyone (a signed-in member sees it first, then their own feed). The first
+      // Reel's poster is shown on this loading screen as soon as it arrives, before the app code has even run.
+      (function () { try { if (/[?&](demo|place|reel)=/.test(location.search)) return; var p = null;
+        if (/(^|\.)kringapp\.com$|\.pages\.dev$/.test(location.hostname)) p = fetch('/feed0', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; });
+        else if (!localStorage.getItem('kr8-v5-auth')) { var K = 'sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';
+          p = fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/rpc/kr8_feed', { method: 'POST', credentials: 'omit', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_area: null, p_limit: 60 }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) { return rows ? { rows: rows, signed: null } : null; }); }
+        if (!p) return; p = p.catch(function () { return null; }); window.__kr8Feed0 = p;
+        p.then(function (d) { if (!d || !d.signed || !d.rows) return; var first = null;
+          for (var i = 0; i < d.rows.length && !first; i++) { var r = d.rows[i]; if (r.kind === 'ask') continue; if (r.kind === 'reel') { if (d.signed[r.video_path]) first = d.signed[r.poster_path] || ''; } else first = r.photo || ''; }
+          if (!first) return; window.__kr8Poster0 = first; var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = first; l.setAttribute('fetchpriority', 'high'); document.head.appendChild(l);
+          var show = function () { var b = document.getElementById('kr-boot'); if (!b) return; var im = new Image(); im.onload = function () { if (!b.isConnected) return; window.__kr8Poster0At = Math.round(performance.now());
+            var g = document.getElementById('kb-bg'); if (g) { g.style.backgroundImage = "url('" + first + "')"; b.classList.add('kb-has-bg'); } }; im.src = first; };
+          if (document.getElementById('kr-boot')) show(); else document.addEventListener('DOMContentLoaded', show); }); } catch (e) {} })();
+      // keep the install offer for later (Add to home screen)
+      // 16 Nov: keep the browser's install offer for our Install button. No preventDefault: if we never use it, Chrome's own
+      // one-tap mini-infobar can still appear. The app is told the moment it arrives (it often comes a few seconds after load).
+      window.addEventListener('beforeinstallprompt', function (e) { window.__kr8Install = e; window.__kr8BipAt = Math.round(performance.now()); try { window.dispatchEvent(new Event('kr8-bip')); } catch (x) {} });
+      // J: count installs (one anonymous row in link_visits, ref "pwa-install", same anonymous phone id as the visit counter)
+      window.addEventListener('appinstalled', function () { try { window.__kr8Install = null; window.__kr8Installed = true; var s = null; try { s = localStorage.getItem('kr_vid'); } catch (e) {} if (s && !/^[a-z0-9]{1,40}$/.test(s)) s = null; var K = 'sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';
+        fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/link_visits', { method: 'POST', keepalive: true, credentials: 'omit', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ ref: 'pwa-install', path: '/app/', referrer: null, session_id: s }) }).catch(function () {}); } catch (e) {} });
+    </script>
+    <script type="module" crossorigin src="/app/assets/main-B1ps8uZK.js"></script>
+    <link rel="modulepreload" crossorigin href="/app/assets/vendor-D2WuDdGF.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/v5Live-BPnnQxEo.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/chunkGuard-Ctvv26nn.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/v5Strings-Ds7YlPhQ.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/tot2-CsRUjfed.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/helpFaq-BCXQauUj.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/travellerLogic-DEOUrr1C.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/v5Reel-C0-q_F0S.js">
+  </head>
+  <body class="antialiased" style="background:#0B0A12;margin:0">
+    <div id="root"></div>
+    <!-- 21 Nov (founder): the loading screen is the website's Kring rings opening: two rings fly in from behind, clink and lock, กริ๊ง!
+         It sits OVER the app (outside #root), so the app and the feed load underneath; the app calls __kr8BootDone() when the feed is
+         on screen. Cold start (first open in this tab): shown at least ~0.9 s so it never flashes. Warm load (reload / back in the same
+         tab): goes the moment the app is ready, never adds a wait. transform / opacity only (smooth on low-end Android). -->
+    <link rel="preload" as="image" href="/app/media/board/skyline.jpg" fetchpriority="high">
+    <style>
+        #kr-boot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#07060c;color:#cfcbe6;font:600 14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;text-align:center;opacity:1;transition:opacity .32s ease}
+        #kr-boot.kr-boot-out{opacity:0;pointer-events:none}
+        #kb-bg{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;filter:brightness(.6) saturate(1.1);transition:opacity .5s}
+        #kr-boot.kb-has-bg #kb-bg{opacity:.62}
+        #kr-boot::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 50% 46%,rgba(7,6,12,.6),rgba(7,6,12,0) 70%),linear-gradient(180deg,rgba(7,6,12,.6),rgba(7,6,12,.05) 45%,rgba(7,6,12,.6))}
+        #kr-boot>.kb-orb,#kr-boot>.kb-wm,#kr-boot>.kb-ld{position:relative;z-index:1}
+        .kb-orb{position:relative;width:min(calc(50vw / var(--krz, 1)),210px);aspect-ratio:1}
+        .kb-br{position:absolute;inset:0;perspective:720px}
+        .kb-orb svg{width:100%;height:100%;overflow:visible}
+        .kb-rg{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+        .kb-rg>svg{position:absolute;inset:0}
+        .kb-gl{opacity:.42}
+        .kb-b{transform-origin:38.28% 50%;animation:kbB .86s .06s both}
+        .kb-p{transform-origin:61.72% 50%;animation:kbP .86s .06s both}
+        .kb-gl{animation:kbG .86s .06s both}
+        @keyframes kbB{0%{opacity:0;transform:translate(-60%,-55%) rotateX(24deg) rotateY(58deg) scale(.12)}9%{opacity:1}36%{transform:translate(-64%,12%) rotateX(14deg) rotateY(34deg) scale(.3);animation-timing-function:cubic-bezier(.3,0,.4,1)}63%{opacity:1;transform:translateX(-14.2%) rotateY(4deg) scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}75%{transform:translateX(-11.8%) rotateY(3deg) scale(1);animation-timing-function:cubic-bezier(.6,0,.4,1)}86%{transform:translateX(1.4%) rotateY(-9deg) scale(1.012);animation-timing-function:ease-out}100%{opacity:1;transform:none}}
+        @keyframes kbP{0%{opacity:0;transform:translate(62%,-42%) rotateX(24deg) rotateY(-58deg) scale(.12)}9%{opacity:1}36%{transform:translate(66%,16%) rotateX(14deg) rotateY(-34deg) scale(.3);animation-timing-function:cubic-bezier(.3,0,.4,1)}63%{opacity:1;transform:translateX(14.2%) rotateY(-4deg) scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}75%{transform:translateX(11.8%) rotateY(-3deg) scale(1);animation-timing-function:cubic-bezier(.6,0,.4,1)}86%{transform:translateX(-1.4%) rotateY(9deg) scale(1.012);animation-timing-function:ease-out}100%{opacity:1;transform:none}}
+        @keyframes kbG{0%{opacity:1}55%{opacity:.6}75%{opacity:.85}86%{opacity:1}100%{opacity:.42}}
+        .kb-hl{position:absolute;inset:-34%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,220,.4),rgba(214,120,200,.2) 45%,rgba(214,120,200,0) 100%);opacity:0;animation:kbH 1.3s .06s both}
+        @keyframes kbH{0%,45%{opacity:0;transform:scale(.7)}66%{opacity:.5;transform:scale(.95)}80%{opacity:.8;transform:scale(1)}88%{opacity:1;transform:scale(1.18)}100%{opacity:.32;transform:scale(1)}}
+        .kb-fl{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,240,214,.75) 30%,rgba(255,79,163,0) 100%);opacity:0;animation:kbF .47s .7s both}
+        @keyframes kbF{0%{opacity:0;transform:scale(.3)}20%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+        .kb-sw{position:absolute;inset:22%;border-radius:50%;border:2px solid rgba(255,255,255,.85);opacity:0;animation:kbS .62s .72s both}
+        .kb-s2{border-color:rgba(255,140,200,.7);border-width:1.5px;animation:kbS2 .74s .79s both}
+        @keyframes kbS{0%{opacity:0;transform:scale(.38)}4%{opacity:.9;transform:scale(.45)}100%{opacity:0;transform:scale(2.7)}}
+        @keyframes kbS2{0%{opacity:0;transform:scale(.38)}4%{opacity:.9;transform:scale(.45)}100%{opacity:0;transform:scale(3.2)}}
+        .kb-spk{position:absolute;inset:0;opacity:0;animation:kbK .42s .72s cubic-bezier(.2,.8,.3,1) both}
+        @keyframes kbK{0%{opacity:0;transform:scale(0) rotate(-120deg)}35%{opacity:1;transform:scale(1.7) rotate(0)}100%{opacity:1;transform:scale(1) rotate(0)}}
+        .kb-br{animation:kbBr 2.8s 1.2s ease-in-out infinite}
+        @keyframes kbBr{50%{transform:scale(1.03)}}
+        .kb-wm{font:800 30px/1.1 'Noto Sans Thai',system-ui,-apple-system,sans-serif;color:#fff;letter-spacing:.01em;text-shadow:0 2px 24px rgba(0,0,0,.6);opacity:0;animation:kbW .5s .74s cubic-bezier(.2,.8,.2,1) both}
+        @keyframes kbW{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+        .kb-ld{min-height:20px;opacity:0;animation:kbW .4s 1.6s both}
+        .kb-ld:empty{display:none}
+        @media (prefers-reduced-motion:reduce){.kb-rg,.kb-gl,.kb-hl,.kb-fl,.kb-sw,.kb-spk,.kb-br{animation:none!important}.kb-rg{opacity:1}.kb-gl{opacity:.42}.kb-wm{animation-delay:.1s}}
+    </style>
+    <div id="kr-boot" role="status" aria-live="polite" aria-label="กริ๊ง!">
+      <i id="kb-bg" aria-hidden="true"></i>
+      <svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="kbBl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="26"/></filter></svg>
+      <div class="kb-orb" aria-hidden="true"><div class="kb-br">
+        <span class="kb-hl"></span>
+        <div class="kb-rg kb-b"><svg class="kb-gl" viewBox="0 0 1024 1024"><circle cx="392" cy="512" r="225" fill="none" stroke="#8D9BFF" stroke-width="84" filter="url(#kbBl)"/></svg><svg viewBox="0 0 1024 1024"><circle cx="392" cy="512" r="225" fill="none" stroke="#5B6CFF" stroke-width="54"/></svg></div>
+        <div class="kb-rg kb-p"><svg class="kb-gl" viewBox="0 0 1024 1024"><circle cx="632" cy="512" r="225" fill="none" stroke="#FF7CC2" stroke-width="84" filter="url(#kbBl)"/></svg><svg viewBox="0 0 1024 1024"><circle cx="632" cy="512" r="225" fill="none" stroke="#FF4FA3" stroke-width="54"/></svg></div>
+        <span class="kb-fl"></span><span class="kb-sw"></span><span class="kb-sw kb-s2"></span>
+        <svg class="kb-spk" viewBox="0 0 1024 1024"><path d="M50 0C53 36 64 47 100 50C64 53 53 64 50 100C47 64 36 53 0 50C36 47 47 36 50 0Z" fill="#fff" transform="translate(462 462)"/></svg>
+      </div></div>
+      <div class="kb-wm">กริ๊ง!</div>
+      <div class="kb-ld" id="kb-ld"></div>
+    </div>
+    <script>
+        (function () { try {
+          var b = document.getElementById('kr-boot'), warm = false, gone = false;
+          try { warm = !!sessionStorage.getItem('kr_boot_t'); sessionStorage.setItem('kr_boot_t', String(Date.now())); } catch (e) {}
+          var lang = ''; try { lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('kr8_lang') || navigator.language || '').slice(0, 2).toLowerCase(); } catch (e) {}
+          var ld = document.getElementById('kb-ld'); if (ld) ld.textContent = lang === 'th' ? 'กำลังโหลด…' : 'Loading…';   // one language, shown only if loading takes > 1.6 s
+          window.__kr8BootDone = function () { if (gone || !b) return; gone = true;
+            var wait = warm ? 0 : Math.max(0, 900 - performance.now());   // cold start: at least ~0.9 s on screen, so it never flashes
+            setTimeout(function () { b.classList.add('kr-boot-out'); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 360); }, wait); };
+          // safety: the app is up but never said "ready" (an unexpected screen) → never keep the rings over it
+          (function chk(n) { setTimeout(function () { if (gone) return; if (window.__KR8_BOOTED__) window.__kr8BootDone(); else if (n < 3) chk(n + 1); }, 8000); })(0);
+        } catch (e) {} })();
+    </script>
+    <!-- 4 Dec (visual audit bug 2, Slow 3G): the landing's pitch and join buttons as plain HTML, shown the moment this page arrives to a
+         signed-out first-time visitor (the same place the app's landing would open), so nobody stares at a spinner or a bare Reels feed
+         for 15-40 s on a slow phone. The app's own landing (V5InviteWelcome) replaces it the moment it is ready; a tap here before that
+         is kept and done by the app (window.__kr8ShellTap). One language at a time. No numbers. Never shown to members, deep links,
+         sign-in returns or a visitor who already saw the landing. -->
+    <style>
+        #kr-shell{position:fixed;inset:0;z-index:2147482000;background:#0B0A12;color:#fff;font-family:'Noto Sans Thai',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;transition:opacity .25s}
+        #kr-shell[hidden]{display:none}
+        #kr-shell.ks-out{opacity:0;pointer-events:none}
+        .ks-bg{display:none}
+        .ks-col{position:relative;height:100%;max-width:100%;margin:0 auto;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 20px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;background:#0B0A12}
+        .ks-sky{position:absolute;left:0;right:0;top:0;height:64%;background:#2B2442 center 30%/cover no-repeat;background-image:url('/app/media/board/skyline.jpg'),url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAOABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAABgACBf/EAB8QAAICAgMAAwAAAAAAAAAAAAECAAMEEQUSIRMUsf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAERQQL/2gAMAwEAAhEDEQA/ACeGmPWQXA6+6P5O38vHIxUB3XrvQ8JhZslkIQjevZo5dhBbejIvRcQkus4mghzTZYmzKFPsO46E+GUI9YRYf//Z')}
+        .ks-sky::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,18,.45) 0%,rgba(11,10,18,.08) 22%,rgba(11,10,18,.3) 46%,rgba(11,10,18,.85) 76%,#0B0A12 100%)}
+        .ks-top,.ks-body{position:relative;z-index:1}
+        .ks-logo{margin:0;font:800 17px/1 'Noto Sans Thai',system-ui,sans-serif;text-shadow:0 1px 10px rgba(0,0,0,.5);white-space:nowrap}
+        .ks-body{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center}
+        .ks-h{margin:0;font:800 36px/1.06 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.6);text-wrap:balance}
+        .ks-h:lang(th){font-size:32px;line-height:1.2;letter-spacing:0}
+        .ks-s{margin:10px auto 0;max-width:330px;color:rgba(255,255,255,.9);font:500 14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+        .ks-prize{margin:22px 0 10px;color:#F0D7A4;font:800 15px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif}
+        .ks-line{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:999px;background:#06C755;color:#fff;font:800 18px/1 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;cursor:pointer}
+        .ks-alt{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+        .ks-alt span{color:rgba(255,255,255,.78);font:500 12px system-ui,sans-serif}
+        .ks-alt button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:rgba(255,255,255,.12);box-shadow:none;color:#fff;font:600 13px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;cursor:pointer}
+        .ks-foot{display:flex;justify-content:center;margin-top:4px}
+        .ks-peek{min-height:44px;padding:6px 8px;border:0;background:none;color:rgba(255,255,255,.88);font:600 14px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35);cursor:pointer}
+        #kr-shell button:focus-visible{outline:2px solid #F0D7A4;outline-offset:3px}
+        #kr-shell button[aria-busy=true]{opacity:.75}
+        .ks-s:empty{display:none}.ks-fine{margin:8px auto 0;max-width:330px;text-align:center;color:rgba(255,255,255,.62);font:500 11px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif}
+        .ks-dots{display:inline-flex;gap:4px}.ks-dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.4}
+        @media (prefers-reduced-motion:no-preference){.ks-dots i{animation:ksDot 1s infinite}.ks-dots i:nth-child(2){animation-delay:.15s}.ks-dots i:nth-child(3){animation-delay:.3s}@keyframes ksDot{50%{opacity:1}}}
+        @media (prefers-reduced-motion:reduce){#kr-shell{transition:none}}
+        @media (max-height:720px){.ks-h{font-size:30px}.ks-h:lang(th){font-size:28px}}:where(html.kr-mh-720) .ks-h{font-size:30px}:where(html.kr-mh-720) .ks-h:lang(th){font-size:28px}
+        @media (max-width:370px){.ks-h:lang(th){font-size:27px}}:where(html.kr-mw-370) .ks-h:lang(th){font-size:27px}
+        /* desktop: a phone-width column over the blurred skyline, like the app's landing */
+        @media (min-width:600px){html:where(:not(.kr-touchfit)):not(.kr-touchfit) .ks-bg{display:block;position:absolute;inset:-40px;background:#1B1932 center/cover no-repeat;background-image:url('/app/media/board/skyline.jpg'),url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAOABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAABgACBf/EAB8QAAICAgMAAwAAAAAAAAAAAAECAAMEEQUSIRMUsf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAERQQL/2gAMAwEAAhEDEQA/ACeGmPWQXA6+6P5O38vHIxUB3XrvQ8JhZslkIQjevZo5dhBbejIvRcQkus4mghzTZYmzKFPsO46E+GUI9YRYf//Z');filter:blur(28px) brightness(.45) saturate(1.1)}
+          html:where(:not(.kr-touchfit)):not(.kr-touchfit) .ks-col{max-width:440px;height:min(100%,900px);top:50%;transform:translateY(-50%);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}}
+    </style>
+    <div id="kr-shell" hidden>
+      <span class="ks-bg" aria-hidden="true"></span>
+      <div class="ks-col" role="dialog" aria-modal="true" aria-labelledby="ksH">
+        <span class="ks-sky" aria-hidden="true"></span>
+        <div class="ks-top"><p class="ks-logo" id="ksLogo">กริ๊ง! Kring</p></div>
+        <div class="ks-body">
+          <h2 class="ks-h" id="ksH"></h2>
+          <p class="ks-s" id="ksS"></p>
+          <p class="ks-prize" id="ksPrize"></p>
+          <button type="button" class="ks-line" id="ksLine" data-tap="line"><svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><path fill="#fff" d="M20 3C10.1 3 2 9.6 2 17.7c0 7.2 6.4 13.3 15 14.4.6.1 1.4.4 1.6.9.2.5.1 1.2.1 1.7l-.3 1.6c-.1.5-.4 1.8 1.6 1 2-.8 10.7-6.3 14.6-10.8 2.7-2.9 4-5.9 4-8.8C38 9.6 29.9 3 20 3z"/><path fill="#06C755" d="M10.5 13.2h1.7v7.1h3.6v1.5h-5.3zM17.3 13.2H19v8.6h-1.7zM20.5 13.2h1.6l3.2 4.5v-4.5H27v8.6h-1.6l-3.2-4.5v4.5h-1.7zM28.5 13.2h5v1.5h-3.3v1.4h3.3v1.5h-3.3v1.4h3.3v1.5h-5z"/></svg><span id="ksLineT"></span></button>
+          <div class="ks-alt"><span id="ksOr"></span><button type="button" id="ksGoogle" data-tap="google"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google</button><button type="button" id="ksEmail" data-tap="email"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><span id="ksEmailT"></span></button></div>
+          <p class="ks-fine" id="ksFine"></p>
+          <div class="ks-foot"><button type="button" class="ks-peek" id="ksPeek" data-tap="peek"></button></div>
+        </div>
+      </div>
+    </div>
+    <script>
+        (function () { try {
+          var s = document.getElementById('kr-shell'); if (!s) return;
+          var q = new URLSearchParams(location.search), ls = window.localStorage;
+          if (window.__kr8Mirror || /^#/.test(location.hash) && !/^#?$/.test(location.hash)) return;
+          if (/[?&#](code|access_token|error_description|error)=/.test(location.search + location.hash)) return;   // a sign-in coming back
+          if (ls.getItem('kr8-v5-auth')) return;   // a member: the app as before
+          var ok = /^(ref|lang|utm_[a-z]+|fbclid|gclid|ttclid|igshid|nc|src|s)$/, keys = []; q.forEach(function (v, k) { keys.push(k); });
+          for (var i = 0; i < keys.length; i++) if (!ok.test(keys[i])) return;   // reels, places, people, join sheets, tabs: their own flow
+          try { var o = JSON.parse(ls.getItem('kr8_otp_pending') || 'null'); if (o && o.at && Date.now() - o.at < 15 * 60000) return; } catch (e) {}
+          var ref = (q.get('ref') || '').trim().toLowerCase();
+          if (ls.getItem('kr8_iw_seen:' + (ref || 'host')) === '1') return;   // saw the landing already: the quiet bar, as before
+          var lang = (q.get('lang') || ls.getItem('kr8_lang') || (navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
+          var th = lang === 'th';
+          var T = th ? { logo: 'กริ๊ง!', h: 'เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกสัปดาห์ครับ', s: '', prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', or: 'หรือ', email: 'อีเมล', peek: 'ขอส่องก่อน', wait: 'กำลังเปิด…' }
+            : { logo: 'กริ๊ง! Kring', h: 'Make friends in Bangkok. Win prizes every week.', s: '', prize: 'Win up to ฿1,200 a week + ฿60 a day · free', line: 'Join & say hi · free', or: 'or', email: 'Email', peek: 'Explore Kring first', wait: 'Opening…' };
+          var set = function (id, t) { var e = document.getElementById(id); if (e) e.textContent = t; };
+          set('ksLogo', T.logo); set('ksH', T.h); set('ksS', T.s); set('ksPrize', T.prize); set('ksLineT', T.line); set('ksOr', T.or); set('ksEmailT', T.email); set('ksPeek', T.peek); set('ksFine', th ? 'กด “เข้าร่วม” แปลว่ายอมรับเงื่อนไขและนโยบายความเป็นส่วนตัวครับ · อายุ 18+' : 'Tapping Join means you accept the Terms and Privacy Policy · 18+');
+          s.setAttribute('lang', th ? 'th' : 'en');
+          var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent);
+          if ('1' !== '1' || inApp) { var g = document.getElementById('ksGoogle'); if (g) g.remove(); }
+          s.hidden = false;
+          var boot = document.getElementById('kr-boot'); if (boot) boot.style.display = 'none';   // the landing instead of the rings
+          window.__kr8ShellAt = Math.round(performance.now());
+          s.addEventListener('click', function (e) {
+            var b = e.target && e.target.closest ? e.target.closest('[data-tap]') : null; if (!b || window.__kr8ShellTap) return;
+            window.__kr8ShellTap = b.getAttribute('data-tap'); b.setAttribute('aria-busy', 'true');
+            if (b.id === 'ksLine') { var t = document.getElementById('ksLineT'); if (t) t.innerHTML = '<span class="ks-dots" aria-label="' + T.wait + '"><i></i><i></i><i></i></span>'; }
+            try { window.dispatchEvent(new Event('kr8-shell-tap')); } catch (x) {}
+          });
+          window.__kr8ShellDone = function () { if (!s.parentNode || s.classList.contains('ks-out')) return; s.classList.add('ks-out');
+            if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
+            setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 300); };
+          // safety: the app is up but never took over (an unexpected screen) and nothing was tapped: never keep this over the app
+          (function chk(n) { setTimeout(function () { if (!s.parentNode || s.classList.contains('ks-out')) return;
+            if (window.__KR8_BOOTED__ && !window.__kr8ShellTap && n >= 5) window.__kr8ShellDone(); else if (n < 12) chk(n + 1); }, 10000); })(0);
+        } catch (e) {} })();
+    </script>
+    <script>/* T-398 boot watchdog: a script/style that fails to load before the app starts -> clear Kring caches + reload once, then show a reload button; log to kr8_log_boot_fail. A slow boot (20 s) is only logged, never reloaded. */(function(){var sent=0;
+      /* 8 Dec waves: a boot that fails or hangs shows a calm retry card (one language, offline aware) instead of a blank screen; coming back online retries by itself */
+      function retryUI(){if(window.__KR8_BOOTED__||window.__kringBooted||document.getElementById('kbRetryCard'))return;var th=/^th/i.test(navigator.language||'');try{th=th||/^th/i.test(localStorage.getItem('kr8_lang')||'')}catch(e){}
+        var off=navigator.onLine===false;var t=off?(th?'ตอนนี้ออฟไลน์อยู่ กริ๊ง! จะเปิดเมื่อมีสัญญาณ':'You are offline. Kring will open when you are back.'):(th?'กริ๊ง! โหลดไม่สำเร็จ สัญญาณอาจช้า ไม่มีอะไรหาย':'Kring did not load. Your connection may be slow. Nothing is lost.');
+        /* plain HTML/CSS card on top of everything (also over the landing), no dependency on the app bundle */
+        var c=document.createElement('div');c.id='kbRetryCard';c.setAttribute('role','alert');c.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 48px));z-index:2147483600;box-sizing:border-box;padding:22px 22px 20px;border-radius:22px;text-align:center;background:#14122B;color:rgba(255,255,255,.92);font:600 14px/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.55)';
+        c.innerHTML='<p style="margin:0 0 14px">'+t+'</p><button type="button" id="kbRetry" style="min-height:44px;padding:0 28px;border-radius:999px;border:0;background:linear-gradient(90deg,#5B6CFF,#FF4FA3);color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer">'+(th?'ลองอีกครั้ง':'Try again')+'</button>';
+        c.lastChild.onclick=function(){location.reload()};(document.body||document.documentElement).appendChild(c)}
+      window.addEventListener('online',function(){if(!window.__KR8_BOOTED__)setTimeout(function(){if(!window.__KR8_BOOTED__)location.reload()},800)});
+      setTimeout(retryUI,25000);window.addEventListener('error',function(e){var t=e&&e.target;if(t&&(t.tagName==='SCRIPT'||(t.tagName==='LINK'&&t.rel==='stylesheet'))&&String(t.src||t.href).indexOf('/app/assets/')>=0)setTimeout(retryUI,3000)},true);
+      function log(code,d){if(sent)return;sent=1;try{var K='sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/rpc/kr8_log_boot_fail',{method:'POST',keepalive:true,credentials:'omit',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_page:'app',p_code:code,p_detail:String(d||'').slice(0,200),p_ua:navigator.userAgent.slice(0,140)})}).catch(function(){})}catch(e){}}
+      window.addEventListener('error',function(e){var t=e&&e.target;if(!t||window.__KR8_BOOTED__||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;var u=t.src||t.href||'';if(u.indexOf('/app/assets/')<0)return;log('asset_load_fail',u);try{if(!sessionStorage.getItem('kr_boot_retry')&&'caches' in window){sessionStorage.setItem('kr_boot_retry','1');caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('kring-')===0}).map(function(k){return caches.delete(k)}))}).then(function(){location.reload()},function(){location.reload()});return}}catch(x){}retryUI()},true);
+      setTimeout(function(){if(!window.__KR8_BOOTED__)log('boot_slow_20s',location.pathname)},20000)})();</script>
+    <script>
+      if ('serviceWorker' in navigator && navigator.serviceWorker && !window.__kr8Mirror) {
+        window.addEventListener('load', () => {
+          // updateViaCache 'none': the browser never uses its HTTP cache for the worker file, whatever cache header the CDN puts on it
+          navigator.serviceWorker?.register?.('sw.js', { updateViaCache: 'none' })?.then?.((r) => r.update?.())?.catch(() => {});
+        });
+      }
+    </script>
+    <script>/* Kring link-visit counter (supabase 0043_link_visits): 1 row per phone per Bangkok day per ?ref= (anonymous random id kr_vid in localStorage), no cookies, no personal data */(function(){try{if(/[?&](admin|mirror)=1(&|$)/.test(location.search))return;try{if(localStorage.getItem('kr8_admin_view')==='1')return}catch(e){}var r=(new URLSearchParams(location.search).get('ref')||'').toLowerCase();if(!/^[a-z0-9_-]{1,40}$/.test(r))r=null;var s=null;try{s=localStorage.getItem('kr_vid')}catch(e){}if(!s||!/^[a-z0-9]{4,40}$/.test(s)){s=(Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8))||'x';try{localStorage.setItem('kr_vid',s)}catch(e){try{var s2=sessionStorage.getItem('kr_vid');if(s2)s=s2;else sessionStorage.setItem('kr_vid',s)}catch(e2){}}}if(navigator.webdriver&&s.indexOf('zztest')!==0)s=('zztest'+s).slice(0,40);var dy=new Date(Date.now()+252e5).toISOString().slice(0,10),k='kr_lv:'+dy+':'+(r||'');try{if(localStorage.getItem(k))return;for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(kk&&kk.indexOf('kr_lv:')===0&&kk.indexOf('kr_lv:'+dy)!==0)localStorage.removeItem(kk)}localStorage.setItem(k,'1')}catch(e){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e2){}}var h='';try{h=document.referrer?new URL(document.referrer).host:''}catch(e){}/* 0193: member = this phone is signed in or opened the installed app; via = a Reel share link / Ask BKK link / the install button */var mb=false;try{mb=!!localStorage.getItem('kr8-v5-auth')||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){}var qs=location.search||'',vi=/[?&](so|reel)=/.test(qs)?'reel':/[?&]ask=/.test(qs)?'ask':/[?&]install=1/.test(qs)?'install':null;var K='sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';setTimeout(function(){try{fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/link_visits',{method:'POST',keepalive:true,credentials:'omit',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ref:r,path:(location.pathname||'/').slice(0,200),referrer:h.slice(0,200)||null,session_id:s,member:mb,via:vi})}).catch(function(){})}catch(e){}},0)}catch(e){}})();</script>
+      <link rel="stylesheet" crossorigin href="/app/assets/tot2-CmyidCKt.css">
+    <link rel="stylesheet" crossorigin href="/app/assets/main-ddXdMPsJ.css">
+    <link rel="stylesheet" crossorigin href="/app/assets/fonts-v8-CYouA3b9.css">
+  </body>
+</html>
