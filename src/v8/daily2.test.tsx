@@ -11,28 +11,29 @@ const ord = (full: boolean[]) => full.map((f, i) => ({ id: `m${i + 1}`, full: f 
 const seatOf = (r: { id: string; seat: number | null }[]) => Object.fromEntries(r.map((x) => [x.id, x.seat]));
 
 describe('assignSeats (mirror of SQL kr8_d2_seats)', () => {
-  it('prize ladder is ฿150/80/50/30/20 + 7 × ฿10 = ฿400 a day', () => {
-    expect(D2_PRIZES).toHaveLength(12);
+  it('prize ladder is 14 progressive seats ฿150/80/50/28/22/16/13/11/9/7/5/4/3/2 = ฿400 a day', () => {
+    expect(D2_PRIZES).toEqual([150, 80, 50, 28, 22, 16, 13, 11, 9, 7, 5, 4, 3, 2]);
+    expect(D2_PRIZES.every((v, i) => i === 0 || v < D2_PRIZES[i - 1])).toBe(true);
     expect(D2_PRIZES.reduce((a, b) => a + b, 0)).toBe(400);
   });
   it('everyone with a full icon: plain race order', () => {
-    const s = assignSeats(ord(Array(12).fill(true)));
-    expect(s.map((x) => x.seat)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    const s = assignSeats(ord(Array(14).fill(true)));
+    expect(s.map((x) => x.seat)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
     expect(s.map((x) => x.thb)).toEqual(D2_PRIZES);
   });
   it('a top-5 seat passes down to the next member WITH a full icon; the leader without one takes #6', () => {
     const s = seatOf(assignSeats(ord([false, true, false, true, false, false, false])));
     expect(s).toEqual({ m2: 1, m4: 2, m1: 6, m3: 7, m5: 8, m6: 9, m7: 10 });
   });
-  it('no full icons at all: #1–#5 stay free, #6–#12 go in race order, the 13th member gets no seat', () => {
+  it('no full icons at all: #1–#5 stay free, #6–#14 go in race order, the 10th member gets no seat', () => {
     const s = assignSeats(ord(Array(13).fill(false)));
-    expect(s.map((x) => x.seat)).toEqual([6, 7, 8, 9, 10, 11, 12, null, null, null, null, null, null]);
+    expect(s.map((x) => x.seat)).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14, null, null, null, null]);
     expect(s.filter((x) => x.seat).reduce((a, x) => a + x.thb, 0)).toBe(70);
   });
   it('a full-icon member far down the list still climbs into the top 5', () => {
     const s = seatOf(assignSeats(ord([...Array(10).fill(false), true])));
     expect(s.m11).toBe(1);
-    expect(s.m8).toBe(null);   // seats 6..12 filled by m1..m7
+    expect(s.m10).toBe(null);   // seats 6..14 filled by m1..m9
   });
   it('more than five full icons: the 6th one competes for #6–#12 like everyone else', () => {
     const s = seatOf(assignSeats(ord([true, true, true, true, true, true, false])));
@@ -42,7 +43,7 @@ describe('assignSeats (mirror of SQL kr8_d2_seats)', () => {
 
 const row = (seat: number | null, rings: number, o: Partial<D2Row> = {}): D2Row => ({ seat, rank: seat, rings, thb: seat ? D2_PRIZES[seat - 1] : 0, half: false, full: false,
   member: { id: `u${seat}`, name: `N${seat}`, photo: null }, ...o });
-const race = (rows: D2Row[], me: D2Row | null): RaceV2 => ({ on: true, v: 2, day: '2026-12-14', final: false, closes_at: '2026-12-14T13:00:00Z', close_hour: 20, racing: rows.length, seats: 12, full_seats: 5,
+const race = (rows: D2Row[], me: D2Row | null): RaceV2 => ({ on: true, v: 2, day: '2026-12-14', final: false, closes_at: '2026-12-14T13:00:00Z', close_hour: 20, racing: rows.length, seats: 14, full_seats: 5,
   prizes: D2_PRIZES, friend_rings: 12, rows, me, best: { rings: 10, today: [], yesterday: null } });
 
 describe('alertFor: one rival line', () => {
@@ -60,12 +61,12 @@ describe('alertFor: one rival line', () => {
   });
   it('not seated with a free seat left → take it', () => {
     const me: D2Row = { seat: null, rank: null, rings: 0, thb: 0, half: false, full: false }; const d = race([row(6, 3)], me);
-    expect(alertFor(d)).toEqual({ kind: 'seat', gap: 1, thb: 10 });
+    expect(alertFor(d)).toEqual({ kind: 'seat', gap: 1, thb: 13 });
   });
-  it('not seated, all 12 taken → Rings to beat seat #12', () => {
-    const rows = [1, 2, 3, 4, 5].map((s) => row(s, 20, { full: true })).concat([6, 7, 8, 9, 10, 11, 12].map((s) => row(s, 10)));
-    const me = { ...row(null, 4, { me: true }), rank: 13 }; const d = race([...rows, me], me);
-    expect(alertFor(d)).toEqual({ kind: 'seat', gap: 7, thb: 10 });
+  it('not seated, all 14 taken → Rings to beat seat #14', () => {
+    const rows = [1, 2, 3, 4, 5].map((s) => row(s, 20, { full: true })).concat([6, 7, 8, 9, 10, 11, 12, 13, 14].map((s) => row(s, 10)));
+    const me = { ...row(null, 4, { me: true }), rank: 15 }; const d = race([...rows, me], me);
+    expect(alertFor(d)).toEqual({ kind: 'seat', gap: 7, thb: 2 });
   });
   it('#1 holds it', () => {
     const me = row(1, 9, { me: true, full: true }); expect(alertFor(race([me], me))).toEqual({ kind: 'top' });
@@ -89,9 +90,9 @@ describe('best post: 50% member votes + 50% Kaew & Mango pick', () => {
 });
 
 describe('board helpers', () => {
-  it('12 seat slots, 1–5 need the full icon, free seats null', () => {
+  it('14 seat slots, 1–5 need the full icon, free seats null', () => {
     const s = seatSlots(race([row(1, 9, { full: true }), row(6, 3)], null));
-    expect(s).toHaveLength(12);
+    expect(s).toHaveLength(14);
     expect(s.filter((x) => x.needFull)).toHaveLength(5);
     expect(s.filter((x) => x.row).map((x) => x.seat)).toEqual([1, 6]);
   });
@@ -120,11 +121,11 @@ describe('DailyRace + How to win', () => {
     const { container } = render(<DailyRace lang="en" myId="me" myName="Nut" data={data} onBack={() => undefined} onPerson={() => undefined} />);
     expect(screen.getByText('Today’s race')).toBeTruthy();
     expect(container.querySelectorAll('.d2-b').length).toBe(3);   // real racers only
-    expect(container.querySelectorAll('.d2-free').length).toBe(2);   // #2–#5 and #8–#12 collapse into one line each
+    expect(container.querySelectorAll('.d2-free').length).toBe(2);   // #2–#5 and #8–#14 collapse into one line each
     expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('#2–#5 free');
-    expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('฿80฿50฿30฿20');
+    expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('฿80฿50฿28฿22');
     expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('Bring a friend to take one');
-    expect(container.querySelector('[data-free="8-12"]')?.textContent).toContain('฿10 each');
+    expect(container.querySelector('[data-free="8-14"]')?.textContent).toContain('฿11฿9฿7฿5฿4฿3฿2');
     expect(container.querySelectorAll('.d2-free .d2-trk')).toHaveLength(0);   // no empty bars
     expect(container.querySelector('#d2Clock')?.textContent).toMatch(/^\d+h \d+m left$|^—$/);
     expect(container.querySelector('#d2BestRow')?.textContent).toContain('Best post today');
@@ -148,8 +149,8 @@ describe('DailyRace + How to win', () => {
     const act = vi.fn();
     render(<HowToWin lang="en" data={data} onClose={() => undefined} onBest={() => undefined} act={act} />);
     const sheet = document.getElementById('d2How')!;
-    expect(sheet.querySelectorAll('.d2-seat')).toHaveLength(6);
-    expect(sheet.textContent).toContain('#6–12');
+    expect(sheet.querySelectorAll('.d2-seat')).toHaveLength(14);   // every seat shows its own prize, two rows of 7
+    expect(sheet.textContent).toContain('#14฿2');
     for (const k of ['daily', 'post', 'ask', 'tot', 'friend']) fireEvent.click(sheet.querySelector(`[data-go="${k === 'friend' ? 'invite' : k}"]`)!);
     expect(act.mock.calls.map((c) => c[0])).toEqual(['tasks', 'reel', 'ask', 'vote', 'invite']);
     expect(sheet.textContent).toContain('Most Rings by 8 pm wins. New race every day.');
@@ -161,8 +162,8 @@ describe('DailyRace + How to win', () => {
 describe('13 Dec audit polish', () => {
   it('free seats collapse per block; a real row splits a run', () => {
     const it = seatItems(seatSlots(race([row(1, 9, { full: true }), row(3, 5, { full: true }), row(6, 3)], null)));
-    expect(it.map((x) => (x.kind === 'row' ? x.slot.seat : `${x.from}-${x.to}`))).toEqual([1, '2-2', 3, '4-5', 6, '7-12']);
-    const f = it.find((x) => x.kind === 'free' && x.from === 4); expect(f).toMatchObject({ top: true, thb: [30, 20] });
+    expect(it.map((x) => (x.kind === 'row' ? x.slot.seat : `${x.from}-${x.to}`))).toEqual([1, '2-2', 3, '4-5', 6, '7-14']);
+    const f = it.find((x) => x.kind === 'free' && x.from === 4); expect(f).toMatchObject({ top: true, thb: [28, 22] });
   });
   it('half and full friend icons are both drawn and different; no friend = no icon', () => {
     const d = race([row(1, 9, { full: true }), row(6, 4, { half: true }), row(7, 2)], null);
