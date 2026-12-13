@@ -12,6 +12,12 @@ import { WINNERS } from './tourScript';
 import './slide2.css';
 
 const W = [100, 74, 58, 47, 40];
+/** the new-friend mark (13 Dec, founder): left person = the friend joined (face check passed), right person = they finished today's Daily set / earned the Rings. Full = a top-5 seat. */
+export const FriendIc = ({ s }: { s: 0 | 1 | 2 }) => {
+  const on = '#9fd9ff', off = 'rgba(255,255,255,.28)';
+  const a = s >= 1 ? on : off, b = s >= 2 ? on : off;
+  return <svg className={`s2-fi s${s}`} viewBox="0 0 26 18" aria-hidden="true"><circle cx="8" cy="5" r="3.6" fill={a} /><path d="M1.5 17c0-4 2.9-6.5 6.5-6.5s6.5 2.5 6.5 6.5z" fill={a} /><circle cx="18" cy="5" r="3.6" fill={b} /><path d="M11.5 17c0-4 2.9-6.5 6.5-6.5s6.5 2.5 6.5 6.5z" fill={b} /></svg>;
+};
 /** Kring Rings: two interlocked rings, blue and pink */
 export const RingsIc = () => <svg className="s2-ri" viewBox="0 0 34 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="#5B6CFF" strokeWidth="3" /><circle cx="23" cy="11" r="8" fill="none" stroke="#FF4FA3" strokeWidth="3" /></svg>;
 const PZ = ['฿150', '฿80', '฿50', '฿30', '฿20'];
@@ -58,7 +64,7 @@ export function Slide2Scene(p: Slide2Props) {
               <div className="s2-tr"><i className="s2-bar" style={{ width: `${W[i]}%` }} />
                 <span className="s2-lab">{r.photo ? <img src={r.photo} alt="" draggable={false} /> : <em>{r.name.slice(0, 1)}</em>}<span>{r.name}</span>
                   {/* the new-friend mark: lit = brought a new friend today, faded = not yet (the inviter's lights up when you join) */}
-                  <span className={`s2-fr${(i === 0 && invited ? p.bi >= 1 : i === 1) ? ' on' : ''}${i === 0 && invited ? ' turn' : ''}`} aria-hidden="true">👥</span>
+                  <FriendIc s={(i === 0 && invited ? (p.bi >= 2 ? 2 : p.bi >= 1 ? 1 : 0) : i === 1 ? 2 : i === 2 ? 1 : 0) as 0 | 1 | 2} />
                 </span>
               </div>
               <b className={`s2-pz${i === 0 && p.bi >= 1 ? ' hot' : ''}`}>{PZ[i]}</b>

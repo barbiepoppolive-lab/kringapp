@@ -77,3 +77,6 @@
 .s2.sm .s2-ln { height: 38px; margin-bottom: 4px; } .s2.sm .s2-tr, .s2.sm .s2-lab { height: 34px; }
 .s2.sm .s2-lab img, .s2.sm .s2-lab em { width: 30px; height: 30px; } .s2.sm .s2-lab { font-size: .875rem; }
 .s2.sm .s2-card img, .s2.sm .s2-card i { width: 96px; height: 96px; } .s2.sm .s2-tot { font-size: 1.5rem; margin-top: 8px; }
+
+.s2-fi { width: 24px; height: 17px; margin-left: 6px; flex: none; }
+.s2-fi circle, .s2-fi path { transition: fill .4s; }

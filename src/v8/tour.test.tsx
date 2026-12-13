@@ -485,7 +485,7 @@ describe('tour: the flow', () => {
     expect(r2.container.querySelector('#tourWords')!.textContent).toContain('Bangkok has been waiting');
     const sc = r2.container.querySelector('#tourS2')!; expect(sc).toBeTruthy();   // 13 Dec: the animated slide-2 scene (race lanes, Kring Rings, friend marks)
     expect(sc.textContent).toContain('Today’s race'); expect(sc.textContent).toContain('฿150'); expect(sc.querySelectorAll('.s2-ln').length).toBe(5);
-    expect(sc.querySelectorAll('.s2-fr').length).toBe(5); expect(r2.container.querySelector('#tourBoard')).toBeNull();
+    expect(sc.querySelectorAll('.s2-fi').length).toBe(5); expect(r2.container.querySelector('#tourBoard')).toBeNull();
   });
   it('the traveller People tab is lit, two beats; the translate meme comes on Kaew\'s punch', async () => {
     const grid = document.createElement('div'); grid.id = 'pplGrid'; document.body.appendChild(grid); const card = document.createElement('div'); card.className = 'pcard'; grid.appendChild(card); card.getBoundingClientRect = () => ({ left: 20, top: 120, right: 180, bottom: 320, width: 160, height: 200, x: 20, y: 120, toJSON: () => ({}) }); const tab = grid;
