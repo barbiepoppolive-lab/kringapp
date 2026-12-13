@@ -103,6 +103,23 @@ export function mocks(who, flag, opts) {
     kr8_soi_post: () => ({ id: 'n2', status: 'approved', day, luck_paid: 3, first_today: true }),
     kr8_daily_set: (a, M) => (((): boolean => { try { return localStorage.getItem('rvdemo_ds') === 'null'; } catch { return false; } })() ? { on: false } : { on: true, day, flip: !!(M as { _st?: { flipped?: boolean } })._st?.flipped, vote: true, hearts: 2, hearts_goal: 3, done: false, paid: false, rings: 5, posted_today: false, streak: { days: 2, today_counts: false, next_at: 3, next_rings: 3, dots: [6, 5, 4, 3, 2, 1, 0].map((k) => ({ day: new Date(now + 7 * 3600e3 - k * 864e5).toISOString().slice(0, 10), on: k === 1 || k === 2 })) } }),
     kr8_last_week_winners: { week: '2026-11-30', weekly: [[0, 1200], [1, 550], [2, 400]].map(([i, a]) => ({ rank: i + 1, user_id: uid(i), pv: null, first_name: PEOPLE[i][0], amount: a, both: false })), connectors: [] },
+    // daily rules v2 (m400): ?d2=1 (remembered) shows the new daily race; default = off like the live DB before the switch
+    kr8_race_v2: () => {
+      let on = false; try { if (new URLSearchParams(location.search).get('d2') === '1') localStorage.setItem('rvdemo_d2', '1'); on = localStorage.getItem('rvdemo_d2') === '1'; } catch { /* */ }
+      if (!on) return { on: false, day };
+      const pz = [150, 80, 50, 30, 20, 10, 10, 10, 10, 10, 10, 10];
+      const race = EMPTY ? [] : [[10, 1, 1], [6, 1, 0], [3, 0, 0], [3, 0, 0], [3, 0, 0], [2, 0, 0], [2, 0, 0], [1, 0, 0]];   // rings, half, full
+      // seats 1..5: first members with a full icon; the rest fill 6..12 (same rule as kr8_d2_seats)
+      let top = 0, rest = 0;
+      const rows = race.map(([r, h, f], i) => { let seat = null; if (f && top < 5) seat = ++top; else if (5 + rest < 12) seat = 5 + ++rest;
+        const pp = PEOPLE[i]; const me = who === 'member' && i === 6;
+        return { seat, rank: i + 1, rings: r, thb: seat ? pz[seat - 1] : 0, half: !!h, full: !!f, me, member: { id: me ? UIDM : uid(i), name: me ? 'Fah' : pp[0], photo: P(pp[1]) } }; });
+      const me = rows.find((x) => x.me) || (who === 'member' ? { seat: null, rank: null, rings: 0, thb: 0, half: false, full: false } : null);
+      return { on: true, v: 2, day, final: false, closes_at: new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), 16, 59, 59)).toISOString(),
+        racing: rows.length, seats: 12, full_seats: 5, prizes: pz, friend_rings: 12, rows, me,
+        best: { rings: 10, today: [{ kind: 'soi', votes: 3, body: 'Found this tiny rooftop bar in Ari, no sign on the door', member: { id: uid(1), name: 'Jasmines', photo: P('jas.jpg') } }, { kind: 'answer', votes: 2, body: 'Take the boat from Sathorn pier, 16 baht and no traffic', member: { id: uid(0), name: 'Nut', photo: P('nut.jpg') } }],
+          yesterday: { kind: 'reason', body: 'Bang Krachao: fresh air and no traffic fumes', rings: 10, member: { id: uid(2), name: 'Ploy', photo: P('q1.jpg') } } } };
+    },
     kr8_race_today: () => ({ on: true, day, closes_at: new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), 16, 59, 59)).toISOString(), final: false,
       rows: (EMPTY ? [] : [48, 40, 31, 22, 18, 15, 12, 10, 9, 7, 5, 3]).map((pt, i) => { const pp = PEOPLE[i] || [['Bee', PL('ari'), ''], ['Kai', PL('siam-square'), '']][i - 10]; const me = false; return { rank: i + 1, member: { id: me ? UIDM : uid(i), name: me ? 'Fah' : pp[0], photo: P(pp[1]) }, points: pt, member_hearts: Math.floor(pt / 2.4), visitor_hearts: pt % 5, rings: pt > 0 ? [10, 6, 3, 3, 3, 2, 2, 1, 1, 1][i] : 0, thb: [60, 30, 20][i] || 0, me, rt: [14, 9, 12, 5, 8, 3, 6, 2, 4, 3, 7, 4][i] }; }),   // round 21: everyone active today (2 with Rings only)
       climber: { member: { id: uid(5), name: 'Yui', photo: P('yui.jpg') }, points: 22, rings: 5 }, me: who === 'member' ? { rank: 13, points: 2, next_rank: 12, to_next: 2, rings: 0, thb: 0 } : null }),

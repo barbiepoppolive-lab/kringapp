@@ -77,6 +77,8 @@ export interface FriendCircle { photo: string | null; stayed: boolean }
 /** round 25: n = new friends this week (no cap), stayed = of them, who did 3 task days; up to 3 photos */
 export interface FriendSum { photos: FriendCircle[]; n: number; stayed: number }
 export const boardFriends = () => read<{ rows: { user_id: string; friends: FriendCircle[]; n?: number; stayed?: number }[] }>('kr8_board_friends', {});
+/** Daily rules v2 (m400): today's race by Rings, 12 seats; null while the switch is off for this member */
+export const raceV2 = (day?: string | null) => read<import('./daily2').RaceV2>('kr8_race_v2', { p_day: day || null });
 export const raceToday = (day?: string | null) => read<RaceToday>('kr8_race_today', { p_day: day || null });
 export const savedBalance = () => read<SavedBalance>('kr8_saved_balance');
 export const savedCashout = () => call<{ prize_id: string; amount_thb: number; balance_thb: number }>('kr8_saved_cashout');

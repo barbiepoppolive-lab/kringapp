@@ -13,6 +13,7 @@ import { lineChart, stackChart, funnelChart, legend, PINK as CPINK, BLUE as CBLU
 import { METRICS, metricInfo, points, totalOf, change, changeShort, fmt, funnelSteps, peopleBehind, reasonRanking, ringStacks, vsWords, membersInBucket, type Metric, type SeriesData, type FunnelStep, type SMember } from './adminSeries';
 import { inboxCount } from './adminInboxLogic';
 import { errText } from './adminV3Logic';
+import { bestPostSection } from './bestPostAdmin';
 
 
 // ───────── thank-you draft: a pre-written Kring Team message he must confirm; never auto-sent ─────────
@@ -156,7 +157,7 @@ export async function homeView4(ctx: Ctx4) {
   };
   const bar = rangeBar(() => { rng = getRange(Date.now()); void loadAll(); });
   alerts.append(el('h2', { class: 'k4-h' }, 'Worth knowing'), ctx.loading());
-  ctx.screen(ctx.head('Home', sub), bar, alerts, tiles, trend, funnel);
+  ctx.screen(ctx.head('Home', sub), bar, alerts, bestPostSection(ctx), tiles, trend, funnel);   // 13 Dec m400: the Kaew & Mango best-post pick
   const loadAll = async () => {
     const my = ++gen;
     tiles.replaceChildren(); trend.replaceChildren(el('h2', { class: 'k4-h' }, metricInfo(metric).label), ctx.loading()); funnel.replaceChildren();

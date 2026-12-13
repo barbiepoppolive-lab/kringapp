@@ -25,7 +25,7 @@ import { ConnBoard, ConnHowSheet, connTx, riseOld, risingName, Rising50Board, us
 import { connLine, partsText, riseLine, weeklyLine, type RankLine, type RankPart } from './rankLine';
 import './rankB.css';
 import { useRv7 } from './revamp7';
-import { V7Board } from './V7Board';
+import { BoardGate } from './V8DailyRace';
 import { boardMoment, displayCode, cardBlob, cardCaption, cardLink, linkCopiedToast, shareCard, storyButtonLabel, storyFileName, type ShareCard } from './rankStory';
 
 type Tx = (en: string) => string;
@@ -385,7 +385,7 @@ type RankingProps = { L: Tx; Lf: Txf; lang: string; myArea: string | null; myPho
 /** Revamp 7 Dec: with the switch on, the board is V7Board (icon rail Today · This week · How to win · Fair play) */
 export function RankingPage(props: RankingProps) {
   const on = useRv7();
-  return on ? <V7Board lang={props.lang} myId={props.myId} myName={props.myName} myPhoto={props.myPhoto} ghost={props.ghost} onBack={props.onBack} onPerson={props.onPerson} onPost={props.onPost} onShareWin={props.onShareWin} onShareKind={props.onShareKind} /> : <RankingPageV5 {...props} />;
+  return on ? <BoardGate lang={props.lang} myId={props.myId} myName={props.myName} myPhoto={props.myPhoto} ghost={props.ghost} onBack={props.onBack} onPerson={props.onPerson} onPost={props.onPost} onShareWin={props.onShareWin} onShareKind={props.onShareKind} /> : <RankingPageV5 {...props} />;
 }
 function RankingPageV5(props: RankingProps) {
   const { L, Lf, lang } = props;
