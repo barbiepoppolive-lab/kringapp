@@ -115,9 +115,9 @@
 @media (prefers-reduced-motion: reduce) { .tr-count, .tr-frame.nd { animation: none !important; } }
 
 /* 9 Dec (tour5): the tour opens the real tab under the birds, as if tapped: the page fades and slides in, the tab bar button pops */
-.v8-screen.tr-pgin { animation: tr-pgin .34s cubic-bezier(.2,.8,.3,1) both; }
+.v8-screen.tr-pgin { animation: tr-pgin .75s cubic-bezier(.22,.7,.25,1) both; }
 .dock button.tr-tapped .dk-pill { animation: tr-tabtap .5s cubic-bezier(.2,.8,.3,1) both; }
-@keyframes tr-pgin { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes tr-pgin { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
 @keyframes tr-tabtap { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,111,181,.7); } 35% { transform: scale(1.14); box-shadow: 0 0 0 6px rgba(255,111,181,.28); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,111,181,0); } }
 /* the last step: the real Join buttons glow, a soft pink pulse (a still glow with reduced motion) */
 body.tr-joinglow .jp-row .jp-line, body.tr-joinglow .jp-row .jp-goog, body.tr-joinglow .jp-row .jp-plain { box-shadow: 0 0 0 2px rgba(255,111,181,.55), 0 0 18px 3px rgba(255,111,181,.5); animation: tr-joinpulse 1.8s ease-in-out infinite; }
