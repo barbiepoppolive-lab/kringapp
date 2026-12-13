@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+# Server endpoints and Cloudflare internals: nothing to index there.
+Disallow: /api/
+Disallow: /cdn-cgi/
+
+Sitemap: https://kringapp.com/sitemap.xml
+Sitemap: https://kringapp.com/sitemap-reels.xml
+Sitemap: https://kringapp.com/sitemap-blog.xml
+Sitemap: https://kringapp.com/sitemap-ask.xml

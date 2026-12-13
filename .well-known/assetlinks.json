@@ -1,0 +1,29 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kringapp.app",
+      "sha256_cert_fingerprints": [
+        "8F:A4:73:30:89:61:F0:10:84:CB:B8:84:45:26:52:5B:45:BC:AF:BB:15:78:81:AC:F5:F0:89:57:54:14:2F:61",
+        "40:11:AF:A3:41:63:82:8B:FA:C7:A8:54:48:CB:68:33:6B:7C:B8:33:F0:F1:0B:03:1B:E0:26:65:DF:AC:83:AA",
+        "B9:DB:E3:3E:0A:9B:4A:62:E7:BD:08:AD:71:23:48:6F:20:CB:F9:13:F7:51:97:29:32:3F:D9:B5:CA:BD:2A:EF",
+        "8E:80:1E:7D:CD:F5:34:D6:F2:3E:2B:1E:22:39:FB:5B:E6:8E:28:D9:75:BD:31:1F:43:6A:89:2C:2F:13:2E:37"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kringapp.bangkok",
+      "sha256_cert_fingerprints": [
+        "8F:A4:73:30:89:61:F0:10:84:CB:B8:84:45:26:52:5B:45:BC:AF:BB:15:78:81:AC:F5:F0:89:57:54:14:2F:61"
+      ]
+    }
+  }
+]

@@ -1,0 +1,20 @@
+# 3 Dec SEO fix: Search Console 404s -> closest live page (301)
+/app/assets                 /app/                301
+/app/assets/                /app/                301
+/rest/v1/link_visits        /                    301
+/community-guidelines.html  /safety.html         301
+/community-guidelines       /safety.html         301
+/cookies.html               /privacy.html        301
+/cookies                    /privacy.html        301
+/copyright.html             /terms.html          301
+/copyright                  /terms.html          301
+/host-terms.html            /partner-terms.html  301
+/host-terms                 /partner-terms.html  301
+/nai                        /partners/?ref=nattham    302
+/nai/                       /partners/?ref=nattham    302
+/th                         /                    301
+/th/                        /                    301
+/ghost                      /app/?me=ghost       302
+/ghost/                     /app/?me=ghost       302
+/linn                       /app/?ref=linn       302
+/linn/                      /app/?ref=linn       302

@@ -1,0 +1,38 @@
+{
+  "id": "/",
+  "name": "Kring (กริ๊ง!)",
+  "short_name": "Kring",
+  "description": "Short Reels of real Bangkok spots, friendly people, and partner-café treats for travellers and Thai locals.",
+  "lang": "en",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12123A",
+  "theme_color": "#12123A",
+  "categories": [
+    "travel",
+    "social",
+    "food"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
