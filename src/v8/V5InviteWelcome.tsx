@@ -17,6 +17,7 @@ import { placeImg, totClink, totLab, totReduced, totTx, type TotPublic } from '.
 import { shellDone, takeShellTap } from './landingShell';
 import { inAppTx } from './onbJoin';
 import { onbOn } from './onbFlags';
+import { d2Map, d2w, useD2 } from './d2Switch';
 
 export type Inviter = { name: string; photo: string | null; /** m270: friends who joined through this link (face-verified, first name + photo) */ friends?: { name: string; photo: string | null }[]; friendsN?: number };
 /** 12 C: "Meaw, Ari and 2 more friends joined through Nut"; 1 friend: "Meaw joined through Nut"; none: '' (the card shows just the inviter) */
@@ -48,7 +49,7 @@ const TX: Record<string, Tx> = {
     ok: '모든 멤버가 얼굴 인증을 마쳤어요', line: 'LINE으로 초대 수락하기', google: 'Google로 계속하기', look: '릴스 먼저 보기', fine: '무료 · 18+ · 1분이면 끝',
     bar: 'LINE으로 가입 · 무료', close: '닫기', pill: (n) => `${n}님이 초대했어요` },
 };
-export const inviteTx = (lang: string): Tx => TX[lang] || TX.en;
+export const inviteTx = (lang: string): Tx => d2Map(TX[lang] || TX.en);
 /** "Pichy Review💗" → "Pichy": first word, no emoji, at most 18 characters. */
 export function inviterShort(name: string): string {
   const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '';
@@ -88,6 +89,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   /** reveal (4 Dec): the side picked in the twin sheet (it can be changed there), so the card here follows */ totPicked?: 'a' | 'b' | null;
   /** funnel revamp (4 Dec): this week's public Reel posters from Bangkok members (the feed behind the card), the social-proof strip */ peek?: string[];
   /** 4 Dec (visual audit bug 22): the faces are still on their way: their row keeps its place (no jump when they arrive) */ meetLoading?: boolean }) {
+  const d2 = useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
   const tx = inviteTx(p.lang);
   const ob = onbV2(p.lang);
   const ia = typeof navigator === 'undefined' ? null : inAppOf(navigator.userAgent);
@@ -177,7 +179,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
             <p className="iw4-tn">{N.tap}</p>
           </section>
         ) : null}
-        <p className="iw4-prize" id="iwPrize">{lk ? PRIZE[lk] : ob.prize}</p>
+        <p className="iw4-prize" id="iwPrize">{lk ? d2w(PRIZE[lk], d2) : ob.prize}</p>
         {/* onboarding v2 B: inside Instagram / Facebook / TikTok, Android leads with the phone's browser, iPhone with email; never LINE web login */}
         {out ? (<>
           <a className="iw2-line iw4-line iw4-out" id="iwOpenBrowser" href={out} onClick={() => v5LogClient('invite_welcome', 'open_browser', 'card')}>{it.open}</a>

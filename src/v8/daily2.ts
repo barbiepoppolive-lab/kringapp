@@ -8,7 +8,7 @@ export interface D2Row { seat: number | null; rank: number | null; rings: number
 export interface D2Best { kind: 'answer' | 'question' | 'soi' | 'reason'; votes?: number; body: string | null; member: D2Member | null }
 export interface RaceV2 {
   on: true; v: 2; day: string; final: boolean; closes_at: string; racing: number; seats: number; full_seats: number; prizes: number[];
-  friend_rings: number; rows: D2Row[]; me: D2Row | null;
+  friend_rings: number; rows: D2Row[]; me: D2Row | null; cashout_min?: number; close_hour?: number;
   best: { rings: number; today: D2Best[]; yesterday: (D2Best & { rings?: number }) | null };
 }
 
@@ -31,6 +31,19 @@ export type SeatSlot = { seat: number; thb: number; needFull: boolean; row: D2Ro
 export function seatSlots(d: Pick<RaceV2, 'rows' | 'seats' | 'full_seats' | 'prizes'>): SeatSlot[] {
   const out: SeatSlot[] = [];
   for (let s = 1; s <= d.seats; s++) out.push({ seat: s, thb: d.prizes[s - 1] || 0, needFull: s <= d.full_seats, row: d.rows.find((r) => r.seat === s) || null });
+  return out;
+}
+
+/** 13 Dec audit: a run of free seats in one block (1–5, or 6–12) collapses into ONE compact line, so real racers reach the first screen */
+export type SeatItem = { kind: 'row'; slot: SeatSlot } | { kind: 'free'; from: number; to: number; thb: number[]; top: boolean };
+export function seatItems(slots: SeatSlot[]): SeatItem[] {
+  const out: SeatItem[] = [];
+  for (const s of slots) {
+    const last = out[out.length - 1];
+    if (s.row) { out.push({ kind: 'row', slot: s }); continue; }
+    if (last && last.kind === 'free' && last.top === s.needFull && last.to === s.seat - 1) { last.to = s.seat; last.thb.push(s.thb); continue; }
+    out.push({ kind: 'free', from: s.seat, to: s.seat, thb: [s.thb], top: s.needFull });
+  }
   return out;
 }
 
@@ -73,10 +86,16 @@ export function bestWinner<T extends { votes: number; picked: boolean; at: strin
   return s[0]?.x ?? null;
 }
 
-/** "11:18" hours:minutes to midnight Bangkok */
-export function toMidnight(closesAt: number, now: number): string {
+/** hours and minutes left until the race closes (20:00 Bangkok since 13 Dec; shown as "8h 34m left", never like a clock time) */
+export function toMidnight(closesAt: number, now: number): { h: number; m: number } {
   const m = Math.max(0, Math.floor((closesAt - now) / 60000));
-  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  return { h: Math.floor(m / 60), m: m % 60 };
+}
+/** the close hour of a race: the server's close_hour, else the Bangkok hour of closes_at (0 = midnight), else 20 */
+export function closeHourOf(d: { close_hour?: number; closes_at?: string } | null | undefined): number {
+  if (d && typeof d.close_hour === 'number' && d.close_hour >= 1 && d.close_hour <= 24) return d.close_hour % 24;
+  const t = Date.parse(d?.closes_at || ''); if (!t) return 20;
+  return new Date(t + 1000 + 7 * 3600e3).getUTCHours();
 }
 /** slim progress track: share of the leader's Rings (5% floor so a 1-Ring row still shows) */
 export const trackPct = (rings: number, top: number) => (rings <= 0 || top <= 0 ? 0 : Math.max(5, Math.min(100, Math.round((rings / top) * 100))));

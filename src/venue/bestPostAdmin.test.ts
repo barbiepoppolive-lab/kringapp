@@ -2,15 +2,16 @@
 import { describe, expect, it, vi } from 'vitest';
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock('./shared', async (o) => ({ ...(await o<typeof import('./shared')>()), rpc }));
-import { bestPostSection, bpStatus, type BpAdmin } from './bestPostAdmin';
+import { bestPostSection, bpClose, bpStatus, type BpAdmin } from './bestPostAdmin';
 
-const D: BpAdmin = { day: '2026-12-14', on: true, open: true, closes_at: '', rings: 10, pick: null, leader: { kind: 'soi', ref_id: 'p1', votes: 3, picked: false },
+const D: BpAdmin = { day: '2026-12-14', on: true, open: true, closes_at: '2026-12-14T13:00:00Z', rings: 10, pick: null, leader: { kind: 'soi', ref_id: 'p1', votes: 3, picked: false },
   rows: [{ kind: 'soi', id: 'p1', body: 'ดอกไม้', votes: 3, picked: false, score: 0.5, at: '', member: { id: 'u1', name: 'Jasmines', no: 12 } },
          { kind: 'answer', id: 'a1', body: 'Boat from Sathorn', votes: 1, picked: false, score: 0.17, at: '', member: { id: 'u2', name: 'Nut', no: 7 } }] };
 
 describe('best post admin', () => {
   it('status line says who wins now and why', () => {
-    expect(bpStatus(D)).toBe('No pick yet. Winning right now: Jasmines (Soi thread post, 3 votes). Gets +10 Rings at midnight.');
+    expect(bpStatus(D)).toBe('No pick yet. Winning right now: Jasmines (Soi thread post, 3 votes). Gets +10 Rings at 8 pm.');
+    expect(bpClose({ closes_at: '2026-12-14T16:59:59Z' })).toBe('midnight');   // daily2_close_hour = 24 (m401 undo)
     expect(bpStatus({ ...D, rows: [] })).toBe('No posts today yet.');
     expect(bpStatus({ ...D, leader: null })).toContain('nobody yet');
   });

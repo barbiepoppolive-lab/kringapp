@@ -6,6 +6,7 @@
  * One language at a time (en / th; other languages read English). Nothing here changes what a step does.
  */
 import './onbFun.css';
+import { d2Map } from './d2Switch';
 
 type Tx = (en: string) => string;
 const W = {
@@ -19,7 +20,7 @@ const W = {
     face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉', photoFirst: 'เพิ่มรูปของคุณก่อน' },
 };
 export type FunTx = typeof W.en;
-export const funTx = (lang: string): FunTx => (lang === 'th' ? W.th : W.en);
+export const funTx = (lang: string): FunTx => d2Map(lang === 'th' ? W.th : W.en);
 /** Sheets that only get the app's L(): Thai when L() turns a known English line into Thai. */
 export const funLangOf = (L: Tx): string => (L('Verify in 10 seconds') !== 'Verify in 10 seconds' && /[฀-๿]/.test(L('Verify in 10 seconds')) ? 'th' : 'en');
 

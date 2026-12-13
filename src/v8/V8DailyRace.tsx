@@ -7,9 +7,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { V7Board } from './V7Board';
 import * as A from './soiApi';
-import { alertFor, d2Peek, d2Save, seatSlots, toMidnight, trackPct, type D2Alert, type D2Best, type RaceV2 } from './daily2';
-import { d2Tx, type D2T } from './daily2Strings';
+import { alertFor, closeHourOf, d2Peek, seatItems, seatSlots, toMidnight, trackPct, type D2Alert, type D2Best, type D2Row, type RaceV2 } from './daily2';
+import { closeWord, d2Tx, type D2T } from './daily2Strings';
 import { BackIcon } from './BoardArt';
+import { d2HowTake, d2Set } from './d2Switch';
 import './daily2.css';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
@@ -20,14 +21,16 @@ const shareReel = () => { try { window.dispatchEvent(new Event('kr8:sharereel'))
 export const D2Rings = ({ cls = 'd2-ri' }: { cls?: string }) => (
   <svg className={cls} viewBox="0 0 34 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="#5B6CFF" strokeWidth="3" /><circle cx="23" cy="11" r="8" fill="none" stroke="#FF4FA3" strokeWidth="3" /></svg>
 );
-/** two-person friend icon: left person lit = a friend joined today (half), right lit = that friend played today (full) */
+/** two-person friend icon (13 Dec audit): HALF = a friend joined with your link and passed the face check — left person filled blue,
+ *  right person an outline only; FULL = that friend finished today's Daily set or earned the Rings — both people filled pink.
+ *  Members with no new friend show no icon at all. */
 export const FriendIcon = ({ half, full, label }: { half: boolean; full: boolean; label?: string }) => {
-  const on = '#9fd9ff'; const off = 'rgba(255,255,255,.28)';
-  const l = half || full ? on : off; const r = full ? on : off;
+  const st = full ? 'full' : half ? 'half' : 'none';
+  const l = full ? '#FF4FA3' : '#8F9BFF'; const r = full ? '#FF4FA3' : 'none'; const rs = full ? 'none' : '#8F9BFF';
   return (
-    <svg className="d2-fi" viewBox="0 0 26 18" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-fi={full ? 'full' : half ? 'half' : 'none'}>
+    <svg className={`d2-fi ${st}`} viewBox="0 0 26 18" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-fi={st}>
+      <circle cx="18" cy="5" r="3.4" fill={r} stroke={rs} strokeWidth="1.4" /><path d="M11.9 16.6c0-3.8 2.7-6 6.1-6s6.1 2.2 6.1 6z" fill={r} stroke={rs} strokeWidth="1.4" strokeLinejoin="round" />
       <circle cx="8" cy="5" r="3.6" fill={l} /><path d="M1.5 17c0-4 2.9-6.5 6.5-6.5s6.5 2.5 6.5 6.5z" fill={l} />
-      <circle cx="18" cy="5" r="3.6" fill={r} /><path d="M11.5 17c0-4 2.9-6.5 6.5-6.5s6.5 2.5 6.5 6.5z" fill={r} />
     </svg>
   );
 };
@@ -39,29 +42,35 @@ const Av = ({ photo, name }: { photo: string | null | undefined; name: string })
   return photo && !bad ? <img className="d2-av" src={photo} alt="" loading="lazy" onError={() => setBad(true)} /> : <span className="d2-av d2-avl">{(name || '?').charAt(0).toUpperCase()}</span>;
 };
 
-function alertLine(a: D2Alert, t: D2T): [React.ReactNode, React.ReactNode] {
+function alertLine(a: D2Alert, t: D2T, cw: string): [React.ReactNode, React.ReactNode] {
   if (a.kind === 'level') return [t('aLevel', a.name), t('aLevelV')];
   if (a.kind === 'pass') return [t('aPass', a.name), a.gap === 1 ? t('aPass1') : t('aPassV', a.gap)];
   if (a.kind === 'full') return [t('aFull'), withIcon(t('aFullV', a.seat))];
   if (a.kind === 'seat') return [t('aSeat', a.thb), a.gap === 1 ? t('aSeat1') : t('aSeatV', a.gap)];
-  return [t('aTop'), t('aTopV')];
+  return [t('aTop'), t('aTopV', cw)];
 }
 
 export function DailyRace(props: { lang: string; myId: string | null; myName: string; ghost?: boolean; data: RaceV2 | null; onBack: () => void; onPerson: (id: string) => void }) {
   const { lang, data } = props; const t = d2Tx(lang);
   const [now, setNow] = useState(Date.now());
-  const [how, setHow] = useState(false);
+  const [how, setHow] = useState(() => d2HowTake());
   const [best, setBest] = useState(false);
   useEffect(() => { const k = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(k); }, []);
-  const slots = useMemo(() => (data ? seatSlots(data) : []), [data]);
+  const items = useMemo(() => (data ? seatItems(seatSlots(data)) : []), [data]);
   const top = data ? Math.max(0, ...data.rows.map((r) => r.rings)) : 0;
   const al = data && !props.ghost && props.myId ? alertFor(data) : null;
   const meOut = data?.me && data.me.seat == null && (data.me.rings || 0) > 0 ? data.me : null;
   const close = Date.parse(data?.closes_at || '') || 0;
   const name = (r: { me?: boolean; member?: { name: string | null } }) => (r.me ? t('youName', props.myName || t('you')) : r.member?.name || '·');
   const act = (a: string) => { props.onBack(); window.setTimeout(() => go(a), 0); };
+  const left = close ? toMidnight(close, now) : null;
+  const fs = data?.full_seats ?? 5;
+  const lead = data?.best?.today?.[0] || null;
+  const cw = closeWord(closeHourOf(data), lang);
+  const toast = al && !data?.final ? alertLine(al, t, cw) : null;
+  const icon = (r: D2Row) => (r.half || r.full ? <FriendIcon half={r.half} full={r.full} label={r.full ? t('iconFull') : t('iconHalf')} /> : null);
   return (
-    <div className="bv7 d2" id="kxRanking" lang={lang} data-d2="1">
+    <div className={`bv7 d2${toast ? ' has-toast' : ''}`} id="kxRanking" lang={lang} data-d2="1">
       <div className="d2-top">
         <button type="button" className="d2-bk" aria-label={t('back')} onClick={props.onBack}><BackIcon /></button>
         <button type="button" className="d2-how" id="d2HowBtn" onClick={() => setHow(true)}>{t('howWin')}</button>
@@ -72,46 +81,72 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
           <h1><D2Rings cls="d2-ri d2-rih" />{t('title')}</h1>
           <p>{t('racing', data?.racing ?? 0)} · <b>{t('prizes', data?.seats ?? 12)}</b></p>
         </div>
-        <div className="d2-clock" id="d2Clock" role="timer">{data?.final ? t('final') : close ? toMidnight(close, now) : '—'}{data?.final ? null : <small>{t('toMidnight')}</small>}</div>
+        <div className="d2-clock" id="d2Clock" role="timer">{data?.final ? t('final') : left ? t('left', left.h, left.m) : '—'}</div>
       </div>
       <div className="d2-list" id="d2List">
         {!data ? <p className="d2-empty">{t('loading')}</p> : null}
         {data && !data.rows.length ? <p className="d2-empty">{t('empty')}</p> : null}
-        {slots.map((s) => {
-          const r = s.row; const nm = r ? name(r) : '';
-          const row = r ? (
-            <button type="button" key={s.seat} className={`d2-b${s.seat <= 3 ? ' t' : ''}${r.me ? ' me' : ''}`} data-seat={s.seat} onClick={() => r.member?.id && props.onPerson(r.member.id)}>
-              <b className="d2-n">{s.seat}</b><Av photo={r.member?.photo} name={nm} />
-              <span className="d2-mid"><span className="d2-row1"><span className="d2-nm">{nm}{s.needFull ? <FriendIcon half={r.half} full={r.full} label={r.full ? t('iconFull') : r.half ? t('iconHalf') : t('iconNone')} /> : null}</span>
-                <span className="d2-g">{r.rings}<D2Rings /></span></span><span className="d2-trk"><i style={{ width: `${trackPct(r.rings, top)}%` }} /></span></span>
-              <b className="d2-pz">{baht(s.thb)}</b>
-            </button>
-          ) : (
-            <div key={s.seat} className="d2-b e" data-seat={s.seat}>
-              <b className="d2-n">{s.seat}</b><i className="d2-em" />
-              <span className="d2-mid"><span className="d2-row1"><span className="d2-nm">{t('freeSeat')}</span><span className="d2-g">{t('takeIt')}</span></span><span className="d2-trk" /></span>
-              <b className="d2-pz">{baht(s.thb)}</b>
-            </div>
-          );
-          return <React.Fragment key={s.seat}>{row}{data && s.seat === data.full_seats ? <p className="d2-cut" id="d2Top5">{withIcon(t('top5', data.full_seats))}</p> : null}</React.Fragment>;
+        {data ? <p className="d2-cap" id="d2Top5">{withIcon(t('top5', fs), false, true)}</p> : null}
+        {items.map((it) => {
+          const endTop = (it.kind === 'row' ? it.slot.seat : it.to) === fs;
+          let el: React.ReactNode;
+          if (it.kind === 'row') {
+            const s = it.slot; const r = s.row!; const nm = name(r); const medal = s.seat <= 3;
+            el = (
+              <button type="button" className={`d2-b${medal ? ` t t${s.seat}` : ''}${r.me ? ' me' : ''}`} data-seat={s.seat} onClick={() => r.member?.id && props.onPerson(r.member.id)}>
+                <b className="d2-n">{s.seat}</b><Av photo={r.member?.photo} name={nm} />
+                <span className="d2-mid"><span className="d2-row1"><span className="d2-nm"><span className="d2-nmt">{nm}</span>{icon(r)}</span>
+                  <span className="d2-g">{r.rings}<D2Rings /></span></span><span className="d2-trk"><i style={{ width: `${trackPct(r.rings, top)}%` }} /></span></span>
+                <b className="d2-pz">{baht(s.thb)}</b>
+              </button>
+            );
+          } else {
+            const same = it.thb.every((v) => v === it.thb[0]);
+            el = (
+              <div className={`d2-free${it.top ? ' top' : ''}`} data-seat={it.from} data-free={`${it.from}-${it.to}`}>
+                <span className="d2-fm"><b>{it.from === it.to ? t('freeOne', it.from) : t('freeRun', it.from, it.to)}</b>
+                  <span className="d2-fz">{same && it.thb.length > 1 ? t('each', baht(it.thb[0])) : it.thb.map((v, i) => <i key={i}>{baht(v)}</i>)}</span>
+                  <small>{it.top ? t('freeTop') : t('freeRest')}</small></span>
+                <button type="button" className="d2-go" onClick={() => (it.top ? act('invite') : setHow(true))}>{it.top ? t('invite') : t('go')}</button>
+              </div>
+            );
+          }
+          const key = it.kind === 'row' ? it.slot.seat : `f${it.from}`;
+          return <React.Fragment key={key}>{el}{data && endTop ? <i className="d2-cut5" aria-hidden="true" /> : null}</React.Fragment>;
         })}
-        {data ? <p className="d2-cut pz2" id="d2Line">{t('wins')}</p> : null}
+        {data ? <p className="d2-cut pz2" id="d2Line">{t('wins', cw)}</p> : null}
         {meOut ? (
           <div className="d2-b me" data-seat="me">
-            <b className="d2-n">{meOut.rank ?? ''}</b><Av photo={null} name={props.myName} />
-            <span className="d2-mid"><span className="d2-row1"><span className="d2-nm">{t('youName', props.myName || t('you'))}</span><span className="d2-g">{meOut.rings}<D2Rings /></span></span><span className="d2-trk"><i style={{ width: `${trackPct(meOut.rings, top)}%` }} /></span></span>
+            <b className="d2-n">{meOut.rank ?? ''}</b><Av photo={meOut.member?.photo ?? null} name={props.myName} />
+            <span className="d2-mid"><span className="d2-row1"><span className="d2-nm"><span className="d2-nmt">{t('youName', props.myName || t('you'))}</span></span><span className="d2-g">{meOut.rings}<D2Rings /></span></span><span className="d2-trk"><i style={{ width: `${trackPct(meOut.rings, top)}%` }} /></span></span>
             <b className="d2-pz" />
           </div>
         ) : null}
+        {data ? (
+          <button type="button" className="d2-bt" id="d2BestRow" onClick={() => setBest(true)}>
+            <span className="d2-bti">{IC.star}</span>
+            {lead ? <Av photo={lead.member?.photo} name={lead.member?.name || '·'} /> : null}
+            <span className="d2-btm"><b>{t('bestToday')} · +{data.best?.rings ?? 10}<D2Rings /></b><small>{lead ? `${lead.member?.name || '·'}: ${firstWords(lead.body)}` : t('bestOpen', data.best?.rings ?? 10)}</small></span>
+            <span className="d2-chev" aria-hidden="true">›</span>
+          </button>
+        ) : null}
       </div>
-      {al && !data?.final ? (() => { const [h, v] = alertLine(al, t); return (
-        <div className="d2-toast" id="d2Alert"><span><b>{h}</b> {v}</span>
-          <button type="button" className="d2-go" onClick={() => (al.kind === 'full' ? act('invite') : setHow(true))}>{al.kind === 'full' ? t('invite') : t('go')}</button></div>
-      ); })() : null}
+      {toast ? (
+        <div className="d2-dock"><div className="d2-toast" id="d2Alert"><span><b>{toast[0]}</b> {toast[1]}</span>
+          <button type="button" className="d2-go" onClick={() => (al!.kind === 'full' ? act('invite') : setHow(true))}>{al!.kind === 'full' ? t('invite') : t('go')}</button></div></div>
+      ) : null}
       {how ? <HowToWin lang={lang} data={data} onClose={() => setHow(false)} onBest={() => { setHow(false); setBest(true); }} act={act} /> : null}
       {best ? <BestPost lang={lang} data={data} onClose={() => setBest(false)} onPerson={props.onPerson} /> : null}
     </div>
   );
+}
+/** the first few words of a post for the one-line Best post row */
+export function firstWords(s: string | null | undefined, n = 7): string {
+  const w = String(s || '').trim().split(/\s+/).filter(Boolean);
+  if (w.length <= 1) { const c = String(s || '').trim(); return c.length > 34 ? `${c.slice(0, 32)}…` : c; }   // Thai has no spaces
+  const out = w.slice(0, n).join(' ');
+  if (out.length > 40) return `${out.slice(0, 40).replace(/\s+\S*$/, '')}…`;
+  return w.length > n ? `${out}…` : out;
 }
 
 const IC = {
@@ -148,11 +183,11 @@ export function HowToWin(props: { lang: string; data: RaceV2 | null; onClose: ()
     ['share', t('tShare'), t('tShareV'), '+1', t('share'), () => { props.onClose(); shareReel(); }],
     ['ask', t('tAsk'), t('tAskV'), '+3', t('go'), () => props.act('ask')],
     ['tot', t('tTot'), t('tTotV'), '+1', t('go'), () => props.act('vote')],
-    ['star', t('tBest'), t('tBestV'), `+${d?.best?.rings ?? 10}`, t('see'), props.onBest, true],
+    ['star', t('tBest'), t('tBestV', d?.best?.rings ?? 10), '', t('see'), props.onBest, true],   // the +10 is in the line itself
   ];
   return (
     <Sheet lang={props.lang} id="d2How" title={t('howWin')} onClose={props.onClose}>
-      <h2 className="d2-h1">{t('howWin')}</h2><p className="d2-sub">{t('hwSub')}</p>
+      <h2 className="d2-h1">{t('howWin')}</h2><p className="d2-sub">{t('hwSub', closeWord(closeHourOf(d), props.lang))}</p>
       <div className="d2-seats">
         {prizes.slice(0, fs).map((v, i) => <div key={i} className="d2-seat f"><small>#{i + 1}</small><b>{baht(v)}</b></div>)}
         {restSame ? <div className="d2-seat"><small>#{fs + 1}–{prizes.length}</small><b>{baht(rest[0])}</b></div>
@@ -161,13 +196,13 @@ export function HowToWin(props: { lang: string; data: RaceV2 | null; onClose: ()
       <h3 className="d2-h2">{t('earn')}</h3>
       {rows.map(([ic, a, b, r, btn, fn, quiet]) => (
         <div className="d2-t" key={ic}><span className="d2-ic">{IC[ic]}</span><span><b>{a}</b><small>{b}</small></span>
-          <span className="d2-rw">{r}</span><button type="button" className={`d2-go${quiet ? ' q' : ''}`} data-go={ic} onClick={fn}>{btn}</button></div>
+          {r ? <span className="d2-rw">{r}</span> : <span />}<button type="button" className={`d2-go${quiet ? ' q' : ''}`} data-go={ic} onClick={fn}>{btn}</button></div>
       ))}
       <h3 className="d2-h2 mt">{withIcon(t('needFull', fs))}</h3>
       <div className="d2-t fr"><span className="d2-ic">{IC.friend}</span>
         <span><b>{t('friendH')}</b><small><FriendIcon half full={false} /> {t('friendHalf')}<br /><FriendIcon half full /> {t('friendFull', d?.friend_rings ?? 12)}</small></span>
         <span className="d2-rw">+25</span><button type="button" className="d2-go" data-go="invite" onClick={() => props.act('invite')}>{t('invite')}</button></div>
-      <p className="d2-pay">{IC.wallet}{t('wallet')}</p>
+      <p className="d2-pay" id="d2Pay">{IC.wallet}{t('wallet', (d?.cashout_min || 300).toLocaleString('en-US'))}</p>
     </Sheet>
   );
 }
@@ -183,7 +218,7 @@ function BestPost(props: { lang: string; data: RaceV2 | null; onClose: () => voi
   );
   return (
     <Sheet lang={props.lang} id="d2Best" title={t('tBest')} onClose={props.onClose}>
-      <h2 className="d2-h1">{t('tBest')}</h2><p className="d2-sub">{t('bpSub', b?.rings ?? 10)}</p>
+      <h2 className="d2-h1">{t('tBest')}</h2><p className="d2-sub d2-bps">{t('bpSub', b?.rings ?? 10)}</p><p className="d2-sub">{t('bpHow', closeWord(closeHourOf(props.data), props.lang))}</p>
       {b?.yesterday ? <><h3 className="d2-h2">{t('bpYesterday')}</h3>{card(b.yesterday, -1, <span className="d2-rw">+{b.yesterday.rings ?? b.rings}</span>)}</> : null}
       <h3 className="d2-h2 mt">{t('bpToday')}</h3>
       {b?.today?.length ? b.today.map((x, i) => card(x, i)) : <p className="d2-sub">{t('bpNone')}</p>}
@@ -198,7 +233,7 @@ export function BoardGate(props: BoardProps) {
   const [data, setData] = useState<RaceV2 | null>(null);
   useEffect(() => {
     let dead = false;
-    void A.raceV2().then((r) => { if (dead) return; const ok = !!r && r.v === 2; d2Save(ok); setOn(ok); setData(ok ? r : null); });
+    void A.raceV2().then((r) => { if (dead) return; const ok = !!r && r.v === 2; d2Set(ok); setOn(ok); setData(ok ? r : null); });
     const k = window.setInterval(() => { void A.raceV2().then((r) => { if (!dead && r && r.v === 2) setData(r); }); }, 60_000);
     return () => { dead = true; window.clearInterval(k); };
   }, []);

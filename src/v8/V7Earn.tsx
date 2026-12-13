@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { paidPrizes, type V3Rules } from './revamp7';
 import { rv7Tx } from './rv7Strings';
 import { ParrotAv, type Parrot } from './V5Help';
+import { cashMinDefault } from './d2Switch';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 /** m319: the Sunday payout pays the prize balance in steps of this many baht (kr8_rings_config rv_cashout_step) */
@@ -46,7 +47,7 @@ export function PrizesFold(props: { lang: string; rules: V3Rules; open?: boolean
         <ul className="tk7-pl">
           <li>{t('tkPzDay', r.race.top_thb.map(baht).join(' · '))}</li>
           <li className="dim">{t('tkPzDay10')}</li>
-          <li className="pay" id="tkPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || 100))}</li>
+          <li className="pay" id="tkPay">{t('tkPay', baht(PAY_STEP), baht(r.cashout_min_thb || cashMinDefault()))}</li>
           <li>{t('tkPzWeek', wp.length, `${baht(wp[0] || 0)} … ${baht(wp[wp.length - 1] || 0)}`)}</li>
           <li className="dim">{t('tkH1', r.seat_min_rings || 50, mf, r.rv5.active_days || 1)}</li>
           <li>{t('tkPzNew', r.rising.slots, baht(r.rising.thb), r.rising.rings)}</li>
@@ -82,7 +83,7 @@ type HowK = 'q' | 'e' | 'w';
  *  one tiny example, one button to the matching action. Every number comes from the rules config. */
 export function HowSheet(props: { lang: string; rules: V3Rules; k: HowK; onClose: () => void; onShare: () => void; onToday: () => void }) {
   const t = rv7Tx(props.lang); const r = props.rules; const v = r.rv5; const wp = paidPrizes(r.weekly_prizes);
-  const step = PAY_STEP; const saved = (r.cashout_min_thb || 100) + Math.round(step * 0.6);
+  const step = PAY_STEP; const saved = (r.cashout_min_thb || cashMinDefault()) + Math.round(step * 0.6);
   const paidNow = Math.floor(saved / step) * step;
   const B = (p: Parrot, txt: string, ex?: boolean) => (
     <div className={`hs7-b${ex ? ' ex' : ''}`} data-parrot={p}>{ex ? null : <ParrotAv p={p} size={34} />}<span lang={props.lang}>{txt}</span></div>

@@ -2,9 +2,10 @@
  *  the board and How to win in Thai-only / English-only, Go buttons open the real tasks. */
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { alertFor, assignSeats, bestScore, bestWinner, D2_PRIZES, seatSlots, toMidnight, trackPct, type D2Row, type RaceV2 } from './daily2';
-import { D2_EN, D2_TH, d2Tx } from './daily2Strings';
-import { DailyRace, HowToWin } from './V8DailyRace';
+import { alertFor, assignSeats, closeHourOf, bestScore, bestWinner, D2_PRIZES, seatItems, seatSlots, toMidnight, trackPct, type D2Row, type RaceV2 } from './daily2';
+import { d2CloseAt, d2Map, d2PrizeLine, d2w } from './d2Switch';
+import { closeWord, D2_EN, D2_TH, d2Tx } from './daily2Strings';
+import { DailyRace, firstWords, HowToWin } from './V8DailyRace';
 
 const ord = (full: boolean[]) => full.map((f, i) => ({ id: `m${i + 1}`, full: f }));
 const seatOf = (r: { id: string; seat: number | null }[]) => Object.fromEntries(r.map((x) => [x.id, x.seat]));
@@ -41,7 +42,7 @@ describe('assignSeats (mirror of SQL kr8_d2_seats)', () => {
 
 const row = (seat: number | null, rings: number, o: Partial<D2Row> = {}): D2Row => ({ seat, rank: seat, rings, thb: seat ? D2_PRIZES[seat - 1] : 0, half: false, full: false,
   member: { id: `u${seat}`, name: `N${seat}`, photo: null }, ...o });
-const race = (rows: D2Row[], me: D2Row | null): RaceV2 => ({ on: true, v: 2, day: '2026-12-14', final: false, closes_at: '2026-12-14T16:59:59Z', racing: rows.length, seats: 12, full_seats: 5,
+const race = (rows: D2Row[], me: D2Row | null): RaceV2 => ({ on: true, v: 2, day: '2026-12-14', final: false, closes_at: '2026-12-14T13:00:00Z', close_hour: 20, racing: rows.length, seats: 12, full_seats: 5,
   prizes: D2_PRIZES, friend_rings: 12, rows, me, best: { rings: 10, today: [], yesterday: null } });
 
 describe('alertFor: one rival line', () => {
@@ -95,7 +96,8 @@ describe('board helpers', () => {
     expect(s.filter((x) => x.row).map((x) => x.seat)).toEqual([1, 6]);
   });
   it('countdown and track', () => {
-    expect(toMidnight(Date.UTC(2026, 11, 14, 17), Date.UTC(2026, 11, 14, 5, 42))).toBe('11:18');
+    expect(toMidnight(Date.UTC(2026, 11, 14, 17), Date.UTC(2026, 11, 14, 5, 42))).toEqual({ h: 11, m: 18 });
+    expect(d2Tx('en')('left', 8, 34)).toBe('8h 34m left'); expect(d2Tx('th')('left', 8, 34)).toBe('เหลือ 8 ชม. 34 นาที');
     expect(trackPct(1, 40)).toBe(5); expect(trackPct(0, 40)).toBe(0); expect(trackPct(40, 40)).toBe(100);
   });
 });
@@ -117,20 +119,28 @@ describe('DailyRace + How to win', () => {
   it('English: header, seats, free seats, the top-5 line, the prize line and the rival alert', () => {
     const { container } = render(<DailyRace lang="en" myId="me" myName="Nut" data={data} onBack={() => undefined} onPerson={() => undefined} />);
     expect(screen.getByText('Today’s race')).toBeTruthy();
-    expect(container.querySelectorAll('.d2-b').length).toBe(12);
-    expect(container.querySelectorAll('.d2-b.e').length).toBe(9);
+    expect(container.querySelectorAll('.d2-b').length).toBe(3);   // real racers only
+    expect(container.querySelectorAll('.d2-free').length).toBe(2);   // #2–#5 and #8–#12 collapse into one line each
+    expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('#2–#5 free');
+    expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('฿80฿50฿30฿20');
+    expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('Bring a friend to take one');
+    expect(container.querySelector('[data-free="8-12"]')?.textContent).toContain('฿10 each');
+    expect(container.querySelectorAll('.d2-free .d2-trk')).toHaveLength(0);   // no empty bars
+    expect(container.querySelector('#d2Clock')?.textContent).toMatch(/^\d+h \d+m left$|^—$/);
+    expect(container.querySelector('#d2BestRow')?.textContent).toContain('Best post today');
+    expect(container.querySelector('.d2-b.t1')).toBeTruthy();
     expect(container.querySelector('#d2Top5')?.textContent).toContain('Top 5 need a full');
-    expect(container.querySelector('#d2Line')?.textContent).toBe('Everyone above this line wins at midnight');
+    expect(container.querySelector('#d2Line')?.textContent).toBe('Everyone above this line wins at 8 pm');
     expect(container.querySelector('#d2Alert')?.textContent).toContain('M.n is level with you.');
     expect(container.querySelector('[data-seat="1"] [data-fi="full"]')).toBeTruthy();
-    expect(container.querySelector('[data-seat="6"] .d2-fi')).toBeNull();   // the icon is on seats 1–5 only
+    expect(container.querySelector('[data-seat="6"] .d2-fi')).toBeNull();   // no new friend = no icon
     expect(container.querySelector('.d2-b.me')?.textContent).toContain('You · Nut');
     expect(container.textContent).not.toMatch(/[\u0E01-\u0E3A\u0E40-\u0E5B]/);   // Thai letters (฿ U+0E3F is fine)
   });
   it('Thai: Thai only', () => {
     const { container } = render(<DailyRace lang="th" myId="me" myName="นัท" data={data} onBack={() => undefined} onPerson={() => undefined} />);
     expect(screen.getByText('แข่งวันนี้')).toBeTruthy();
-    expect(container.querySelector('#d2Line')?.textContent).toBe('ทุกคนเหนือเส้นนี้ได้รางวัลตอนเที่ยงคืน');
+    expect(container.querySelector('#d2Line')?.textContent).toBe('ทุกคนเหนือเส้นนี้ได้รางวัลตอน 2 ทุ่ม');
     const text = (container.textContent || '').replace(/Jasmines|M\.n|N\d+/g, '');
     expect(text).not.toMatch(/[A-Za-z]{3,}/);
   });
@@ -142,6 +152,55 @@ describe('DailyRace + How to win', () => {
     expect(sheet.textContent).toContain('#6–12');
     for (const k of ['daily', 'post', 'ask', 'tot', 'friend']) fireEvent.click(sheet.querySelector(`[data-go="${k === 'friend' ? 'invite' : k}"]`)!);
     expect(act.mock.calls.map((c) => c[0])).toEqual(['tasks', 'reel', 'ask', 'vote', 'invite']);
-    expect(sheet.textContent).toContain('Wins land in your Kring wallet. Paid every Sunday.');
+    expect(sheet.textContent).toContain('Most Rings by 8 pm wins. New race every day.');
+    expect(sheet.textContent).toContain('Wins land in your Kring wallet. Cash out from ฿300, paid every Sunday.');
+    expect(sheet.textContent).toContain('Your best Ask BKK answer, Soi post or This or That reason. Members vote, Kaew & Mango pick. +10 Rings.');
+  });
+});
+
+describe('13 Dec audit polish', () => {
+  it('free seats collapse per block; a real row splits a run', () => {
+    const it = seatItems(seatSlots(race([row(1, 9, { full: true }), row(3, 5, { full: true }), row(6, 3)], null)));
+    expect(it.map((x) => (x.kind === 'row' ? x.slot.seat : `${x.from}-${x.to}`))).toEqual([1, '2-2', 3, '4-5', 6, '7-12']);
+    const f = it.find((x) => x.kind === 'free' && x.from === 4); expect(f).toMatchObject({ top: true, thb: [30, 20] });
+  });
+  it('half and full friend icons are both drawn and different; no friend = no icon', () => {
+    const d = race([row(1, 9, { full: true }), row(6, 4, { half: true }), row(7, 2)], null);
+    const { container } = render(<DailyRace lang="en" myId={null} myName="" data={d} onBack={() => undefined} onPerson={() => undefined} />);
+    expect(container.querySelector('[data-seat="1"] [data-fi="full"]')).toBeTruthy();
+    expect(container.querySelector('[data-seat="6"] [data-fi="half"]')).toBeTruthy();
+    expect(container.querySelector('[data-seat="7"] .d2-fi')).toBeNull();
+  });
+  it('best post row shows the leading post', () => {
+    const d = { ...race([row(1, 9, { full: true })], null), best: { rings: 10, yesterday: null, today: [{ kind: 'soi' as const, votes: 3, body: 'Found this tiny rooftop bar in Ari, no sign on the door at all', member: { id: 'z', name: 'Happy', photo: null } }] } };
+    const { container } = render(<DailyRace lang="en" myId={null} myName="" data={d} onBack={() => undefined} onPerson={() => undefined} />);
+    expect(container.querySelector('#d2BestRow')?.textContent).toContain('Happy: Found this tiny rooftop bar in Ari,');
+    expect(firstWords('เจอรูฟท็อปบาร์ลับในอารีย์หน้าร้านไม่มีป้ายเลยจริงๆนะ').endsWith('…')).toBe(true);
+  });
+  it('weekly prize lines switch to the daily wording only while the switch is on', () => {
+    expect(d2w('Join free · win up to ฿1,200 a week + ฿60 a day', false)).toBe('Join free · win up to ฿1,200 a week + ฿60 a day');
+    expect(d2w('Join free · win up to ฿1,200 a week + ฿60 a day', true)).toBe('Join free · win up to ฿150 every day');
+    expect(d2w('สมัครฟรี · รับสูงสุด ฿1,200/สัปดาห์ + ฿60/วัน', true)).toBe('สมัครฟรี · รับสูงสุด ฿150 ทุกวัน');
+    expect(d2Map({ a: 'Win up to ฿1,200 a week + ฿60 a day · free', f: (n: number) => n }, true).a).toBe('Win up to ฿150 every day · free');
+    expect(d2PrizeLine('th')).not.toMatch(/ลุ้น/);
+  });
+});
+
+describe('20:00 Bangkok close (founder 13 Dec)', () => {
+  it('close hour from the server, else from closes_at; words in English / Thai', () => {
+    expect(closeHourOf({ close_hour: 20 })).toBe(20);
+    expect(closeHourOf({ closes_at: '2026-12-14T13:00:00Z' })).toBe(20);
+    expect(closeHourOf({ closes_at: '2026-12-14T16:59:59Z' })).toBe(0);   // the old midnight close (close hour 24)
+    expect(closeHourOf(null)).toBe(20);
+    expect(closeWord(20, 'en')).toBe('8 pm'); expect(closeWord(20, 'th')).toBe('2 ทุ่ม');
+    expect(closeWord(24, 'en')).toBe('midnight'); expect(closeWord(0, 'th')).toBe('เที่ยงคืน');
+    expect(d2Tx('th')('hwSub', closeWord(20, 'th'))).toBe('ใครได้ริงมากสุดก่อน 2 ทุ่ม ชนะ เริ่มใหม่ทุกวัน');
+  });
+  it('countdown runs to 8 pm; after 8 pm it runs to tomorrow 8 pm (Rings then count in the next race)', () => {
+    const at = (iso: string) => Date.parse(iso);
+    expect(new Date(d2CloseAt(at('2026-12-14T05:00:00Z'), 20)).toISOString()).toBe('2026-12-14T13:00:00.000Z');   // 12:00 BKK → 20:00 today
+    expect(new Date(d2CloseAt(at('2026-12-14T14:30:00Z'), 20)).toISOString()).toBe('2026-12-15T13:00:00.000Z');   // 21:30 BKK → 20:00 tomorrow
+    expect(new Date(d2CloseAt(at('2026-12-14T17:30:00Z'), 20)).toISOString()).toBe('2026-12-15T13:00:00.000Z');   // 00:30 BKK → 20:00 the same day
+    expect(toMidnight(at('2026-12-14T13:00:00Z'), at('2026-12-14T10:50:00Z'))).toEqual({ h: 2, m: 10 });   // "2h 10m left"
   });
 });

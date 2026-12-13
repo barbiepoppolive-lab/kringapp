@@ -14,6 +14,7 @@ import { LineLogo } from './V5Sheets';
 import { shellDone, takeShellTap } from './landingShell';
 import { inAppTx } from './onbJoin';
 import { agoLine, visitorLog } from './visitorFlow';
+import { d2Map, useD2 } from './d2Switch';
 
 export type Proof = { name: string; photo: string | null; at?: string };
 const TX = {
@@ -27,7 +28,8 @@ const MailIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="non
 
 export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poster of the first Reel: shown behind the panel until the video plays (no black frame) */ poster?: string; /** a friend's invite: their name replaces the Reel poster as the proof */ inviterName?: string; onPeek: (via: string) => void; onFallback: () => void; onEmail: () => void }) {
   const lk = p.lang === 'th' ? 'th' : 'en';
-  const tx = TX[lk];
+  useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
+  const tx = d2Map(TX[lk]);
   const it = inAppTx(p.lang);
   const { busy, go, lineOn, goog, out, safari, via } = useJoinGo('join_prompt', 'card', p.onFallback);
   const [leaving, setLeaving] = useState(false);

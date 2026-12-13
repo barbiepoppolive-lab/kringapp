@@ -9,6 +9,7 @@ import { Tip } from './V9Info';
 import { rv7Tx } from './rv7Strings';
 import { payoutSplit } from './revamp7';
 import * as A from './soiApi';
+import { cashMinDefault } from './d2Switch';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 
@@ -18,7 +19,7 @@ export function V7Saved(props: { lang: string; onCashed: () => void; toast?: (m:
   useEffect(() => { void A.savedBalance().then(setB); }, []);
   if (!b) return null;
   // round 13 (founder + m319): no Cash out button. The balance is paid automatically at the Sunday close, in ฿50 steps once it is ฿100+.
-  const min = b.cashout_min_thb || 100;
+  const min = b.cashout_min_thb || cashMinDefault();   // 13 Dec: ฿300 under daily rules v2
   const step = b.step_thb || 50;
   const pct = Math.min(100, Math.round((Math.max(0, b.balance_thb) * 100) / min));
   const next = payoutSplit(b.balance_thb, min, step);

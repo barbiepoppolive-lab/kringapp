@@ -12,7 +12,9 @@ import { AlertsCard } from './V7Alerts';
 import { V7VisitorHearts } from './V7VisitorHearts';
 import React, { useEffect, useState } from 'react';
 import { useRv7 } from './revamp7';
-import { dailySet, type DailySet } from './soiApi';
+import { dailySet, raceV2, type DailySet } from './soiApi';
+import { d2PrizeLine, useD2 } from './d2Switch';
+import type { RaceV2 } from './daily2';
 import { goalLine, rv7Tx } from './rv7Strings';
 import { usePosters, type GoReel } from './V5Go';
 import { memberPhotos, type MemberPhoto } from './ret10';
@@ -72,6 +74,15 @@ const T = {
     ghost: '고스트 모드 · 아무도 나를 못 봐요', ghostSee: '이번 주 순위 보기',
     rankR: '이번 주 {0}위', ringsN: '{0}링', ring1: '1링' },
 };
+/** 13 Dec (daily rules v2, fix 12): the rank line from today's race, only while daily_rules_v2 = 1 */
+const D2ME: Record<string, { board: string; boardNo: string; rankR: string }> = {
+  en: { board: 'You’re #{0} today', boardNo: 'Earn Rings to join today’s race', rankR: '#{0} today' },
+  th: { board: 'วันนี้คุณอันดับ {0}', boardNo: 'เก็บริงเพื่อเข้าแข่งวันนี้', rankR: 'อันดับ {0} วันนี้' },
+  zh: { board: '今天第 {0} 名', boardNo: '赚 Ring 加入今日比赛', rankR: '今天第 {0} 名' },
+  hi: { board: 'आज आप #{0} हैं', boardNo: 'Rings कमाएँ और आज की रेस में आएँ', rankR: 'आज #{0}' },
+  ja: { board: '今日{0}位', boardNo: 'Ringを集めて今日のレースへ', rankR: '今日{0}位' },
+  ko: { board: '오늘 {0}위', boardNo: '링을 모아 오늘의 레이스에 참가하세요', rankR: '오늘 {0}위' },
+};
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), s);
 const Ic = {
   gear: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="3" /><path d="M12 2.8v2.4M12 18.8v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7" strokeLinecap="round" /></svg>,
@@ -125,7 +136,12 @@ export function meBoardAction(onBoard: boolean, ghost: boolean): 'ranking' | 'po
 }
 
 export function MeV2(p: MeV2Props) {
-  const t = (T as Record<string, typeof T.en>)[p.lang] || T.en;
+  const d2 = useD2();
+  const [race, setRace] = useState<RaceV2 | null>(null);
+  useEffect(() => { if (!d2) return; let dead = false; void raceV2().then((r) => { if (!dead && r && r.v === 2) setRace(r); }).catch(() => undefined); return () => { dead = true; }; }, [d2]);
+  const t0 = (T as Record<string, typeof T.en>)[p.lang] || T.en;
+  const t = d2 ? { ...t0, ...(D2ME[p.lang] || D2ME.en), prize: d2PrizeLine(p.lang) } : t0;
+  const dPos = race?.me && race.me.rings > 0 ? (race.me.seat ?? race.me.rank) : null;
   // 5 Dec (iPhone QA #4): unknown numbers show as grey shapes (no "0", no "Post your first Reel") until they arrive
   const reels: number | null = p.reelCount ?? (p.pReady === false ? null : p.p.reels.length);
   const ringsKnown = !!(p.week || p.kx);
@@ -174,8 +190,9 @@ export function MeV2(p: MeV2Props) {
     // 10 Dec tidy v2 (founder: "Why so much big things"): compact and light. One slim rank line (no box) with the small Rings logo and
     // My prizes, a small pink prize line under it, the alerts bell in the top bar, the actions and a slim Post a Reel on one row, and the
     // numbers as one short line. Same doors and ids as before (#meBoard, #meRings, #meOrb, #mePrizes, #meAlerts, #mePostBig).
-    const rankHead = !p.week && !p.ghost ? null : p.ghost && !me ? t.ghost : me ? fmt(t.rankR, me.all_rank || me.rank) : t.boardNo;
-    const rankGoal = me ? (() => {
+    const rankHead = d2 ? (p.ghost ? t.ghost : race ? (dPos ? fmt(t.rankR, dPos) : t.boardNo) : null)
+      : !p.week && !p.ghost ? null : p.ghost && !me ? t.ghost : me ? fmt(t.rankR, me.all_rank || me.rank) : t.boardNo;
+    const rankGoal = me && !d2 ? (() => {
       const rk = me.all_rank || me.rank; const up = (p.week?.rows || []).find((r) => r.rank === rk - 1);
       return goalLine(p.lang, me.rings, p.week?.floor || 50, up ? { rings: up.rings, rank: up.rank } : null);
     })() : '';
@@ -289,8 +306,8 @@ export function MeV2(p: MeV2Props) {
             ) : p.ghost && !me ? (
               <><b><span aria-hidden="true">👻 </span>{t.ghost}</b><span className="m3-prize">{t.ghostSee} ›</span></>
             ) : (
-              <><b>{me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo}</b>
-              <span className="m3-prize">{t.prize}{me && gap ? <small> · {fmt(t.toPrize, gap)}</small> : null}</span></>
+              <><b>{d2 ? (dPos ? fmt(t.board, dPos) : t.boardNo) : me ? fmt(t.board, me.all_rank || me.rank) : t.boardNo}</b>
+              <span className="m3-prize">{t.prize}{me && gap && !d2 ? <small> · {fmt(t.toPrize, gap)}</small> : null}</span></>
             )}
           </button>
           {p.ringsSlot || p.onPrizes ? (

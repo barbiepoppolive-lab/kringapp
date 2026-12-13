@@ -1,3 +1,4 @@
+import { d2Map } from './d2Switch';
 /** m296 traveller check copy, one language at a time (en, th, zh, hi, ja, ko). Thai: natural, polite where Kring speaks. */
 export type TcKey = keyof typeof EN;
 const EN = {
@@ -117,5 +118,5 @@ const KO: Dict = {
   slow: '잠시 후 다시 시도해 주세요.', upload: '업로드가 끝나지 않았어요. 다시 보내기를 눌러 주세요.', close: '닫기', row: '방콕 여행 중? 여행자 태그 받기 · ×2', rowPend: 'TDAC 확인 중 · 24시간 이내', rowOk: '✓ 인증된 여행자', rowNo: '미승인 · 눌러서 이유 보기',
 };
 export const TC: Record<string, Dict> = { en: EN, th: TH, zh: ZH, hi: HI, ja: JA, ko: KO };
-export const tcTx = (lang: string): Dict => TC[lang] || EN;
+export const tcTx = (lang: string): Dict => d2Map(TC[lang] || EN);
 export const tcF = (s: string, a: string, b = '') => s.replace('{0}', a).replace('{1}', b);

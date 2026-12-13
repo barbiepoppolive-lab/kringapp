@@ -312,6 +312,7 @@ import './balanced9.css';   // 9 Dec balanced preview: Saturday's brighter look 
 import './lbfix9.css';
 import './calm9.css';   // 9 Dec calm: removes coloured glows (last so it wins)
 import './polish9.css';   // 9 Dec polish: slimmer Me alerts, small orb halo, small Answer buttons
+import { d2HowNext, useD2 } from './d2Switch';
 /** 9 Dec Ask BKK page layout flag: 0 = today's page, 1 = slim This or That strip on top, 2 = Ask first + compact card after the first question,
  *  3 = "Ask | This or That" sub-tabs, 4 = floating vote chip + sheet. Build-time VITE_ASK_LAYOUT, or ?askv=N in the address bar for review. */
 const ASK_LAYOUT: 0 | 1 | 2 | 3 | 4 = (() => {
@@ -1647,6 +1648,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // revamp 7 Dec: the kr8_rings_config 'revamp_7dec' switch (Soi tab, new board, Daily set, skin); a visitor coming back from the Soi sign-in
   // lands on Soi again (kr8_soi_return), never on "Make your card"
   const rv7 = useRv7();
+  useD2();   // 13 Dec: daily rules v2 switch (kr8_rings_rules.daily_rules_v2) — every weekly prize line switches to the daily race wording
   const [soiOpen, setSoiOpen] = useState<{ s: 'luck' | 'thread' | 'qs' | null; n: number }>({ s: null, n: 0 });
   useEffect(() => { if (!rv7 && feedMode === 'soi') setFeedMode('reels'); }, [rv7, feedMode]);
   useEffect(() => {
@@ -1713,7 +1715,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; if (d && typeof d.thb === 'number') winShareRef9.current(d); }; window.addEventListener('kr8:sharewin', f); return () => window.removeEventListener('kr8:sharewin', f); }, []);
   // revamp 7 Dec: the old How it works / How to win sheets (old Ring numbers) open the new board's How to win section instead
   const rv7HowRef = useRef<() => void>(() => undefined);
-  rv7HowRef.current = () => { railSet('board', v5Card ? v5Uid || null : null, 'how'); setSheet('ranking'); };
+  rv7HowRef.current = () => { railSet('board', v5Card ? v5Uid || null : null, 'how'); d2HowNext(); setSheet('ranking'); };   // 13 Dec: under daily rules v2 the new How to win sheet opens
   useEffect(() => { const f = () => rv7HowRef.current(); window.addEventListener(RV7_HOW, f); return () => window.removeEventListener(RV7_HOW, f); }, []);
   useEffect(() => {
     try { if (rv7 && localStorage.getItem('kr8_soi_return')) { localStorage.removeItem('kr8_soi_return'); setFeedMode('soi'); setSoiOpen((o) => ({ s: 'qs', n: o.n + 1 })); } } catch { /* private */ }

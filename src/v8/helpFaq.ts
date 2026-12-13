@@ -6,6 +6,7 @@
  */
 import { RISING_NAME } from './risingName';
 import { RINGS, fmtBaht, ringsRules, sumBaht, weeklyLadder, type RingsRules } from './rewardsConfig';
+import { cashMinDefault } from './d2Switch';
 
 export type HelpCat = 'start' | 'rings' | 'codes' | 'safe' | 'acct';
 export interface HelpFaq {
@@ -248,7 +249,7 @@ export function faqAnswer(f: HelpFaq, thai: boolean, server?: Record<string, num
     vote: '1', watch: '1', ask: '3', reveal: '3', hello: c('rv_hello_reply', 2),
     view: c('rv5_pts_view', 1), vheart: c('rv5_pts_vheart', 2), friend: c('rv5_pts_friend', 25), minf: c('rv_week_min_friends', 4), fr: c('rv5_pts_friend', 25), adays: c('rv_friend_active_days', 1), backday: c('rv_answer_back_day_max', 20),
     d1: fmtBaht(Number(c('rv_race_thb1', 60))), d2: fmtBaht(Number(c('rv_race_thb2', 30))), d3: fmtBaht(Number(c('rv_race_thb3', 20))),
-    cashmin: fmtBaht(Number(c('rv_cashout_min', 100))), step: fmtBaht(Number(c('rv_cashout_step', 50))),
+    cashmin: fmtBaht(Number(c('rv_cashout_min', cashMinDefault()))), step: fmtBaht(Number(c('rv_cashout_step', 50))),
     seats: String(paid.length || ladder.length), first: fmtBaht(paid[0] ?? ladder[0] ?? 0), last: fmtBaht(paid[paid.length - 1] ?? 0),
   });
   const g = rv7Faq(f);

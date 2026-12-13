@@ -10,6 +10,7 @@
 import { useState } from 'react';
 import './onbV2.css';
 import { FunLine, funTx, RulesPolicyText } from './onbFun';
+import { d2Map } from './d2Switch';
 
 const EN = {
   sentH: 'Hello sent to {0} 👋',
@@ -101,7 +102,7 @@ const KO: D = {
   hiTick: '내 셀카로 실제 사람임을 확인하는 데 동의해요',
 };
 const ALL: Record<string, D> = { en: EN, th: TH, zh: ZH, hi: HI, ja: JA, ko: KO };
-export const onbV2 = (lang: string): D => ALL[lang] || EN;
+export const onbV2 = (lang: string): D => d2Map(ALL[lang] || EN);
 export const ONB_V2 = ALL;
 export const f1 = (s: string, a: string) => s.replace('{0}', a);
 

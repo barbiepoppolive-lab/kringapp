@@ -18,6 +18,7 @@ import { LeaderOrb } from './V5Ret10';
 import { NeonCard } from './V5KxCard';
 import { TotTeaser, type TotPublic } from './tot2';
 import { v5BoardPeek, type BoardPeek, type BoardPeekRow } from './v5Live';
+import { d2CloseAt, d2On, useD2 } from './d2Switch';
 
 type Tx = (en: string) => string;
 type K = 'a' | 'b';
@@ -37,7 +38,13 @@ const T = {
     tot: 'เล่น อันนี้หรืออันนั้น ของวันนี้', board: 'ท็อป 3 สัปดาห์นี้', rings: (n: number) => `${n} ริง`, member: 'สมาชิกกริ๊ง', you: 'ที่ของคุณล่ะ?', youS: 'ลงรีล เก็บริง ไต่อันดับ',
     youBtn: 'สมัครฟรี', top8: 'ท็อป 8 ได้รางวัลทุกสัปดาห์', close: 'ปิด' },
 };
-export const vmTx = (lang: string) => (lang === 'th' ? T.th : T.en);
+/** 13 Dec (daily rules v2, fix 12): the daily race wording, only while kr8_rings_config.daily_rules_v2 = 1 */
+const D2 = {
+  en: { race: 'Today’s prize race is on', prize: 'Win up to ฿150 every day', amt: '฿150', orbLabel: 'Today’s prize race', cardSub: 'Win up to ฿150 every day', top8: '12 prizes every day · up to ฿150' },
+  th: { race: 'แข่งชิงรางวัลวันนี้เริ่มแล้ว', prize: 'รับสูงสุด ฿150 ทุกวัน', amt: '฿150', orbLabel: 'แข่งชิงรางวัลวันนี้', cardSub: 'รับสูงสุด ฿150 ทุกวัน', top8: '12 รางวัลทุกวัน สูงสุด ฿150' },
+};
+export const vmTx = (lang: string) => { const b = lang === 'th' ? T.th : T.en; return d2On() ? { ...b, ...(lang === 'th' ? D2.th : D2.en) } : b; };
+
 
 /** the weekly board closes Monday 00:00 Bangkok = Sunday 17:00 UTC (kr8_week_start) */
 export function weekEndAt(now: number): number {
@@ -97,7 +104,7 @@ function Seat(p: { lang: string; row: BoardPeekRow | null; rank: number }) {
 /** Read-only board peek: top 3 podium (2 · 1 · 3), the countdown, a blurred "Your spot?" row with the one sign-up button. */
 export function BoardPeekSheet(p: { lang: string; d: BoardPeek | null; loading: boolean; now: number; onJoin: () => void; onClose: () => void }) {
   const t = vmTx(p.lang);
-  const end = p.d?.ends_at ? Date.parse(p.d.ends_at) || weekEndAt(p.now) : weekEndAt(p.now);
+  const end = d2On() ? d2CloseAt(p.now) : p.d?.ends_at ? Date.parse(p.d.ends_at) || weekEndAt(p.now) : weekEndAt(p.now);
   const [d, h, m] = leftParts(end, p.now);
   const at = (r: number) => p.d?.top.find((x) => x.rank === r) || null;
   useEffect(() => {
@@ -140,6 +147,7 @@ export interface VisitorMeProps {
 }
 
 export function VisitorMe(p: VisitorMeProps) {
+  const d2 = useD2();
   const t = vmTx(p.lang);
   const now = useNow();
   const [name, setName] = useState(readName);
@@ -153,7 +161,7 @@ export function VisitorMe(p: VisitorMeProps) {
     void v5BoardPeek().then((d) => { setPeek(d); setPeekLoading(false); }).catch(() => setPeekLoading(false));
   };
   useEffect(() => { load(); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const end = peek?.ends_at ? Date.parse(peek.ends_at) || weekEndAt(now) : weekEndAt(now);
+  const end = d2 ? d2CloseAt(now) : peek?.ends_at ? Date.parse(peek.ends_at) || weekEndAt(now) : weekEndAt(now);
   const [d, h, m] = leftParts(end, now);
   const first = name.trim().split(/\s+/)[0] || '';
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
