@@ -9,9 +9,8 @@ type Row = [string, string, string | null];
 describe('tour v4.2 vs v3.1: nothing is missing', () => {
   const v31 = V31 as unknown as Record<'en' | 'th', Record<TourFlowId, Record<string, Row[]>>>;
   it('every v3.1 step is in its flow, in v3.1 order (the face-verified wall is the only new step, just before Join)', () => {
-    expect(BEATS.thai.map((b) => b.id)).toEqual(['hello', 'post', 'faces', 'vote', 'twins', 'rewards', 'join']);   // 9 Dec story order: post, real faces, friends who pick like you, Rings + prizes as a bonus, Join
-    expect(BEATS.traveller.map((b) => b.id)).toEqual(['hello', 'treasure', 'people', 'ask', 'faces', 'join']);
-    for (const f of ['thai', 'traveller'] as const) expect(BEATS[f].map((b) => b.id).sort()).toEqual(Object.keys(v31.en[f]).sort());
+    // 13 Dec tour v5 (founder): 4 steps, no tab tours: faces > race > This or That (+ twins) > Join, the same for both flows
+    for (const f of ['thai', 'traveller'] as const) expect(BEATS[f].map((b) => b.id)).toEqual(['faces', 'post', 'vote', 'twins', 'join']);
   });
   it('every v3.1 line, English and Thai, is there word for word, from the same bird, with its meme on the same punchline', () => {
     let n = 0;

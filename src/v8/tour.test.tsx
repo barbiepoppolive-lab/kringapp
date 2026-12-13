@@ -9,6 +9,7 @@ import {
   detectFlow, tourSegment, tourScript, BEATS, TOUR_EVENTS, TOUR_STEPS, INVITE_AB_OFF,
 } from './tourLogic';
 import { TourLayer, TourVoted, TourStage, tourTx, useTourFlow, placeFor, BEAT_UI } from './Tour';
+import { INVITE_BEATS } from "./tourLogic";
 import type { BeatId } from './tourLogic';
 import { tourLines, tourUtts, plain, wordsOf, stepOf, WINNERS, K_POSES, M_POSES } from './tourScript';
 import { layoutFor, fanLayout, ART, SC } from './TourStage';
@@ -59,8 +60,8 @@ describe('tour: A/B split', () => {
   });
   it('13 Dec: slide 2 tells an invited visitor why they were invited, then the daily board, then the Instagram punch', () => {
     const en = tourLines('en', 'thai', 'post', { name: 'Fah' }).map((u) => u.t), th = tourLines('th', 'thai', 'post', { name: 'ฟ้า' }).map((u) => u.t);
-    expect(en[0]).toBe('Fah invited you because Fah loves you!');
-    expect(en[1]).toContain('worth ฿150 to Fah'); expect(en[2]).toContain('Up to ฿1,050 a week');
+    expect(en[0]).toBe('Fah invited you because they love you!');   // 13 Dec (1b4e7ac): the inviter's name once per screen
+    expect(en[1]).toContain('worth ฿150 to them'); expect(en[2]).toContain('Win up to ฿1,200 a week');
     expect(th[0]).toContain('ฟ้า ชวนคุณมา'); for (const l of th) expect(l.replace(/IG|TikTok|Omi/g, '')).not.toMatch(/[A-Za-z]{4,}/);   // app names stay in Latin
     expect(tourLines('en', 'thai', 'post')[0].t).toBe('Welcome! Bangkok has been waiting for you!');
   });
@@ -130,16 +131,15 @@ describe('tour: segments and scripts', () => {
     expect(tourScript('invite', 'traveller')).toBe('thai'); expect(tourScript('traveller', 'traveller')).toBe('traveller'); expect(tourScript('thai', 'thai')).toBe('thai');
   });
   it('beats: every v3.1 step is back, in order; the face-verified wall sits just before Join; 6 funnel steps per flow', () => {
-    expect(BEATS.thai.map((b) => b.id)).toEqual(['hello', 'post', 'faces', 'vote', 'twins', 'rewards', 'join']);
-    expect(BEATS.traveller.map((b) => b.id)).toEqual(['hello', 'treasure', 'people', 'ask', 'faces', 'join']);
-    expect(TOUR_STEPS).toBe(6);
-    expect(BEATS.thai.map((b) => b.step)).toEqual([1, 2, 3, 4, 4, 5, 6]);   // the vote and its twins are one funnel step
-    expect(BEATS.traveller.map((b) => b.step)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(BEATS.thai.find((b) => b.id === 'vote')!.go).toBe('ask'); expect(BEATS.thai.find((b) => b.id === 'post')!.go).toBe('soi_thread');
-    expect(BEATS.traveller.find((b) => b.id === 'ask')!.go).toBe('ask'); expect(BEATS.traveller.find((b) => b.id === 'join')!.go).toBe('join');
-    // 9 Dec (tour5): every feature beat opens its real tab under the birds; the wall rises over the People tab
-    for (const k of ['thai', 'traveller'] as const) expect(BEATS[k].find((b) => b.id === 'faces')!.go).toBe('people');
-    expect(BEATS.thai.find((b) => b.id === 'rewards')!.go).toBe('me'); expect(BEATS.traveller.find((b) => b.id === 'treasure')!.go).toBe('deals'); expect(BEATS.traveller.find((b) => b.id === 'people')!.go).toBe('people');
+    // 13 Dec tour v5 (founder): 4 steps. Cold: faces > race > This or That (+ twins) > Join. Invited: the inviter's race card first, then faces.
+    for (const k of ['thai', 'traveller'] as const) {
+      expect(BEATS[k].map((b) => b.id)).toEqual(['faces', 'post', 'vote', 'twins', 'join']);
+      expect(BEATS[k].map((b) => b.step)).toEqual([1, 2, 3, 3, 4]);   // the vote and its twins are one funnel step
+      expect(BEATS[k].map((b) => b.go)).toEqual(['people', null, 'ask', null, 'join']);
+    }
+    expect(INVITE_BEATS.map((b) => b.id)).toEqual(['post', 'faces', 'vote', 'twins', 'join']);
+    expect(INVITE_BEATS.map((b) => b.step)).toEqual([1, 2, 3, 3, 4]);
+    expect(TOUR_STEPS).toBe(4);
     for (const k of ['thai', 'traveller'] as const) for (const b of BEATS[k]) {
       const ui = BEAT_UI[b.id]!; expect(ui, b.id).toBeTruthy(); expect(ui.board || ui.cards || ui.t.length > 0).toBe(true);
       expect(ui.tap).toBe(b.id === 'join' ? 'hole' : b.id === 'vote' ? 'vote' : 'next');
@@ -188,8 +188,8 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: …and eat 7-Eleven toasties alone. Let’s fix that.']);
     expect(E('thai', 'vote')).toEqual(['K: Rooftop bar or night market? Choose wisely. People are watching.']);
     expect(E('thai', 'twins')).toEqual(['M: Congrats, you have a twin. Relax, it’s not me.']);
-    expect(E('thai', 'post')).toEqual(['K: Welcome! Bangkok has been waiting for you!', 'M: Bangkok has 11 million people. It wasn’t waiting.', 'K: Your turn: one post or heart and you’re racing. Up to ฿1,050 a week. Mango’s on zero.']);
-    expect(E('thai', 'rewards', { tot: '฿3,000' })).toEqual(['K: Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.', 'M: I’ve earned zero. “Screaming at 6am” isn’t a task.']);
+    expect(E('thai', 'post')).toEqual(['K: Welcome! Bangkok has been waiting for you!', 'M: Bangkok has 11 million people. It wasn’t waiting.', 'K: Your turn: one post or heart and you’re racing. Win up to ฿1,200 a week. Mango’s on zero.']);
+    expect(E('thai', 'rewards', { tot: '฿3,000' })).toEqual(['K: Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.']);   // 13 Dec (d2f8f0f): Mango's filler line cut; the rewards beat is no longer in the v5 tour
     expect(E('thai', 'faces')).toEqual(['M: Every face here is real. I wore a fake mustache.', 'K: The app said: “That’s a mango.”']);
     expect(E('thai', 'join')).toEqual(['M: Joining takes 10 seconds.', 'K: Mango took 40. No thumbs. Don’t be Mango.']);
     expect(E('traveller', 'hello')).toEqual(E('thai', 'hello'));
@@ -228,8 +228,8 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     }
     const memes: string[] = [];
     for (const sc of ['thai', 'traveller'] as const) for (const b of BEATS[sc]) for (const x of stepOf(sc, b.id)!) if (x.meme) memes.push(`${sc}:${b.id}:${x.meme}`);
-    expect(memes).toEqual(['thai:hello:meme_01_toastie', 'thai:post:meme_10_love', 'thai:post:meme_13_city', 'thai:faces:meme_03_mustache', 'thai:vote:meme_04_vote', 'thai:rewards:meme_08_balcony', 'thai:join:meme_09_join',
-      'traveller:hello:meme_01_toastie', 'traveller:treasure:meme_07_coconut', 'traveller:people:meme_05_translate', 'traveller:ask:meme_06_mango', 'traveller:faces:meme_03_mustache', 'traveller:join:meme_09_join']);
+    const v5 = ['faces:meme_03_mustache', 'post:meme_10_love', 'post:meme_13_city', 'vote:meme_04_vote', 'join:meme_09_join'];   // 13 Dec tour v5 order
+    expect(memes).toEqual([...v5.map((m) => `thai:${m}`), ...v5.map((m) => `traveller:${m}`)]);
   });
   it('every line: one language at a time, never ลุ้น, never the words date/match/dating', () => {
     for (const lang of ['en', 'th']) for (const sc of ['thai', 'traveller'] as const) for (const i of ids) {
