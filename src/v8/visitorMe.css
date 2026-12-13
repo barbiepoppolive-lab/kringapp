@@ -112,3 +112,11 @@
 /* the install chip keeps its look; its tap area grows to 44px tall */
 .v8-app-root .vm #installChipGuest { position: relative; }
 .v8-app-root .vm #installChipGuest::after { content: ''; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+/* 13 Dec QA: on shorter phones the signed-out "Join free · get my card" button was under the tab bar; keep it in view */
+@media (max-height: 760px) {
+  .v8-app-root .vm-card .kx-n2 { width: 124px; height: 154px; }
+  .v8-app-root .vm-card .kx-lv { display: none; }
+  .v8-app-root .vm-card .kx-n2-ph { font-size: 3rem; padding-bottom: 48px; }
+  .v8-app-root .vm-card .kx-sub { font-size: .6875rem; }
+  .v8-app-root .vm-cta { margin-top: 10px; }
+}
