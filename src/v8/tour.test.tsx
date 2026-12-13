@@ -57,11 +57,12 @@ describe('tour: A/B split', () => {
     localStorage.setItem('kr8_tour_v', 'b'); expect(tourVariant(true, () => 0.99)).toBe('a');
     history.replaceState(null, '', '/?tourv=b'); expect(tourVariant(true)).toBe('b'); history.replaceState(null, '', '/');
   });
-  it('13 Dec: the second slide pitches the daily tasks; an invited visitor hears it with the inviter and the 3-day +10 Rings', () => {
-    const en = tourLines('en', 'thai', 'post', { name: 'Fah' })[0].t, th = tourLines('th', 'thai', 'post', { name: 'ฟ้า' })[0].t;
-    expect(en).toBe('With Fah: post, flip, vote, 3 hearts daily. 3 days together = +10 Rings each.');
-    expect(th).toContain('ทำกับ ฟ้า ทุกวัน'); expect(th).not.toMatch(/[A-Za-z]{3,}/);
-    expect(tourLines('en', 'thai', 'post')[0].t).toContain('post here, flip a card, vote, 3 hearts');
+  it('13 Dec: slide 2 tells an invited visitor why they were invited, then the daily board, then the Instagram punch', () => {
+    const en = tourLines('en', 'thai', 'post', { name: 'Fah' }).map((u) => u.t), th = tourLines('th', 'thai', 'post', { name: 'ฟ้า' }).map((u) => u.t);
+    expect(en[0]).toBe('Why did Fah invite you? Friends help Fah win. You’re the plan.');
+    expect(en[1]).toContain('#1 takes ฿150'); expect(en[2]).toContain('Instagram');
+    expect(th[0]).toContain('ทำไม ฟ้า ชวนคุณมา'); for (const l of th) expect(l).not.toMatch(/[A-Za-z]{4,}/);
+    expect(tourLines('en', 'thai', 'post')[0].t).toBe('Every day you scroll and heart for free. Zero baht.');
   });
   it('variant B gets no tour; A gets it', () => {
     expect(tourPlan({ ...base, variant: 'b', ref: 'k1', inviterOk: true })).toBeNull();
@@ -143,7 +144,7 @@ describe('tour: segments and scripts', () => {
       const ui = BEAT_UI[b.id]!; expect(ui, b.id).toBeTruthy(); expect(ui.board || ui.cards || ui.t.length > 0).toBe(true);
       expect(ui.tap).toBe(b.id === 'join' ? 'hole' : b.id === 'vote' ? 'vote' : 'next');
     }
-    expect(BEAT_UI.twins!.t[0].s).toBe('#tourResult'); expect(BEAT_UI.post!.t[0].s).toBe('#soiPin'); expect(BEAT_UI.people!.t[0].s).toBe('#pplGrid .pcard');
+    expect(BEAT_UI.twins!.t[0].s).toBe('#tourResult'); expect(BEAT_UI.post!.board).toBe(true);   // 13 Dec: slide 2 = the daily board expect(BEAT_UI.people!.t[0].s).toBe('#pplGrid .pcard');
     expect(BEAT_UI.treasure!.t[0].s).toBe('.tvx7-hero'); expect(BEAT_UI.vote!.t[0].s).toBe('#totTease'); expect(BEAT_UI.rewards!.board).toBe(true);
   });
   it('where the pair stands: under a lit element in the top half, above one in the bottom half, mid-screen with nothing lit', () => {
@@ -187,7 +188,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: …and eat 7-Eleven toasties alone. Let’s fix that.']);
     expect(E('thai', 'vote')).toEqual(['K: Rooftop bar or night market? Choose wisely. People are watching.']);
     expect(E('thai', 'twins')).toEqual(['M: Congrats, you have a twin. Relax, it’s not me.']);
-    expect(E('thai', 'post')).toEqual(['K: Every day: post here, flip a card, vote, 3 hearts. Each one = Rings.', 'M: I did all four. Kaew still has more Rings.']);
+    expect(E('thai', 'post')).toEqual(['M: Every day you scroll and heart for free. Zero baht.', 'K: Here, today’s top 12 win. #1 takes ฿150. Every day!', 'M: Same posts and hearts as Instagram. Here, thumbs get paid.']);
     expect(E('thai', 'rewards', { tot: '฿3,000' })).toEqual(['K: Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.', 'M: I’ve earned zero. “Screaming at 6am” isn’t a task.']);
     expect(E('thai', 'faces')).toEqual(['M: Every face here is real. I wore a fake mustache.', 'K: The app said: “That’s a mango.”']);
     expect(E('thai', 'join')).toEqual(['M: Joining takes 10 seconds.', 'K: Mango took 40. No thumbs. Don’t be Mango.']);
@@ -201,7 +202,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(T('thai', 'hello')).toEqual(['คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…', '…แต่กินโทสต์เซเว่นคนเดียวค่ะ มาแก้กันนะคะ']);
     expect(T('thai', 'vote')).toEqual(['รูฟท็อปบาร์ หรือตลาดนัดกลางคืน เลือกดี ๆ นะคะ มีคนดูอยู่']);
     expect(T('thai', 'twins')).toEqual(['ยินดีด้วย คุณมีแฝดแล้วครับ ใจเย็น ไม่ใช่ผมนะ']);
-    expect(T('thai', 'post')[0]).toBe('ทุกวัน: โพสต์ตรงนี้ เปิดการ์ด โหวต กดหัวใจ 3 ทุกอย่าง ได้ริงส์ค่ะ');   // 13 Dec: the second slide pitches the daily tasks
+    expect(T('thai', 'post')[0]).toBe('ทุกวันคุณเลื่อนฟีด กดหัวใจฟรี ๆ ได้ศูนย์บาทครับ');   // 13 Dec: slide 2 = why you are here + the daily board + Instagram pitch
     expect(T('thai', 'join')).toEqual(['สมัครแค่ 10 วินาทีครับ', 'มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง อย่าเป็นมะม่วงนะคะ']);
     expect(T('traveller', 'ask')[1]).toBe('อย่าถามเลยครับ ผมมีญาติอยู่ที่นั่น');
   });
@@ -220,7 +221,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
   });
   it('every step is a banter of one or two beats (alternating birds); every pose is a real pose; the memes sit on the punch', () => {
     for (const sc of ['thai', 'traveller'] as const) for (const b of BEATS[sc]) {
-      const st = stepOf(sc, b.id)!; expect([1, 2]).toContain(st.length);
+      const st = stepOf(sc, b.id)!; expect([1, 2, 3]).toContain(st.length);   // 13 Dec: slide 2 is a three-beat banter
       for (let i = 1; i < st.length; i++) expect(st[i].who).not.toBe(st[i - 1].who);
       for (const x of st) { expect(K_POSES).toContain(x.k); expect(M_POSES).toContain(x.m); }
       for (const x of st) if (x.meme) expect(st[st.length - 1]).toBe(x);
@@ -471,7 +472,7 @@ describe('tour: the flow', () => {
     const onNext = vi.fn(); const r2 = stage('vote', 'en', 'thai', { onNext });
     await waitFor(() => expect(r2.container.querySelector('#tourNext')).toBeTruthy(), { timeout: 5000 });   // gave up waiting for a card that never came
   });
-  it('the twins step lights the voted card\'s result block (who picked the same), tap anywhere = next beat; the post step lights the Soi post bar', async () => {
+  it('the twins step lights the voted card\'s result block (who picked the same), tap anywhere = next beat; the post step is the daily board', async () => {
     const res = lit('#tourResult', 20, 330, 350, 70);
     const onNext = vi.fn(); const r = stage('twins', 'en', 'thai', { onNext });
     await settle(r, '3');
@@ -480,12 +481,11 @@ describe('tour: the flow', () => {
     fireEvent.click(r.container.querySelector('#tourNext')!);
     await waitFor(() => expect(onNext).toHaveBeenCalledTimes(1), { timeout: 2000 });
     res.remove(); r.unmount();
-    const pin = lit('#soiPin', 12, 300, 366, 54);
-    const r2 = stage('post'); await settle(r2, '3');
-    expect(r2.container.querySelector('#tourWords')!.textContent).toContain('post here, flip a card'); expect(r2.container.querySelector('rect.tr-frame')).toBeTruthy();
-    await waitFor(() => expect(r2.container.querySelector('#tourMeme')).toBeTruthy(), { timeout: 3000 });
-    expect(r2.container.querySelector('#tourMeme')!.getAttribute('data-meme')).toBe('meme_02_sunset');
-    pin.remove();
+    const r2 = stage('post'); await settle(r2, '3');   // 13 Dec: slide 2 = the daily board: seats and prizes, the subtle friend line, ฿400 every day
+    expect(r2.container.querySelector('#tourWords')!.textContent).toContain('scroll and heart for free');
+    const bd = r2.container.querySelector('#tourBoard')!; expect(bd.textContent).toContain('Today’s board'); expect(bd.textContent).toContain('1 new friend today');
+    expect(bd.textContent).toContain('฿150'); expect(bd.textContent).toContain('6th to 12th');
+    await waitFor(() => expect(r2.container.querySelector('#tourCount')!.textContent).toContain('every day'), { timeout: 3000 });
   });
   it('the traveller People tab is lit, two beats; the translate meme comes on Kaew\'s punch', async () => {
     const grid = document.createElement('div'); grid.id = 'pplGrid'; document.body.appendChild(grid); const card = document.createElement('div'); card.className = 'pcard'; grid.appendChild(card); card.getBoundingClientRect = () => ({ left: 20, top: 120, right: 180, bottom: 320, width: 160, height: 200, x: 20, y: 120, toJSON: () => ({}) }); const tab = grid;

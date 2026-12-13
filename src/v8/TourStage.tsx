@@ -15,8 +15,8 @@ import { K_POSES, M_POSES, MEME_CAP, WINNERS, WINNERS_WEEK, plain, stepOf, words
 export type { Who } from './tourScript';
 
 const TX = {
-  en: { skip: 'Skip', next: 'Next', step: 'Step', join: 'Join', kaew: 'Kaew', mango: 'Mango', label: 'Kring tour', every: 'every week' },
-  th: { skip: 'ข้าม', next: 'ถัดไป', step: 'ขั้นที่', join: 'สมัคร', kaew: 'แก้ว', mango: 'มะม่วง', label: 'ทัวร์กริ๊ง', every: 'ทุกสัปดาห์' },
+  en: { skip: 'Skip', next: 'Next', step: 'Step', join: 'Join', kaew: 'Kaew', mango: 'Mango', label: 'Kring tour', every: 'every week', day: 'every day', today: 'Today’s board', fr: '👥 = 1 new friend today' },
+  th: { skip: 'ข้าม', next: 'ถัดไป', step: 'ขั้นที่', join: 'สมัคร', kaew: 'แก้ว', mango: 'มะม่วง', label: 'ทัวร์กริ๊ง', every: 'ทุกสัปดาห์' , day: 'ทุกวัน', today: 'บอร์ดวันนี้', fr: '👥 = เพื่อนใหม่ 1 คนวันนี้' },
 };
 /** the second line of a step follows the first by itself after this long (short in the unit tests) */
 const AUTO_MS = (import.meta as unknown as { env?: Record<string, string> }).env?.MODE === 'test' ? 600 : 2700;
@@ -54,6 +54,14 @@ export function useReducedMotion(): boolean {
   return r;
 }
 
+/** 13 Dec (founder): the daily prize seats (฿400 a day: 150 · 80 · 50 · 30 · 20 · 10 x 7); the top 5 need 1 new friend that day */
+export const DAILY_SEATS: { rank: string; en: string; th: string; baht: string; fr: boolean }[] = [
+  { rank: '1', en: '1st place', th: 'ที่ 1', baht: '฿150', fr: true }, { rank: '2', en: '2nd place', th: 'ที่ 2', baht: '฿80', fr: true },
+  { rank: '3', en: '3rd place', th: 'ที่ 3', baht: '฿50', fr: true }, { rank: '4-5', en: '4th · 5th', th: 'ที่ 4 · 5', baht: '฿30 · ฿20', fr: true },
+  { rank: '6-12', en: '6th to 12th', th: 'ที่ 6 ถึง 12', baht: '฿10', fr: false },
+];
+export const DAILY_TOTAL = 400;
+
 /* ───────────────────────────── where each beat points in the real app ───────────────────────────── */
 /** s = what to light (n = how many of the matches, the first ones; alt = what to light instead when s matches nothing on screen) */
 type Tgt = { s: string; up?: string; n?: number; alt?: string[] };
@@ -75,7 +83,8 @@ export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
   /* the face reveal after the visitor's real vote: the voted card's result block (who picked the same) */
   twins: { t: [{ s: '#tourResult' }], tap: 'next', dim: 0.74 },
   /* the Soi thread's post bar ("Show something pink from your day") */
-  post: { t: [{ s: '#soiPin' }], tap: 'next', settle: true, dim: 0.84, page: true },
+  /* 13 Dec: slide 2 is the daily board the stage draws itself (seats and prizes, the subtle top-5 friend line) */
+  post: { t: [], tap: 'next', board: true, page: true },
   rewards: { t: [], tap: 'next', board: true, page: true },
   join: { t: [{ s: '.jp-h' }, { s: '.jp-s' }, { s: '.jp-row' }], tap: 'hole', tapSel: '.jp-row' },
   treasure: { t: [{ s: '.tvx7-hero' }, { s: '.tvx7-li' }], tap: 'next', dim: 0.6, page: true },
@@ -87,7 +96,7 @@ export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
 /** 9 Dec (tour8): ONE short instruction per step, next to the thing to tap (max 8 words, one language). *word* = pink. A step without a lit element points at the big Next button. */
 export const TOUR_HINT: Record<BeatId, { en: string; th: string }> = {
   hello: { en: 'Tap *here* to start', th: 'แตะ *ตรงนี้* เพื่อเริ่ม' },
-  post: { en: 'Your daily tasks start *here*', th: 'ภารกิจรายวัน *เริ่มตรงนี้*' },
+  post: { en: 'Top 12 win every day. Tap *Next*', th: 'ท็อป 12 ชนะทุกวัน แตะ *ถัดไป*' },
   faces: { en: 'Real faces. Tap *Next*', th: 'หน้าจริงทุกคน แตะ *ถัดไป*' },
   vote: { en: 'Tap *your pick*', th: 'แตะ *ตัวเลือกของคุณ*' },
   twins: { en: 'They picked like you. Tap to go on', th: 'เลือกเหมือนคุณ แตะเพื่อไปต่อ' },
@@ -382,7 +391,8 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const hole: Rect | null = board ? rewardsRect : hs.id === id ? hs.r : null;   // a position measured for another beat is never used
   const n = step.id === id ? step.n : 0;
   const bi = sb.id === id ? sb.i : 0;
-  const counted = useCountUp(p.totalN, board && bi >= 0, reduced);
+  const daily = id === 'post';   // 13 Dec: slide 2 = the daily board (seats, not names)
+  const counted = useCountUp(daily ? DAILY_TOTAL : p.totalN, board && bi >= 0, reduced);
   const u = p.utts[Math.min(bi, p.utts.length - 1)];
 
   // new beat: start over
@@ -609,8 +619,14 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       {board && n >= 1 && !reduced ? <Fireworks /> : null}
       {board && n >= 1 ? (
         <div className="tr-board" id="tourBoard" style={{ top: rewardsRect.y + 12, width: Math.min(330, vw - 40), ['--rh' as string]: `${rowH}px` }} lang={p.lang}>
-          <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : WINNERS_WEEK.en}</p>
-          {WINNERS.map((w) => (
+          {daily ? <p className="tr-wk">{t.today} <small style={{ opacity: 0.6, fontWeight: 600 }}>· {t.fr}</small></p> : <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : WINNERS_WEEK.en}</p>}
+          {daily ? DAILY_SEATS.map((w) => (
+            <div className="tr-wr" key={w.rank} data-rank={w.rank}>
+              <b className="tr-wn" style={w.rank.length > 1 ? { fontSize: 10.5, whiteSpace: 'nowrap', letterSpacing: -0.3 } : undefined}>{w.rank.replace('-', '–')}</b>
+              <span className="tr-wm">{p.lang === 'th' ? w.th : w.en}{w.fr ? <small style={{ marginLeft: 6, opacity: 0.75 }}>👥</small> : null}</span>
+              <b className="tr-wb">{w.baht}</b>
+            </div>
+          )) : WINNERS.map((w) => (
             <div className="tr-wr" key={w.rank} data-rank={w.rank}>
               <b className="tr-wn">{w.rank}</b>
               {w.photo ? <img src={asset(w.photo)} alt="" draggable={false} /> : <i className="tr-wi" aria-hidden="true">{(p.lang === 'th' ? w.th : w.en).slice(0, 1).toUpperCase()}</i>}
@@ -620,7 +636,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
           ))}
         </div>
       ) : null}
-      {board && n >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * rowH + 6 }}>{fmt(counted)} <span>{t.every}</span></p> : null}
+      {board && n >= 1 ? <p className="tr-count" id="tourCount" aria-label={p.totalTx} style={{ top: rewardsRect.y + 12 + 22 + WINNERS.length * rowH + 6 }}>{fmt(counted)} <span>{daily ? t.day : t.every}</span></p> : null}
       {ready && ui?.page && !board ? <i className="tr-wfade" aria-hidden="true" style={{ top: Math.max(0, lay.wordsTop - 40), height: Math.min(vh, lay.wire + T_DN + 24) - Math.max(0, lay.wordsTop - 40) }} /> : null}
       {ready || perched ? (
         <svg className={`tr-wire${perched ? ' tr-wire2' : ''}`} key={`${lay.wire}.${lay.xk}`} width={vw} height={vh} viewBox={`0 0 ${vw} ${vh}`} aria-hidden="true">
