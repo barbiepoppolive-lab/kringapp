@@ -61,7 +61,7 @@ describe('tour: A/B split', () => {
     const en = tourLines('en', 'thai', 'post', { name: 'Fah' }).map((u) => u.t), th = tourLines('th', 'thai', 'post', { name: 'ฟ้า' }).map((u) => u.t);
     expect(en[0]).toBe('Fah invited you because Fah loves you!');
     expect(en[1]).toContain('worth ฿150 to Fah'); expect(en[2]).toContain('up to ฿1,050 a week');
-    expect(th[0]).toContain('ฟ้า ชวนคุณมา'); for (const l of th) expect(l).not.toMatch(/[A-Za-z]{4,}/);
+    expect(th[0]).toContain('ฟ้า ชวนคุณมา'); for (const l of th) expect(l.replace(/IG|TikTok|Omi/g, '')).not.toMatch(/[A-Za-z]{4,}/);   // app names stay in Latin
     expect(tourLines('en', 'thai', 'post')[0].t).toBe('Welcome! Bangkok has been waiting for you!');
   });
   it('variant B gets no tour; A gets it', () => {
@@ -188,7 +188,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: …and eat 7-Eleven toasties alone. Let’s fix that.']);
     expect(E('thai', 'vote')).toEqual(['K: Rooftop bar or night market? Choose wisely. People are watching.']);
     expect(E('thai', 'twins')).toEqual(['M: Congrats, you have a twin. Relax, it’s not me.']);
-    expect(E('thai', 'post')).toEqual(['K: Welcome! Bangkok has been waiting for you!', 'M: Bangkok has 11 million people. It wasn’t waiting.', 'K: And you? Post and heart like on 📸 🎵 💬. Here, the top 12 get paid: up to ฿1,050 a week.']);
+    expect(E('thai', 'post')).toEqual(['K: Welcome! Bangkok has been waiting for you!', 'M: Bangkok has 11 million people. It wasn’t waiting.', 'K: And you? Post and heart like on IG, TikTok, Omi. Here, the top 12 get paid: up to ฿1,050 a week.']);
     expect(E('thai', 'rewards', { tot: '฿3,000' })).toEqual(['K: Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.', 'M: I’ve earned zero. “Screaming at 6am” isn’t a task.']);
     expect(E('thai', 'faces')).toEqual(['M: Every face here is real. I wore a fake mustache.', 'K: The app said: “That’s a mango.”']);
     expect(E('thai', 'join')).toEqual(['M: Joining takes 10 seconds.', 'K: Mango took 40. No thumbs. Don’t be Mango.']);
