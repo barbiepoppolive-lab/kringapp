@@ -29,16 +29,18 @@ export const TOUR_STEPS = 4;   // v4.2 (big still birds, banter beats): every v3
 
 /** the beats of each flow (v4.2 = every v3.1 step in its v3.1 order, the new face-verified People wall just before Join). Thai and invited visitors: hello on the Feed, This or that (a real vote), the twins who picked the same, the Soi post bar, the weekly prize board, the face-verified wall, Join. Travellers: hello, Treasure tab, People tab, Ask BKK, the face-verified wall, Join. */
 export const BEATS: Record<TourFlowId, Beat[]> = {
-  /* 13 Dec (founder): 4 steps, no tab tours: real faces -> prizes -> This or That (+ twins) -> Join. Both flows the same. */
+  /* 13 Dec (founder): 4 steps, no tab tours: [invite hello: "<name> sent you"] -> real faces -> prizes -> This or That (+ twins) -> Join. The hello only shows to invited visitors (beatsFor). */
   thai: [
-    { id: 'faces', step: 1, go: 'people' }, { id: 'rewards', step: 2, go: 'me' },
+    { id: 'hello', step: 1, go: null }, { id: 'faces', step: 1, go: 'people' }, { id: 'rewards', step: 2, go: 'me' },
     { id: 'vote', step: 3, go: 'ask' }, { id: 'twins', step: 3, go: null }, { id: 'join', step: 4, go: 'join' },
   ],
   traveller: [
-    { id: 'faces', step: 1, go: 'people' }, { id: 'rewards', step: 2, go: 'me' },
+    { id: 'hello', step: 1, go: null }, { id: 'faces', step: 1, go: 'people' }, { id: 'rewards', step: 2, go: 'me' },
     { id: 'vote', step: 3, go: 'ask' }, { id: 'twins', step: 3, go: null }, { id: 'join', step: 4, go: 'join' },
   ],
 };
+/** the beats a visitor actually gets: the hello (the "<name> sent you" hook) only on an invited visit */
+export const beatsFor = (script: TourFlowId, kind: TourKind | null): Beat[] => BEATS[script].filter((b) => b.id !== 'hello' || kind === 'invite');
 /** which script a visitor gets: invited visitors always get the Thai / invited script (it carries the weekly prize), everyone else by detected flow */
 export const tourScript = (seg: TourSeg, flow: TourFlowId): TourFlowId => (seg === 'invite' ? 'thai' : flow);
 

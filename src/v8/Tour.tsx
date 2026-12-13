@@ -10,7 +10,7 @@ import './tour.css';
 import { totLab, totTx, BlurRow, placeImg, type TotPublic } from './tot2';
 import { kxRules } from './v5Kx';
 import {
-  BEATS, TOUR_STEPS, detectFlow, markTourSeen, tourFirstName, tourKey, tourLog, tourPlan, tourPrize, tourScript, tourSeen, tourSegment, tourVariant,
+  beatsFor, TOUR_STEPS, detectFlow, markTourSeen, tourFirstName, tourKey, tourLog, tourPlan, tourPrize, tourScript, tourSeen, tourSegment, tourVariant,
   type Beat, type Logger, type TourFlowId, type TourKind, type TourSeg, type TourVariant,
 } from './tourLogic';
 
@@ -63,7 +63,7 @@ export function useTourFlow(a: TourFlowArgs) {
   const votedRef = useRef(false);
   const A = useRef(a); A.current = a;
   const done = useRef(false);
-  const beats = useMemo(() => BEATS[script], [script]);
+  const beats = useMemo(() => beatsFor(script, kind), [script, kind]);
   const beat: Beat | null = phase ? beats[idx] || null : null;
   const total = TOUR_STEPS;
 
@@ -93,7 +93,7 @@ export function useTourFlow(a: TourFlowArgs) {
     ctxRef.current = { seg: sg, flow: sc };
     preloadParrots(); void loadWall();   // the sprite of real face-checked members for the People step
     setKind(plan); setInviter(plan === 'invite' ? inv : null); setScript(sc); setSeg(sg); setIdx(0); setPhase('hello');
-    { const b0 = BEATS[sc][0]; if (b0 && b0.go) A.current.onGo(b0.go); }   // 13 Dec: step 1 opens its own page (the real faces wall)
+    { const b0 = beatsFor(sc, plan)[0]; if (b0 && b0.go) A.current.onGo(b0.go); }   // 13 Dec: step 1 opens its own page (the real faces wall)
     void kxRules().then((r) => setRules(r)).catch(() => undefined);
     tourLog(A.current.log, 'tour_land_view', { v, ref, extra: `k=${plan};seg=${sg}` });
     ev('tour_segment', undefined, `flow=${sc}`);

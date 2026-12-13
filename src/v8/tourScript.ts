@@ -69,13 +69,15 @@ export const STEPS: Record<TourFlowId, Partial<Record<BeatId, Beat2[]>>> = {
     post: POST,
     rewards: [
       B('kaew', 'joy', 'look', 'Post, say hi, earn *Rings.* Weekly prizes ({t}) are a bonus.', 'โพสต์ ทักทาย สะสม *ริงส์* ค่ะ รางวัลรายสัปดาห์ ({t}) เป็นโบนัสนะคะ'),
-      B('mango', 'hope', 'neutral', 'I’ve earned zero. *“Screaming at 6am”* isn’t a task.', 'ผมได้ศูนย์ริงส์ครับ *“ร้องตอนตีหก”* ไม่ใช่ภารกิจ', 'meme_08_balcony'),
     ],
     faces: FACES,
     join: JOIN,
   },
   traveller: {
     hello: HELLO,
+    vote: [B('kaew', 'talk', 'look', 'Rooftop bar or night market? Choose wisely. *People are watching.*', 'รูฟท็อปบาร์ หรือตลาดนัดกลางคืน เลือกดี ๆ นะคะ *มีคนดูอยู่*', 'meme_04_vote')],
+    twins: [B('mango', 'curious', 'talk', 'Congrats, you have a twin. *Relax, it’s not me.*', 'ยินดีด้วย คุณมีแฝดแล้วครับ *ใจเย็น ไม่ใช่ผมนะ*')],
+    rewards: [B('kaew', 'joy', 'look', 'Post, say hi, earn *Rings.* Weekly prizes ({t}) are a bonus.', 'โพสต์ ทักทาย สะสม *ริงส์* ค่ะ รางวัลรายสัปดาห์ ({t}) เป็นโบนัสนะคะ')],
     treasure: DEALS,
     people: CHAT,
     ask: ASK,
