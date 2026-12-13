@@ -33,7 +33,7 @@ export function tourPageIn(tab: string): void {
       const scr = document.querySelector('.v8-screen.active') as HTMLElement | null;
       const btn = document.querySelector(`.dock [data-tab="${tab}"]`) as HTMLElement | null;
       for (const el of [scr, btn]) if (el) { el.classList.remove('tr-pgin', 'tr-tapped'); }
-      if (scr) { void scr.offsetWidth; scr.classList.add('tr-pgin'); window.setTimeout(() => scr.classList.remove('tr-pgin'), 520); }
+      if (scr) { void scr.offsetWidth; scr.classList.add('tr-pgin'); window.setTimeout(() => scr.classList.remove('tr-pgin'), 900); }
       if (btn) { void btn.offsetWidth; btn.classList.add('tr-tapped'); window.setTimeout(() => btn.classList.remove('tr-tapped'), 620); }
     } catch { /* decoration only */ }
   };

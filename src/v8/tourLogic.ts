@@ -132,6 +132,7 @@ export function detectFlow(lang: string, navLangs?: readonly string[] | null): T
   const f = qp('tourseg'); if (f === 'thai' || f === 'traveller') return f;
   const first = String((navLangs && navLangs[0]) || (typeof navigator !== 'undefined' ? (navigator.languages && navigator.languages[0]) || navigator.language : '') || '').toLowerCase();
   if (lang === 'th' || /^th(\b|-)/.test(first) || /-th$/.test(first)) return 'thai';
+  try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Bangkok') return 'thai'; } catch { /* no Intl */ }   // 13 Dec (founder): Thai members in English mode get the Thai tour
   return 'traveller';
 }
 /** the segment we log (?tourseg=invite only changes the label; the landing still needs a real inviter) */
