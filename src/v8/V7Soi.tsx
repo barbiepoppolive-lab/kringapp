@@ -18,6 +18,7 @@ import { r10Tx } from './ret10';
 import { AskText } from './askTr';
 import { LuckWardrobe, lwTx } from './LuckWardrobe';
 import { useBackLayer } from './backStack';
+import { BestPostLine } from './bestLine';
 
 /** round 22 (m323): member-written Soi texts show in the reader's language with a small "See original" switch */
 const trL = (t: Rv7T) => (en: string) => (en === 'Translated' ? t('trDone') : en === 'See original' ? t('trOrig') : en === 'See translation' ? t('trSee') : en);
@@ -320,6 +321,7 @@ export function V7Soi(p: SoiProps) {
             {member && flipped ? <em className="soi-wait">{ringsNode(posted || luck?.paid ? t('collectedN', boost ?? 1) : t('waiting', boost ?? 1))}</em> : null}
             {member ? <button type="button" className="soi-pill" id="soiPostBtn" onClick={() => openComposer('post')}>{t('post')}</button> : null}</div>
         ) : null}
+        <BestPostLine lang={p.lang} id="soiBestLine" />
         {member ? <p className="soi-rhint" id="soiRingsHint">{ringsNode(p.lang === 'th' ? 'รูปที่ผ่านการอนุมัติ +2 ริง (โพสต์ที่ได้ริงวันละ 2 โพสต์)' : '+2 Rings for an approved photo (2 paying posts a day)')}</p> : null}
         {feed === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
           <Post key={it.id} it={it} t={t} lang={p.lang} onHeart={() => heart(it)} onRep={() => (p.who === 'out' ? needSignIn(() => undefined) : p.onComments(it.id))}
@@ -372,6 +374,7 @@ export function V7Soi(p: SoiProps) {
         <div className="soi-sheet" id="soiCompose" role="dialog" aria-label={sheet === 'ask' ? t('askQ') : t('postThread')}>
           <h3>{sheet === 'ask' ? t('askQ') : t('postThread')}</h3>
           <p>{sheet === 'ask' ? (member ? t('qPublic') : t('qVisitor')) : flipped && !posted ? t('luckArrive', boost ?? 1) : (p.lang === 'th' ? 'โพสต์ของคุณทุกคนเห็นได้' : p.lang === 'en' ? 'Your post is public.' : t('qPublic'))}</p>
+          {sheet === 'post' ? <BestPostLine lang={p.lang} id="soiPostBestLine" cls="in" /> : null}
           {sheet === 'post' ? <div className="soi-lwprompt"><small>{lwTx(p.lang).prompt}</small><b>{lwCol ? t('showColour', lwCol) : pinPrompt}</b></div> : null}
           <textarea id="soiText" value={text} maxLength={sheet === 'ask' ? 200 : 280} placeholder={sheet === 'ask' ? t('askAnything') : t('whatColour', lwCol || colourWord)} onChange={(e) => setText(e.target.value)} />
           {sheet === 'post' ? (

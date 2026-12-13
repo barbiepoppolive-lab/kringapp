@@ -10,6 +10,7 @@ import { signReelPaths } from '../v8/v5Reel';
 import { basePath, bkkTime, el, rpc, rpcWrite, sendKeepalive, staffLink, v5Client, type RpcWrite } from './shared';
 import { checklistCsv, type Check } from './reelsAdmin';
 import { mentionsKring } from './socialAdmin';
+import { PLATFORM, captionText, isSocialPost, loadSlides, saveSlides, type SocialPost } from './postsAdmin';   // m402 Lemon8 + Pantip
 import { lineMessage, splitTreat, standLink, uploadPhotos } from './adminHelpers';
 import { IG_TOP, type IgDm } from './igData';
 import { pushSendArgs } from './pushAdmin';
@@ -107,6 +108,7 @@ const ERR: Record<string, string> = {
   KR8_PUSH_TITLE: 'Title: 1–80 characters', KR8_PUSH_BODY: 'Message: 1–240 characters', KR8_PUSH_URL: 'The link must be a page inside the app (/app/…)',
   KR8_PUSH_TARGET: 'Pick one member or all members', KR8_NO_MEMBER: 'No member with that number',
   KR8_NO_PERSON: 'No member card on this account yet', KR8_GHOST: 'Ghost mode is on for this account',
+  KR8_UNDO_TOO_LATE: 'Too late to undo (2 hours)', KR8_BAD_STATUS: 'Unknown status',
   KR8_SOCIAL_RATIO: 'Not yet: Kring needs 9 replies without it first', KR8_SOCIAL_NOT_PENDING: 'Already sent or skipped', REDDIT_OFF: 'Reddit API not connected yet · use Copy + open thread',
 };
 const errText = (e: unknown) => { const m = String((e as Error)?.message || e); const k = (m.match(/KR8_[A-Z_]+|REDDIT_OFF/) || [''])[0]; return ERR[k] || 'Failed: ' + m; };
@@ -1091,6 +1093,54 @@ async function replyQueue() {
     return card;
   }, '#todo', el('div', {}, ...notes), (q) => !rLocked(q));
   coolTick(); coolTimer = window.setInterval(coolTick, 1000);
+}
+
+// ───────────────────────────── Lemon8 + Pantip carousels (m402) ─────────────────────────────
+const L8_CSS = '.l8-th{display:flex;gap:8px;overflow-x:auto;margin:12px 0 0;padding:0 0 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}' +
+  '.l8-th img{flex:none;width:112px;height:140px;object-fit:cover;border-radius:12px;background:var(--s2);scroll-snap-align:start}' +
+  '.l8-th .n{position:relative}.l8-th .n i{position:absolute;right:6px;bottom:6px;font:700 11px/1 var(--b);font-style:normal;color:#fff;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 6px}' +
+  '.l8-pl{display:inline-flex;align-items:center;gap:6px;font-weight:800;border:0}.l8-pl.lemon8{background:#ff4fa3;color:#0b0a12}.l8-pl.pantip{background:#5b6cff;color:#fff}' +
+  '.l8-en{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--s2);color:var(--dim);font-size:14px;white-space:pre-wrap}' +
+  '.l8-en b{display:block;color:var(--faint);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}' +
+  '.l8-title{margin:12px 0 0;font:700 17px/1.35 var(--h)}.l8-tags{margin:8px 0 0;color:#ff4fa3;font-size:13px;word-break:break-word}';
+function postCard(r: SocialPost, api: QApi): HTMLElement {
+  if (!document.getElementById('kr-l8-css')) document.head.append(el('style', { id: 'kr-l8-css' }, L8_CSS));
+  const P = PLATFORM[r.platform];
+  const text = captionText(r);
+  const files = loadSlides(r);   // fetched now, so the Save tap keeps its permission for the share sheet
+  files.catch(() => undefined);
+  const card = el('div', { 'data-post': r.id, 'data-platform': r.platform },
+    el('div', { class: 'card' },
+      el('div', { class: 'row wrap', style: 'gap:8px' }, el('span', { class: 'pill p l8-pl ' + r.platform, id: 'postPlatform-' + r.id }, P.label),
+        pill(`${r.set_code.toUpperCase()} · ${r.images.length} slide${r.images.length === 1 ? '' : 's'}`), el('span', { class: 'grow' }), el('span', { class: 'faint xs' }, ago(r.created_at))),
+      el('div', { class: 'l8-th', id: 'postThumbs-' + r.id }, ...r.images.map((u, i) => el('span', { class: 'n' }, el('img', { src: u, alt: `Slide ${i + 1}`, loading: i < 3 ? 'eager' : 'lazy', decoding: 'async' }), el('i', {}, String(i + 1))))),
+      r.title ? el('div', { class: 'l8-title', lang: 'th' }, r.title) : null,
+      el('pre', { class: 'reply', id: 'postText-' + r.id, lang: 'th' }, r.caption_th),
+      r.tags?.length ? el('div', { class: 'l8-tags' }, captionText({ ...r, title: null, caption_th: ' ' }).trim()) : null,
+      r.caption_en ? el('div', { class: 'l8-en', id: 'postEn-' + r.id }, el('b', {}, 'English'), r.caption_en) : null),
+    el('div', { class: 'tip' }, ic('info'), P.tip));
+  const copy = btn('pri big full', [ic('copy'), 'Copy caption'], () => { void copyText(text).then((ok) => toast(ok ? 'Caption copied · now Save images' : 'Could not copy · select the text and copy it', { ms: 3500 })); }, { id: 'postCopy-' + r.id });
+  const save = btn('ghost', [ic('dl'), 'Save images'], async () => {
+    save.disabled = true;
+    let fs: File[] = [];
+    try { fs = await files; } catch { save.disabled = false; toast('Could not load the slides · check the connection'); return; }
+    const res = await saveSlides(fs);
+    save.disabled = false;
+    toast(res === 'shared' ? 'Tap "Save images" in the share sheet' : res === 'downloaded' ? `${fs.length} slides downloaded` : res === 'cancelled' ? 'Not saved' : 'Could not save · long-press each slide', { ms: 3500 });
+  }, { id: 'postSave-' + r.id });
+  const open = el('a', { class: 'btn ghost', href: P.open, target: '_blank', rel: 'noopener noreferrer', id: 'postOpen-' + r.id }, ic('open'), P.openLabel);
+  const mark = btn('go', [ic('check'), 'Mark posted'], () => api.done(`Posted on ${P.label}`, () => rpc('kr8_admin_social_post_mark', { p_id: r.id, p_status: 'posted', p_url: null })), { id: 'postMark-' + r.id });
+  const skip = btn('ghost', [ic('skip'), 'Skip'], () => api.done('Skipped', () => rpc('kr8_admin_social_post_mark', { p_id: r.id, p_status: 'skipped', p_url: null })), { id: 'postSkip-' + r.id });
+  api.actions(el('div', {}, copy, el('div', { class: 'two', style: 'margin-top:10px;grid-template-columns:1fr 1fr' }, save, open),
+    el('div', { class: 'two', style: 'margin-top:10px' }, skip, mark)));
+  return card;
+}
+export async function postsQueue() {
+  app.replaceChildren(el('div', { class: 'scr' }, loading()));
+  let rows: SocialPost[];
+  try { rows = ((await rpc<SocialPost[]>('kr8_admin_social_posts', { p_status: 'pending' })) || []).filter(isSocialPost); }
+  catch (e) { app.replaceChildren(el('div', { class: 'scr' }, errP(e))); return; }
+  queue<SocialPost>('Lemon8 + Pantip', rows, postCard, '#inbox');
 }
 
 // ───────────────────────────── New venue queue ─────────────────────────────
@@ -2607,6 +2657,7 @@ function route() {
     if (b === 'reports') return void reportQueue();
     if (b === 'replies') return void replyQueue();
     if (b === 'venues') return void venueQueue();
+    if (b === 'posts') return void postsQueue();
   }
   if (a === 'facelog') return void faceLogView();
   if (a === 'members') return void membersView(b === 'all');

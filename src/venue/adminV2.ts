@@ -782,8 +782,26 @@ function redditSection(): HTMLElement {
   }).catch(() => { /* card just stays hidden */ });
   return box;
 }
+/** m402 (13 Dec): Lemon8 + Pantip carousels waiting, same glowing card, one tap to the posting queue. Hidden when nothing waits or before m402. */
+function postsSection(): HTMLElement {
+  const box = el('div', { id: 'v2Posts' });
+  // the glow keyframes come from redditSection(), which inboxView always builds first
+  if (!document.getElementById('kr-posts-css')) document.head.append(el('style', { id: 'kr-posts-css' },
+    '#v2Posts a{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:16px;border-radius:16px;background:#15131d;color:#fff;text-decoration:none}' +
+    '#v2Posts .n{font:800 28px/1 inherit;color:#ff4fa3;min-width:30px;text-align:center}#v2Posts b{display:block;font-size:16px}#v2Posts small{display:block;color:#a9a3b8;margin-top:3px;font-size:13px}'));
+  void rpc<{ platform: string; status: string }[]>('kr8_admin_social_posts', { p_status: 'pending' }).then((rows) => {
+    const r = (rows || []).filter((x) => x && x.status === 'pending');
+    if (!r.length) return;
+    const ps = [...new Set(r.map((x) => (x.platform === 'pantip' ? 'Pantip' : 'Lemon8')))].join(' + ');
+    box.replaceChildren(el('a', { class: 'kr-glow', href: '#q/posts', id: 'v2PostsGo' }, el('span', { class: 'n' }, String(r.length)),
+      el('span', { style: 'flex:1' }, el('b', {}, `Post on ${ps}`), el('small', {}, 'Carousels ready · copy caption, save images, open app')),
+      el('span', { style: 'font-size:22px;color:#5b6cff' }, '›')));
+  }).catch(() => { /* before m402: the card just stays hidden */ });
+  return box;
+}
 export function inboxView() {
   const reddit = redditSection();
+  const posts = postsSection();
   const help = helpSection(setHelpWaiting);   // 0097: created once per visit, so a half-typed reply survives the 30 s refresh
   const bugs = bugSection(setBugsWaiting);    // 0110: "Spot a bug" notes from View as member, one case per card
   const farm = farmSection();                 // 0123: Ring-farming check cards, top of Needs you
@@ -809,6 +827,7 @@ export function inboxView() {
     const filterName = INBOX_FILTERS.find((f) => f.key === inboxFilter)?.label || 'All';
     screen('inbox', header('Needs you', open.length + bugsWaiting ? `${open.length + bugsWaiting} decision${open.length + bugsWaiting === 1 ? '' : 's'}` : 'Inbox zero'),
       reddit,
+      posts,
       acct,
       farm,
       // 6 alert boxes → one status line (opens to the same Alert centre)

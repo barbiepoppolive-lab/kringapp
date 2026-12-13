@@ -3,6 +3,8 @@
  * watch-3 B (thin top bar), check-in A (soft toast), reminder A (bubble, no border), Me line B (mini ring). Poppo workflow, not its look.
  * The server decides everything (v5Tasks.ts); this file only shows state and asks.
  */
+import { TotSides } from './totSides';
+import { BestPostLine } from './bestLine';
 import { TotUnder, type TotPublic } from './tot2';
 import { TotNext9 } from './totNext9';
 import { v5TotPublic } from './v5Live';
@@ -557,19 +559,29 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   };
   const myPick = (v.pick || null) as 'a' | 'b' | 'c' | null;
   const myReason = rsn?.reasons?.find((r) => r.mine) || null;
+  const sides = shown && !data?.gated && v.kind === 'pair' && rsn ? (
+    <TotSides th={L === 'th'} day={day || ''} lab={(k) => lab(k)} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }}
+      reasons={rsn.reasons} mine={(myPick === 'a' || myPick === 'b') ? myPick : null} parrots={rsn.parrots} you={tx.myReason}
+      onUp={(id) => void upReason(id)} upBusy={upBusy} agree={tx.agree} />
+  ) : null;
+  // inline the card sits inside Ask BKK, which shows the same line right under it (one line per screen)
+  const best = props.inline ? null : <BestPostLine lang={L} id="totBestLine" cls="tot-bpl" />;
   const after = shown ? (
     <>
       {/* 9 Dec polish: the faces from the "next reveal" strip, clear now that I voted */}
       {props.inline && v.kind === 'pair' && !props.compact ? <TotNext9 lang={props.lang} voted /> : null}
       {/* m282: today's vote twins right under the pair (v3 mock-up); was m214's named "answered like you" row */}
       {props.alike && day ? props.alike(day) : null}
+      {/* 13 Dec: members' reasons on each side + one Kaew and one Mango line */}
+      {sides}
       {/* m216: reasons stay face-checked (words from an unchecked account never show), so the unchecked voter sees the result only */}
       {data?.gated ? null : <TotReasons th={L === 'th'} tx={tx} presets={(myPick && rsn?.presets?.[myPick]) || []} mineKey={myReason?.key ?? null}
-        mineOwn={!!myReason?.own_words} onText={textReason} mine={myReason}
+        mineOwn={!!myReason?.own_words} onText={textReason} mine={myReason} rowsOff={!!sides}
         top={rsn?.reasons?.[0] || null} busy={rBusy} upBusy={upBusy} onPick={(k) => void pickReason(k)} onUp={(id) => void upReason(id)} />}
       {stk ? <TotStreak tx={tx} s={stk} /> : null}
+      {best}
     </>
-  ) : null;
+  ) : best;
   // 20 Nov (founder): at the top of Ask BKK the pair question is a full-bleed hero that folds into a slim strip after the vote
   if (props.inline && v.kind === 'pair' && props.compact === 'strip') {
     const th = L === 'th';
@@ -656,6 +668,8 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
       </div>
       {/* m214: same row the pair hero gets through `after` */}
       {shown && props.alike && day ? props.alike(day) : null}
+      {sides}
+      {best}
     </div>
   );
   if (props.inline) return props.compact === 'card' ? <div className="totk">{card}</div> : card;

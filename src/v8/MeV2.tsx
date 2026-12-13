@@ -27,6 +27,7 @@ import { kxMyLevel, type KxCardExtras, type KxRanking } from './v5Kx';
 import type { ChipTasks } from './V5Me';
 import { MyPrizesBtn } from './V5Ret10';
 import { Kr7Rings } from './Kr7Rings';
+import { MeWallet } from './meWallet';
 
 type Tx = (en: string) => string;
 const T = {
@@ -235,6 +236,8 @@ export function MeV2(p: MeV2Props) {
             ) : null}
           </div>
           <p className="m7-prize">{t.prize.split(' + ')[0]}</p>
+          {/* 13 Dec (founder): the Kring wallet inside the Rewards card */}
+          <MeWallet lang={p.lang} onOpen={p.onPrizes || p.onRanking} />
         </section>
         <div className="m7-acts">
           <button type="button" id="meEdit" onClick={p.onEdit}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg></i><span>{t.edit}</span></button>

@@ -19,10 +19,12 @@ export function TotReasons(p: {
   mine: VoteReason | null;
   busy: string | null; upBusy: boolean; onPick: (k: string) => void; onUp: (id: string) => void;
   onText: (t: string) => Promise<string | null>;
+  /** 13 Dec: the side columns (TotSides) already show the reasons with their Agree button → only the Why? chips here */
+  rowsOff?: boolean;
 }) {
   const { tx, top } = p;
   // the top reason, then the member's own underneath when someone else holds the top spot
-  const rows = [top, p.mine && p.mine.id !== top?.id ? p.mine : null].filter((r): r is VoteReason => !!r);
+  const rows = p.rowsOff ? [] : [top, p.mine && p.mine.id !== top?.id ? p.mine : null].filter((r): r is VoteReason => !!r);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
@@ -40,7 +42,7 @@ export function TotReasons(p: {
     setText(''); setOpen(false);
   };
   // no presets written for today's pair and nothing said yet → show nothing at all rather than an empty heading
-  if (!p.presets.length && !top) return null;
+  if (!p.presets.length && (!top || p.rowsOff)) return null;
   return (
     <div className="toth-rsn">
       {p.presets.length ? (

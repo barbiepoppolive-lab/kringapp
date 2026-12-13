@@ -6,6 +6,7 @@
  *  · GoCompose      ONE compose screen after the clip is picked: caption + hashtags, Add place, Tag people, Post
  *  · GoCoach        one-time coach marks (kept on the account, see goCoach.ts)
  */
+import { BestPostLine } from './bestLine';
 import { ConnProfileCard } from './V5Conn';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReelCamera, type CamAccess } from './V5Camera';
@@ -691,6 +692,7 @@ export function GoCompose(props: {
         </div>
       </div>
       <p className="go-idea" id="goIdea">{L('✨ Be in it today:')} {L(youIdea())}</p>
+      <BestPostLine lang={props.lang} id="goBestLine" />
       <div className="go-hrow" id="goTags"><span># {L('Hashtags')}</span>
         {GO_TAGS.map((h) => <button type="button" key={h} data-tag={h} disabled={busy} onClick={() => props.onCaption(addTag(props.caption, h))}>{h}</button>)}
       </div>
