@@ -377,8 +377,20 @@ function sourceSheet(g: GrowthTrack, s: TrackSource) {
       xrow('Passed the face check', undefined, { right: num(s.face) }), xrow('Voted, posted or said hello', undefined, { right: num(s.act) }),
       ...people(s.who.map((p) => who(p)), 'Joined'), ...ev] });
 }
+/** 13 Dec (founder): an empty period says plainly what happened and offers the last 7 days, never a bare "no visits" */
+function emptySources(g: GrowthTrack): HTMLElement {
+  if (g.view !== 'today') return el('div', { class: 'gt-none' }, 'No new visitors or members in these days.');
+  const b = el('button', { type: 'button', class: 'v2btn', id: 'gtSrc7d', style: 'margin-top:10px' }, 'See the last 7 days');
+  b.onclick = () => { const t = document.getElementById('gtV-7d'); if (t) (t as HTMLElement).click(); };
+  return el('div', { class: 'gt-none' }, 'No new visitors or members yet today. Repeat visits and members opening the app are not counted here.', el('br'), b);
+}
 export function sources(g: GrowthTrack): HTMLElement[] {
   const list = mergeSources(g.sources.filter((s) => s.visitors || s.members));
+  // 13 Dec (founder): "Real visitors" also counts new phones that opened the app directly (a shared Reel link, the installed app);
+  // the website logger never sees them, so list them here too, or the count and the sources disagree
+  const hd = g.head as { visitors_app?: number; visitors_web?: number };
+  const appOnly = Math.max(0, (hd.visitors_app || 0) - (hd.visitors_web ?? list.reduce((a, s) => a + s.visitors, 0)));
+  if (appOnly > 0) list.push({ key: 'appdirect', visitors: appOnly, members: 0, face: 0, act: 0, who: [], owner: null });
   const vMax = Math.max(1, ...list.map((s) => Math.max(s.visitors, s.members)));
   const row = (s: TrackSource) => {
     const rate = sourceRate(s);
@@ -395,12 +407,12 @@ export function sources(g: GrowthTrack): HTMLElement[] {
   const cMax = g.countries.reduce((a, c) => a + c.n, 0);
   const countries = tap(el('div', { class: 'v2li gt-cty', id: 'gtCountries' },
     el('div', { class: 'grow' }, el('b', {}, 'Visitor countries'),
-      el('span', { class: 'gt-chips' }, ...(g.countries.length ? g.countries.slice(0, 6).map((c) => el('span', { class: 'gt-chip' }, `${flag(c.c) || '🌐'} ${c.c === '??' ? '?' : c.c} `, el('b', {}, fmtN(c.n)))) : [el('small', {}, 'No visitors yet')]))),
+      el('span', { class: 'gt-chips' }, ...(g.countries.length ? g.countries.slice(0, 6).map((c) => el('span', { class: 'gt-chip' }, `${flag(c.c) || '🌐'} ${c.c === '??' ? '?' : c.c} `, el('b', {}, fmtN(c.n)))) : [el('small', {}, appOnly > 0 ? 'Not known for people who opened the app directly' : g.view === 'today' ? 'No new visitors yet today' : 'No new visitors in these days')]))),
     el('span', { class: 'gt-go', 'aria-hidden': 'true' }, '›')), () => openSheet({ kind: 'gt', id: `${g.view}:countries`, title: 'Visitor countries',
       why: `Where this period's ${fmtN(cMax)} real visitors opened Kring from. Members do not share a country, so joining is shown by source above.`,
       evidence: g.countries.map((c) => xrow(`${flag(c.c) || '🌐'} ${countryName(c.c)}`, `${pct(c.n, cMax)}% of visitors`, { right: num(c.n) })) }));
   return [sec('Where people come from', 'Visits and joins by link · tap a source', 'gtSrcHd'),
-    el('div', { class: 'gt-card gt-srcs', id: 'gtSources' }, legend, ...(first.length ? first.map(row) : [el('div', { class: 'gt-none' }, 'No visits or new members in this period yet.')]), more, countries)];
+    el('div', { class: 'gt-card gt-srcs', id: 'gtSources' }, legend, ...(first.length ? first.map(row) : [emptySources(g)]), more, countries)];
 }
 
 // ───────── 5 · retention heat grid ─────────
@@ -411,8 +423,10 @@ export function retention(g: GrowthTrack): HTMLElement[] {
   const cell = (n: number | null, size: number, open: boolean, label: string) => {
     if (!size) return el('span', { class: 'gt-rc none', 'aria-label': `${label}: nobody joined` }, '–');
     if (n === null) return el('span', { class: 'gt-rc wait', 'aria-label': `${label}: not yet` }, '–');
+    // 13 Dec (founder): a day that is still running is not a 0% failure: show "so far" without a colour until the day closes
+    if (open) return el('span', { class: 'gt-rc wait', 'aria-label': `${label}: ${n} of ${size} so far, day not over` }, el('b', {}, `${n}/${size}`), el('small', {}, 'so far'));
     const p = pct(n, size); const a = heatAlpha(p);
-    return el('span', { class: 'gt-rc hot', style: `--a:${a};--p:${p}`, 'aria-label': `${label}: ${p}%, ${n} of ${size}` }, el('b', {}, `${p}%`), el('small', {}, `${n}/${size}${open ? '…' : ''}`));
+    return el('span', { class: 'gt-rc hot', style: `--a:${a};--p:${p}`, 'aria-label': `${label}: ${p}%, ${n} of ${size}` }, el('b', {}, `${p}%`), el('small', {}, `${n}/${size}`));
   };
   const back = (v: boolean | null) => (v === null ? 'not yet' : v ? 'came back' : 'no');
   const row = (c: TrackCohort) => tap(el('div', { class: `v2li gt-ret${c.size ? '' : ' zero'}`, 'data-day': c.day },

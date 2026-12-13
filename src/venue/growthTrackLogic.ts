@@ -103,6 +103,7 @@ export function sourceName(s: Pick<TrackSource, 'key' | 'owner'>): string {
   if (k === 'pich') return 'Pich (recruiter)';
   if (k === 'ask') return 'Ask BKK pages';
   if (k === 'app') return 'Installed app';
+  if (k === 'appdirect') return 'Opened the app directly (shared Reel or app link)';
   if (k === 'nolink') return 'No link (Google, Facebook, typed…)';
   if (k.startsWith('ref:')) return `Link “${k.slice(4)}”`;
   return k;
