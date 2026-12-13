@@ -224,11 +224,11 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
       const st = stepOf(sc, b.id)!; expect([1, 2, 3]).toContain(st.length);   // 13 Dec: slide 2 is a three-beat banter
       for (let i = 1; i < st.length; i++) expect(st[i].who).not.toBe(st[i - 1].who);
       for (const x of st) { expect(K_POSES).toContain(x.k); expect(M_POSES).toContain(x.m); }
-      for (const x of st) if (x.meme) expect(st[st.length - 1]).toBe(x);
+      if (b.id !== 'post') for (const x of st) if (x.meme) expect(st[st.length - 1]).toBe(x);   // 13 Dec: slide 2 has a small meme on every beat (founder)
     }
     const memes: string[] = [];
     for (const sc of ['thai', 'traveller'] as const) for (const b of BEATS[sc]) for (const x of stepOf(sc, b.id)!) if (x.meme) memes.push(`${sc}:${b.id}:${x.meme}`);
-    expect(memes).toEqual(['thai:hello:meme_01_toastie', 'thai:post:meme_02_sunset', 'thai:faces:meme_03_mustache', 'thai:vote:meme_04_vote', 'thai:rewards:meme_08_balcony', 'thai:join:meme_09_join',
+    expect(memes).toEqual(['thai:hello:meme_01_toastie', 'thai:post:meme_10_love', 'thai:post:meme_13_city', 'thai:post:meme_12_paid', 'thai:faces:meme_03_mustache', 'thai:vote:meme_04_vote', 'thai:rewards:meme_08_balcony', 'thai:join:meme_09_join',
       'traveller:hello:meme_01_toastie', 'traveller:treasure:meme_07_coconut', 'traveller:people:meme_05_translate', 'traveller:ask:meme_06_mango', 'traveller:faces:meme_03_mustache', 'traveller:join:meme_09_join']);
   });
   it('every line: one language at a time, never ลุ้น, never the words date/match/dating', () => {

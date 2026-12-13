@@ -38,7 +38,7 @@ export function preloadParrots(): void {
   if (preloaded || typeof Image === 'undefined') return;
   preloaded = true;
   for (const w of ['kaew', 'mango'] as Who[]) for (const p of ART[w].poses) { const i = new Image(); i.decoding = 'async'; i.src = pose(w, p); i.decode?.().catch(() => {}); }
-  for (const m of ['meme_01_toastie', 'meme_02_sunset', 'meme_03_mustache', 'meme_04_vote', 'meme_05_translate', 'meme_06_mango', 'meme_07_coconut', 'meme_08_balcony', 'meme_09_join']) { const i = new Image(); i.decoding = 'async'; i.src = asset(`memes/${m}.webp`); i.decode?.().catch(() => {}); }
+  for (const m of ['meme_01_toastie', 'meme_02_sunset', 'meme_03_mustache', 'meme_04_vote', 'meme_05_translate', 'meme_06_mango', 'meme_07_coconut', 'meme_08_balcony', 'meme_09_join', 'meme_10_love', 'meme_11_price', 'meme_12_paid', 'meme_13_city']) { const i = new Image(); i.decoding = 'async'; i.src = asset(`memes/${m}.webp`); i.decode?.().catch(() => {}); }
   for (const w of WINNERS) if (w.photo) { const i = new Image(); i.decoding = 'async'; i.src = asset(w.photo); }
 }
 

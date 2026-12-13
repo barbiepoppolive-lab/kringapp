@@ -31,17 +31,17 @@
     [
      "K",
      "Welcome! Bangkok has been waiting for you!",
-     null
+     "meme_10_love"
     ],
     [
      "M",
      "Bangkok has 11 million people. It wasn’t waiting.",
-     null
+     "meme_13_city"
     ],
     [
      "K",
      "And you? Post and heart like on Instagram. Here, the top 12 get paid: up to ฿1,050 a week.",
-     "meme_02_sunset"
+     "meme_12_paid"
     ]
    ],
    "rewards": [
@@ -188,17 +188,17 @@
     [
      "K",
      "ยินดีต้อนรับค่ะ! กรุงเทพฯ รอคุณอยู่นะคะ!",
-     null
+     "meme_10_love"
     ],
     [
      "M",
      "กรุงเทพฯ มีคน 11 ล้านคน ไม่ได้รอใครหรอกครับ",
-     null
+     "meme_13_city"
     ],
     [
      "K",
      "แล้วคุณล่ะ? โพสต์ กดหัวใจ เหมือนในไอจี ที่นี่ท็อป 12 ได้เงิน สูงสุด ฿1,050 ต่อสัปดาห์ค่ะ",
-     "meme_02_sunset"
+     "meme_12_paid"
     ]
    ],
    "rewards": [
