@@ -181,3 +181,6 @@ body.tr-joinglow .jp-row .jp-line, body.tr-joinglow .jp-row .jp-goog, body.tr-jo
 /* 13 Dec (founder): the tap label waits until the parrots have spoken, then fades in */
 .tr-pill.tr-pill-wait { opacity: 0; animation: tr-in .5s ease 3.4s forwards; }
 @media (prefers-reduced-motion: reduce) { .tr-pill.tr-pill-wait { opacity: 1; animation: none; } }
+
+/* 13 Dec audit: a soft dark backing behind the parrots' lines so they read on any page under them */
+.tr-words { background: radial-gradient(ellipse at 50% 50%, rgba(5,6,13,.62) 0, rgba(5,6,13,.38) 45%, rgba(5,6,13,0) 72%); padding: 12px 18px; border-radius: 24px; }

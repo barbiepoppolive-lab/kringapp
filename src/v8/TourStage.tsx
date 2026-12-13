@@ -79,7 +79,7 @@ export interface BeatUi {
 }
 export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
   hello: { t: [{ s: '.at-sw' }], tap: 'next', minTop: 96 },
-  vote: { t: [{ s: '#totTease' }], dim: 0.64, tap: 'vote', tapSel: '#totTease .t2-side', tapN: 2 },
+  vote: { t: [{ s: '#totTease' }], dim: 0.82, tap: 'vote', tapSel: '#totTease .t2-side', tapN: 2 },
   /* 9 Dec (tour5): the real tab is open under the birds; the spotlight sits on the part of it that is being explained */
   /* the face reveal after the visitor's real vote: the voted card's result block (who picked the same) */
   twins: { t: [{ s: '#tourResult' }], tap: 'next', dim: 0.74 },
@@ -570,7 +570,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const fy0 = tgt ? Math.round(pillBelow ? tgt.y + tgt.h - 8 : Math.min(tgt.y + tgt.h - 14, Math.max(tgt.y + 14, tgt.y + tgt.h * 0.55))) : 0;
   const pillW = Math.min(vw - 32, 300);
   const pillL = tgt && hole ? Math.round(Math.max(16, Math.min(vw - 16 - pillW, hole.x + hole.w / 2 - pillW / 2))) : 0;
-  const pill = tgt && hole ? (pillBelow ? { top: Math.round(hole.y + hole.h + 8 + HAND) } : { bottom: Math.round(vh - hole.y + 8) }) : null;
+  const pill = tgt && hole && id !== 'vote' ? (pillBelow ? { top: Math.round(hole.y + hole.h + 8 + HAND) } : { bottom: Math.round(vh - hole.y + 8) }) : null;
   const lead = cards && wall && n >= 1 ? Math.min(wall.lead, 10) : 0;
   const fan = lead ? fanLayout(lead, vw, 58, Math.min(lay.wordsTop - 12, Math.round(vh * 0.5))) : [];
   const wg = cards && wall && n >= 1 ? wallGeometry(wall, vw, vh) : null;
@@ -663,7 +663,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       ) : null}
       {showNx ? (
         <div className="tr-nx" id="tourNx">
-          {!tgt ? <div key={`pn-${id}`} className="tr-pill tr-pill-nx tr-pill-wait" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
+          {!tgt || id === 'vote' ? <div key={`pn-${id}`} className="tr-pill tr-pill-nx tr-pill-wait" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
           <div className="tr-nb">
             <button type="button" className="tr-next" id="tourNext" onClick={joinFall ? p.onJoinFallback : tapNext}>{joinFall ? t.join : t.next}</button>
             {!tgt ? <><i className={`tr-ring tr-ring-nx${reduced ? ' still' : ''}`} aria-hidden="true" /><Hand nx reduced={reduced} /></> : null}
