@@ -31,13 +31,13 @@ const HELLO: Beat2[] = [
 const POST: Beat2[] = [
   B('kaew', 'joy', 'look', 'Welcome! Bangkok *has been waiting for you!*', 'ยินดีต้อนรับค่ะ! กรุงเทพฯ *รอคุณอยู่นะคะ!*', 'meme_10_love'),
   B('mango', 'hide', 'talk', 'Bangkok has 11 million people. *It wasn’t waiting.*', 'กรุงเทพฯ มีคน 11 ล้านคน *ไม่ได้รอใครหรอกครับ*', 'meme_13_city'),
-  B('kaew', 'hope', 'roll', 'And you? Post and heart like on 📸 🎵 💘 💬. *Here, the top 12 get paid: up to ฿1,050 a week.*', 'แล้วคุณล่ะ? โพสต์ กดหัวใจ เหมือนใน 📸 🎵 💘 💬 *ที่นี่ท็อป 12 ได้เงิน สูงสุด ฿1,050 ต่อสัปดาห์ค่ะ*', 'meme_12_paid'),
+  B('kaew', 'hope', 'roll', 'Your turn: one post or heart and you’re racing. *Up to ฿1,050 a week.* Mango’s on zero.', 'ตาคุณแล้ว: โพสต์หรือกดหัวใจครั้งเดียวก็ได้ลงแข่ง *สูงสุด ฿1,050 ต่อสัปดาห์* มะม่วงยังศูนย์อยู่เลยค่ะ'),
 ];
 /** an invited visitor hears the inviter's name in the first two beats */
 const invitePost = (nm: string): (L2 & { meme?: MemeId })[] => [
   { en: `${nm} invited you because ${nm} *loves you!*`, th: th(`${nm} ชวนคุณมาเพราะ *รักคุณค่ะ!*`) },
   { en: `Or because the top 5 need one new friend. *You’re worth ฿150 to ${nm}.*`, th: th(`หรือเพราะท็อป 5 ต้องมีเพื่อนใหม่ 1 คน *คุณมีค่า ฿150 สำหรับ ${nm} ครับ*`), meme: 'meme_11_price' },
-  { en: 'And you? Post and heart like on 📸 🎵 💘 💬. *Here, the top 12 get paid: up to ฿1,050 a week.*', th: th('แล้วคุณล่ะ? โพสต์ กดหัวใจ เหมือนใน 📸 🎵 💘 💬 *ที่นี่ท็อป 12 ได้เงิน สูงสุด ฿1,050 ต่อสัปดาห์ค่ะ*') },
+  { en: 'Your turn: one post or heart and you’re racing. *Up to ฿1,050 a week.* Mango’s on zero.', th: th('ตาคุณแล้ว: โพสต์หรือกดหัวใจครั้งเดียวก็ได้ลงแข่ง *สูงสุด ฿1,050 ต่อสัปดาห์* มะม่วงยังศูนย์อยู่เลยค่ะ') },
 ];
 const FACES: Beat2[] = [
   B('mango', 'gasp', 'side', 'Every face here is real. I wore a fake mustache.', 'ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป'),

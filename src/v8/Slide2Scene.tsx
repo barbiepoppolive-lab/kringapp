@@ -7,7 +7,6 @@
  * Racers other than the inviter are last week's real winners already approved for the tour (WINNERS, promo_ok). No made-up Rings numbers: bars only.
  * Motion: CSS only, one entrance per beat; prefers-reduced-motion shows the end state. Colours: black, blue, pink.
  */
-import { useEffect, useState } from 'react';
 import { WINNERS } from './tourScript';
 import './slide2.css';
 
@@ -23,18 +22,6 @@ export const RingsIc = () => <svg className="s2-ri" viewBox="0 0 34 22" aria-hid
 const PZ = ['฿150', '฿80', '฿50', '฿30', '฿20'];
 export interface Slide2Props { lang: string; bi: number; name: string; photo: string | null; asset: (p: string) => string; reduced: boolean; h: number; top: number; w: number }
 
-function useCount(to: number, on: boolean, reduced: boolean): number {
-  const [v, setV] = useState(reduced ? to : 0);
-  useEffect(() => {
-    if (!on) { setV(reduced ? to : 0); return undefined; }
-    if (reduced) { setV(to); return undefined; }
-    let raf = 0; const t0 = performance.now();
-    const f = (t: number) => { const k = Math.min(1, (t - t0) / 1100); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(f); };
-    raf = requestAnimationFrame(f);
-    return () => cancelAnimationFrame(raf);
-  }, [to, on, reduced]);
-  return v;
-}
 
 export function Slide2Scene(p: Slide2Props) {
   const th = p.lang === 'th';
@@ -42,7 +29,6 @@ export function Slide2Scene(p: Slide2Props) {
   const T = th
     ? { you: 'คุณ', race: 'การแข่งขันวันนี้', week: 'ต่อสัปดาห์', seat: 'ที่นั่งของคุณ', top5: 'ท็อป 5 · เพื่อนใหม่ 1 คนวันนี้', invited: 'ชวนคุณมา' }
     : { you: 'You', race: 'Today’s race', week: 'a week', seat: 'Your seat', top5: 'Top 5 · 1 new friend today', invited: 'invited you' };
-  const total = useCount(1050, p.bi >= 2, p.reduced);
   const all = WINNERS.map((w) => ({ name: th ? w.th : w.en, photo: w.photo ? p.asset(w.photo) : null }));
   const others = invited ? all.filter((r) => r.name.toLowerCase() !== p.name.toLowerCase()) : all;
   const racers = (invited ? [{ name: p.name, photo: p.photo }] : []).concat(others).slice(0, 5);
@@ -72,13 +58,19 @@ export function Slide2Scene(p: Slide2Props) {
           ))}
           {p.bi < 2 ? <p className="s2-cut">{T.top5}</p> : <p className="s2-gap" aria-hidden="true">⋮</p>}
           {p.bi >= 2 ? (
-            <div className="s2-ln me" key="me">
-              <b className="s2-n">9</b>
-              <div className="s2-tr"><i className="s2-bar" style={{ width: '22%' }} /><span className="s2-lab"><em className="you">{T.you.slice(0, 1)}</em><span>{T.seat}</span></span></div>
-              <b className="s2-pz">฿10</b>
+            <div className="s2-duel" key="duel">
+              <div className="s2-ln me pass" key="me">
+                <b className="s2-n">9</b>
+                <div className="s2-tr"><i className="s2-bar" style={{ width: '16%' }} /><span className="s2-lab"><em className="you">{T.you.slice(0, 1)}</em><span>{T.you}</span></span><span className="s2-rg">1</span></div>
+                <b className="s2-pz">฿10</b>
+              </div>
+              <div className="s2-ln mango" key="mg">
+                <b className="s2-n">10</b>
+                <div className="s2-tr"><span className="s2-lab"><img src={p.asset('big/m_roll.webp')} alt="" draggable={false} className="mg" /><span>{th ? 'มะม่วง' : 'Mango'}</span></span><span className="s2-rg">0</span></div>
+                <b className="s2-pz">฿10</b>
+              </div>
             </div>
           ) : null}
-          {p.bi >= 2 ? <p className="s2-tot" id="tourS2Total"><small>฿150 × 7 =</small> ฿{total.toLocaleString('en-US')} <small>{T.week}</small></p> : null}
         </div>
       )}
     </div>

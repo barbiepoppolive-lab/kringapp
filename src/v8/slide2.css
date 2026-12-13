@@ -80,3 +80,15 @@
 
 .s2-fi { width: 24px; height: 17px; margin-left: 6px; flex: none; }
 .s2-fi circle, .s2-fi path { transition: fill .4s; }
+
+/* beat 3: your lane slides up past Mango's empty one */
+.s2-duel { position: relative; }
+.s2-ln.pass { animation: s2-pass .9s .35s cubic-bezier(.2,.8,.2,1) both; position: relative; z-index: 1; }
+.s2-ln.mango { animation: s2-drop .9s .35s cubic-bezier(.2,.8,.2,1) both; opacity: .75; }
+.s2-ln.mango .s2-lab img.mg { object-fit: cover; object-position: 50% 12%; background: #1d2a1d; }
+.s2-rg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: .8125rem; color: rgba(255,255,255,.7); }
+@keyframes s2-pass { from { transform: translateY(49px); } to { transform: none; } }
+@keyframes s2-drop { from { transform: translateY(-49px); } to { transform: none; } }
+.s2.sm .s2-ln.pass { animation-name: s2-pass-sm; } .s2.sm .s2-ln.mango { animation-name: s2-drop-sm; }
+@keyframes s2-pass-sm { from { transform: translateY(42px); } to { transform: none; } }
+@keyframes s2-drop-sm { from { transform: translateY(-42px); } to { transform: none; } }
