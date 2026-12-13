@@ -26,18 +26,18 @@ const HELLO: Beat2[] = [
   B('mango', 'hide', 'talk', 'Bangkok humans have 300 friends on LINE…', 'คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…'),
   B('kaew', 'joy', 'roll', '*…and eat 7-Eleven toasties alone.* Let’s fix that.', '*…แต่กินโทสต์เซเว่นคนเดียวค่ะ* มาแก้กันนะคะ', 'meme_01_toastie'),
 ];
-/* 13 Dec v3 (founder): slide 2 = why you are here + the daily board + "the posts you already make, paid". Picks up the hello's "300 friends on LINE".
-   Mango sets up, Kaew sells, Mango lands the punch (he roasts Kaew or the inviter, never the visitor). */
+/* 13 Dec v4 (founder's pick "The confession"): Kaew thinks it's love, Mango says it's the top-5 friend seat, Kaew turns it to the visitor: same posts as Instagram, paid here.
+   ฿1,050 = ฿150 x 7 (the most one member can win in a week). The board on screen shows the daily seats. */
 const POST: Beat2[] = [
-  B('mango', 'hide', 'talk', 'Bangkok posts on Instagram all day. *For zero baht.*', 'คนกรุงเทพฯ โพสต์ไอจีทั้งวัน *ได้ศูนย์บาทครับ*'),
-  B('kaew', 'joy', 'look', 'Here, the same posts and hearts *win. Top 12, every day.*', 'ที่นี่ โพสต์กับหัวใจแบบเดิม *ท็อป 12 ได้รางวัลทุกวันค่ะ*'),
-  B('mango', 'gasp', 'shrug', '#1 takes ฿150 a day. *Kaew has won zero days.*', 'ที่ 1 รับ ฿150 ต่อวัน *แก้วยังไม่เคยชนะสักวันครับ*', 'meme_02_sunset'),
+  B('kaew', 'joy', 'look', 'Welcome! Bangkok *has been waiting for you!*', 'ยินดีต้อนรับค่ะ! กรุงเทพฯ *รอคุณอยู่นะคะ!*'),
+  B('mango', 'hide', 'talk', 'Bangkok has 11 million people. *It wasn’t waiting.*', 'กรุงเทพฯ มีคน 11 ล้านคน *ไม่ได้รอใครหรอกครับ*'),
+  B('kaew', 'hope', 'roll', 'And you? Post and heart like on Instagram. *Here, the top 12 get paid: up to ฿1,050 a week.*', 'แล้วคุณล่ะ? โพสต์ กดหัวใจ เหมือนในไอจี *ที่นี่ท็อป 12 ได้เงิน สูงสุด ฿1,050 ต่อสัปดาห์ค่ะ*', 'meme_02_sunset'),
 ];
-/** an invited visitor hears all three beats about the inviter (same birds, poses and meme) */
+/** an invited visitor hears the inviter's name in the first two beats */
 const invitePost = (nm: string): L2[] => [
-  { en: `${nm} has 300 friends on LINE. *And picked you.*`, th: th(`${nm} มีเพื่อนในไลน์ 300 คน *แต่เลือกชวนคุณครับ*`) },
-  { en: 'Aww! Post and heart like on Instagram, *but here the top 12 win. Daily.*', th: th('น่ารักจัง! โพสต์ กดหัวใจ เหมือนในไอจี *แต่ที่นี่ท็อป 12 ได้รางวัลทุกวันค่ะ*') },
-  { en: `Aww nothing. Join today and ${nm} gets a top-5 seat. *Friendship worth up to ฿150.*`, th: th(`น่ารักอะไร คุณสมัครวันนี้ ${nm} ได้ที่นั่งท็อป 5 *มิตรภาพมูลค่าสูงสุด ฿150 ครับ*`) },
+  { en: `${nm} invited you because ${nm} *loves you!*`, th: th(`${nm} ชวนคุณมาเพราะ *รักคุณค่ะ!*`) },
+  { en: `Or because the top 5 need one new friend. *You’re worth ฿150 to ${nm}.*`, th: th(`หรือเพราะท็อป 5 ต้องมีเพื่อนใหม่ 1 คน *คุณมีค่า ฿150 สำหรับ ${nm} ครับ*`) },
+  { en: 'And you? Post and heart like on Instagram. *Here, the top 12 get paid: up to ฿1,050 a week.*', th: th('แล้วคุณล่ะ? โพสต์ กดหัวใจ เหมือนในไอจี *ที่นี่ท็อป 12 ได้เงิน สูงสุด ฿1,050 ต่อสัปดาห์ค่ะ*') },
 ];
 const FACES: Beat2[] = [
   B('mango', 'gasp', 'side', 'Every face here is real. I wore a fake mustache.', 'ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป'),
