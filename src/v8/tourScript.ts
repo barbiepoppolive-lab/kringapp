@@ -75,6 +75,7 @@ export const STEPS: Record<TourFlowId, Partial<Record<BeatId, Beat2[]>>> = {
   },
   traveller: {
     hello: HELLO,
+    post: POST,
     vote: [B('kaew', 'talk', 'look', 'Rooftop bar or night market? Choose wisely. *People are watching.*', 'รูฟท็อปบาร์ หรือตลาดนัดกลางคืน เลือกดี ๆ นะคะ *มีคนดูอยู่*', 'meme_04_vote')],
     twins: [B('mango', 'curious', 'talk', 'Congrats, you have a twin. *Relax, it’s not me.*', 'ยินดีด้วย คุณมีแฝดแล้วครับ *ใจเย็น ไม่ใช่ผมนะ*')],
     rewards: [B('kaew', 'joy', 'look', 'Post, say hi, earn *Rings.* Weekly prizes ({t}) are a bonus.', 'โพสต์ ทักทาย สะสม *ริงส์* ค่ะ รางวัลรายสัปดาห์ ({t}) เป็นโบนัสนะคะ')],
@@ -104,7 +105,7 @@ export const wordCount = (t: string): number => t.split(/\s+/).filter(Boolean).r
 export function tourUtts(lang: string, script: TourFlowId, id: BeatId, o: { tot?: string; name?: string } = {}): Utt[] {
   const st = stepOf(script, id); if (!st) return [];
   return st.map((b, i) => {
-    const l = script === 'thai' && o.name && i === 0 && id === 'hello' ? inviteHello(o.name) : script === 'thai' && o.name && id === 'post' ? invitePost(o.name)[i] || b.line : b.line;
+    const l = script === 'thai' && o.name && i === 0 && id === 'hello' ? inviteHello(o.name) : o.name && id === 'post' ? invitePost(o.name)[i] || b.line : b.line;
     return { w: b.who, t: (lang === 'th' ? l.th : l.en).replace('{t}', o.tot || '฿3,000'), meme: (l as { meme?: MemeId }).meme || b.meme };
   });
 }
