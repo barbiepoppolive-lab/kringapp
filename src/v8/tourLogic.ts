@@ -29,18 +29,34 @@ export const TOUR_STEPS = 4;   // v4.2 (big still birds, banter beats): every v3
 
 /** the beats of each flow (v4.2 = every v3.1 step in its v3.1 order, the new face-verified People wall just before Join). Thai and invited visitors: hello on the Feed, This or that (a real vote), the twins who picked the same, the Soi post bar, the weekly prize board, the face-verified wall, Join. Travellers: hello, Treasure tab, People tab, Ask BKK, the face-verified wall, Join. */
 export const BEATS: Record<TourFlowId, Beat[]> = {
-  /* 13 Dec (founder): 4 steps, no tab tours: [invite hello: "<name> sent you"] -> real faces -> prizes -> This or That (+ twins) -> Join. The hello only shows to invited visitors (beatsFor). */
+  /* 13 Dec (founder): 4 steps, no tab tours. Cold visitor: real faces -> the race (prizes as a bonus) -> This or That (+ twins) -> Join. */
   thai: [
-    { id: 'hello', step: 1, go: null }, { id: 'faces', step: 1, go: 'people' }, { id: 'rewards', step: 2, go: 'me' },
+    { id: 'faces', step: 1, go: 'people' }, { id: 'post', step: 2, go: null },
     { id: 'vote', step: 3, go: 'ask' }, { id: 'twins', step: 3, go: null }, { id: 'join', step: 4, go: 'join' },
   ],
   traveller: [
-    { id: 'hello', step: 1, go: null }, { id: 'faces', step: 1, go: 'people' }, { id: 'rewards', step: 2, go: 'me' },
+    { id: 'faces', step: 1, go: 'people' }, { id: 'post', step: 2, go: null },
     { id: 'vote', step: 3, go: 'ask' }, { id: 'twins', step: 3, go: null }, { id: 'join', step: 4, go: 'join' },
   ],
 };
-/** the beats a visitor actually gets: the hello (the "<name> sent you" hook) only on an invited visit */
-export const beatsFor = (script: TourFlowId, kind: TourKind | null): Beat[] => BEATS[script].filter((b) => b.id !== 'hello' || kind === 'invite');
+/** 13 Dec (founder: "the hook of joining with someone's link was the whole plan"): an invited visitor opens on the inviter's own card in the race (face + name + "invited you", the friend seat), then real faces, This or That, Join */
+export const INVITE_BEATS: Beat[] = [
+  { id: 'post', step: 1, go: null }, { id: 'faces', step: 2, go: 'people' },
+  { id: 'vote', step: 3, go: 'ask' }, { id: 'twins', step: 3, go: null }, { id: 'join', step: 4, go: 'join' },
+];
+/** the beats a visitor actually gets */
+export const beatsFor = (script: TourFlowId, kind: TourKind | null): Beat[] => (kind === 'invite' ? INVITE_BEATS : BEATS[script]);
+/** the inviter's name as the visitor reads it: the part in the visitor's script (Latin in English mode, Thai in Thai mode), up to 2 words / 12 letters ("Happy Linn Linn แฮปปี้หลินหลิน" -> "Happy Linn") */
+export function tourInviteName(name: string, lang: string): string {
+  const clean = String(name || '').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, ' ').trim();
+  const words = clean.split(/\s+/).filter(Boolean);
+  const isTh = (w: string) => /[\u0E00-\u0E7F]/.test(w);
+  const pick = words.filter((w) => (lang === 'th' ? isTh(w) : !isTh(w)));
+  const ws = pick.length ? pick : words;
+  let out = ws[0] || '';
+  if (ws[1] && (out + ' ' + ws[1]).length <= 12) out += ' ' + ws[1];
+  return [...out].slice(0, 18).join('');
+}
 /** which script a visitor gets: invited visitors always get the Thai / invited script (it carries the weekly prize), everyone else by detected flow */
 export const tourScript = (seg: TourSeg, flow: TourFlowId): TourFlowId => (seg === 'invite' ? 'thai' : flow);
 

@@ -10,7 +10,7 @@ import './tour.css';
 import { totLab, totTx, BlurRow, placeImg, type TotPublic } from './tot2';
 import { kxRules } from './v5Kx';
 import {
-  beatsFor, TOUR_STEPS, detectFlow, markTourSeen, tourFirstName, tourKey, tourLog, tourPlan, tourPrize, tourScript, tourSeen, tourSegment, tourVariant,
+  beatsFor, tourInviteName, TOUR_STEPS, detectFlow, markTourSeen, tourKey, tourLog, tourPlan, tourPrize, tourScript, tourSeen, tourSegment, tourVariant,
   type Beat, type Logger, type TourFlowId, type TourKind, type TourSeg, type TourVariant,
 } from './tourLogic';
 
@@ -72,7 +72,7 @@ export function useTourFlow(a: TourFlowArgs) {
     tourLog(A.current.log, e, { v: varRef.current, ref: refRef.current, n, extra: `seg=${c.seg}${extra ? `;${extra}` : ''}` });
   }, []);
   const prize = useMemo(() => tourPrize(rules), [rules]);
-  const inviteName = inviter ? tourFirstName(inviter.name) : seg === 'invite' ? 'Fah' : '';   // ?tourseg=invite with no real inviter is a preview: any friendly first name
+  const inviteName = inviter ? tourInviteName(inviter.name, a.lang) : seg === 'invite' ? 'Fah' : '';   // ?tourseg=invite with no real inviter is a preview: any friendly first name
 
   const claimed = useRef<boolean | null>(null);
   /** the app asks once the invite code (or none) is known; true = the tour owns this visit (the app must not open its old landing) */
