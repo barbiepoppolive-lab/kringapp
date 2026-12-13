@@ -11,8 +11,10 @@ import { v5LogClient } from './v5Live';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './askThai.css';
 import './rv3ask.css';
+import './askChat.css';
+import { BestPostLine } from './bestLine';
 import {
-  ASK_MAX_Q, ASK_MAX_TEXT, checkAskFile, fmtCount, nextVote,
+  ASK_MAX_Q, ASK_MAX_TEXT, chatOrder, checkAskFile, fmtCount, nextVote,
   type AskAnswer, type AskApi, type AskPerson, type AskQuestion, type AskReportReason, type AskThreadData,
 } from './askThai';
 import { initialAvatar } from './v8Data';
@@ -366,6 +368,19 @@ const Thread: React.FC<{
   });
   const q = data?.q;
   const answers = data ? data.answers : [];   // order is fixed when the thread loads, so a vote never makes rows jump
+  // 13 Dec group chat: open at the newest message (bottom), and go back there after my own answer arrives
+  const scroller = useRef<HTMLDivElement>(null);
+  const seenN = useRef(-1);
+  useEffect(() => {
+    if (!data) return;
+    const n = data.answers.length;
+    const first = seenN.current < 0;
+    const grew = n > seenN.current && seenN.current >= 0 && data.answers.some((a) => mine(a.by) && Date.now() - Date.parse(a.at) < 120000);
+    seenN.current = n;
+    if (!n || !(first || grew)) return;
+    const el = scroller.current; if (!el) return;
+    requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+  }, [data]);   // eslint-disable-line react-hooks/exhaustive-deps
   const canSend = !!(text.trim() || media.file);
   const askTh = /[\u0E00-\u0E7F]/.test(L('Add an answer'));
   const nChars = askChars(text);
@@ -377,7 +392,7 @@ const Thread: React.FC<{
         {q && <button type="button" className="at-iconbtn at-r" aria-label={L('Share')} onClick={() => onShare(q)}><Ic d={IC.share} /></button>}
         {q && !mine(q.by) && <button type="button" className="at-iconbtn" aria-label={L('More')} data-ask-more={q.id} onClick={() => setRep({ kind: 'q', id: q.id })}><Ic d={IC.more} /></button>}
       </div>
-      <div className="at-scroll">
+      <div className="at-scroll" ref={scroller}>
         {err && <button type="button" className="at-retry" onClick={load}>{L('Try again')}</button>}
         {/* 30 Nov (live audit): a quiet skeleton while the thread loads, never a blank page */}
         {!q && !err ? (
@@ -406,28 +421,40 @@ const Thread: React.FC<{
           </div>
         )}
         {q && alikeSlot && answers.some((a) => !a.parentId && mine(a.by)) ? alikeSlot(q.id) : null}
-        {answers.map((a) => (
-          <AnswerRow key={a.id} className={`at-c${a.parentId ? ' reply' : ''}`} id={a.id} onLong={() => setReactOpen(a.id)}>
-            <div className="h">
-              <PersonBtn p={a.by} className="at-pa"><Av p={a.by} s={26} />{a.by.name}</PersonBtn>
-              {a.by.official || a.by.local ? who(a.by, L) : <small>· {L('traveller')}</small>}
-              <small className="at-t" data-post-time="1">{postAgo(a.at)}</small>
-              {a.best && <span className="star">{L('★ Best')}</span>}
-              {awardOf(a.id) ? <span className="award" data-award={awardOf(a.id)}>{awardOf(a.id) === 'funny' ? r10Tx(askTh ? 'th' : 'en').awFunny : r10Tx(askTh ? 'th' : 'en').awHelpful}</span> : null}
-              {!mine(a.by) && <MoreBtn L={L} id={a.id} onClick={() => setRep({ kind: 'a', id: a.id })} />}
-            </div>
-            {a.body && (bigEmoji(a.body) ? <p className="t ar-big" data-big-emoji="1">{a.body}</p> : <AskText L={L} kind="a" id={a.id} text={a.body} className="t" toggle />)}
-            {a.media && <div className={a.mediaCheck && a.mediaCheck !== 'ok' ? 'ar-media-wait' : undefined}><Media m={a.media} cls="img" /></div>}
-            <MediaNote L={L} check={a.mediaCheck || null} />
-            <div className="f">
-              <VoteRow L={L} score={a.score} my={a.myVote} onVote={(v) => voteA(a, v)} />
-              <button type="button" className="at-reply" onClick={() => need(() => { setReplyTo(a); inp.current?.focus(); })}>{L('Reply')}</button>
-              <ReactBar L={L} reacts={a.reacts || {}} mine={(a.myReact || null) as React4 | null} onReact={(e) => react(a, e)}
-                open={reactOpen === a.id} setOpen={(o) => (o ? need(() => setReactOpen(a.id)) : setReactOpen(null))} />
-              {!a.parentId && a.body && <button type="button" className="ar-sharebtn" aria-label={L('Share')} data-ask-share-answer={a.id} onClick={() => need(() => setShareA(a))}><Ic d={IC.share} s={17} /></button>}
+        {/* 13 Dec (founder): the answers are a group chat. Oldest first, newest at the bottom next to the reply box; my own on the right.
+            A reply quotes who it answers. Same data, same actions (vote, reply, react, share, report) under each bubble. */}
+        {answers.length ? <div className="at-chat" id="askChat">{chatOrder(answers).map((a) => {
+          const own = mine(a.by);
+          const parent = a.parentId ? answers.find((x) => x.id === a.parentId) : null;
+          return (
+          <AnswerRow key={a.id} className={`at-c at-cb${own ? ' me' : ''}${a.parentId ? ' reply' : ''}`} id={a.id} onLong={() => setReactOpen(a.id)}>
+            {own ? null : <PersonBtn p={a.by} className="at-cb-av"><Av p={a.by} s={32} /></PersonBtn>}
+            <div className="at-cb-col">
+              <div className="h">
+                {own ? <b className="at-cb-me">{L('You')}</b> : <PersonBtn p={a.by} className="at-pa">{a.by.name}</PersonBtn>}
+                {own ? null : a.by.official || a.by.local ? who(a.by, L) : <small>· {L('traveller')}</small>}
+                <small className="at-t" data-post-time="1">{postAgo(a.at)}</small>
+                {a.best && <span className="star">{L('★ Best')}</span>}
+                {awardOf(a.id) ? <span className="award" data-award={awardOf(a.id)}>{awardOf(a.id) === 'funny' ? r10Tx(askTh ? 'th' : 'en').awFunny : r10Tx(askTh ? 'th' : 'en').awHelpful}</span> : null}
+                {!own && <MoreBtn L={L} id={a.id} onClick={() => setRep({ kind: 'a', id: a.id })} />}
+              </div>
+              <div className="at-cb-bub">
+                {parent ? <span className="at-cb-q" data-reply-to={parent.id}><b>{mine(parent.by) ? L('You') : parent.by.name}</b><span className="at-cb-qt" data-q={(parent.body || '').slice(0, 160)} /></span> : null}
+                {a.body && (bigEmoji(a.body) ? <p className="t ar-big" data-big-emoji="1">{a.body}</p> : <AskText L={L} kind="a" id={a.id} text={a.body} className="t" toggle />)}
+                {a.media && <div className={a.mediaCheck && a.mediaCheck !== 'ok' ? 'ar-media-wait' : undefined}><Media m={a.media} cls="img" /></div>}
+                <MediaNote L={L} check={a.mediaCheck || null} />
+              </div>
+              <div className="f">
+                <VoteRow L={L} score={a.score} my={a.myVote} onVote={(v) => voteA(a, v)} />
+                <button type="button" className="at-reply" onClick={() => need(() => { setReplyTo(a); inp.current?.focus(); })}>{L('Reply')}</button>
+                <ReactBar L={L} reacts={a.reacts || {}} mine={(a.myReact || null) as React4 | null} onReact={(e) => react(a, e)}
+                  open={reactOpen === a.id} setOpen={(o) => (o ? need(() => setReactOpen(a.id)) : setReactOpen(null))} />
+                {!a.parentId && a.body && <button type="button" className="ar-sharebtn" aria-label={L('Share')} data-ask-share-answer={a.id} onClick={() => need(() => setShareA(a))}><Ic d={IC.share} s={17} /></button>}
+              </div>
             </div>
           </AnswerRow>
-        ))}
+          );
+        })}</div> : null}
         {data && answers.length === 0 && (
           <div className="rva-noans">
             <span className="rva-rings" aria-hidden="true"><i /><i /></span>
@@ -699,6 +726,8 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
           </div>
         ) : null}
         {topSlot || null}
+        {/* 13 Dec (daily rules v2): one best-post line under the This or That card, on both the Ask and the This or That sub-tab */}
+        <BestPostLine lang={/[\u0E00-\u0E7F]/.test(L('Add an answer')) ? 'th' : 'en'} id="askBestLine" />
         {lay === 3 && sub === 'tot' ? null : <><AskAwardLine lang={/[\u0E00-\u0E7F]/.test(L('Add an answer')) ? 'th' : 'en'} />
         {/* 24 Nov (founder): the Ask box is gone. m199 locked question-writing to the Kring team on 23 Nov, so this row
             only ever produced KR8_ASK_TEAM_ONLY. Members still answer and vote on every question — that part is untouched. */}

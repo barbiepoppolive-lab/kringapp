@@ -1,0 +1,7 @@
+/* best-post pitch line (daily rules v2): a small dark glass pill, readable on photos and on the plain dark screens */
+.bpl { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: calc(100% - 32px); margin: 8px 16px; padding: 6px 12px 6px 9px;
+  border-radius: 999px; background: rgba(10, 10, 16, 0.62); border: 1px solid rgba(255, 79, 163, 0.38); color: #fff;
+  font-size: 13px; font-weight: 600; line-height: 1.3; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-sizing: border-box; }
+.bpl svg { flex: none; width: 15px; height: 15px; fill: none; stroke: #ff4fa3; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bpl span { min-width: 0; }
+.bpl.in { margin: 10px 0 0; }

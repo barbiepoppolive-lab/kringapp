@@ -57,6 +57,10 @@ export function orderThread(all: AskAnswer[]): AskAnswer[] {
   });
   return out;
 }
+/** 13 Dec group chat: every answer and reply by time, oldest first (newest at the bottom, next to the reply box). `best` is kept. */
+export function chatOrder(all: AskAnswer[]): AskAnswer[] {
+  return all.map((a, i) => ({ a, i })).sort((x, y) => x.a.at.localeCompare(y.a.at) || x.i - y.i).map((x) => x.a);
+}
 /** Tapping ▲ when it is already up takes the vote back (Reddit-style). */
 export function nextVote(cur: -1 | 0 | 1, tap: -1 | 1): -1 | 0 | 1 {
   return cur === tap ? 0 : tap;

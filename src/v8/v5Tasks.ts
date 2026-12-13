@@ -53,6 +53,8 @@ export interface VoteReason {
 export interface VoteReasons {
   day: string; voted: boolean; my_pick?: 'a' | 'b' | 'c' | null;
   presets: Partial<Record<'a' | 'b' | 'c', ReasonPreset[]>>; reasons: VoteReason[];
+  /** 13 Dec (optional, server may add later): the day's Kaew & Mango lines for the card sides; the app has its own until then */
+  parrots?: import('./totSides').ParrotLines | null;
 }
 /** The guess streak (m205): consecutive FINISHED days this member picked the majority side. `last` is newest-first, ≤ 7,
  *  and only holds days that had votes at all — fewer than 7 entries is normal and `mine: null` means they did not vote. */
