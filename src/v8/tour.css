@@ -177,3 +177,7 @@ body.tr-joinglow .jp-row .jp-line, body.tr-joinglow .jp-row .jp-goog, body.tr-jo
 .tr-pill-nx > span.fi { animation: tr-in .3s ease both; }
 .tr-hand { animation: tr-in .3s ease .2s both; }
 @media (prefers-reduced-motion: reduce) { .tr-bs, .tr-dimr { transition: none; } .tr-ghost { display: none; } .tr-spot-hole.cl, .tr-frame.cl, .tr-wire.tr-wire2, .tr-wfade, .tr-pill-nx > span.fi, .tr-hand { animation: none !important; } }
+
+/* 13 Dec (founder): the tap label waits until the parrots have spoken, then fades in */
+.tr-pill.tr-pill-wait { opacity: 0; animation: tr-in .5s ease 3.4s forwards; }
+@media (prefers-reduced-motion: reduce) { .tr-pill.tr-pill-wait { opacity: 1; animation: none; } }

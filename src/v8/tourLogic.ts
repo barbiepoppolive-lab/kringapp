@@ -25,18 +25,18 @@ export interface Beat { id: BeatId; step: number; go: TourGo }
 export type Logger = (kind: string, code?: string, detail?: string) => void;
 
 export const TOUR_KIND = 'tour';
-export const TOUR_STEPS = 6;   // v4.2 (big still birds, banter beats): every v3.1 step is back, plus the face-verified People wall just before the real Join button
+export const TOUR_STEPS = 4;   // v4.2 (big still birds, banter beats): every v3.1 step is back, plus the face-verified People wall just before the real Join button
 
 /** the beats of each flow (v4.2 = every v3.1 step in its v3.1 order, the new face-verified People wall just before Join). Thai and invited visitors: hello on the Feed, This or that (a real vote), the twins who picked the same, the Soi post bar, the weekly prize board, the face-verified wall, Join. Travellers: hello, Treasure tab, People tab, Ask BKK, the face-verified wall, Join. */
 export const BEATS: Record<TourFlowId, Beat[]> = {
-  /* 9 Dec (tour5): every beat that introduces a feature opens that real tab / page under the birds (Feed, Ask BKK, Soi, Me = the prize page, People) */
+  /* 13 Dec (founder): 4 steps, no tab tours: real faces -> prizes -> This or That (+ twins) -> Join. Both flows the same. */
   thai: [
-    { id: 'hello', step: 1, go: null }, { id: 'post', step: 2, go: 'soi_thread' }, { id: 'faces', step: 3, go: 'people' },
-    { id: 'vote', step: 4, go: 'ask' }, { id: 'twins', step: 4, go: null }, { id: 'rewards', step: 5, go: 'me' }, { id: 'join', step: 6, go: 'join' },
+    { id: 'faces', step: 1, go: 'people' }, { id: 'rewards', step: 2, go: 'me' },
+    { id: 'vote', step: 3, go: 'ask' }, { id: 'twins', step: 3, go: null }, { id: 'join', step: 4, go: 'join' },
   ],
   traveller: [
-    { id: 'hello', step: 1, go: null }, { id: 'treasure', step: 2, go: 'deals' }, { id: 'people', step: 3, go: 'people' },
-    { id: 'ask', step: 4, go: 'ask' }, { id: 'faces', step: 5, go: 'people' }, { id: 'join', step: 6, go: 'join' },
+    { id: 'faces', step: 1, go: 'people' }, { id: 'rewards', step: 2, go: 'me' },
+    { id: 'vote', step: 3, go: 'ask' }, { id: 'twins', step: 3, go: null }, { id: 'join', step: 4, go: 'join' },
   ],
 };
 /** which script a visitor gets: invited visitors always get the Thai / invited script (it carries the weekly prize), everyone else by detected flow */

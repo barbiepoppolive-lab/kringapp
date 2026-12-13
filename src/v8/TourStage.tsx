@@ -656,13 +656,13 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       {tgt ? (
         <>
           <i className={`tr-ring${reduced ? ' still' : ''}`} aria-hidden="true" style={{ left: tgt.x - 3, top: tgt.y - 3, width: tgt.w + 6, height: tgt.h + 6, borderRadius: Math.min(22, tgt.h / 2 + 3) }} />
-          {pill ? <div className="tr-pill" id="tourHint" style={{ left: pillL, width: pillW, ...pill }}><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
+          {pill ? <div key={`pl-${id}`} className="tr-pill tr-pill-wait" id="tourHint" style={{ left: pillL, width: pillW, ...pill }}><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
           <Hand x={fx0} y={fy0} reduced={reduced} />
         </>
       ) : null}
       {showNx ? (
         <div className="tr-nx" id="tourNx">
-          {!tgt ? <div className="tr-pill tr-pill-nx" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
+          {!tgt ? <div key={`pn-${id}`} className="tr-pill tr-pill-nx tr-pill-wait" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
           <div className="tr-nb">
             <button type="button" className="tr-next" id="tourNext" onClick={joinFall ? p.onJoinFallback : tapNext}>{joinFall ? t.join : t.next}</button>
             {!tgt ? <><i className={`tr-ring tr-ring-nx${reduced ? ' still' : ''}`} aria-hidden="true" /><Hand nx reduced={reduced} /></> : null}
