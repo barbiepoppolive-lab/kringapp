@@ -26,15 +26,19 @@ const HELLO: Beat2[] = [
   B('mango', 'hide', 'talk', 'Bangkok humans have 300 friends on LINE…', 'คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…'),
   B('kaew', 'joy', 'roll', '*…and eat 7-Eleven toasties alone.* Let’s fix that.', '*…แต่กินโทสต์เซเว่นคนเดียวค่ะ* มาแก้กันนะคะ', 'meme_01_toastie'),
 ];
-/* 13 Dec (founder): slide 2 = why you were invited (or why you're here) + the DAILY board + "you already do this on Instagram, here it pays", one banter.
-   Mango opens (bored truth), Kaew sells the board, Mango lands the punch (and the thumbs callback the Join slide pays off). */
+/* 13 Dec v3 (founder): slide 2 = why you are here + the daily board + "the posts you already make, paid". Picks up the hello's "300 friends on LINE".
+   Mango sets up, Kaew sells, Mango lands the punch (he roasts Kaew or the inviter, never the visitor). */
 const POST: Beat2[] = [
-  B('mango', 'hide', 'talk', 'Every day you scroll and heart for free. *Zero baht.*', 'ทุกวันคุณเลื่อนฟีด กดหัวใจฟรี ๆ *ได้ศูนย์บาทครับ*'),
-  B('kaew', 'joy', 'look', 'Here, today’s top 12 win. *#1 takes ฿150.* Every day!', 'ที่นี่ ท็อป 12 ของวันได้รางวัล *ที่ 1 รับ ฿150* ทุกวันเลยค่ะ!'),
-  B('mango', 'gasp', 'shrug', 'Same posts and hearts as Instagram. *Here, thumbs get paid.*', 'โพสต์ กดหัวใจ เหมือนไอจีเป๊ะ *แต่ที่นี่นิ้วโป้งได้เงินครับ*', 'meme_02_sunset'),
+  B('mango', 'hide', 'talk', 'Bangkok posts on Instagram all day. *For zero baht.*', 'คนกรุงเทพฯ โพสต์ไอจีทั้งวัน *ได้ศูนย์บาทครับ*'),
+  B('kaew', 'joy', 'look', 'Here, the same posts and hearts *win. Top 12, every day.*', 'ที่นี่ โพสต์กับหัวใจแบบเดิม *ท็อป 12 ได้รางวัลทุกวันค่ะ*'),
+  B('mango', 'gasp', 'shrug', '#1 takes ฿150 a day. *Kaew has won zero days.*', 'ที่ 1 รับ ฿150 ต่อวัน *แก้วยังไม่เคยชนะสักวันครับ*', 'meme_02_sunset'),
 ];
-/** an invited visitor's slide 2 opens with why they were invited */
-const inviteWhy = (nm: string): L2 => ({ en: `Why did ${nm} invite you? *Friends help ${nm} win. You’re the plan.*`, th: th(`รู้ไหม ทำไม ${nm} ชวนคุณมา? *เพื่อนช่วยให้ ${nm} ชนะ คุณคือแผนครับ*`) });
+/** an invited visitor hears all three beats about the inviter (same birds, poses and meme) */
+const invitePost = (nm: string): L2[] => [
+  { en: `${nm} has 300 friends on LINE. *And picked you.*`, th: th(`${nm} มีเพื่อนในไลน์ 300 คน *แต่เลือกชวนคุณครับ*`) },
+  { en: 'Aww! Post and heart like on Instagram, *but here the top 12 win. Daily.*', th: th('น่ารักจัง! โพสต์ กดหัวใจ เหมือนในไอจี *แต่ที่นี่ท็อป 12 ได้รางวัลทุกวันค่ะ*') },
+  { en: `Aww nothing. Join today and ${nm} gets a top-5 seat. *Friendship worth up to ฿150.*`, th: th(`น่ารักอะไร คุณสมัครวันนี้ ${nm} ได้ที่นั่งท็อป 5 *มิตรภาพมูลค่าสูงสุด ฿150 ครับ*`) },
+];
 const FACES: Beat2[] = [
   B('mango', 'gasp', 'side', 'Every face here is real. I wore a fake mustache.', 'ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป'),
   B('kaew', 'hope', 'roll', 'The app said: *“That’s a mango.”*', 'แอปบอกว่า *“นั่นมะม่วงค่ะ”*', 'meme_03_mustache'),
@@ -98,7 +102,7 @@ export const wordCount = (t: string): number => t.split(/\s+/).filter(Boolean).r
 export function tourUtts(lang: string, script: TourFlowId, id: BeatId, o: { tot?: string; name?: string } = {}): Utt[] {
   const st = stepOf(script, id); if (!st) return [];
   return st.map((b, i) => {
-    const l = script === 'thai' && o.name && i === 0 && id === 'hello' ? inviteHello(o.name) : script === 'thai' && o.name && i === 0 && id === 'post' ? inviteWhy(o.name) : b.line;
+    const l = script === 'thai' && o.name && i === 0 && id === 'hello' ? inviteHello(o.name) : script === 'thai' && o.name && id === 'post' ? invitePost(o.name)[i] || b.line : b.line;
     return { w: b.who, t: (lang === 'th' ? l.th : l.en).replace('{t}', o.tot || '฿3,000'), meme: b.meme };
   });
 }

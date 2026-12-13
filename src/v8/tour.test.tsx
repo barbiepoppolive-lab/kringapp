@@ -59,10 +59,10 @@ describe('tour: A/B split', () => {
   });
   it('13 Dec: slide 2 tells an invited visitor why they were invited, then the daily board, then the Instagram punch', () => {
     const en = tourLines('en', 'thai', 'post', { name: 'Fah' }).map((u) => u.t), th = tourLines('th', 'thai', 'post', { name: 'ฟ้า' }).map((u) => u.t);
-    expect(en[0]).toBe('Why did Fah invite you? Friends help Fah win. You’re the plan.');
-    expect(en[1]).toContain('#1 takes ฿150'); expect(en[2]).toContain('Instagram');
-    expect(th[0]).toContain('ทำไม ฟ้า ชวนคุณมา'); for (const l of th) expect(l).not.toMatch(/[A-Za-z]{4,}/);
-    expect(tourLines('en', 'thai', 'post')[0].t).toBe('Every day you scroll and heart for free. Zero baht.');
+    expect(en[0]).toBe('Fah has 300 friends on LINE. And picked you.');
+    expect(en[1]).toContain('Instagram'); expect(en[2]).toContain('Fah gets a top-5 seat');
+    expect(th[0]).toContain('ฟ้า มีเพื่อนในไลน์ 300 คน'); for (const l of th) expect(l).not.toMatch(/[A-Za-z]{4,}/);
+    expect(tourLines('en', 'thai', 'post')[0].t).toBe('Bangkok posts on Instagram all day. For zero baht.');
   });
   it('variant B gets no tour; A gets it', () => {
     expect(tourPlan({ ...base, variant: 'b', ref: 'k1', inviterOk: true })).toBeNull();
@@ -188,7 +188,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: …and eat 7-Eleven toasties alone. Let’s fix that.']);
     expect(E('thai', 'vote')).toEqual(['K: Rooftop bar or night market? Choose wisely. People are watching.']);
     expect(E('thai', 'twins')).toEqual(['M: Congrats, you have a twin. Relax, it’s not me.']);
-    expect(E('thai', 'post')).toEqual(['M: Every day you scroll and heart for free. Zero baht.', 'K: Here, today’s top 12 win. #1 takes ฿150. Every day!', 'M: Same posts and hearts as Instagram. Here, thumbs get paid.']);
+    expect(E('thai', 'post')).toEqual(['M: Bangkok posts on Instagram all day. For zero baht.', 'K: Here, the same posts and hearts win. Top 12, every day.', 'M: #1 takes ฿150 a day. Kaew has won zero days.']);
     expect(E('thai', 'rewards', { tot: '฿3,000' })).toEqual(['K: Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.', 'M: I’ve earned zero. “Screaming at 6am” isn’t a task.']);
     expect(E('thai', 'faces')).toEqual(['M: Every face here is real. I wore a fake mustache.', 'K: The app said: “That’s a mango.”']);
     expect(E('thai', 'join')).toEqual(['M: Joining takes 10 seconds.', 'K: Mango took 40. No thumbs. Don’t be Mango.']);
@@ -202,7 +202,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(T('thai', 'hello')).toEqual(['คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…', '…แต่กินโทสต์เซเว่นคนเดียวค่ะ มาแก้กันนะคะ']);
     expect(T('thai', 'vote')).toEqual(['รูฟท็อปบาร์ หรือตลาดนัดกลางคืน เลือกดี ๆ นะคะ มีคนดูอยู่']);
     expect(T('thai', 'twins')).toEqual(['ยินดีด้วย คุณมีแฝดแล้วครับ ใจเย็น ไม่ใช่ผมนะ']);
-    expect(T('thai', 'post')[0]).toBe('ทุกวันคุณเลื่อนฟีด กดหัวใจฟรี ๆ ได้ศูนย์บาทครับ');   // 13 Dec: slide 2 = why you are here + the daily board + Instagram pitch
+    expect(T('thai', 'post')[0]).toBe('คนกรุงเทพฯ โพสต์ไอจีทั้งวัน ได้ศูนย์บาทครับ');   // 13 Dec: slide 2 = why you are here + the daily board + Instagram pitch
     expect(T('thai', 'join')).toEqual(['สมัครแค่ 10 วินาทีครับ', 'มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง อย่าเป็นมะม่วงนะคะ']);
     expect(T('traveller', 'ask')[1]).toBe('อย่าถามเลยครับ ผมมีญาติอยู่ที่นั่น');
   });
@@ -482,7 +482,7 @@ describe('tour: the flow', () => {
     await waitFor(() => expect(onNext).toHaveBeenCalledTimes(1), { timeout: 2000 });
     res.remove(); r.unmount();
     const r2 = stage('post'); await settle(r2, '3');   // 13 Dec: slide 2 = the daily board: seats and prizes, the subtle friend line, ฿400 every day
-    expect(r2.container.querySelector('#tourWords')!.textContent).toContain('scroll and heart for free');
+    expect(r2.container.querySelector('#tourWords')!.textContent).toContain('Instagram all day');
     const bd = r2.container.querySelector('#tourBoard')!; expect(bd.textContent).toContain('Today’s board'); expect(bd.textContent).toContain('1 new friend today');
     expect(bd.textContent).toContain('฿150'); expect(bd.textContent).toContain('6th to 12th');
     await waitFor(() => expect(r2.container.querySelector('#tourCount')!.textContent).toContain('every day'), { timeout: 3000 });
