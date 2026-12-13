@@ -50,6 +50,8 @@ const K_VARIANT = 'kr8_tour_v';
 const K_SEEN = (key: string) => `kr8_tour_seen:${key}`;
 
 let memVariant: TourVariant | null = null;   // private mode: the same variant for the whole page life
+/** 13 Dec: the invite A/B test is over (visitor tour events were never logged, so it had no result); every invited visitor gets variant A (the tour) */
+export const INVITE_AB_OFF = true;
 
 /** once-only key per segment: "ref:k00114" for an invite landing, else "thai" / "traveller" */
 export const tourKey = (ref: string | null | undefined, flow: TourFlowId = 'thai'): string => (ref ? `ref:${String(ref).toLowerCase()}` : flow);
@@ -60,6 +62,7 @@ const qp = (k: string): string | null => { try { return new URLSearchParams(loca
 export const tourParam = qp;
 export function tourVariant(isInvite: boolean, rand: () => number = Math.random): TourVariant {
   if (!isInvite) return 'c';
+  if (INVITE_AB_OFF) return qp('tourv') === 'b' ? 'b' : 'a';   // 13 Dec (founder): every invited friend gets the tour; ?tourv=b still previews B
   const f = qp('tourv'); if (f === 'a' || f === 'b') return f;
   try {
     const v = localStorage.getItem(K_VARIANT);

@@ -87,7 +87,7 @@ export const BEAT_UI: Partial<Record<BeatId, BeatUi>> = {
 /** 9 Dec (tour8): ONE short instruction per step, next to the thing to tap (max 8 words, one language). *word* = pink. A step without a lit element points at the big Next button. */
 export const TOUR_HINT: Record<BeatId, { en: string; th: string }> = {
   hello: { en: 'Tap *here* to start', th: 'แตะ *ตรงนี้* เพื่อเริ่ม' },
-  post: { en: 'Tap to see where you *post*', th: 'แตะดูว่าโพสต์ *ตรงไหน*' },
+  post: { en: 'Your daily tasks start *here*', th: 'ภารกิจรายวัน *เริ่มตรงนี้*' },
   faces: { en: 'Real faces. Tap *Next*', th: 'หน้าจริงทุกคน แตะ *ถัดไป*' },
   vote: { en: 'Tap *your pick*', th: 'แตะ *ตัวเลือกของคุณ*' },
   twins: { en: 'They picked like you. Tap to go on', th: 'เลือกเหมือนคุณ แตะเพื่อไปต่อ' },

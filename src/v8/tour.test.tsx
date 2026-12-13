@@ -6,7 +6,7 @@ vi.mock('./tourWall', async (orig) => ({ ...(await orig<typeof import('./tourWal
 vi.mock('./hostLanding', () => ({ loadMeetFaces: vi.fn(async () => [{ photo: 'a.jpg' }, { photo: 'b.jpg' }, { photo: 'c.jpg' }]) }));
 import {
   tourVariant, tourPlan, tourSeen, markTourSeen, tourKey, tourLog, tourPrize, tourFirstName, resetTourMemory, bkkDay,
-  detectFlow, tourSegment, tourScript, BEATS, TOUR_EVENTS, TOUR_STEPS,
+  detectFlow, tourSegment, tourScript, BEATS, TOUR_EVENTS, TOUR_STEPS, INVITE_AB_OFF,
 } from './tourLogic';
 import { TourLayer, TourVoted, TourStage, tourTx, useTourFlow, placeFor, BEAT_UI } from './Tour';
 import type { BeatId } from './tourLogic';
@@ -51,16 +51,17 @@ describe('tour: once-only rules', () => {
 describe('tour: A/B split', () => {
   beforeEach(() => { localStorage.clear(); resetTourMemory(); });
   it('cold visitors are never split', () => { expect(tourVariant(false, () => 0.9)).toBe('c'); expect(localStorage.getItem('kr8_tour_v')).toBeNull(); });
-  it('invite visitors: below .5 = A, else B, stored on the device', () => {
-    expect(tourVariant(true, () => 0.49)).toBe('a'); expect(localStorage.getItem('kr8_tour_v')).toBe('a');
-    expect(tourVariant(true, () => 0.99)).toBe('a');   // sticks
-    localStorage.clear(); resetTourMemory();
-    expect(tourVariant(true, () => 0.5)).toBe('b'); expect(tourVariant(true, () => 0.0)).toBe('b');
+  it('13 Dec: the invite A/B test is off: every invited visitor gets A (the tour); ?tourv=b still previews B', () => {
+    expect(INVITE_AB_OFF).toBe(true);
+    expect(tourVariant(true, () => 0.99)).toBe('a');
+    localStorage.setItem('kr8_tour_v', 'b'); expect(tourVariant(true, () => 0.99)).toBe('a');
+    history.replaceState(null, '', '/?tourv=b'); expect(tourVariant(true)).toBe('b'); history.replaceState(null, '', '/');
   });
-  it('about half and half over many devices', () => {
-    let a = 0; const N = 2000;
-    for (let i = 0; i < N; i++) { localStorage.clear(); if (tourVariant(true, () => (i + 0.5) / N) === 'a') a++; }
-    expect(a).toBe(N / 2);
+  it('13 Dec: the second slide pitches the daily tasks; an invited visitor hears it with the inviter and the 3-day +10 Rings', () => {
+    const en = tourLines('en', 'thai', 'post', { name: 'Fah' })[0].t, th = tourLines('th', 'thai', 'post', { name: 'ฟ้า' })[0].t;
+    expect(en).toBe('With Fah: post, flip, vote, 3 hearts daily. 3 days together = +10 Rings each.');
+    expect(th).toContain('ทำกับ ฟ้า ทุกวัน'); expect(th).not.toMatch(/[A-Za-z]{3,}/);
+    expect(tourLines('en', 'thai', 'post')[0].t).toContain('post here, flip a card, vote, 3 hearts');
   });
   it('variant B gets no tour; A gets it', () => {
     expect(tourPlan({ ...base, variant: 'b', ref: 'k1', inviterOk: true })).toBeNull();
@@ -186,7 +187,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(E('thai', 'hello', { name: 'Fah' })).toEqual(['M: Fah sent you. Good taste. Suspiciously good.', 'K: …and eat 7-Eleven toasties alone. Let’s fix that.']);
     expect(E('thai', 'vote')).toEqual(['K: Rooftop bar or night market? Choose wisely. People are watching.']);
     expect(E('thai', 'twins')).toEqual(['M: Congrats, you have a twin. Relax, it’s not me.']);
-    expect(E('thai', 'post')).toEqual(['K: I posted a sunset at Rama VIII. 40 hearts.', 'M: I posted the same sunset. She hearted it. Then unhearted it.']);
+    expect(E('thai', 'post')).toEqual(['K: Every day: post here, flip a card, vote, 3 hearts. Each one = Rings.', 'M: I did all four. Kaew still has more Rings.']);
     expect(E('thai', 'rewards', { tot: '฿3,000' })).toEqual(['K: Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.', 'M: I’ve earned zero. “Screaming at 6am” isn’t a task.']);
     expect(E('thai', 'faces')).toEqual(['M: Every face here is real. I wore a fake mustache.', 'K: The app said: “That’s a mango.”']);
     expect(E('thai', 'join')).toEqual(['M: Joining takes 10 seconds.', 'K: Mango took 40. No thumbs. Don’t be Mango.']);
@@ -200,7 +201,7 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(T('thai', 'hello')).toEqual(['คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…', '…แต่กินโทสต์เซเว่นคนเดียวค่ะ มาแก้กันนะคะ']);
     expect(T('thai', 'vote')).toEqual(['รูฟท็อปบาร์ หรือตลาดนัดกลางคืน เลือกดี ๆ นะคะ มีคนดูอยู่']);
     expect(T('thai', 'twins')).toEqual(['ยินดีด้วย คุณมีแฝดแล้วครับ ใจเย็น ไม่ใช่ผมนะ']);
-    expect(T('thai', 'post')[0]).toBe('แก้วโพสต์พระอาทิตย์ตกที่สะพานพระราม 8 ได้หัวใจ 40 ดวงค่ะ');
+    expect(T('thai', 'post')[0]).toBe('ทุกวัน: โพสต์ตรงนี้ เปิดการ์ด โหวต กดหัวใจ 3 ทุกอย่าง ได้ริงส์ค่ะ');   // 13 Dec: the second slide pitches the daily tasks
     expect(T('thai', 'join')).toEqual(['สมัครแค่ 10 วินาทีครับ', 'มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง อย่าเป็นมะม่วงนะคะ']);
     expect(T('traveller', 'ask')[1]).toBe('อย่าถามเลยครับ ผมมีญาติอยู่ที่นั่น');
   });
@@ -309,7 +310,7 @@ describe('tour: the flow', () => {
     const m2 = mount({ code: 'k00114', inv: { name: 'Fah', photo: null }, variant: 'a' });
     expect(m2.claim()).toBe(false);
     const m3 = mount({ code: 'k777', inv: { name: 'Bo', photo: null }, variant: 'b' });
-    expect(m3.claim()).toBe(false);
+    expect(m3.claim()).toBe(true);   // 13 Dec: a phone put in B before still gets the tour now
   });
   it('a claim made twice (effect runs twice) keeps its answer', () => {
     const m = mount({ code: 'k5', inv: { name: 'Bo', photo: null }, variant: 'a' });
@@ -481,7 +482,7 @@ describe('tour: the flow', () => {
     res.remove(); r.unmount();
     const pin = lit('#soiPin', 12, 300, 366, 54);
     const r2 = stage('post'); await settle(r2, '3');
-    expect(r2.container.querySelector('#tourWords')!.textContent).toContain('a sunset at Rama VIII'); expect(r2.container.querySelector('rect.tr-frame')).toBeTruthy();
+    expect(r2.container.querySelector('#tourWords')!.textContent).toContain('post here, flip a card'); expect(r2.container.querySelector('rect.tr-frame')).toBeTruthy();
     await waitFor(() => expect(r2.container.querySelector('#tourMeme')).toBeTruthy(), { timeout: 3000 });
     expect(r2.container.querySelector('#tourMeme')!.getAttribute('data-meme')).toBe('meme_02_sunset');
     pin.remove();

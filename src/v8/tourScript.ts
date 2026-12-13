@@ -26,10 +26,13 @@ const HELLO: Beat2[] = [
   B('mango', 'hide', 'talk', 'Bangkok humans have 300 friends on LINE…', 'คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…'),
   B('kaew', 'joy', 'roll', '*…and eat 7-Eleven toasties alone.* Let’s fix that.', '*…แต่กินโทสต์เซเว่นคนเดียวค่ะ* มาแก้กันนะคะ', 'meme_01_toastie'),
 ];
+/* 13 Dec (founder): the second slide pitches the daily tasks, so a new member starts their own on day 1 (the real Daily set: flip card · vote · heart 3; a post earns too) */
 const POST: Beat2[] = [
-  B('kaew', 'talk', 'roll', 'I posted a sunset at Rama VIII. 40 hearts.', 'แก้วโพสต์พระอาทิตย์ตกที่สะพานพระราม 8 ได้หัวใจ 40 ดวงค่ะ'),
-  B('mango', 'hide', 'cam', 'I posted the same sunset. She hearted it. *Then unhearted it.*', 'ผมโพสต์พระอาทิตย์ตกเหมือนกัน เขากดหัวใจ *แล้วก็ยกเลิกครับ*', 'meme_02_sunset'),
+  B('kaew', 'talk', 'roll', 'Every day: *post here, flip a card, vote, 3 hearts.* Each one = *Rings.*', 'ทุกวัน: *โพสต์ตรงนี้ เปิดการ์ด โหวต กดหัวใจ 3* ทุกอย่าง *ได้ริงส์ค่ะ*'),
+  B('mango', 'hide', 'cam', 'I did all four. *Kaew still has more Rings.*', 'ผมทำครบทั้งสี่อย่าง *แก้วก็ยังมีริงส์มากกว่าอยู่ดีครับ*', 'meme_02_sunset'),
 ];
+/** an invited visitor's second slide: the daily tasks with the inviter (the 3-day duo streak pays both, kr8_duo_view rings = 10) */
+const invitePost = (nm: string): L2 => ({ en: `With ${nm}: *post, flip, vote, 3 hearts* daily. 3 days together = *+10 Rings each.*`, th: th(`ทำกับ ${nm} ทุกวัน: *โพสต์ เปิดการ์ด โหวต กดหัวใจ 3* ครบ 3 วัน *ได้คนละ +10 ริงส์ค่ะ*`) });
 const FACES: Beat2[] = [
   B('mango', 'gasp', 'side', 'Every face here is real. I wore a fake mustache.', 'ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป'),
   B('kaew', 'hope', 'roll', 'The app said: *“That’s a mango.”*', 'แอปบอกว่า *“นั่นมะม่วงค่ะ”*', 'meme_03_mustache'),
@@ -93,7 +96,7 @@ export const wordCount = (t: string): number => t.split(/\s+/).filter(Boolean).r
 export function tourUtts(lang: string, script: TourFlowId, id: BeatId, o: { tot?: string; name?: string } = {}): Utt[] {
   const st = stepOf(script, id); if (!st) return [];
   return st.map((b, i) => {
-    const l = id === 'hello' && script === 'thai' && o.name && i === 0 ? inviteHello(o.name) : b.line;
+    const l = script === 'thai' && o.name && i === 0 && id === 'hello' ? inviteHello(o.name) : script === 'thai' && o.name && i === 0 && id === 'post' ? invitePost(o.name) : b.line;
     return { w: b.who, t: (lang === 'th' ? l.th : l.en).replace('{t}', o.tot || '฿3,000'), meme: b.meme };
   });
 }
