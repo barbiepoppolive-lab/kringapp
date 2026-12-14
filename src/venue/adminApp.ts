@@ -10,6 +10,7 @@ import { signReelPaths } from '../v8/v5Reel';
 import { basePath, bkkTime, el, rpc, rpcWrite, sendKeepalive, staffLink, v5Client, type RpcWrite } from './shared';
 import { checklistCsv, type Check } from './reelsAdmin';
 import { mentionsKring } from './socialAdmin';
+import { contentNeedsCard, contentView } from './contentAdmin';   // m420: daily content review gate (15 Dec)
 import { lineMessage, splitTreat, standLink, uploadPhotos } from './adminHelpers';
 import { IG_TOP, type IgDm } from './igData';
 import { pushSendArgs } from './pushAdmin';
@@ -289,6 +290,7 @@ async function todoView() {
       el('span', { class: 'h', style: 'display:block' }, 'Fresh replies ready · tap, copy, post · next one unlocks after 15 min')),
     el('span', { class: 'go', style: 'position:static' }, ic('chev'))) : '';
   body.replaceChildren(
+    contentNeedsCard(),   // m420: today's content pieces waiting for Approve / Change / Drop
     redditLine,
     heldLine,
     newLine,
@@ -2623,6 +2625,7 @@ function route() {
   if (a === 'dups') return void dupsView();
   if (a === 'week') return void weekView();
   if (a === 'hide' && b) return void hideView(b);   // m326: the one-tap Hide in the new-Reel ntfy
+  if (a === 'content') return void contentView(app, b, () => tabbar('todo'));   // m420: #content, #content/<YYYY-MM-DD>
   if (a === 'reddit') return redditView();
   if (a === 'history') return void historyView(b || 'reels');
   if (a === 'venue' && b) return void venueDetail(b);

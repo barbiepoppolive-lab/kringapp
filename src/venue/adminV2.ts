@@ -42,6 +42,7 @@ import { copyLabel, feedLabel, feedOffReason, loadReelChecks, setReelFeed, type 
 import { feedQualityBlock } from './feedQuality';   // 0150 Autopilot · Feed quality
 import { memberTilesRow } from './memberTiles';   // 0176: Real / Face-verified / Not verified / Tried tiles
 import { cleanSnapshot, hiddenAlert, holdLines, isAwsFacts, isRetiredFaceLink, plainAlertText, plainDetail, robotName } from './adminClean';   // 19 Nov clean-up
+import { contentNeedsCard } from './contentAdmin';
 
 type Kid = Node | string | null | undefined | false;
 const app = () => document.getElementById('app')!;
@@ -784,6 +785,7 @@ function redditSection(): HTMLElement {
 }
 export function inboxView() {
   const reddit = redditSection();
+  const content = contentNeedsCard();   // m420 (15 Dec): today's content pieces waiting for review, glowing like Reddit
   const help = helpSection(setHelpWaiting);   // 0097: created once per visit, so a half-typed reply survives the 30 s refresh
   const bugs = bugSection(setBugsWaiting);    // 0110: "Spot a bug" notes from View as member, one case per card
   const farm = farmSection();                 // 0123: Ring-farming check cards, top of Needs you
@@ -808,6 +810,7 @@ export function inboxView() {
     const redN = alerts.filter((a) => a.severity === 'red').length;
     const filterName = INBOX_FILTERS.find((f) => f.key === inboxFilter)?.label || 'All';
     screen('inbox', header('Needs you', open.length + bugsWaiting ? `${open.length + bugsWaiting} decision${open.length + bugsWaiting === 1 ? '' : 's'}` : 'Inbox zero'),
+      content,
       reddit,
       acct,
       farm,
