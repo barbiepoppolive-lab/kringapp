@@ -22,6 +22,8 @@ import { ClaimFace, TE } from './V5ClaimFace';
 import { NeonCard, RingGlyph } from './V5KxCard';
 import { baht, ownRow } from './V5KxRanking';
 import { Chips9, Rewards9, rwvOf, useSaved9 } from './rewards9';
+import { useD2 } from './d2Switch';
+import { useDailyLadder } from './d2Ladder';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -113,13 +115,18 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   const R = ringsRules(data?.rules);
   const live = useRecentClaims(true);
   const ladder = data?.ladder?.length ? data.ladder : Array.from({ length: 10 }, (_, i) => (R as unknown as Record<string, number>)[`prize_${i + 1}`] || 0);
-  const paid = ladder.filter((x) => x > 0);
+  const weeklyPaid = ladder.filter((x) => x > 0);
+  // 15 Dec (Thai tester): under daily rules v2 the table is today's race (14 seats from daily2_thb_1..14), never the old weekly ladder.
+  // The weekly rank is not today's rank, so no seat is marked as "me" and the weekly "after the week closes" line is not shown.
+  const daily = useDailyLadder(useD2());
+  const paid = daily ? daily.ladder : weeklyPaid;
+  const tableRank = daily ? null : data?.rank ?? null;
   const own = ownRow(L, Lf, data?.gap, null);
   const prizes = data?.prizes || [];
   const claimOf = (p: KxPrize) => (data?.claims || []).find((c) => c.id === p.claim_id);
   // 4 Dec hotfix (member #74, #1 this week, "My prizes doesn't show"): weekly prizes are only created when the week closes, so a member in a
   // prize seat right now saw nothing. One line says where she stands and when the prize shows up; no amount is promised.
-  const inSeat = !!data && !!data.rank && data.rank <= paid.length && (data.week ?? 0) >= (data.floor ?? R.min_rings_for_paid_seat);
+  const inSeat = !daily && !!data && !!data.rank && data.rank <= paid.length && (data.week ?? 0) >= (data.floor ?? R.min_rings_for_paid_seat);
   const usedOn = (c: { used_at?: string | null } | undefined) => {
     if (!c?.used_at) return '';
     try { return new Date(c.used_at).toLocaleDateString(props.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; }
@@ -173,7 +180,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
       {/* 15 Dec (Thai tester): when the wallet pays out, on the main screen for every member (not only inside an opened prize) */}
       <p className="kx-payline" id="kxPayLine" data-wallet-payout="main">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿300 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿300+, every Sunday'}</p>
       {rwv ? (
-        <Rewards9 v={rwv} P={{ lang: props.lang, ladder: paid, floor: data?.floor ?? R.min_rings_for_paid_seat, myRank: data?.rank ?? null, week: data?.week ?? props.fallbackWeek ?? 0,
+        <Rewards9 v={rwv} P={{ lang: props.lang, ladder: paid, daily: daily ? { full: daily.full } : null, floor: data?.floor ?? R.min_rings_for_paid_seat, myRank: tableRank, week: data?.week ?? props.fallbackWeek ?? 0,
           conn, saved: saved9, prizeN: prizes.length, rows: rowsNode, hasRows: prizes.length > 0 || inSeat, onPrizes: undefined, onRanking: props.onRanking }} />
       ) : (
         <>
@@ -184,7 +191,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         {prizes.length === 0 && !inSeat ? <p className="kx-pz-none" id="kxNoPrizes">{rv7 ? rv7Tx(props.lang)('svCodes') : L('No prizes yet. Finish the week in the top 8 and yours shows up here.')}</p> : null}
       </div>
       {/* rules v3 (29 Nov, screen 06 C): Weekly top 8 | Connectors top 4 + Weekly 50 */}
-      <PrizesBlock lang={props.lang} d={conn} ladder={paid} floor={data?.floor ?? R.min_rings_for_paid_seat} myRank={data?.rank ?? null} />
+      <PrizesBlock lang={props.lang} d={conn} ladder={paid} floor={data?.floor ?? R.min_rings_for_paid_seat} myRank={tableRank} daily={daily ? { full: daily.full } : null} />
         </>
       )}
       <div className="kx-liveline" id="kxLive">

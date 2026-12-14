@@ -15,6 +15,8 @@ import { Crown, Medal, PlusIcon, type Tone } from './BoardArt';
 import { LineLogo } from './V5Sheets';
 import { RISING_NAME } from './risingName';
 import { connRuleV2, connV2Tx } from './connRule';
+import { d2Tx } from './daily2Strings';
+import { FriendIcon } from './d2FriendIcon';
 
 const baht = (n: number) => `฿${fmtN(n)}`;
 /** The third board's name in ONE place (the founder may rename it). */
@@ -441,7 +443,8 @@ export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClo
 }
 
 // ───── 06 C: Prizes block on the Rewards page (Weekly top 8 | Connectors top 4) + Weekly 50 card ─────
-export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: number[]; floor: number; myRank: number | null }) {
+export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: number[]; floor: number; myRank: number | null;
+  /** 15 Dec (Thai tester): the ladder is today's race (daily rules v2) */ daily?: { full: number } | null }) {
   const T = connTx(props.lang, connV2(props.d));
   const [v, setV] = useState<0 | 1>(0);
   const d = props.d;
@@ -453,14 +456,15 @@ export function PrizesBlock(props: { lang: string; d: KxConnMe | null; ladder: n
   const total = wk.reduce((s, n) => s + n, 0) + (rv7 ? 0 : cp.reduce((s, n) => s + n, 0)) + w50.slots * w50.amount;
   return (
     <div className="cn-prizes" id="cnPrizes">
-      <div className="kx-sec"><h2>{T.prizes}</h2><span>{T.total(total, wk.length + (rv7 ? 0 : cp.length) + w50.slots)}</span></div>
-      {rv7 ? null : <Tabs a={T.weeklyTop(wk.length)} b={T.connTop} v={v} on={setV} id="cnPrizeTabs" />}
-      {v === 0 || rv7 ? (
+      {props.daily ? <div className="kx-sec" data-daily="1"><h2>{d2Tx(props.lang)('title')}</h2><span>{d2Tx(props.lang)('prizes', wk.length)}</span></div>
+        : <div className="kx-sec"><h2>{T.prizes}</h2><span>{T.total(total, wk.length + (rv7 ? 0 : cp.length) + w50.slots)}</span></div>}
+      {rv7 || props.daily ? null : <Tabs a={T.weeklyTop(wk.length)} b={T.connTop} v={v} on={setV} id="cnPrizeTabs" />}
+      {v === 0 || rv7 || props.daily ? (
         <>
           <div className="kx-ladder" id="kxLadder">
             {wk.map((amt, i) => <span key={i} className={props.myRank === i + 1 ? 'me' : ''} data-rank={i + 1} data-amount={amt}><i>#{i + 1}</i><b>{baht(amt)}</b></span>)}
           </div>
-          <p className="kx-ladder-note" id="kxLadderNote">{rv7 ? <>{b9(props.lang)('needs', props.floor)}<Tip lang={props.lang} text={T.weeklyNote(props.floor)} /></> : T.weeklyNote(props.floor)}</p>
+          <p className="kx-ladder-note" id="kxLadderNote">{props.daily ? (() => { const [a, b] = d2Tx(props.lang)('top5', props.daily.full).split('{icon}'); return <>{a}<FriendIcon half full />{b}</>; })() : rv7 ? <>{b9(props.lang)('needs', props.floor)}<Tip lang={props.lang} text={T.weeklyNote(props.floor)} /></> : T.weeklyNote(props.floor)}</p>
         </>
       ) : (
         <>

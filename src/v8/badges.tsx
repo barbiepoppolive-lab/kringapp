@@ -6,6 +6,7 @@
  * Small tinted text pills on one line under the name. No border, no glow. One language per screen (own table, all 6 languages).
  */
 import './badges.css';
+import { useD2 } from './d2Switch';
 
 export interface V5LastWeek { rank: number; week: string; week_no?: number | null }
 
@@ -53,7 +54,9 @@ export function badgePills(lang: string, badges: string[] | null | undefined, la
 
 /** The pills row under a member's name (profile + Me). Nothing at all when the member has no badge. */
 export function ProfileBadges(props: { lang: string; badges?: string[] | null; lastWeek?: V5LastWeek | null; streak?: number | null; id?: string }) {
-  const pills = badgePills(props.lang, props.badges, props.lastWeek, props.streak);
+  // 15 Dec (Thai tester): under the daily race the old "Rank 6 · Week 50" pill sat next to today's "#4" and read as two ranks; it is not shown
+  const d2 = useD2();
+  const pills = badgePills(props.lang, props.badges, d2 ? null : props.lastWeek, props.streak);
   if (!pills.length) return null;
   return (
     <div className="kb-row" id={props.id}>

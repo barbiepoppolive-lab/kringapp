@@ -11,6 +11,8 @@ import { connTx, connV2 } from './V5Conn';
 import type { KxConnMe } from './v5Kx';
 import { rv7Tx } from './rv7Strings';
 import * as A from './soiApi';
+import { d2Tx } from './daily2Strings';
+import { FriendIcon } from './d2FriendIcon';
 import './rewards9.css';
 
 export type Rwv = 0 | 1 | 2 | 3;
@@ -39,6 +41,8 @@ interface P {
   lang: string; ladder: number[]; floor: number; myRank: number | null; week: number; conn: KxConnMe | null; saved: A.SavedBalance | null; prizeN: number;
   /** the real My prizes rows (Claim / Code buttons): empty node when there is none */
   rows: ReactNode; hasRows: boolean; onPrizes?: () => void; onRanking?: () => void;
+  /** 15 Dec (Thai tester): the ladder is today's race (daily rules v2), `full` = top seats that need a full friend icon */
+  daily?: { full: number } | null;
 }
 
 const GiftIc = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 13h16M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z" /></svg>;
@@ -56,6 +60,10 @@ function totals(P: P) {
 function Needs9({ P, bar }: { P: P; bar?: boolean }) {
   const { T } = totals(P);
   const pct = Math.max(0, Math.min(100, Math.round((P.week * 100) / Math.max(1, P.floor))));
+  if (P.daily) {   // 15 Dec: the daily race rule (locked: the top seats need a new friend who joined and played today), no weekly Rings floor
+    const [a, b] = d2Tx(P.lang)('top5', P.daily.full).split('{icon}');
+    return <div className="rw9-need" id="rw9Need" data-daily="1"><span>{a}<FriendIcon half full />{b}</span></div>;
+  }
   return (
     <div className="rw9-need" id="rw9Need">
       <span>{b9(P.lang)('needs', P.floor)}<Tip lang={P.lang} text={T.weeklyNote(P.floor)} /></span>
@@ -78,6 +86,7 @@ function Rise9({ P }: { P: P }) {
 
 const Head9 = ({ P, id }: { P: P; id?: string }) => {
   const { T, total, count } = totals(P);
+  if (P.daily) { const t = d2Tx(P.lang); return <div className="rw9-hd" id={id} data-daily="1"><h2>{t('title')}</h2><span>{t('prizes', P.ladder.length)}</span></div>; }   // 15 Dec: today's race
   return <div className="rw9-hd" id={id}><h2>{T.prizes}</h2><span>{T.total(total, count)}</span></div>;
 };
 
@@ -104,7 +113,7 @@ function V1({ P }: { P: P }) {
   const { top, rest } = rankSplit(P.ladder);
   const order = [1, 0, 2].filter((i) => top[i] != null);
   return (
-    <section className="rw9 v1" id="rw9">
+    <section className="rw9 v1" id="rw9" data-daily={P.daily ? '1' : undefined}>
       {P.hasRows ? <div className="rw9-rows kx-pzs">{P.rows}</div> : null}
       <Head9 P={P} />
       <div className="rw9-pod" id="rw9Podium">
@@ -156,15 +165,14 @@ function V2({ P }: { P: P }) {
 function V3({ P }: { P: P }) {
   const t = rv7Tx(P.lang);
   const [a, b, c, ...rest] = P.ladder;
-  const { T } = totals(P);
   return (
-    <section className="rw9 v3" id="rw9">
+    <section className="rw9 v3" id="rw9" data-daily={P.daily ? '1' : undefined}>
       <div className="rw9-top" id="rw9Top">
         <button type="button" className="mine" id="rw9Mine" onClick={P.onPrizes}><i aria-hidden="true"><GiftIc /></i><span><b>{t('myPrizes')}</b><small>{P.prizeN > 0 ? P.prizeN : t('svCodes')}</small></span></button>
         {P.saved ? <div className="race" id="rw9Race"><small>{t('savedTitle')}</small><b>{baht(P.saved.balance_thb)}</b></div> : null}
       </div>
       {P.hasRows ? <div className="rw9-rows kx-pzs">{P.rows}</div> : null}
-      <div className="rw9-hd"><h2>{T.prizes}</h2><span>{totals(P).T.total(totals(P).total, totals(P).count)}</span></div>
+      <Head9 P={P} />
       {a != null ? (
         <div className={`ph one${P.myRank === 1 ? ' me' : ''}`} data-rank="1" data-amount={a} style={{ backgroundImage: `url('${PH('tot-rooftop-bar')}')` }}><i>#1</i><b>{baht(a)}</b></div>
       ) : null}

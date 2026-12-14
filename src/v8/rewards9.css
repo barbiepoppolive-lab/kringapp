@@ -104,3 +104,10 @@ button.rw9-chip { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .v8-app-root .rw9-top .race { max-width: 104px; }
 .v8-app-root .rw9-top .race small { line-height: 1.2; }
 .v8-app-root .rw9 .ph.low::before { background: linear-gradient(180deg, rgba(4, 5, 16, .62), rgba(4, 5, 16, .86)); }
+
+/* 15 Dec: friend icon in the daily rule line of the wallet */
+.v8-app-root .rw9-need .d2-fi, .v8-app-root .kx-ladder-note .d2-fi { width: 22px; height: 15px; vertical-align: -3px; margin: 0 4px; display: inline-block; }
+/* 15 Dec: today's race has 11 seats after the podium (#4–#14): they wrap 4 to a row instead of squeezing into one */
+.v8-app-root .rw9[data-daily] .rw9-rest { flex-wrap: wrap; justify-content: center; }
+.v8-app-root .rw9[data-daily] .rw9-rest span { flex: 0 0 calc((100% - 18px) / 4); }
+.v8-app-root .rw9.v3[data-daily] .rw9-rest span { flex: 0 0 calc((100% - 18px) / 4); }
