@@ -380,13 +380,17 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
                      the site name and their own Redeem button; PIN rows stay amount · PIN · Copy. */
                   isLink(x.pin) ? (
                     <div className="kx-mrow lk" key={i} data-link-row={i}><span className="a">{baht(x.amt)}</span>
-                      <a className="op" href={x.pin} target="_blank" rel="noopener noreferrer"><TE th="กดรับเงิน" en="Redeem" /></a>
+                      <a className="op" href={x.pin} target="_blank" rel="noopener noreferrer">{props.lang === 'th' ? 'กดรับเงิน' : 'Redeem'}</a>
                       <button type="button" className="cp" aria-label={L('Copy link')} onClick={() => void copy(x.pin)}>{L('Copy')}</button></div>
                   ) : (
                   <div className="kx-mrow" key={i}><span className="a">{baht(x.amt)}</span><span className="code">{x.pin}</span>
                     <button type="button" className="cp" onClick={() => void copy(x.pin)}>{L('Copy')}</button></div>
                   )
                 ))}
+                {/* 14 Dec: links come in ฿100 steps; the rest of the prize sits in the Kring wallet. Say so on the ticket. */}
+                {(() => { const rest = (c.value ?? c.amount ?? 0) - splitCodes(c.code).reduce((t, x) => t + x.amt, 0);
+                  return rest > 0 ? <div className="kx-mrow wal" data-wallet-rest={rest}><span className="a">{baht(rest)}</span>
+                    <span className="code">{props.lang === 'th' ? 'อยู่ในกระเป๋า Kring' : 'In your Kring wallet'}</span></div> : null; })()}
               </div>
             ) : <>{isLink(c.code) ? <div className="code link" id="kxCode" data-link="1">{L('Your redeem link')}<small>{linkHost(c.code)}</small></div> : <div className="code" id="kxCode">{c.code}</div>}
             <button type="button" className="cp" id="kxCopy" onClick={() => void copy(c.code || '')}>{isLink(c.code) ? L('Copy link') : L('Copy')}</button></>}

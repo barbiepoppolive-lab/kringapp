@@ -488,6 +488,7 @@ describe('Claim a prize', () => {
     expect(rows[0].textContent).not.toContain('https://');
     expect(rows[0].textContent).toContain('Redeem');
     expect(document.querySelector('#kxOpenApp')).toBeNull();
+    expect(document.querySelector('[data-wallet-rest="50"]')!.textContent).toBe('฿50In your Kring wallet');
   });
   it('week close result: winner sees the prize and one-tap Claim; #9 sees how close it was', () => {
     const onClaim = vi.fn();
