@@ -53,18 +53,28 @@ function alertLine(a: D2Alert, t: D2T, cw: string): [React.ReactNode, React.Reac
 /** YYYY-MM-DD plus n days (UTC date maths, no time zone drift) */
 export const addDay = (d: string, n: number) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const dayLabel = (d: string, lang: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-/** Today / Yesterday / calendar (founder 14 Dec): past races show their final board; the server keeps 7 days */
+/** Past days (founder 14 Dec): one small chip in the top bar ("Today ▾"); tapping opens Today / Yesterday / Pick a day.
+ *  Collapsed by default so it never competes with the board. The server keeps 7 days. */
 function DayPick(props: { t: ReturnType<typeof d2Tx>; lang: string; today: string; day: string | null; onDay: (d: string | null) => void }) {
   const { t, today } = props; const sel = props.day || today; const y = addDay(today, -1);
+  const [open, setOpen] = useState(false);
+  const label = sel === today ? t('dToday') : sel === y ? t('dYest') : dayLabel(sel, props.lang);
+  const pick = (d: string | null) => { setOpen(false); props.onDay(d); };
   return (
-    <div className="d2-days" id="d2Days" role="group">
-      <button type="button" className={`d2-dy${sel === today ? ' on' : ''}`} aria-pressed={sel === today} onClick={() => props.onDay(null)}>{t('dToday')}</button>
-      <button type="button" className={`d2-dy${sel === y ? ' on' : ''}`} aria-pressed={sel === y} data-day={y} onClick={() => props.onDay(y)}>{t('dYest')}</button>
-      <label className={`d2-dy d2-cal${sel !== today && sel !== y ? ' on' : ''}`} aria-label={t('dPick')}>
-        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M2.5 8.5h15M6.5 2.2v3.6M13.5 2.2v3.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-        {sel !== today && sel !== y ? <span>{dayLabel(sel, props.lang)}</span> : null}
-        <input type="date" id="d2DayIn" min={addDay(today, -7)} max={today} value={sel} onChange={(e) => { const v = e.target.value; if (v) props.onDay(v >= today ? null : v); }} />
-      </label>
+    <div className={`d2-days${open ? ' open' : ''}`} id="d2Days">
+      <button type="button" className={`d2-dchip${sel !== today ? ' past' : ''}`} id="d2DayBtn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="3" fill="none" stroke="currentColor" strokeWidth="1.9" /><path d="M2.5 8.5h15M6.5 2.2v3.6M13.5 2.2v3.6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></svg>
+        {label}<span className="d2-dcar" aria-hidden="true">▾</span>
+      </button>
+      {open ? (
+        <div className="d2-dmenu" role="menu">
+          <button type="button" role="menuitem" className={`d2-dy${sel === today ? ' on' : ''}`} onClick={() => pick(null)}>{t('dToday')}</button>
+          <button type="button" role="menuitem" className={`d2-dy${sel === y ? ' on' : ''}`} data-day={y} onClick={() => pick(y)}>{t('dYest')}</button>
+          <label role="menuitem" className={`d2-dy d2-cal${sel !== today && sel !== y ? ' on' : ''}`}>{t('dPick')}
+            <input type="date" id="d2DayIn" min={addDay(today, -7)} max={today} value={sel} onChange={(e) => { const v = e.target.value; if (v) pick(v >= today ? null : v); }} />
+          </label>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -94,6 +104,7 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
     <div className={`bv7 d2${toast ? ' has-toast' : ''}`} id="kxRanking" lang={lang} data-d2="1">
       <div className="d2-top">
         <button type="button" className="d2-bk" aria-label={t('back')} onClick={props.onBack}><BackIcon /></button>
+        {props.today && props.onDay ? <DayPick t={t} lang={lang} today={props.today} day={props.day ?? null} onDay={props.onDay} /> : null}
         <button type="button" className="d2-how" id="d2HowBtn" onClick={() => setHow(true)}>{t('howWin')}</button>
       </div>
       <div className="d2-hd">
@@ -104,7 +115,6 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
         </div>
         <div className="d2-clock" id="d2Clock" role="timer">{data?.final ? t('final') : left ? t('left', left.h, left.m) : '—'}</div>
       </div>
-      {props.today && props.onDay ? <DayPick t={t} lang={lang} today={props.today} day={props.day ?? null} onDay={props.onDay} /> : null}
       <div className="d2-list" id="d2List">
         {props.none ? <p className="d2-empty" id="d2None">{t('dNone')}</p> : null}
         {!data && !props.none ? <p className="d2-empty">{t('loading')}</p> : null}

@@ -126,11 +126,16 @@
 .d2-bp q { display: block; font-size: 14px; color: rgba(255, 255, 255, .85); margin-top: 4px; quotes: none; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 @media (max-width: 360px) { .d2-seat b { font-size: 13px; } .d2-t { grid-template-columns: 36px 1fr auto; } .d2-t .d2-rw { display: none; } }
 
-/* 14 Dec: Today / Yesterday / calendar under the header */
-.d2 .d2-days { display: flex; gap: 6px; padding: 0 16px 8px; }
-.d2 .d2-dy { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 999px; border: 0;
-  background: rgba(8, 8, 20, .55); color: rgba(255, 255, 255, .78); font: 700 12.5px/1 'Bricolage Grotesque', 'Anuphan', sans-serif; cursor: pointer; }
-.d2 .d2-dy.on { background: #2f6bff; color: #fff; }
-.d2 .d2-cal { padding: 0 11px; overflow: hidden; }
+/* 14 Dec: past days, collapsed into one chip in the top bar */
+.d2 .d2-days { position: relative; margin-left: auto; margin-right: 8px; }
+.d2 .d2-dchip { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(8, 8, 20, .55); color: rgba(255, 255, 255, .82); font: 700 12px/1 'Bricolage Grotesque', 'Anuphan', sans-serif; }
+.d2 .d2-dchip.past { background: #2f6bff; color: #fff; }
+.d2 .d2-dcar { font-size: 9px; opacity: .8; }
+.d2 .d2-dmenu { position: absolute; right: 0; top: 36px; z-index: 30; display: flex; flex-direction: column; min-width: 150px; padding: 6px; gap: 2px;
+  border-radius: 14px; background: rgba(12, 12, 28, .96); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.d2 .d2-dy { position: relative; display: flex; align-items: center; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent;
+  color: rgba(255, 255, 255, .85); font: 700 13px/1 'Bricolage Grotesque', 'Anuphan', sans-serif; text-align: left; cursor: pointer; }
+.d2 .d2-dy.on { background: rgba(47, 107, 255, .25); color: #fff; }
 .d2 .d2-cal input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .d2 .d2-b.d2-e.past { cursor: default; opacity: .55; }

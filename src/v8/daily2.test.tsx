@@ -213,9 +213,14 @@ describe('past days (founder 14 Dec): Today / Yesterday / calendar', () => {
   it('Yesterday asks for the day before; the calendar keeps to the last 7 days', () => {
     const onDay = vi.fn();
     const { container } = render(<DailyRace lang="en" myId="me" myName="Nut" data={data} today="2026-12-15" day={null} onDay={onDay} onBack={() => undefined} onPerson={() => undefined} />);
+    expect(container.querySelector('#d2DayBtn')?.textContent).toContain('Today');
+    expect(container.querySelector('.d2-dmenu')).toBeNull();   // collapsed by default (founder 14 Dec)
+    fireEvent.click(container.querySelector('#d2DayBtn')!);
     expect(container.querySelector('.d2-dy.on')?.textContent).toBe('Today');
     fireEvent.click(screen.getByText('Yesterday'));
+    expect(container.querySelector('.d2-dmenu')).toBeNull();   // closes after picking
     expect(onDay).toHaveBeenCalledWith('2026-12-14');
+    fireEvent.click(container.querySelector('#d2DayBtn')!);
     const inp = container.querySelector('#d2DayIn') as HTMLInputElement;
     expect(inp.min).toBe('2026-12-08'); expect(inp.max).toBe('2026-12-15');
     fireEvent.change(inp, { target: { value: '2026-12-10' } });
@@ -225,8 +230,9 @@ describe('past days (founder 14 Dec): Today / Yesterday / calendar', () => {
     const { container } = render(<DailyRace lang="th" myId="me" myName="นัท" data={{ ...data, day: '2026-12-14', final: true }} today="2026-12-15" day="2026-12-14" onDay={() => undefined} onBack={() => undefined} onPerson={() => undefined} />);
     expect(container.querySelector('h1')?.textContent).toContain('แข่งเมื่อวาน'); expect(container.querySelector('.d2-eg')).toBeNull(); expect(container.querySelector('#d2Top5')).toBeNull();
     expect(container.querySelector('#d2Alert')).toBeNull();
-    expect(container.querySelector('.d2-dy.on')?.textContent).toBe('เมื่อวาน');
-    expect(container.querySelector('#d2Days')?.textContent).not.toMatch(/Today|Yesterday/);
+    expect(container.querySelector('#d2DayBtn')?.textContent).toContain('เมื่อวาน');
+    fireEvent.click(container.querySelector('#d2DayBtn')!);
+    expect(container.querySelector('#d2Days')?.textContent).not.toMatch(/Today|Yesterday|Pick/);
   });
   it('a day with no race says so', () => {
     render(<DailyRace lang="en" myId="me" myName="Nut" data={null} none today="2026-12-15" day="2026-12-09" onDay={() => undefined} onBack={() => undefined} onPerson={() => undefined} />);
