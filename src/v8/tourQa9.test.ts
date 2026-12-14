@@ -4,11 +4,11 @@ import { wordsOf } from './tourScript';
 
 const T_DN = Math.max(ART.kaew.h - ART.kaew.wy, ART.mango.h - ART.mango.wy) * SC;
 describe('9 Dec QA fixes: Next safe zone, step-1 target, hints', () => {
-  it('step 1 lights the tab the next screen really opens (Thai: Soi, traveller: the Treasure tab), and the hint names it', () => {
-    expect(beatUi('hello', 'thai')!.t[0].s).toBe('#atSoi');
-    expect(beatUi('hello', 'traveller')!.t[0].s).toBe('.dock button[data-tab="deals"]');
-    expect(HELLO_HINT.thai.en).toContain('Soi'); expect(HELLO_HINT.thai.th).toContain('ซอย');
-    expect(HELLO_HINT.traveller.en).toContain('Treasure'); expect(HELLO_HINT.traveller.th).toContain('สมบัติ');
+  // 13 Dec v5b: the hello is the invite greeting; it lights no tab and points at Next, and the hint says so (one language each)
+  it('step 1 (hello) lights no tab and its hint names Next, in both flows', () => {
+    expect(beatUi('hello', 'thai')!.t).toEqual([]);
+    expect(beatUi('hello', 'traveller')!.t).toEqual([]);
+    for (const f of ['thai', 'traveller'] as const) { expect(HELLO_HINT[f].en).toContain('Next'); expect(HELLO_HINT[f].th).toContain('ถัดไป'); expect(HELLO_HINT[f].th).not.toMatch(/[A-Za-z]/); }
   });
   it('no hint has a stray punctuation token after a pink word (the "here . Tap" glitch)', () => {
     for (const h of [...Object.values(TOUR_HINT), ...Object.values(HELLO_HINT)]) for (const t of [h.en, h.th]) {
