@@ -50,7 +50,27 @@ function alertLine(a: D2Alert, t: D2T, cw: string): [React.ReactNode, React.Reac
   return [t('aTop'), t('aTopV', cw)];
 }
 
-export function DailyRace(props: { lang: string; myId: string | null; myName: string; ghost?: boolean; data: RaceV2 | null; onBack: () => void; onPerson: (id: string) => void }) {
+/** YYYY-MM-DD plus n days (UTC date maths, no time zone drift) */
+export const addDay = (d: string, n: number) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dayLabel = (d: string, lang: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+/** Today / Yesterday / calendar (founder 14 Dec): past races show their final board; the server keeps 7 days */
+function DayPick(props: { t: ReturnType<typeof d2Tx>; lang: string; today: string; day: string | null; onDay: (d: string | null) => void }) {
+  const { t, today } = props; const sel = props.day || today; const y = addDay(today, -1);
+  return (
+    <div className="d2-days" id="d2Days" role="group">
+      <button type="button" className={`d2-dy${sel === today ? ' on' : ''}`} aria-pressed={sel === today} onClick={() => props.onDay(null)}>{t('dToday')}</button>
+      <button type="button" className={`d2-dy${sel === y ? ' on' : ''}`} aria-pressed={sel === y} data-day={y} onClick={() => props.onDay(y)}>{t('dYest')}</button>
+      <label className={`d2-dy d2-cal${sel !== today && sel !== y ? ' on' : ''}`} aria-label={t('dPick')}>
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M2.5 8.5h15M6.5 2.2v3.6M13.5 2.2v3.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        {sel !== today && sel !== y ? <span>{dayLabel(sel, props.lang)}</span> : null}
+        <input type="date" id="d2DayIn" min={addDay(today, -7)} max={today} value={sel} onChange={(e) => { const v = e.target.value; if (v) props.onDay(v >= today ? null : v); }} />
+      </label>
+    </div>
+  );
+}
+
+export function DailyRace(props: { lang: string; myId: string | null; myName: string; ghost?: boolean; data: RaceV2 | null; onBack: () => void; onPerson: (id: string) => void;
+  today?: string | null; day?: string | null; onDay?: (d: string | null) => void; none?: boolean }) {
   const { lang, data } = props; const t = d2Tx(lang);
   const [now, setNow] = useState(Date.now());
   const [how, setHow] = useState(() => d2HowTake());
@@ -67,7 +87,8 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
   const fs = data?.full_seats ?? 5;
   const lead = data?.best?.today?.[0] || null;
   const cw = closeWord(closeHourOf(data), lang);
-  const toast = al && !data?.final ? alertLine(al, t, cw) : null;
+  const past = !!props.day;
+  const toast = al && !data?.final && !past ? alertLine(al, t, cw) : null;
   const icon = (r: D2Row) => (r.half || r.full ? <FriendIcon half={r.half} full={r.full} label={r.full ? t('iconFull') : t('iconHalf')} /> : null);
   return (
     <div className={`bv7 d2${toast ? ' has-toast' : ''}`} id="kxRanking" lang={lang} data-d2="1">
@@ -78,15 +99,17 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
       <div className="d2-hd">
         <div className="d2-badge" aria-hidden="true">{data?.seats ?? 12}</div>
         <div className="d2-hm">
-          <h1><D2Rings cls="d2-ri d2-rih" />{t('title')}</h1>
+          <h1><D2Rings cls="d2-ri d2-rih" />{past && props.day ? (props.today && props.day === addDay(props.today, -1) ? t('dYestT') : t('dPast', dayLabel(props.day, lang))) : t('title')}</h1>
           <p>{t('racing', data?.racing ?? 0)} · <b>{t('prizes', data?.seats ?? 12)}</b></p>
         </div>
         <div className="d2-clock" id="d2Clock" role="timer">{data?.final ? t('final') : left ? t('left', left.h, left.m) : '—'}</div>
       </div>
+      {props.today && props.onDay ? <DayPick t={t} lang={lang} today={props.today} day={props.day ?? null} onDay={props.onDay} /> : null}
       <div className="d2-list" id="d2List">
-        {!data ? <p className="d2-empty">{t('loading')}</p> : null}
+        {props.none ? <p className="d2-empty" id="d2None">{t('dNone')}</p> : null}
+        {!data && !props.none ? <p className="d2-empty">{t('loading')}</p> : null}
         {data && !data.rows.length ? <p className="d2-empty">{t('empty')}</p> : null}
-        {data ? <p className="d2-cap" id="d2Top5">{withIcon(t('top5', fs), false, true)}</p> : null}
+        {data && !past ? <p className="d2-cap" id="d2Top5">{withIcon(t('top5', fs), false, true)}</p> : null}
         {slots.map((s, i) => {
           const endTop = s.seat === fs; const r = s.row;
           let el: React.ReactNode;
@@ -104,17 +127,17 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
             // every empty seat is its own line (founder 14 Dec); the first empty line of each block carries the one button
             const first = i === 0 || !!slots[i - 1].row || slots[i - 1].needFull !== s.needFull;
             el = (
-              <button type="button" className={`d2-b d2-e${s.needFull ? ' top' : ''}`} data-seat={s.seat} data-free={s.seat} onClick={() => (s.needFull ? act('invite') : setHow(true))}>
+              <button type="button" className={`d2-b d2-e${s.needFull ? ' top' : ''}${past ? ' past' : ''}`} data-seat={s.seat} data-free={s.seat} disabled={past} onClick={() => (s.needFull ? act('invite') : setHow(true))}>
                 <b className="d2-n">{s.seat}</b><span className="d2-av d2-ev" aria-hidden="true" />
-                <span className="d2-mid"><span className="d2-el">{s.needFull ? t('seatTop') : t('seatRest')}</span></span>
-                {first ? <span className="d2-go d2-eg">{s.needFull ? t('invite') : t('go')}</span> : null}
+                <span className="d2-mid"><span className="d2-el">{past ? t('dEmpty') : s.needFull ? t('seatTop') : t('seatRest')}</span></span>
+                {first && !past ? <span className="d2-go d2-eg">{s.needFull ? t('invite') : t('go')}</span> : null}
                 <b className="d2-pz">{baht(s.thb)}</b>
               </button>
             );
           }
           return <React.Fragment key={s.seat}>{el}{data && endTop ? <i className="d2-cut5" aria-hidden="true" /> : null}</React.Fragment>;
         })}
-        {data ? <p className="d2-cut pz2" id="d2Line">{t('wins', cw)}</p> : null}
+        {data && !past ? <p className="d2-cut pz2" id="d2Line">{t('wins', cw)}</p> : null}
         {meOut ? (
           <div className="d2-b me" data-seat="me">
             <b className="d2-n">{meOut.rank ?? ''}</b><Av photo={meOut.member?.photo ?? null} name={props.myName} />
@@ -122,7 +145,7 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
             <b className="d2-pz" />
           </div>
         ) : null}
-        {data ? (
+        {data && !past ? (
           <button type="button" className="d2-bt" id="d2BestRow" onClick={() => setBest(true)}>
             <span className="d2-bti">{IC.star}</span>
             {lead ? <Av photo={lead.member?.photo} name={lead.member?.name || '·'} /> : null}
@@ -231,11 +254,22 @@ type BoardProps = React.ComponentProps<typeof V7Board>;
 export function BoardGate(props: BoardProps) {
   const [on, setOn] = useState<boolean>(() => d2Peek());
   const [data, setData] = useState<RaceV2 | null>(null);
+  const [today, setToday] = useState<string | null>(null);
+  const [day, setDay] = useState<string | null>(null);
+  const [past, setPast] = useState<RaceV2 | null>(null);
+  const [none, setNone] = useState(false);
   useEffect(() => {
     let dead = false;
-    void A.raceV2().then((r) => { if (dead) return; const ok = !!r && r.v === 2; d2Set(ok); setOn(ok); setData(ok ? r : null); });
-    const k = window.setInterval(() => { void A.raceV2().then((r) => { if (!dead && r && r.v === 2) setData(r); }); }, 60_000);
+    void A.raceV2().then((r) => { if (dead) return; const ok = !!r && r.v === 2; d2Set(ok); setOn(ok); setData(ok ? r : null); if (ok && r) setToday(r.day); });
+    const k = window.setInterval(() => { if (document.hidden) return; void A.raceV2().then((r) => { if (!dead && r && r.v === 2) { setData(r); setToday(r.day); } }); }, 60_000);
     return () => { dead = true; window.clearInterval(k); };
   }, []);
-  return on ? <DailyRace lang={props.lang} myId={props.myId} myName={props.myName} ghost={props.ghost} data={data} onBack={props.onBack} onPerson={props.onPerson} /> : <V7Board {...props} />;
+  useEffect(() => {
+    if (!day) { setPast(null); setNone(false); return; }
+    let dead = false; setPast(null); setNone(false);
+    void A.raceV2(day).then((r) => { if (dead) return; if (r && r.v === 2) setPast(r); else setNone(true); }).catch(() => { if (!dead) setNone(true); });
+    return () => { dead = true; };
+  }, [day]);
+  return on ? <DailyRace lang={props.lang} myId={props.myId} myName={props.myName} ghost={props.ghost} data={day ? past : data} onBack={props.onBack} onPerson={props.onPerson}
+    today={today} day={day} onDay={setDay} none={!!day && none} /> : <V7Board {...props} />;
 }

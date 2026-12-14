@@ -1,7 +1,7 @@
 /** Daily rules v2 (13 Dec): every line on the new board, How to win and Best post sheets. One language at a time:
  *  Thai mode = Thai only, every other language = English (the other four languages fall back to English on these screens). */
 export const D2_EN = {
-  title: 'Today’s race', racing: '{0} racing', prizes: '{0} prizes', left: '{0}h {1}m left', final: 'Final', back: 'Back',
+  title: 'Today’s race', dToday: 'Today', dYest: 'Yesterday', dPick: 'Pick a day', dPast: 'Race · {0}', dYestT: 'Yesterday’s race', dEmpty: 'No winner', dNone: 'No race results for this day.', racing: '{0} racing', prizes: '{0} prizes', left: '{0}h {1}m left', final: 'Final', back: 'Back',
   howWin: 'How to win', you: 'You', youName: 'You · {0}',
   seatTop: 'Free · bring a friend', seatRest: 'Free · earn Rings', freeOne: '#{0} free', freeRun: '#{0}–#{1} free', freeTop: 'Bring a friend to take one', freeRest: 'Earn Rings to take one', each: '{0} each', top5: 'Top {0} need a full {icon} today', wins: 'Everyone above this line wins at {0}',
   aLevel: '{0} is level with you.', aLevelV: '1 Ring to pass.', aPass: '{0} is just above you.', aPassV: '{0} Rings to pass.', aPass1: '1 Ring to pass.',
@@ -27,7 +27,7 @@ export const D2_EN = {
 } as const;
 export type D2Key = keyof typeof D2_EN;
 export const D2_TH: Record<D2Key, string> = {
-  title: 'แข่งวันนี้', racing: 'แข่งอยู่ {0} คน', prizes: '{0} รางวัล', left: 'เหลือ {0} ชม. {1} นาที', final: 'ผลสุดท้าย', back: 'กลับ',
+  title: 'แข่งวันนี้', dToday: 'วันนี้', dYest: 'เมื่อวาน', dPick: 'เลือกวัน', dPast: 'แข่ง · {0}', dYestT: 'แข่งเมื่อวาน', dEmpty: 'ไม่มีผู้ชนะ', dNone: 'ไม่มีผลแข่งของวันนี้', racing: 'แข่งอยู่ {0} คน', prizes: '{0} รางวัล', left: 'เหลือ {0} ชม. {1} นาที', final: 'ผลสุดท้าย', back: 'กลับ',
   howWin: 'วิธีชนะ', you: 'คุณ', youName: 'คุณ · {0}',
   seatTop: 'ว่าง · ชวนเพื่อนมานั่ง', seatRest: 'ว่าง · เก็บริงมานั่ง', freeOne: '#{0} ว่าง', freeRun: '#{0}–#{1} ว่าง', freeTop: 'ชวนเพื่อนมา 1 คนก็ได้ที่นั่ง', freeRest: 'เก็บริงเพิ่มก็ได้ที่นั่ง', each: 'ที่นั่งละ {0}', top5: 'ท็อป {0} ต้องมี {icon} เต็มวันนี้', wins: 'ทุกคนเหนือเส้นนี้ได้รางวัลตอน {0}',
   aLevel: '{0} มีริงเท่าคุณแล้ว', aLevelV: 'อีก 1 ริงก็แซงได้', aPass: '{0} อยู่เหนือคุณอันดับเดียว', aPassV: 'อีก {0} ริงก็แซงได้', aPass1: 'อีก 1 ริงก็แซงได้',

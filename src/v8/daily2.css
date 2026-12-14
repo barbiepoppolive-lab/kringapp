@@ -125,3 +125,12 @@
 .d2-sub.d2-bps { color: #fff; font-weight: 600; margin-bottom: 4px; }
 .d2-bp q { display: block; font-size: 14px; color: rgba(255, 255, 255, .85); margin-top: 4px; quotes: none; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 @media (max-width: 360px) { .d2-seat b { font-size: 13px; } .d2-t { grid-template-columns: 36px 1fr auto; } .d2-t .d2-rw { display: none; } }
+
+/* 14 Dec: Today / Yesterday / calendar under the header */
+.d2 .d2-days { display: flex; gap: 6px; padding: 0 16px 8px; }
+.d2 .d2-dy { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; border-radius: 999px; border: 0;
+  background: rgba(8, 8, 20, .55); color: rgba(255, 255, 255, .78); font: 700 12.5px/1 'Bricolage Grotesque', 'Anuphan', sans-serif; cursor: pointer; }
+.d2 .d2-dy.on { background: #2f6bff; color: #fff; }
+.d2 .d2-cal { padding: 0 11px; overflow: hidden; }
+.d2 .d2-cal input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.d2 .d2-b.d2-e.past { cursor: default; opacity: .55; }

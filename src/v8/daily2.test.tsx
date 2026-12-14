@@ -207,3 +207,30 @@ describe('20:00 Bangkok close (founder 13 Dec)', () => {
     expect(toMidnight(at('2026-12-14T13:00:00Z'), at('2026-12-14T10:50:00Z'))).toEqual({ h: 2, m: 10 });   // "2h 10m left"
   });
 });
+
+describe('past days (founder 14 Dec): Today / Yesterday / calendar', () => {
+  const data = race([row(1, 10, { half: true, full: true, member: { id: 'a', name: 'Jasmines', photo: null } }), row(7, 2, { me: true })], row(7, 2, { me: true }));
+  it('Yesterday asks for the day before; the calendar keeps to the last 7 days', () => {
+    const onDay = vi.fn();
+    const { container } = render(<DailyRace lang="en" myId="me" myName="Nut" data={data} today="2026-12-15" day={null} onDay={onDay} onBack={() => undefined} onPerson={() => undefined} />);
+    expect(container.querySelector('.d2-dy.on')?.textContent).toBe('Today');
+    fireEvent.click(screen.getByText('Yesterday'));
+    expect(onDay).toHaveBeenCalledWith('2026-12-14');
+    const inp = container.querySelector('#d2DayIn') as HTMLInputElement;
+    expect(inp.min).toBe('2026-12-08'); expect(inp.max).toBe('2026-12-15');
+    fireEvent.change(inp, { target: { value: '2026-12-10' } });
+    expect(onDay).toHaveBeenLastCalledWith('2026-12-10');
+  });
+  it('a past day shows its own title, no live alert, and one language only (Thai)', () => {
+    const { container } = render(<DailyRace lang="th" myId="me" myName="นัท" data={{ ...data, day: '2026-12-14', final: true }} today="2026-12-15" day="2026-12-14" onDay={() => undefined} onBack={() => undefined} onPerson={() => undefined} />);
+    expect(container.querySelector('h1')?.textContent).toContain('แข่งเมื่อวาน'); expect(container.querySelector('.d2-eg')).toBeNull(); expect(container.querySelector('#d2Top5')).toBeNull();
+    expect(container.querySelector('#d2Alert')).toBeNull();
+    expect(container.querySelector('.d2-dy.on')?.textContent).toBe('เมื่อวาน');
+    expect(container.querySelector('#d2Days')?.textContent).not.toMatch(/Today|Yesterday/);
+  });
+  it('a day with no race says so', () => {
+    render(<DailyRace lang="en" myId="me" myName="Nut" data={null} none today="2026-12-15" day="2026-12-09" onDay={() => undefined} onBack={() => undefined} onPerson={() => undefined} />);
+    expect(screen.getByText('No race results for this day.')).toBeTruthy();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
+});
