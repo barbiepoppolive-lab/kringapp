@@ -3,6 +3,7 @@
  * "Copy code" chips from kr8_coupons, tick-when-opened progress, "Ask a local" (one tap, 4 Dec: the question goes straight to 3 Thai locals, see askLocal.ts; People is only the fallback),
  * trip dates (optional), safety strip, share. One language at a time: every visible string is picked by `lang`.
  */
+import { treasureTap } from './treasureTap';
 import { useEffect, useMemo, useState } from 'react';
 import './tripKit.css';
 import { KIT, LOCAL_TILES, couponLine, STAGES, demoDates, demoHasDates, kitDemo, stageNow, testHost, validDates, type KitCard, type Lt, type Stage, type TripDates } from './tripKit';
@@ -137,7 +138,7 @@ export function TripKit(props: TripKitProps) {
             <div className="tk-act">
               {c.ask ? askBtn(c) : <span />}
               {c.soon ? <span className="tk-soon">{tx(U.soon)}</span>
-                : c.cta ? <a className="tk-go" href={link} target="_blank" rel={c.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'} onClick={() => markDone(c.id)}>{tx(c.cta.label)} ↗</a>
+                : c.cta ? <a className="tk-go" href={link} target="_blank" rel={c.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'} onClick={() => { treasureTap(c.id, (() => { try { return new URL(c.cta!.url).hostname.replace(/^www\./, ''); } catch { return ''; } })(), 'kit'); markDone(c.id); }}>{tx(c.cta.label)} ↗</a>
                 : <button type="button" className="tk-go ghost" onClick={() => markDone(c.id)} disabled={isDone}>{isDone ? tx(U.done) : tx(U.gotit)}</button>}
             </div>
           </div>

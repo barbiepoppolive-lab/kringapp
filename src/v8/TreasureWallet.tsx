@@ -11,6 +11,7 @@ import './treasure3d.css';
 import type { Lt } from './tripKit';
 import { CHECKED, priceTxt, type WalletItem } from './treasureData';
 import { withSubId } from './affiliateSubId';
+import { treasureTap } from './treasureTap';
 import { useBackLayer } from './backStack';
 import { useRv7 } from './revamp7';
 
@@ -77,14 +78,14 @@ export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: lifted
         {cur ? (
           <div className={`tvx-info${cur.items ? ' bundle' : ''}`} key={cur.id} lang={L} ref={infoRef}>
             <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : `all-in · ${tx(cur.unit)}`) : tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
-            {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(cur.book)}</a>}
+            {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'} onClick={() => treasureTap(cur.id, cur.partner, 'wallet')}>{tx(cur.book)}</a>}
             {cur.badges.length ? <p className="tvx-badges">{cur.badges.map((b, k) => <span key={k}>{tx(b)}</span>)}</p> : null}
             {cur.items ? (
               <ul className="tvx-items">{cur.items.map((it) => (
                 <li key={it.id}>
                   <span><b>{tx(it.title)}</b><small>{it.partner}{tx(it.unit) ? ` · ${tx(it.unit)}` : ''}</small></span>
                   <em>{priceTxt(it.price, th)}</em>
-                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(it.title)} · ${book}`}>{book}</a>
+                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" onClick={() => treasureTap(it.id, it.partner, 'wallet')} aria-label={`${tx(it.title)} · ${book}`}>{book}</a>
                 </li>))}
               </ul>
             ) : null}
@@ -115,14 +116,14 @@ export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: lifted
         {cur ? (
           <div className={`tvx-info${cur.items ? ' bundle' : ''}`} key={cur.id} lang={L} ref={infoRef}>
             <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : `all-in · ${tx(cur.unit)}`) : tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
-            {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(cur.book)}</a>}
+            {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'} onClick={() => treasureTap(cur.id, cur.partner, 'wallet')}>{tx(cur.book)}</a>}
             {cur.badges.length ? <p className="tvx-badges">{cur.badges.map((b, k) => <span key={k}>{tx(b)}</span>)}</p> : null}
             {cur.items ? (
               <ul className="tvx-items">{cur.items.map((it) => (
                 <li key={it.id}>
                   <span><b>{tx(it.title)}</b><small>{it.partner}{tx(it.unit) ? ` · ${tx(it.unit)}` : ''}</small></span>
                   <em>{priceTxt(it.price, th)}</em>
-                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(it.title)} · ${book}`}>{book}</a>
+                  <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" onClick={() => treasureTap(it.id, it.partner, 'wallet')} aria-label={`${tx(it.title)} · ${book}`}>{book}</a>
                 </li>))}
               </ul>
             ) : null}
@@ -135,7 +136,7 @@ export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: lifted
                   <li key={it.id}>
                     <span><b>{tx(label)}</b><small>{it.partner}{it.per ? ` · ${tx(it.per)}` : ''}</small></span>
                     <em>{priceTxt(it.price, th)}</em>
-                    <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" aria-label={`${tx(label)} · ${book}`}>{book}</a>
+                    <a href={withSubId(it.url, sub)} target="_blank" rel="noopener noreferrer sponsored" onClick={() => treasureTap(it.id, it.partner, 'wallet')} aria-label={`${tx(label)} · ${book}`}>{book}</a>
                   </li>))}
                 </ul>
               </>

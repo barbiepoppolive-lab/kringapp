@@ -5,6 +5,7 @@
  * Real members only by default; "Show test rows" includes test / demo / Kring Team / ghost / admin sign-ins.
  * Reads only through 0082. Writes only through the existing admin RPCs, sent 5 s later so every tap has Undo.
  */
+import { treasureTapsSection } from './treasureTapsAdmin';
 import { el, rpc, v5Client } from './shared';
 import { signReelPaths } from '../v8/v5Reel';
 import {
@@ -750,7 +751,7 @@ export function growthView() {
       gotAt = Date.now();
       fresh.textContent = `Updated ${ago(new Date(gotAt).toISOString())}`;
       body.classList.remove('dim');
-      body.replaceChildren(...trackBody(g));
+      body.replaceChildren(...trackBody(g), treasureTapsSection());
     } catch (e) { body.classList.remove('dim'); body.replaceChildren(errorCard(e)); fresh.textContent = 'Tap to retry'; }
   };
   fresh.onclick = () => { fresh.textContent = 'Refreshing…'; void paint(true); };

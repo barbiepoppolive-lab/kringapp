@@ -24,6 +24,9 @@ import { v5Coupons, v5EventGoing, v5EventGoingSet, v5TreasurePicks, type V5Coupo
 import demoCoupons from './tripKitCoupons.json';
 import { ASK_TX, askDemo, askSentText } from './askLocal';
 import { TreasureWallet } from './TreasureWallet';
+import { treasureTap } from './treasureTap';
+/** partner name for a deal link: its site (klook.com) */
+const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 import { TripFeature } from './V5Trip';
 import { KX_L, V5_L } from './v5Strings';
 import { useBackLayer } from './backStack';
@@ -234,7 +237,7 @@ export function DealsHome(props: DealsHomeProps) {
               {ESIM_OPTS.map((o) => (
                 <div key={o.name} className="dh-opt">
                   <span><b>{o.name}</b><small>{tx(o.sub)}</small></span>
-                  <a className="dh-go sm" href={withSubId(o.url, sub)} target="_blank" rel="noopener noreferrer sponsored">{tx(o.label)}</a>
+                  <a className="dh-go sm" href={withSubId(o.url, sub)} target="_blank" rel="noopener noreferrer sponsored" onClick={() => treasureTap(`esim:${o.name}`, o.name, 'deal')}>{tx(o.label)}</a>
                 </div>
               ))}
             </div>
@@ -242,7 +245,7 @@ export function DealsHome(props: DealsHomeProps) {
           <div className="dh-ctas">
             {cur.soon ? <span className="dh-soon">{tx(U.soon)}</span>
               : cur.id === 'esim' ? null
-              : cur.cta ? <a className="dh-go" href={link} target="_blank" rel={cur.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}>{tx(cur.cta.label)}</a>
+              : cur.cta ? <a className="dh-go" href={link} target="_blank" rel={cur.cta.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'} onClick={() => treasureTap(cur.id, hostOf(cur.cta!.url), 'deal')}>{tx(cur.cta.label)}</a>
               : <button type="button" className="dh-go ghost" onClick={closeSheet}>{tx(U.gotit)}</button>}
             {cur.ask ? (() => {   // one tap (4 Dec): the question goes straight to 3 locals; the answer shows here, the sheet stays open
               const st = props.asked?.[cur.id];
@@ -432,7 +435,7 @@ export function DealsHome(props: DealsHomeProps) {
   const buyRow = (pr: Product, lead?: string) => (
     <div className="tp-buy" lang={L}>
       <span>{lead ? <small className="tp-lead">{lead}</small> : null}{pr.tag ? <small className="tp-partner">{pr.tag}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}{pr.badges[0] && /below the|ถูกกว่า/.test(pr.badges[0].en + pr.badges[0].th) ? <small className="tp-save">{tx(pr.badges[0])}</small> : null}</em></span>
-      <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel={pr.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'}>{tx(pr.book)}</a>
+      <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel={pr.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'} onClick={() => treasureTap(pr.id, pr.partner, 'buy')}>{tx(pr.book)}</a>
     </div>
   );
   const life = mode === 'life';
