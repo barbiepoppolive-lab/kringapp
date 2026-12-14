@@ -8,6 +8,7 @@ import './reelNudge.css';
 import { PerksStrip } from './V5Perks';
 import { fmtBaht, ringsRules, weeklySeats, weeklyTotal, type RingsRules } from './rewardsConfig';
 import { kxRules } from './v5Kx';
+import { FirstIdeas, type FirstIdeaId } from './firstIdeas';
 
 /** "Every week the Top 8 share ฿4,400" in Thai and English, from the rules. */
 export function prizeLine(r: RingsRules): { th: string; en: string } {
@@ -39,7 +40,8 @@ export function showFirstReelChip(uid: string, hasReel: boolean): boolean {
 
 type Tx = (en: string) => string;
 export function ReelNudgeSheet(props: { poster: string; video?: string; onPost: () => void; onLater: () => void; rulesHref?: string; backdrop?: boolean;
-  /** App language; 'th' (default) = Thai with English under. */ lang?: string; L?: Tx; rules?: Record<string, number> | null }) {
+  /** App language; 'th' (default) = Thai with English under. */ lang?: string; L?: Tx; rules?: Record<string, number> | null;
+  /** 15 Dec: a one-minute idea chip was tapped (caption text in the app language) */ onIdea?: (text: string, id: FirstIdeaId) => void }) {
   const [server, setServer] = useState<Record<string, number> | null>(props.rules ?? null);
   useEffect(() => {
     if (props.rules) return;
@@ -69,6 +71,7 @@ export function ReelNudgeSheet(props: { poster: string; video?: string; onPost: 
         <h3 className="rn-title">{bi('โพสต์รีลแรกไว้ก่อนเลย', 'Post your first Reel now')}</h3>
         <p className="rn-copy" id="rnPrize">{thai ? line.th : lineL}</p>
         <PerksStrip thai={thai} />
+        {props.onIdea ? <FirstIdeas lang={thai ? 'th' : props.lang} onPick={props.onIdea} /> : null}
         <button type="button" className="primary-cta rn-post" id="rnPost" onClick={props.onPost}>{bi('โพสต์รีล', 'Post a Reel')}</button>
         <div className="rn-foot">
           <button type="button" className="rn-later" id="rnLater" onClick={props.onLater}>{bi('ไว้ทีหลัง', 'Later')}</button>

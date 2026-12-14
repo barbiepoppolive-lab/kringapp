@@ -212,6 +212,8 @@ import { armFirstTapSound } from './reelSound';
 import { V5Qr, V5SignInSheet } from './V5Sheets';
 const V5MintSheet = lazyPart(() => import('./V5KxCard').then((m) => m.V5MintSheet));
 const V5ShareCard = lazyPart(() => import('./V5ShareCard').then((m) => m.V5ShareCard));
+import { FirstIdeas } from './firstIdeas';
+import { YearRecapLine } from './yearRecap';
 import { FirstReelChip, ReelNudgeSheet, markReelNudgeSeen, setReelNudgeLater, showFirstReelChip } from './V5ReelNudge';
 import { V5ReelVideo, holdReels, reelsHeld, toggleReelSound } from './V5ReelVideo';
 import { PmSongLine, usePmLibrary, V5PhotoMusic } from './PhotoMusic';
@@ -4189,6 +4191,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     else if (s.kind === 'verify') setSheet('verify');
     else if (s.kind === 'climb') { if (where === 'feed') setTab('me'); setSheet('ranking'); }
   };
+  /** 15 Dec: a first-Reel idea chip → the usual composer with the idea in the caption (editable) */
+  const pickFirstIdea = (text: string, id: string) => { v5LogClient('first_idea', id); setPostCaption(text); kxPostAt(); };
   const nextHide = () => { if (nextStep) { hideNextStep(v5Uid, nextStep.kind); setNextHideTick((n) => n + 1); } };
   // ── m214/m216 first-visit steps (first 3 days): 1 This-or-That vote · 1 Ask BKK answer · 3 Reel likes · first clip → "Bangkok Local ✓" tag (no Rings) ──
   const onb = useOnb(live && signedIn && v5Card && !adminView ? v5Uid : '');
@@ -6921,9 +6925,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     else htwActRef.current(k === 'vote' ? 'vote' : 'reel');
                   }} /> : null}
                   {meProfile.verified && r10On ? <BestieMeLine lang={lang} /> : null}
+                  {live && v5Card && !adminView ? <YearRecapLine lang={lang} name={(v5Card.first_name || '').split(' ')[0]} toast={showToast} onShare={(t) => void shareNow(kxInviteLink(null), t)} /> : null}
                 </>
               ) : null}
-              nextSlot={nextStep ? <div className="nx-cardwrap"><NextStepCard step={nextStep} variant="card" lang={lang} L={L} Lf={Lf} onGo={() => nextGo('me')} onHide={nextHide} /></div> : null}
+              nextSlot={nextStep ? <div className="nx-cardwrap"><NextStepCard step={nextStep} variant="card" lang={lang} L={L} Lf={Lf} onGo={() => nextGo('me')} onHide={nextHide} />{nextStep.kind === 'reel' ? <FirstIdeas lang={lang} onPick={pickFirstIdea} /> : null}</div> : null}
               gender={shownGender(v5Card)}
               onReplay={() => { void coachReplay(coachRef.current, true).then(() => { setTab('feed'); showToast(L('Intro is on again')); }); }}
               reelsSlot={(
@@ -7437,6 +7442,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             poster={`${import.meta.env.BASE_URL}media/demo/bangpu.jpg`}
             video={`${import.meta.env.BASE_URL}media/demo/bangpu.mp4`}
             onPost={() => { setReelNudgeLater(v5Uid, false); setTab('feed'); openCreate(); }}
+            onIdea={(text, id) => { setReelNudgeLater(v5Uid, false); pickFirstIdea(text, id); }}
             onLater={() => { setReelNudgeLater(v5Uid, true); setSheet(null); }}
             lang={lang}
             L={L}

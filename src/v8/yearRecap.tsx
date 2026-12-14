@@ -1,0 +1,139 @@
+/**
+ * 15 Dec 2026 (women-growth audit): "My Kring 2026", a year-end card a member can save or share.
+ * Her own numbers only: Reels posted, Rings earned, friends invited (kr8_my_year, m432). No ranking against others,
+ * no totals of all members. A slim row on Me (15 Dec - 15 Jan) opens the card; Save image = PNG (same canvas way as the
+ * member pass in V5ShareCard), Share = the app's usual one-tap share with her invite code (?ref=) added by shareNow.
+ * Hidden when the database has no kr8_my_year yet (m432 not applied), outside the window, or when all three numbers are 0.
+ * One language at a time: Thai mode = Thai only, every other language = English only.
+ */
+import { useEffect, useState } from 'react';
+import { RingMark } from './V5ShareCard';
+import './yearRecap.css';
+
+export interface MyYear { year: number; reels: number; rings: number; friends: number }
+
+const TX = {
+  th: { row: 'กริ๊ง! ปี {0} ของฉัน', title: 'กริ๊ง! ปี {0} ของฉัน', reels: 'รีลที่โพสต์', rings: 'ริงที่ได้', friends: 'เพื่อนที่ชวนมา', save: 'บันทึกรูป', share: 'แชร์', close: 'ปิด', shareText: 'ปี {0} ของฉันบนกริ๊ง! มาเจอเพื่อนใหม่ในกรุงเทพฯ ด้วยกัน', saved: 'บันทึกรูปแล้ว', fail: 'บันทึกรูปไม่ได้' },
+  en: { row: 'My Kring {0}', title: 'My Kring {0}', reels: 'Reels posted', rings: 'Rings earned', friends: 'Friends invited', save: 'Save image', share: 'Share', close: 'Close', shareText: 'My {0} on Kring. Come make friends in Bangkok with me', saved: 'Image saved', fail: 'Couldn’t save the image' },
+};
+export const yearTx = (lang?: string) => (lang === 'th' ? TX.th : TX.en);
+const f = (s: string, a: string | number) => s.replace('{0}', String(a));
+
+/** The card shows from 15 Dec to 15 Jan (Bangkok dates), for the year that is ending. */
+export function recapYear(now = new Date()): number | null {
+  const bkk = new Date(now.getTime() + 7 * 3600_000);
+  const m = bkk.getUTCMonth(), d = bkk.getUTCDate(), y = bkk.getUTCFullYear();
+  if (m === 11 && d >= 15) return y;
+  if (m === 0 && d <= 15) return y - 1;
+  return null;
+}
+export const hasYearNumbers = (y: MyYear | null | undefined): y is MyYear => !!y && (y.reels > 0 || y.rings > 0 || y.friends > 0);
+
+const lib = () => import('./v5Live');
+export async function fetchMyYear(year: number): Promise<MyYear | null> {
+  try {
+    const c = await (await lib()).v5Client();
+    const r = await c.rpc('kr8_my_year', { p_year: year });
+    if (r.error || !r.data) return null;
+    const d = r.data as Partial<MyYear>;
+    return { year: Number(d.year) || year, reels: Math.max(0, Number(d.reels) || 0), rings: Math.max(0, Number(d.rings) || 0), friends: Math.max(0, Number(d.friends) || 0) };
+  } catch { return null; }
+}
+
+export function YearCard(props: { lang?: string; y: MyYear; name: string }) {
+  const tx = yearTx(props.lang);
+  const n = (v: number) => v.toLocaleString('en-US');
+  return (
+    <div className="yr-card" id="yearCard" data-one={props.lang === 'th' ? 'th' : 'en'}>
+      <div className="yr-top"><RingMark size={18} /><span>Kring · กริ๊ง!</span></div>
+      <h3 className="yr-title">{f(tx.title, props.y.year)}</h3>
+      {props.name ? <p className="yr-name">{props.name}</p> : null}
+      <div className="yr-nums">
+        <div className="yr-n bl"><b>{n(props.y.reels)}</b><small>{tx.reels}</small></div>
+        <div className="yr-n pk"><b>{n(props.y.rings)}</b><small>{tx.rings}</small></div>
+        <div className="yr-n bl"><b>{n(props.y.friends)}</b><small>{tx.friends}</small></div>
+      </div>
+      <p className="yr-site">kringapp.com</p>
+    </div>
+  );
+}
+
+/** PNG of the card (1080 × 1350), shared as a file where the phone can, else downloaded. */
+export async function saveYearImage(y: MyYear, name: string, lang?: string): Promise<boolean> {
+  try {
+    const tx = yearTx(lang);
+    const W = 1080, H = 1350, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    if (!g) return false;
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#13172E'); bg.addColorStop(1, '#0B0A12');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.lineWidth = 12;
+    g.strokeStyle = '#5B8CFF'; g.beginPath(); g.arc(120, 120, 34, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#FF4FD8'; g.beginPath(); g.arc(160, 120, 34, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#fff'; g.font = '700 40px system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    g.fillText('Kring · กริ๊ง!', 220, 122);
+    g.textAlign = 'center';
+    g.font = '800 96px system-ui, sans-serif'; g.fillText(f(tx.title, y.year), W / 2, 330, W - 120);
+    if (name) { g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '600 48px system-ui, sans-serif'; g.fillText(name.slice(0, 24), W / 2, 420); }
+    const rows: [number, string, string][] = [[y.reels, tx.reels, '#5B8CFF'], [y.rings, tx.rings, '#FF4FD8'], [y.friends, tx.friends, '#5B8CFF']];
+    rows.forEach(([v, label, col], i) => {
+      const cy = 600 + i * 210;
+      g.fillStyle = col; g.font = '800 120px system-ui, sans-serif'; g.fillText(v.toLocaleString('en-US'), W / 2, cy);
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '600 44px system-ui, sans-serif'; g.fillText(label, W / 2, cy + 85);
+    });
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '600 34px system-ui, sans-serif'; g.fillText('kringapp.com', W / 2, H - 70);
+    const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
+    if (!blob) return false;
+    const file = new File([blob], `kring-${y.year}.png`, { type: 'image/png' });
+    const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+    if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
+      try { await nav.share({ files: [file] }); return true; } catch { return false; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return true;
+  } catch { return false; }
+}
+
+/** The slim Me row + the sheet with the card. `load` is swappable for tests. */
+export function YearRecapLine(props: { lang?: string; name: string; onShare: (text: string) => void; toast?: (s: string) => void;
+  now?: Date; load?: (year: number) => Promise<MyYear | null> }) {
+  const year = recapYear(props.now);
+  const [y, setY] = useState<MyYear | null>(null);
+  const [open, setOpen] = useState(false);
+  const tx = yearTx(props.lang);
+  useEffect(() => {
+    if (!year) return undefined;
+    let dead = false;
+    void (props.load || fetchMyYear)(year).then((r) => { if (!dead) setY(r); });
+    return () => { dead = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [year]);
+  if (!year || !hasYearNumbers(y)) return null;
+  return (
+    <>
+      <button type="button" className="me-st2 yr-row" id="meYear" onClick={() => setOpen(true)}>
+        <RingMark size={12} />{f(tx.row, y.year)}<span aria-hidden="true"> ›</span>
+      </button>
+      {open ? (
+        <>
+          <div className="sheet-backdrop yr-backdrop" onClick={() => setOpen(false)} />
+          <div className="v8-sheet yr-sheet" id="sh-year" role="dialog" aria-label={f(tx.title, y.year)}>
+            <div className="grab" />
+            <button type="button" className="xbtn yr-x" aria-label={tx.close} onClick={() => setOpen(false)}>✕</button>
+            <YearCard lang={props.lang} y={y} name={props.name} />
+            <div className="yr-acts">
+              <button type="button" className="sc-btn ghost" id="yearSave"
+                onClick={() => { void saveYearImage(y, props.name, props.lang).then((ok) => props.toast?.(ok ? tx.saved : tx.fail)); }}>{tx.save}</button>
+              <button type="button" className="sc-btn" id="yearShare" onClick={() => props.onShare(f(tx.shareText, y.year))}>{tx.share}</button>
+            </div>
+          </div>
+        </>
+      ) : null}
+    </>
+  );
+}
