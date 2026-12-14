@@ -298,7 +298,9 @@ export async function cachedJson(key: string, url: string, maxAge: number, stale
 
 /** 4 Dec (visual audit bug 34): the weather is asked at most once per 30 min per phone (kept in localStorage), and after a refusal
  *  (429 Too Many Requests from Open-Meteo on every load) not again for 15 min: the last good reading or the default shows. */
-const WX_KEY = 'kr8_wx', WX_FAIL = 'kr8_wx_fail', WX_TTL = 30 * 60_000, WX_PAUSE = 15 * 60_000;
+// 15 Dec (Thai tester: 429 / CORS on every load): one reading lasts 3 hours per phone, and after a refusal the phone does not ask again
+// for 3 hours (the last good reading, up to 12 h old, or the plain default shows; no error is thrown or logged by the app)
+const WX_KEY = 'kr8_wx', WX_FAIL = 'kr8_wx_fail', WX_TTL = 3 * 3600_000, WX_PAUSE = 3 * 3600_000;
 function wxCached(maxAge: number): V8Weather | null {
   try { const c = JSON.parse(localStorage.getItem(WX_KEY) || 'null') as { at: number; w: V8Weather } | null; return c && c.w && Date.now() - c.at < maxAge ? c.w : null; } catch { return null; }
 }
@@ -319,7 +321,7 @@ async function fetchBangkokWeatherNow(): Promise<V8Weather> {
       'https://api.open-meteo.com/v1/forecast?latitude=13.7563&longitude=100.5018&current=temperature_2m,apparent_temperature,precipitation,weather_code&hourly=precipitation_probability&timezone=Asia%2FBangkok&forecast_days=1';
     // 4 Dec (audit A23): Open-Meteo answered 429 on every load. One call per 30 minutes per phone (localStorage cache);
     // if the call fails, a reading up to 6 hours old is used before the plain fallback.
-    const data = await cachedJson('kr8_wx_cache', url, 30 * 60e3, 6 * 3600e3);
+    const data = await cachedJson('kr8_wx_cache', url, 3 * 3600e3, 12 * 3600e3);   // 15 Dec: 3 h per phone
     if (!data) return DEFAULT_WEATHER;
     const tempC = Math.round(data?.current?.temperature_2m ?? NaN);
     if (!Number.isFinite(tempC)) return DEFAULT_WEATHER;

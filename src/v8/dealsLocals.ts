@@ -66,8 +66,8 @@ export async function fetchAir(signal?: AbortSignal): Promise<Air | null> {
   let c: { t: number; a: Air | null; fail?: number } | null = null;
   try { c = JSON.parse(localStorage.getItem(AIR_KEY) || 'null'); } catch { c = null; }
   const now = Date.now(), keep = (v: { t: number; a: Air | null; fail?: number }) => { try { localStorage.setItem(AIR_KEY, JSON.stringify(v)); } catch { /* private */ } };
-  if (c && c.a && now - c.t < 60 * 60_000) return c.a;
-  if (c && c.fail && now - c.fail < 15 * 60_000) return c.a && now - c.t < 6 * 3600_000 ? c.a : null;
+  if (c && c.a && now - c.t < 3 * 3600_000) return c.a;   // 15 Dec: same 3-hour rule as the weather (Open-Meteo refusals)
+  if (c && c.fail && now - c.fail < 3 * 3600_000) return c.a && now - c.t < 6 * 3600_000 ? c.a : null;
   try {
     const r = await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=13.7466&longitude=100.5393&current=pm2_5&timezone=Asia%2FBangkok', { signal });
     if (r.ok) {
