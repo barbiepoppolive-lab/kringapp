@@ -60,8 +60,8 @@ describe('tour: A/B split', () => {
   });
   it('13 Dec: slide 2 tells an invited visitor why they were invited, then the daily board, then the Instagram punch', () => {
     const en = tourLines('en', 'thai', 'post', { name: 'Fah' }).map((u) => u.t), th = tourLines('th', 'thai', 'post', { name: 'ฟ้า' }).map((u) => u.t);
-    expect(en[0]).toBe('Fah invited you because they love you!');   // 13 Dec (1b4e7ac): the inviter's name once per screen
-    expect(en[1]).toContain('worth ฿150 to them'); expect(en[2]).toContain('Win daily: ฿400 shared across 14 places, top prize ฿150');
+    expect(en[0]).toBe('Fah invited you because Bangkok is more fun with friends!');   // 15 Dec proposal 11(a); the inviter's name once per screen
+    expect(en[1]).toContain('race together, every day'); expect(en.join(' ')).not.toMatch(/love you|worth ฿150/); expect(th.join(' ')).not.toMatch(/รักคุณ|มีค่า ฿150/); expect(en[2]).toContain('Win daily: ฿400 shared across 14 places, top prize ฿150');
     expect(th[0]).toContain('ฟ้า ชวนคุณมา'); for (const l of th) expect(l.replace(/IG|TikTok|Omi/g, '')).not.toMatch(/[A-Za-z]{4,}/);   // app names stay in Latin
     expect(tourLines('en', 'thai', 'post')[0].t).toBe('Welcome! Bangkok has been waiting for you!');
   });

@@ -1,8 +1,8 @@
 /**
  * Tour slide 2 scene (13 Dec, founder: "visual and animation of slide 2 isn't good"). One scene that follows the three lines:
- *  beat 0 (Kaew: "{name} invited you because {name} loves you"): the inviter's real card, a heart travelling along a dotted line to an empty "You" seat.
+ *  beat 0 (Kaew: "{name} invited you because Bangkok is more fun with friends", 15 Dec proposal 11a): the inviter's real card, a heart travelling along a dotted line to an empty "You" seat.
  *      Cold visitors: today's race lanes slide in.
- *  beat 1 (Mango: "the top 5 need one new friend, you're worth ฿150"): the race; the inviter's #1 lane shows "👥 needed", then flips to "👥 ✓ you" and ฿150 lights up.
+ *  beat 1 (Mango: "friends who join together race together, every day", 15 Dec proposal 11a): the race; the inviter's #1 lane shows "👥 needed", then flips to "👥 ✓ you" and ฿150 lights up.
  *  beat 2 (Kaew: "post and heart like on Instagram, top 12 paid, up to ฿1,050 a week"): your own lane slides in at #9 (฿10), and ฿150 x 7 = ฿1,050 counts up.
  * Racers other than the inviter are last week's real winners already approved for the tour (WINNERS, promo_ok). No made-up Rings numbers: bars only.
  * Motion: CSS only, one entrance per beat; prefers-reduced-motion shows the end state. Colours: black, blue, pink.

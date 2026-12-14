@@ -35,8 +35,10 @@ const POST: Beat2[] = [
 ];
 /** an invited visitor hears the inviter's name in the first two beats */
 const invitePost = (nm: string): (L2 & { meme?: MemeId })[] => [
-  { en: `${nm} invited you because they *love you!*`, th: th(`${nm} ชวนคุณมาเพราะ *รักคุณค่ะ!*`) },
-  { en: `Or because the top 5 need one new friend. *You’re worth ฿150 to them.*`, th: th(`หรือเพราะท็อป 5 ต้องมีเพื่อนใหม่ 1 คน *คุณมีค่า ฿150 สำหรับเขาครับ*`), meme: 'meme_11_price' },
+  // 15 Dec proposal 11(a) (Thai tester: "loves you" read like a dating hook, "you're worth ฿150 to them" like being recruited for someone's
+  // prize money): a friend asked you along because Bangkok is better with friends; Mango's deadpan stays, no price tag on the visitor
+  { en: `${nm} invited you because *Bangkok is more fun with friends!*`, th: th(`${nm} ชวนคุณมาเพราะ *กรุงเทพฯ สนุกกว่าเมื่อมีเพื่อนค่ะ!*`) },
+  { en: `Friends who join together *race together, every day.* I race alone.`, th: th(`เพื่อนที่มาด้วยกัน *ก็แข่งด้วยกันได้ทุกวันครับ* ส่วนผมแข่งคนเดียว`) },
   { en: 'Your turn: one post or heart and you’re racing. *Win daily: ฿400 shared across 14 places, top prize ฿150.* Mango’s on zero.', th: th('ตาคุณแล้ว: โพสต์หรือกดหัวใจครั้งเดียวก็ได้ลงแข่ง *รางวัลทุกวัน ฿400 แบ่ง 14 อันดับ ที่ 1 รับ ฿150* มะม่วงยังศูนย์อยู่เลยค่ะ') },
 ];
 const FACES: Beat2[] = [
