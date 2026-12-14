@@ -8,12 +8,12 @@ describe('host-of-the-week landing (3 Dec)', () => {
   it('EN: headline, prize line and duo line; no face-scan talk', () => {
     const { container } = render(<InviteWelcome lang="en" inviter={inv} faces={[]} onLook={() => undefined} onFallback={() => undefined} host={{ video: null, poster: null }} />);
     const t = container.textContent || '';
-    expect(t).toContain('Jasmines invited you'); expect(t).toContain('Find your Kring twin'); expect(t).toContain('Win up to ฿1,200 a week + ฿60 a day · free');
+    expect(t).toContain('Jasmines invited you'); expect(t).toContain('Find your Kring twin'); expect(t).toContain('Win up to ฿150 every day · free');   // 15 Dec: a first visit already speaks the daily race
     expect(t.toLowerCase()).not.toContain('face');
   });
   it('TH: headline, prize line and duo line', () => {
     const { container } = render(<InviteWelcome lang="th" inviter={inv} faces={[]} onLook={() => undefined} onFallback={() => undefined} host={{ video: null, poster: null }} />);
     const t = container.textContent || '';
-    expect(t).toContain('Jasmines ชวนคุณมา'); expect(t).toContain('หาแฝดกริ๊งของคุณ'); expect(t).toContain('รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี'); expect(t).not.toContain('สแกนหน้า');
+    expect(t).toContain('Jasmines ชวนคุณมา'); expect(t).toContain('หาแฝดกริ๊งของคุณ'); expect(t).toContain('รับสูงสุด ฿150 ทุกวัน · ฟรี'); expect(t).not.toContain('สแกนหน้า');
   });
 });

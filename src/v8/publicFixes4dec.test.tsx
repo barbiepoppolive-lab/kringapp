@@ -28,11 +28,13 @@ describe('bug 2: the plain-HTML landing', () => {
     const html = fs.readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8');
     expect(html).toContain('id="kr-shell"');
     expect(html.indexOf('id="kr-shell"')).toBeLessThan(html.indexOf('src="/src/v6/main.tsx"'));
-    expect(html).toContain('Win up to ฿1,200 a week + ฿60 a day · free');
-    expect(html).toContain('รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี');
+    // 15 Dec (Thai tester): the daily race, never the old weekly prize
+    expect(html).toContain('Win up to ฿150 every day · free');
+    expect(html).toContain('รับสูงสุด ฿150 ทุกวัน · ฟรี');
+    expect(html).not.toMatch(/฿1,200|฿60 |ต่อสัปดาห์|every week/);
     expect(html).not.toMatch(/joined|votes today|เข้าร่วมแล้ว \d|Bangkok twin|แฝดกรุงเทพ/);
     // 8 Dec revamp: one promise + the prize + one small consent line (no vote pitch)
-    expect(html).toContain('Make friends in Bangkok. Win prizes every week.'); expect(html).toContain('เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกสัปดาห์ครับ');
+    expect(html).toContain('Make friends in Bangkok. Win prizes every day.'); expect(html).toContain('เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกวันค่ะ');
     expect(html).toContain('id="ksFine"'); expect(html).not.toMatch(/ลุ้น|แต้ม/);
   });
   it('a tap on the plain landing is handed over once', () => {

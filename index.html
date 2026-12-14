@@ -60,7 +60,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kring · กริ๊ง!" />
     <meta property="og:title" content="Kring · กริ๊ง! Find your Kring twin" />
-    <meta property="og:description" content="เลือกอันนี้หรืออันนั้น เจอแฝดกริ๊ง ได้เพื่อนใหม่ รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · Pick this or that, find your Kring twin, make new friends. Win up to ฿1,200 a week + ฿60 a day." />
+    <meta property="og:description" content="เลือกอันนี้หรืออันนั้น เจอแฝดกริ๊ง ได้เพื่อนใหม่ รับสูงสุด ฿150 ทุกวัน · Pick this or that, find your Kring twin, make new friends. Win up to ฿150 every day." />
     <meta property="og:url" content="https://kringapp.com/app/" />
     <meta property="og:image" content="https://kringapp.com/assets/home/og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -69,7 +69,7 @@
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Kring · กริ๊ง! Find your Kring twin" />
-    <meta name="twitter:description" content="Pick this or that, find your Kring twin, make new friends in Bangkok. Win up to ฿1,200 a week + ฿60 a day." />
+    <meta name="twitter:description" content="Pick this or that, find your Kring twin, make new friends in Bangkok. Win up to ฿150 every day." />
     <meta name="twitter:image" content="https://kringapp.com/assets/home/og.jpg" />
     <link rel="preconnect" href="https://pedxoxpammnyfnizljyj.supabase.co" crossorigin />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -243,7 +243,7 @@
         .ks-h{margin:0;font:800 36px/1.06 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.6);text-wrap:balance}
         .ks-h:lang(th){font-size:32px;line-height:1.2;letter-spacing:0}
         .ks-s{margin:10px auto 0;max-width:330px;color:rgba(255,255,255,.9);font:500 14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;text-shadow:0 1px 10px rgba(0,0,0,.7)}
-        .ks-prize{margin:22px 0 10px;color:#F0D7A4;font:800 15px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif}
+        .ks-prize{margin:22px 0 10px;color:#FF6FB5;font:800 15px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif}
         .ks-line{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:0;border-radius:999px;background:#06C755;color:#fff;font:800 18px/1 system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai',sans-serif;cursor:pointer}
         .ks-alt{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
         .ks-alt span{color:rgba(255,255,255,.78);font:500 12px system-ui,sans-serif}
@@ -292,11 +292,20 @@
           if (ls.getItem('kr8_iw_seen:' + (ref || 'host')) === '1') return;   // saw the landing already: the quiet bar, as before
           var lang = (q.get('lang') || ls.getItem('kr8_lang') || (navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
           var th = lang === 'th';
-          var T = th ? { logo: 'กริ๊ง!', h: 'เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกสัปดาห์ครับ', s: '', prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', or: 'หรือ', email: 'อีเมล', peek: 'ขอส่องก่อน', wait: 'กำลังเปิด…' }
-            : { logo: 'กริ๊ง! Kring', h: 'Make friends in Bangkok. Win prizes every week.', s: '', prize: 'Win up to ฿1,200 a week + ฿60 a day · free', line: 'Join & say hi · free', or: 'or', email: 'Email', peek: 'Explore Kring first', wait: 'Opening…' };
+          var T = th ? { logo: 'กริ๊ง!', h: 'เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกวันค่ะ', s: '', prize: 'รับสูงสุด ฿150 ทุกวัน · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', or: 'หรือ', email: 'อีเมล', peek: 'ขอส่องก่อน', wait: 'กำลังเปิด…' }
+            : { logo: 'กริ๊ง! Kring', h: 'Make friends in Bangkok. Win prizes every day.', s: '', prize: 'Win up to ฿150 every day · free', line: 'Join & say hi · free', or: 'or', email: 'Email', peek: 'Explore Kring first', wait: 'Opening…' };
           var set = function (id, t) { var e = document.getElementById(id); if (e) e.textContent = t; };
-          set('ksLogo', T.logo); set('ksH', T.h); set('ksS', T.s); set('ksPrize', T.prize); set('ksLineT', T.line); set('ksOr', T.or); set('ksEmailT', T.email); set('ksPeek', T.peek); set('ksFine', th ? 'กด “เข้าร่วม” แปลว่ายอมรับเงื่อนไขและนโยบายความเป็นส่วนตัวครับ · อายุ 18+' : 'Tapping Join means you accept the Terms and Privacy Policy · 18+');
+          set('ksLogo', T.logo); set('ksH', T.h); set('ksS', T.s); set('ksPrize', T.prize); set('ksLineT', T.line); set('ksOr', T.or); set('ksEmailT', T.email); set('ksPeek', T.peek); set('ksFine', th ? 'กด “เข้าร่วม” แปลว่ายอมรับเงื่อนไขและนโยบายความเป็นส่วนตัวค่ะ · อายุ 18+' : 'Tapping Join means you accept the Terms and Privacy Policy · 18+');
           s.setAttribute('lang', th ? 'th' : 'en');
+          // 15 Dec (Thai tester): a friend's invite shows the friend's first name at once. The app reuses this same kr8_ref_card answer.
+          var rc = (q.get('ref') || '').trim();
+          if (/^[A-Za-z0-9_-]{1,40}$/.test(rc) && typeof fetch === 'function') { try { var RK = '%VITE_SUPABASE_ANON_KEY%';
+            var rp = fetch('%VITE_SUPABASE_URL%/rest/v1/rpc/kr8_ref_card', { method: 'POST', credentials: 'omit', priority: 'high', headers: { apikey: RK, Authorization: 'Bearer ' + RK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: rc }) })
+              .then(function (r) { if (!r.ok) throw new Error('ref ' + r.status); return r.json(); });
+            window.__kr8RefCard = { code: rc.toLowerCase(), p: rp };
+            rp.then(function (c) { var n = c && typeof c.name === 'string' ? c.name : ''; try { n = n.replace(new RegExp('\\p{Extended_Pictographic}|\\uFE0F|\\u200D', 'gu'), ''); } catch (x) {}
+              n = Array.from((n.trim().split(/\s+/)[0]) || '').slice(0, 14).join(''); if (n) set('ksS', th ? n + ' ชวนคุณมาค่ะ' : n + ' invited you'); }, function () {});
+          } catch (x) {} }
           var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent);
           if ('%VITE_GOOGLE_ON%' !== '1' || inApp) { var g = document.getElementById('ksGoogle'); if (g) g.remove(); }
           s.hidden = false;

@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import './onbV2.css';
 import { FunLine, funTx, RulesPolicyText } from './onbFun';
-import { d2Map } from './d2Switch';
+import { d2JoinOn, d2Map } from './d2Switch';
 
 const EN = {
   sentH: 'Hello sent to {0} 👋',
@@ -102,7 +102,7 @@ const KO: D = {
   hiTick: '내 셀카로 실제 사람임을 확인하는 데 동의해요',
 };
 const ALL: Record<string, D> = { en: EN, th: TH, zh: ZH, hi: HI, ja: JA, ko: KO };
-export const onbV2 = (lang: string): D => d2Map(ALL[lang] || EN);
+export const onbV2 = (lang: string): D => d2Map(ALL[lang] || EN, d2JoinOn());   // 15 Dec: daily wording on a first visit too
 export const ONB_V2 = ALL;
 export const f1 = (s: string, a: string) => s.replace('{0}', a);
 
@@ -202,7 +202,7 @@ export const HELLO_V2 = {
   en: { inH: 'You’re in! 🎉 Win up to ฿1,200 a week + ฿60 a day', h: (n: string) => `Say hi to ${n}, who invited you`, body: (n: string, me: string) => `Hi ${n}! ${me ? `${me} is` : 'I’m'} here 👋`, go: 'Send', later: 'Later' },
   th: { inH: 'เข้ามาแล้ว! 🎉 รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน', h: (n: string) => `ทักทาย ${n} คนที่ชวนคุณมา`, body: (n: string, me: string) => `ฮัลโหล ${n}! ${me || 'เรา'}มาแล้วน้า 👋`, go: 'ส่งเลย', later: 'ไว้ทีหลัง' },
 };
-export const helloV2 = (lang: string) => (lang === 'th' ? HELLO_V2.th : HELLO_V2.en);
+export const helloV2 = (lang: string) => d2Map(lang === 'th' ? HELLO_V2.th : HELLO_V2.en, d2JoinOn());   // 15 Dec: inH said ฿1,200 a week
 function FirstHelloV2(p: Parameters<typeof FirstHelloSheet>[0]) {
   const x = helloV2(p.lang);
   return (

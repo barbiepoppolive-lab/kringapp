@@ -14,12 +14,12 @@ import { LineLogo } from './V5Sheets';
 import { shellDone, takeShellTap } from './landingShell';
 import { inAppTx } from './onbJoin';
 import { agoLine, visitorLog } from './visitorFlow';
-import { d2Map, useD2 } from './d2Switch';
+import { d2JoinOn, d2Map, useD2 } from './d2Switch';
 
 export type Proof = { name: string; photo: string | null; at?: string };
 const TX = {
-  th: { h: 'เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกสัปดาห์ครับ', prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', google: 'Google', email: 'อีเมล', or: 'หรือ',
-    peek: 'ขอส่องก่อน', consent: 'กด “เข้าร่วม” แปลว่ายอมรับ', terms: 'เงื่อนไข', and: 'และ', priv: 'นโยบายความเป็นส่วนตัวครับ', age: 'อายุ 18+', posted: 'โพสต์รีล', by: 'ชวนคุณมาครับ' },
+  th: { h: 'เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกสัปดาห์ค่ะ', prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', google: 'Google', email: 'อีเมล', or: 'หรือ',
+    peek: 'ขอส่องก่อน', consent: 'กด “เข้าร่วม” แปลว่ายอมรับ', terms: 'เงื่อนไข', and: 'และ', priv: 'นโยบายความเป็นส่วนตัวค่ะ', age: 'อายุ 18+', posted: 'โพสต์รีล', by: 'ชวนคุณมาค่ะ' },
   en: { h: 'Make friends in Bangkok. Win prizes every week.', prize: 'Win up to ฿1,200 a week + ฿60 a day · free', line: 'Join & say hi · free', google: 'Google', email: 'Email', or: 'or',
     peek: 'Explore Kring first', consent: 'Tapping Join means you accept the', terms: 'Terms', and: 'and', priv: 'Privacy Policy', age: '18+', posted: 'posted a Reel', by: 'invited you' },
 };
@@ -28,8 +28,9 @@ const MailIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="non
 
 export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poster of the first Reel: shown behind the panel until the video plays (no black frame) */ poster?: string; /** a friend's invite: their name replaces the Reel poster as the proof */ inviterName?: string; onPeek: (via: string) => void; onFallback: () => void; onEmail: () => void }) {
   const lk = p.lang === 'th' ? 'th' : 'en';
-  useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
-  const tx = d2Map(TX[lk]);
+  const d2 = useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
+  // 15 Dec (Thai tester): a first visit (no saved answer yet) gets the daily wording at once; the server's answer still wins
+  const tx = d2Map(TX[lk], d2 || d2JoinOn());
   const it = inAppTx(p.lang);
   const { busy, go, lineOn, goog, out, safari, via } = useJoinGo('join_prompt', 'card', p.onFallback);
   const [leaving, setLeaving] = useState(false);

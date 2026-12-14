@@ -141,7 +141,7 @@ import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSee
 import { inviterShort, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
 import { TourLayer, TourVoted, tourPageIn, useTourFlow } from './Tour';   // 8 Dec: first-visit tour (tourLogic.ts, Tour.tsx)
 import { loadHostLanding } from './hostLanding';
-import { shellUp, shellDone, takeShellTap } from './landingShell';
+import { shellUp, shellDone, takeShellTap, takeShellRefCard } from './landingShell';
 import { retryImagesNow } from './imgRetry';
 import { DuoActivityRows, DuoCard } from './DuoCard';
 import { isGender as isGenderV } from './V5Gender';
@@ -4509,7 +4509,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
     // no card for this code (unknown / not verified): the old join sheet, exactly as before (plain invite links only)
     const fallback = () => { if (!dead) setIvNone(true); if (!dead && !sheetRef.current && !installAskRef.current && !['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => new URLSearchParams(location.search).get(k))) setSheet('signin'); };
-    kxRefCard(code).then((c) => {
+    // 15 Dec: the plain landing's kr8_ref_card answer (same call) is reused; if it failed, the app asks itself
+    const shellCard = takeShellRefCard<Awaited<ReturnType<typeof kxRefCard>>>(code);
+    (shellCard ? shellCard.catch(() => kxRefCard(code)) : kxRefCard(code)).then((c) => {
       if (dead) return;
       // tour (variant A, or an unresolved inviter): the inviter's face on the tour landing; the old card never opens for this visit
       if (tour.claim(code, c && c.name ? { name: c.name, photo: c.photo || null } : null)) {

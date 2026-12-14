@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { kxRules } from './v5Kx';
 import { withTimeout } from './camGuard';
-import { d2Peek, d2Save } from './daily2';
+import { d2Peek, d2Save, d2Unknown } from './daily2';
 
 export const D2_KEY = 'daily_rules_v2';
 let now: boolean = d2Peek();
@@ -15,6 +15,10 @@ let live: Promise<boolean> | null = null;
 const subs = new Set<(on: boolean) => void>();
 
 export const d2On = (): boolean => now;
+/** 15 Dec (Thai tester, invite link): the join screens speak the daily race until the server says otherwise. A first visit has no saved
+ *  answer yet, so the sign-up sheet must not open on the old weekly prize; once the server answers, its value wins (off = weekly again). */
+let heard = false;
+export const d2JoinOn = (): boolean => now || (!heard && d2Unknown());
 /** the race close hour Bangkok (kr8_rings_config.daily2_close_hour, founder 13 Dec: 20 = 8 pm; 24 = midnight) */
 let closeH = 20;
 export const d2CloseHour = (): number => closeH;
@@ -25,7 +29,7 @@ export function d2CloseAt(t: number, hour: number = closeH): number {
   return today > t ? today : today + 864e5;
 }
 /** the board learned the switch from kr8_race_v2: tell every screen */
-export function d2Set(on: boolean): void { d2Save(on); if (now !== on) { now = on; subs.forEach((f) => f(on)); } }
+export function d2Set(on: boolean): void { heard = true; d2Save(on); if (now !== on) { now = on; subs.forEach((f) => f(on)); } }
 export function loadD2(ms = 2500): Promise<boolean> {
   if (!live) {
     live = withTimeout(kxRules(), ms).then((r) => {
@@ -36,7 +40,7 @@ export function loadD2(ms = 2500): Promise<boolean> {
   }
   return live;
 }
-export function setD2ForTest(on: boolean | null): void { now = !!on; live = on === null ? null : Promise.resolve(!!on); subs.forEach((f) => f(now)); }
+export function setD2ForTest(on: boolean | null): void { now = !!on; heard = on !== null; live = on === null ? null : Promise.resolve(!!on); subs.forEach((f) => f(now)); }
 export function useD2(): boolean {
   const [on, setOn] = useState<boolean>(now);
   useEffect(() => { subs.add(setOn); void loadD2().then(setOn).catch(() => undefined); return () => { subs.delete(setOn); }; }, []);

@@ -103,4 +103,6 @@ export const trackPct = (rings: number, top: number) => (rings <= 0 || top <= 0 
 /** the switch as last seen on this phone, so Monday's board never flashes the old one */
 const KEY = 'kr8_d2_on';
 export const d2Peek = (): boolean => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+/** 15 Dec (Thai tester): this phone has never heard the server's answer (a first visit, e.g. a friend's invite link) */
+export const d2Unknown = (): boolean => { try { return localStorage.getItem(KEY) === null; } catch { return true; } };
 export const d2Save = (on: boolean) => { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* private */ } };
