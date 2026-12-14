@@ -53,7 +53,7 @@ function totals(P: P) {
   const T = connTx(P.lang, connV2(P.conn));
   const w50 = P.conn?.w50 || { target: 50, slots: 10, amount: 50, left: 10, mine: false } as NonNullable<KxConnMe['w50']>;
   const total = P.ladder.reduce((s, n) => s + n, 0) + w50.slots * w50.amount;
-  return { T, w50, total, count: P.ladder.length + w50.slots };
+  return { T, w50, total, count: P.ladder.length + (w50.amount > 0 ? w50.slots : 0) };   // 15 Dec: a ฿0 Rising prize is not a prize
 }
 
 /** "Needs 50 Rings (i)" · optionally with a thin progress bar (33 of 50) */
@@ -76,6 +76,7 @@ function Needs9({ P, bar }: { P: P; bar?: boolean }) {
 /** the Rising 50 row: same words as the current card */
 function Rise9({ P }: { P: P }) {
   const { T, w50 } = totals(P);
+  if (!(w50.amount > 0)) return null;   // 15 Dec (Thai tester): a "฿0 prize code" card reads like a bug or a trick
   return (
     <div className={`rw9-rise${w50.mine ? ' got' : ''}`} id="rw9Rise" data-left={w50.left}>
       <i aria-hidden="true"><BoltIc /></i>
