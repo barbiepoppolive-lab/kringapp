@@ -499,7 +499,7 @@ describe('tour: the flow', () => {
     await waitFor(() => expect(onNext).toHaveBeenCalledTimes(1), { timeout: 2000 });
     tab.remove();
   });
-  it('the Rings step: the board and quiet fireworks, the weekly total counts up under the board on Kaew\'s line (the ฿3,000 is in it once), Mango\'s balcony punch follows', async () => {
+  it('the Rings step: the board and quiet fireworks, the weekly total counts up under the board on Kaew\'s line (the ฿3,000 is in it once); 13 Dec v5b cut Mango\'s filler punch, so Kaew\'s line is the whole beat', async () => {
     const r = stage('rewards');
     await waitFor(() => expect(r.container.querySelector('#tourBoard')).toBeTruthy(), { timeout: 4000 });
     expect(r.container.querySelectorAll('.tr-wr').length).toBe(5);
@@ -507,7 +507,7 @@ describe('tour: the flow', () => {
     await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('฿3,000'), { timeout: 2000 });
     expect((r.container.querySelector('#tourWords')!.textContent || '').split('฿3,000').length - 1).toBe(1);
     await waitFor(() => expect(r.container.querySelector('#tourCount')!.textContent).toBe('฿3,000 every week'), { timeout: 8000 });
-    await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('Screaming at 6am'), { timeout: 2000 });
+    expect(r.container.querySelector('#tourWords')!.textContent).not.toContain('Screaming at 6am');
     expect(r.container.querySelector('#tourBoard')).toBeTruthy();
   });
   it('the face-verified step: the first faces deal out large (70 ms apart, a tick each), then the wall of ALL faces; no names, no numbers anywhere; the wall stays on Mango\'s beat; nothing is invented without the sprite', async () => {

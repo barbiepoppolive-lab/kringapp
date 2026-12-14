@@ -22,7 +22,7 @@ describe('tour v4.2 vs v3.1: nothing is missing', () => {
       expect(now.map((u) => u.meme || null), `${lang}:${f}:${id} memes`).toEqual(old.map((r) => r[2] || null));
       n += old.length;
     }
-    expect(n).toBe(2 * ((2 + 1 + 1 + 3 + 2 + 2 + 2) + (2 + 2 + 2 + 2 + 2 + 2)));   // 13 Dec: slide 2 (post) is three beats
+    expect(n).toBe(2 * ((2 + 1 + 1 + 3 + 1 + 2 + 2) + (2 + 2 + 2 + 2 + 2 + 2)));   // 13 Dec: slide 2 (post) is three beats; v5b cut Mango's prize filler line (rewards = 1)
     expect(stepOf('thai', 'twins')!.length).toBe(1);
   });
 });
