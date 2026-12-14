@@ -206,11 +206,13 @@ describe('tour: parrot lines (v4.2: every v3.1 line, banter beats, memes)', () =
     expect(T('thai', 'join')).toEqual(['สมัครแค่ 10 วินาทีครับ', 'มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง อย่าเป็นมะม่วงนะคะ']);
     expect(T('traveller', 'ask')[1]).toBe('อย่าถามเลยครับ ผมมีญาติอยู่ที่นั่น');
   });
-  it('the weekly prize: only the Rings beat names the live total; the traveller script never has a prize (the ฿200 coconut is a joke price)', () => {
+  // 13 Dec tour v5 (founder): both flows get the race with prizes as a bonus, so the traveller script is no longer prize-free
+  it('the weekly prize: only the Rings beat names the live total, once per script (the ฿200 coconut is a joke price)', () => {
     for (const lang of ['en', 'th']) {
       const all = (['thai', 'traveller'] as const).flatMap((s) => ids.flatMap((i) => tourLines(lang, s, i, { tot: '฿3,000' }).map((u) => `${s}:${i}:${u.t}`)));
-      expect(all.filter((x) => x.includes('฿3,000')).length).toBe(1);
-      expect(all.filter((x) => x.includes('฿3,000'))[0].startsWith('thai:rewards:')).toBe(true);
+      const hits = all.filter((x) => x.includes('฿3,000'));
+      expect(hits.map((x) => x.split(':').slice(0, 2).join(':'))).toEqual(['thai:rewards', 'traveller:rewards']);
+      for (const x of hits) expect(x.split('฿3,000').length).toBe(2);
     }
     expect(tourLines('en', 'thai', 'rewards', { tot: '฿1,500' })[0].t).toContain('฿1,500');
   });
@@ -304,10 +306,11 @@ describe('tour: the flow', () => {
     const m = mount({ code: 'k00114', inv: { name: 'Fah Sweet', photo: 'f.jpg' }, variant: 'a' });
     expect(m.claim()).toBe(true);
     expect(m.f().phase).toBe('hello'); expect(m.f().seg).toBe('invite'); expect(m.f().script).toBe('thai');
+    expect(m.f().beat!.id).toBe('post');   // 13 Dec v5: an invited visitor opens on the inviter's card in the race
     expect(m.r.container.querySelector('#tourStage')).toBeTruthy();
     expect(m.r.container.querySelectorAll('.tr-bird').length).toBe(2);
     expect(m.r.container.querySelector('[data-who=kaew]')).toBeTruthy(); expect(m.r.container.querySelector('[data-who=mango]')).toBeTruthy();
-    await waitFor(() => expect(m.r.container.textContent).toContain('Fah sent you.'), { timeout: 3000 });   // words pop out of the beak: the invited Mango opens by name
+    await waitFor(() => expect(m.r.container.textContent).toContain('Fah Sweet invited you because'), { timeout: 3000 });   // words pop out of the beak: the invited tour opens by the inviter's name
     const m2 = mount({ code: 'k00114', inv: { name: 'Fah', photo: null }, variant: 'a' });
     expect(m2.claim()).toBe(false);
     const m3 = mount({ code: 'k777', inv: { name: 'Bo', photo: null }, variant: 'b' });
@@ -317,10 +320,10 @@ describe('tour: the flow', () => {
     const m = mount({ code: 'k5', inv: { name: 'Bo', photo: null }, variant: 'a' });
     expect(m.claim()).toBe(true); expect(m.claim()).toBe(true);
   });
-  it('unresolved inviter: the plain Thai hello (no "sent you")', async () => {
+  it('unresolved inviter: the plain cold tour, real faces first (no "invited you")', async () => {
     const m = mount({ code: 'pich', inv: null, variant: 'a' });
-    expect(m.claim()).toBe(true);
-    await waitFor(() => expect(m.r.container.textContent).toContain('Bangkok humans have 300'), { timeout: 3000 }); expect(m.r.container.textContent).not.toContain('sent you');
+    expect(m.claim()).toBe(true); expect(m.f().beat!.id).toBe('faces');
+    await waitFor(() => expect(m.r.container.textContent).toContain('Every face here is real'), { timeout: 3000 }); expect(m.r.container.textContent).not.toContain('invited you');
   });
   it('once per segment key: a Thai visitor and a traveller each see it once; a repeat visit never does; ?tour=again shows it again', () => {
     const a = mount({ q: 'tourseg=thai' }); expect(a.claim()).toBe(true);
@@ -329,45 +332,42 @@ describe('tour: the flow', () => {
     const b2 = mount({ q: 'tourseg=traveller' }); expect(b2.claim()).toBe(false);
     const c = mount({ q: 'tourseg=thai&tour=again' }); expect(c.claim()).toBe(true);
   });
-  it('Thai whole walk (9 Dec story order): hello > post > face-verified wall > vote > twins > Rings + prizes as a bonus > real Join tap; the app is sent to each screen; events carry variant, ref, seg', () => {
+  it('invited whole walk (13 Dec v5 order): the inviter\'s race card > face-verified wall > vote > twins > real Join tap; the app is sent to each screen; events carry variant, ref, seg', () => {
     const log = vi.fn(); const onJoin = vi.fn(); const onGo = vi.fn(); const onEnd = vi.fn();
     const m = mount({ code: 'k00114', inv: { name: 'Fah', photo: null }, variant: 'a', args: { log, onJoin, onGo, onEnd } });
-    m.claim();
-    act(() => m.f().next()); expect(m.f().beat!.id).toBe('post'); expect(onGo).toHaveBeenLastCalledWith('soi_thread'); expect(m.f().phase).toBe('stop');
-    act(() => m.f().next()); expect(m.f().beat!.id).toBe('faces'); expect(m.f().phase).toBe('stop');
+    m.claim(); expect(m.f().beat!.id).toBe('post');
+    act(() => m.f().next()); expect(m.f().beat!.id).toBe('faces'); expect(onGo).toHaveBeenLastCalledWith('people'); expect(m.f().phase).toBe('stop');
     act(() => m.f().next()); expect(m.f().beat!.id).toBe('vote'); expect(onGo).toHaveBeenLastCalledWith('ask');
     act(() => m.f().vote('a')); expect(m.f().beat!.id).toBe('twins'); expect(m.f().voted).toBe('a');   // the visitor's real vote moves the tour to the twins
-    act(() => m.f().next()); expect(m.f().beat!.id).toBe('rewards');
     act(() => m.f().next()); expect(m.f().beat!.id).toBe('join'); expect(onGo).toHaveBeenLastCalledWith('join');
     act(() => m.f().holeTap());   // the visitor's real tap on the real Join button
-    expect(m.f().phase).toBeNull(); expect(onEnd).toHaveBeenCalledWith({ reason: 'join', step: 6, ref: 'k00114' }); expect(onJoin).not.toHaveBeenCalled();
+    expect(m.f().phase).toBeNull(); expect(onEnd).toHaveBeenCalledWith({ reason: 'join', step: 4, ref: 'k00114' }); expect(onJoin).not.toHaveBeenCalled();
     const codes = log.mock.calls.map((c) => c[1]).filter((c) => c !== 'bubble_view');
-    expect(codes).toEqual(['tour_land_view', 'tour_segment', 'tour_step_1', 'tour_take_look', 'tour_step_2', 'tour_step_3', 'tour_step_4', 'tour_vote', 'tour_step_5', 'tour_step_6', 'soft_ask_view', 'join_click']);
+    expect(codes).toEqual(['tour_land_view', 'tour_segment', 'tour_step_1', 'tour_take_look', 'tour_step_2', 'tour_step_3', 'tour_vote', 'tour_step_4', 'soft_ask_view', 'join_click']);
     for (const c of log.mock.calls) { expect(c[0]).toBe('tour'); expect(c[2]).toMatch(/^v=a;ref=k00114/); expect(c[2]).toContain('seg=invite'); }
     expect(log.mock.calls[1][2]).toContain('flow=thai');
   });
-  it('a visitor who never voted does not get the twins (nothing to explain); the tour goes on to Rings and the bonus prizes', () => {
-    const m = mount({ args: {} }); m.claim();
+  it('a cold visitor who never voted does not get the twins (nothing to explain); faces > race > vote > Join', () => {
+    const m = mount({ args: {} }); m.claim(); expect(m.f().beat!.id).toBe('faces');
     act(() => m.f().next()); expect(m.f().beat!.id).toBe('post');
-    act(() => m.f().next()); expect(m.f().beat!.id).toBe('faces');
     act(() => m.f().next()); expect(m.f().beat!.id).toBe('vote');
-    act(() => m.f().next()); expect(m.f().beat!.id).toBe('rewards');
+    act(() => m.f().next()); expect(m.f().beat!.id).toBe('join');
   });
-  it('traveller walk: Treasure > People tab > Ask BKK > face-verified wall > Join; no prize anywhere; each feature beat opens its real tab', async () => {
+  it('traveller walk (13 Dec v5, same 4 steps as the Thai cold tour): faces > race > vote > Join; each beat opens its real screen', async () => {
     const log = vi.fn(); const onGo = vi.fn();
     const m = mount({ q: 'tourseg=traveller', args: { log, onGo } }); m.claim();
-    expect(m.f().seg).toBe('traveller'); expect(m.f().script).toBe('traveller');
+    expect(m.f().seg).toBe('traveller'); expect(m.f().script).toBe('traveller'); expect(m.f().beat!.id).toBe('faces');
     await waitFor(() => expect(m.r.container.querySelector('#tourWords')).toBeTruthy(), { timeout: 3000 });
+    onGo.mockClear();
     const seen: string[] = [];
-    for (let i = 0; i < 5; i++) { act(() => m.f().next()); seen.push(m.f().beat!.id); }
-    expect(seen).toEqual(['treasure', 'people', 'ask', 'faces', 'join']);
-    expect(onGo.mock.calls.map((c) => c[0])).toEqual(['deals', 'people', 'ask', 'people', 'join']);   // 9 Dec: each feature beat opens its real tab
-    expect(m.r.container.textContent).not.toMatch(/prize|Rings|฿/);
+    for (let i = 0; i < 3; i++) { act(() => m.f().next()); seen.push(m.f().beat!.id); }
+    expect(seen).toEqual(['post', 'vote', 'join']);
+    expect(onGo.mock.calls.map((c) => c[0])).toEqual(['ask', 'join']);   // the race beat stays on the screen it is on
   });
   it('an invited visitor on a traveller phone still gets the Thai / invited script with the prize', () => {
     const m = mount({ code: 'k00114', inv: { name: 'Fah', photo: null }, variant: 'a', q: 'tourseg=traveller' }); m.claim();
-    expect(m.f().seg).toBe('invite'); expect(m.f().script).toBe('thai');
-    act(() => m.f().next()); expect(m.f().beat!.id).toBe('post');
+    expect(m.f().seg).toBe('invite'); expect(m.f().script).toBe('thai'); expect(m.f().beat!.id).toBe('post');
+    act(() => m.f().next()); expect(m.f().beat!.id).toBe('faces');
   });
   it('bubble_view fires once per beat, with the beat name', () => {
     const log = vi.fn();
@@ -391,8 +391,9 @@ describe('tour: the flow', () => {
     const onJoin = vi.fn(); const onEnd = vi.fn();
     const m = mount({ q: 'tourseg=traveller', args: { onJoin, onEnd } }); m.claim();
     for (let i = 0; i < 5; i++) act(() => m.f().next());
+    expect(m.f().beat!.id).toBe('join');
     act(() => m.f().joinFallback());
-    expect(onJoin).toHaveBeenCalled(); expect(onEnd).toHaveBeenCalledWith({ reason: 'join', step: 6, ref: null });
+    expect(onJoin).toHaveBeenCalled(); expect(onEnd).toHaveBeenCalledWith({ reason: 'join', step: 4, ref: null });
   });
   it('a signed-in member never sees it', () => {
     const m = mount({ args: { signedIn: true } });
@@ -402,14 +403,14 @@ describe('tour: the flow', () => {
     const m = mount({ code: 'k1', inv: { name: 'ฟ้า', photo: null }, variant: 'a', lang: 'th' }); m.claim();
     await waitFor(() => expect(m.r.container.textContent).toContain('ฟ้า'), { timeout: 3000 });
     const t = m.r.container.textContent || '';
-    expect(t).toContain('ข้าม'); expect(t).toContain('ส่งคุณมา'); expect(t).not.toMatch(/Skip|Kaew|Mango|Hi!|sent you/);
+    expect(t).toContain('ข้าม'); expect(t).toContain('ชวนคุณมา'); expect(t).not.toMatch(/Skip|Kaew|Mango|Hi!|sent you/);
     act(() => m.f().next());
     expect(m.r.container.textContent).not.toMatch(/Skip|Kaew|Mango/);
   });
   it('English mode shows English only', async () => {
     const m = mount({ args: {} }); m.claim();
     await waitFor(() => expect(m.r.container.querySelector('#tourWords')).toBeTruthy(), { timeout: 3000 });
-    expect(m.r.container.textContent).toContain('Bangkok humans have 300'); expect(m.r.container.textContent).not.toMatch(/[ก-๿]/);
+    expect(m.r.container.textContent).toContain('Every face here is real'); expect(m.r.container.textContent).not.toMatch(/[ก-๿]/);
   });
   it('both birds are there from the first frame, each with every pose stacked (a swap never flickers); the words are in the page', async () => {
     const m = mount({ args: {} }); m.claim();
@@ -425,13 +426,13 @@ describe('tour: the flow', () => {
   const settle = async (r: ReturnType<typeof render>, n: string) => waitFor(() => expect(r.container.querySelector('#tourStage')!.getAttribute('data-n')).toBe(n), { timeout: 4000 });
   it('one tap = next beat: tap 1 swaps to the other bird\'s comeback (the old line fades first), tap 2 moves to the next step; the Join step ignores taps outside the real buttons', async () => {
     const onNext = vi.fn();
-    const r = stage('hello', 'en', 'thai', { onNext });
+    const r = stage('faces', 'en', 'thai', { onNext })   // 13 Dec v5: 'hello' is no longer a beat; the first beat is the faces banter;
     await waitFor(() => expect(r.container.querySelector('#tourNext')).toBeTruthy());
     await settle(r, '3');
-    expect(r.container.querySelector('#tourWords')!.textContent).toContain('Bangkok humans have 300'); expect(r.container.querySelector('#tourStage')!.getAttribute('data-who')).toBe('mango');
-    await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('toasties alone'), { timeout: 2000 });
+    expect(r.container.querySelector('#tourWords')!.textContent).toContain('Every face here is real'); expect(r.container.querySelector('#tourStage')!.getAttribute('data-who')).toBe('mango');
+    await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('That’s a mango'), { timeout: 2000 });
     expect(onNext).not.toHaveBeenCalled(); expect(r.container.querySelector('#tourStage')!.getAttribute('data-who')).toBe('kaew');
-    expect(r.container.querySelector('.tr-bird[data-who=kaew]')!.getAttribute('data-pose')).toBe('joy');
+    expect(r.container.querySelector('.tr-bird[data-who=kaew]')!.getAttribute('data-pose')).toBe('hope');
     await settle(r, '3');
     expect(r.container.querySelector('.tr-bird[data-who=mango]')!.getAttribute('data-pose')).toBe('roll');
     fireEvent.click(r.container.querySelector('#tourNext')!);
@@ -440,11 +441,11 @@ describe('tour: the flow', () => {
     expect(r2.container.querySelector('#tourNext')).toBeNull();
   });
   it('the words block keeps one height for both beats, so the birds never jump', async () => {
-    const r = stage('hello');
+    const r = stage('faces');
     await settle(r, '3');
     const top = () => (r.container.querySelector('.tr-bird[data-who=kaew]') as HTMLElement).style.top;
     const h = (r.container.querySelector('#tourWords') as HTMLElement).style.height, t0 = top();
-    await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('toasties alone'), { timeout: 2000 });
+    await waitFor(() => expect(r.container.querySelector('#tourWords')!.textContent).toContain('That’s a mango'), { timeout: 2000 });
     expect((r.container.querySelector('#tourWords') as HTMLElement).style.height).toBe(h); expect(top()).toBe(t0);
   });
   it('a meme pops in with the punch (This or that, Kaew\'s one line), tucked between the birds, never inside the words; it stays while the vote waits', async () => {
