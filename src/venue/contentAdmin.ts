@@ -21,7 +21,7 @@ function css() {
     '.cq-days a.on{background:var(--grad);color:#fff}',
     '.cq-card{background:var(--s1);border-radius:22px;padding:14px;margin:0 0 16px}',
     '.cq-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}.cq-top .cq-slot{font:800 15px var(--h);color:var(--pink)}.cq-top .grow{flex:1}',
-    '.cq-media{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:9/16;max-height:54vh;margin:0 auto 12px}',
+    '.cq-media{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:9/16;max-height:38vh;margin:0 auto 12px}',
     '.cq-media video{width:100%;height:100%;object-fit:contain;display:block;background:#000}',
     '.cq-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}.cq-slides::-webkit-scrollbar{display:none}',
     '.cq-slides img{flex:none;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;background:#000}',
