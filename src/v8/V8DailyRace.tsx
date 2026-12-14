@@ -111,16 +111,16 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
         <div className="d2-badge" aria-hidden="true">{data?.seats ?? 12}</div>
         <div className="d2-hm">
           <h1><D2Rings cls="d2-ri d2-rih" />{past && props.day ? (props.today && props.day === addDay(props.today, -1) ? t('dYestT') : t('dPast', dayLabel(props.day, lang))) : t('title')}</h1>
-          <p>{t('racing', data?.racing ?? 0)} · <b>{t('prizes', data?.seats ?? 12)}</b></p>
+          <p>{past ? <>{t('final')} · </> : null}{t('racing', data?.racing ?? 0)} · <b>{t('prizes', data?.seats ?? 12)}</b></p>
         </div>
-        <div className="d2-clock" id="d2Clock" role="timer">{data?.final ? t('final') : left ? t('left', left.h, left.m) : '—'}</div>
+        {past ? null : <div className="d2-clock" id="d2Clock" role="timer">{data?.final ? t('final') : left ? t('left', left.h, left.m) : '—'}</div>}
       </div>
       <div className="d2-list" id="d2List">
-        {props.none ? <p className="d2-empty" id="d2None">{t('dNone')}</p> : null}
+        {props.none || (past && data && !data.rows.length) ? <p className="d2-empty" id="d2None">{t('dNone')}</p> : null}
         {!data && !props.none ? <p className="d2-empty">{t('loading')}</p> : null}
-        {data && !data.rows.length ? <p className="d2-empty">{t('empty')}</p> : null}
+        {data && !data.rows.length && !past ? <p className="d2-empty">{t('empty')}</p> : null}
         {data && !past ? <p className="d2-cap" id="d2Top5">{withIcon(t('top5', fs), false, true)}</p> : null}
-        {slots.map((s, i) => {
+        {(past && data && !data.rows.length ? [] : slots).map((s, i) => {
           const endTop = s.seat === fs; const r = s.row;
           let el: React.ReactNode;
           if (r) {

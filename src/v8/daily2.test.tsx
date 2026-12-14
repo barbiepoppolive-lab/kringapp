@@ -239,4 +239,12 @@ describe('past days (founder 14 Dec): Today / Yesterday / calendar', () => {
     expect(screen.getByText('No race results for this day.')).toBeTruthy();
     expect(screen.queryByText('Loading…')).toBeNull();
   });
+  it('a past day with nobody racing: no "be the first", no seats, no countdown (phone test 14 Dec)', () => {
+    const empty = { ...race([], null), day: '2026-12-12', final: false };
+    const { container } = render(<DailyRace lang="en" myId="me" myName="Nut" data={empty} today="2026-12-15" day="2026-12-12" onDay={() => undefined} onBack={() => undefined} onPerson={() => undefined} />);
+    expect(screen.getByText('No race results for this day.')).toBeTruthy();
+    expect(screen.queryByText('No Rings yet today. Be the first.')).toBeNull();
+    expect(container.querySelectorAll('.d2-e').length).toBe(0);
+    expect(container.querySelector('#d2Clock')).toBeNull();
+  });
 });
