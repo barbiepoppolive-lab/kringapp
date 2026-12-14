@@ -1455,7 +1455,7 @@ const WHISPER_TH: Record<string, string> = {
   'watch-story': 'ดูว่าคืนนี้ใครออกมาบ้าง 👀',
   'vibe-check': '3 แตะ บอกว่าสนใจ 💛',
   'toast-stories': 'ชนแก้วสตอรี่ ขึ้นหน้าแรกของแชต 🥂',
-  'lucky-dice-gift': 'ลุ้นโชคครั้งแรก 🎲',
+  'lucky-dice-gift': 'ทอยลูกเต๋าครั้งแรก 🎲',
 }
 /** Ploy B9: a host's "today" is hosting habits (no bonus-coin tasks — hosts earn baht, not coins). */
 const HOST_TODOS: Array<{ id: string; icon: string; en: string; th: string; subEn: string; subTh: string }> = [

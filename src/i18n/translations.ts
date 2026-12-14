@@ -199,7 +199,7 @@ export const translations: Record<LanguageCode, Translations> = {
       postMyTableBtn: '🍾 เปิดโต๊ะชวนโฮสต์',
       chatFreeReplies: '💬 ตอบแชตฟรี',
       chatLockPlanBtn: '🥂 ล็อกนัดคืนนี้ (฿200)',
-      chatLuckyBarTitle: '🍀 สุ่มโชค Lucky Chon! ในแชต (ลุ้น 500x)',
+      chatLuckyBarTitle: '🍀 สุ่มโชค Lucky Chon! ในแชต (สูงสุด 500x)',
       chatLuckyMsgPlaceholder: 'พิมพ์ข้อความส่งพร้อมของขวัญนำโชค...',
       chatRollSendBtn: '🎲 ทอยเต๋า & ส่งในแชต',
       chatSendBtn: 'ส่ง',

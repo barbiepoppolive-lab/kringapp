@@ -2538,7 +2538,7 @@ export function evaluateAutomatedSoloFounderCouponAction(
     voucherHeadlineTh:
       chosenCost === 199
         ? '✅ เปิดใช้งานพาสคูปองไม่จำกัด 7 วัน (฿199) · โชว์ที่แคชเชียร์ลด 15%!'
-        : '✅ ปลดล็อกคูปองสำเร็จ (฿49) · โชว์ที่แคชเชียร์ลด 15%!',
+        : '✅ รับคูปองสำเร็จ (฿49) · โชว์ที่แคชเชียร์ลด 15%!',
     autoCreditShieldBadgeEn,
     openBillUpsellOptions: {
       singleUnlockThb: 49,

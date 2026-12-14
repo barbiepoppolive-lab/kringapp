@@ -2078,7 +2078,7 @@ export default function AgencyAndReferralHub({
                       {language === 'th' ? 'ชวนเพื่อนรับ ฿555' : 'Invite a friend · +฿555'}
                     </p>
                     <p className="ux-meta">
-                      {language === 'th' ? 'ปลดล็อกตามยอดใช้จ่ายจริงของเพื่อน' : 'Unlocks as your friend spends'}
+                      {language === 'th' ? 'ได้รับตามยอดใช้จ่ายจริงของเพื่อน' : 'Unlocks as your friend spends'}
                     </p>
                   </div>
                   <button
@@ -2293,7 +2293,7 @@ export default function AgencyAndReferralHub({
           <summary className="ux-acc-summary m-press">
             <span className="ux-row-title" style={{ flex: 1, minWidth: 0 }}>
               {language === 'th'
-                ? 'ปลดล็อกเหรียญ 1:1 ทันที'
+                ? 'รับเหรียญ 1:1 ทันที'
                 : language === 'zh'
                   ? '1:1 即时解锁通用金币'
                   : '1:1 instant match · spend anywhere'}
@@ -2303,7 +2303,7 @@ export default function AgencyAndReferralHub({
           </summary>
           <p className="ux-meta" style={{ padding: '0 12px 12px' }}>
             {language === 'th'
-              ? 'ทุก ฿1 ที่ใช้เรียกรถ สั่งอาหาร ทำเล็บ หรือเติมเงิน จะปลดล็อกเหรียญโบนัส ฿1 ให้ใช้ใส่ซองของขวัญชนแก้วได้ทันที (หรือเปิด ⚡ Hangout Upgrade ฟรีค่ารถ+ดริงก์ให้โฮสต์)!'
+              ? 'ทุก ฿1 ที่ใช้เรียกรถ สั่งอาหาร ทำเล็บ หรือเติมเงิน จะได้รับเหรียญโบนัส ฿1 ให้ใช้ใส่ซองของขวัญชนแก้วได้ทันที (หรือเปิด ⚡ Hangout Upgrade ฟรีค่ารถ+ดริงก์ให้โฮสต์)!'
               : language === 'zh'
                 ? '在打车、美食、美甲或充值每消费 ฿1，立即 1:1 解锁 ฿1 礼券金币用于碰杯红包（或开启 ⚡ 约会升级包赠送达人专车与迎宾酒）！'
                 : 'Every ฿1 spent on Cabs, Food, Nails, Spa, or Top-Ups immediately unlocks ฿1 of Promo Chon Coins into 100% Cash-Backed Envelope Coins — or toggle ON inside any Treat Envelope for a Free Host Safe-Ride + Welcome Drink!'}

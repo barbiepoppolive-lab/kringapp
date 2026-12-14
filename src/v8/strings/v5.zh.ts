@@ -868,7 +868,7 @@ const T: Record<string, string> = {
   "You’re #{0} · {1} Rings to the prize line": "你排第 #{0} · 距奖励线还差 {1} 个 Ring",
   "You’re #{0} · {1} this week 🏆": "你排第 #{0} · 本周 {1} 🏆",
   "You’re #{0} · {1}": "你排第 #{0} · {1}",
-  "{0} Rings to unlock": "需 {0} 个 Ring 解锁",
+  "{0} Rings to unlock": "还差 {0} 个 Ring 即可获得资格",
   "Accepted": "已接受",
   "Not accepted": "未接受",
   "You · real place": "你本人 · 真实地点",

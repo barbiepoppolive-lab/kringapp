@@ -104,7 +104,7 @@ export const HELP_FAQS: HelpFaq[] = [
     en: [['line!', 2], ['no rings', 3], ['shared', 1], ['share', 1], ['my link', 1], ['didn\'t count', 2], ['not counting', 2], ['don\'t count', 2], ['opens', 1]] },
   { id: 'prize_win', cat: 'rings', qTh: 'ต้องทำยังไงถึงได้รางวัลประจำสัปดาห์?', qEn: 'How do I win a weekly prize?',
     // T-392: every number is a {token} filled from the live rules (kr8_rings_config over rewardsConfig RINGS) by faqAnswer()
-    aTh: 'ทุกสัปดาห์ {seats} อันดับแรกบนบอร์ดแบ่งกัน {total} (อันดับ 1 ได้ {first}) ชวนเพื่อนที่ใช้งานครบ {minf} คนในสัปดาห์นี้ ปลดล็อกเงินรางวัล (สมัครผ่านลิงก์ของคุณ + ผ่านการตรวจใบหน้า + ทำภารกิจรายวันครบ 1 ครั้ง) หลังจากนั้นชวนเพิ่มได้อีก เพื่อนทุกคนได้ริงเพิ่ม {best_th} และในรีลมีตัวคุณอยู่ด้วย{founding_th} ',
+    aTh: 'ทุกสัปดาห์ {seats} อันดับแรกบนบอร์ดแบ่งกัน {total} (อันดับ 1 ได้ {first}) ชวนเพื่อนที่ใช้งานครบ {minf} คนในสัปดาห์นี้ ก็ได้สิทธิ์รับเงินรางวัล (สมัครผ่านลิงก์ของคุณ + ผ่านการตรวจใบหน้า + ทำภารกิจรายวันครบ 1 ครั้ง) หลังจากนั้นชวนเพิ่มได้อีก เพื่อนทุกคนได้ริงเพิ่ม {best_th} และในรีลมีตัวคุณอยู่ด้วย{founding_th} ',
     aEn: 'Every week the top {seats} on the board share {total} ({first} for #1). {minf} active friends this week unlock the prize money (joined with your link + face check + finished the Daily set once; keep inviting, every friend adds Rings), {best_en}, and Reels with you in them.{founding_en}',
     th: [['ได้รางวัล', 3], ['รางวัลประจำสัปดาห์', 3], ['ชนะ', 3], ['ถึงได้รางวัล', 3], ['อันดับ', 1], ['8อันดับ', 2], ['รางวัล', 1], ['เท่าไหร่', 2]],
     en: [['win', 3], ['weekly prize', 3], ['prize', 2], ['top 8', 2], ['top eight', 2], ['rank', 1], ['reward', 1], ['25 rings', 2], ['how much', 2]] },

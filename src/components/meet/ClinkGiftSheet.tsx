@@ -1840,7 +1840,7 @@ export default function ClinkGiftSheet({
                   }}
                   className="ux-pill ux-pill-line m-press shrink-0"
                 >
-                  {language === 'th' ? '+ ปลดล็อก ฿500 ทันที' : '+ Unlock ฿500 (Demo)'}
+                  {language === 'th' ? '+ รับ ฿500 ทันที' : '+ Unlock ฿500 (Demo)'}
                 </button>
               </div>
             )}

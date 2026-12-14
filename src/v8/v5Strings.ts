@@ -694,7 +694,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'You’re #{0} · {1} Rings to the prize line': 'คุณอยู่อันดับ {0} · อีก {1} ริง ถึงรอบรับรางวัล',
     'You’re #{0} · {1} this week 🏆': 'คุณอยู่อันดับ {0} · รับ {1} สัปดาห์นี้ 🏆',
     'You’re #{0} · {1}': 'คุณอยู่อันดับ {0} · {1}',
-    '{0} Rings to unlock': 'อีก {0} ริง ปลดล็อกรางวัล',
+    '{0} Rings to unlock': 'อีก {0} ริง ได้สิทธิ์รับรางวัล',
     'See board': 'ดูอันดับ',
     'Post': 'โพสต์',
     '{0} Rings · {1} more to {2}': '{0} ริง · อีก {1} ริงถึง {2}',

@@ -329,7 +329,7 @@ export default function GuestPrivacyVault({
           )}
           <div>
             <label htmlFor="vault-unlock-pin" className="block text-xs font-medium text-stone-400">
-              {tr('Enter your vault PIN to unlock', 'ใส่ PIN เพื่อปลดล็อก')}
+              {tr('Enter your vault PIN to unlock', 'ใส่ PIN เพื่อเปิดดู')}
             </label>
             <input
               id="vault-unlock-pin"
@@ -352,7 +352,7 @@ export default function GuestPrivacyVault({
             onClick={handleUnlock}
             className="w-full rounded-xl bg-amber-400 px-3 py-2.5 text-xs font-bold text-stone-950 transition-colors hover:bg-amber-300"
           >
-            {tr('Unlock vault', 'ปลดล็อก')}
+            {tr('Unlock vault', 'เปิด')}
           </button>
           {onRequestDelete ? (
             <button
