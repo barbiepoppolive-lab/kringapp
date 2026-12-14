@@ -170,6 +170,8 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         {rwv === 1 ? <Chips9 lang={props.lang} saved={saved9} prizeN={prizes.length} hasRows={prizes.length > 0 || inSeat} /> : null}
         {rv7 ? null : <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>}
       </div>
+      {/* 15 Dec (Thai tester): when the wallet pays out, on the main screen for every member (not only inside an opened prize) */}
+      <p className="kx-payline" id="kxPayLine" data-wallet-payout="main">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿300 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿300+, every Sunday'}</p>
       {rwv ? (
         <Rewards9 v={rwv} P={{ lang: props.lang, ladder: paid, floor: data?.floor ?? R.min_rings_for_paid_seat, myRank: data?.rank ?? null, week: data?.week ?? props.fallbackWeek ?? 0,
           conn, saved: saved9, prizeN: prizes.length, rows: rowsNode, hasRows: prizes.length > 0 || inSeat, onPrizes: undefined, onRanking: props.onRanking }} />

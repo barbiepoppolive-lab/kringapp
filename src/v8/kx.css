@@ -1435,4 +1435,6 @@
 
 /* 15 Dec: wallet payout line under "In your Kring wallet" (one small line, full row width) */
 .v8-app-root .kx-tix.multi .kx-mrow.wal { flex-wrap: wrap; }
+/* 15 Dec: wallet payout line under the hero card (every member sees it) */
+.v8-app-root .kx-payline { margin: 10px 22px 0; text-align: center; font: 600 .8125rem/1.35 var(--rv-f, system-ui, sans-serif); color: rgba(255, 255, 255, .8); letter-spacing: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 .v8-app-root .kx-mrow.wal .wpay { flex-basis: 100%; font: 600 .75rem var(--kx-u); color: #2a1800; opacity: .72; letter-spacing: 0; }
