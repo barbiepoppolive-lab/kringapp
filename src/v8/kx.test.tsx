@@ -488,7 +488,17 @@ describe('Claim a prize', () => {
     expect(rows[0].textContent).not.toContain('https://');
     expect(rows[0].textContent).toContain('Redeem');
     expect(document.querySelector('#kxOpenApp')).toBeNull();
-    expect(document.querySelector('[data-wallet-rest="50"]')!.textContent).toBe('฿50In your Kring wallet');
+    expect(document.querySelector('[data-wallet-rest="50"] .code')!.textContent).toBe('In your Kring wallet');
+    expect(document.querySelector('[data-wallet-rest="50"] [data-wallet-payout]')!.textContent).toBe('Pays out at ฿300+, every Sunday');
+  });
+  it('15 Dec: the wallet row says when it pays out, one language at a time', () => {
+    const code = '100:https://wogi.gifts/r/aaa|100:https://wogi.gifts/r/bbb';
+    render(<ClaimedPage L={L} Lf={Lf} lang="th" data={rewards({ claims: [claim({ brand: 'truemoney', code, value: 250 })] })} focus="c1" toast={() => undefined} onClose={() => undefined} onChanged={() => undefined} />);
+    const row = document.querySelector('[data-wallet-rest="50"]')!;
+    expect(row.querySelector('.code')!.textContent).toBe('อยู่ในกระเป๋า Kring');
+    expect(row.querySelector('[data-wallet-payout]')!.textContent).toBe('จ่ายออกเมื่อยอดถึง ฿300 ขึ้นไป ทุกวันอาทิตย์');
+    expect(row.textContent).not.toContain('Pays out');
+    expect(row.textContent).not.toMatch(/ปลดล็อก|ลุ้น/);
   });
   it('week close result: winner sees the prize and one-tap Claim; #9 sees how close it was', () => {
     const onClaim = vi.fn();

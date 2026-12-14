@@ -390,7 +390,9 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
                 {/* 14 Dec: links come in ฿100 steps; the rest of the prize sits in the Kring wallet. Say so on the ticket. */}
                 {(() => { const rest = (c.value ?? c.amount ?? 0) - splitCodes(c.code).reduce((t, x) => t + x.amt, 0);
                   return rest > 0 ? <div className="kx-mrow wal" data-wallet-rest={rest}><span className="a">{baht(rest)}</span>
-                    <span className="code">{props.lang === 'th' ? 'อยู่ในกระเป๋า Kring' : 'In your Kring wallet'}</span></div> : null; })()}
+                    <span className="code">{props.lang === 'th' ? 'อยู่ในกระเป๋า Kring' : 'In your Kring wallet'}</span>
+                    {/* 15 Dec: when the wallet pays out */}
+                    <small className="wpay" data-wallet-payout="1">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿300 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿300+, every Sunday'}</small></div> : null; })()}
               </div>
             ) : <>{isLink(c.code) ? <div className="code link" id="kxCode" data-link="1">{L('Your redeem link')}<small>{linkHost(c.code)}</small></div> : <div className="code" id="kxCode">{c.code}</div>}
             <button type="button" className="cp" id="kxCopy" onClick={() => void copy(c.code || '')}>{isLink(c.code) ? L('Copy link') : L('Copy')}</button></>}

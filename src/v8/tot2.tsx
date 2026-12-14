@@ -32,12 +32,12 @@ type K = 'a' | 'b';
 const T = {
   en: { cap: 'This or that', tease: 'Vote +1 Ring and meet your Kring twin 👀', tease2: 'Faces show after 5 messages each', n: (n: number) => (n === 1 ? '1 vote today' : `${n} votes today`),
     or: 'or', award: '🏆 Best answers win +5 at 8pm', waitH: 'Your twin is waiting 👀',
-    twinP: (c: string) => `Your twin picked ${c} too. Say hi.`, twinR: '+2 Rings for a reply · +3 Rings each when you both reveal', share: 'Share', hi: 'Say hi to your twin', inH: 'Your Kring twin said hi 👀', inP: 'Reply to see their face', yours: 'Your pick',
+    twinP: (c: string) => `Your twin picked ${c} too. Say hi, faces show after 5 messages each.`, twinR: '+2 Rings for a reply · +3 Rings each when you both reveal', share: 'Share', hi: 'Say hi to your twin', inH: 'Your Kring twin said hi 👀', inP: 'Reply to see their face', yours: 'Your pick',
     line: { major: 'You and most of Bangkok 🙌', minor: 'Rare pick: only a few chose this 👀', split: 'Kring is split on this 🤝' } as Record<TotLine, string>,
     waitP: (c: string) => `See who in Bangkok picked ${c} too. Join to find your Kring twin.`, same: 'Picked the same as you', next: 'Vote to see who picked the same', change: 'Change', hiTo: (n: string) => `Say hi to ${n}` },
   th: { cap: 'อันนี้หรืออันนั้น', tease: 'โหวต +1 ริง แล้วเจอแฝดกริ๊งของคุณ 👀', tease2: 'คุยครบคนละ 5 ข้อความ ได้เห็นหน้ากัน', n: (n: number) => `วันนี้โหวตแล้ว ${n} คน`,
     or: 'หรือ', award: '🏆 คำตอบเด็ดได้ +5 ตอนสองทุ่ม', waitH: 'แฝดของคุณรออยู่ 👀',
-    twinP: (c: string) => `แฝดของคุณก็เลือก${c} ทักไปเลย`, twinR: 'ตอบกลับ +2 ริง · เปิดหน้ากันทั้งคู่ คนละ +3 ริง', share: 'แชร์', hi: 'ทักแฝดของคุณ', inH: 'แฝดกริ๊งทักคุณมาแล้ว 👀', inP: 'ตอบกลับเพื่อเห็นหน้ากัน', yours: 'คุณเลือก',
+    twinP: (c: string) => `แฝดของคุณก็เลือก${c} ทักไปเลย คุยครบคนละ 5 ข้อความเห็นหน้ากัน`, twinR: 'ตอบกลับ +2 ริง · เปิดหน้ากันทั้งคู่ คนละ +3 ริง', share: 'แชร์', hi: 'ทักแฝดของคุณ', inH: 'แฝดกริ๊งทักคุณมาแล้ว 👀', inP: 'ตอบกลับเพื่อเห็นหน้ากัน', yours: 'คุณเลือก',
     line: { major: 'คุณเลือกเหมือนคนไทยส่วนใหญ่ 🙌', minor: 'เลือกไม่ซ้ำใคร มีไม่กี่คนที่เลือกแบบนี้ 👀', split: 'คนไทยเสียงแตกกันเลยข้อนี้ 🤝' } as Record<TotLine, string>,
     waitP: (c: string) => `ดูว่าใครในกรุงเทพฯ เลือก${c}เหมือนคุณ สมัครเพื่อเจอแฝดกริ๊งของคุณ`, same: 'เลือกเหมือนคุณ', next: 'โหวตเพื่อดูว่าใครเลือกเหมือนคุณ', change: 'เปลี่ยน', hiTo: (n: string) => `ทักทาย ${n}` },
 };
