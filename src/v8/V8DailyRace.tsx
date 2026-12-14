@@ -7,7 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { V7Board } from './V7Board';
 import * as A from './soiApi';
-import { alertFor, closeHourOf, d2Peek, seatItems, seatSlots, toMidnight, trackPct, type D2Alert, type D2Best, type D2Row, type RaceV2 } from './daily2';
+import { alertFor, closeHourOf, d2Peek, seatSlots, toMidnight, trackPct, type D2Alert, type D2Best, type D2Row, type RaceV2 } from './daily2';
 import { closeWord, d2Tx, type D2T } from './daily2Strings';
 import { BackIcon } from './BoardArt';
 import { d2HowTake, d2Set } from './d2Switch';
@@ -56,7 +56,7 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
   const [how, setHow] = useState(() => d2HowTake());
   const [best, setBest] = useState(false);
   useEffect(() => { const k = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(k); }, []);
-  const items = useMemo(() => (data ? seatItems(seatSlots(data)) : []), [data]);
+  const slots = useMemo(() => (data ? seatSlots(data) : []), [data]);
   const top = data ? Math.max(0, ...data.rows.map((r) => r.rings)) : 0;
   const al = data && !props.ghost && props.myId ? alertFor(data) : null;
   const meOut = data?.me && data.me.seat == null && (data.me.rings || 0) > 0 ? data.me : null;
@@ -87,11 +87,11 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
         {!data ? <p className="d2-empty">{t('loading')}</p> : null}
         {data && !data.rows.length ? <p className="d2-empty">{t('empty')}</p> : null}
         {data ? <p className="d2-cap" id="d2Top5">{withIcon(t('top5', fs), false, true)}</p> : null}
-        {items.map((it) => {
-          const endTop = (it.kind === 'row' ? it.slot.seat : it.to) === fs;
+        {slots.map((s, i) => {
+          const endTop = s.seat === fs; const r = s.row;
           let el: React.ReactNode;
-          if (it.kind === 'row') {
-            const s = it.slot; const r = s.row!; const nm = name(r); const medal = s.seat <= 3;
+          if (r) {
+            const nm = name(r); const medal = s.seat <= 3;
             el = (
               <button type="button" className={`d2-b${medal ? ` t t${s.seat}` : ''}${r.me ? ' me' : ''}`} data-seat={s.seat} onClick={() => r.member?.id && props.onPerson(r.member.id)}>
                 <b className="d2-n">{s.seat}</b><Av photo={r.member?.photo} name={nm} />
@@ -101,18 +101,18 @@ export function DailyRace(props: { lang: string; myId: string | null; myName: st
               </button>
             );
           } else {
-            const same = it.thb.every((v) => v === it.thb[0]);
+            // every empty seat is its own line (founder 14 Dec); the first empty line of each block carries the one button
+            const first = i === 0 || !!slots[i - 1].row || slots[i - 1].needFull !== s.needFull;
             el = (
-              <div className={`d2-free${it.top ? ' top' : ''}`} data-seat={it.from} data-free={`${it.from}-${it.to}`}>
-                <span className="d2-fm"><b>{it.from === it.to ? t('freeOne', it.from) : t('freeRun', it.from, it.to)}</b>
-                  <span className="d2-fz">{same && it.thb.length > 1 ? t('each', baht(it.thb[0])) : it.thb.map((v, i) => <i key={i}>{baht(v)}</i>)}</span>
-                  <small>{it.top ? t('freeTop') : t('freeRest')}</small></span>
-                <button type="button" className="d2-go" onClick={() => (it.top ? act('invite') : setHow(true))}>{it.top ? t('invite') : t('go')}</button>
-              </div>
+              <button type="button" className={`d2-b d2-e${s.needFull ? ' top' : ''}`} data-seat={s.seat} data-free={s.seat} onClick={() => (s.needFull ? act('invite') : setHow(true))}>
+                <b className="d2-n">{s.seat}</b><span className="d2-av d2-ev" aria-hidden="true" />
+                <span className="d2-mid"><span className="d2-el">{s.needFull ? t('seatTop') : t('seatRest')}</span></span>
+                {first ? <span className="d2-go d2-eg">{s.needFull ? t('invite') : t('go')}</span> : null}
+                <b className="d2-pz">{baht(s.thb)}</b>
+              </button>
             );
           }
-          const key = it.kind === 'row' ? it.slot.seat : `f${it.from}`;
-          return <React.Fragment key={key}>{el}{data && endTop ? <i className="d2-cut5" aria-hidden="true" /> : null}</React.Fragment>;
+          return <React.Fragment key={s.seat}>{el}{data && endTop ? <i className="d2-cut5" aria-hidden="true" /> : null}</React.Fragment>;
         })}
         {data ? <p className="d2-cut pz2" id="d2Line">{t('wins', cw)}</p> : null}
         {meOut ? (

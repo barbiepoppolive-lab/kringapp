@@ -52,6 +52,14 @@
 .d2 .d2-b.t1 .d2-pz { color: #FF8AC4; }
 .d2 .d2-b.me { background: rgba(91, 108, 255, .26); border-radius: 14px; }
 /* a run of free seats = one compact line (no empty bars) */
+/* 14 Dec (founder): every empty seat is its own line, same row shape as a racer: number, an empty soft circle, one short line, the prize */
+.d2 .d2-b.d2-e { padding: 5px 6px; }
+.d2 .d2-ev { width: 34px; height: 34px; margin: 0 3px; background: rgba(255, 255, 255, .1); }
+.d2 .d2-e.top .d2-ev { background: rgba(255, 79, 163, .2); }
+.d2 .d2-el { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.d2 .d2-e .d2-pz { color: rgba(255, 255, 255, .86); }
+.d2 .d2-e.top .d2-pz { color: #FF8AC4; }
+.d2 .d2-eg { min-height: 30px; padding: 5px 12px; font-size: 13px; display: inline-flex; align-items: center; flex: none; }
 .d2 .d2-free { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 9px 10px 9px 12px; border-radius: 16px; background: rgba(255, 255, 255, .05); }
 .d2 .d2-free.top { background: rgba(255, 79, 163, .09); }
 .d2 .d2-fm { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; }

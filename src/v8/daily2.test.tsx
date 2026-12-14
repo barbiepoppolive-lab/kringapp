@@ -120,13 +120,15 @@ describe('DailyRace + How to win', () => {
   it('English: header, seats, free seats, the top-5 line, the prize line and the rival alert', () => {
     const { container } = render(<DailyRace lang="en" myId="me" myName="Nut" data={data} onBack={() => undefined} onPerson={() => undefined} />);
     expect(screen.getByText('Today’s race')).toBeTruthy();
-    expect(container.querySelectorAll('.d2-b').length).toBe(3);   // real racers only
-    expect(container.querySelectorAll('.d2-free').length).toBe(2);   // #2–#5 and #8–#14 collapse into one line each
-    expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('#2–#5 free');
-    expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('฿80฿50฿28฿22');
-    expect(container.querySelector('[data-free="2-5"]')?.textContent).toContain('Bring a friend to take one');
-    expect(container.querySelector('[data-free="8-14"]')?.textContent).toContain('฿11฿9฿7฿5฿4฿3฿2');
-    expect(container.querySelectorAll('.d2-free .d2-trk')).toHaveLength(0);   // no empty bars
+    expect(container.querySelectorAll('.d2-b:not(.d2-e)').length).toBe(3);   // real racers
+    expect(container.querySelectorAll('.d2-e').length).toBe(11);   // every empty seat is its own line (founder 14 Dec): #2–#5 and #8–#14
+    expect(container.querySelector('[data-free="2"]')?.textContent).toContain('Free · bring a friend');
+    expect(container.querySelector('[data-free="2"]')?.textContent).toContain('฿80');
+    expect(container.querySelector('[data-free="5"]')?.textContent).toContain('฿22');
+    expect(container.querySelector('[data-free="14"]')?.textContent).toContain('Free · earn Rings');
+    expect(container.querySelector('[data-free="14"]')?.textContent).toContain('฿2');
+    expect(container.querySelectorAll('.d2-e .d2-go')).toHaveLength(2);   // one button per empty block
+    expect(container.querySelectorAll('.d2-e .d2-trk')).toHaveLength(0);   // no empty bars
     expect(container.querySelector('#d2Clock')?.textContent).toMatch(/^\d+h \d+m left$|^—$/);
     expect(container.querySelector('#d2BestRow')?.textContent).toContain('Best post today');
     expect(container.querySelector('.d2-b.t1')).toBeTruthy();

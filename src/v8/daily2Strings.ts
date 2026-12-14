@@ -3,7 +3,7 @@
 export const D2_EN = {
   title: 'Today’s race', racing: '{0} racing', prizes: '{0} prizes', left: '{0}h {1}m left', final: 'Final', back: 'Back',
   howWin: 'How to win', you: 'You', youName: 'You · {0}',
-  freeOne: '#{0} free', freeRun: '#{0}–#{1} free', freeTop: 'Bring a friend to take one', freeRest: 'Earn Rings to take one', each: '{0} each', top5: 'Top {0} need a full {icon} today', wins: 'Everyone above this line wins at {0}',
+  seatTop: 'Free · bring a friend', seatRest: 'Free · earn Rings', freeOne: '#{0} free', freeRun: '#{0}–#{1} free', freeTop: 'Bring a friend to take one', freeRest: 'Earn Rings to take one', each: '{0} each', top5: 'Top {0} need a full {icon} today', wins: 'Everyone above this line wins at {0}',
   aLevel: '{0} is level with you.', aLevelV: '1 Ring to pass.', aPass: '{0} is just above you.', aPassV: '{0} Rings to pass.', aPass1: '1 Ring to pass.',
   aFull: 'Bring a friend today.', aFullV: 'A full {icon} moves you into the top {0}.', aSeat: 'A ฿{0} seat is waiting.', aSeatV: '{0} Rings to take it.', aSeat1: '1 Ring to take it.',
   aTop: 'You’re #1.', aTopV: 'Hold it till {0}.', go: 'Go', loading: 'Loading…', empty: 'No Rings yet today. Be the first.',
@@ -29,7 +29,7 @@ export type D2Key = keyof typeof D2_EN;
 export const D2_TH: Record<D2Key, string> = {
   title: 'แข่งวันนี้', racing: 'แข่งอยู่ {0} คน', prizes: '{0} รางวัล', left: 'เหลือ {0} ชม. {1} นาที', final: 'ผลสุดท้าย', back: 'กลับ',
   howWin: 'วิธีชนะ', you: 'คุณ', youName: 'คุณ · {0}',
-  freeOne: '#{0} ว่าง', freeRun: '#{0}–#{1} ว่าง', freeTop: 'ชวนเพื่อนมา 1 คนก็ได้ที่นั่ง', freeRest: 'เก็บริงเพิ่มก็ได้ที่นั่ง', each: 'ที่นั่งละ {0}', top5: 'ท็อป {0} ต้องมี {icon} เต็มวันนี้', wins: 'ทุกคนเหนือเส้นนี้ได้รางวัลตอน {0}',
+  seatTop: 'ว่าง · ชวนเพื่อนมานั่ง', seatRest: 'ว่าง · เก็บริงมานั่ง', freeOne: '#{0} ว่าง', freeRun: '#{0}–#{1} ว่าง', freeTop: 'ชวนเพื่อนมา 1 คนก็ได้ที่นั่ง', freeRest: 'เก็บริงเพิ่มก็ได้ที่นั่ง', each: 'ที่นั่งละ {0}', top5: 'ท็อป {0} ต้องมี {icon} เต็มวันนี้', wins: 'ทุกคนเหนือเส้นนี้ได้รางวัลตอน {0}',
   aLevel: '{0} มีริงเท่าคุณแล้ว', aLevelV: 'อีก 1 ริงก็แซงได้', aPass: '{0} อยู่เหนือคุณอันดับเดียว', aPassV: 'อีก {0} ริงก็แซงได้', aPass1: 'อีก 1 ริงก็แซงได้',
   aFull: 'ชวนเพื่อนวันนี้', aFullV: 'มี {icon} เต็มแล้วจะได้ขึ้นท็อป {0}', aSeat: 'ที่นั่ง ฿{0} ยังว่างอยู่', aSeatV: 'อีก {0} ริงก็ได้ที่นั่ง', aSeat1: 'อีก 1 ริงก็ได้ที่นั่ง',
   aTop: 'คุณอันดับ 1 อยู่', aTopV: 'รักษาไว้ให้ถึง {0}', go: 'ไปเลย', loading: 'กำลังโหลด…', empty: 'วันนี้ยังไม่มีใครได้ริง มาเป็นคนแรกกัน',
