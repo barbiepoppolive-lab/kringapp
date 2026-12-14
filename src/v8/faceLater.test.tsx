@@ -39,7 +39,8 @@ describe('sign-up: the face check stays, with "Do it later"', () => {
   it('shows a clear "Do it later" that closes without starting the camera', () => {
     const onClose = vi.fn();
     sheet('signup', L, onClose);
-    expect(document.getElementById('verifyIntro')!.textContent).toContain('Why a face check?');
+    expect(document.getElementById('verifyIntro')!.textContent).toContain('Verify in 10 seconds');   // 9 Dec sign-up copy: the reason line is now 'One person, one account.'
+    expect(document.getElementById('verifyIntro')!.textContent).toContain('One person, one account.');
     const later = document.getElementById('verifyLater')!;
     expect(later.textContent).toBe('Do it later');
     fireEvent.click(later);

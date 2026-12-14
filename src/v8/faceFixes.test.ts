@@ -83,6 +83,6 @@ describe('4 · face privacy link + terms section', () => {
     expect(html).toContain('id="face"');
     expect(html).toContain('Face check &amp; your privacy');
     expect(html).toContain('การสแกนใบหน้าและความเป็นส่วนตัวของคุณ');
-    expect(html.match(/data-anchor="face"/g)?.length).toBe(2);
+    expect(html).toContain('id="face-th"');   // 8 Dec terms rewrite: one section per language (face / face-th) instead of two data-anchor marks
   });
 });

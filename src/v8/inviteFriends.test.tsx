@@ -28,7 +28,7 @@ describe('invite landing friends (12 C)', () => {
     const { container } = render(<InviteWelcome lang="th" inviter={inv(0)} faces={[]} onLook={() => undefined} onFallback={() => undefined} />);
     expect(container.querySelector('#iwJoined')).toBeNull();
     expect(container.querySelectorAll('#iwJoined img').length).toBe(0);
-    expect(container.textContent).toContain('Nut ชวนคุณมาเล่นกริ๊ง!');
+    expect(container.textContent).toContain('Nut ชวนคุณมา');   // 9 Dec landing: '<name> ชวนคุณมา' over the twin headline
   });
 });
 
