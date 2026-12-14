@@ -3,6 +3,7 @@
  * watch-3 B (thin top bar), check-in A (soft toast), reminder A (bubble, no border), Me line B (mini ring). Poppo workflow, not its look.
  * The server decides everything (v5Tasks.ts); this file only shows state and asks.
  */
+import { takeOpenSlot } from './openGate';
 import { TotUnder, type TotPublic } from './tot2';
 import { TotNext9 } from './totNext9';
 import { v5TotPublic } from './v5Live';
@@ -170,7 +171,8 @@ export function TasksFeed(props: TasksFeedProps) {
     let b = '';
     try { b = sessionStorage.getItem('kr8_dt_bubble') || ''; } catch { /* ignore */ }
     if (!b && leftCount(data) > 0 && !props.quiet) {
-      const t = window.setTimeout(() => { setBubble(true); try { sessionStorage.setItem('kr8_dt_bubble', '1'); } catch { /* ignore */ } }, 9000);
+      // 15 Dec: one tip or sheet per app open: if another one already showed, the reminder waits (not marked as shown)
+      const t = window.setTimeout(() => { if (!takeOpenSlot('tasksBubble')) return; setBubble(true); try { sessionStorage.setItem('kr8_dt_bubble', '1'); } catch { /* ignore */ } }, 9000);
       return () => window.clearTimeout(t);
     }
     return undefined;

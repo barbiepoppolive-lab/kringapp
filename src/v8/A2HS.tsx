@@ -6,6 +6,7 @@
  *  Android Chrome: one-tap Install with the browser's own prompt (captured early in index.html as window.__kr8Install).
  *  iPhone Safari: two pictured steps (Share → Add to Home Screen) + "you sign in once more there" (separate storage).
  *  Inside LINE / Instagram / Facebook / TikTok browsers: "Open in browser" first. */
+import { takeOpenSlot } from './openGate';
 import { useEffect, useRef, useState } from 'react';
 import './a2hs.css';
 import { inAppOf, openEscape } from './escape';
@@ -210,7 +211,8 @@ export function A2HSBanner(props: { L: Tx; blocked?: boolean; force?: A2hsVarian
     const check = () => {
       const st = read(), t = Date.now();
       if (st.due && (t - st.due < A2HS_SETTLE_MS || t - lastMove < A2HS_STILL_MS)) return;   // checked again in 4 s
-      const ok = a2hsShouldShow(st, t, isStandalone(), { blocked: props.blocked, shownThisSession: shownThisSession() });
+      // 15 Dec: one tip or sheet per app open (openGate.ts); a tap on Install / ?install=1 still opens it at once (above)
+      const ok = a2hsShouldShow(st, t, isStandalone(), { blocked: props.blocked, shownThisSession: shownThisSession() }) && takeOpenSlot('a2hs');
       if (ok) markShown();
       setShow((was) => was || ok);
     };

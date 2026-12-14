@@ -5,6 +5,7 @@
  * F1 opens the existing Luck card (kr8_luck_flip), everything else is read-only.
  * One language at a time: Thai for Thai, English for everyone else.
  */
+import { _resetOpenSlot, openSlotFree, takeOpenSlot } from './openGate';
 import type { KxRanking } from './v5Kx';
 import { bkkDate, bkkDow, pickPrize, weekIn } from './prizeRace';
 
@@ -17,11 +18,12 @@ export function pickPopup(ready: Partial<Record<PopId, boolean>>, shownThisOpen:
   return POP_ORDER.find((id) => !!ready[id]) ?? null;
 }
 /** the pop-up already shown in this app open (module memory: a new page load / app open starts empty) */
-let shownOpen: PopId | null = null;
-export const popShownThisOpen = (): boolean => shownOpen !== null;
-export const markPopShown = (id: PopId): void => { if (shownOpen === null) shownOpen = id; };
+// 15 Dec: this is now the app-wide one-popup-per-open slot (openGate.ts): a tip, the photo intro or a coach mark that already showed
+// this open also counts, and an Engage9 pop-up that showed keeps every other popup waiting for the next open
+export const popShownThisOpen = (): boolean => !openSlotFree();
+export const markPopShown = (id: PopId): void => { takeOpenSlot(`e9:${id}`); };
 /** tests only */
-export const _resetPopSession = (): void => { shownOpen = null; };
+export const _resetPopSession = (): void => { _resetOpenSlot(); };
 
 // ───────── Bangkok days ─────────
 export { bkkDate, bkkDow };

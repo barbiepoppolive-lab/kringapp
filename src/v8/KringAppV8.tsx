@@ -142,6 +142,7 @@ import { inviterShort, cameFromInvite, inviteSeen, markInviteSeen, type Inviter,
 import { TourLayer, TourVoted, tourPageIn, useTourFlow } from './Tour';   // 8 Dec: first-visit tour (tourLogic.ts, Tour.tsx)
 import { loadHostLanding } from './hostLanding';
 import { shellUp, shellDone, takeShellTap, takeShellRefCard } from './landingShell';
+import { takeOpenSlot } from './openGate';
 import { retryImagesNow } from './imgRetry';
 import { DuoActivityRows, DuoCard } from './DuoCard';
 import { isGender as isGenderV } from './V5Gender';
@@ -3966,6 +3967,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (!r || !r.width || !r.height) return;
     const root = document.querySelector('.v8-app-root')?.getBoundingClientRect();
     // marked as seen when the member closes it (below), so a mark that a sheet covered straight away shows again next time
+    if (!takeOpenSlot('coach')) return;   // 15 Dec: another tip or sheet already showed this open: this one waits for the next open
     setCoachSpot({ key, rect: { x: r.left - (root?.left || 0), y: r.top, w: r.width, h: r.height }, text });
   };
   useEffect(() => {
@@ -9413,12 +9415,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {live && (!sheet || installAsking) && <A2HSBanner L={L} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage) || pushOptOpen} onClose={installAskDone} />}
         {live && <EscapeScreen L={L} lang={lang} liff={isLiffOpen(typeof location === 'undefined' ? '' : location.search, typeof navigator === 'undefined' ? '' : navigator.userAgent)} signedIn={signedIn} authReady={v5AuthReady} />}
         {import.meta.env.VITE_RV_DEMO !== '1' && live && signedIn && !!v5Card && !isGenderV(v5Card.gender) && !pplAsk && !sheet && !goPlayer && !installAsking && !pushOptOpen && !buildOpen && !photoOpen
-          && !(onb2.signup && (firstRun || fhOpen || genderSkipped() || genderLater || onbSignupTab())) && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
+          && !(onb2.signup && (firstRun || fhOpen || genderSkipped() || genderLater || onbSignupTab())) && !['preparing', 'uploading', 'saving'].includes(reelStage)
+          && takeOpenSlot('genderAsk') && (   /* 15 Dec: one tip or sheet per app open */
           <GenderAskSheet L={L} toast={showToast} v2={onb2.signup ? { lang, women: onb2.msgfrom, onSkip: () => setGenderLater(true) } : undefined}
             onSaved={(g, sh) => setV5Card((c) => (c ? { ...c, gender: g, show_gender: sh } : c))} />
         )}
         {live && signedIn && !!v5Card && photoIntro && !ctaQuiet && !firstRun && !!(meProfile?.verified || v5Card?.verified) && isGenderV(v5Card.gender) && tab === 'feed' && !sheet && !goPlayer
-          && !installAsking && !pushOptOpen && !buildOpen && !photoOpen && !ivMode && !['preparing', 'uploading', 'saving'].includes(reelStage) && (
+          && !installAsking && !pushOptOpen && !buildOpen && !photoOpen && !ivMode && !['preparing', 'uploading', 'saving'].includes(reelStage)
+          && takeOpenSlot('photoIntro') && (   /* 15 Dec: one tip or sheet per app open; when another one showed, this waits (not marked seen) */
           <PhotoIntroSheet lang={lang} onClose={() => setPhotoIntro(false)} onGo={() => { setPhotoIntro(false); openPhotoSheet(); }} />
         )}
         {rv7 && live && signedIn && !!v5Card ? <AlertsSheetHost lang={lang} uid={v5Uid || null} toast={showToast} /> : null}
