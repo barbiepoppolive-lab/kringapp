@@ -376,17 +376,26 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
             {isMulti(c.code) ? (
               <div className="kx-multi" id="kxCode" data-multi="1">
                 {splitCodes(c.code).map((x, i) => (
+                  /* 14 Dec (Em #953): a long redeem URL was cut off and could not be opened. Link rows show
+                     the site name and their own Redeem button; PIN rows stay amount · PIN · Copy. */
+                  isLink(x.pin) ? (
+                    <div className="kx-mrow lk" key={i} data-link-row={i}><span className="a">{baht(x.amt)}</span>
+                      <a className="op" href={x.pin} target="_blank" rel="noopener noreferrer"><TE th="กดรับเงิน" en="Redeem" /></a>
+                      <button type="button" className="cp" aria-label={L('Copy link')} onClick={() => void copy(x.pin)}>{L('Copy')}</button></div>
+                  ) : (
                   <div className="kx-mrow" key={i}><span className="a">{baht(x.amt)}</span><span className="code">{x.pin}</span>
                     <button type="button" className="cp" onClick={() => void copy(x.pin)}>{L('Copy')}</button></div>
+                  )
                 ))}
               </div>
             ) : <>{isLink(c.code) ? <div className="code link" id="kxCode" data-link="1">{L('Your redeem link')}<small>{linkHost(c.code)}</small></div> : <div className="code" id="kxCode">{c.code}</div>}
             <button type="button" className="cp" id="kxCopy" onClick={() => void copy(c.code || '')}>{isLink(c.code) ? L('Copy link') : L('Copy')}</button></>}
           </div>
-          <a className="kx-og" id="kxOpenApp" style={{ background: BRAND_BG[c.brand] }} href={isLink(c.code) ? c.code! : c.activation_url || BRAND_SITE[c.brand]} target="_blank" rel="noopener noreferrer"
+          {/* every link row has its own Redeem button, so the generic store button would only mislead */}
+          {isMulti(c.code) && splitCodes(c.code).every((x) => isLink(x.pin)) ? null : <a className="kx-og" id="kxOpenApp" style={{ background: BRAND_BG[c.brand] }} href={isLink(c.code) ? c.code! : c.activation_url || BRAND_SITE[c.brand]} target="_blank" rel="noopener noreferrer"
             data-redeem={isLink(c.code) || c.activation_url ? '1' : undefined}>
             {c.brand === 'truemoney' && (isLink(c.code) || c.activation_url) ? L('Redeem into TrueMoney') : Lf('Open {0}', BRAND_NAME[c.brand])}
-          </a>
+          </a>}
         </>
       ) : (
         <div className="kx-cd-none">

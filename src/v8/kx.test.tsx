@@ -478,6 +478,17 @@ describe('Claim a prize', () => {
     await waitFor(() => expect(screen.getByText('USED')).toBeTruthy());
     expect(kxMock.kxMarkUsed).toHaveBeenCalledWith('c1', true);
   });
+  it('14 Dec: a prize split into several redeem links: each row has its own Redeem link, no cut-off URL, no generic store button', () => {
+    const code = '150:https://wogi.gifts/r/aaa|100:https://wogi.gifts/r/bbb|100:https://wogi.gifts/r/ccc';
+    render(<ClaimedPage L={L} Lf={Lf} lang="en" data={rewards({ claims: [claim({ brand: 'truemoney', code, value: 400 })] })} focus="c1" toast={() => undefined} onClose={() => undefined} onChanged={() => undefined} />);
+    const rows = document.querySelectorAll('#kxTicket .kx-mrow.lk');
+    expect(rows.length).toBe(3);
+    const hrefs = Array.from(document.querySelectorAll('#kxTicket .kx-mrow.lk a.op')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(['https://wogi.gifts/r/aaa', 'https://wogi.gifts/r/bbb', 'https://wogi.gifts/r/ccc']);
+    expect(rows[0].textContent).not.toContain('https://');
+    expect(rows[0].textContent).toContain('Redeem');
+    expect(document.querySelector('#kxOpenApp')).toBeNull();
+  });
   it('week close result: winner sees the prize and one-tap Claim; #9 sees how close it was', () => {
     const onClaim = vi.fn();
     render(<ResultPage L={L} Lf={Lf} lang="en" r={{ week: '2026-11-09', rank: 4, rings: 198, reel: 'p1', prize: { id: 'pz1', amount: 500, status: 'won' }, line_need: null, line_prize: 100 }}
