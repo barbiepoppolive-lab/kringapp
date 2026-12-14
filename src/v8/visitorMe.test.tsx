@@ -75,7 +75,7 @@ describe('visitor Me', () => {
     const inp = container.querySelector('#vmName') as HTMLInputElement;
     fireEvent.change(inp, { target: { value: 'Mia Test' } });
     expect(container.querySelector('.kx-nm')!.textContent).toBe('Mia');
-    expect(container.querySelector('#vmHi')!.textContent).toBe('Hey Mia, peeking is free 👀');
+    expect(container.querySelector('#vmHi')!.textContent).toBe('Hey Mia, look around, it’s free ✨');   // 15 Dec proposal 11(b)
     expect(container.querySelector('#guestSignInBtn')!.textContent).toContain('Join free · get Mia’s card');
     expect(localStorage.getItem(VM_NAME)).toBe('Mia Test');
     fireEvent.change(inp, { target: { value: '' } });
