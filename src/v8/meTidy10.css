@@ -78,3 +78,7 @@ html.rv7 .m7.m7t .m7-tasks { margin-top: 4px; }
   html.rv7 .m7.m7t .m7-acts { flex-wrap: wrap; justify-content: space-around; row-gap: 8px; }
   html.rv7 .m7.m7t .m7-acts .m7-postbig { flex: 1 0 100%; margin: 0; }
 }
+
+/* 15 Dec: the pink prize line is a button (opens the race); looks exactly like the line it replaced */
+.m7 .m7-prize-go { display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html.rv7 .m7.m7t .m7-rl .m7-prize-go { min-height: 24px; }
