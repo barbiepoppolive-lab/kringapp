@@ -99,7 +99,7 @@ export type ELang = 'th' | 'en';
 export const eLang = (lang: string): ELang => (lang === 'th' ? 'th' : 'en');
 export const EN = {
   // A2
-  a2Day: 'Day {0}', a2Sub: 'Come back tomorrow to keep going', a2Claim: 'Claim +{0}', a2Got: 'Claimed +{0}', a2Gift: 'Day 7 · +{0}', a2Err: 'Couldn’t claim. Try again.',
+  a2Day: 'Day {0}', a2Sub: 'Come back tomorrow to keep going', a2Claim: 'Claim +{0}', a2Got: 'Claimed +{0}', a2Gift: 'Day 7 · +{0}', a2Err: 'Couldn’t claim. Try again.', a2Later: 'Later',
   // C1
   c1T: '{0} just passed you', c1S1: '1 Ring behind', c1S: '{0} Rings behind', c1Go: 'Post now',
   // D1b
@@ -117,7 +117,7 @@ export const EN = {
 };
 export type ETx = typeof EN;
 export const TH: ETx = {
-  a2Day: 'วันที่ {0}', a2Sub: 'พรุ่งนี้มารับต่อนะ', a2Claim: 'รับ +{0}', a2Got: 'รับแล้ว +{0}', a2Gift: 'วันที่ 7 · +{0}', a2Err: 'รับไม่ได้ ลองอีกครั้งนะ',
+  a2Day: 'วันที่ {0}', a2Sub: 'พรุ่งนี้มารับต่อนะ', a2Claim: 'รับ +{0}', a2Got: 'รับแล้ว +{0}', a2Gift: 'วันที่ 7 · +{0}', a2Err: 'รับไม่ได้ ลองอีกครั้งนะ', a2Later: 'ไว้ทีหลัง',
   c1T: '{0} แซงคุณแล้ว', c1S1: 'ตามอยู่ 1 ริง', c1S: 'ตามอยู่ {0} ริง', c1Go: 'โพสต์เลย',
   d1T: 'วันสุดท้าย · เหลือ {0}', d1S: 'อีก {0} ริงถึงที่นั่งรางวัล', d1S1: 'อีก 1 ริงถึงที่นั่งรางวัล', d1R: 'อีก {0} ริงถึงอันดับ {1}', d1R1: 'อีก 1 ริงถึงอันดับ {0}', d1Go: 'โพสต์เลย', hLeft: '{0} ชม.', mLeft: '{0} นาที',
   e1T: '{0} คนกดหัวใจรีลของคุณ', e1T1: 'มีคนกดหัวใจรีลของคุณ', e1Thanks: 'บอกขอบคุณ', e1Later: 'ไว้ก่อน',

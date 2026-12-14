@@ -264,6 +264,8 @@ export function ClaimSheet(p: { lang: string; claim: ClaimState; onClaim: () => 
         </ol>
         <p className="e9-g">{efmt(tx.a2Gift, gift)}</p>
         <button type="button" className="e9-cta" onClick={go} disabled={st === 'busy'} data-state={st}>{st === 'done' ? efmt(tx.a2Got, got) : efmt(tx.a2Claim, total)}</button>
+        {/* 15 Dec (Thai tester): a clear way out; closing never claims (the claim is only the pink button) */}
+        {st === 'done' ? null : <button type="button" className="e9-later" id="e9a2Later" onClick={p.onClose} disabled={st === 'busy'}>{tx.a2Later}</button>}
       </div>
     </div>
   );
