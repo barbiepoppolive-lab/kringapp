@@ -6,7 +6,7 @@
  * Motion: pop-in with a small squash-and-settle, a pose swap with a tiny bounce, a very slow 2 px breathing, words that fade and rise. prefers-reduced-motion: none of it.
  * Tap anywhere = next beat (the Join step lights the real Join buttons instead). Skip is always there. Colours: black, blue, pink (plus the green birds). No member counts anywhere.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Fx, PALETTES } from './V5Celebrate';
 import { TOUR_STEPS, type Beat, type BeatId, type TourFlowId } from './tourLogic';
 import { loadWall, wallGeometry, type Wall } from './tourWall';
@@ -657,13 +657,13 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       {tgt ? (
         <>
           <i className={`tr-ring${reduced ? ' still' : ''}`} aria-hidden="true" style={{ left: tgt.x - 3, top: tgt.y - 3, width: tgt.w + 6, height: tgt.h + 6, borderRadius: Math.min(22, tgt.h / 2 + 3) }} />
-          {pill ? <div key={`pl-${id}`} className="tr-pill tr-pill-wait" id="tourHint" style={{ left: pillL, width: pillW, ...pill }}><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
+          {pill ? <div key={`pl-${id}`} className="tr-pill tr-pill-wait" id="tourHint" style={{ left: pillL, width: pillW, ...pill }}><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <Fragment key={i}><b className={w.pink ? 'pk' : ''}>{w.s}</b>{i < hintWords.length - 1 ? ' ' : ''}</Fragment>)}</span></div> : null}
           <Hand x={fx0} y={fy0} reduced={reduced} />
         </>
       ) : null}
       {showNx ? (
         <div className="tr-nx" id="tourNx">
-          {!tgt || id === 'vote' ? <div key={`pn-${id}`} className="tr-pill tr-pill-nx tr-pill-wait" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <b key={i} className={w.pink ? 'pk' : ''}>{w.s}{' '}</b>)}</span></div> : null}
+          {!tgt || id === 'vote' ? <div key={`pn-${id}`} className="tr-pill tr-pill-nx tr-pill-wait" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <Fragment key={i}><b className={w.pink ? 'pk' : ''}>{w.s}</b>{i < hintWords.length - 1 ? ' ' : ''}</Fragment>)}</span></div> : null}
           <div className="tr-nb">
             <button type="button" className="tr-next" id="tourNext" onClick={joinFall ? p.onJoinFallback : tapNext}>{joinFall ? t.join : t.next}</button>
             {!tgt ? <><i className={`tr-ring tr-ring-nx${reduced ? ' still' : ''}`} aria-hidden="true" /><Hand nx reduced={reduced} /></> : null}
