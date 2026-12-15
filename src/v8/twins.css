@@ -145,3 +145,4 @@
 .t2-btn.off { opacity: .55; cursor: default; }
 /* patch13: a parrot card's one line in its own voice wraps (two short lines), never cut with "…" */
 .tw-info b.tw-pl { white-space: normal; overflow: visible; font-size: 14px; line-height: 1.25; }
+.tw-info b.tw-hid { filter: blur(6px); user-select: none; }

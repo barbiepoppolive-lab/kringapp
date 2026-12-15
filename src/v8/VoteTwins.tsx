@@ -126,7 +126,9 @@ function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a:
       <div className="tw-info">
         {t.online ? <span className="tw-on"><i />{tx.online}</span> : null}
         {props.choice ? <em className="tw-pick">{props.choice}</em> : null}
-        <b>{t.area ? props.area(t.area) : who}</b>
+        {/* patch13 (founder 15 Dec): before the face reveal (5 messages each, in the chat) the card's big label is blurred like the photo;
+            the card never carries the real name (the reveal and the name live in the chat). The side she picked stays clear. */}
+        <b className="tw-hid" data-hid="1" aria-hidden="true">{t.area ? props.area(t.area) : who}</b>
         <span className="tw-meta">{t.area ? who : ''}{t.area && icons.length ? ' · ' : ''}{icons.join(' ')}</span>
       </div>
       )}
