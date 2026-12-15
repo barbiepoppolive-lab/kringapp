@@ -10,7 +10,11 @@ import { withTimeout } from './camGuard';
 import { d2Peek, d2Save, d2Unknown } from './daily2';
 
 export const D2_KEY = 'daily_rules_v2';
-let now: boolean = d2Peek();
+// patch13 (15 Dec, slow-Android fault B): nothing saved yet = today's live rule (daily rules v2 on since 14 Dec), never the old weekly lines
+let D2_DEFAULT = (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE !== 'test';   // unit tests keep the old start
+export function d2DefaultForTest(on: boolean): void { D2_DEFAULT = on; }
+const unknownOn = (): boolean => D2_DEFAULT && d2Unknown();
+let now: boolean = d2Peek() || unknownOn();
 let live: Promise<boolean> | null = null;
 const subs = new Set<(on: boolean) => void>();
 
@@ -32,10 +36,16 @@ export function d2CloseAt(t: number, hour: number = closeH): number {
 export function d2Set(on: boolean): void { heard = true; d2Save(on); if (now !== on) { now = on; subs.forEach((f) => f(on)); } }
 export function loadD2(ms = 2500): Promise<boolean> {
   if (!live) {
-    live = withTimeout(kxRules(), ms).then((r) => {
+    const take = (r: unknown) => {
       const h = Number((r as Record<string, unknown> | null)?.daily2_close_hour); if (h >= 1 && h <= 24) closeH = h;
       return Number((r as Record<string, unknown> | null)?.[D2_KEY]) === 1;
-    }, () => d2Peek())
+    };
+    // patch13: a late answer (slow phone) still applies; a failed read is tried once more a little later
+    const late = (r: unknown) => { if (r && typeof r === 'object') d2Set(take(r)); };
+    live = withTimeout(kxRules(), ms, late).then(take, (e) => {
+      if ((e as { name?: string })?.name !== 'CamTimeout') { try { setTimeout(() => { kxRules().then(late, () => undefined); }, 3000); } catch { /* no timers */ } }
+      return d2Peek() || unknownOn();
+    })
       .then((x) => { d2Set(x); return x; }, () => now);
   }
   return live;

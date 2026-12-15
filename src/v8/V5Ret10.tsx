@@ -19,7 +19,8 @@ import {
 import { v5CompressImage, v5DailyPhotoCheck, v5ToggleLike, v5ToggleSave } from './v5Live';
 import { tasksRefresh, useTasks } from './V5Tasks';
 import './ret10.css';
-import { openRv7How, rv7On } from './revamp7';
+import { openRv7How, rv7On, useRv7 } from './revamp7';
+import { useD2 } from './d2Switch';
 import { DEL_DONE, delTx, openDelPost } from './delPost';
 import { ClipAudio, EffectScreen, MusicSheet, usePmLibrary, V5PhotoMusic, PmSongLine, pmToggleSound } from './PhotoMusic';
 import { CLIP_S, fmtTime, isEffect, pmTx, pmUrl, type PmEffect, type PmTrack } from './photoMusic';
@@ -1024,7 +1025,10 @@ export function HowItWorksSheet(props: { lang: string; from?: string; onClose: (
 export function AskAwardLine(props: { lang: string }) {
   const tx = r10Tx(props.lang);
   const cfg = rulesStore.use(true);
-  if (!cfg || (cfg.ask_awards_on ?? 0) !== 1 || rv7On()) return null;   // revamp 7 Dec: answer backs replace the Ask awards
+  // patch13 (slow-Android fault B): hooks, so a late rules answer hides this old line at once; under daily rules v2 the
+  // "Best post of the day wins +10 Rings" line is the only Ask rule, so this one never shows with it
+  const rv7 = useRv7(); const d2 = useD2();
+  if (!cfg || (cfg.ask_awards_on ?? 0) !== 1 || rv7 || d2) return null;   // revamp 7 Dec: answer backs replace the Ask awards
   return (
     <button type="button" className="r10-awl" id="askAwardRule" lang={props.lang === 'th' ? 'th' : 'en'} onClick={() => openHowItWorks('ask')}>
       <span aria-hidden="true">🏆</span><b>{tx.askAwLine}</b><small>{tx.askAwHow} ›</small>

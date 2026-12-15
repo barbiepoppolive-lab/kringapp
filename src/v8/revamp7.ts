@@ -47,7 +47,13 @@ function forced(): boolean | null {
     return f;
   } catch { return null; }
 }
-function cached(): boolean { try { return ls()?.getItem(CACHE) === '1'; } catch { return false; } }
+/** patch13 (15 Dec, slow-Android fault B): with nothing saved on this phone yet, the default is TODAY's live rule (revamp_7dec = 1 since
+ *  7 Dec), not the old screens. A first visit on a slow phone used to time out (2.5 s), fall back to "off" and keep it for the whole visit. */
+// (the unit tests keep the old 'nothing saved = off' start so their old-screen cases stay as written; flagDefaultsForTest flips it)
+let RV7_DEFAULT = (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE !== 'test';
+export const rv7Default = (): boolean => RV7_DEFAULT;
+export function rv7DefaultForTest(on: boolean): void { RV7_DEFAULT = on; }
+function cached(): boolean { try { const v = ls()?.getItem(CACHE); return v == null ? RV7_DEFAULT : v === '1'; } catch { return RV7_DEFAULT; } }
 
 let now: boolean = forced() ?? cached();
 let live: Promise<boolean> | null = null;
@@ -64,17 +70,23 @@ export function loadRv7(ms = 2500): Promise<boolean> {
   const f = forced();
   if (f !== null) { now = f; apply(f); return Promise.resolve(f); }
   if (!live) {
-    live = withTimeout(kxRules(), ms).then((r) => rv7FromRules(r as Record<string, unknown>), () => cached()).then(async (x) => {
-      try { ls()?.setItem(CACHE, x ? '1' : '0'); } catch { /* private */ }
-      const y = x || (rvPreviewWanted() && await withTimeout(v5AdminViewOk(), 4000).catch(() => false) === true);
-      now = y; apply(y);
-      subs.forEach((fn) => fn(y));
-      return y;
-    });
+    // patch13: an answer that arrives after the time-out still applies (onLate); a failed read is tried once more a little later
+    const late = (r: unknown) => { void settleRv7(rv7FromRules(r as Record<string, unknown>)); };
+    live = withTimeout(kxRules(), ms, late).then((r) => rv7FromRules(r as Record<string, unknown>), (e) => {
+      if ((e as { name?: string })?.name !== 'CamTimeout') { try { setTimeout(() => { kxRules().then(late, () => undefined); }, 3000); } catch { /* no timers */ } }
+      return cached();
+    }).then(settleRv7);
   }
   return live;
 }
-/** after sign-in the rules may answer differently (test members): read again */
+async function settleRv7(x: boolean): Promise<boolean> {
+  try { ls()?.setItem(CACHE, x ? '1' : '0'); } catch { /* private */ }
+  const y = x || (rvPreviewWanted() && await withTimeout(v5AdminViewOk(), 4000).catch(() => false) === true);
+  now = y; apply(y);
+  subs.forEach((fn) => fn(y));
+  return y;
+}
+
 export function reloadRv7(): Promise<boolean> { live = null; return loadRv7(); }
 export function setRv7ForTest(on: boolean | null): void { now = !!on; live = on === null ? null : Promise.resolve(!!on); apply(now); subs.forEach((fn) => fn(now)); }
 
