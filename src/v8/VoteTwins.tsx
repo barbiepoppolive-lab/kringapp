@@ -213,7 +213,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
   const hiP = (w: ParrotWho) => { setOpen(false); props.parrots?.onParrot(w, d); };
   const pcard = (w: ParrotWho): VoteTwin => { const c = PARROT_CARD[w]; return { k: c.k, gender: c.gender, area: c.area, who: c.who, interests: c.interests, online: false, chat: false, thumb: parrotAsset(c.blur) }; };
   const pCards = () => pw.map((w) => <TwinCard key={`p-${w}`} lang={props.lang} t={pcard(w)} choice={twinChoice(props.lang, d)} area={props.area} onHi={() => hiP(w)} />);
-  const shown = n + pw.length;
+  const shown = n;   // patch13: the count is real members who picked the same (the two parrot cards are not counted as people)
   const realTarget = twins.find((x) => !x.chat) || twins[0];
   const limited = props.hiLeft !== undefined && props.hiLeft <= 0;
   const bigReal = !!realTarget && (!limited || !!realTarget.chat);
@@ -235,7 +235,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
         /* round 7 (founder): the twins row folds under a header (title · count · chevron); open on the first visit, then remembered */
         <div className="tw-head">
           <button type="button" className="tw-fold" id="voteTwinsFold" aria-expanded={rowOpen} aria-controls="voteTwinsBody" onClick={() => setRowOpen(!rowOpen)}>
-            <h3>{tx.title}</h3><span className="tw-n">{shown}</span>
+            <h3>{tx.title}</h3>{shown > 0 ? <span className="tw-n">{shown}</span> : null}
             <svg className="tw-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
           {rowOpen && n > twins.length ? <button type="button" className="tw-all" onClick={() => setOpen(true)}>{fmt(tx.seeAll, n)}</button> : null}

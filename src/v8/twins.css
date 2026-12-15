@@ -143,3 +143,5 @@
 .tw-hi.cnt { font-size: 13px; padding: 0 6px; white-space: nowrap; }
 .pr-hi { margin: 10px 0 0; font: 700 15px/1.4 var(--rv-f, system-ui); color: var(--tw-gd); }
 .t2-btn.off { opacity: .55; cursor: default; }
+/* patch13: a parrot card's one line in its own voice wraps (two short lines), never cut with "…" */
+.tw-info b.tw-pl { white-space: normal; overflow: visible; font-size: 14px; line-height: 1.25; }
