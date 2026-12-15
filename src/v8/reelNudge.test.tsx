@@ -51,3 +51,23 @@ describe('first-Reel nudge after the card is saved', () => {
     fireEvent.click(screen.getByRole('button')); expect(onPost).toHaveBeenCalled();
   });
 });
+
+// 15 Dec: weekly prizes ended — under daily rules v2 the first-Reel sheet speaks the daily race (line + prize tile)
+import { setD2ForTest as setD2Nudge } from './d2Switch';
+import { render as renderNudge, act as actNudge } from '@testing-library/react';
+import { ReelNudgeSheet as Nudge } from './V5ReelNudge';
+describe('first-Reel sheet under daily rules v2', () => {
+  it('shows the daily prize line and no weekly wording, one language', () => {
+    actNudge(() => setD2Nudge(true));
+    const en = renderNudge(<Nudge poster="p.jpg" onPost={() => {}} onLater={() => {}} lang="en" rules={{}} />);
+    expect(en.container.querySelector('#rnPrize')!.textContent).toBe('Win up to ฿150 every day · 14 prizes daily');
+    expect(en.container.textContent).not.toMatch(/week/i);
+    expect(en.container.textContent).toContain('฿150 a day');
+    en.unmount();
+    const th = renderNudge(<Nudge poster="p.jpg" onPost={() => {}} onLater={() => {}} lang="th" rules={{}} />);
+    expect(th.container.querySelector('#rnPrize')!.textContent).toBe('รับสูงสุด ฿150 ทุกวัน · 14 รางวัลทุกวัน');
+    expect(th.container.textContent).not.toContain('สัปดาห์');
+    th.unmount();
+    actNudge(() => setD2Nudge(null));
+  });
+});

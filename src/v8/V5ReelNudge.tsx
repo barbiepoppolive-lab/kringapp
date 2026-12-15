@@ -9,6 +9,7 @@ import { PerksStrip } from './V5Perks';
 import { fmtBaht, ringsRules, weeklySeats, weeklyTotal, type RingsRules } from './rewardsConfig';
 import { kxRules } from './v5Kx';
 import { FirstIdeas, type FirstIdeaId } from './firstIdeas';
+import { d2PrizeLine, useD2 } from './d2Switch';
 
 /** "Every week the Top 8 share ฿4,400" in Thai and English, from the rules. */
 export function prizeLine(r: RingsRules): { th: string; en: string } {
@@ -50,6 +51,7 @@ export function ReelNudgeSheet(props: { poster: string; video?: string; onPost: 
     return () => { dead = true; };
   }, [props.rules]);
   const thai = !props.lang || props.lang === 'th';
+  const daily = useD2();   // 15 Dec: the weekly prize has ended; under daily rules v2 the sheet speaks the daily race
   const L: Tx = props.L || ((en) => en);
   /** 24 Nov audit: this used to print the English under (or beside) every Thai line, on the very first sheet a new
    *  Thai member sees. The member app shows ONE language at a time — Thai phones get Thai only. */
@@ -69,8 +71,8 @@ export function ReelNudgeSheet(props: { poster: string; video?: string; onPost: 
           <span className="rn-tag">{thai ? 'บางปู' : 'Bang Pu'}</span>
         </div>
         <h3 className="rn-title">{bi('โพสต์รีลแรกไว้ก่อนเลย', 'Post your first Reel now')}</h3>
-        <p className="rn-copy" id="rnPrize">{thai ? line.th : lineL}</p>
-        <PerksStrip thai={thai} />
+        <p className="rn-copy" id="rnPrize">{daily ? d2PrizeLine(thai ? 'th' : props.lang || 'en') : thai ? line.th : lineL}</p>
+        <PerksStrip thai={thai} daily={daily} />
         {props.onIdea ? <FirstIdeas lang={thai ? 'th' : props.lang} onPick={props.onIdea} /> : null}
         <button type="button" className="primary-cta rn-post" id="rnPost" onClick={props.onPost}>{bi('โพสต์รีล', 'Post a Reel')}</button>
         <div className="rn-foot">

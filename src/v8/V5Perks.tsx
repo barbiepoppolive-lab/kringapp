@@ -39,12 +39,14 @@ export function PerksCard() {
 }
 
 /** 24 Nov audit: Thai phones used to get the English line under each perk. One language at a time on member screens. */
-export function PerksStrip(props: { thai?: boolean } = {}) {
+export function PerksStrip(props: { thai?: boolean; daily?: boolean } = {}) {
   const thai = props.thai !== false;
+  // 15 Dec: weekly prizes ended; under daily rules v2 the prize tile reads the daily race
+  const short = (k: string, ths: string, ens: string) => (k === 'prize' && props.daily ? (thai ? '฿150 ทุกวัน' : '฿150 a day') : thai ? ths : ens);
   return (
     <div className="pk-strip" id="rnPerks" aria-label={thai ? 'ทำไมต้องโพสต์บนกริ๊ง!' : 'Why post on Kring'}>
       {PERKS.map(([k, , , , , ths, ens]) => (
-        <span key={k} data-perk={k}><Ic k={k} /><b className={thai ? undefined : 'en1'}>{thai ? ths : ens}</b></span>
+        <span key={k} data-perk={k}><Ic k={k} /><b className={thai ? undefined : 'en1'}>{short(k, ths, ens)}</b></span>
       ))}
     </div>
   );
