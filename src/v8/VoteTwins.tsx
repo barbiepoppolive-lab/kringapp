@@ -19,7 +19,8 @@ import './twins.css';
 import { TwinPromise } from './tot2';
 import { bfTx } from './boardFix';
 import { dailySet, type DailySet } from './soiApi';
-import { PARROT_CARD, type ParrotWho } from './parrotTwins/lines';
+import { PARROT_CARD, PARROT_CARD_LINE, type ParrotWho } from './parrotTwins/lines';
+import { parrotOf } from './parrotTwins/engine';
 import { parrotsToShow } from './parrotTwins/engine';
 import { parrotAsset } from './parrotTwins/ParrotReveal';
 
@@ -108,17 +109,27 @@ function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a:
   const { t } = props;
   const icons = (t.interests || []).map((k) => INTEREST[k]?.[0]).filter(Boolean).slice(0, 2);
   const who = t.who === 'traveller' ? tx.traveller : tx.local;
+  const pw = parrotOf(t.k);   // patch13: a parrot card never looks like a real member who is online
+  const pl = props.lang === 'th' ? 'th' : 'en';
   return (
     <div className="tw-card" data-twin={t.k}>
       {t.thumb ? <div className="tw-ph" style={{ backgroundImage: `url('${t.thumb}')` }} /> : <div className="tw-ph none"><svg className="tw-sil" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="18" r="8" /><path d="M8 44c1.5-9 8-14 16-14s14.500 5 16 14z" /></svg></div>}
       <div className="tw-tint" /><div className="tw-tint2" />
-      {rv7On() ? <TwinGenderBadge lang={props.lang} g={t.gender} /> : <TwinGenderText lang={props.lang} g={t.gender} pill />}
+      {pw ? null : rv7On() ? <TwinGenderBadge lang={props.lang} g={t.gender} /> : <TwinGenderText lang={props.lang} g={t.gender} pill />}
+      {pw ? (
+        <div className="tw-info" data-parrot-line="1">
+          {props.choice ? <em className="tw-pick">{props.choice}</em> : null}
+          {/* no name (the reveal is the joke), no "online", no area, no gender sign: just the line in its own voice */}
+          <b className="tw-pl">{PARROT_CARD_LINE[pl][pw]}</b>
+        </div>
+      ) : (
       <div className="tw-info">
         {t.online ? <span className="tw-on"><i />{tx.online}</span> : null}
         {props.choice ? <em className="tw-pick">{props.choice}</em> : null}
         <b>{t.area ? props.area(t.area) : who}</b>
         <span className="tw-meta">{t.area ? who : ''}{t.area && icons.length ? ' · ' : ''}{icons.join(' ')}</span>
       </div>
+      )}
       {props.hiLeft !== undefined && !t.chat ? (
         <button type="button" className={`tw-hi cnt${props.hiLeft <= 0 ? ' off' : ''}`} data-hi-left={props.hiLeft} disabled={props.hiLeft <= 0} onClick={() => props.onHi(t)}><RingsIc />{hiText(tx, props.hiLeft)}</button>
       ) : (
@@ -200,7 +211,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
   if (!twins.length && !pw.length) return <TwinNone lang={props.lang} title={tx.title} />;
   const hi = (t: VoteTwin) => { setOpen(false); props.onHi(t, d); };
   const hiP = (w: ParrotWho) => { setOpen(false); props.parrots?.onParrot(w, d); };
-  const pcard = (w: ParrotWho): VoteTwin => { const c = PARROT_CARD[w]; return { k: c.k, gender: c.gender, area: c.area, who: c.who, interests: c.interests, online: c.online, chat: false, thumb: parrotAsset(c.blur) }; };
+  const pcard = (w: ParrotWho): VoteTwin => { const c = PARROT_CARD[w]; return { k: c.k, gender: c.gender, area: c.area, who: c.who, interests: c.interests, online: false, chat: false, thumb: parrotAsset(c.blur) }; };
   const pCards = () => pw.map((w) => <TwinCard key={`p-${w}`} lang={props.lang} t={pcard(w)} choice={twinChoice(props.lang, d)} area={props.area} onHi={() => hiP(w)} />);
   const shown = n + pw.length;
   const realTarget = twins.find((x) => !x.chat) || twins[0];
@@ -261,7 +272,8 @@ export function TwinChatHead(props: { lang: string; tw: TwinThread; area: (a: st
       <TwinAvatar thumb={tw.thumb} />
       <div className="who tw-who">
         <div className="nm">{fmt(tx.head, twinChoice(props.lang, tw))}</div>
-        <div className="sub"><TwinGenderText lang={props.lang} g={tw.gender} />{` · ${tw.who === 'traveller' ? tx.traveller : tx.local}`}{tw.area ? ` · ${props.area(tw.area)}` : ''}</div>
+        {parrotOf(tw.thread_id) ? <div className="sub" data-parrot-line="1">{PARROT_CARD_LINE[props.lang === 'th' ? 'th' : 'en'][parrotOf(tw.thread_id) as ParrotWho]}</div>
+          : <div className="sub"><TwinGenderText lang={props.lang} g={tw.gender} />{` · ${tw.who === 'traveller' ? tx.traveller : tx.local}`}{tw.area ? ` · ${props.area(tw.area)}` : ''}</div>}
       </div>
     </>
   );

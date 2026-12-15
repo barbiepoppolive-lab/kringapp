@@ -143,7 +143,9 @@ describe('twin row with parrots', () => {
     await screen.findByText('Today’s vote twins');
     const cards = document.querySelectorAll('.tw-card'); expect(cards.length).toBe(4);
     const last = cards[3] as HTMLElement; expect(last.getAttribute('data-twin')).toMatch(/^parrot:/);
-    expect(last.textContent).toContain('Bangkok local'); expect(last.textContent).not.toMatch(/parrot|kaew|mango|bird/i);
+    // patch13 (tester fault D): never labelled like a real member (no Online now / Bangkok local / gender sign); a neutral line in its own voice
+    expect(last.textContent).not.toMatch(/Bangkok local|Online now/); expect(last.querySelector('[data-twin-gender]')).toBeNull();
+    expect(last.querySelector('.tw-pl')!.textContent).toMatch(/^Same pick\./); expect(last.textContent).not.toMatch(/parrot|kaew|mango|bird/i);
     expect((last.querySelector('.tw-ph') as HTMLElement).style.backgroundImage).toMatch(/media\/parrots\/twins\/(kaew|mango)_blur\.png/);
     fireEvent.click(last.querySelector('.tw-hi')!); expect(onParrot).toHaveBeenCalledTimes(1); expect(last.querySelector('.tw-hi')!.textContent).toBe('Say hi');
   });

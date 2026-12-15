@@ -29,6 +29,13 @@ export const PARROT_CARD: Record<ParrotWho, { k: string; gender: 'female' | 'mal
   mango: { k: 'parrot:mango', gender: 'male', area: 'Thonglor', who: 'local', interests: ['music', 'fitness'], online: true, name: { en: 'Mango', th: 'มะม่วง' }, photo: 'media/parrots/twins/mango.webp', blur: 'media/parrots/twins/mango_blur.png' },
 };
 
+/** patch13 (15 Dec, tester fault D): the twin card line for a parrot. Kaew and Mango stay (founder 9 Dec) but are never labelled
+ *  "Online now" / "Bangkok local" or with a gender sign like a real member: one neutral line in their own voice instead. */
+export const PARROT_CARD_LINE: Record<ParrotLang, Record<ParrotWho, string>> = {
+  en: { kaew: 'Same pick. Obviously, I have taste', mango: 'Same pick. Great minds, my friend' },
+  th: { kaew: 'เลือกเหมือนกันเลยค่ะ รสนิยมดีนะ', mango: 'เลือกเหมือนกันครับ คนเก่งคิดเหมือนกัน' },
+};
+
 export const REVEAL_HI: Record<ParrotLang, Record<ParrotWho, RevealHi>> = {
   en: {
     kaew: { many: 'Your real twin is waiting, you’ve got {n} hi left today.', one: 'Your real twin is waiting, you’ve got 1 hi left today.', none: 'Your real twin is waiting. Come back tomorrow to say hi.' },
