@@ -80,7 +80,8 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const load = () => {
     void retry(() => A.dailySet()).then((x) => setD(x || null)); void retry(() => A.luckToday()).then((x) => setLuck(x && x.on !== false ? x : null)); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); });
     void A.gateMe().then((x) => setGate(x || null));
-    void A.raceToday().then((r) => setRace({ rank: r?.me?.rank || null, rt: r?.me?.rt ?? 0 }));
+    // patch13: Rings today from the ledger (kr8_race_today rt); the place from the one shared source (kr8_race_v2 seat under daily rules v2)
+    void Promise.all([A.raceToday().catch(() => null), A.myRaceToday().catch(() => null)]).then(([r, p]) => setRace({ rank: p ? p.rank : r?.me?.rank || null, rt: r?.me?.rt ?? 0 }));
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') props.onClose(); };
@@ -219,6 +220,8 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
         {nx ? (
           <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={onNext}><RI s={nextText()} /></button>
         ) : <div className="ta-next done" id="taNext" aria-live="polite">{wtt(lang, 'seeTomorrow')}</div>}
+        {/* patch13 (tester fix 06): a visible way out, like the check-in sheet; closing never claims anything */}
+        <button type="button" className="ta-later" id="taLater" onClick={props.onClose}>{L === 'th' ? 'ไว้ทีหลัง' : 'Later'}</button>
         <p className="ta-bh" id="taSetH">{wtt(lang, 'setH')}</p>
         <div className="ta-set" id="taSet">{setSteps(set).map((x) => stepRow(x.key, x.done, x.prog))}</div>
         {/* 9 Dec balanced: the top 4 ways to earn are shown straight away (Saturday had every task on one screen); the rest stay under the button */}

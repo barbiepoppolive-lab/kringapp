@@ -17,6 +17,7 @@
   background: linear-gradient(90deg, #FF4FA3, #FF6FB8); color: #fff; font: 800 1rem/1.25 var(--rv-f, system-ui); -webkit-tap-highlight-color: transparent; }
 .v8-app-root .ta-next:active { transform: scale(.98); }
 .v8-app-root .ta-next.done { cursor: default; background: rgba(91,108,255,.18); font-size: .9375rem; }
+.v8-app-root .ta-later { display: block; margin: 4px auto 0; min-height: 44px; padding: 0 22px; border: 0; background: none !important; font-size: .9375rem; font-weight: 600; color: rgba(255,255,255,.6); cursor: pointer; }
 .v8-app-root .ta-groups { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
 .v8-app-root .ta-g { border-radius: 20px; background: rgba(255,255,255,.05); overflow: hidden; }
 .v8-app-root .ta-gh { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 16px; border: 0; background: none; color: #fff; cursor: pointer; font: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
