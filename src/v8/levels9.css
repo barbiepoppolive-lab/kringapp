@@ -33,3 +33,19 @@
 .lv9-btns button { flex: 1; height: 48px; border-radius: 24px; border: 0; font: 700 16px 'RvInter', 'Noto Sans Thai', system-ui, sans-serif; cursor: pointer; }
 .lv9-btns .go { background: #4f5dff; color: #fff; }
 .lv9-btns .no { background: rgba(255, 255, 255, .1); color: #fff; }
+
+/* 15 Dec progress variants (preview switch; no variant = the pill above, unchanged). Blue, pink, black only. No borders, no glow. */
+.lv9-n { position: relative; }
+.lv9-arc { position: absolute; right: 20px; top: 4px; width: 84px; height: 84px; z-index: 2; pointer-events: none; }
+.lv9-arc circle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.lv9-arc .fl { stroke: #4f5dff; }
+.lv9-arc .tr { stroke: #1c1d33; stroke-width: 3.6; }
+.lv9-arc .tip { stroke: #ff4fb4; stroke-width: 5; }
+.lv9-line { position: absolute; left: 50%; top: calc(100% + 3px); width: 52px; margin-left: -26px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+.lv9-line i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #4f5dff 0, #4f5dff calc(100% - 6px), #ff4fb4 100%); }
+.lv9-pillw.vC .lv9-pill { background: #1c1d33; overflow: hidden; }
+.lv9-fill { position: absolute; left: 0; top: 0; bottom: 0; width: max(6px, var(--lvp, 0%)); background: linear-gradient(90deg, #4f5dff 0, #4f5dff calc(100% - 5px), #ff4fb4 100%); }
+.lv9-ticks { position: absolute; left: 50%; top: calc(100% + 3px); width: 62px; margin-left: -31px; display: flex; gap: 3px; }
+.lv9-ticks i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+.lv9-ticks b { display: block; height: 100%; background: #4f5dff; }
+.lv9-ticks b.part { background: #ff4fb4; min-width: 2px; }

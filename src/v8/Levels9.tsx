@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import React, { useEffect, useRef, useState, type ReactNode } from 'react';
 import { v8sfx } from './v8sfx';
 import { createPortal } from 'react-dom';
 import './levels9.css';
@@ -54,8 +54,30 @@ const Top = ({ children }: { children: ReactNode }) => (typeof document === 'und
 
 const Spark = ({ c }: { c: string }) => (<svg className={`lv9-sp ${c}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" /></svg>);
 
+/**
+ * 15 Dec level-progress variants (founder: "a small blue line" of progress on Me). Preview only: no variant = today's pill, unchanged.
+ *   A ring: the avatar ring is the progress (blue, pink tip)   B line: 3px line under the pill   C bar: the pill fills as a bar
+ *   D steps: 5 short segments under the pill, one per fifth of the level (200 Rings today), the one being filled in pink
+ * Every variant is absolutely placed, so the Me header keeps its height.
+ */
+export type LvVariant = 'A' | 'B' | 'C' | 'D';
+let lvVariantTest: LvVariant | null = null;
+export const setLvVariantForTest = (v: LvVariant | null) => { lvVariantTest = v; };
+
+function LvRing({ pct }: { pct: number }) {
+  const r = 40.5, c = 2 * Math.PI * r, f = Math.max(pct, 1.5) / 100;
+  return (
+    <svg className="lv9-arc" viewBox="0 0 84 84" aria-hidden="true">
+      <circle cx="42" cy="42" r={r} className="tr" />
+      <circle cx="42" cy="42" r={r} className="fl" strokeDasharray={`${c * f} ${c}`} transform="rotate(-90 42 42)" />
+      <circle cx="42" cy="42" r={r} className="tip" strokeDasharray={`0.01 ${c}`} strokeDashoffset={-c * f + 0.01} transform="rotate(-90 42 42)" />
+    </svg>
+  );
+}
+
 /** The Me pill + the ladder sheet + the once-per-tier celebration. lifetime = null while Rings are still loading (nothing shows). */
-export function Levels9(props: { lang: string; lifetime: number | null | undefined; gender?: LvGender; demoTierUp?: boolean }) {
+export function Levels9(props: { lang: string; lifetime: number | null | undefined; gender?: LvGender; demoTierUp?: boolean; variant?: LvVariant | null }) {
+  const v = props.variant ?? lvVariantTest;
   const t = props.lang === 'th' ? S.th : S.en;
   const [floor] = useState(() => lvSeenMax());
   const known = props.lifetime !== null && props.lifetime !== undefined;
@@ -75,10 +97,14 @@ export function Levels9(props: { lang: string; lifetime: number | null | undefin
   const name = (tr: Tier) => tierName(props.lang, tr, props.gender);
   return (
     <>
-      <div className="lv9-pillw">
-        <button type="button" className="lv9-pill" id="meLevel" aria-label={`${t.lv} ${p.lv} · ${name(p.tier)}`} onClick={() => setOpen(true)}>
-          {t.lv} {p.lv}{spark ? <><Spark c="a" /><Spark c="b" /></> : null}
+      {v === 'A' ? <LvRing pct={p.pct} /> : null}
+      <div className={`lv9-pillw${v ? ' v' + v : ''}`}>
+        <button type="button" className="lv9-pill" id="meLevel" aria-label={`${t.lv} ${p.lv} · ${name(p.tier)}`} onClick={() => setOpen(true)}
+          style={v === 'C' ? ({ '--lvp': `${p.pct}%` } as React.CSSProperties) : undefined}>
+          {v === 'C' ? <i className="lv9-fill" aria-hidden="true" /> : null}<span className="lv9-n">{t.lv} {p.lv}</span>{spark ? <><Spark c="a" /><Spark c="b" /></> : null}
         </button>
+        {v === 'B' ? <span className="lv9-line" aria-hidden="true"><i style={{ width: `max(4px, ${p.pct}%)` }} /></span> : null}
+        {v === 'D' ? <span className="lv9-ticks" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => { const x = Math.max(0, Math.min(1, p.pct / 20 - i)); return <i key={i}><b style={{ width: `${x * 100}%` }} className={x > 0 && x < 1 ? 'part' : ''} /></i>; })}</span> : null}
       </div>
       {open ? (<Top>
         <div className="lv9-bg" id="lvSheetBg" onClick={() => setOpen(false)}>
