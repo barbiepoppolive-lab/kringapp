@@ -6,13 +6,15 @@ import { cleanup, render, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-vi.mock('./v5Live', () => ({ v5VoteTwins: vi.fn() }));
-vi.mock('./v5Kx', () => ({ kxRules: vi.fn() }));
+vi.mock('./v5Live', () => ({ v5VoteTwins: vi.fn(), v5MyAura: vi.fn(async () => null) }));
+vi.mock('./v5Kx', () => ({ kxRules: vi.fn(), kxSetGender: vi.fn() }));
 
 import { YearRecapLine } from './yearRecap';
 import { d2PosOf } from './soiApi';
 import { mergeOwnReason, ownReasonPeek, ownReasonSave, type VoteReasons } from './v5Tasks';
 import { loadSamePickers, TotNext9 } from './totNext9';
+import { VoteTwinsRow } from './VoteTwins';
+import { screen } from '@testing-library/react';
 import { v5VoteTwins } from './v5Live';
 import { kxRules } from './v5Kx';
 
@@ -155,5 +157,59 @@ describe('fault 6: her own reason is always on her own photo', () => {
     expect(m).toContain('and (r.member_id = uid or not public.kr8_is_test_member(r.member_id))');
     expect(u).toContain('       and not public.kr8_is_test_member(r.member_id)\n');
     expect(u).not.toContain('r.member_id = uid or');
+  });
+});
+
+describe('patch13 b (founder 15 Dec): twin order, blurred label, daily header', () => {
+  it('real same-side twins first, Kaew and Mango always last; the real card label is blurred before the reveal, parrots are not', async () => {
+    localStorage.clear();
+    vi.mocked(v5VoteTwins).mockResolvedValue({ ok: true, voted: true, day: '2026-12-15', pick: 'a', choice_en: 'Walk them there', choice_th: 'พาไปส่ง', need_gender: false, can_chat: true, total: 1,
+      twins: [{ k: 'tok-1', gender: 'male', area: 'Ari', who: 'local', interests: [], online: false, chat: false, thumb: 'b.jpg' }] } as never);
+    render(<VoteTwinsRow lang="en" L={(s) => s} area={(a) => a} onHi={() => {}} toast={() => {}} parrots={{ uid: 'u1', onParrot: () => {} }} />);
+    await screen.findByText('Today’s vote twins');
+    const ks = Array.from(document.querySelectorAll('.tw-row .tw-card')).map((c) => c.getAttribute('data-twin'));
+    expect(ks[0]).toBe('tok-1');
+    expect(ks.slice(1).every((k) => /^parrot:/.test(k || ''))).toBe(true);
+    expect(ks.length).toBe(3);
+    const real = document.querySelector('.tw-card[data-twin="tok-1"] .tw-info b') as HTMLElement;
+    expect(real.className).toContain('tw-hid');
+    expect(real.getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('.tw-card[data-twin^="parrot:"] .tw-hid')).toBeNull();
+    expect(src('twins.css')).toMatch(/\.tw-info b\.tw-hid \{ filter: blur\(6px\)/);
+  });
+  it('no real twins: the parrots still show (last = only)', async () => {
+    localStorage.clear();
+    vi.mocked(v5VoteTwins).mockResolvedValue({ ok: true, voted: true, day: '2026-12-15', pick: 'a', choice_en: 'Walk them there', need_gender: false, can_chat: true, total: 0, twins: [] } as never);
+    render(<VoteTwinsRow lang="en" L={(s) => s} area={(a) => a} onHi={() => {}} toast={() => {}} parrots={{ uid: 'u2', onParrot: () => {} }} />);
+    await screen.findByText('Today’s vote twins');
+    const ks = Array.from(document.querySelectorAll('.tw-row .tw-card')).map((c) => c.getAttribute('data-twin'));
+    expect(ks.length).toBeGreaterThan(0);
+    expect(ks.every((k) => /^parrot:/.test(k || ''))).toBe(true);
+  });
+  it('Daily set header under daily rules: no "this week" count, today + seat only', () => {
+    expect(src('waves/TasksA.tsx')).toMatch(/const sumLine = d2 \? todayPart : /);
+  });
+});
+
+describe('patch13 c (founder 15 Dec 14:11): Rising 50 is gone, only daily rewards', () => {
+  it('switch off; no help entry, no board tab', async () => {
+    const { RISING50_ON } = await import('./risingName');
+    expect(RISING50_ON).toBe(false);
+    const { HELP_FAQS } = await import('./helpFaq');
+    expect(HELP_FAQS.find((f) => f.id === 'rising50')).toBeUndefined();
+    expect(src('V5KxRanking.tsx')).toMatch(/export const RISING_TAB = RISING50_ON;/);
+  });
+  it('no Rising 50 card on Rewards / Connectors, no w50 task row, no How-to-win block (all behind the switch)', () => {
+    expect(src('rewards9.tsx')).toMatch(/if \(!RISING50_ON \|\| !\(w50\.amount > 0\)\) return null;/);
+    expect(src('rewards9.tsx')).toMatch(/const w50 = RISING50_ON \? w50raw : \{ \.\.\.w50raw, slots: 0, amount: 0 \}/);
+    const c = src('V5Conn.tsx');
+    expect(c).toMatch(/const w50 = RISING50_ON && w50raw\.amount > 0/);
+    expect(c).toMatch(/\{RISING50_ON && d\.w50\.amount > 0 \?/);
+    expect(c).toMatch(/\{RISING50_ON && \(d\?\.w50\.amount \?\? 50\) > 0 \?/);
+    expect(src('V5Ret10.tsx')).toMatch(/\.\.\.\(RISING50_ON \? \[\{ k: 'w50'/);
+    expect((src('V7Board.tsx').match(/\{RISING50_ON \? <div className="bv7-sb"><h4>\{t\('hwH4'/g) || []).length).toBe(2);
+  });
+  it('old Rising 50 prizes keep their label in My prizes / History', async () => {
+    expect(src('V5KxRewards.tsx')).toMatch(/if \(p\.kind === 'weekly50'\) return/);
   });
 });
