@@ -29,16 +29,16 @@ describe('fix 4: the Rising card only when its prize is worth something', () => 
     expect(th.querySelector('#rw9Rise')).toBeNull();
     expect(th.textContent).not.toContain('โค้ดรางวัล ฿0');
   });
-  it('amount 50: the card shows as before', () => {
+  it('amount 50: no card either (patch13, founder 15 Dec: Rising 50 is over, only daily rewards)', () => {
     conn.current = w50(50);
     const c = render(<RewardsPage {...base} lang="en" data={rw()} />).container;
-    expect(c.querySelector('#rw9Rise')!.textContent).toContain('฿50 prize code');
+    expect(c.querySelector('#rw9Rise')).toBeNull();
   });
   it('old page block (PrizesBlock) hides it too', () => {
     const c = render(<PrizesBlock lang="en" d={w50(0) as never} ladder={[1200, 550]} floor={50} myRank={null} />).container;
     expect(c.querySelector('#cnW50')).toBeNull();
     cleanup();
     const d = render(<PrizesBlock lang="en" d={w50(50) as never} ladder={[1200, 550]} floor={50} myRank={null} />).container;
-    expect(d.querySelector('#cnW50')).not.toBeNull();
+    expect(d.querySelector('#cnW50')).toBeNull();   // patch13: Rising 50 is over
   });
 });

@@ -9,6 +9,7 @@ import { openPhotoSheet } from '../V5Ret10';
 import { buildMore, nextAction, resetsParts, ringStats, setSteps, type ARow, type SetIn, type StepKey } from './tasksA';
 import * as A from '../soiApi';
 import { mergeRules, useRv7, type V3Rules } from '../revamp7';
+import { useD2 } from '../d2Switch';
 import { ringsOf } from '../V7Earn';
 import { RingsMark } from '../IconRail';
 import { useBackLayer } from '../backStack';
@@ -106,6 +107,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
     return () => window.removeEventListener('kr8:rings-landed', on);
   }, []);
   const rv7 = useRv7();
+  const d2 = useD2();
   const v3 = rv7 && d?.on !== false;
   const voteTask = (data?.tasks || []).find((t) => t.id === 'vote');
   // ONE progress number: the Daily set (flip, vote, heart 3). Without a Daily set answer, the same three from what we know.
@@ -169,7 +171,9 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const ang = -Math.PI / 2 + 2 * Math.PI * Math.max(0.04, pct);
   const cx = 78 + R * Math.cos(ang), cy = 78 + R * Math.sin(ang);
   const ico = (s: string) => s.replace(/ ?(Rings|ริง)/g, ' ◎');
-  const sumLine = `${t7('tkFull', shown)} · ${ico(race.rank ? t7('tkPeopleL', todayRings, race.rank) : t7('tkPeopleL0', todayRings))}`;
+  // patch13 (founder 15 Dec): the weekly prize is over, so under daily rules v2 the header drops "N this week" (today's Rings + seat only)
+  const todayPart = ico(race.rank ? t7('tkPeopleL', todayRings, race.rank) : t7('tkPeopleL0', todayRings));
+  const sumLine = d2 ? todayPart : `${t7('tkFull', shown)} · ${todayPart}`;
   const nextText = (): string => {
     if (!nx) return '';
     if (nx.kind === 'step') return nx.key === 'flip' ? wtt(lang, 'nextUp', { t: stepLabel('flip'), n: rules.luck.p10 > 0 ? 10 : 3 }) : nx.key === 'vote' ? wtt(lang, 'nextN', { t: stepLabel('vote'), n: 1 }) : wtt(lang, 'next', { t: stepLabel('hearts') });

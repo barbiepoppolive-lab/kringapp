@@ -4,6 +4,7 @@
  * Same data, same words and amounts as the current page (no prize amount or rule text is new); the hero, the claim flow and My prizes rows are the same code.
  * Black, blue, pink; gold only for ranks #1-3. No glow.
  */
+import { RISING50_ON } from './risingName';
 import { useEffect, useState, type ReactNode } from 'react';
 import { b9 } from './bal9Strings';
 import { Tip } from './V9Info';
@@ -51,7 +52,8 @@ const CoinIc = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12"
 
 function totals(P: P) {
   const T = connTx(P.lang, connV2(P.conn));
-  const w50 = P.conn?.w50 || { target: 50, slots: 10, amount: 50, left: 10, mine: false } as NonNullable<KxConnMe['w50']>;
+  const w50raw = P.conn?.w50 || { target: 50, slots: 10, amount: 50, left: 10, mine: false } as NonNullable<KxConnMe['w50']>;
+  const w50 = RISING50_ON ? w50raw : { ...w50raw, slots: 0, amount: 0 };   // patch13: Rising 50 is over (daily rewards only)
   const total = P.ladder.reduce((s, n) => s + n, 0) + w50.slots * w50.amount;
   return { T, w50, total, count: P.ladder.length + (w50.amount > 0 ? w50.slots : 0) };   // 15 Dec: a ฿0 Rising prize is not a prize
 }
@@ -76,7 +78,7 @@ function Needs9({ P, bar }: { P: P; bar?: boolean }) {
 /** the Rising 50 row: same words as the current card */
 function Rise9({ P }: { P: P }) {
   const { T, w50 } = totals(P);
-  if (!(w50.amount > 0)) return null;   // 15 Dec (Thai tester): a "฿0 prize code" card reads like a bug or a trick
+  if (!RISING50_ON || !(w50.amount > 0)) return null;   // patch13: no Rising 50 card   // 15 Dec (Thai tester): a "฿0 prize code" card reads like a bug or a trick
   return (
     <div className={`rw9-rise${w50.mine ? ' got' : ''}`} id="rw9Rise" data-left={w50.left}>
       <i aria-hidden="true"><BoltIc /></i>

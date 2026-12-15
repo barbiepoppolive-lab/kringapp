@@ -20,6 +20,7 @@ import { v5CompressImage, v5DailyPhotoCheck, v5ToggleLike, v5ToggleSave } from '
 import { tasksRefresh, useTasks } from './V5Tasks';
 import './ret10.css';
 import { openRv7How, rv7On, useRv7 } from './revamp7';
+import { RISING50_ON } from './risingName';
 import { useD2 } from './d2Switch';
 import { DEL_DONE, delTx, openDelPost } from './delPost';
 import { ClipAudio, EffectScreen, MusicSheet, usePmLibrary, V5PhotoMusic, PmSongLine, pmToggleSound } from './PhotoMusic';
@@ -1164,8 +1165,9 @@ export function HowToWinSheet(props: { lang: string; uid: string | null; latestR
       steps: [t.ask1, fmt(t.ask2, c('ask_award', 5)), fmt(t.ask3, c('ask_award_week_max', 2))], go: g.ask, act: 'ask', arg: askQ },
     { k: 'friend', ic: '👯', tt: t.invT, s: fmt(t.invS, c('invite', 10), c('friend_post', 10), c('friend_week_max', 5)), v: `+${c('invite', 10) + c('friend_post', 10)}`, u: t.each,
       steps: [t.inv1, fmt(t.inv2, c('invite', 10), c('friend_post', 10)), fmt(v2 ? t.inv3v2 : t.inv3, c('friend_week_max', 5))], go: g.invite, act: 'invite', fine: t.invFine },
-    { k: 'w50', ic: '⚡', tt: t.w50T, s: fmt(t.w50S, c('w50_slots', 10), c('w50_rings', 50), c('w50_thb', 50)), v: String(c('w50_rings', 50)), u: t.perWeek,
-      steps: [fmt(t.w501, c('w50_rings', 50)), fmt(t.w502, c('w50_slots', 10), c('w50_thb', 50)), t.w503], go: g.rising, act: 'rising' },
+    // patch13 (founder 15 Dec): Rising 50 is over - only daily rewards now; the row comes back only if RISING50_ON is switched on again
+    ...(RISING50_ON ? [{ k: 'w50', ic: '⚡', tt: t.w50T, s: fmt(t.w50S, c('w50_slots', 10), c('w50_rings', 50), c('w50_thb', 50)), v: String(c('w50_rings', 50)), u: t.perWeek,
+      steps: [fmt(t.w501, c('w50_rings', 50)), fmt(t.w502, c('w50_slots', 10), c('w50_thb', 50)), t.w503], go: g.rising, act: 'rising' as const }] : []),
   ];
   return (
     <Sheet id="kxHtw" label={t.title} onClose={props.onClose} cls="r10-htw">

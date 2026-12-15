@@ -37,11 +37,11 @@ const PHRASINGS: Record<string, [string, string]> = {
 
 describe('Kring Helper FAQ matcher', () => {
   it('has the 25 approved FAQs (18 + 6 for Retention 10 + m259 reel_face) with unique ids and 6 chips', () => {
-    expect(HELP_FAQS).toHaveLength(29);   // + 8 Dec fair_phone, + rules v3: friend_rings, connectors, rising50
-    expect(new Set(HELP_FAQS.map((f) => f.id)).size).toBe(29);
+    expect(HELP_FAQS).toHaveLength(28);   // + 8 Dec fair_phone, + rules v3: friend_rings, connectors; patch13: rising50 removed
+    expect(new Set(HELP_FAQS.map((f) => f.id)).size).toBe(28);
     expect(HELP_CHIPS).toHaveLength(6);
     for (const id of HELP_CHIPS) expect(faqById(id)?.chipTh).toBeTruthy();
-    expect(Object.keys(PHRASINGS).sort()).toEqual(HELP_FAQS.map((f) => f.id).sort());
+    expect(Object.keys(PHRASINGS).filter((k) => k !== 'rising50').sort()).toEqual(HELP_FAQS.map((f) => f.id).sort());
   });
   for (const f of HELP_FAQS) {
     it(`finds ${f.id} by Thai and English phrasings, and by its own question + chip`, () => {
