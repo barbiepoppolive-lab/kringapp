@@ -63,6 +63,30 @@ export interface VoteStreak { current: number; best: number; days: number; hits:
 
 export const tasksToday = () => call<TasksToday>('kr8_tasks_today');
 export const taskVoteWho = (day?: string) => call<VoteWho[]>('kr8_task_vote_who', day ? { p_day: day } : {});
+/** patch13 (15 Dec, tester fault A): her own reason is ALWAYS on her own photo, at once and after a reload. The server sends it back
+ *  as the row with mine = true; where it does not (QA accounts before m433, a slow or failed read), the reason she just posted is
+ *  kept on this phone for the day and drawn as her own row. Only she sees this row; nothing is sent anywhere. */
+export type OwnReason = { day: string; key: string | null; text: string | null };
+const OWN_KEY = 'kr8_own_reason';
+export function ownReasonSave(o: OwnReason): void { try { localStorage.setItem(OWN_KEY, JSON.stringify(o)); } catch { /* private */ } }
+export function ownReasonPeek(day: string | null | undefined): OwnReason | null {
+  try { const o = JSON.parse(localStorage.getItem(OWN_KEY) || 'null') as OwnReason | null; return o && day && o.day === day ? o : null; } catch { return null; }
+}
+export function mergeOwnReason(r: VoteReasons | null, own: OwnReason | null): VoteReasons | null {
+  if (!r || !own || !r.voted || r.reasons.some((x) => x.mine)) return r;
+  const pick = r.my_pick;
+  if (pick !== 'a' && pick !== 'b' && pick !== 'c') return r;
+  let th = own.text || ''; let en = own.text || '';
+  if (own.key) {
+    if (own.key[0] !== pick) return r;
+    const p = (r.presets[pick] || []).find((x) => x.k === own.key);
+    if (!p) return r;
+    th = p.th; en = p.en;
+  }
+  if (!th && !en) return r;
+  const row: VoteReason = { id: 'own-local', pick, key: own.key, th, en, own_words: !own.key, ups: 0, mine: true, upvoted: false, name: null, photo: null };
+  return { ...r, reasons: [row, ...r.reasons] };
+}
 export const taskReasonsToday = (day?: string) => call<VoteReasons>('kr8_task_reasons_today', day ? { p_day: day } : {});
 /** The server takes exactly one of p_reason / p_text — never both, never neither. */
 export const taskReason = (key: string) => call<VoteReasons>('kr8_task_reason', { p_reason: key });

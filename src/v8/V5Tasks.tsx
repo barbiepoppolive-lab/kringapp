@@ -21,7 +21,7 @@ import { RoastCard } from './V5Roast';
 import { B5TaskRow, openPhotoSheet, PhotoTaskRow, WelcomeCard } from './V5Ret10';
 import { extraStore } from './ret10';
 import {
-  bonusIsNew, bonusToday, claimedCount, doable, fmt, leftCount, resetsIn, streakDays, taskClaim, TASK_ORDER, taskReason, taskReasonsToday, taskReasonText, taskReasonUp, taskState,
+  bonusIsNew, bonusToday, claimedCount, doable, fmt, leftCount, resetsIn, streakDays, taskClaim, TASK_ORDER, taskReason, taskReasonsToday, taskReasonText, taskReasonUp, taskState, mergeOwnReason, ownReasonPeek, ownReasonSave,
   tasksToday, taskStreak, taskVote, taskVoteWho, taskWatch,
   tLang, TX, VOTE_NUMS_MIN, type TaskId, type TaskRow, type TasksToday, type TaskTx, type BonusToday, type VoteReasons, type VoteStreak, type VoteWho,
 } from './v5Tasks';
@@ -496,13 +496,15 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   // 24 Nov: one-tap reasons (m204) + the guess streak (m205). Both only mean anything once this member has voted, and
   // both are extras — if either call fails the card itself still works, so nothing here can block the vote.
   const [rsn, setRsn] = useState<VoteReasons | null>(null);
+  // patch13: her own reason always shows on her own photo (server row, else the one she just posted on this phone today)
+  const withOwn = (r: VoteReasons | null): VoteReasons | null => (r ? mergeOwnReason(r, ownReasonPeek(r.day)) : r);
   const [stk, setStk] = useState<VoteStreak | null>(null);
   const [rBusy, setRBusy] = useState<string | null>(null);
   const [upBusy, setUpBusy] = useState(false);
   useEffect(() => {
     if (!voted) { setRsn(null); setStk(null); return undefined; }
     let off = false;
-    void taskReasonsToday(day).then((r) => { if (!off) setRsn(r); }).catch(() => { /* extra, never a blocker */ });
+    void taskReasonsToday(day).then((r) => { if (!off) setRsn(withOwn(r)); }).catch(() => { /* extra, never a blocker */ });
     void taskStreak().then((r) => { if (!off) setStk(r); }).catch(() => { /* extra, never a blocker */ });
     return () => { off = true; };
   }, [voted, day]);
@@ -536,21 +538,21 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   const earned = fresh && !!data?.verified && (t?.rings ?? 0) > 0;
   // every reason RPC returns the whole day's reasons, so a tap needs no second read; if the server refuses (the reason is
   // locked once someone has upvoted it, KR8_REASON_LOCKED) just re-read what it does have.
-  const reReason = async () => { try { setRsn(await taskReasonsToday(day)); } catch { /* leave what is on screen */ } };
+  const reReason = async () => { try { setRsn(withOwn(await taskReasonsToday(day))); } catch { /* leave what is on screen */ } };
   const pickReason = async (k: string) => {
     if (rBusy) return;
     setRBusy(k);
     try { navigator.vibrate?.(12); } catch { /* no haptics */ }
-    try { setRsn(await taskReason(k)); } catch { await reReason(); } finally { setRBusy(null); }
+    try { const r = await taskReason(k); if (r?.day) ownReasonSave({ day: r.day, key: k, text: null }); setRsn(withOwn(r)); } catch { await reReason(); } finally { setRBusy(null); }
   };
   const upReason = async (id: string) => {
     if (upBusy) return;
     setUpBusy(true);
-    try { setRsn(await taskReasonUp(id)); } catch { await reReason(); } finally { setUpBusy(false); }
+    try { setRsn(withOwn(await taskReasonUp(id))); } catch { await reReason(); } finally { setUpBusy(false); }
   };
   // own words (24 Nov): returns an error line to show under the box, or null when it went through
   const textReason = async (t: string): Promise<string | null> => {
-    try { setRsn(await taskReasonText(t)); return null; }
+    try { const r = await taskReasonText(t); if (r?.day) ownReasonSave({ day: r.day, key: null, text: t.trim() }); setRsn(withOwn(r)); return null; }
     catch (e) {
       const code = (e as { code?: string })?.code;
       if (code === 'KR8_REASON_LOCKED') { await reReason(); return tx.ownLocked; }
