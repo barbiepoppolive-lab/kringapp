@@ -60,7 +60,7 @@ export function V7DailySet(props: { lang: string; onClose: () => void; vote: (cl
   const [myRank, setMyRank] = useState<number | null>(null);   // round 11: "#12 today"
   const [setOpen, setSetOpen] = useState(false);   // round 12: the Flip / Vote / Hearts chips open only when the Daily set row is tapped
   const load = () => { void A.reachToday().then(setReach); void A.gateMe().then((g) => { setGateR(g ? g.rings_week : null); setGateF(g && typeof g.friends_week === 'number' ? g.friends_week : null); setGateP(g && typeof g.friends_pending === 'number' ? g.friends_pending : 0); });
-    void A.raceToday().then((r) => { setMyRank(r?.me?.rank || null); setRtLedger(r?.me?.rt ?? 0); });  /* round 23: Rings today */ void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
+    void A.raceToday().then((r) => { setRtLedger(r?.me?.rt ?? 0); }); void A.myRaceToday().then((p) => setMyRank(p.rank)).catch(() => undefined);  /* round 23: Rings today */ void A.dailySet().then(setD); void A.v3Rules().then((r) => { if (r) setRules(mergeRules(r)); }); };
   useEffect(() => { load(); void tasksRefresh(); }, []);
   const go = (fn: () => void) => { props.onClose(); fn(); };
   if (voting) return <>{props.vote(() => { setVoting(false); load(); void tasksRefresh(); })}</>;

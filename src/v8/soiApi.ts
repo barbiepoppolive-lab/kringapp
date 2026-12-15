@@ -79,6 +79,17 @@ export interface FriendSum { photos: FriendCircle[]; n: number; stayed: number }
 export const boardFriends = () => read<{ rows: { user_id: string; friends: FriendCircle[]; n?: number; stayed?: number }[] }>('kr8_board_friends', {});
 /** Daily rules v2 (m400): today's race by Rings, 12 seats; null while the switch is off for this member */
 export const raceV2 = (day?: string | null) => read<import('./daily2').RaceV2>('kr8_race_v2', { p_day: day || null });
+/** patch13 (15 Dec, tester fault F): ONE "my place today" for every screen. Under daily rules v2 the seat from kr8_race_v2 is the truth
+ *  (seats 1-5 need a full friend icon, so the raw race order can say #1 while the board seats her at #6); the Me tab, the board, Rewards
+ *  and the Daily set header all read this. Without v2 (switch off / RPC missing) it is the old kr8_race_today rank. */
+export const d2PosOf = (me: { seat: number | null; rank: number | null; rings: number } | null | undefined): number | null =>
+  (me && me.rings > 0 ? (me.seat ?? me.rank) : null);
+export async function myRaceToday(): Promise<{ rank: number | null; rings: number; v2: boolean }> {
+  const v = await raceV2().catch(() => null);
+  if (v && v.v === 2) return { rank: d2PosOf(v.me), rings: v.me?.rings ?? 0, v2: true };
+  const r = await raceToday().catch(() => null);
+  return { rank: r?.me?.rank || null, rings: r?.me?.rt ?? r?.me?.rings ?? 0, v2: false };
+}
 export const raceToday = (day?: string | null) => read<RaceToday>('kr8_race_today', { p_day: day || null });
 export const savedBalance = () => read<SavedBalance>('kr8_saved_balance');
 export const savedCashout = () => call<{ prize_id: string; amount_thb: number; balance_thb: number }>('kr8_saved_cashout');

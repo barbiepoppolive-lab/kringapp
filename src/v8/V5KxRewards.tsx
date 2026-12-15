@@ -25,7 +25,7 @@ import { Chips9, Rewards9, rwvOf, useSaved9 } from './rewards9';
 import { useD2 } from './d2Switch';
 import { useDailyLadder } from './d2Ladder';
 import { d2Tx } from './daily2Strings';
-import { raceToday } from './soiApi';
+import { myRaceToday } from './soiApi';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -128,7 +128,8 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   useEffect(() => {
     if (!daily) return undefined;
     let off = false;
-    void raceToday().then((r) => { if (!off) setRace({ rank: r?.me?.rank || null, rings: r?.me?.rt ?? r?.me?.rings ?? 0 }); }).catch(() => { if (!off) setRace({ rank: null, rings: 0 }); });
+    // patch13: the same seat the Me tab and the board show (kr8_race_v2), not the raw race order
+    void myRaceToday().then((r) => { if (!off) setRace({ rank: r.rank, rings: r.rings }); }).catch(() => { if (!off) setRace({ rank: null, rings: 0 }); });
     return () => { off = true; };
   }, [!!daily]);   // eslint-disable-line react-hooks/exhaustive-deps
   const tableRank = daily ? null : data?.rank ?? null;

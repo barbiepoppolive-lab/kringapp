@@ -12,7 +12,7 @@ import { AlertsCard } from './V7Alerts';
 import { V7VisitorHearts } from './V7VisitorHearts';
 import React, { useEffect, useState } from 'react';
 import { useRv7 } from './revamp7';
-import { dailySet, raceV2, type DailySet } from './soiApi';
+import { d2PosOf, dailySet, raceV2, type DailySet } from './soiApi';
 import { d2PrizeLine, useD2 } from './d2Switch';
 import type { RaceV2 } from './daily2';
 import { goalLine, rv7Tx } from './rv7Strings';
@@ -142,7 +142,7 @@ export function MeV2(p: MeV2Props) {
   useEffect(() => { if (!d2) return; let dead = false; void raceV2().then((r) => { if (!dead && r && r.v === 2) setRace(r); }).catch(() => undefined); return () => { dead = true; }; }, [d2]);
   const t0 = (T as Record<string, typeof T.en>)[p.lang] || T.en;
   const t = d2 ? { ...t0, ...(D2ME[p.lang] || D2ME.en), prize: d2PrizeLine(p.lang) } : t0;
-  const dPos = race?.me && race.me.rings > 0 ? (race.me.seat ?? race.me.rank) : null;
+  const dPos = d2PosOf(race?.me);   // patch13: the shared rule (Rewards + Daily set read the same)
   // 5 Dec (iPhone QA #4): unknown numbers show as grey shapes (no "0", no "Post your first Reel") until they arrive
   const reels: number | null = p.reelCount ?? (p.pReady === false ? null : p.p.reels.length);
   const ringsKnown = !!(p.week || p.kx);
