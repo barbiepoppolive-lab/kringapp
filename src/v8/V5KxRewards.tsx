@@ -24,6 +24,8 @@ import { baht, ownRow } from './V5KxRanking';
 import { Chips9, Rewards9, rwvOf, useSaved9 } from './rewards9';
 import { useD2 } from './d2Switch';
 import { useDailyLadder } from './d2Ladder';
+import { d2Tx } from './daily2Strings';
+import { raceToday } from './soiApi';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -120,6 +122,15 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   // The weekly rank is not today's rank, so no seat is marked as "me" and the weekly "after the week closes" line is not shown.
   const daily = useDailyLadder(useD2());
   const paid = daily ? daily.ladder : weeklyPaid;
+  // 15 Dec (founder): the weekly prize is over, so under the daily race the purple card says "Today's race" with today's rank and Rings
+  // (kr8_race_today, the same read the daily board uses), never "THIS WEEK"
+  const [race, setRace] = useState<{ rank: number | null; rings: number } | null>(null);
+  useEffect(() => {
+    if (!daily) return undefined;
+    let off = false;
+    void raceToday().then((r) => { if (!off) setRace({ rank: r?.me?.rank || null, rings: r?.me?.rt ?? r?.me?.rings ?? 0 }); }).catch(() => { if (!off) setRace({ rank: null, rings: 0 }); });
+    return () => { off = true; };
+  }, [!!daily]);   // eslint-disable-line react-hooks/exhaustive-deps
   const tableRank = daily ? null : data?.rank ?? null;
   const own = ownRow(L, Lf, data?.gap, null);
   const prizes = data?.prizes || [];
@@ -169,10 +180,10 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         {rv7 ? null : <RingGlyph white size={150} />}
         {/* 16 Nov fix: the label and the Ranking pill share one row (the pill never overlaps), the streak sits on its own line */}
         <div className="kx-wk-top">
-          <span className="cap">{L('THIS WEEK')}</span>
-          <button type="button" className="kx-rankchip" id="kxWeekRank" onClick={props.onRanking}>{data?.rank ? `#${data.rank}` : '#—'} <small>{L('Ranking')} ›</small></button>
+          <span className="cap" data-daily={daily ? '1' : undefined}>{daily ? d2Tx(props.lang)('title') : L('THIS WEEK')}</span>
+          <button type="button" className="kx-rankchip" id="kxWeekRank" onClick={props.onRanking}>{(daily ? race?.rank : data?.rank) ? `#${daily ? race?.rank : data?.rank}` : '#—'} <small>{L('Ranking')} ›</small></button>
         </div>
-        <button type="button" className={`n${data ? '' : ' wait'}`} id="kxWeekMath" aria-label={L('See the math')} onClick={props.onMath}><span id="kxWeekN">{fmtN(data ? data.week ?? 0 : props.fallbackWeek ?? 0)}</span><RingGlyph white size={40} /></button>
+        <button type="button" className={`n${(daily ? race : data) ? '' : ' wait'}`} id="kxWeekMath" aria-label={L('See the math')} onClick={props.onMath}><span id="kxWeekN">{fmtN(daily ? race?.rings ?? 0 : data ? data.week ?? 0 : props.fallbackWeek ?? 0)}</span><RingGlyph white size={40} /></button>
         {data && data.streak >= 2 ? <i className="kx-stk" id="kxStreak">{rv7 ? null : '🔥 '}{Lf('{0} days in a row', String(data.streak))}</i> : null}
         {rwv === 1 ? <Chips9 lang={props.lang} saved={saved9} prizeN={prizes.length} hasRows={prizes.length > 0 || inSeat} /> : null}
         {rv7 ? null : <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>}

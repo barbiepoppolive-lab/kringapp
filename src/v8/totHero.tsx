@@ -30,8 +30,13 @@ export interface TotHeroProps {
   team?: string;
   /** This or That v2: under the photos before the vote (blurred twins + "Vote and meet your secret twin") */
   tease?: React.ReactNode;
+  /** 15 Dec v2 (founder): the reasons wall for MY side. When given, after the reveal the hero does not fold away: my side's photo
+   *  grows, the other side folds into a slim strip, and the wall (notes + Why? prompt) sits ON my photo. */
+  wall?: React.ReactNode;
 }
 export const TOT_FOLD_MS = 2000;
+/** with a wall the reveal is shorter: the member is about to be asked why */
+export const TOT_WALL_MS = 1200;
 
 /** 4 Dec (founder): members never see percentages or vote counts. Words from the real split instead:
  *  "with most of Bangkok" (my side clearly ahead), "a rare pick" (my side clearly behind), "Kring is split" (close). */
@@ -45,23 +50,31 @@ export function totPickWord<T extends string>(th: boolean, mine: T, pct: (k: T) 
 }
 
 export function TotHero(p: TotHeroProps) {
-  const [folded, setFolded] = useState(p.shown && !p.fresh);
+  const wallOn = !!p.wall && !!p.pick && p.shown;
+  const [folded, setFolded] = useState(p.shown && !p.fresh && !wallOn);
+  // the reveal has played (or was never due): with a wall, this is when my side grows and the notes appear
+  const [done, setDone] = useState(p.shown && !p.fresh);
   // voted in this view (set on tap, before the store update re-renders us) → play the reveal, fold 2 s later
   const [here, setHere] = useState(false);
+  // the member folded it herself (⌃): the wall arriving later must not open it again
+  const [userFold, setUserFold] = useState(false);
   const fresh = p.fresh || here;
   useEffect(() => {
-    if (!p.shown) { setFolded(false); return undefined; }
-    if (!fresh) { setFolded(true); return undefined; }
-    const t = setTimeout(() => setFolded(true), TOT_FOLD_MS);
+    if (!p.shown) { setFolded(false); setDone(false); return undefined; }
+    const end = () => { setDone(true); if (wallOn) { if (!userFold) setFolded(false); } else setFolded(true); };
+    if (!fresh) { end(); return undefined; }
+    const t = setTimeout(end, wallOn ? TOT_WALL_MS : TOT_FOLD_MS);
     return () => clearTimeout(t);
-  }, [p.shown, fresh]);
+  }, [p.shown, fresh, wallOn]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const walled = wallOn && done && !folded;
   const mine = p.pick || p.busy;
   const chosen = (p.pick || p.busy || 'a') as K;
   const extra = p.shown && (!p.nums || !!p.who);
   return (
-    <div className={`toth${p.shown ? ' shown' : ''}${folded ? ' folded' : ''}${mine ? ' voted' : ''}${extra ? ' extra' : ''}`} id="totCard" lang={p.th ? 'th' : 'en'}>
+    <div className={`toth${p.shown ? ' shown' : ''}${folded ? ' folded' : ''}${mine ? ' voted' : ''}${extra ? ' extra' : ''}${walled ? ' walled' : ''}`} id="totCard" lang={p.th ? 'th' : 'en'}
+      data-mine={mine || undefined}>
       <button type="button" className="toth-strip" aria-expanded={!folded} tabIndex={folded ? 0 : -1} aria-hidden={!folded}
-        onClick={() => setFolded(false)} data-tot-strip="1">
+        onClick={() => { setUserFold(false); setFolded(false); }} data-tot-strip="1">
         <span className="toth-thumb" style={{ backgroundImage: `url('${p.imgs[chosen]}')` }} aria-hidden="true" />
         <span className="toth-st">
           <b>{p.picked}</b>
@@ -111,7 +124,14 @@ export function TotHero(p: TotHeroProps) {
               <span className="toth-chip ok">{fresh ? p.counted : p.locked}</span>{p.ringChip}
             </div>
           ) : null}
-          {p.shown && !folded ? <button type="button" className="toth-fold" aria-label="⌃" onClick={() => setFolded(true)}>⌃</button> : null}
+          {walled ? (
+            <div className="toth-wall" data-side={chosen}>
+              <div className="toth-wh"><span className="toth-cap">{p.cap}</span><h3 className="toth-wq">{p.q}</h3>
+                <span className="toth-wpick"><i aria-hidden="true">✓</i>{p.lab(chosen)}</span></div>
+              {p.wall}
+            </div>
+          ) : null}
+          {p.shown && !folded ? <button type="button" className="toth-fold" aria-label="⌃" onClick={() => { setUserFold(true); setFolded(true); }}>⌃</button> : null}
         </div>
       </div>
       {mine ? null : p.tease}

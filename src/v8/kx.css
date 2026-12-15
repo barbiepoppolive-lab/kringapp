@@ -568,8 +568,8 @@
 .v8-app-root .kx-ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 0 18px; }
 .v8-app-root .kx-ladder span { height: 56px; border-radius: 16px; background: var(--kx-sf); box-shadow: inset 0 0 0 1px var(--kx-ln); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .v8-app-root .kx-ladder span i { font: 700 0.6562rem var(--kx-m); font-style: normal; color: var(--kx-mu); }
-.v8-app-root .kx-ladder span b { font: 800 0.875rem var(--kx-u); color: var(--kx-gd); }
-.v8-app-root .kx-ladder span:first-child { background: linear-gradient(160deg, rgba(255,211,107,.24), rgba(255,79,216,.1)); box-shadow: inset 0 0 0 1.5px rgba(255,211,107,.6); }
+.v8-app-root .kx-ladder span b { font: 800 0.875rem var(--kx-u); color: #ffd0ea; }
+.v8-app-root .kx-ladder span:first-child { background: linear-gradient(160deg, rgba(255,79,216,.3), rgba(91,108,255,.22)); box-shadow: none; }
 .v8-app-root .kx-ladder span.no { display: none; }
 .v8-app-root .kx-ladder span.me { box-shadow: inset 0 0 0 2px var(--kx-pk), 0 0 16px rgba(255,79,216,.4); }
 .v8-app-root .kx-ladder-note { margin: 10px 22px 0; font: 600 0.75rem/1.45 var(--kx-j); color: var(--kx-mu); }

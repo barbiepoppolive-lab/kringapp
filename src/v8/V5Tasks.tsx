@@ -561,11 +561,19 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   };
   const myPick = (v.pick || null) as 'a' | 'b' | 'c' | null;
   const myReason = rsn?.reasons?.find((r) => r.mine) || null;
-  const sides = shown && !data?.gated && v.kind === 'pair' && rsn ? (
+  // m216: reasons stay face-checked (words from an unchecked account never show), so the unchecked voter sees the result only
+  const reasons = data?.gated ? null : <TotReasons th={L === 'th'} tx={tx} presets={(myPick && rsn?.presets?.[myPick]) || []} mineKey={myReason?.key ?? null}
+    mineOwn={!!myReason?.own_words} onText={textReason} mine={myReason} rowsOff
+    top={rsn?.reasons?.[0] || null} busy={rBusy} upBusy={upBusy} onPick={(k) => void pickReason(k)} onUp={(id) => void upReason(id)} />;
+  // 15 Dec v2 (founder): the wall of MY side's reasons is pasted on my chosen photo (TotHero `wall`; the sheet card draws the photo
+  // behind it itself), with the Why? prompt at the foot of that same photo
+  const wallFor = (bg: boolean) => (shown && !data?.gated && v.kind === 'pair' && rsn ? (
     <TotSides th={L === 'th'} day={day || ''} lab={(k) => lab(k)} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }}
       reasons={rsn.reasons} mine={(myPick === 'a' || myPick === 'b') ? myPick : null} parrots={rsn.parrots} you={tx.myReason}
-      onUp={(id) => void upReason(id)} upBusy={upBusy} agree={tx.agree} />
-  ) : null;
+      onUp={(id) => void upReason(id)} upBusy={upBusy} agree={tx.agree} prompt={reasons} editLabel={tx.ownWords} bg={bg} />
+  ) : null);
+  const wall = wallFor(false);
+  const sides = wallFor(true);
   // inline the card sits inside Ask BKK, which shows the same line right under it (one line per screen)
   const best = props.inline ? null : <BestPostLine lang={L} id="totBestLine" cls="tot-bpl" />;
   const after = shown ? (
@@ -574,12 +582,8 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
       {props.inline && v.kind === 'pair' && !props.compact ? <TotNext9 lang={props.lang} voted /> : null}
       {/* m282: today's vote twins right under the pair (v3 mock-up); was m214's named "answered like you" row */}
       {props.alike && day ? props.alike(day) : null}
-      {/* 13 Dec rule: the wall of reasons for MY side only (photos blurred) + that side's one parrot line */}
-      {sides}
-      {/* m216: reasons stay face-checked (words from an unchecked account never show), so the unchecked voter sees the result only */}
-      {data?.gated ? null : <TotReasons th={L === 'th'} tx={tx} presets={(myPick && rsn?.presets?.[myPick]) || []} mineKey={myReason?.key ?? null}
-        mineOwn={!!myReason?.own_words} onText={textReason} mine={myReason} rowsOff={!!sides}
-        top={rsn?.reasons?.[0] || null} busy={rBusy} upBusy={upBusy} onPick={(k) => void pickReason(k)} onUp={(id) => void upReason(id)} />}
+      {/* without a wall (no reasons loaded / unchecked voter) the Why? chips stay under the pair as before */}
+      {wall ? null : reasons}
       {stk ? <TotStreak tx={tx} s={stk} /> : null}
       {best}
     </>
@@ -614,7 +618,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
         pick={(v.pick as 'a' | 'b' | null) || null} busy={(busy as 'a' | 'b' | null) || null} shown={shown} grow={grow} fresh={fresh}
         onPick={(k) => void pick(k)} summary={summary} counted={tx.counted} locked={tx.locked} cap={<><Rings s={13} />{tx.thisOrThat}</>}
         nums={nums} countLine={countLine} who={shown ? <VoteWho rows={who} tx={tx} /> : null} team={L === 'th' ? 'ทีมเรา' : 'Your team'}
-        guessQ={tx.guessQ} picked={fmt(tx.youPicked, lab((v.pick || busy || 'a') as 'a' | 'b'))} after={after}
+        guessQ={tx.guessQ} picked={fmt(tx.youPicked, lab((v.pick || busy || 'a') as 'a' | 'b'))} after={after} wall={wall}
         ringChip={earned ? <span className="toth-chip ring"><Rings s={12} />{tx.ringPlus}</span> : null} />
     );
   }

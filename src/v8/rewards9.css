@@ -32,8 +32,9 @@ button.rw9-chip { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .v8-app-root .rw9-chip b { font-size: 20px; font-weight: 800; line-height: 1.1; }
 .v8-app-root .rw9.v1 { background: var(--rw-pn); border-radius: 20px; padding: 14px; gap: 12px; }
 .v8-app-root .rw9-pod { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; align-items: end; }
-.v8-app-root .rw9-pod .pc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 16px; height: 86px; background: hsla(42, 92%, 65%, .16); color: hsl(43, 100%, 71%); }
-.v8-app-root .rw9-pod .pc.r1 { height: 112px; background: linear-gradient(170deg, hsl(45, 100%, 71%), hsl(40, 75%, 52%)); color: #1a1200; }
+/* 15 Dec (founder: no gold): the top-3 seats in pink and blue; #1 the Kring pink→blue, #2 and #3 a soft tint of it */
+.v8-app-root .rw9-pod .pc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 16px; height: 86px; background: linear-gradient(165deg, rgba(255, 79, 216, .2), rgba(91, 108, 255, .18)); color: #ffd6ef; }
+.v8-app-root .rw9-pod .pc.r1 { height: 112px; background: linear-gradient(160deg, #ff4fd8, #5b6cff); color: #fff; }
 .v8-app-root .rw9-pod .pc i { font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: .02em; opacity: .85; }
 .v8-app-root .rw9-pod .pc b { font-size: 20px; font-weight: 800; line-height: 1; }
 .v8-app-root .rw9-pod .pc.r1 b { font-size: 27px; }

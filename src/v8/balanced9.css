@@ -65,10 +65,11 @@ html.rv7 #kxRewards .kx-stk { background: rgba(10, 8, 24, .36) !important; paddi
 html.rv7 #kxRewards #kxWeekNext { color: #ffe3f3 !important; margin-top: 8px; }
 html.rv7 #kxRewards .kx-ladder span { background: rgba(255, 255, 255, .09) !important; }
 html.rv7 #kxRewards .kx-ladder span b { color: #ffe4f1; }
-html.rv7 #kxRewards .kx-ladder span:nth-child(-n+3) b { color: #ffd36b; }
-html.rv7 #kxRewards .kx-ladder span:first-child { background: linear-gradient(160deg, rgba(255, 211, 107, .30), rgba(236, 70, 182, .14)) !important; box-shadow: 0 6px 18px rgba(255, 190, 80, .18) !important; }
-html.rv7 #kxRewards .kx-ladder span:first-child b { color: #ffe08a; }
-html.rv7 #kxRewards .kx-ladder span:first-child i { color: #ffe08a; }
+/* 15 Dec (founder: no gold): the top-3 seats in the app's pink and blue only; #1 pink→blue, #2 and #3 a softer pink/blue */
+html.rv7 #kxRewards .kx-ladder span:nth-child(-n+3) b { color: #ffd0ea; }
+html.rv7 #kxRewards .kx-ladder span:first-child { background: linear-gradient(160deg, rgba(255, 79, 216, .34), rgba(91, 108, 255, .26)) !important; box-shadow: none !important; }
+html.rv7 #kxRewards .kx-ladder span:first-child b, html.rv7 #kxRewards .kx-ladder span:first-child i { color: #fff; }
+html.rv7 #kxRewards .kx-ladder span:nth-child(2), html.rv7 #kxRewards .kx-ladder span:nth-child(3) { background: linear-gradient(160deg, rgba(255, 79, 216, .16), rgba(91, 108, 255, .14)) !important; }
 
 /* ───────── 4. Ranking: Saturday's podium glow (gold #1, silver #2, rose #3) over the photo; Daily / This week / How to win / Fair play stay ───────── */
 html.rv7 .lb8-step { background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(12, 13, 30, .58)); }

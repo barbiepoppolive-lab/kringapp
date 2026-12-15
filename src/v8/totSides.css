@@ -1,32 +1,54 @@
-/* This or That wall (13 Dec rule): one column under the pair, MY side only, other members photos blurred. Black glass, white text, pink for Kaew, blue for Mango. */
-.tos { display: block; margin: 10px 12px 0; }
-.tos-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(10, 10, 16, 0.72); border: 1px solid rgba(255, 255, 255, 0.08); }
-.tos-col.mine { border-color: rgba(91, 108, 255, 0.45); }
-.tos-h { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.tos-h b { min-width: 0; font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tos-th { flex: none; width: 22px; height: 22px; border-radius: 7px; background: #1d1a29 center / cover no-repeat; }
-.tos-r { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
-.tos-av { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #2a2638 center / cover no-repeat; object-fit: cover; display: grid; place-items: center; }
-.tos-av.ph svg { width: 15px; height: 15px; fill: rgba(255, 255, 255, 0.55); }
-.tos-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.tos-tx small { font-size: 11px; line-height: 1.3; color: rgba(255, 255, 255, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tos-nm { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 22px; }
-.tos-nm small { min-width: 0; }
-.tos-ups { flex: none; font-style: normal; font-size: 11px; color: rgba(255, 255, 255, 0.55); }
-.tos-up { flex: none; position: relative; margin-left: auto; padding: 2px 8px; min-height: 22px; border-radius: 999px; border: 1px solid rgba(255, 79, 163, 0.45);
-  background: rgba(255, 79, 163, 0.12); color: #fff; font: 700 11px/1 inherit; cursor: pointer; }
-.tos-up::after { content: ''; position: absolute; inset: -8px -4px; }
-.tos-up.on, .tos-up:disabled { opacity: 0.7; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); }
-.tos-tx q { quotes: none; font-size: 12.5px; line-height: 1.35; color: #fff; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.tos-bird { margin-top: 2px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.12); }
-.tos-bird.kaew small { color: #ff8cc4; font-weight: 700; }
-.tos-bird.mango small { color: #9aa5ff; font-weight: 700; }
-.tos-bird .tos-av { border: 1.5px solid #ff4fa3; }
-.tos-bird.mango .tos-av { border-color: #5b6cff; }
-/* the app's global button rules (44 px tap height) would turn the small Agree pill into a big one: keep it slim, the ::after keeps the tap area */
-.v8-app-root .tos .tos-up, .tos .tos-up { min-height: 0; min-width: 0; height: 24px; padding: 0 9px; font-size: 11px; line-height: 22px; box-sizing: border-box; display: inline-flex; align-items: center; }
-/* founder rule: members photos on the wall are blurred (my own stays clear); overflow hidden keeps the blur inside the circle */
-.tos-av { width: 28px; height: 28px; }
-.tos-av.blur { overflow: hidden; filter: blur(3.5px); transform: scale(0.94); }
+/* This or That wall v2 (founder 15 Dec): the reasons are notes pasted ON the chosen option's own photo, not a card below it.
+   Each note: a soft dark scrim just behind its own words (no box edge, no border), slightly tilted like a note on a wall.
+   Colours: black, blue, pink only. Kaew's name pink, Mango's blue. Other members' photos blurred, mine clear. */
+.tos { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 0; color: #fff; }
+.tos-wall { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: none; padding: 2px 2px 4px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent); }
+.tos-wall::-webkit-scrollbar { display: none; }
+.tos-n { position: relative; display: flex; align-items: flex-start; gap: 8px; max-width: 88%; min-width: 0; padding: 7px 11px 8px 7px; border-radius: 16px 16px 16px 6px;
+  background: rgba(8, 7, 16, .5); -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(7px) saturate(1.2); box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+  transform: rotate(-.8deg); animation: tosIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.tos-n:nth-child(2n) { transform: rotate(.7deg); margin-left: auto; margin-right: 2px; }
+.tos-n:nth-child(4n+3) { margin-left: 10px; }
+.tos-n:nth-child(2) { animation-delay: .08s; } .tos-n:nth-child(3) { animation-delay: .16s; } .tos-n:nth-child(4) { animation-delay: .24s; }
+.tos-n:nth-child(5) { animation-delay: .32s; } .tos-n:nth-child(6) { animation-delay: .4s; }
+@keyframes tosIn { from { opacity: 0; translate: 0 8px; } }
+.tos-n.me { background: rgba(24, 16, 52, .66); }
+.tos-av { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #2a2638 center / cover no-repeat; object-fit: cover; display: grid; place-items: center; overflow: hidden; }
+.tos-av.ph svg { width: 17px; height: 17px; fill: rgba(255, 255, 255, .55); }
+/* founder rule: members' photos on the wall are blurred (my own stays clear) */
+.tos-av.blur { filter: blur(3px); transform: scale(.94); }
 .tos-av.blur.ph { filter: none; }
-.tos-tx q { font-size: 13.5px; -webkit-line-clamp: 4; }
+.tos-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tos-nm { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 18px; }
+.tos-nm small { min-width: 0; font: 700 11.5px/1.3 var(--rv-f, system-ui); color: rgba(255, 255, 255, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tos-tx q { quotes: none; font: 600 14px/1.32 var(--rv-f, system-ui); color: #fff; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+.tos-ups { flex: none; margin-left: auto; font: 700 11px var(--rv-f, system-ui); font-style: normal; color: rgba(255, 255, 255, .6); }
+/* the app's global button rules (44 px tap height) would turn the small pills into big ones: keep them slim, ::after keeps the tap area */
+.v8-app-root .tos .tos-up, .tos .tos-up { flex: none; position: relative; margin-left: auto; height: 22px; min-height: 0; min-width: 0; padding: 0 8px; box-sizing: border-box;
+  display: inline-flex; align-items: center; border: 0; border-radius: 999px; background: rgba(255, 79, 163, .26); color: #fff; font: 700 11px/1 var(--rv-f, system-ui); cursor: pointer; }
+.tos-up::after, .tos-ed::after { content: ''; position: absolute; inset: -11px -6px; }
+.v8-app-root .tos .tos-up.on, .tos .tos-up:disabled { background: rgba(255, 255, 255, .12); opacity: .8; }
+.v8-app-root .tos .tos-ed, .tos .tos-ed { flex: none; position: relative; width: 22px; height: 22px; min-height: 0; min-width: 0; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; }
+.tos-pen { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* the parrot note: the real app bird, name in her/his colour */
+.tos-bird .tos-av { width: 34px; height: 34px; margin: -3px 0 -3px -2px; background: #1b1530; }
+.tos-bird.kaew .tos-av { background: linear-gradient(160deg, #ff7cc0, #3a1636); }
+.tos-bird.mango .tos-av { background: linear-gradient(160deg, #7d8cff, #19204a); }
+.tos-bird.kaew small { color: #ff9ccf; }
+.tos-bird.mango small { color: #a9b4ff; }
+/* the Why? prompt at the foot of the same picture */
+.tos-ask { flex: none; animation: tosIn .4s ease both; }
+.v8-app-root .tos-ask .toth-rsn { padding: 0; gap: 6px; }
+.v8-app-root .tos-ask .tor-row .tor-lab, .v8-app-root .tos-ask .tor-lab { color: #fff; font: 800 13px var(--rv-f, system-ui); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.v8-app-root .tos-ask .tor-chip { background: rgba(8, 7, 16, .6); }
+.v8-app-root .tos-ask .tor-chip.own { background: rgba(8, 7, 16, .6); box-shadow: none; }
+.v8-app-root .tos-ask .tor-chip.on, .v8-app-root .tos-ask .tor-chip.own.on { background: linear-gradient(135deg, rgba(91, 140, 255, .95), rgba(255, 79, 216, .95)); }
+.v8-app-root .tos-ask .tor-in { background: rgba(8, 7, 16, .66); }
+/* outside the pair hero (the sheet card): the chosen photo is drawn behind the notes here */
+.tos.pic { margin: 10px 0 0; padding: 12px; min-height: 300px; max-height: 440px; border-radius: 18px; overflow: hidden; background: #120f1e center / cover no-repeat; }
+.tos.pic::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7, 6, 14, .35), rgba(7, 6, 14, .1) 40%, rgba(7, 6, 14, .7)); pointer-events: none; }
+.tos.pic > * { position: relative; }
+@media (prefers-reduced-motion: reduce) { .tos-n, .tos-ask { animation: none; } }

@@ -10,6 +10,7 @@
  * folds into its slim strip 2 s after the vote. One language at a time: every line reads `th` or `en`, never both.
  */
 import { useEffect, useRef, useState } from 'react';
+import { PenIcon } from './totSides';
 import { fmt, REASON_MAX, type ReasonPreset, type TaskTx, type VoteReason, type VoteStreak } from './v5Tasks';
 
 const DOTS = 7;
@@ -65,7 +66,7 @@ export function TotReasons(p: {
               {/* 24 Nov (founder): own words too. Last chip, after the presets — one tap is still the easy path. */}
               <button type="button" className={`tor-chip own${p.mineOwn ? ' on' : ''}`} aria-pressed={open || p.mineOwn} aria-label={tx.ownWords} title={tx.ownWords}
                 aria-expanded={open} disabled={!!p.busy} onClick={() => { setErr(null); setOpen((o) => !o); }}>
-                <i aria-hidden="true">✏️</i>{p.mineOwn ? <i aria-hidden="true">✓</i> : null}
+                <PenIcon />{p.mineOwn ? <i aria-hidden="true">✓</i> : null}
               </button>
             </div>
           </div>
