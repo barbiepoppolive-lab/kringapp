@@ -21,6 +21,7 @@ import { FairPlaySheet, NewcomersLeague } from './V5Ret10';
 import { dailyStore, openHowItWorks, r10Tx } from './ret10';
 import { boardPhoto, ensureBoardPhotos, useBoardPhotosVer } from './boardPhotos';
 import { lineOut, refCode } from './invite';
+import { RISING50_ON } from './risingName';
 import { ConnBoard, ConnHowSheet, connTx, riseOld, risingName, Rising50Board, useConn, useRising50 } from './V5Conn';
 import { connLine, partsText, riseLine, weeklyLine, type RankLine, type RankPart } from './rankLine';
 import './rankB.css';
@@ -326,7 +327,7 @@ export function boardCopy(lang: string) {
   };
 }
 /** 30 Nov: build 1 ships with two boards; build 2 turns on the third (Rising 50) once the founder says go. */
-export const RISING_TAB = true;
+export const RISING_TAB = RISING50_ON;   // patch13 (founder 15 Dec): only daily rewards now, no Rising 50 board
 const Stopwatch = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" strokeWidth="2" />
     <path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v2.4M18.4 6.6l1.3-1.3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>

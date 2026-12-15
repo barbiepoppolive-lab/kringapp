@@ -13,7 +13,7 @@ describe('every Rings rule has a button to its task', () => {
       const host = document.createElement('div'); host.className = 'v8-app-root'; document.body.appendChild(host);
       render(<HowToWinSheet lang={lang} uid={null} latestReel={null} onClose={() => undefined} onAct={(a) => { acts.push(a); }} />);
       const rows = [...document.querySelectorAll<HTMLElement>('[data-htw]')];
-      expect(rows.length).toBe(12);
+      expect(rows.length).toBe(11);   // patch13: the Rising 50 (w50) row is gone
       for (const r of rows) {
         const b = r.querySelector<HTMLButtonElement>('.htw-cta');
         expect(b, r.dataset.htw).toBeTruthy();
@@ -27,7 +27,7 @@ describe('every Rings rule has a button to its task', () => {
     });
   }
   it('FAQ answers about Rings rules carry a task button with a label in both languages', () => {
-    for (const id of Object.keys(FAQ_GO)) {
+    for (const id of Object.keys(FAQ_GO).filter((k) => k !== 'rising50')) {   // patch13: Rising 50 help entry removed
       expect(HELP_FAQS.some((f) => f.id === id), id).toBe(true);
       const [th, en] = FAQ_GO_LABEL[FAQ_GO[id]];
       expect(th).toMatch(/[\u0E01-\u0E3A\u0E40-\u0E5B]/); expect(en).not.toMatch(/[\u0E01-\u0E3A\u0E40-\u0E5B]/);

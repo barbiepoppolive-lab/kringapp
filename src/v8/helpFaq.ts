@@ -4,7 +4,7 @@
  * each FAQ has Thai keywords (substring, spaces ignored) and English keywords (word-start match; "!" = whole word only).
  * Best score ≥ MATCH_MIN wins; otherwise "not sure" + Talk to the team.
  */
-import { RISING_NAME } from './risingName';
+import { RISING50_ON, RISING_NAME } from './risingName';
 import { RINGS, fmtBaht, ringsRules, sumBaht, weeklyLadder, type RingsRules } from './rewardsConfig';
 import { cashMinDefault } from './d2Switch';
 
@@ -22,7 +22,7 @@ export interface HelpFaq {
 export const HELP_TEAM_PROMISE = { th: 'ทีมงานตอบกลับในแชทนี้ภายใน 1 ชั่วโมงครับ', en: 'The team replies in this chat within 1 hour' };
 export const HELP_EMAIL = 'ops@kringapp.com';
 
-export const HELP_FAQS: HelpFaq[] = [
+const HELP_FAQS_ALL: HelpFaq[] = [
   // ── start ──
   { id: 'face_why', cat: 'start', qTh: 'ทำไมต้องยืนยันใบหน้า?', qEn: 'Why do I need the face check?', chipTh: 'ทำไมต้องยืนยันใบหน้า?', chipEn: 'Why the face check?',
     // 21 Nov (founder): the face check makes your and your friends' Rings count in full (no longer "only to claim a prize")
@@ -176,6 +176,8 @@ export const HELP_FAQS: HelpFaq[] = [
     th: [['โปรโมต', 3], ['บนเว็บ', 3], ['เว็บไซต์', 2], ['เว็บ', 2], ['โฆษณา', 2]],
     en: [['promot', 3], ['web', 2], ['website', 2], ['on the web', 3], ['advert', 2], ['marketing', 2]] },
 ];
+/** patch13 (founder 15 Dec): Rising 50 is over, so its help entry and chip are gone while RISING50_ON is off */
+export const HELP_FAQS: HelpFaq[] = HELP_FAQS_ALL.filter((f) => RISING50_ON || f.id !== 'rising50');
 
 /** The six quick-reply chips under the greeting (design B). */
 export const HELP_CHIPS = ['face_why', 'rings_what', 'claim_how', 'code_late', 'links', 'delete_data'];

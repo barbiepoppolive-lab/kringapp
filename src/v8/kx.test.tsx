@@ -410,7 +410,7 @@ describe('Rewards screen (simplified)', () => {
     expect([...document.querySelectorAll('#kxLadder [data-rank]')].map((e) => e.getAttribute('data-amount'))).toEqual(['1500', '900', '600', '500', '400', '250', '150', '100']);
     // rules v3 (29 Nov): Prizes = Weekly top 8 | Connectors top 4, Weekly 50 card, total of all three boards
     expect(document.querySelector('#cnPrizeTabs')).toBeTruthy();
-    expect(document.querySelector('#cnW50')).toBeTruthy();
+    expect(document.querySelector('#cnW50')).toBeNull();   // patch13 (founder 15 Dec): Rising 50 is over, no card
     expect(document.querySelector('#kxComingSoon')).toBeTruthy();
     expect(document.querySelector('[data-claim-prize="pz1"]')!.textContent).toBe('Claim');
     expect(document.querySelector('#kxStreak')!.textContent).toContain('3 days in a row');

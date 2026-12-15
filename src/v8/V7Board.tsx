@@ -5,6 +5,7 @@
  * prizes" + Share ("friends can heart without joining"). How to win = the Rings v3 table in 10 seconds. Fair play = every anti-farm
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
+import { RISING50_ON } from './risingName';
 import { ReachBoard, type ReachRow } from './V7ReachBoard';
 import { bfTx } from './boardFix';
 import { PrizeTicket, ticketBadge } from './V7PrizeTicket';
@@ -203,7 +204,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           <div className="bv7-sb"><h4>{t('hwH2')}</h4><p>{t('hwTop10')}</p><p>{t('hwTop3', rules.race.top_thb.map(baht).join(' / '))}</p></div>
           <div className="bv7-sb"><h4>{t('hwH3')}</h4>
             <ol className="bv7-pz">{rules.weekly_prizes.filter((v) => v > 0).map((v, i) => <li key={i}><span>#{i + 1}</span><b>{baht(v)}</b></li>)}</ol></div>
-          <div className="bv7-sb"><h4>{t('hwH4', rules.rising.rings)}</h4><p>{t('hwH4V', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div>
+          {RISING50_ON ? <div className="bv7-sb"><h4>{t('hwH4', rules.rising.rings)}</h4><p>{t('hwH4V', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div> : null /* patch13: Rising 50 is over */}
           <div className="bv7-sb"><h4>{t('hwH5')}</h4><p>{t('hwH5V')}</p></div>
         </div>
         <h4 className="er7-fph">{t('fair')}</h4>
@@ -285,7 +286,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           <div className="bv7-sb"><h4>{t('hwH2')}</h4><p>{t('hwTop10')}</p><p>{t('hwTop3', rules.race.top_thb.map(baht).join(' / '))}</p></div>
           <div className="bv7-sb"><h4>{t('hwH3')}</h4>
             <ol className="bv7-pz">{rules.weekly_prizes.map((v, i) => <li key={i}><span>#{i + 1}</span><b>{baht(v)}</b></li>)}</ol></div>
-          <div className="bv7-sb"><h4>{t('hwH4', rules.rising.rings)}</h4><p>{t('hwH4V', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div>
+          {RISING50_ON ? <div className="bv7-sb"><h4>{t('hwH4', rules.rising.rings)}</h4><p>{t('hwH4V', baht(rules.rising.thb), rules.rising.slots, rules.rising.rings)}</p></div> : null /* patch13: Rising 50 is over */}
           <div className="bv7-sb"><h4>{t('hwH5')}</h4><p>{t('hwH5V')}</p></div>
           <div className="bv7-sb" id="bv7FairBlock"><h4>{fairPlayText(lang).title}</h4><p>{fairPlayText(lang).short}</p>
             <button type="button" className="bv7-fpread" id="bv7FairRead" onClick={openFairPlay}>{fairPlayText(lang).read}</button></div>
