@@ -33,23 +33,52 @@ describe('This or That sides', () => {
     expect(p.kaew).toEqual(s.kaew);
     expect(p.mango.th).toMatch(/ครับ/);
   });
-  it('two reasons per side, most agreed first', () => {
-    const all = [R('1', 'a', 1), R('2', 'a', 5), R('3', 'a', 3), R('4', 'b', 0), R('5', 'b', 0, { th: '', en: '' })];
-    expect(sideReasons(all, 'a').map((r) => r.id)).toEqual(['2', '3']);
+  it('up to five reasons per side, most agreed first', () => {
+    const all = [R('1', 'a', 1), R('2', 'a', 5), R('3', 'a', 3), R('6', 'a', 0), R('7', 'a', 0), R('8', 'a', 0), R('4', 'b', 0), R('5', 'b', 0, { th: '', en: '' })];
+    expect(sideReasons(all, 'a').map((r) => r.id)).toEqual(['2', '3', '1', '6', '7']);
     expect(sideReasons(all, 'b').map((r) => r.id)).toEqual(['4']);
     expect(sideReasons(null, 'a')).toEqual([]);
   });
+  it('founder rule: after voting I see ONLY my own side (reasons + that side\'s one parrot), never the other side', () => {
+    const reasons = [R('1', 'a', 2), R('9', 'a', 0), R('2', 'b', 1, { mine: true }), R('3', 'b', 4)];
+    for (const mine of ['a', 'b'] as const) {
+      const { container, unmount } = render(<TotSides th day="2026-12-13" lab={lab} imgs={{ a: 'a.jpg', b: 'b.jpg' }} reasons={reasons} mine={mine} you="คุณ" />);
+      const other = mine === 'a' ? 'b' : 'a';
+      expect(container.querySelectorAll(`[data-side="${other}"]`).length).toBe(0);
+      const ids = [...container.querySelectorAll('[data-reason]')].map((e) => e.getAttribute('data-reason'));
+      expect(ids.every((id) => reasons.find((r) => r.id === id)!.pick === mine)).toBe(true);
+      expect(container.textContent).not.toContain(lab(other));
+      // exactly one parrot, the one backing my side
+      const birds = container.querySelectorAll('[data-parrot]');
+      expect(birds.length).toBe(1);
+      const par = parrotLines('2026-12-13', lab);
+      const w = birds[0].getAttribute('data-parrot') as 'kaew' | 'mango';
+      expect(par[w].pick).toBe(mine);
+      unmount();
+    }
+  });
+  it('founder rule: other members\' photos are blurred; my own is not', () => {
+    const { container } = render(<TotSides th={false} day="2026-12-13" lab={(k) => (k === 'a' ? 'Market' : 'Mall')} imgs={{ a: 'a.jpg', b: 'b.jpg' }}
+      reasons={[R('2', 'b', 1, { mine: true }), R('3', 'b', 4)]} mine="b" you="You" />);
+    const other = container.querySelector('[data-reason="3"] .tos-av')!;
+    const mineAv = container.querySelector('[data-reason="2"] .tos-av')!;
+    expect(other.classList.contains('blur')).toBe(true);
+    expect(other.getAttribute('data-blur')).toBe('1');
+    expect(mineAv.classList.contains('blur')).toBe(false);
+  });
+  it('nothing before the vote or for a third choice', () => {
+    const r = render(<TotSides th={false} day="2026-12-13" lab={(k) => (k === 'a' ? 'Market' : 'Mall')} imgs={{ a: 'a.jpg', b: 'b.jpg' }} reasons={[R('1', 'a', 0)]} mine={null} you="You" />);
+    expect(r.container.querySelector('#totSides')).toBeNull();
+  });
   it('renders one language at a time', () => {
-    const { container, unmount } = render(<TotSides th day="2026-12-13" lab={lab} imgs={{ a: 'a.jpg', b: 'b.jpg' }} reasons={[R('1', 'a', 2), R('2', 'b', 1, { mine: true })]} mine="b" you="คุณ" />);
-    expect(container.querySelectorAll('[data-parrot]').length).toBe(2);
+    const { container, unmount } = render(<TotSides th day="2026-12-13" lab={lab} imgs={{ a: 'a.jpg', b: 'b.jpg' }} reasons={[R('1', 'b', 2), R('2', 'b', 1, { mine: true })]} mine="b" you="คุณ" />);
     expect(container.textContent).toContain('เหตุผล 1');
     expect(container.textContent).not.toContain('Reason 1');
     expect(container.textContent).toContain('คุณ');
     unmount();
-    const en = render(<TotSides th={false} day="2026-12-13" lab={(k) => (k === 'a' ? 'Market' : 'Mall')} imgs={{ a: 'a.jpg', b: 'b.jpg' }} reasons={[]} mine={null} you="You" />);
-    expect(en.container.textContent).not.toMatch(/[฀-๿]/);
-    expect(en.container.textContent).toContain('Kaew');
-    expect(en.container.textContent).toContain('Mango');
+    const en = render(<TotSides th={false} day="2026-12-13" lab={(k) => (k === 'a' ? 'Market' : 'Mall')} imgs={{ a: 'a.jpg', b: 'b.jpg' }} reasons={[R('1', 'a', 0)]} mine="a" you="You" />);
+    expect(en.container.textContent).not.toMatch(/[\u0E00-\u0E7F]/);
+    expect(en.container.textContent).toMatch(/Kaew|Mango/);
   });
 });
 
@@ -79,12 +108,12 @@ describe('best post line', () => {
 
 describe('Me wallet', () => {
   it('balance + cash-out line, tap opens Rewards, hidden without data', () => {
-    expect(walletLine('en', 300)).toBe('Cash out from ฿300, paid every Sunday');
-    expect(walletLine('th', 300)).toBe('ถอนได้ตั้งแต่ ฿300 จ่ายทุกวันอาทิตย์');
+    expect(walletLine('en', 300)).toBe('Pays out at ฿300+, every Sunday');
+    expect(walletLine('th', 300)).toBe('จ่ายออกเมื่อยอดถึง ฿300 ขึ้นไป ทุกวันอาทิตย์');
     const open = vi.fn();
     const r = render(<MeWallet lang="en" onOpen={open} saved={{ balance_thb: 180, cashout_min_thb: 300, can_cash_out: false, history: [] }} />);
     expect(r.container.textContent).toContain('฿180');
-    expect(r.container.textContent).toContain('Cash out from ฿300, paid every Sunday');
+    expect(r.container.textContent).toContain('Pays out at ฿300+, every Sunday');
     (r.container.querySelector('#meWallet') as HTMLButtonElement).click();
     expect(open).toHaveBeenCalled();
     r.unmount();

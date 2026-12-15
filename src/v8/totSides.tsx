@@ -1,9 +1,10 @@
 /**
- * This or That (founder 13 Dec): after the vote, each side of the card shows why people picked it — up to two members' reasons
- * (photo, first name, their words; most agreed first) — plus one parrot line per card side: Kaew (eager, Thai ends ค่ะ/คะ) backs one
- * side and Mango (sarcastic, ends ครับ) backs the other. The server may send its own parrot lines for the day (`parrots` on
- * kr8_task_reasons_today); until it does, the lines below are used, picked by the day so every member sees the same pair.
- * One language at a time. Same data as the reason chips under it (no new call).
+ * This or That wall (founder 13 Dec rule, enforced 15 Dec): tapping a choice asks the reason for THAT side (the Why? chips under it);
+ * after the vote the member sees a wall of reasons for THEIR OWN side only (never the other side's remarks), members' photos blurred
+ * (only my own photo stays clear), plus that side's one parrot line: Kaew (eager, Thai ends ค่ะ/คะ) backs one side and Mango (sarcastic,
+ * ends ครับ) backs the other, so each side gets exactly one funny line. The server may send its own parrot lines for the day (`parrots`
+ * on kr8_task_reasons_today); until it does, the lines below are used, picked by the day so every member sees the same pair.
+ * Nothing before the vote, nothing for a 'c'/no pick. One language at a time. Same data as the reason chips under it (no new call).
  */
 import type { VoteReason } from './v5Tasks';
 import './totSides.css';
@@ -39,7 +40,7 @@ export function parrotLines(day: string, lab: (k: K) => string, server?: ParrotL
 }
 
 /** up to `n` member reasons for one side, most agreed first (ties: newest server order kept) */
-export function sideReasons(all: VoteReason[] | null | undefined, k: K, n = 2): VoteReason[] {
+export function sideReasons(all: VoteReason[] | null | undefined, k: K, n = 5): VoteReason[] {
   return (all || []).filter((r) => r.pick === k && !!(r.th || r.en)).map((r, i) => ({ r, i }))
     .sort((x, y) => (y.r.ups || 0) - (x.r.ups || 0) || x.i - y.i).slice(0, n).map((x) => x.r);
 }
@@ -51,40 +52,38 @@ export function TotSides(p: { th: boolean; day: string; lab: (k: K) => string; i
   mine: K | null; parrots?: ParrotLines | null; you: string;
   /** the same Agree (▲) as the reason rows: one tap, the server refuses a second or my own */
   onUp?: (id: string) => void; upBusy?: boolean; agree?: string }) {
+  // my own side only: no vote (or a 'c' pick) -> no wall at all
+  if (p.mine !== 'a' && p.mine !== 'b') return null;
+  const k: K = p.mine;
   const par = parrotLines(p.day, p.lab, p.parrots);
+  const rs = sideReasons(p.reasons, k);
+  const bird = (['kaew', 'mango'] as const).find((w) => par[w].pick === k)!;
   return (
-    <div className="tos" id="totSides" lang={p.th ? 'th' : 'en'}>
-      {(['a', 'b'] as K[]).map((k) => {
-        const rs = sideReasons(p.reasons, k);
-        const birds = (['kaew', 'mango'] as const).filter((w) => par[w].pick === k);
-        return (
-          <div key={k} className={`tos-col${p.mine === k ? ' mine' : ''}`} data-side={k}>
-            <div className="tos-h"><span className="tos-th" style={{ backgroundImage: `url('${p.imgs[k]}')` }} aria-hidden="true" /><b>{p.lab(k)}</b></div>
-            {rs.map((r) => (
-              <div className="tos-r" key={r.id} data-reason={r.id}>
-                <span className={`tos-av${r.photo ? '' : ' ph'}`} style={r.photo ? { backgroundImage: `url('${r.photo}')` } : undefined} aria-hidden="true">
-                  {r.photo ? null : <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" /><path d="M4.5 21c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5z" /></svg>}
-                </span>
-                <span className="tos-tx">
-                  <span className="tos-nm"><small>{r.mine ? p.you : (r.name || '')}</small>
-                    {r.mine || !p.onUp ? (r.ups > 0 ? <em className="tos-ups">▲ {r.ups}</em> : null) : (
-                      <button type="button" className={`tos-up${r.upvoted ? ' on' : ''}`} aria-label={`${p.agree || 'Agree'} · ${r.ups}`} aria-pressed={r.upvoted}
-                        disabled={r.upvoted || p.upBusy} onClick={() => p.onUp?.(r.id)}>▲ {r.ups}</button>
-                    )}
-                  </span>
-                  <q>{p.th ? r.th : r.en}</q>
-                </span>
-              </div>
-            ))}
-            {birds.map((w) => (
-              <div className={`tos-r tos-bird ${w}`} key={w} data-parrot={w}>
-                <img className="tos-av" src={`${base}media/parrots/twins/${w}.webp`} alt="" draggable={false} />
-                <span className="tos-tx"><small>{p.th ? NAME[w].th : NAME[w].en}</small><q>{p.th ? par[w].th : par[w].en}</q></span>
-              </div>
-            ))}
+    <div className="tos" id="totSides" lang={p.th ? 'th' : 'en'} data-side={k}>
+      <div className="tos-col mine" data-side={k}>
+        <div className="tos-h"><span className="tos-th" style={{ backgroundImage: `url('${p.imgs[k]}')` }} aria-hidden="true" /><b>{p.lab(k)}</b></div>
+        {rs.map((r) => (
+          <div className="tos-r" key={r.id} data-reason={r.id}>
+            <span className={`tos-av${r.photo ? '' : ' ph'}${r.mine ? '' : ' blur'}`} data-blur={r.mine ? '0' : '1'}
+              style={r.photo ? { backgroundImage: `url('${r.photo}')` } : undefined} aria-hidden="true">
+              {r.photo ? null : <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" /><path d="M4.5 21c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5z" /></svg>}
+            </span>
+            <span className="tos-tx">
+              <span className="tos-nm"><small>{r.mine ? p.you : (r.name || '')}</small>
+                {r.mine || !p.onUp ? (r.ups > 0 ? <em className="tos-ups">▲ {r.ups}</em> : null) : (
+                  <button type="button" className={`tos-up${r.upvoted ? ' on' : ''}`} aria-label={`${p.agree || 'Agree'} · ${r.ups}`} aria-pressed={r.upvoted}
+                    disabled={r.upvoted || p.upBusy} onClick={() => p.onUp?.(r.id)}>▲ {r.ups}</button>
+                )}
+              </span>
+              <q>{p.th ? r.th : r.en}</q>
+            </span>
           </div>
-        );
-      })}
+        ))}
+        <div className={`tos-r tos-bird ${bird}`} data-parrot={bird}>
+          <img className="tos-av" src={`${base}media/parrots/twins/${bird}.webp`} alt="" draggable={false} />
+          <span className="tos-tx"><small>{p.th ? NAME[bird].th : NAME[bird].en}</small><q>{p.th ? par[bird].th : par[bird].en}</q></span>
+        </div>
+      </div>
     </div>
   );
 }
