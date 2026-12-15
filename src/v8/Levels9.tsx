@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { v8sfx } from './v8sfx';
 import { createPortal } from 'react-dom';
 import './levels9.css';
@@ -6,14 +6,18 @@ import { LEVEL_FROM, TIER_FIRST_LEVEL, levelProgress, levelUpDue, lvRememberMax,
 
 const S = {
   en: { lv: 'Lv', yourLevel: 'Your level', to: (n: number, lv: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'Ring' : 'Rings'} to Lv ${lv}`, max: 'Top level',
+    from: (n: string, lv1: boolean) => (lv1 ? `Lv 1 at ${n} Rings` : `from ${n} Rings`),
     close: 'Close', up: (lv: number, name: string) => ({ a: `Lv ${lv}`, b: name }), upSub: 'You just reached a new level', share: 'Share', later: 'Close',
     card: (lv: number, name: string) => `I’m Lv ${lv} · ${name} on Kring`, file: 'kring-level.png' },
   th: { lv: 'Lv', yourLevel: 'เลเวลของคุณ', to: (n: number, lv: number) => `อีก ${n.toLocaleString('en-US')} ริงถึง Lv ${lv}`, max: 'เลเวลสูงสุด',
+    from: (n: string, lv1: boolean) => (lv1 ? `Lv 1 ที่ ${n} ริง` : `ตั้งแต่ ${n} ริง`),
     close: 'ปิด', up: (lv: number, name: string) => ({ a: `Lv ${lv}`, b: name }), upSub: 'คุณขึ้นเลเวลใหม่แล้ว', share: 'แชร์', later: 'ปิด',
     card: (lv: number, name: string) => `ฉันเลเวล ${lv} · ${name} บนกริ๊ง`, file: 'kring-level.png' },
 };
 const base = () => (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/';
 const rangeOf = (t: Tier) => (t === 1 ? 'Lv 0–10' : `Lv ${TIER_FIRST_LEVEL[t - 1]}–${TIER_FIRST_LEVEL[t - 1] + 9}`);
+/** 15 Dec ladder: the Rings each tier starts at (Soft shows where Lv 1 starts: 200) */
+const ringsOf = (t: Tier) => (t === 1 ? LEVEL_FROM[1] : LEVEL_FROM[TIER_FIRST_LEVEL[t - 1]]).toLocaleString('en-US');
 
 const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); setTimeout(() => res(null), 4000); i.src = src; });
 
@@ -55,15 +59,9 @@ const Top = ({ children }: { children: ReactNode }) => (typeof document === 'und
 const Spark = ({ c }: { c: string }) => (<svg className={`lv9-sp ${c}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" /></svg>);
 
 /**
- * 15 Dec level-progress variants (founder: "a small blue line" of progress on Me). Preview only: no variant = today's pill, unchanged.
- *   A ring: the avatar ring is the progress (blue, pink tip)   B line: 3px line under the pill   C bar: the pill fills as a bar
- *   D steps: 5 short segments under the pill, one per fifth of the level (200 Rings today), the one being filled in pink
- * Every variant is absolutely placed, so the Me header keeps its height.
+ * 15 Dec (founder picked A): the avatar ring IS the level progress (blue, pink tip at the leading edge); the "Lv N" pill stays and
+ * opens the ladder. The ring is absolutely placed over .m7-ring, so the Me header keeps its height.
  */
-export type LvVariant = 'A' | 'B' | 'C' | 'D';
-let lvVariantTest: LvVariant | null = null;
-export const setLvVariantForTest = (v: LvVariant | null) => { lvVariantTest = v; };
-
 function LvRing({ pct }: { pct: number }) {
   const r = 40.5, c = 2 * Math.PI * r, f = Math.max(pct, 1.5) / 100;
   return (
@@ -76,8 +74,7 @@ function LvRing({ pct }: { pct: number }) {
 }
 
 /** The Me pill + the ladder sheet + the once-per-tier celebration. lifetime = null while Rings are still loading (nothing shows). */
-export function Levels9(props: { lang: string; lifetime: number | null | undefined; gender?: LvGender; demoTierUp?: boolean; variant?: LvVariant | null }) {
-  const v = props.variant ?? lvVariantTest;
+export function Levels9(props: { lang: string; lifetime: number | null | undefined; gender?: LvGender; demoTierUp?: boolean }) {
   const t = props.lang === 'th' ? S.th : S.en;
   const [floor] = useState(() => lvSeenMax());
   const known = props.lifetime !== null && props.lifetime !== undefined;
@@ -89,7 +86,7 @@ export function Levels9(props: { lang: string; lifetime: number | null | undefin
   useEffect(() => {
     if (!known || done.current) return;
     done.current = true;
-        const due = levelUpDue(p.lv);
+    const due = levelUpDue(p.lv);   // once per level per phone: remembered before the sheet shows, so it never repeats
     lvRememberMax(p.lv);
     if (due) { setSpark(true); window.setTimeout(() => setSpark(false), 3200); window.setTimeout(() => { setTierUp(p.lv); v8sfx('chime'); }, 700); }
   }, [known]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -97,14 +94,11 @@ export function Levels9(props: { lang: string; lifetime: number | null | undefin
   const name = (tr: Tier) => tierName(props.lang, tr, props.gender);
   return (
     <>
-      {v === 'A' ? <LvRing pct={p.pct} /> : null}
-      <div className={`lv9-pillw${v ? ' v' + v : ''}`}>
-        <button type="button" className="lv9-pill" id="meLevel" aria-label={`${t.lv} ${p.lv} · ${name(p.tier)}`} onClick={() => setOpen(true)}
-          style={v === 'C' ? ({ '--lvp': `${p.pct}%` } as React.CSSProperties) : undefined}>
-          {v === 'C' ? <i className="lv9-fill" aria-hidden="true" /> : null}<span className="lv9-n">{t.lv} {p.lv}</span>{spark ? <><Spark c="a" /><Spark c="b" /></> : null}
+      <LvRing pct={p.pct} />
+      <div className="lv9-pillw">
+        <button type="button" className="lv9-pill" id="meLevel" aria-label={`${t.lv} ${p.lv} · ${name(p.tier)}${p.next === null ? '' : ' · ' + t.to(p.toNext, p.lv + 1)}`} onClick={() => setOpen(true)}>
+          <span className="lv9-n">{t.lv} {p.lv}</span>{spark ? <><Spark c="a" /><Spark c="b" /></> : null}
         </button>
-        {v === 'B' ? <span className="lv9-line" aria-hidden="true"><i style={{ width: `max(4px, ${p.pct}%)` }} /></span> : null}
-        {v === 'D' ? <span className="lv9-ticks" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => { const x = Math.max(0, Math.min(1, p.pct / 20 - i)); return <i key={i}><b style={{ width: `${x * 100}%` }} className={x > 0 && x < 1 ? 'part' : ''} /></i>; })}</span> : null}
       </div>
       {open ? (<Top>
         <div className="lv9-bg" id="lvSheetBg" onClick={() => setOpen(false)}>
@@ -114,7 +108,7 @@ export function Levels9(props: { lang: string; lifetime: number | null | undefin
             <div className="lv9-bar" role="progressbar" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: p.pct + '%' }} /></div>
             <p className="lv9-to">{p.next === null ? t.max : t.to(p.toNext, p.lv + 1)}</p>
             <ul className="lv9-tiers">
-              {([1, 2, 3, 4, 5] as Tier[]).map((tr) => (<li key={tr} className={tr === p.tier ? 'on' : ''}><span>{name(tr)}</span><small>{rangeOf(tr)}</small></li>))}
+              {([1, 2, 3, 4, 5] as Tier[]).map((tr) => (<li key={tr} className={tr === p.tier ? 'on' : ''}><span>{name(tr)}</span><small>{rangeOf(tr)}<em>{t.from(ringsOf(tr), tr === 1)}</em></small></li>))}
             </ul>
           </div>
         </div></Top>

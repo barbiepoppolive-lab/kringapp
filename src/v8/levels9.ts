@@ -2,8 +2,12 @@
  * Lifetime levels (9 Dec, founder-approved): Lv 1 to 50 from the lifetime Rings a member has earned. A level never goes down.
  * The thresholds come from the real distribution (see LEVELS.md). Pure functions only, so they can be tested and reused by the server SQL.
  */
-/** LEVEL_FROM[n] = lifetime Rings needed for Lv n (10 Dec rule: level = floor(Rings / 1000), Lv 0 to 50). */
-export const LEVEL_FROM: readonly number[] = Array.from({ length: 51 }, (_, i) => i * 1000);
+/**
+ * LEVEL_FROM[n] = lifetime Rings needed for Lv n. 15 Dec (founder: "Make level as 200 for level 1"): Lv 0 = 0-199, Lv 1 = 200,
+ * Lv 2 = 1,000, Lv 3 = 2,000, then +1,000 per level, Lv 50 = 49,000. Server twin: kr8_level_from (m434).
+ */
+export const LV1_FROM = 200;
+export const LEVEL_FROM: readonly number[] = Array.from({ length: 51 }, (_, i) => (i === 0 ? 0 : i === 1 ? LV1_FROM : (i - 1) * 1000));
 export const MAX_LEVEL = 50;
 export type Tier = 1 | 2 | 3 | 4 | 5;
 /** Soft Lv 0-10, Fab 11-20, Aura 21-30, Main Character 31-40, The Icon 41-50 */
@@ -12,7 +16,8 @@ export type LvGender = 'male' | 'female' | 'kathoey' | null | undefined | string
 
 export const levelOf = (lifetime: number | null | undefined): number => {
   const r = Math.max(0, Math.floor(Number(lifetime) || 0));
-  return Math.min(MAX_LEVEL, Math.floor(r / 1000));
+  if (r < LV1_FROM) return 0;
+  return r < 1000 ? 1 : Math.min(MAX_LEVEL, Math.floor(r / 1000) + 1);
 };
 export const tierOf = (lv: number): Tier => (lv <= 10 ? 1 : (Math.min(5, Math.ceil(lv / 10)) as Tier));
 
