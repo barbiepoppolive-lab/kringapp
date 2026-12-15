@@ -25,10 +25,10 @@ html.rv7 .m7.m7t .m15-pan .m2-row:active { opacity: .7; }
 html.rv7 .m7.m7t .m15-pan .m7-ri { width: 20px; height: 20px; color: rgba(255, 255, 255, .78); }
 html.rv7 .m7.m7t .m15-pan .m7-wal { display: flex; align-items: center; gap: 10px; width: 100%; margin: 2px 0 4px; padding: 8px 0 8px 34px; box-sizing: border-box; border: 0; background: none;
   color: #fff; text-align: left; font: inherit; cursor: pointer; }
-html.rv7 .m7.m7t .m15-pan .m7-wal-ic { display: none; }
 html.rv7 .m7.m7t .m15-pan .m7-tasks { width: 100%; margin: 0; padding: 10px 2px 10px 34px; box-sizing: border-box; }
 html.rv7 .m7.m7t .m15-pan .m3-bar i.on { background: #6d74ff; }
-html.rv7 .m7.m7t .m15-pan .e9-row { width: 100%; margin: 6px 0; background: none !important; padding: 8px 2px 8px 34px; min-height: 48px; }
+html.rv7 .m7.m7t .m15-pan .e9-row { width: 100%; margin: 6px 0; background: none !important; padding: 8px 2px 8px 34px; min-height: 48px; border: 0 !important; box-shadow: none !important; color: #fff; font: inherit; -webkit-appearance: none; appearance: none; cursor: pointer; }
+html.rv7 .m7.m7t .m15-pan .e9-row .t b { color: #fff; }
 html.rv7 .m7.m7t .m15-idea { margin: 0 0 8px; padding: 0 2px 0 34px; font: 500 13px/1.4 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .66); }
 
 /* ── V2: one quiet row of icons ── */
@@ -49,8 +49,3 @@ html.rv7 .m7.m7t .m15-row .m15-pan .m2-row, html.rv7 .m7.m7t .m15-row .m15-pan .
 html.rv7 .m7.m7t .m15-row .m15-pan .e9-row, html.rv7 .m7.m7t .m15-row .m15-idea { padding-left: 4px; }
 html.rv7 .m7.m7t .m15-row .m15-pan .m2-row + .m2-row { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
 
-/* the Wallet panel: the payout line + bar (no repeated title) */
-html.rv7 .m7.m7t .m15-pan .m7-wal-t { display: none; }
-html.rv7 .m7.m7t .m15-pan .m7-wal-r { align-items: stretch; text-align: left; gap: 7px; }
-html.rv7 .m7.m7t .m15-pan .m7-wal-r small { font-size: 13px; color: rgba(255, 255, 255, .72); }
-html.rv7 .m7.m7t .m15-pan .m7-wal-bar { max-width: none; }
