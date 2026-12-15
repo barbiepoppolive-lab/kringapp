@@ -14,3 +14,8 @@
 .yr-site { margin: 6px 0 0; font-size: 12px; color: rgba(255, 255, 255, .45); }
 .yr-acts { display: flex; gap: 10px; padding: 0 4px; }
 .yr-acts .sc-btn { flex: 1; }
+/* patch15: the sheet renders on the app root (a full-size layer, so absolute sheets cover the screen like every other sheet) */
+.yr-layer { position: fixed; inset: 0; z-index: 9300; }
+.yr-row7.yr-wait, .yr-row7.yr-empty { cursor: default; }
+.yr-sk { display: block; height: 12px; width: 140px; border-radius: 6px; background: rgba(255, 255, 255, .12); }
+.yr-sk.s { width: 190px; height: 10px; margin-top: 6px; background: rgba(255, 255, 255, .08); }

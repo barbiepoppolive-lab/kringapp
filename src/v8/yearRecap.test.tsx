@@ -48,3 +48,34 @@ describe('My Kring 2026 (15 Dec)', () => {
     expect(share).toHaveBeenCalledWith('My 2026 on Kring. Come make friends in Bangkok with me');
   });
 });
+
+describe('patch15: the year card inside Me’s icon-row panel (live fault 15 Dec)', () => {
+  const panel = () => {
+    const root = document.createElement('div'); root.className = 'v8-app-root'; document.body.appendChild(root);
+    const pan = document.createElement('div'); pan.className = 'm15-pan-in'; pan.style.overflow = 'hidden'; pan.style.height = '77px'; root.appendChild(pan);
+    return { root, pan };
+  };
+  it('opens the full card (stats, Save image, Share) outside the clipped panel, on the app root', async () => {
+    const { root, pan } = panel();
+    const r = render(<YearRecapLine row lang="en" name="Mint" now={dec20} onShare={() => undefined} load={async () => y} />, { container: pan });
+    await waitFor(() => expect(pan.querySelector('#meYear')).toBeTruthy());
+    fireEvent.click(pan.querySelector('#meYear')!);
+    const sheet = document.getElementById('sh-year')!;
+    expect(sheet).toBeTruthy();
+    expect(pan.contains(sheet)).toBe(false);          // old build: the sheet sat inside the 77 px overflow:hidden panel
+    expect(root.contains(sheet)).toBe(true);
+    expect(sheet.textContent).toContain('312');
+    expect(document.getElementById('yearSave')).toBeTruthy();
+    expect(document.getElementById('yearShare')).toBeTruthy();
+    r.unmount(); root.remove();
+  });
+  it('row mode is never blank: a loading row, then an empty-state line when there are no numbers yet', async () => {
+    let done: (v: null) => void = () => undefined;
+    const r = render(<YearRecapLine row lang="en" name="" now={dec20} onShare={() => undefined} load={() => new Promise((ok) => { done = ok; })} />);
+    expect(r.container.querySelector('#meYearWait')).toBeTruthy();
+    done(null);
+    await waitFor(() => expect(r.container.querySelector('#meYearEmpty')).toBeTruthy());
+    expect(r.container.textContent).toContain('Post your first Reel to start your year card');
+    expect(r.container.querySelector('#meYear')).toBeNull();
+  });
+});

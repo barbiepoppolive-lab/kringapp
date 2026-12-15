@@ -34,7 +34,7 @@ html.rv7 .m7.m7t .m15-idea { margin: 0 0 8px; padding: 0 2px 0 34px; font: 500 1
 /* ── V2: one quiet row of icons ── */
 html.rv7 .m7.m7t .m15-row { position: relative; z-index: 1; margin: 12px 12px 0; }
 html.rv7 .m7.m7t .m15-icons { display: flex; justify-content: space-between; }
-html.rv7 .m7.m7t .m15-icons button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; flex: 1; min-width: 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+html.rv7 .m7.m7t .m15-icons button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; flex: 1; min-width: 44px; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
   color: rgba(255, 255, 255, .78); font: 600 11.5px/1.1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); -webkit-tap-highlight-color: transparent; }
 html.rv7 .m7.m7t .m15-icons button:focus-visible { outline: 2px solid #8b93ff; outline-offset: -2px; border-radius: 12px; }
 html.rv7 .m7.m7t .m15-icw { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 11, 24, .55); }

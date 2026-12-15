@@ -6,15 +6,16 @@
  * Hidden when the database has no kr8_my_year yet (m432 not applied), outside the window, or when all three numbers are 0.
  * One language at a time: Thai mode = Thai only, every other language = English only.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { RingMark } from './V5ShareCard';
 import './yearRecap.css';
 
 export interface MyYear { year: number; reels: number; rings: number; friends: number }
 
 const TX = {
-  th: { row: 'กริ๊ง! ปี {0} ของฉัน', title: 'กริ๊ง! ปี {0} ของฉัน', reels: 'รีลที่โพสต์', rings: 'ริงที่ได้', friends: 'เพื่อนที่ชวนมา', save: 'บันทึกรูป', share: 'แชร์', close: 'ปิด', shareText: 'ปี {0} ของฉันบนกริ๊ง! มาเจอเพื่อนใหม่ในกรุงเทพฯ ด้วยกัน', saved: 'บันทึกรูปแล้ว', fail: 'บันทึกรูปไม่ได้', rowS: 'บันทึกหรือแชร์ปีของคุณ' },
-  en: { row: 'My Kring {0}', title: 'My Kring {0}', reels: 'Reels posted', rings: 'Rings earned', friends: 'Friends invited', save: 'Save image', share: 'Share', close: 'Close', shareText: 'My {0} on Kring. Come make friends in Bangkok with me', saved: 'Image saved', fail: 'Couldn’t save the image', rowS: 'Save or share your year' },
+  th: { row: 'กริ๊ง! ปี {0} ของฉัน', title: 'กริ๊ง! ปี {0} ของฉัน', reels: 'รีลที่โพสต์', rings: 'ริงที่ได้', friends: 'เพื่อนที่ชวนมา', save: 'บันทึกรูป', share: 'แชร์', close: 'ปิด', shareText: 'ปี {0} ของฉันบนกริ๊ง! มาเจอเพื่อนใหม่ในกรุงเทพฯ ด้วยกัน', saved: 'บันทึกรูปแล้ว', fail: 'บันทึกรูปไม่ได้', rowS: 'บันทึกหรือแชร์ปีของคุณ', emptyS: 'ลงรีลแรกเพื่อเริ่มการ์ดปีของคุณ' },
+  en: { row: 'My Kring {0}', title: 'My Kring {0}', reels: 'Reels posted', rings: 'Rings earned', friends: 'Friends invited', save: 'Save image', share: 'Share', close: 'Close', shareText: 'My {0} on Kring. Come make friends in Bangkok with me', saved: 'Image saved', fail: 'Couldn’t save the image', rowS: 'Save or share your year', emptyS: 'Post your first Reel to start your year card' },
 };
 export const yearTx = (lang?: string) => (lang === 'th' ? TX.th : TX.en);
 const f = (s: string, a: string | number) => s.replace('{0}', String(a));
@@ -106,16 +107,20 @@ export function YearRecapLine(props: { lang?: string; name: string; onShare: (te
   row?: boolean }) {
   const year = recapYear(props.now);
   const [y, setY] = useState<MyYear | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
   const tx = yearTx(props.lang);
   useEffect(() => {
     if (!year) return undefined;
     let dead = false;
-    void (props.load || fetchMyYear)(year).then((r) => { if (!dead) setY(r); });
+    void (props.load || fetchMyYear)(year).then((r) => { if (!dead) { setY(r); setLoaded(true); } }, () => { if (!dead) setLoaded(true); });
     return () => { dead = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year]);
-  if (!year || !hasYearNumbers(y)) return null;
+  if (!year) return null;
+  // patch15 (15 Dec): inside Me's icon row the Year panel is never blank: a quiet loading row, then the card row or an empty-state line
+  if (!loaded) return props.row ? <div className="e9-row yr-row7 yr-wait" id="meYearWait" aria-busy="true"><RingMark size={22} /><span className="t"><i className="yr-sk" /><i className="yr-sk s" /></span></div> : null;
+  if (!hasYearNumbers(y)) return props.row ? <div className="e9-row yr-row7 yr-empty" id="meYearEmpty"><RingMark size={22} /><span className="t"><b>{f(tx.row, year)}</b><span>{tx.emptyS}</span></span></div> : null;
   return (
     <>
       {props.row ? (
@@ -128,8 +133,7 @@ export function YearRecapLine(props: { lang?: string; name: string; onShare: (te
           <RingMark size={12} />{f(tx.row, y.year)}<span aria-hidden="true"> ›</span>
         </button>
       )}
-      {open ? (
-        <>
+      {open ? (<OnAppRoot>
           <div className="sheet-backdrop yr-backdrop" onClick={() => setOpen(false)} />
           <div className="v8-sheet yr-sheet" id="sh-year" role="dialog" aria-label={f(tx.title, y.year)}>
             <div className="grab" />
@@ -141,8 +145,17 @@ export function YearRecapLine(props: { lang?: string; name: string; onShare: (te
               <button type="button" className="sc-btn" id="yearShare" onClick={() => props.onShare(f(tx.shareText, y.year))}>{tx.share}</button>
             </div>
           </div>
-        </>
-      ) : null}
+        </OnAppRoot>) : null}
     </>
   );
+}
+
+/**
+ * patch15 (15 Dec, live fault): the sheet is position:absolute. Inside Me's icon-row panel (position:relative, overflow:hidden, ~77 px)
+ * it was laid out in that small box and clipped to a strip with an ✕. It now renders on the app root, where every other sheet lives.
+ */
+function OnAppRoot({ children }: { children: ReactNode }) {
+  if (typeof document === 'undefined') return <>{children}</>;
+  const root = document.querySelector('.v8-app-root') || document.body;
+  return createPortal(<div className="yr-layer">{children}</div>, root);
 }
