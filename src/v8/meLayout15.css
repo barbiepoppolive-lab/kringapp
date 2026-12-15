@@ -1,4 +1,4 @@
-/* 15 Dec Me "less clutter" preview (v1 drawers, v2 icon row). Black, blue, pink only. No boxes, no borders, no glow. */
+/* 15 Dec Me "less clutter" (founder picked V2: one quiet row of icons). Black, blue, pink only. No boxes, no borders, no glow. */
 
 /* shared: the numbers + Post a Reel on one line (Post a Reel always visible) */
 html.rv7 .m7.m7t .m15-post { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 14px 16px 0; }
@@ -12,7 +12,7 @@ html.rv7 .m7.m7t .m15-post .m7-postbig:active { transform: scale(.98); }
 .m15-pan { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 200ms ease, opacity 200ms ease; }
 .m15-pan.open { grid-template-rows: 1fr; opacity: 1; }
 .m15-pan-in { min-height: 0; overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { .m15-pan, .m15-chev, .m15-icons button::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .m15-pan { transition: none !important; } }
 
 .m15-ic { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -31,26 +31,6 @@ html.rv7 .m7.m7t .m15-pan .m3-bar i.on { background: #6d74ff; }
 html.rv7 .m7.m7t .m15-pan .e9-row { width: 100%; margin: 6px 0; background: none !important; padding: 8px 2px 8px 34px; min-height: 48px; }
 html.rv7 .m7.m7t .m15-idea { margin: 0 0 8px; padding: 0 2px 0 34px; font: 500 13px/1.4 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .66); }
 
-/* ── V1: three drawers ── */
-html.rv7 .m7.m7t .m15-drw { position: relative; z-index: 1; margin: 10px 16px 0; }
-html.rv7 .m7.m7t .m15-d + .m15-d { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
-html.rv7 .m7.m7t .m15-dh { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 2px;
-  color: #fff; font: 600 15px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); -webkit-tap-highlight-color: transparent; }
-html.rv7 .m7.m7t .m15-dh:focus-visible { outline: 2px solid #8b93ff; outline-offset: 2px; border-radius: 10px; }
-html.rv7 .m7.m7t .m15-dh .m15-ic { color: #a9afff; }
-html.rv7 .m7.m7t .m15-dh b { font-weight: 600; }
-html.rv7 .m7.m7t .m15-sum { flex: 1; min-width: 0; display: inline-flex; justify-content: flex-end; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  font: 500 13.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .62); }
-html.rv7 .m7.m7t .m15-sum strong { font-weight: 700; color: #fff; }
-html.rv7 .m7.m7t .m15-sum .m15-dots { display: inline-flex; gap: 3px; }
-html.rv7 .m7.m7t .m15-sum .m15-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
-html.rv7 .m7.m7t .m15-sum .m15-dots i.on { background: #6d74ff; }
-html.rv7 .m7.m7t .m15-sum .m15-dots i.nx { background: #ff4fb4; }
-html.rv7 .m7.m7t .m15-chev { width: 18px; height: 18px; flex: none; fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 200ms ease; }
-html.rv7 .m7.m7t .m15-d.open .m15-chev { transform: rotate(180deg); }
-html.rv7 .m7.m7t .m15-d .m15-pan-in { padding-bottom: 0; }
-html.rv7 .m7.m7t .m15-d.open .m15-pan-in { padding-bottom: 6px; }
-
 /* ── V2: one quiet row of icons ── */
 html.rv7 .m7.m7t .m15-row { position: relative; z-index: 1; margin: 12px 12px 0; }
 html.rv7 .m7.m7t .m15-icons { display: flex; justify-content: space-between; }
@@ -61,8 +41,6 @@ html.rv7 .m7.m7t .m15-icw { position: relative; width: 40px; height: 40px; borde
 html.rv7 .m7.m7t .m15-icons .m15-ic { width: 21px; height: 21px; }
 html.rv7 .m7.m7t .m15-icons button.on { color: #fff; }
 html.rv7 .m7.m7t .m15-icons button.on .m15-icw { background: #4f5dff; }
-html.rv7 .m7.m7t .m15-icons button::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 0; height: 2px; margin-left: 0; border-radius: 1px; background: #ff4fb4; transition: width 200ms ease, margin-left 200ms ease; }
-html.rv7 .m7.m7t .m15-icons button.on::after { width: 16px; margin-left: -8px; }
 html.rv7 .m7.m7t .m15-dot { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: #ff4fb4; }
 html.rv7 .m7.m7t .m15-icons button:active .m15-icw { transform: scale(.94); }
 html.rv7 .m7.m7t .m15-row .m15-pan-in { padding: 0 4px; }
@@ -71,9 +49,8 @@ html.rv7 .m7.m7t .m15-row .m15-pan .m2-row, html.rv7 .m7.m7t .m15-row .m15-pan .
 html.rv7 .m7.m7t .m15-row .m15-pan .e9-row, html.rv7 .m7.m7t .m15-row .m15-idea { padding-left: 4px; }
 html.rv7 .m7.m7t .m15-row .m15-pan .m2-row + .m2-row { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
 
-/* review pass: the drawer row already shows the balance, so the panel shows only the payout line + bar (no repeated ฿); one accent on the active icon */
+/* the Wallet panel: the payout line + bar (no repeated title) */
 html.rv7 .m7.m7t .m15-pan .m7-wal-t { display: none; }
 html.rv7 .m7.m7t .m15-pan .m7-wal-r { align-items: stretch; text-align: left; gap: 7px; }
 html.rv7 .m7.m7t .m15-pan .m7-wal-r small { font-size: 13px; color: rgba(255, 255, 255, .72); }
 html.rv7 .m7.m7t .m15-pan .m7-wal-bar { max-width: none; }
-html.rv7 .m7.m7t .m15-icons button::after { display: none; }

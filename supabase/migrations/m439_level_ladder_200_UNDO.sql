@@ -1,4 +1,4 @@
--- UNDO m434: back to level = floor(lifetime / 1000), Lv 0 to 50 (exact definition before m434).
+-- UNDO m439: back to level = floor(lifetime / 1000), Lv 0 to 50 (exact definition before m439).
 create or replace function public.kr8_level_from(p_lifetime integer)
  returns integer
  language sql

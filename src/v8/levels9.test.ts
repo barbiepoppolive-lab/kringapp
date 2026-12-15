@@ -7,7 +7,7 @@ describe('levels9 (15 Dec ladder: Lv 1 at 200 Rings)', () => {
     for (let i = 2; i <= 50; i++) expect(LEVEL_FROM[i]).toBe((i - 1) * 1000);
     expect(LEVEL_FROM[50]).toBe(49000);
   });
-  it('levelOf follows the ladder, capped at 50 (same values as server kr8_level_from in m434)', () => {
+  it('levelOf follows the ladder, capped at 50 (same values as server kr8_level_from in m439)', () => {
     expect([0, 12, 199, 200, 230, 999, 1000, 1999, 2000, 2640, 48999, 49000, 99999].map(levelOf)).toEqual([0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 49, 50, 50]);
     expect([-5, NaN, null, undefined].map((x) => levelOf(x as number))).toEqual([0, 0, 0, 0]);
   });

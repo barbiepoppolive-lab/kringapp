@@ -13,7 +13,7 @@ import { V7VisitorHearts } from './V7VisitorHearts';
 import React, { useEffect, useState } from 'react';
 import { useRv7 } from './revamp7';
 import { d2PosOf, dailySet, raceV2, savedBalance, type DailySet, type SavedBalance } from './soiApi';
-import { MeDrawers, MeIconRow, meLayTx, meLayoutPreview, type MeSection } from './MeLayout15';
+import { MeIconRow, meLayTx, type MeSection } from './MeLayout15';
 import { d2PrizeLine, useD2 } from './d2Switch';
 import type { RaceV2 } from './daily2';
 import { goalLine, rv7Tx } from './rv7Strings';
@@ -171,10 +171,9 @@ export function MeV2(p: MeV2Props) {
   useEffect(() => { if (rv7 && p.p.user_id) void memberPhotos(p.p.user_id).then((x) => setPhotos7(x || []), () => setPhotos7([])); }, [rv7, p.p.user_id]);
   const posters7 = usePosters(rv7 ? (p.gridReels || []).map((r) => r.poster_path) : []);
   const [scrolled, setScrolled] = useState(false);
-  // 15 Dec "less clutter" preview (harness only; null for every member = today's layout)
-  const lay = rv7 ? meLayoutPreview() : null;
+  // 15 Dec "less clutter" (founder picked V2): the icon row is Me for every rv7 member
   const [bal, setBal] = useState<SavedBalance | null | undefined>(undefined);
-  useEffect(() => { if (!lay) return; let off = false; void savedBalance().then((r) => { if (!off) setBal(r || null); }).catch(() => { if (!off) setBal(null); }); return () => { off = true; }; }, [lay]);
+  useEffect(() => { if (!rv7) return; let off = false; void savedBalance().then((r) => { if (!off) setBal(r || null); }).catch(() => { if (!off) setBal(null); }); return () => { off = true; }; }, [rv7]);
   // 10 Dec Me tidy: one server read of lifetime Rings feeds both the avatar Lv pill and the Level stat (tap opens the same ladder)
   const lifetime = useSrvLifetime(!!rv7, p.lifetime ?? (p.kx ? p.kx.lifetime ?? 0 : null));
   useEffect(() => {
@@ -218,8 +217,8 @@ export function MeV2(p: MeV2Props) {
         <button type="button" role="listitem" onClick={p.onFriends}><b>{friends}</b>{t.friends}</button>
       </div>
     );
-    // 15 Dec "less clutter" preview: identity + rank + prize line stay; the numbers sit beside an always-visible Post a Reel; the rest folds away
-    const layBody = lay ? (() => {
+    // 15 Dec "less clutter" (V2): identity + rank + prize line stay; the numbers sit beside an always-visible Post a Reel; the rest folds away
+    const layBody = (() => {
       const lx = meLayTx(p.lang);
       const IC = {
         wallet: <><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14.5h2" /></>,
@@ -256,15 +255,10 @@ export function MeV2(p: MeV2Props) {
           <button type="button" className="m7-postbig" id="mePostBig" onClick={p.onPost}><b aria-hidden="true">+</b>{t.post}</button>
         </div>
       );
-      if (lay === 'v1') {
-        const more: MeSection = { key: 'more', label: t.more, icon: IC.more, dot: !!p.unread, summary: lx.moreS,
-          body: <>{p.recapSlot}{rows}{row7('meSaved', t.saved, p.onSaved, IC.saved)}</> };
-        return <>{post}{p.lockSlot}<MeDrawers uid={p.p.user_id || 'me'} todayOpen={unfinished} sections={[wallet, ...(today ? [today] : []), more]} /></>;
-      }
       const secs: MeSection[] = [wallet, ...(today ? [today] : []), { key: 'year', label: lx.year, icon: IC.year, body: p.recapSlot },
         { key: 'saved', label: t.saved, icon: IC.saved, onTap: p.onSaved }, { key: 'more', label: t.more, icon: IC.more, dot: !!p.unread, body: rows }];
       return <>{post}{p.lockSlot}<MeIconRow sections={secs} /></>;
-    })() : null;
+    })();
     return (
       <div className={`m7 m7t${scrolled ? ' sc' : ''}`} id="meV2" lang={p.lang}>
         <div className="m7-top">
@@ -294,41 +288,12 @@ export function MeV2(p: MeV2Props) {
               ) : null}
             </div>
             <button type="button" className="m7-orb" id="meOrb" aria-label={rv7Tx(p.lang)('rankingH')} onClick={p.onRanking}><Kr7Rings /></button>
-            {p.onPrizes && !lay ? (
-              <button type="button" className="m7-myp" id="mePrizes" data-dot={prizeDot ? '1' : '0'} onClick={p.onPrizes}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 13h16M12 9c-1.5-3-5-3.5-5-1.2C7 9 9.5 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 14.5 9 12 9z" /></svg>
-                {rv7Tx(p.lang)('myPrizes')}{prizeDot ? <i className="dot" /> : null}
-              </button>
-            ) : null}
+            {/* 15 Dec V2: My prizes and the Kring wallet live under the Wallet icon */}
           </div>
           {/* 15 Dec (Thai tester): the pink prize line looked like a link and did nothing: it opens the race (the daily race under rules v2) */}
           <button type="button" className="m7-prize m7-prize-go" id="mePrizeLine" onClick={p.onRanking}>{t.prize.split(' + ')[0]}<span aria-hidden="true"> ›</span></button>
-          {/* 13 Dec (founder): the Kring wallet inside the Rewards card */}
-          {lay ? null : <MeWallet lang={p.lang} onOpen={p.onPrizes || p.onRanking} />}
         </section>
-        {lay ? layBody : (<>
-        <div className="m7-acts">
-          <button type="button" id="meEdit" onClick={p.onEdit}><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg></i><span>{t.edit}</span></button>
-          <button type="button" id="meShareCard" onClick={p.onShare}><i>{Ic.share}</i><span>{t.share}</span></button>
-          <button type="button" id="meCode" onClick={p.onCode}><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2" /></svg></i><span>{t.code}</span></button>
-          {/* 9 Dec balanced: "Post a Reel" always visible (same action as the tile); 10 Dec tidy v2: a slim pill on the same row */}
-          <button type="button" className="m7-postbig" id="mePostBig" onClick={p.onPost}><b aria-hidden="true">+</b>{t.post}</button>
-        </div>
-        {p.lockSlot}
-        {p.recapSlot}
-        <div className="m7-sl" role="list">
-          <div role="listitem"><b>{reels === null ? sk : reels}</b>{t.reels}</div>
-          <i aria-hidden="true">·</i>
-          <button type="button" role="listitem" onClick={p.onFriends}><b>{friends}</b>{t.friends}</button>
-        </div>
-        {tasksOf ? (
-          <button type="button" className="m3-tasks m7-tasks" id="meTasks" onClick={p.onTasks}>
-            <span className="m3-tl"><b>{dsOf ? rv7Tx(p.lang)('hwDaily') : t.tasks}</b><small>{fmt(t.tasksN, tasksOf.done, tasksOf.of)}</small></span>
-            <span className="m3-bar" aria-hidden="true">{Array.from({ length: tasksOf.of }, (_, i) => <i key={i} className={i < tasksOf.done ? 'on' : ''} />)}</span>
-            <span className="m3-go">{t.tasksGo}{Ic.chev}</span>
-          </button>
-        ) : null}
-        </>)}
+        {layBody}
         <V7VisitorHearts lang={p.lang} uid={p.p.user_id || null} />
         {/* round 3 (founder): an Instagram-style grid of my own Reels and photos; empty → one "Post your first Reel" tile */}
         <div className="m7-grid" id="meGrid">
@@ -342,15 +307,6 @@ export function MeV2(p: MeV2Props) {
             </button>
           )}
         </div>
-        {lay ? null : <nav className="m7-more" aria-label={t.more}>
-          {reels === 0 ? row7('meSaved', t.saved, p.onSaved, <path d="M7 4h10v16l-5-4-5 4z" />) : null}
-          {row7('meTrav', t.trav, p.onTraveller, <><path d="M3 14l18-7-5 13-4-5-4 2z" /><path d="M12 15l4-5" /></>)}
-          {p.onQa ? row7('meQa', t.qa, p.onQa, <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6M12 17h.01" /></>) : null}
-          {row7('meActivity', t.act, p.onActivity, <path d="M12 21a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zM6 17V11a6 6 0 0 1 12 0v6l2 2H4z" />, !!p.unread)}
-          {p.onShareApp ? row7('meShareApp', t.shareApp, p.onShareApp, <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" /></>) : null}
-          {p.onRate ? row7('meRate', t.rate, p.onRate, <path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" />) : null}
-          {row7('meHelp', t.help, p.onHelp, <><circle cx="12" cy="12" r="9" /><path d="M12 16v.01M12 8v5" /></>)}
-        </nav>}
         {p.moreSlot ? <div className="m2-extra">{p.moreSlot}</div> : null}
       </div>
     );

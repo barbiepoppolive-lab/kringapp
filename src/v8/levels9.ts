@@ -4,7 +4,7 @@
  */
 /**
  * LEVEL_FROM[n] = lifetime Rings needed for Lv n. 15 Dec (founder: "Make level as 200 for level 1"): Lv 0 = 0-199, Lv 1 = 200,
- * Lv 2 = 1,000, Lv 3 = 2,000, then +1,000 per level, Lv 50 = 49,000. Server twin: kr8_level_from (m434).
+ * Lv 2 = 1,000, Lv 3 = 2,000, then +1,000 per level, Lv 50 = 49,000. Server twin: kr8_level_from (m439).
  */
 export const LV1_FROM = 200;
 export const LEVEL_FROM: readonly number[] = Array.from({ length: 51 }, (_, i) => (i === 0 ? 0 : i === 1 ? LV1_FROM : (i - 1) * 1000));

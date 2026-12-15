@@ -1,6 +1,6 @@
 /**
- * 15 Dec Me preview (dev only, never built into dist): the REAL Me v2 (rv7) with the new level ring, and ?lay=v1|v2 for the
- * "less clutter" proposal (none = today's Me). ?who=active|new|lv1. kr8_* answers come from Playwright routes (harness/me15-shots.cjs).
+ * 15 Dec Me (dev only, never built into dist): the REAL Me v2 (rv7) with the level ring and the icon row (founder picked V2).
+ * ?who=active|new|lv1. kr8_* answers come from Playwright routes (harness/me15-shots.cjs).
  */
 import '../src/index.css';
 import '../src/v8/fonts-v8.css';
@@ -22,15 +22,15 @@ import { createRoot } from 'react-dom/client';
 import { setD2ForTest } from '../src/v8/d2Switch';
 import { setRv7ForTest } from '../src/v8/revamp7';
 import { MeV2 } from '../src/v8/MeV2';
-import { setMeLayoutForTest, type MeLayout } from '../src/v8/MeLayout15';
+
 import { YearRecapLine } from '../src/v8/yearRecap';
 import { loadV5Lang, V5_L, KX_L } from '../src/v8/v5Strings';
 import type { V5Profile } from '../src/v8/v5Live';
 
 const q = new URLSearchParams(location.search);
 const lang = 'en';
-const lay = q.get('lay');
-setMeLayoutForTest(lay === 'v1' || lay === 'v2' ? (lay as MeLayout) : null);
+
+
 document.documentElement.classList.add('rv7');
 setD2ForTest(true);
 setRv7ForTest(true);
