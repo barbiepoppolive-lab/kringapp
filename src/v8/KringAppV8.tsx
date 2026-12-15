@@ -6822,7 +6822,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               unread={activityUnread}
               installSlot={<InstallChip L={L} id="installChipMe" />}
               lockSlot={unvRef.current ? <UnvMeLine lang={lang} onVerify={() => setFaceIntro('me')} /> : null}
-              recapSlot={e9.rowOn && e9.recap ? <RecapRow lang={lang} recap={e9.recap} onOpen={e9.openRecap} /> : null}
+              recapSlot={(<>
+                {e9.rowOn && e9.recap ? <RecapRow lang={lang} recap={e9.recap} onOpen={e9.openRecap} /> : null}
+                {/* patch13 (15 Dec): "My Kring 2026" lives in the Me layout members actually see (was only in the old MeView's onbSlot) */}
+                {!adminView ? <YearRecapLine row lang={lang} name={(v5Card.first_name || '').split(' ')[0]} toast={showToast} onShare={(t) => void shareNow(kxInviteLink(null), t)} /> : null}
+              </>)}
               moreSlot={(<>
                 {meProfile?.verified && r10On ? <OpenQMeLine lang={lang} uid={v5Uid} /> : null}
                 <FriendsTrips lang={lang} />

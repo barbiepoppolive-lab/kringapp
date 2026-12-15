@@ -13,8 +13,8 @@ import './yearRecap.css';
 export interface MyYear { year: number; reels: number; rings: number; friends: number }
 
 const TX = {
-  th: { row: 'กริ๊ง! ปี {0} ของฉัน', title: 'กริ๊ง! ปี {0} ของฉัน', reels: 'รีลที่โพสต์', rings: 'ริงที่ได้', friends: 'เพื่อนที่ชวนมา', save: 'บันทึกรูป', share: 'แชร์', close: 'ปิด', shareText: 'ปี {0} ของฉันบนกริ๊ง! มาเจอเพื่อนใหม่ในกรุงเทพฯ ด้วยกัน', saved: 'บันทึกรูปแล้ว', fail: 'บันทึกรูปไม่ได้' },
-  en: { row: 'My Kring {0}', title: 'My Kring {0}', reels: 'Reels posted', rings: 'Rings earned', friends: 'Friends invited', save: 'Save image', share: 'Share', close: 'Close', shareText: 'My {0} on Kring. Come make friends in Bangkok with me', saved: 'Image saved', fail: 'Couldn’t save the image' },
+  th: { row: 'กริ๊ง! ปี {0} ของฉัน', title: 'กริ๊ง! ปี {0} ของฉัน', reels: 'รีลที่โพสต์', rings: 'ริงที่ได้', friends: 'เพื่อนที่ชวนมา', save: 'บันทึกรูป', share: 'แชร์', close: 'ปิด', shareText: 'ปี {0} ของฉันบนกริ๊ง! มาเจอเพื่อนใหม่ในกรุงเทพฯ ด้วยกัน', saved: 'บันทึกรูปแล้ว', fail: 'บันทึกรูปไม่ได้', rowS: 'บันทึกหรือแชร์ปีของคุณ' },
+  en: { row: 'My Kring {0}', title: 'My Kring {0}', reels: 'Reels posted', rings: 'Rings earned', friends: 'Friends invited', save: 'Save image', share: 'Share', close: 'Close', shareText: 'My {0} on Kring. Come make friends in Bangkok with me', saved: 'Image saved', fail: 'Couldn’t save the image', rowS: 'Save or share your year' },
 };
 export const yearTx = (lang?: string) => (lang === 'th' ? TX.th : TX.en);
 const f = (s: string, a: string | number) => s.replace('{0}', String(a));
@@ -101,7 +101,9 @@ export async function saveYearImage(y: MyYear, name: string, lang?: string): Pro
 
 /** The slim Me row + the sheet with the card. `load` is swappable for tests. */
 export function YearRecapLine(props: { lang?: string; name: string; onShare: (text: string) => void; toast?: (s: string) => void;
-  now?: Date; load?: (year: number) => Promise<MyYear | null> }) {
+  now?: Date; load?: (year: number) => Promise<MyYear | null>;
+  /** patch13 (15 Dec): the Me layout members actually see (MeV2 / m7) draws it as a slim e9-style row beside the weekly recap row */
+  row?: boolean }) {
   const year = recapYear(props.now);
   const [y, setY] = useState<MyYear | null>(null);
   const [open, setOpen] = useState(false);
@@ -116,9 +118,16 @@ export function YearRecapLine(props: { lang?: string; name: string; onShare: (te
   if (!year || !hasYearNumbers(y)) return null;
   return (
     <>
-      <button type="button" className="me-st2 yr-row" id="meYear" onClick={() => setOpen(true)}>
-        <RingMark size={12} />{f(tx.row, y.year)}<span aria-hidden="true"> ›</span>
-      </button>
+      {props.row ? (
+        <button type="button" className="e9-row yr-row7" id="meYear" onClick={() => setOpen(true)} lang={props.lang === 'th' ? 'th' : 'en'}>
+          <RingMark size={22} /><span className="t"><b>{f(tx.row, y.year)}</b><span>{tx.rowS}</span></span>
+          <svg className="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+      ) : (
+        <button type="button" className="me-st2 yr-row" id="meYear" onClick={() => setOpen(true)}>
+          <RingMark size={12} />{f(tx.row, y.year)}<span aria-hidden="true"> ›</span>
+        </button>
+      )}
       {open ? (
         <>
           <div className="sheet-backdrop yr-backdrop" onClick={() => setOpen(false)} />
