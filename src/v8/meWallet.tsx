@@ -1,6 +1,6 @@
 /**
  * Me → the Rewards card (#meRankCard) shows the Kring wallet (founder 13 Dec): the saved prize balance from kr8_saved_balance (the same
- * read V7Saved and the Rewards chips use) and "Cash out from ฿300, paid every Sunday" (the minimum comes from the server, ฿300 under daily
+ * read V7Saved and the Rewards chips use) and "Pays out at ฿300+, every Sunday" (same words as the wallet page, Fix 2) (the minimum comes from the server, ฿300 under daily
  * rules v2 while it has not answered). Tap → the Rewards page (My prizes). Hidden while the read is missing or off (before m314).
  */
 import { useEffect, useState } from 'react';
@@ -9,8 +9,8 @@ import { cashMinDefault } from './d2Switch';
 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
 const TX = {
-  en: { title: 'Kring wallet', line: 'Cash out from {0}, paid every Sunday' },
-  th: { title: 'กระเป๋า Kring', line: 'ถอนได้ตั้งแต่ {0} จ่ายทุกวันอาทิตย์' },
+  en: { title: 'Kring wallet', line: 'Pays out at {0}+, every Sunday' },
+  th: { title: 'กระเป๋า Kring', line: 'จ่ายออกเมื่อยอดถึง {0} ขึ้นไป ทุกวันอาทิตย์' },
 };
 export const walletLine = (lang: string, min: number) => (lang === 'th' ? TX.th : TX.en).line.replace('{0}', baht(min));
 
