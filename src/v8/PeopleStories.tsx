@@ -15,7 +15,7 @@ export interface StoryMember { k: 'photo' | 'reel' | 'new'; author_id: string; n
   id?: string; poster_path?: string; video_path?: string; body?: string | null; likes?: number; liked?: boolean; saved?: boolean }
 export interface StoryFace { user_id: string; first_name: string; photo: string | null }
 export interface StoryGroup { slug: string; kind: string; emoji: string; tag_en: string; tag_th: string; title_en: string; title_th: string; venue_en: string | null; venue_th: string | null;
-  note_en: string | null; note_th: string | null; next_at: string; joined: boolean; faces: StoryFace[] }
+  note_en: string | null; note_th: string | null; next_at: string; joined: boolean; faces: StoryFace[]; peek?: StoryFace[] }
 interface StoryPost { id: string; photo: string; body: string | null; at: string }
 type LFn = (en: string) => string;
 
@@ -31,8 +31,10 @@ export const peopleStories = () => rpc<StoryMember[]>('kr8_people_stories', { p_
 export const peopleStoryGroups = () => rpc<StoryGroup[]>('kr8_people_story_groups', {}).then((r) => (Array.isArray(r) ? r.filter((x) => x && x.slug) : []));
 const storyPosts = (m: StoryMember) => rpc<StoryPost[]>('kr8_people_story_posts', { p_author: m.author_id, p_hours: 168, p_kind: m.k === 'new' ? 'new' : 'photo' }).then((r) => (Array.isArray(r) ? r.filter((x) => x && x.photo) : []));
 
-const SCENE: Record<string, string> = { concert: 'neon', trip_home: 'river', activity: 'courtyard' };
-const sceneOf = (g: StoryGroup) => `/app/media/forplaces/${SCENE[g.kind] || 'skyline'}.webp`;
+// each event's own Go-together page background (site root /assets/go/bg/), by slug; kind as the fallback
+const BG_SLUG: Record<string, string> = { 'lumpini-evening-run': 'run', 'muay-thai-dropin': 'muay', 'cafe-cowork-thonglor': 'cafe', 'floating-market-saturday': 'float' };
+const BG_KIND: Record<string, string> = { concert: 'concert', trip_home: 'home', activity: 'run' };
+const sceneOf = (g: StoryGroup) => `/assets/go/bg/go-${BG_SLUG[g.slug] || BG_KIND[g.kind] || 'home'}-m.webp`;
 const gKey = (g: StoryGroup) => `g:${g.slug}`;
 const mKey = (m: StoryMember) => m.author_id;
 const lastOf = (m: StoryMember) => m.last_id;
@@ -146,7 +148,7 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; n
       {s.t === 'g' ? (() => {
         const g = s.g; const isIn = g.joined || joined[g.slug];
         return (
-          <div className="pst-g" id="pplGroupCard" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.35) 0%, rgba(8,7,14,.88) 100%), url("${sceneOf(g)}")` }}>
+          <div className="pst-g" id="pplGroupCard" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.15) 0%, rgba(8,7,14,.85) 100%), url("${sceneOf(g)}")` }}>
             <div className="pst-gem" aria-hidden="true">{g.emoji || '👥'}</div>
             <h2>{p.th ? g.title_th : g.title_en}</h2>
             <p className="pst-gm">{countdown(p.th, g.next_at)} · {dayStr(g.next_at, p.th)}{(p.th ? g.venue_th : g.venue_en) ? ` · ${p.th ? g.venue_th : g.venue_en}` : ''}</p>
@@ -155,6 +157,14 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; n
               <div className="pst-gf" aria-label={p.th ? 'คนที่ไปด้วยกัน' : 'Going together'}>
                 {g.faces.map((f) => <span key={f.user_id} className="pst-gfa" title={f.first_name} style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}
               </div>
+            ) : !isIn && g.peek && g.peek.length ? (
+              <>
+                <div className="pst-gf blur" aria-hidden="true">
+                  {g.peek.map((f) => <span key={f.user_id} className="pst-gfa" style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}
+                </div>
+                <p className="pst-gn">{g.peek.map((f) => f.first_name).join(' · ')}</p>
+                <p className="pst-gn dim">{p.th ? 'เข้ากลุ่มเพื่อเห็นหน้า' : 'Join the group to see their faces'}</p>
+              </>
             ) : !isIn ? <p className="pst-gn">{p.th ? 'เข้ากลุ่มเพื่อดูว่าใครไปด้วย' : 'Join the group to see who is going'}</p> : null}
           </div>
         );

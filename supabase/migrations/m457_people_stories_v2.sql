@@ -77,7 +77,12 @@ begin
   return coalesce((select jsonb_agg(s.j order by s.nx) from (
     select t.nx, jsonb_build_object('slug', t.slug, 'kind', t.kind, 'emoji', t.emoji, 'tag_en', t.tag_en, 'tag_th', t.tag_th, 'title_en', t.title_en, 'title_th', t.title_th,
              'venue_en', t.venue_en, 'venue_th', t.venue_th, 'note_en', t.note_en, 'note_th', t.note_th, 'next_at', t.nx, 'date_only', t.date_only, 'joined', t.joined,
-             'faces', case when t.joined then public.kr8_go_group_people(t.slug, 8) else '[]'::jsonb end) j
+             'faces', case when t.joined then public.kr8_go_group_people(t.slug, 8) else '[]'::jsonb end,
+             -- not joined yet: first name + small photo only (the app blurs it); no counts, no women-only joiners, same member rules
+             'peek', case when t.joined then '[]'::jsonb else coalesce((select jsonb_agg(jsonb_build_object('user_id', q.user_id, 'first_name', left(btrim(q.first_name), 16), 'photo', q.ph))
+                from (select g.user_id, m.first_name, coalesce(m.photo_thumb, m.photo) ph from public.kr8_event_going g join public.kr8_members m on m.user_id = g.user_id
+                       where g.event_id = t.id and not coalesce(g.women_only_pref, false) and public.kr8_story_member_ok(uid, g.user_id)
+                       order by g.created_at desc limit 6) q), '[]'::jsonb) end) j
     from (select * from (
       select e.*, public.kr8_go_next(e) nx,
              exists (select 1 from public.kr8_event_going g where g.event_id = e.id and g.user_id = uid) joined,
