@@ -326,7 +326,7 @@ import { taskVote } from './v5Tasks';
 import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
 import { JoinPrompt, useJoinGo, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { VisitorLanding } from './VisitorLanding';
-import { PeopleStoriesRow, peopleStories, type StoryMember } from './PeopleStories';
+import { PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
 import { GoGroups, GoJoinRunner, GoRow, useGoTags } from './GoRow';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
@@ -3868,10 +3868,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   }, [live, signedIn, adminView]);
   // 16 Dec (founder): People stories (members' approved photo posts, 48 h); refreshed when People opens
   const [pplStories, setPplStories] = useState<StoryMember[]>([]);
+  const [pplStoryGroups, setPplStoryGroups] = useState<StoryGroup[]>([]);
+  const loadStoryGroups = () => { peopleStoryGroups().then(setPplStoryGroups).catch(() => undefined); };
   useEffect(() => {
     if (!live || !signedIn || adminView || tab !== 'people') return;
     let dead = false;
     peopleStories().then((x) => { if (!dead) setPplStories(x); }).catch(() => undefined);
+    peopleStoryGroups().then((x) => { if (!dead) setPplStoryGroups(x); }).catch(() => undefined);
     return () => { dead = true; };
   }, [live, signedIn, adminView, tab]);
   const openNewFaceReel = (i: number) => {
@@ -6459,7 +6462,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             )}
           </div>
           {/* 16 Dec (founder): stories row (members' photo posts, last 48 h) replaces "Best Reels this week" */}
-          {live && signedIn && !adminView ? <PeopleStoriesRow L={L} items={pplStories} onSayHi={(m) => openSayHi(m.name, m.photo || initialAvatar(m.name), L('Replying to their story'), m.author_id, false)} /> : null}
+          {live && signedIn && !adminView ? <PeopleStoriesRow L={L} lang={lang} items={pplStories} groups={pplStoryGroups}
+            onSayHi={(m) => openSayHi(m.name, m.photo || initialAvatar(m.name), L('Replying to their story'), m.author_id, false)}
+            onReel={(m) => { if (!m.id || !m.video_path || !m.poster_path) return; goOpenPlayer([{ id: m.id, video_path: m.video_path, poster_path: m.poster_path, body: m.body || null, status: 'approved', likes: m.likes || 0, liked: !!m.liked, saved: !!m.saved,
+              mine: !!m.mine, author: { id: m.author_id, name: m.name, photo: m.photo || null } }], 0, { title: L('Stories') }); }}
+            onGroupChanged={loadStoryGroups} needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
           {live && signedIn && v5Card && !adminView ? <GoGroups lang={lang} onPerson={(id) => void openProfile(id)} onFollow={alikeFollow} toast={showToast} /> : null}
 
           {/* 30 Nov (founder): members who are not face-checked see the full list too; Say hi / chat still ask for the face check */}

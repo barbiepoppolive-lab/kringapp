@@ -19,8 +19,23 @@
 .pst-stage img { width: 100%; height: 100%; object-fit: contain; }
 .pst-load { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: pstSpin .8s linear infinite; }
 @keyframes pstSpin { to { transform: rotate(360deg); } }
-.pst-tap { position: absolute; z-index: 2; top: 80px; bottom: 120px; width: 40%; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pst-tap { position: absolute; z-index: 2; top: 80px; bottom: 100px; width: 40%; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pst-tap.l { left: 0; } .pst-tap.r { right: 0; }
 .pst-cap { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); margin: 0; font-size: .875rem; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
 .pst-hi { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); height: 52px; border: 0; border-radius: 26px; background: linear-gradient(135deg, #FF5FA2, #7C8CFF); color: #fff; font: 800 1rem/1 var(--rv-f, system-ui); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .pst-load { animation: none; } }
+.v8-app-root .pst-b.grp .pst-ring { background: linear-gradient(135deg, #7C8CFF, #FF5FA2); }
+.v8-app-root .pst-b.grp.seen .pst-ring { background: rgba(255,255,255,.28); }
+.v8-app-root .pst-ring { position: relative; }
+.v8-app-root .pst-gi { position: absolute; right: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%; background: #0B0A14; font-size: 12px; line-height: 22px; text-align: center; box-shadow: 0 0 0 2px #7C8CFF; }
+.pst-top b small { display: block; font-size: .6875rem; font-weight: 600; opacity: .8; }
+.pst-av.gi { display: flex; align-items: center; justify-content: center; background: #14122B; font-size: 18px; }
+.pst-g { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0 20px calc(env(safe-area-inset-bottom, 0px) + 96px); background-size: cover; background-position: center; }
+.pst-gem { font-size: 44px; line-height: 1; }
+.pst-g h2 { margin: 0; font-size: 1.625rem; line-height: 1.15; font-weight: 800; }
+.pst-gm { margin: 0; font-size: .9375rem; font-weight: 700; color: #FFB3D4; }
+.pst-gn { margin: 0; font-size: .875rem; opacity: .9; }
+.pst-gf { display: flex; margin-top: 4px; }
+.pst-gfa { width: 40px; height: 40px; border-radius: 50%; margin-right: -8px; background: #14122B center / cover no-repeat; border: 2px solid #0B0A14; }
+.pst-hi.in { background: rgba(255,255,255,.18); }
+.pst-hi:disabled { cursor: default; }
