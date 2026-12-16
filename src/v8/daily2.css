@@ -1,0 +1,141 @@
+/* Daily rules v2 board + How to win (13 Dec, mockups lb3/w8.html + how5.html; polished after the founder's visual audit 13 Dec).
+   Colours: night black, blue #5B6CFF, pink #FF4FA3 only. One dark, slightly blurred scrim behind the whole list (no box per row). */
+.bv7.d2 { --d2-blue: #5B6CFF; --d2-pink: #FF4FA3; --d2-soft: rgba(255, 255, 255, .78); --d2-faint: rgba(255, 255, 255, .66);
+  background: linear-gradient(180deg, rgba(8, 8, 20, .45), rgba(8, 8, 20, .72) 32%, rgba(8, 8, 20, .9) 75%), #0c0d16 url('./art/rv7/board.webp') center / cover no-repeat;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: 'Anuphan', var(--rv-f, 'RvInter'), 'Noto Sans Thai', system-ui, sans-serif; }
+.d2 .d2-top { display: flex; align-items: center; justify-content: space-between; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; }
+.d2 .d2-bk { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(8, 8, 20, .45); color: #fff; display: grid; place-items: center; }
+.d2 .d2-bk svg { width: 22px; height: 22px; }
+.d2 .d2-how { border: 0; border-radius: 999px; padding: 9px 14px; background: rgba(8, 8, 20, .5); color: #fff; font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1; }
+.d2 .d2-hd { padding: 10px 16px 8px; display: flex; align-items: center; gap: 12px; }
+.d2 .d2-badge { width: 46px; height: 46px; flex: none; border-radius: 14px; background: rgba(91, 108, 255, .55); display: grid; place-items: center; font: 800 20px 'Bricolage Grotesque', sans-serif; }
+.d2 .d2-hm { min-width: 0; }
+.d2 .d2-hm h1 { margin: 0; font: 700 22px/1.15 'Bricolage Grotesque', 'Anuphan', sans-serif; display: flex; align-items: center; gap: 6px; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.d2 .d2-hm p { margin: 2px 0 0; font-size: 13px; color: var(--d2-soft); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.d2 .d2-hm p b { color: #FF7AB8; }
+.d2 .d2-clock { margin-left: auto; font: 700 13px/1 'Bricolage Grotesque', 'Anuphan', sans-serif; color: #fff; white-space: nowrap; background: rgba(8, 8, 20, .55); border-radius: 999px; padding: 8px 11px; }
+.d2-ri { width: 16px; height: 10px; margin-left: 3px; vertical-align: -1px; flex: none; }
+.d2-ri.d2-rih { width: 28px; height: 18px; margin: 0; }
+.d2-fi { width: 22px; height: 15px; margin-left: 7px; vertical-align: -2px; flex: none; }
+.d2 .d2-fi.full { filter: drop-shadow(0 0 4px rgba(255, 79, 163, .6)); }
+/* the scrim: one panel behind the list, dark + a little blur, so every line passes 4.5:1 on any part of the city photo */
+.d2 .d2-list { margin: 2px 8px 0; padding: 6px 8px 12px; border-radius: 22px; background: rgba(9, 9, 22, .76); backdrop-filter: blur(14px) saturate(.8); -webkit-backdrop-filter: blur(14px) saturate(.8); }
+.d2.has-toast .d2-list { margin-bottom: 96px; }
+.d2 .d2-cap { margin: 6px 4px 4px; font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .86); display: flex; align-items: center; flex-wrap: wrap; }
+.d2 .d2-cap .d2-fi { width: 20px; height: 13px; margin: 0 4px; }
+.d2 .d2-b { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 6px; border: 0; background: transparent; color: #fff; text-align: left; font: inherit; }
+.d2 .d2-n { font: 800 15px 'Bricolage Grotesque', sans-serif; color: rgba(255, 255, 255, .84); width: 28px; text-align: center; flex: none; }
+.d2 .d2-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+.d2 .d2-avl { box-sizing: border-box; display: grid; place-items: center; background: rgba(91, 108, 255, .45); font-weight: 700; }
+.d2 .d2-mid { flex: 1; min-width: 0; }
+.d2 .d2-row1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.d2 .d2-nm { font-weight: 700; font-size: 15px; display: flex; align-items: center; min-width: 0; }
+.d2 .d2-nmt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.d2 .d2-g { font: 600 13px 'Bricolage Grotesque', sans-serif; color: rgba(255, 255, 255, .8); white-space: nowrap; display: flex; align-items: center; }
+.d2 .d2-trk { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); margin-top: 7px; }
+.d2 .d2-trk i { display: block; height: 100%; border-radius: 3px; background: #6f7dff; }
+.d2 .d2-pz { font: 800 16px 'Bricolage Grotesque', sans-serif; color: #fff; text-align: right; min-width: 46px; flex: none; }
+/* spotlight #1–#3: a soft glow behind the row, a medal chip, a bigger photo */
+.d2 .d2-b.t { margin: 2px 0; padding: 9px 6px; background: radial-gradient(closest-side, rgba(91, 108, 255, .34), rgba(91, 108, 255, 0)) 0 50% / 64% 100% no-repeat; }
+.d2 .d2-b.t1 { background: radial-gradient(closest-side, rgba(255, 79, 163, .46), rgba(255, 79, 163, .14) 60%, rgba(255, 79, 163, 0)) 0 50% / 84% 100% no-repeat; }
+.d2 .d2-b.t3 { background: radial-gradient(closest-side, rgba(255, 79, 163, .26), rgba(255, 79, 163, 0)) 0 50% / 60% 100% no-repeat; }
+.d2 .d2-b.t .d2-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 15px; text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  background: radial-gradient(circle at 32% 26%, #ffd6ea 0, #FF4FA3 48%, #5B6CFF 100%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .22), 0 0 14px rgba(255, 79, 163, .55); }
+.d2 .d2-b.t2 .d2-n { background: radial-gradient(circle at 32% 26%, #e2e6ff 0, #7d8bff 48%, #5B6CFF 100%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .22), 0 0 12px rgba(91, 108, 255, .6); }
+.d2 .d2-b.t3 .d2-n { background: radial-gradient(circle at 32% 26%, #f3dcff 0, #b66be0 48%, #5B6CFF 100%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .2), 0 0 12px rgba(182, 107, 224, .5); }
+.d2 .d2-b.t .d2-av { box-sizing: border-box; width: 50px; height: 50px; padding: 2.5px; background: linear-gradient(135deg, #FF4FA3, #5B6CFF); box-shadow: 0 0 16px rgba(255, 79, 163, .45); }
+.d2 .d2-b.t1 .d2-av { background: linear-gradient(135deg, #FF8AC4, #FF4FA3); }
+.d2 .d2-b.t2 .d2-av { background: linear-gradient(135deg, #a6b0ff, #5B6CFF); box-shadow: 0 0 16px rgba(91, 108, 255, .5); }
+.d2 .d2-b.t .d2-nm { font-size: 16px; }
+.d2 .d2-b.t .d2-trk i { background: linear-gradient(90deg, #5B6CFF, #FF4FA3); }
+.d2 .d2-b.t .d2-pz { font-size: 17px; }
+.d2 .d2-b.t1 .d2-pz { color: #FF8AC4; }
+.d2 .d2-b.me { background: rgba(91, 108, 255, .26); border-radius: 14px; }
+/* a run of free seats = one compact line (no empty bars) */
+/* 14 Dec (founder): every empty seat is its own line, same row shape as a racer: number, an empty soft circle, one short line, the prize */
+.d2 .d2-b.d2-e { padding: 5px 6px; }
+.d2 .d2-ev { width: 34px; height: 34px; margin: 0 3px; background: rgba(255, 255, 255, .1); }
+.d2 .d2-e.top .d2-ev { background: rgba(255, 79, 163, .2); }
+.d2 .d2-el { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.d2 .d2-e .d2-pz { color: rgba(255, 255, 255, .86); }
+.d2 .d2-e.top .d2-pz { color: #FF8AC4; }
+.d2 .d2-eg { min-height: 30px; padding: 5px 12px; font-size: 13px; display: inline-flex; align-items: center; flex: none; }
+.d2 .d2-free { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 9px 10px 9px 12px; border-radius: 16px; background: rgba(255, 255, 255, .05); }
+.d2 .d2-free.top { background: rgba(255, 79, 163, .09); }
+.d2 .d2-fm { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; }
+.d2 .d2-fm b { font: 700 14px 'Bricolage Grotesque', 'Anuphan', sans-serif; color: #fff; }
+.d2 .d2-fz { font: 700 13px 'Bricolage Grotesque', 'Anuphan', sans-serif; color: #FF8AC4; }
+.d2 .d2-fz i { font-style: normal; margin-right: 6px; }
+.d2 .d2-fm small { flex-basis: 100%; font-size: 12.5px; color: rgba(255, 255, 255, .78); }
+.d2 .d2-free .d2-go { min-height: 34px; padding: 7px 13px; font-size: 13px; }
+.d2 .d2-cut5 { display: block; height: 1px; margin: 6px 2px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .3) 0 6px, transparent 6px 11px); }
+.d2 .d2-cut { margin: 8px 0 4px; padding: 8px 4px 0; font-size: 12px; color: #c3c9ff; font-weight: 600; background: repeating-linear-gradient(90deg, rgba(143, 155, 255, .75) 0 6px, transparent 6px 11px) top / 100% 1px no-repeat; }
+.d2 .d2-empty { color: var(--d2-soft); font-size: 14px; padding: 10px 4px; margin: 0; }
+/* Best post today: the leading post, opens the sheet */
+.d2 .d2-bt { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 12px; border: 0; border-radius: 16px; background: rgba(255, 79, 163, .16); color: #fff; text-align: left; font: inherit; }
+.d2 .d2-bti svg { width: 22px; height: 22px; fill: none; stroke: #FF8AC4; stroke-width: 1.8; stroke-linejoin: round; display: block; }
+.d2 .d2-bt .d2-av { width: 32px; height: 32px; }
+.d2 .d2-btm { flex: 1; min-width: 0; }
+.d2 .d2-btm b { display: flex; align-items: center; font-size: 14px; }
+.d2 .d2-btm small { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d2 .d2-chev { font-size: 22px; color: rgba(255, 255, 255, .7); }
+/* the rival bar: fixed at the bottom with a soft fade above it; the list keeps room for it (.has-toast) */
+.d2 .d2-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; padding: 34px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(8, 8, 20, 0), rgba(8, 8, 20, .88) 52%); pointer-events: none; }
+.d2 .d2-toast { pointer-events: auto; border-radius: 16px; background: rgba(28, 27, 48, .96); box-shadow: 0 6px 24px rgba(0, 0, 0, .45);
+  padding: 10px 12px 10px 14px; font-size: 13px; color: rgba(255, 255, 255, .8); display: flex; align-items: center; gap: 10px; }
+.d2 .d2-toast b { color: #fff; }
+.d2-go { margin-left: auto; border: 0; border-radius: 12px; padding: 8px 14px; font: 700 14px 'Anuphan', sans-serif; background: #FF4FA3; color: #fff; flex: none; min-height: 36px; }
+.d2-go.q { background: rgba(255, 255, 255, .12); }
+/* sheets */
+.d2-layer { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; justify-content: flex-end; font-family: 'Anuphan', 'Noto Sans Thai', system-ui, sans-serif; color: #fff; }
+.d2-shade { position: absolute; inset: 0; background: rgba(7, 6, 13, .72); }
+.d2-sheet { position: relative; max-height: 92vh; overflow-y: auto; background: #141220; border-radius: 28px 28px 0 0; padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.d2-grab { width: 44px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .25); margin: 0 auto 14px; }
+.d2-x { position: absolute; right: 14px; top: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #fff; font-size: 18px; }
+.d2-h1 { margin: 0; font: 700 28px/1.15 'Bricolage Grotesque', 'Anuphan', sans-serif; letter-spacing: -.4px; }
+.d2-sub { color: rgba(255, 255, 255, .74); font-size: 14px; margin: 2px 0 14px; }
+.d2-seats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }   /* 13 Dec: 14 seats = two rows of 7 */
+.d2-seat { flex: 1; text-align: center; border-radius: 14px; padding: 8px 0 7px; background: rgba(255, 79, 163, .1); min-width: 0; }
+.d2-seat small { display: block; font-size: 11px; color: rgba(255, 255, 255, .66); }
+.d2-seat b { font: 700 15px 'Bricolage Grotesque', sans-serif; color: #FF4FA3; }
+.d2-seat.f { box-shadow: inset 0 0 0 1px rgba(255, 79, 163, .35); }
+.d2-h2 { font: 600 17px 'Bricolage Grotesque', 'Anuphan', sans-serif; margin: 4px 0 8px; display: flex; align-items: center; }
+.d2-h2.mt { margin-top: 14px; }
+.d2-t { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 10px; align-items: center; padding: 11px 12px; border-radius: 18px; background: rgba(255, 255, 255, .05); margin-bottom: 8px; }
+.d2-ic { width: 40px; height: 40px; border-radius: 12px; background: rgba(91, 108, 255, .16); display: grid; place-items: center; }
+.d2-ic svg { width: 22px; height: 22px; fill: none; stroke: #aeb7ff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.d2-t b { display: block; font-size: 15px; }
+.d2-t small { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .74); line-height: 1.35; }
+.d2-t small .d2-fi { width: 20px; height: 14px; margin: 0 2px 0 0; }
+.d2-rw { font: 600 13px 'Bricolage Grotesque', sans-serif; color: #aeb7ff; white-space: nowrap; }
+.d2-t .d2-go { margin-left: 0; }
+.d2-t.fr { background: rgba(255, 79, 163, .08); box-shadow: inset 0 0 0 1px rgba(255, 79, 163, .3); }
+.d2-t.fr .d2-ic { background: rgba(255, 79, 163, .18); }
+.d2-t.fr .d2-ic svg { stroke: #ff9bd0; }
+.d2-pay { display: flex; gap: 10px; align-items: center; margin-top: 12px; color: rgba(255, 255, 255, .8); font-size: 13px; }
+.d2-pay svg { width: 22px; height: 22px; fill: none; stroke: #FF4FA3; stroke-width: 1.8; flex: none; }
+.d2-bp { display: flex; gap: 12px; width: 100%; text-align: left; align-items: flex-start; border: 0; padding: 12px; border-radius: 18px; background: rgba(255, 255, 255, .05); color: #fff; margin-bottom: 8px; font: inherit; }
+.d2-bp .d2-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+.d2-bp .d2-avl { display: grid; place-items: center; background: rgba(91, 108, 255, .35); font-weight: 700; }
+.d2-bp > span { flex: 1; min-width: 0; }
+.d2-bp > span.d2-rw { flex: none; }
+.d2-bp b { display: block; font-size: 15px; }
+.d2-bp small { display: block; font-size: 12px; color: rgba(255, 255, 255, .7); }
+.d2-sub.d2-bps { color: #fff; font-weight: 600; margin-bottom: 4px; }
+.d2-bp q { display: block; font-size: 14px; color: rgba(255, 255, 255, .85); margin-top: 4px; quotes: none; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+@media (max-width: 360px) { .d2-seat b { font-size: 13px; } .d2-t { grid-template-columns: 36px 1fr auto; } .d2-t .d2-rw { display: none; } }
+
+/* 14 Dec: past days, collapsed into one chip in the top bar */
+.d2 .d2-days { position: relative; margin-left: auto; margin-right: 8px; }
+.d2 .d2-dchip { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(8, 8, 20, .55); color: rgba(255, 255, 255, .82); font: 700 12px/1 'Bricolage Grotesque', 'Anuphan', sans-serif; }
+.d2 .d2-dchip.past { background: #2f6bff; color: #fff; }
+.d2 .d2-dcar { font-size: 9px; opacity: .8; }
+.d2 .d2-dmenu { position: absolute; right: 0; top: 36px; z-index: 30; display: flex; flex-direction: column; min-width: 150px; padding: 6px; gap: 2px;
+  border-radius: 14px; background: rgba(12, 12, 28, .96); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.d2 .d2-dy { position: relative; display: flex; align-items: center; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent;
+  color: rgba(255, 255, 255, .85); font: 700 13px/1 'Bricolage Grotesque', 'Anuphan', sans-serif; text-align: left; cursor: pointer; }
+.d2 .d2-dy.on { background: rgba(47, 107, 255, .25); color: #fff; }
+.d2 .d2-cal input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.d2 .d2-b.d2-e.past { cursor: default; opacity: .55; }

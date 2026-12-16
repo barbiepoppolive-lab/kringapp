@@ -1,0 +1,19 @@
+/* "Going together": one slim row under the Feed's top tabs (same spot and glass look as the duo pill; the sound chip moves below). */
+.gorow { position: absolute; z-index: 35; left: 12px; right: 64px; top: calc(env(safe-area-inset-top, 0px) + 58px); display: flex; align-items: center; gap: 8px; height: 30px; }
+.gorow-l { flex: none; display: flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 99px; background: linear-gradient(90deg, #FF4FA3, #8A4DFF); color: #fff; font: 800 .75rem/1 inherit; font-family: inherit; white-space: nowrap; }
+.gorow-s { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.gorow-s::-webkit-scrollbar { display: none; }
+.gorow-c { flex: none; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; max-width: 190px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); background: rgba(14,12,26,.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; text-decoration: none; font: 700 .75rem/1 inherit; font-family: inherit; white-space: nowrap; }
+.gorow-c b { overflow: hidden; text-overflow: ellipsis; font-weight: 700; } .gorow-c i { font-style: normal; color: rgba(255,247,236,.7); }
+#s-feed:has(.duo) .gorow { top: calc(env(safe-area-inset-top, 0px) + 96px); }
+.v8-app-root #s-feed:has(.gorow) .reel-sound, .v8-app-root #s-feed:has(.gorow) .reel-sound.has-hint { top: calc(env(safe-area-inset-top, 0px) + 100px) !important; }
+.v8-app-root #s-feed:has(.gorow):has(.duo) .reel-sound, .v8-app-root #s-feed:has(.gorow):has(.duo) .reel-sound.has-hint { top: calc(env(safe-area-inset-top, 0px) + 138px) !important; }
+
+/* People: group sections (same look as "Answered like you") */
+.v8-app-root .gog { margin: 6px 0 10px; }
+.v8-app-root .gog-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.v8-app-root .gog-h .al-h { margin: 0; min-width: 0; }
+.v8-app-root button.gog-wave { flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 14px; cursor: pointer; font: 700 0.75rem/28px var(--rv-f, system-ui); color: #FFB3D7; background: rgba(255,79,163,.16); }
+.v8-app-root button.gog-wave:disabled { background: rgba(255,255,255,.12); color: rgba(255,255,255,.7); cursor: default; }
+.v8-app-root .gog-e { margin: 0; font-size: 0.8125rem; color: rgba(255,255,255,.62); }
+.v8-app-root .rv-tags .go-tag { color: #9DD6FF; }

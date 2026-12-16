@@ -1,0 +1,38 @@
+/* Deals → Stay & do (T-209). Photo first, the member price is the one strong line, the saving stays quiet. No yellow. */
+.kstay { margin: 22px 0 8px; }
+.kstay-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 8px; }
+.kstay-head h3 { margin: 0; font: 800 1.25rem 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; color: #fff; }
+.kstay-sub { color: #FF8A3D; font-weight: 700; font-size: 0.8125rem; white-space: nowrap; }
+.kstay-chips { display: flex; gap: 8px; margin: 0 0 10px; }
+.kstay-chips button { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.05); color: rgba(255,255,255,.85); border-radius: 999px; padding: 7px 14px; font: 700 0.8125rem inherit; font-family: inherit; cursor: pointer; }
+.kstay-chips button.on { background: #fff; color: #15131F; border-color: #fff; }
+.kstay-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.kstay-card { border-radius: 22px; overflow: hidden; background: #171520; border: 1px solid rgba(255,255,255,.1); }
+.kstay-photo { position: relative; height: 170px; background: linear-gradient(135deg, #3B45E6, #FF4FA3) center/cover; }
+.kstay-kind, .kstay-area { position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; color: #fff; background: rgba(11,10,18,.62); backdrop-filter: blur(6px); }
+.kstay-kind { left: 10px; } .kstay-area { right: 10px; }
+.kstay-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+.kstay-name { color: #fff; font-size: 1rem; line-height: 1.25; }
+.kstay-blurb { color: rgba(255,255,255,.72); font-size: 0.8125rem; line-height: 1.35; }
+.kstay-price { margin-top: 4px; color: #fff; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.kstay-price b { font-size: 1.375rem; } .kstay-price small { color: rgba(255,255,255,.7); font-size: 0.7812rem; }
+.kstay-ml { font-size: 0.75rem; font-weight: 700; color: #FF8A3D; }
+.kstay-save { color: rgba(61,220,151,.85); font-size: 0.75rem; }
+.kstay-book { margin-top: 10px; display: block; text-align: center; padding: 11px 8px; border-radius: 999px; font-weight: 800; font-size: 0.875rem; text-decoration: none; color: #fff; background: linear-gradient(90deg, #FF8A3D, #FF4FA3); }
+.kstay-copied { color: rgba(255,255,255,.75); font-size: 0.75rem; text-align: center; }
+.kstay-disc { margin: 10px 0 0; padding: 9px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: rgba(255,255,255,.8); font-size: 0.7812rem; }
+@media (min-width: 560px) { .kstay-list { grid-template-columns: 1fr 1fr; } }
+
+/* ===== Kring Light 3a (founder-approved 18 Nov): a Stay & do card with a photo is photo-first. The photo fills the
+   card, name / offer / price sit on the soft bottom gradient, the whole card opens the booking (the Book direct link
+   is stretched over the card) and a tiny ↗ in the corner replaces the big button. Cards without a photo unchanged. ===== */
+.kstay-card.has-photo { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 320px; }
+.kstay-card.has-photo .kstay-photo { position: absolute; inset: 0; height: auto; }
+.kstay-card.has-photo .kstay-photo::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(14,12,22,.88) 0%, rgba(14,12,22,.84) 30%, rgba(14,12,22,.55) 46%, rgba(14,12,22,0) 60%); }
+.kstay-card.has-photo .kstay-kind, .kstay-card.has-photo .kstay-area { z-index: 1; }
+.kstay-card.has-photo .kstay-body { position: relative; z-index: 1; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
+.kstay-card.has-photo .kstay-book { position: static; margin: 0; padding: 0; background: none; font-size: 0; }
+.kstay-card.has-photo .kstay-book::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.kstay-card.has-photo .kstay-book::before { content: '↗'; position: absolute; right: 14px; bottom: 14px; font-size: 1rem; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.kstay-card.has-photo .kstay-book:focus-visible::after { outline: 2px solid #FF4FA3; outline-offset: -2px; }

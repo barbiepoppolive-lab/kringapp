@@ -1,0 +1,1330 @@
+/* Revamp 7 Dec: everything is scoped under html.rv7 (the kr8_rings_config 'revamp_7dec' switch), so the app looks exactly as
+   before until 22:30 IST Sun 6 Dec. Colours ONLY night black/navy, Kring blue #6d6cff, Kring pink #e25aa8, white. No borders,
+   no outlines, no divider lines: space and photos separate things. Backgrounds are pre-darkened static pictures (never a live blur). */
+:root { --rv-bg: #0c0d16; --rv-blue: #6d6cff; --rv-pink: #e25aa8; --rv-grad: linear-gradient(135deg, #6d6cff, #e25aa8); --rv-mute: rgba(255, 255, 255, .62); --rv-chip: rgba(10, 11, 20, .55); --rv-shadow: 0 1px 8px rgba(0, 0, 0, .75); }
+
+/* ───────── icon rail (shared) ───────── */
+.rv7-rail { display: flex; gap: 14px; padding: 10px 18px 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.rv7-rail::-webkit-scrollbar { display: none; }
+.rv7-ic { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font: 600 12px/1.2 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: var(--rv-mute); width: 64px; flex: none; text-align: center; -webkit-tap-highlight-color: transparent; }
+.rv7-ic i { position: relative; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--rv-chip); transition: background .25s; }
+.rv7-ic svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rv7-ic.on { color: #fff; }
+.rv7-ic.on i { background: var(--rv-grad); }
+.rv7-ic .rv7-lb { text-shadow: var(--rv-shadow); max-width: 70px; }
+.rv7-dot { position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--rv-pink); box-shadow: 0 0 0 3px var(--rv-bg); }
+.rv7-ok { position: absolute; bottom: -2px; right: -2px; width: 19px; height: 19px; border-radius: 50%; background: var(--rv-blue); color: #fff; font-size: 11px; font-style: normal; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--rv-bg); }
+.rv7-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.rv7-sec { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.rv7-sec::-webkit-scrollbar { display: none; }
+.rv7-sec.leaving { pointer-events: none; z-index: 1; }
+@keyframes rv7grow { from { opacity: 0; transform: scale(.35); } }
+.rv7-grow { animation: rv7grow .32s cubic-bezier(.2, .8, .2, 1); transform-origin: var(--rv-o, 50%) -40px; }
+@media (prefers-reduced-motion: reduce) { .rv7-grow { animation: none; } .soi-card { transition: none !important; } .soi-sheet { animation: none !important; } }
+
+/* ───────── Feed top switch: Reels · Ask BKK · Soi ───────── */
+html.rv7 .at-sw { gap: 22px; }
+
+/* ───────── Soi (prototype) ───────── */
+.soi { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; padding-top: calc(env(safe-area-inset-top, 0px) + 54px); padding-bottom: calc(var(--dock-h, 72px) + env(safe-area-inset-bottom, 0px)); background: #07080e; color: #fff; font: 15px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); overflow: hidden; }
+.soi-bgl { position: absolute; inset: 0; z-index: 0; background: center/cover no-repeat; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.soi-bgl.on { opacity: 1; }
+.soi > .rv7-rail, .soi > .rv7-stage { position: relative; z-index: 2; }
+.soi-pad { padding: 4px 16px 28px; }
+.soi-flip { perspective: 1200px; height: 330px; cursor: pointer; outline: none; }
+.soi-card { position: relative; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.soi-flip.done .soi-card { transform: rotateY(180deg); }
+.soi-face { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 24px 50px rgba(0, 0, 0, .55); }
+.soi-front { display: grid; place-items: center; text-align: center; background: radial-gradient(circle at 50% 38%, #2b2c58, #14152a 70%); }
+.soi-front::before, .soi-back::before { content: ""; position: absolute; inset: 0; opacity: .07; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2l12 12-12 12L2 14z' fill='none' stroke='%23fff' stroke-width='1'/%3E%3Ccircle cx='14' cy='14' r='2.5' fill='%23fff'/%3E%3C/svg%3E"); }
+.soi-front > div, .soi-back > * { position: relative; }
+.soi-rings { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 18px; background: #14151f; display: grid; place-items: center; }
+.soi-front b { display: block; font-size: 22px; }
+.soi-hint { color: #ff7ac0; font-weight: 600; }
+.soi-back { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: space-between; padding: 22px; background: linear-gradient(150deg, #1b1c4a, #4b3fc4 55%, #c2479b); color: #fff; }
+.soi-lktop { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; color: rgba(255, 255, 255, .75); }
+.soi-sw { width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .55), 0 6px 14px rgba(0, 0, 0, .35); margin-bottom: 10px; }
+.soi-big { font-size: 56px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; margin: 0; }
+.soi .soi-back .soi-big:lang(th), .soi[lang="th"] .soi-big { font-size: 48px; line-height: 1.2; }
+.soi-fort { margin: 6px 0 0; font-size: 17px; font-weight: 500; line-height: 1.35; max-width: 26ch; }
+.soi-lkbot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.soi-seal { width: 72px; height: 72px; border-radius: 50%; background: #0a0b14; color: #ff7ac0; display: grid; place-content: center; text-align: center; line-height: 1; transform: rotate(-8deg); box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); flex: none; }
+.soi-seal.gold { background: var(--rv-grad); color: #fff; }
+.soi-seal b { font-size: 24px; } .soi-seal small { font-size: 11px; font-weight: 700; margin-top: 2px; }
+.soi-go { all: unset; cursor: pointer; background: #0a0b14; color: #fff; font-weight: 700; padding: 14px 20px; border-radius: 999px; font-size: 15px; }
+.soi-go.done { cursor: default; background: rgba(10, 11, 20, .45); }
+.soi-week { margin-top: 22px; }
+.soi-wkh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.soi-wkh b { font-size: 16px; text-shadow: var(--rv-shadow); } .soi-wkh span { color: #ff7ac0; font-weight: 700; font-size: 13px; text-shadow: var(--rv-shadow); }
+.soi-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 12px; color: var(--rv-mute); font-weight: 600; }
+.soi-dots i { display: block; width: 34px; height: 34px; margin: 0 auto 6px; border-radius: 50%; background: #262842; }
+.soi-dots .done i { background: var(--rv-grad); } .soi-dots .done, .soi-dots .now { color: #fff; }
+.soi-dots .now i { box-shadow: inset 0 0 0 3px var(--rv-pink); }
+.soi-fine { color: var(--rv-mute); font-size: 13px; margin: 12px 0 4px; text-shadow: var(--rv-shadow); }
+.soi-fine.top { margin-top: 0; }
+.soi-pin { display: flex; align-items: center; gap: 10px; border-radius: 16px; padding: 12px 14px; background: linear-gradient(120deg, #2a2b6e, #4b3fc4 55%, #c2479b); color: #fff; margin-bottom: 6px; }
+.soi-pin small { display: block; font-weight: 700; font-size: 12px; color: rgba(255, 255, 255, .75); } .soi-pin b { font-size: 15px; line-height: 1.25; display: block; }
+.soi-psw { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .6); flex: none; }
+.soi-pin em { font-style: normal; color: #fff; background: rgba(10, 11, 20, .45); padding: 5px 9px; border-radius: 999px; margin-left: auto; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.soi-comp { display: flex; gap: 10px; align-items: center; padding: 14px 0 10px; }
+.soi-ph { all: unset; flex: 1; color: var(--rv-mute); cursor: pointer; text-shadow: var(--rv-shadow); }
+.soi-pill { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: var(--rv-grad); color: #fff; font-weight: 700; border-radius: 999px; padding: 9px 15px; font-size: 14px; }
+.soi-av { width: 38px; height: 38px; border-radius: 50%; background: #3a3350 center/cover; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #fff; }
+.soi-tw { display: flex; gap: 10px; padding: 14px 0 12px; }
+.soi-tw.q { background: rgba(10, 10, 18, .5); border-radius: 18px; padding: 14px 12px; margin-bottom: 10px; }
+.soi-body { flex: 1; min-width: 0; }
+.soi-hd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; text-shadow: var(--rv-shadow); }
+.soi-hd b { font-size: 15px; } .soi-hd > span:last-child { color: var(--rv-mute); font-size: 13px; }
+.soi-tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(226, 90, 168, .2); color: #ff7ac0; text-shadow: none; }
+.soi-tag.v, .rv7-vtag { background: rgba(109, 108, 255, .28); color: #c9c8ff; }
+.rv7-vtag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; display: inline-block; }
+.soi-tw p { margin: 3px 0 8px; font-size: 15px; text-shadow: var(--rv-shadow); overflow-wrap: anywhere; }
+.soi-media { height: 190px; border-radius: 16px; background: #222 center/cover; margin-bottom: 8px; }
+.soi-acts { display: flex; gap: 10px; color: var(--rv-mute); font-size: 13px; font-weight: 600; }
+.soi-acts button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; margin: -6px 0; }
+.soi-acts svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.soi-acts .on { color: #ff7ac0; } .soi-acts .lk.on { color: var(--rv-pink); } .soi-acts .lk.on svg { fill: var(--rv-pink); stroke: var(--rv-pink); }
+.soi-reply { all: unset; cursor: pointer; display: flex; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(10, 10, 18, .62); font-size: 14px; }
+.soi-end { text-align: center; color: var(--rv-mute); font-size: 13px; padding: 18px 0 4px; text-shadow: var(--rv-shadow); }
+.soi-empty { text-align: center; padding: 40px 10px; text-shadow: var(--rv-shadow); }
+.soi-empty b { display: block; font-size: 17px; margin-bottom: 4px; } .soi-empty span { color: var(--rv-mute); font-size: 14px; }
+.soi-skel { height: 220px; border-radius: 18px; background: rgba(255, 255, 255, .06); margin-top: 10px; }
+.soi-shade { position: fixed; inset: 0; z-index: 9000; background: rgba(0, 0, 0, .45); }
+.soi-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9001; max-width: 640px; margin: 0 auto; box-sizing: border-box; color: #fff; font: 15px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); background: #161722; border-radius: 24px 24px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 60px rgba(0, 0, 0, .5); animation: rv7up .3s ease; }
+@keyframes rv7up { from { transform: translateY(40px); opacity: 0; } }
+.soi-sheet h3 { margin: 0 0 4px; font-size: 20px; } .soi-sheet p { margin: 0 0 16px; color: var(--rv-mute); }
+.soi-sheet textarea { width: 100%; box-sizing: border-box; min-height: 90px; border-radius: 14px; border: 0; outline: none; background: rgba(255, 255, 255, .08); color: #fff; font: 16px/1.4 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); padding: 12px; resize: none; }
+.soi-btn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px 0; border-radius: 14px; font-weight: 700; margin-top: 10px; text-align: center; }
+.soi-btn.line { background: #06c755; color: #fff; } .soi-btn.goog { background: #fff; color: #111; } .soi-btn.send { background: var(--rv-grad); color: #fff; }
+.soi-btn[disabled] { opacity: .6; }
+.soi-photo { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--rv-mute); cursor: pointer; font-weight: 600; font-size: 14px; }
+.soi-photo svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 1.8; }
+.soi-thumb { width: 44px; height: 44px; border-radius: 10px; background: center/cover; }
+
+/* ───────── full-bleed night photos (People · Treasure · Me · Ask BKK) ───────── */
+html.rv7 #s-people.v8-screen { background: #0c0d16 url('./art/rv7/people.webp') center top / cover no-repeat; }
+html.rv7 #s-deals.v8-screen { background: #0c0d16 url('./art/rv7/treasure.webp') center top / cover no-repeat; }
+html.rv7 #s-me.v8-screen { background: #0c0d16 url('./art/rv7/me.webp') center top / cover no-repeat; }
+html.rv7 #s-me .m2, html.rv7 #s-me #meV2 { background: transparent; }
+html.rv7 #s-feed.at-on { background: #0c0d16 url('./art/rv7/ask.webp') center top / cover no-repeat; }
+html.rv7 #dealsHome .dh-sky { display: none; }
+
+/* ───────── Weekly board v7 ───────── */
+.bv7 { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #0c0d16 url('./art/rv7/board.webp') center / cover no-repeat; color: #fff; font: 15px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.bv7-top { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 2px; }
+.bv7-bk { all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--rv-chip); flex: none; }
+.bv7-bk svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; }
+.bv7-top h1 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px; font-weight: 800; text-shadow: var(--rv-shadow); flex: 1; }
+.bv7-cd { font-size: 13px; font-weight: 700; color: #fff; background: var(--rv-chip); padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
+.bv7-pad { padding: 2px 16px calc(262px + env(safe-area-inset-bottom, 0px)); }
+.bv7-sub { color: var(--rv-mute); font-size: 13px; margin: 2px 0 12px; text-shadow: var(--rv-shadow); }
+.bv7-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 16px; margin-bottom: 6px; background: rgba(10, 10, 18, .5); }
+.bv7-row.me { background: linear-gradient(120deg, rgba(109, 108, 255, .55), rgba(226, 90, 168, .55)); }
+.bv7-row .n { width: 22px; text-align: center; font-weight: 800; font-size: 15px; flex: none; }
+.bv7-row .who { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.bv7-av { width: 38px; height: 38px; border-radius: 50%; background: #3a3350 center/cover; flex: none; display: grid; place-items: center; font-weight: 700; }
+.bv7-nm { min-width: 0; } .bv7-nm b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bv7-nm small { color: rgba(255, 255, 255, .72); font-size: 12px; font-weight: 600; }
+.bv7-pills { display: flex; gap: 5px; flex: none; }
+.bv7-pill { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; background: rgba(255, 255, 255, .12); color: #fff; }
+.bv7-pill.thb { background: var(--rv-grad); }
+.bv7-pill.dim { opacity: .55; }
+.bv7-line { text-align: center; color: var(--rv-mute); font-size: 12px; font-weight: 700; letter-spacing: .06em; margin: 12px 0 8px; text-shadow: var(--rv-shadow); }
+.bv7-pin { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 26px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(12, 13, 22, 0), #0c0d16 20px); }
+.bv7-you { display: flex; align-items: center; gap: 10px; }
+.bv7-you .bv7-av { width: 44px; height: 44px; }
+.bv7-you b { font-size: 16px; } .bv7-you span { display: block; color: rgba(255, 255, 255, .8); font-size: 13px; font-weight: 600; }
+.bv7-near { color: #ff9fd0; font-weight: 700; }
+.bv7-gate { margin-top: 10px; }
+.bv7-gate small { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .85); margin-bottom: 5px; }
+.bv7-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.bv7-bar b { display: block; height: 100%; border-radius: 99px; background: var(--rv-grad); }
+.bv7-acts { display: flex; gap: 8px; margin-top: 12px; }
+.bv7-cta { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; text-align: center; padding: 13px 10px; border-radius: 999px; font-weight: 800; font-size: 15px; background: var(--rv-grad); color: #fff; }
+.bv7-cta.sec { background: rgba(255, 255, 255, .12); flex: 0 0 auto; padding: 13px 18px; }
+.bv7-tbl { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; margin: 8px 0 14px; background: rgba(10, 10, 18, .58); border-radius: 18px; padding: 6px 14px; }
+.bv7-tbl > span { padding: 9px 0; font-size: 15px; text-shadow: var(--rv-shadow); }
+.bv7-tbl > span small { display: block; color: var(--rv-mute); font-size: 12px; }
+.bv7-tbl > b { padding: 9px 0; text-align: right; font-size: 15px; font-weight: 800; white-space: nowrap; color: #ff9fd0; }
+.bv7-card { background: rgba(10, 10, 18, .55); border-radius: 18px; padding: 14px 14px; margin-bottom: 10px; }
+.bv7-card h3 { margin: 0 0 6px; font-size: 16px; }
+.bv7-card p { margin: 0; font-size: 14px; color: rgba(255, 255, 255, .85); }
+.bv7-prz { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bv7-fp { display: flex; gap: 12px; padding: 10px 0; }
+.bv7-fp i { width: 30px; height: 30px; border-radius: 50%; background: var(--rv-grad); flex: none; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; }
+.bv7-fp b { display: block; font-size: 15px; text-shadow: var(--rv-shadow); } .bv7-fp span { color: var(--rv-mute); font-size: 13px; text-shadow: var(--rv-shadow); }
+.bv7-mine { background: linear-gradient(120deg, rgba(109, 108, 255, .45), rgba(226, 90, 168, .45)); border-radius: 18px; padding: 14px; margin: 4px 0 14px; }
+.bv7-mine small { display: block; font-weight: 700; font-size: 12px; color: rgba(255, 255, 255, .8); } .bv7-mine b { font-size: 16px; }
+.bv7-empty { text-align: center; color: var(--rv-mute); padding: 30px 10px; text-shadow: var(--rv-shadow); }
+
+/* ───────── Daily set sheet ───────── */
+.ds7 { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; justify-content: flex-end; }
+.ds7-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+.ds7-sh { position: relative; background: #161722; border-radius: 24px 24px 0 0; padding: 22px 20px calc(24px + env(safe-area-inset-bottom, 0px)); color: #fff; animation: rv7up .3s ease; font: 15px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.ds7-sh h3 { margin: 0; font-size: 21px; } .ds7-sh > p { margin: 2px 0 14px; color: var(--rv-mute); }
+.ds7-dots { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 14px; }
+.ds7-dot { all: unset; cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .8); }
+.ds7-dot i { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #262842; font-style: normal; }
+.ds7-dot svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ds7-dot.on i { background: var(--rv-grad); }
+.ds7-done { text-align: center; font-weight: 800; margin: 0 0 10px; color: #ff9fd0; }
+.ds7-post { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .07); }
+.ds7-post b { display: block; } .ds7-post small { color: var(--rv-mute); }
+.ds7-post em { font-style: normal; background: var(--rv-grad); padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; }
+.ds7-st { margin-top: 16px; } .ds7-st small { display: flex; justify-content: space-between; color: rgba(255, 255, 255, .8); font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.ds7-sd { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 11px; color: var(--rv-mute); font-weight: 600; }
+.ds7-sd i { display: block; width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 4px; background: #262842; }
+.ds7-sd .on i { background: var(--rv-grad); } .ds7-sd .now i { box-shadow: inset 0 0 0 3px var(--rv-pink); }
+
+/* ───────── Saved balance card (Rewards) ───────── */
+.sv7 { margin: 0 0 16px; border-radius: 20px; padding: 16px; background: linear-gradient(120deg, #2a2b6e, #4b3fc4 55%, #c2479b); color: #fff; }
+.sv7 small { display: block; font-weight: 700; font-size: 12px; color: rgba(255, 255, 255, .8); letter-spacing: .02em; }
+.sv7 .amt { font-size: 38px; font-weight: 800; line-height: 1.1; margin: 4px 0; }
+.sv7 p { margin: 0 0 12px; font-size: 13px; color: rgba(255, 255, 255, .88); }
+.sv7-bar { height: 8px; border-radius: 99px; background: rgba(10, 11, 20, .35); overflow: hidden; margin-bottom: 12px; }
+.sv7-bar b { display: block; height: 100%; background: #fff; border-radius: 99px; }
+.sv7-go { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center; padding: 12px; border-radius: 999px; background: #0a0b14; font-weight: 800; }
+.sv7-go[aria-disabled="true"] { opacity: .6; cursor: default; }
+.sv7-hist { margin-top: 10px; font-size: 13px; color: rgba(255, 255, 255, .88); }
+.sv7-hist div { display: flex; justify-content: space-between; padding: 3px 0; }
+
+/* Treasure: the two sets as a centred round rail */
+html.rv7 #dealsHome .tr7-rail { justify-content: center; gap: 26px; padding: 2px 16px 6px; }
+html.rv7 #dealsHome .tr7-rail .rv7-ic { width: 96px; }
+
+/* Treasure rail labels never wrap; the dock's Treasure sparkle is pink (no gold) */
+html.rv7 #dealsHome .tr7-rail .rv7-lb { max-width: none; white-space: nowrap; }
+html.rv7 .dock .tr-spark { fill: #ff7ac0; stroke: #ff7ac0; }
+
+/* touch feedback (pressed state without moving layout) */
+.rv7-ic:active i, .soi-pill:active, .soi-go:active, .bv7-cta:active, .ds7-dot:active i, .sv7-go:active, .soi-btn:active { opacity: .78; }
+.soi-acts button:active { opacity: .6; }
+
+/* ───────── Ask BKK in the Soi style (SPEC §4: heart, share; on the night photo) ───────── */
+html.rv7 #s-feed.at-on .at-root, html.rv7 #s-feed.at-on .at-scroll, html.rv7 #s-feed.at-on .at-list { background: transparent !important; }
+html.rv7 .at-tw.rv4-q { background: rgba(10, 10, 18, .5) !important; border: 0 !important; box-shadow: none !important; border-radius: 18px; margin: 0 12px 10px; overflow: hidden; }
+html.rv7 .at-tw.rv4-q .rv4-scene { display: none; }
+html.rv7 .at-tw.rv4-q .at-tw-q, html.rv7 .at-tw.rv4-q .rva-who { text-shadow: 0 1px 8px rgba(0, 0, 0, .75); }
+html.rv7 .at-tw.rv4-q .rv4-bub { background: rgba(10, 10, 18, .62) !important; border: 0 !important; box-shadow: none !important; border-radius: 14px; }
+html.rv7 .at-tw-ans { border-left: 0 !important; padding-left: 0 !important; }
+html.rv7 .at-tw.rv4-q .rva-vote svg { display: none; }
+html.rv7 .at-tw.rv4-q .rva-vote::before { content: ""; width: 18px; height: 18px; display: inline-block; vertical-align: -3px; margin-right: 5px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.rv7 .at-tw.rv4-q .rva-vote.on { color: #e25aa8 !important; }
+html.rv7 .at-tw.rv4-q .rva-vote.on::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.rv7 .at-tw.rv4-q .rva-ans { background: linear-gradient(135deg, #6d6cff, #e25aa8) !important; border: 0 !important; color: #fff !important; }
+
+.bv7-hint { margin: 8px 0 0; text-align: center; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .7); }
+html.rv7 .at-tw.rv4-q { padding: 14px 14px 10px !important; }
+html.rv7 .rv4-q::before { display: none !important; }
+html.rv7 .rv4-q .at-tw-q { margin-top: 6px !important; font: 500 15px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif) !important; letter-spacing: 0; }
+html.rv7 .rv4-q .rva-who .rva-meta { font-size: 13px !important; color: rgba(255, 255, 255, .62) !important; }
+html.rv7 .rv4-bub .t { font-size: 14px !important; }
+/* SPEC §1: never a live blur on scrolling content (pre-darkened photos instead) */
+html.rv7 .v8-screen *, html.rv7 .v8-screen { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ───────── audit 6 Dec: 44 px tap targets, Report / Block (Google Play UGC rule), signed-out read invite ───────── */
+.soi-pill { min-height: 44px; box-sizing: border-box; padding: 0 16px; justify-content: center; }
+.soi-ph { min-height: 44px; display: flex; align-items: center; }
+.soi-photo { min-height: 44px; }
+.soi-more { all: unset; cursor: pointer; width: 44px; height: 44px; margin: -12px -10px -12px auto; display: grid; place-items: center; color: var(--rv-mute); flex: none; }
+.soi-more svg { width: 20px; height: 20px; stroke: currentColor; fill: none; }
+.soi-more:active { opacity: .6; }
+.soi-menu { padding-top: 14px; }
+.soi-menu h3 { margin: 6px 0 6px; font-size: 17px; }
+.soi-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; width: 100%; min-height: 52px; padding: 0 6px; font-weight: 600; font-size: 16px; color: #fff; }
+.soi-row.danger { color: #ff7ac0; }
+.soi-row.x { justify-content: center; margin-top: 8px; border-radius: 14px; background: rgba(255, 255, 255, .08); color: #fff; }
+.soi-row:active { opacity: .7; }
+.soi-read { min-height: 44vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.soi-read > b, .soi-read > span { background: rgba(10, 10, 18, .62); padding: 4px 12px; border-radius: 12px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.soi-read > b { margin-bottom: 6px; }
+.soi-read .soi-pill { margin-top: 16px; }
+.soi-read span { display: block; max-width: 30ch; margin: 0 auto; }
+html.rv7 .at-tw.rv4-q .rva-vote, html.rv7 .at-tw.rv4-q .rva-cnt, html.rv7 .at-tw.rv4-q .rva-share { min-height: 44px; min-width: 44px; box-sizing: border-box; justify-content: center; }
+html.rv7 .at-tw.rv4-q .rva-ans { min-height: 44px; box-sizing: border-box; }
+
+/* ───────── Who visited your profile (Me) ───────── */
+.pv7-btn { all: unset; box-sizing: border-box; cursor: pointer; position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); z-index: 55; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; background: linear-gradient(135deg, #6d6cff, #e25aa8); box-shadow: 0 8px 22px rgba(0, 0, 0, .45); -webkit-tap-highlight-color: transparent; }
+.pv7-btn svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pv7-btn:active { opacity: .8; }
+.pv7-n { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box; border-radius: 99px; background: #e25aa8; color: #fff;
+  font: 800 11px/19px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 2px #0c0d16; }
+.pv7-layer { position: fixed; inset: 0; z-index: 9000; color: #fff; font: 15px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.pv7-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+.pv7-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-width: 640px; margin: 0 auto; max-height: 78vh; overflow-y: auto; box-sizing: border-box; background: #161722;
+  border-radius: 24px 24px 0 0; padding: 22px 18px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 60px rgba(0, 0, 0, .5); --rv-o: calc(100% - 38px); transform-origin: calc(100% - 38px) 100%; }
+.pv7-sheet h3 { margin: 0 0 12px; font-size: 20px; }
+.pv7-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.pv7-who { all: unset; cursor: pointer; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.pv7-who[disabled] { cursor: default; }
+.pv7-av { width: 44px; height: 44px; border-radius: 50%; flex: none; background: #3a3350 center/cover; display: grid; place-items: center; font-weight: 800; }
+.pv7-av.none { background: #262842; color: rgba(255, 255, 255, .7); }
+.pv7-nm { min-width: 0; } .pv7-nm b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pv7-nm small { color: rgba(255, 255, 255, .62); font-size: 13px; }
+.pv7-hi { all: unset; cursor: pointer; flex: none; padding: 10px 16px; border-radius: 999px; background: linear-gradient(135deg, #6d6cff, #e25aa8); font-weight: 800; font-size: 14px; }
+.pv7-hi:active { opacity: .8; }
+.pv7-note { margin: 14px 0 0; text-align: center; color: rgba(255, 255, 255, .5); font-size: 12px; }
+@keyframes pv7grow { from { opacity: 0; transform: scale(.35); } }
+.pv7-sheet.rv7-grow { animation: pv7grow .32s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .pv7-sheet.rv7-grow { animation: none; } }
+
+/* audit 6 Dec: the Rings mark on the Rewards card ("33 ◎") was white + gold → Kring blue + pink (light tints for the purple card) */
+html.rv7 .v8-app-root .kx-rg.wh { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 32'%3E%3Ccircle cx='17' cy='16' r='12' fill='none' stroke='%239c9bff' stroke-width='5'/%3E%3Ccircle cx='33' cy='16' r='12' fill='none' stroke='%23ff7ac0' stroke-width='5'/%3E%3Cpath d='M25 7.2 A12 12 0 0 1 29 22' fill='none' stroke='%239c9bff' stroke-width='5'/%3E%3C/svg%3E"); }
+/* audit 6 Dec: while the "Who visited" eye button shows (html.pv7-on), nothing important sits under it: text in the first-Reel card
+   keeps clear of the button's column, and Me gets room at the end so its last row scrolls above the button */
+html.rv7.pv7-on #s-me .m2-fc h2, html.rv7.pv7-on #s-me .m2-fc p { padding-right: 56px; }
+html.rv7.pv7-on #s-me .m2-fc .m2-btn { width: calc(100% - 56px); }
+html.rv7.pv7-on #s-me .m2::after { content: ""; display: block; height: 76px; }
+.pv7-hi { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; }
+.pv7-x { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); font-weight: 700; }
+
+/* ───────── Me (founder 6 Dec): one night photo, text on it, line icons, no boxes ───────── */
+.v8-app-root .m7 { min-height: 100%; color: #fff; font: 15px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); background: linear-gradient(rgba(10, 10, 18, .35), rgba(10, 10, 18, .1) 30%, rgba(10, 10, 18, .55) 62%, rgba(10, 10, 18, .85)); }
+.m7 .m7-top { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 0; }
+.m7 .m7-top .m2-inst { margin-right: auto; }
+.m7-tic { all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 11, 20, .55); color: #fff; }
+.m7-id { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 20px 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .75); }
+.m7-ring { width: 96px; height: 96px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #6d6cff, #e25aa8); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.m7-ring img, .m7-ini { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #262842; font: 800 34px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: 0 0 0 3px #0c0d16; }
+.m7-id h1 { margin: 12px 0 0; font: 800 28px/1.15 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); display: flex; align-items: center; gap: 6px; }
+.m7-v svg { width: 20px; height: 20px; }
+.m7-v svg circle { fill: #6d6cff; }
+.m7-sub { margin: 2px 0 0; color: rgba(255, 255, 255, .72); font-size: 14px; }
+.m7-rank { all: unset; cursor: pointer; margin-top: 12px; font: 700 16px/1.3 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.m7-win { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.m7-prize { color: #ff7ac0; font-weight: 800; font-size: 15px; }
+.m7-myp { all: unset; cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; background: rgba(10, 11, 20, .6); font: 700 13px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-shadow: none; }
+.m7-myp svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m7-myp .dot { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: #e25aa8; }
+.m7-acts { display: flex; justify-content: center; gap: 26px; margin: 18px 0 0; }
+.m7-acts button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 72px; font: 600 12px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .85); text-shadow: 0 1px 8px rgba(0, 0, 0, .75); text-align: center; }
+.m7-acts i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 11, 20, .55); }
+.m7-acts svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m7-acts button:active i { opacity: .75; }
+.m7-stats { display: flex; margin: 18px 0 0; padding: 12px 16px; background: linear-gradient(90deg, rgba(10, 10, 18, 0), rgba(10, 10, 18, .78) 14%, rgba(10, 10, 18, .78) 86%, rgba(10, 10, 18, 0)); }
+.m7-stats > * { all: unset; flex: 1; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.m7-stats b { font: 800 22px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); } .m7-stats span { font-size: 12px; color: rgba(255, 255, 255, .7); }
+.m7 .m7-tasks { border-bottom: 0 !important; margin-top: 6px; text-shadow: 0 1px 8px rgba(0, 0, 0, .75); }
+.m7-first { display: flex; align-items: center; gap: 12px; height: 96px; box-sizing: border-box; margin: 10px 16px 0; padding: 12px; border-radius: 18px; background: rgba(10, 10, 18, .6); }
+.m7-first img { width: 56px; height: 72px; border-radius: 12px; object-fit: cover; flex: none; }
+.m7-ft { flex: 1; min-width: 0; } .m7-ft b { display: block; font-size: 15px; } .m7-ft small { color: rgba(255, 255, 255, .7); font-size: 12.5px; }
+.m7-post { all: unset; cursor: pointer; flex: none; padding: 11px 18px; border-radius: 999px; background: linear-gradient(135deg, #6d6cff, #e25aa8); font: 800 14px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.m7 .m7-next { margin-top: 10px; }
+.m7-more { margin: 14px 16px 0; }
+.m7-more .m2-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 4px; font: 500 15px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .75); }
+html.rv7 #s-me.v8-screen { background-attachment: scroll; }
+
+/* ───────── Board (founder 6 Dec): rows on the photo, only my row washed; one slim bottom bar ───────── */
+.bv7 .bv7-row { background: transparent !important; padding: 7px 6px; margin-bottom: 4px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7 .bv7-row.me { background: linear-gradient(90deg, rgba(109, 108, 255, .42), rgba(226, 90, 168, .42)) !important; border-radius: 16px; }
+.bv7 .bv7-pill { text-shadow: none; }
+.bv7 .bv7-pill:not(.thb) { background: rgba(10, 10, 18, .55); }
+.bv7 .bv7-pad { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.bv7 .bv7-pin { padding: 22px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(12, 13, 22, 0), rgba(12, 13, 22, .96) 20px); }
+.bv7 .bv7-you { gap: 10px; align-items: center; }
+.bv7-yt { flex: 1; min-width: 0; font-size: 15px; } .bv7-yt b { font-weight: 800; } .bv7-yt .bv7-near { font-weight: 700; color: #ff9fd0; }
+.bv7-yt .bv7-bar { height: 4px; margin-top: 7px; }
+.bv7-gl { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .6); }
+.bv7-ri { all: unset; cursor: pointer; flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+.bv7-ri.sec { background: rgba(255, 255, 255, .12); }
+.bv7-ri svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bv7-ri:active { opacity: .78; }
+.bv7 .bv7-tbl { background: transparent; padding: 0; gap: 0 12px; margin: 4px 0 10px; }
+.bv7 .bv7-tbl > span, .bv7 .bv7-tbl > b { padding: 6px 0; font-size: 15px; }
+.bv7-lines { list-style: none; margin: 0; padding: 0; } .bv7-lines li { padding: 5px 0; font-size: 14px; font-weight: 600; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7-lines li.dim { color: rgba(255, 255, 255, .6); font-weight: 500; }
+.bv7 .bv7-fp { display: block; padding: 6px 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7 .bv7-fp b { display: block; font-size: 14.5px; } .bv7 .bv7-fp span { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .62); }
+.bv7 .bv7-sub { margin-bottom: 8px; }
+
+/* ───────── Audit addendum (6 Dec) ───────── */
+/* A. Ask BKK like the Soi thread: rows on the photo, the best answer indented with its avatar, no boxes */
+html.rv7 .at-tw.rv4-q { background: transparent !important; border-radius: 0 !important; margin: 0 4px 6px !important; padding: 12px 12px 14px !important; }
+html.rv7 .at-tw.rv4-q .rv4-bub { background: transparent !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+html.rv7 .at-tw.rv4-q .at-tw-ans { margin-left: 14px !important; background: transparent !important; box-shadow: none !important; padding: 8px 0 0 !important; }
+html.rv7 .at-tw.rv4-q .rv4-bub .t, html.rv7 .at-tw.rv4-q .rv4-bub .h { text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 .at-tw.rv4-q .at-tw-f button { text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+/* B. People: just the rounded photo with a bottom gradient for the name */
+html.rv7 #pplGrid .pcard.rv-pc, html.rv7 #s-people .pcard.rv-pc { background: transparent !important; box-shadow: none !important; border: 0 !important; outline: 0 !important; }
+html.rv7 #s-people .rv-pc .rv-ph, html.rv7 #s-people .rv-pc .img { box-shadow: none !important; border: 0 !important; }
+/* C. Treasure: rows on the photo, pink prices, no pills or panels */
+html.rv7 #dealsHome .tvx-ci { box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .9) !important; }
+html.rv7 #dealsHome .tvx-ci::before { display: none !important; }
+html.rv7 #dealsHome .tvx-card.on .tvx-ci { box-shadow: 0 30px 44px -18px rgba(0, 0, 0, .95) !important; }
+html.rv7 #dealsHome .tvx-top em, html.rv7 #dealsHome .tvx-tag { background: transparent !important; box-shadow: none !important; border: 0 !important; color: #ff9fd0 !important; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); padding-left: 0; padding-right: 0; }
+html.rv7 #dealsHome .tvx-price b { color: #ff9fd0 !important; }
+html.rv7 #dealsHome .tp-pick, html.rv7 #dealsHome .tp-ev { background: transparent !important; box-shadow: none !important; }
+html.rv7 #dealsHome .tp-pick .tp-ph, html.rv7 #dealsHome .tp-ev .dh-tile.ev { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+html.rv7 #dealsHome .tp-q p, html.rv7 #dealsHome .tp-q small, html.rv7 #dealsHome .tp-buy { text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+html.rv7 #dealsHome .tp-buy { border-top: 0 !important; }
+html.rv7 #dealsHome .dh-tile { background-color: transparent !important; }
+html.rv7 #dealsHome .dh-pill { background: transparent !important; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); padding-left: 0; }
+html.rv7 #dealsHome { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px) !important; }
+/* D. Me lower list: on the dark lower part, line icons, 44px rows */
+.m7-more .m2-row { min-height: 48px; gap: 12px; justify-content: flex-start !important; }
+.m7-more .m2-row > span { flex: 1; display: flex; align-items: center; gap: 12px; }
+.m7-ri { width: 22px; height: 22px; flex: none; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.m7-more { margin: 18px 0 0; padding: 6px 16px 10px; background: linear-gradient(rgba(10, 10, 18, 0), rgba(10, 10, 18, .9) 22px); }
+/* E. Soi luck card: shorter, blue → pink face like the approved prototype */
+html.rv7 .soi-flip { height: 260px; }
+html.rv7 .soi-front { background: linear-gradient(150deg, #1b1c4a, #4b3fc4 55%, #c2479b) !important; }
+html.rv7 .soi-front::before { opacity: .05; }
+html.rv7 .soi-back .soi-big { font-size: 44px; }
+html.rv7 .soi-back { padding: 18px; }
+html.rv7 .soi-seal { width: 62px; height: 62px; }
+
+/* ───────── G. "Looks vibecoded" pass (founder's reference, 6 Dec) ───────── */
+/* no glass, no glows, no drop shadows on boxes inside the revamped pages (the tab bar and sheets keep theirs) */
+html.rv7 :is(#s-me, #s-people, #s-deals, #s-feed.at-on, .bv7) :is(div, section, article, span, button, a, i, img, nav, header):not(.soi-face):not(.rv7-ok):not(.rv7-dot):not(.pv7-n) { box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.rv7 .soi .soi-pin, html.rv7 .soi .soi-tw, html.rv7 .soi .soi-reply { box-shadow: none !important; }
+/* no sparkle in the tab bar */
+html.rv7 .dock .tr-spark { display: none; }
+/* gradient only on the one active thing per screen (the rail circle, or the floating eye on Me): other buttons are flat */
+html.rv7 .at-tw.rv4-q .rva-ans { background: #6d6cff !important; }   /* 8 Dec Soi polish: .soi-pill is brand pink now (block at the end of this file) */
+html.rv7 .soi-btn.send { background: #ff4fa3 !important; }   /* 8 Dec QA: the composer Post button is brand pink */
+html.rv7 .bv7 .bv7-pill.thb { background: transparent !important; color: #ff9fd0; padding-left: 0; padding-right: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 .bv7-ri { background: #e25aa8; }
+html.rv7 .m7-ring { background: #6d6cff; }
+html.rv7 .m7-post, html.rv7 .pv7-hi, html.rv7 .ds7-post em, html.rv7 .bv7-cta { background: #6d6cff !important; }
+html.rv7 .bv7-bar b, html.rv7 .sv7-bar b { background: #e25aa8 !important; }
+/* radii: photos 14px, pills round, sheets 22px on top, rail circles */
+html.rv7 .soi-media, html.rv7 .m7-first img, html.rv7 #dealsHome .tp-ph { border-radius: 14px; }
+html.rv7 .soi-sheet, html.rv7 .pv7-sheet, html.rv7 .ds7-sh { border-radius: 22px 22px 0 0; }
+/* Soi #1 marker, no trophy emoji */
+.soi-top { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(226, 90, 168, .25); color: #ff9fd0; text-shadow: none; }
+/* skeleton loaders shimmer (board, Soi, Daily set) */
+@keyframes rv7sh { from { background-position: -200px 0; } to { background-position: 400px 0; } }
+.soi-skel { background: linear-gradient(90deg, rgba(255, 255, 255, .05) 0, rgba(255, 255, 255, .11) 40%, rgba(255, 255, 255, .05) 80%) 0 0 / 600px 100% no-repeat, rgba(255, 255, 255, .05); animation: rv7sh 1.3s linear infinite; height: 64px; margin-top: 8px; }
+.soi-skel + .soi-skel { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .soi-skel { animation: none; } }
+.m7 .m7-tasks { background: transparent !important; color: #fff; border: 0 !important; -webkit-appearance: none; appearance: none; font: inherit; cursor: pointer; }
+.m7 .m7-tasks .m3-go { color: #c9c8ff; }
+.bv7 .bv7-yt .bv7-near { display: inline !important; }
+/* Treasure top: one flat photo row (no 3D stack) */
+.tvx7-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 16px 4px; margin: 0 -16px; }
+.tvx7-row::-webkit-scrollbar { display: none; }
+.tvx7-card { all: unset; box-sizing: border-box; cursor: pointer; flex: 0 0 62%; height: 150px; border-radius: 14px; background: #1a1b2c center / cover no-repeat; position: relative; overflow: hidden; scroll-snap-align: start; display: flex; align-items: flex-end; }
+.tvx7-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10, 10, 18, 0) 40%, rgba(10, 10, 18, .85)); }
+.tvx7-card.on { outline: 0; }
+.tvx7-card.on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px; background: #e25aa8; }
+.tvx7-t { position: relative; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); color: #fff; }
+.tvx7-t b { font-size: 15px; line-height: 1.25; } .tvx7-t em { font-style: normal; font-weight: 800; color: #ff9fd0; font-size: 14px; }
+.tvx7-info .tvx-info { position: static !important; transform: none !important; opacity: 1 !important; animation: none !important; margin: 10px 0 0; }
+/* Fair play: my line plain on the photo, numbers pink */
+.bv7-mine7 { margin: 2px 0 12px; font-size: 15px; font-weight: 700; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); } .bv7-mine7 b { color: #ff9fd0; }
+/* Rewards (founder 6 Dec): on the night photo like Me, no panels; white Rings number; saved ฿ with a thin line; gradient only on Cash out */
+html.rv7 #kxRewards { background: #0c0d16 url('./art/rv7/board.webp') center top / cover no-repeat; }
+html.rv7 #kxRewards .kx-bal.wk { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 8px 18px 4px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 #kxRewards .kx-bal.wk .n, html.rv7 #kxRewards .kx-bal.wk #kxWeekN { color: #fff !important; -webkit-text-fill-color: #fff; background: none !important; }
+html.rv7 #kxRewards .kx-rankchip { background: rgba(10, 11, 20, .55) !important; box-shadow: none !important; }
+html.rv7 #kxRewards .kx-stk { background: transparent !important; padding-left: 0; }
+html.rv7 #kxRewards #kxWeekNext { color: #ff9fd0 !important; font-weight: 700; }
+html.rv7 .sv7 { background: transparent; padding: 6px 18px 4px; margin: 0 0 14px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 .sv7-bar { height: 4px; background: rgba(255, 255, 255, .18); }
+html.rv7 .sv7-go { background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+html.rv7 .sv7-go[aria-disabled="true"] { background: transparent; padding: 4px 0; text-align: left; font-weight: 600; color: rgba(255, 255, 255, .75); opacity: 1; }
+html.rv7 #kxRewards .kx-pz-none, html.rv7 #kxRewards .kx-ladder span { background: rgba(10, 10, 18, .45) !important; box-shadow: none !important; }
+
+/* ───────── Round 3 ───────── */
+/* podium: #1 middle and raised, #2 left, #3 right; on the photo, no boxes */
+.bv7-pod { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; margin: 6px 0 14px; }
+.bv7-pc { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); color: #fff; }
+.bv7-pc.p1 { padding-bottom: 26px; }
+.bv7-pav { position: relative; width: 64px; height: 64px; border-radius: 50%; background: #3a3350 center/cover; display: grid; place-items: center; font: 800 22px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.bv7-pc.p1 .bv7-pav { width: 84px; height: 84px; box-shadow: 0 0 0 3px #e25aa8; }
+.bv7-pc.me .bv7-pav { box-shadow: 0 0 0 3px #6d6cff; }
+.bv7-pav i { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; background: #0c0d16; color: #fff; font: 800 12px/22px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); font-style: normal; text-shadow: none; }
+.bv7-pc.p1 .bv7-pav i { background: #e25aa8; }
+.bv7-pc b { margin-top: 10px; font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bv7-pc small { font-size: 12px; color: rgba(255, 255, 255, .75); font-weight: 600; }
+.bv7-pc em { font-style: normal; font-weight: 800; font-size: 13px; color: #ff9fd0; margin-top: 1px; }
+/* live countdown */
+.bv7 .bv7-cd { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.bv7 .bv7-cd b { font-weight: 800; }
+.bv7-live { width: 8px; height: 8px; border-radius: 50%; background: #ff3b4e; animation: bv7blink 1.2s ease-in-out infinite; }
+@keyframes bv7blink { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .bv7-live { animation: none; } }
+/* share sheet rows */
+.bv7-shrow { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; font-weight: 600; }
+.bv7-shrow i { width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .08); display: grid; place-items: center; }
+.bv7-shrow svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bv7-shrow span { flex: 1; } .bv7-shrow > svg { opacity: .6; }
+.bv7 .bv7-ri { background: #6d6cff; }
+/* the floating Kring rings button (opens the board) */
+.kr7-ring { all: unset; box-sizing: border-box; cursor: pointer; position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); z-index: 55; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+.kr7-ring svg { width: 28px; height: 18px; }
+.kr7-ring.up { bottom: calc(env(safe-area-inset-bottom, 0px) + 146px); }
+.kr7-ring:active { opacity: .8; }
+.kr7-ring.top { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 62px); right: 12px; width: 40px; height: 40px; }
+/* People (round 3): no who-tabs, no filter chips (the Show me gender row stays); on the photo only tiny badges + name, area, languages */
+html.rv7 #s-people #goPeopleChips, html.rv7 #s-people #pplChips, html.rv7 .v8-app-root #s-people #goPeopleChips { display: none !important; }
+html.rv7 #s-people .rv-pc .hibtn, html.rv7 #s-people .rv-pc .rv-tags, html.rv7 #s-people .rv-pc .kb-ic { display: none !important; }
+.pp7-b { position: absolute; z-index: 2; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 1; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
+.pp7-on { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); }
+/* Me grid (round 3): 3 columns of square tiles, Reels marked with a small play icon */
+.m7-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 12px 0 0; }
+.m7-tile { all: unset; box-sizing: border-box; cursor: pointer; position: relative; aspect-ratio: 1 / 1; background: #1a1b2c center / cover no-repeat; }
+.m7-tile svg { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
+.m7-tile.first { grid-column: 1 / 2; display: flex; align-items: flex-end; }
+.m7-tile.first::before { content: ''; position: absolute; inset: 0; background: rgba(10, 10, 18, .55); }
+.m7-tile.first span { position: relative; padding: 8px; font: 700 12px/1.25 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+.m7-tile.first b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #6d6cff; margin-bottom: 6px; font-size: 18px; }
+.m7-gsk { aspect-ratio: 1 / 1; background: rgba(255, 255, 255, .06); }
+.tot7-rule { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 16px 10px; font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .7); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.tot7-i { all: unset; cursor: pointer; width: 32px; height: 32px; display: grid; place-items: center; margin: -8px 0; }
+.tot7-i svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.tot7-row { margin: 0 0 10px; font-size: 14.5px; color: rgba(255, 255, 255, .88); }
+.tot7-close { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center; padding: 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); font-weight: 700; margin-top: 8px; }
+/* round 4: the Rings mark before +N */
+.rg7 { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rg7-ic { width: 1.35em; height: .9em; flex: none; }
+html.rv7 .soi-seal b { font-size: 18px; }
+
+/* ───────── Round 4 ───────── */
+/* Ask BKK: no flat band behind the top row; the list runs under it with the same top gradient as the other tabs */
+html.rv7 .v8-app-root #s-feed.at-on .at-list { top: 0 !important; padding-top: calc(var(--at-top, 0px) + 52px); }
+html.rv7 .v8-app-root #s-feed.at-on::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--at-top, 0px) + 96px); background: linear-gradient(rgba(10, 10, 18, .82), rgba(10, 10, 18, 0)); pointer-events: none; z-index: 41; }
+/* the floating board button: a levitating glossy rings mark with a ground shadow (no circle) */
+.kr7-ring { background: none !important; width: 56px !important; height: 64px !important; right: 12px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important; border-radius: 0 !important; perspective: 300px; display: block !important; overflow: visible; }
+.kr7-ring.up { bottom: calc(env(safe-area-inset-bottom, 0px) + 142px) !important; }
+.kr7-ring.top { top: calc(env(safe-area-inset-top, 0px) + 58px) !important; bottom: auto !important; }
+.kr7-float { position: absolute; left: 0; top: 4px; width: 56px; height: 38px; animation: kr7bob 3s ease-in-out infinite; transform-style: preserve-3d; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.kr7-float svg { width: 56px; height: 38px; display: block; }
+.kr7-shadow { position: absolute; left: 10px; bottom: 2px; width: 36px; height: 7px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 70%); animation: kr7sh 3s ease-in-out infinite; }
+@keyframes kr7bob { 0%, 100% { transform: translateY(0) rotateY(-8deg); } 50% { transform: translateY(-6px) rotateY(8deg); } }
+@keyframes kr7sh { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.7); opacity: .5; } }
+.kr7-ring.pop .kr7-float { animation: kr7pop .32s cubic-bezier(.3, 1.6, .5, 1) 1, kr7bob 3s ease-in-out .32s infinite; }
+@keyframes kr7pop { 0% { transform: scale(1, 1); } 35% { transform: scale(1.15, .78) translateY(3px); } 70% { transform: scale(.92, 1.12) translateY(-5px); } 100% { transform: scale(1, 1); } }
+@media (prefers-reduced-motion: reduce) { .kr7-float, .kr7-shadow, .kr7-ring.pop .kr7-float { animation: none !important; } }
+/* Treasure (round 4 audit): calm skyline behind, one hero, quiet rows, one card size per row, one Book style, one price style */
+.tvx7-hero { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; align-items: flex-end; width: 100%; height: 180px; border-radius: 14px; overflow: hidden; background: #1a1b2c center / cover no-repeat; }
+.tvx7-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10, 10, 18, 0) 40%, rgba(10, 10, 18, .85)); }
+.tvx7-hero .tvx7-t { position: relative; padding: 12px 14px; }
+.tvx7-hero .tvx7-t b { font-size: 17px; }
+.tvx7-li { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; }
+.tvx7-th { width: 52px; height: 52px; border-radius: 12px; flex: none; background: #1a1b2c center / cover no-repeat; }
+.tvx7-li .tvx7-t { flex: 1; min-width: 0; padding: 0; }
+.tvx7-li .tvx7-t b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvx7-chev { width: 18px; height: 18px; stroke: rgba(255, 255, 255, .55); fill: none; stroke-width: 2; stroke-linecap: round; flex: none; }
+.tvx7-hero.on .tvx7-t b, .tvx7-li.on .tvx7-t b { color: #ff9fd0; }
+html.rv7 #dealsHome .dh-row { gap: 10px !important; scroll-padding-left: 16px; }
+html.rv7 #dealsHome .dh-row > :is(.tp-pick, .tp-ev, .tp-prod) { flex: 0 0 calc(100vw - 50px) !important; max-width: 380px; position: relative; }
+html.rv7 #dealsHome .dh-row > :is(.tp-pick, .tp-ev, .tp-prod) > :first-child { height: 160px !important; border-radius: 14px !important; -webkit-mask-image: none !important; mask-image: none !important; }
+html.rv7 #dealsHome .tp-q { margin: 10px 2px 0 !important; }
+html.rv7 #dealsHome .dh-tile.ev::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10, 10, 18, 0) 30%, rgba(10, 10, 18, .85)); z-index: 0; pointer-events: none; }
+html.rv7 #dealsHome .dh-tile.ev > * { position: relative; z-index: 1; }
+html.rv7 #dealsHome .dh-tt { color: #fff !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 84px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 #dealsHome .tp-go { position: absolute; top: 112px; right: 12px; z-index: 3; height: 36px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; background: #6d6cff !important; color: #fff !important; font: 700 14px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: none !important; border: 0 !important; }
+html.rv7 #dealsHome :is(.tp-buy em, .tvx7-t em, .tvx-items em, .tvx-price b) { font-size: 15px !important; font-weight: 800; color: #ff9fd0 !important; font-style: normal; }
+/* Today's quests (round 4): rows on the dark sheet, no boxes; done rows collapse with a ✓ */
+.qs7 { max-height: 86vh; overflow-y: auto; scrollbar-width: none; }
+.qs7 h3 { margin: 0 0 6px !important; }
+.qs7-sum { margin: 0 0 8px; font-weight: 700; font-size: 14px; color: rgba(255, 255, 255, .85); }
+.qs7-bar { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .12); overflow: hidden; margin-bottom: 14px; }
+.qs7-bar b { display: block; height: 100%; background: #e25aa8; border-radius: 99px; transition: width .6s ease; }
+.qs7-set, .qs7-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; transition: padding .3s, opacity .3s; }
+.qs7-ring { width: 48px; height: 48px; flex: none; }
+.qs7-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); flex: none; font-style: normal; }
+.qs7-ic svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.qs7-t { flex: 1; min-width: 0; } .qs7-t b { display: block; font-size: 15px; } .qs7-t small { display: block; color: rgba(255, 255, 255, .62); font-size: 12.5px; }
+.qs7-rw { font-weight: 800; font-size: 14px; white-space: nowrap; } .qs7-each { font-weight: 500; color: rgba(255, 255, 255, .6); }
+.qs7-go { all: unset; box-sizing: border-box; cursor: pointer; min-width: 52px; height: 36px; padding: 0 14px; border-radius: 999px; background: #6d6cff; color: #fff; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+.qs7-go.ghost { background: transparent; }
+.qs7-row.done, .qs7-set.done { padding: 4px 0; opacity: .75; }
+.qs7-row.done .qs7-ic { width: 30px; height: 30px; background: #6d6cff; animation: qs7fill .5s ease; }
+.qs7-ok { font-weight: 800; font-size: 14px; }
+@keyframes qs7fill { from { transform: scale(.4); background: rgba(255, 255, 255, .08); } }
+@media (prefers-reduced-motion: reduce) { .qs7-row.done .qs7-ic { animation: none; } }
+.qs7-sub { display: flex; gap: 8px; margin: -2px 0 8px 60px; }
+.qs7-sub button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px 6px 6px; border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: 12px; font-weight: 700; }
+.qs7-sub button i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .1); }
+.qs7-sub button i svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.qs7-sub button.on i { background: #e25aa8; }
+.qs7-dots { margin-top: 10px; }
+.qs7-soon { color: rgba(255, 255, 255, .7); }
+
+/* round 5 (Thai user test): Treasure tool chips carry a one-line "what it is" */
+html.rv7 .dh-chip.two { height: auto; min-height: 40px; padding: 6px 14px 6px 12px; border-radius: 20px; align-items: center; }
+html.rv7 .dh-chip.two .dh-cl { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; text-align: left; }
+html.rv7 .dh-chip.two .dh-cl b { font-weight: 700; font-size: 13px; }
+html.rv7 .dh-chip.two .dh-cl small { font-size: 11px; color: var(--rv-mute, rgba(255,255,255,.7)); font-weight: 500; }
+/* round 5: How to win prize summary (headed blocks, 2-column weekly prizes), Fair play sentences, Soi luck rules */
+.bv7-sum { margin: 6px 0 4px; }
+.bv7-sb { padding: 8px 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7-sb h4 { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: #ff9fd0; }
+.bv7-sb p { margin: 1px 0; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.bv7-sb.dim { color: rgba(255, 255, 255, .6); font-size: 13px; }
+.bv7-pz { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 24px; }
+.bv7-pz li { display: flex; justify-content: space-between; font-size: 14px; padding: 2px 0; }
+.bv7-pz li span { color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
+.bv7-pz li b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bv7-fs { list-style: none; margin: 4px 0 10px; padding: 0; }
+.bv7-fs li { padding: 7px 0; font-size: 14.5px; line-height: 1.4; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.bv7-fs li + li { border-top: 1px solid rgba(255, 255, 255, .08); }
+.soi-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 4px; text-shadow: var(--rv-shadow); }
+.soi-rules h5 { margin: 0 0 3px; font-size: 12px; font-weight: 700; color: #ff9fd0; }
+.soi-rules p { margin: 1px 0; font-size: 13px; color: var(--rv-mute); }
+/* round 6 (Thai user test): quests Go pills are quiet ghosts; the first unfinished quest gets the filled gradient Go */
+html.rv7 .qs7-go { background: transparent; color: #9d9cff; box-shadow: inset 0 0 0 1.5px rgba(157, 156, 255, .55); height: 32px; min-width: 48px; font-size: 13.5px; }
+html.rv7 .qs7-go.pri { background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; box-shadow: 0 4px 14px rgba(226, 90, 168, .35); }
+html.rv7 .qs7-row.done .qs7-rw { opacity: .55; }
+/* every rules row: the label wraps to 2 lines, never cut; the value keeps its line */
+html.rv7 .bv7-tbl > span { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; overflow-wrap: anywhere; }
+html.rv7 .bv7-tbl > b { align-self: start; }
+html.rv7 .qs7-go:not(.pri) { box-shadow: none !important; border: 1.5px solid rgba(157, 156, 255, .55) !important; }
+/* round 6 (Thai user test): the floating rings button never sits on a control at the end of a page: every page reserves room under its last row */
+/* round 13c (founder): Treasure ends with the TAGTHAi card + footer; only the normal room for the floating rings button below it */
+html.rv7 #dealsHome { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 56px) !important; }
+html.rv7 .v8-app-root .m7 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 230px); }
+html.rv7 #s-people #pplGrid { margin-bottom: 170px !important; }
+html.rv7 .soi-end { padding-bottom: 96px; }
+html.rv7 #s-feed.at-on .at-list { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 170px) !important; }
+/* round 6 (Thai user test): Feed sub-tabs (Reels · Ask BKK · Soi): one clear pink underline under the active tab on every sub-tab, readable inactive labels */
+html.rv7 .v8-app-root .at-sw button { color: rgba(255, 255, 255, .8) !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .55) !important; }
+html.rv7 .v8-app-root .at-sw button.on { color: #fff !important; font-weight: 800 !important; }
+html.rv7 .v8-app-root .at-sw button.on::after { content: '' !important; display: block !important; position: absolute; left: 15% !important; right: 15% !important; bottom: -8px !important; height: 3px !important; border-radius: 2px; background: #ff5fae !important; box-shadow: 0 0 8px rgba(255, 95, 174, .6) !important; }
+/* round 6 (founder: backgrounds GO): the approved photos are sharp on top and already blurred/darkened below, so the page overlays stay light */
+html.rv7 .v8-app-root .m7 { background: linear-gradient(rgba(10, 10, 18, .08), rgba(10, 10, 18, 0) 30%, rgba(10, 10, 18, .2) 62%, rgba(10, 10, 18, .45)); }
+html.rv7 .v8-app-root #s-feed.at-on::before { background: linear-gradient(rgba(10, 10, 18, .5), rgba(10, 10, 18, 0)) !important; }
+/* round 6 (founder): "who visited your profile" = a small character peeking up over the tab bar (blue→pink, big eyes); tap opens the same sheet */
+html.rv7 .pv7-btn { width: 52px !important; height: 44px !important; right: 20px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 4px) !important;
+  border-radius: 0 !important; background: none !important; box-shadow: none !important; display: block !important; overflow: visible; }
+html.rv7 .pv7-clip { position: absolute; inset: 0; overflow: hidden; display: block; }
+html.rv7 .pv7-btn svg.pv7-pk { position: absolute; left: 0; top: -6px; width: 52px; height: 52px; stroke: none; fill: initial; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45)); }
+html.rv7 .pv7-btn .pv7-n { top: -2px; right: -2px; z-index: 2; }
+html.rv7 .pv7-pk .pv7-head { transform-origin: 26px 50px; animation: pv7wig 6s ease-in-out infinite; }
+html.rv7 .pv7-pk .pv7-eyes { transform-origin: 26px 27px; animation: pv7blink 6s linear infinite; }
+html.rv7 .pv7-btn:active .pv7-head { transform: translateY(3px) scale(.96); }
+@keyframes pv7blink { 0%, 86%, 90%, 100% { transform: scaleY(1); } 88% { transform: scaleY(.1); } }
+@keyframes pv7wig { 0%, 90%, 100% { transform: rotate(0) translateY(0); } 92% { transform: rotate(-7deg) translateY(-2px); } 95% { transform: rotate(6deg) translateY(-3px); } 98% { transform: rotate(-3deg) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { html.rv7 .pv7-pk .pv7-head, html.rv7 .pv7-pk .pv7-eyes { animation: none; } }
+/* round 6 contrast pass (new backgrounds have a sharp, brighter top): a soft dark halo under text that sits on the sharp part of a photo */
+html.rv7 .bv7-pc b, html.rv7 .bv7-pc small, html.rv7 .bv7-sub, html.rv7 .m7 .m7-rank, html.rv7 #pplGrid .rv-pc :is(.rv-nm, .rv-area, .rv-langs, small, span) { text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .75) !important; }
+/* round 6 contrast pass: small headings and the visitor line clear 4.5:1 on the new photos */
+html.rv7 .bv7-sb h4, html.rv7 .soi-rules h5 { color: #ffc2e1; }
+html.rv7 .soi-fine.top { color: rgba(255, 255, 255, .86); }
+/* round 7 (founder): Today's quests sits on a Bangkok photo like the other pages (sharp top, blurred, dimmed and tinted lower part); rows on the photo, no slab */
+html.rv7 .ds7-sh.qs7 { background: #0c0d16 url('./art/rv7/quests.webp') center top / cover no-repeat; max-height: 88vh; overflow-y: auto; }
+html.rv7 .ds7-sh.qs7 :is(h3, .qs7-t b, .qs7-sum, .qs7-rw) { text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .6); }
+html.rv7 .ds7-sh.qs7 .qs7-t small { color: rgba(255, 255, 255, .82); text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
+html.rv7 .ds7-sh.qs7 .qs7-sub button { background: rgba(10, 10, 18, .55); }
+/* round 7 (founder): Treasure set switch collapses into a compact sticky pill (small icon + label) once the big icons scroll away */
+html.rv7 .tr7-pill { position: fixed; z-index: 30; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: rgba(12, 13, 22, .78); -webkit-backdrop-filter: blur(14px) !important; backdrop-filter: blur(14px) !important; opacity: 0; pointer-events: none;
+  transform: translate(-50%, -12px) scale(.96); transition: opacity .22s ease, transform .22s ease; }
+html.rv7 .tr7-pill.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
+html.rv7 .tr7-pill button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font: 700 13.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .78); white-space: nowrap; }
+html.rv7 .tr7-pill button.on { color: #fff; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+html.rv7 .tr7-pill i { display: grid; place-items: center; width: 18px; height: 18px; }
+html.rv7 .tr7-pill svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { html.rv7 .tr7-pill { transition: none; } }
+/* round 7 (founder): vote twins row folds under a header (title · count · chevron); cards and Say hi keep their size; tiny gender badge like People */
+html.rv7 .tw-col .tw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html.rv7 .tw-fold { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; -webkit-tap-highlight-color: transparent; }
+html.rv7 .tw-fold h3 { margin: 0; }
+html.rv7 .tw-n { min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 99px; display: inline-grid; place-items: center; background: rgba(109, 108, 255, .28); color: #fff; font: 800 12px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+html.rv7 .tw-chev { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+html.rv7 .tw-col.shut .tw-chev { transform: rotate(-90deg); }
+html.rv7 .tw-body { animation: rv7fold .28s ease; }
+@keyframes rv7fold { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { html.rv7 .tw-body { animation: none; } html.rv7 .tw-chev { transition: none; } }
+html.rv7 .tw-gb { position: absolute; z-index: 3; top: 10px; left: 10px; font-size: 14px; line-height: 1; font-weight: 800; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
+html.rv7 .tw-gb.g-female { color: #ff8fc8; } html.rv7 .tw-gb.g-male { color: #8fb0ff; }
+/* round 7 (founder): lucky card. The Rings + "+3" sit in one tidy pill inside the card (no circle over the edge) */
+html.rv7 .soi-seal { width: auto !important; height: 40px !important; padding: 0 14px 0 10px; border-radius: 999px; transform: none; box-shadow: none !important; display: inline-flex; align-items: center; background: rgba(10, 11, 20, .55); }
+html.rv7 .soi-seal b { font-size: 17px; display: inline-flex; align-items: center; }
+html.rv7 .soi-seal.gold { background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+html.rv7 .soi-lkbot { align-items: center; }
+html.rv7 .soi-go { padding: 11px 18px; font-size: 14.5px; }
+/* the soft reveal on the first open of the day */
+html.rv7 .soi-flip.reveal .soi-card { animation: soiReveal .9s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes soiReveal { from { transform: rotateY(110deg) scale(.96); } to { transform: rotateY(180deg); } }   /* transform only: an opacity step flattens 3D and shows the mirrored front */
+@media (prefers-reduced-motion: reduce) { html.rv7 .soi-flip.reveal .soi-card { animation: none; } }
+/* share · countdown · more luck */
+html.rv7 .soi-lkx { margin: 10px 2px 0; }
+html.rv7 .soi-lkrow { display: flex; align-items: center; gap: 10px; }
+html.rv7 .soi-lkshare, html.rv7 .soi-lkmore { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; font: 700 13.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff; }
+html.rv7 .soi-lkshare { background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+html.rv7 .soi-lkmore { margin-left: auto; padding-right: 4px; color: rgba(255, 255, 255, .86); text-shadow: var(--rv-shadow); }
+html.rv7 .soi-lkx svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+html.rv7 .soi-lkmore svg.up { transform: rotate(180deg); }
+html.rv7 .soi-lkcd { font-size: 12.5px; color: rgba(255, 255, 255, .78); text-shadow: var(--rv-shadow); white-space: nowrap; }
+html.rv7 .soi-lkbody { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; margin-top: 10px; animation: rv7fold .25s ease; }
+html.rv7 .soi-lknum { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 74px; padding: 8px 10px; border-radius: 16px; background: rgba(10, 11, 20, .5); }
+html.rv7 .soi-lknum small, html.rv7 .soi-lkspot small { font-size: 11.5px; color: rgba(255, 255, 255, .8); }
+html.rv7 .soi-lknum b { font-size: 28px; font-weight: 800; line-height: 1.1; color: #ffc2e1; }
+html.rv7 .soi-lkspot { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: rgba(10, 11, 20, .5); color: #fff; text-decoration: none; min-width: 0; }
+html.rv7 .soi-lkspot b { display: block; font-size: 14.5px; overflow-wrap: anywhere; }
+html.rv7 .soi-lkph { flex: none; width: 52px; height: 52px; border-radius: 12px; background: center / cover no-repeat #222; }
+html.rv7 .soi-lkfaces { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: rgba(255, 255, 255, .88); text-shadow: var(--rv-shadow); }
+html.rv7 .soi-fc { display: inline-flex; flex: none; }
+html.rv7 .soi-fc i { width: 28px; height: 28px; border-radius: 50%; background: center / cover no-repeat #333; margin-left: -8px; box-shadow: 0 0 0 2px #14152a; }
+html.rv7 .soi-fc i:first-child { margin-left: 0; }
+@media (prefers-reduced-motion: reduce) { html.rv7 .soi-lkbody { animation: none; } }
+/* round 7 (m315): Me line "N people outside Kring hearted your Reels this week" + Share */
+html.rv7 .vh7 { display: flex; align-items: center; gap: 10px; margin: 6px 16px 10px; font-size: 13.5px; color: rgba(255, 255, 255, .9); text-shadow: var(--rv-shadow); }
+html.rv7 .vh7 svg { flex: none; width: 18px; height: 18px; fill: #ff7ac0; }
+html.rv7 .vh7 span { flex: 1; min-width: 0; }
+html.rv7 .vh7-go { all: unset; cursor: pointer; flex: none; height: 32px; padding: 0 14px; border-radius: 999px; font: 700 13px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+/* round 8 (founder): one-tap "Get prize & friend alerts" — slim card (Me, Ranking) + small sheet after a post / prize */
+html.rv7 .al7 { display: flex; align-items: center; gap: 12px; margin: 10px 16px; padding: 10px 10px 10px 12px; border-radius: 18px; background: linear-gradient(120deg, rgba(109, 108, 255, .3), rgba(226, 90, 168, .26)); }
+html.rv7 .bv7 .al7 { margin: 2px 0 12px; }
+html.rv7 .al7-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 10, 18, .45); }
+html.rv7 .al7 svg, html.rv7 .al7-sh svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .al7-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+html.rv7 .al7-t b { font-size: 14px; color: #fff; }
+html.rv7 .al7-t small { font-size: 12px; color: rgba(255, 255, 255, .82); }
+html.rv7 .al7-go { all: unset; cursor: pointer; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: #fff; color: #14152a; font: 800 13.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); white-space: nowrap; }
+html.rv7 .al7-go.line svg, html.rv7 .al7-cta.line svg { fill: currentColor; stroke: none; width: 18px; height: 18px; }
+html.rv7 .al7-go:disabled, html.rv7 .al7-cta:disabled { opacity: .6; }
+html.rv7 .al7-sh { position: fixed; inset: 0; z-index: 9100; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; font: 15px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+html.rv7 .al7-shade { all: unset; position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+html.rv7 .al7-box { position: relative; padding: 26px 22px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background: #0c0d16 url('./art/rv7/quests.webp') center top / cover no-repeat; text-align: center; animation: rv7up .3s ease; }
+html.rv7 .al7-big { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+html.rv7 .al7-big svg { width: 30px; height: 30px; }
+html.rv7 .al7-box h3 { margin: 0 0 6px; font-size: 20px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 .al7-box p { margin: 0 0 18px; color: rgba(255, 255, 255, .88); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html.rv7 .al7-cta { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 52px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #6d6cff, #e25aa8); font-weight: 800; font-size: 16px; }
+html.rv7 .al7-later { all: unset; cursor: pointer; display: block; margin: 12px auto 0; padding: 8px 14px; color: rgba(255, 255, 255, .8); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { html.rv7 .al7-box { animation: none; } }
+/* round 9: reach quests at the top of Today's quests */
+html.rv7 .qs7-reach { margin: 4px 0 8px; }
+html.rv7 .qs7-reach h4 { margin: 8px 0 2px; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; color: #ffc2e1; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+/* round 9: Reach of the day strip on the board's Daily tab */
+html.rv7 .bv7-reach { margin: 4px 0 12px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(120deg, rgba(109, 108, 255, .22), rgba(226, 90, 168, .2)); }
+html.rv7 .bv7-rh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+html.rv7 .bv7-rh b { font-size: 14px; } html.rv7 .bv7-rh span { font-size: 12.5px; color: rgba(255, 255, 255, .85); }
+html.rv7 .bv7-rt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html.rv7 .bv7-rt > span { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0; }
+html.rv7 .bv7-rt .n { font-style: normal; font-size: 11px; font-weight: 800; color: #ffc2e1; }
+html.rv7 .bv7-rt b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.rv7 .bv7-rt small { font-size: 11.5px; color: rgba(255, 255, 255, .8); }
+html.rv7 .bv7-rt em { font-style: normal; font-size: 12px; }
+html.rv7 .bv7-rt .me b { color: #ffc2e1; }
+html.rv7 .bv7-rt .av7, html.rv7 .bv7-rt img { width: 40px; height: 40px; }
+html.rv7 .bv7-rempty { margin: 0; font-size: 13px; color: rgba(255, 255, 255, .85); }
+/* round 9: "Share my win" on a claimed prize */
+html.rv7 .kx-winshare { all: unset; cursor: pointer; display: block; margin: 8px auto 12px; padding: 10px 22px; border-radius: 999px; background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; font: 800 14.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-align: center; position: relative; z-index: 2; }
+/* ───────── round 10: reach board (live podium/list structure, revamp colours) + pill tabs ───────── */
+html.rv7 .rb7-tabs { display: flex; gap: 4px; margin: 6px 16px 4px; padding: 4px; border-radius: 999px; background: rgba(12, 13, 26, .62); }
+html.rv7 .rb7-tabs button { all: unset; cursor: pointer; flex: 1; text-align: center; height: 38px; line-height: 38px; border-radius: 999px; font: 700 14.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .rb7-tabs button.on { color: #fff; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+html.rv7 .rb7-stage { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+html.rv7 .rb7-pad { padding-bottom: 170px; }
+html.rv7 .rb7-pod { display: flex; justify-content: center; align-items: flex-end; gap: 4px; padding: 26px 0 6px; }
+html.rv7 .rb7-pc { position: relative; flex: 0 0 31%; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+html.rv7 .rb7-pc.p1 { flex-basis: 36%; }
+html.rv7 .rb7-ph { all: unset; cursor: pointer; position: relative; width: 82px; height: 82px; border-radius: 50%; background: #262842 center / cover no-repeat; display: grid; place-items: center; font: 800 26px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff;
+  box-shadow: 0 0 0 3px #6d6cff, 0 10px 26px rgba(0, 0, 0, .55); }
+html.rv7 .rb7-pc.p1 .rb7-ph { width: 112px; height: 112px; box-shadow: 0 0 0 4px #ff5fae, 0 0 26px rgba(255, 95, 174, .45), 0 12px 30px rgba(0, 0, 0, .55); }
+html.rv7 .rb7-ph i { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 800 12.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); font-style: normal; color: #fff; background: #6d6cff; }
+html.rv7 .rb7-pc.p1 .rb7-ph i { background: #e25aa8; }
+html.rv7 .rb7-crown { width: 34px; height: 22px; fill: #ff7ac0; margin-bottom: -2px; filter: drop-shadow(0 2px 6px rgba(255, 95, 174, .5)); }
+html.rv7 .rb7-pn { margin-top: 16px; font-size: 15.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html.rv7 .rb7-pp { font-size: 12.5px; color: rgba(255, 255, 255, .85); } html.rv7 .rb7-pp b { font-size: 20px; color: #fff; }
+html.rv7 .rb7-pz { margin-top: 4px; padding: 3px 12px; border-radius: 999px; font-style: normal; font-weight: 800; font-size: 14px; color: #ffc2e1; background: rgba(226, 90, 168, .22); }
+html.rv7 .rb7-pz.r { color: #fff; background: rgba(109, 108, 255, .3); }
+html.rv7 .rb7-pb { min-height: 18px; margin-top: 4px; }
+html.rv7 .rb7-b { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 99px; font-style: normal; font-size: 11px; font-weight: 800; vertical-align: 2px; }
+html.rv7 .rb7-b.up { color: #9fffc9; background: rgba(60, 200, 130, .18); } html.rv7 .rb7-b.nw { color: #c9c8ff; background: rgba(109, 108, 255, .28); }
+html.rv7 .rb7-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+html.rv7 .rb7-row { display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box; padding: 6px 10px; border-radius: 18px; background: rgba(14, 15, 30, .62); }
+html.rv7 .rb7-row.me { background: linear-gradient(120deg, rgba(109, 108, 255, .4), rgba(226, 90, 168, .34)); }
+html.rv7 .rb7-row.plain { background: rgba(14, 15, 30, .42); }
+html.rv7 .rb7-n { flex: none; width: 22px; text-align: center; font-weight: 800; font-size: 15px; color: rgba(255, 255, 255, .85); }
+html.rv7 .rb7-av { all: unset; cursor: pointer; flex: none; width: 46px; height: 46px; border-radius: 50%; background: #262842 center / cover no-repeat; display: grid; place-items: center; font-weight: 800; color: #fff; }
+html.rv7 .rb7-av.sm { width: 40px; height: 40px; cursor: default; }
+html.rv7 .rb7-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+html.rv7 .rb7-nm { display: flex; align-items: center; min-width: 0; } html.rv7 .rb7-nm b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.rv7 .rb7-bar { display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+html.rv7 .rb7-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #6d6cff, #e25aa8); }
+html.rv7 .rb7-mid small { font-size: 12px; color: rgba(255, 255, 255, .78); }
+html.rv7 .rb7-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+html.rv7 .rb7-end > b { font-size: 18px; } html.rv7 .rb7-end > small { font-size: 11px; color: rgba(255, 255, 255, .75); }
+html.rv7 .rb7-end em { margin-top: 3px; font-style: normal; font-size: 12.5px; font-weight: 800; color: #fff; }
+html.rv7 .rb7-end em.thb { color: #ffc2e1; }
+html.rv7 .rb7-line { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: #ff9fd0; }
+html.rv7 .rb7-line::before, html.rv7 .rb7-line::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 95, 174, .7), transparent); }
+html.rv7 .rb7-pin { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 14px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(8, 8, 16, 0), rgba(8, 8, 16, .96) 22px); }
+html.rv7 .rb7-you { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 10px; border-radius: 18px; background: rgba(30, 31, 58, .9); }
+html.rv7 .rb7-yr { font-weight: 800; color: #ff9fd0; font-size: 16px; }
+html.rv7 .rb7-yt { flex: 1; min-width: 0; display: flex; flex-direction: column; } html.rv7 .rb7-yt b { font-size: 15px; } html.rv7 .rb7-yt small { font-size: 12px; color: rgba(255, 255, 255, .8); }
+html.rv7 .rb7-share { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 54px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; font: 800 16.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: 0 8px 24px rgba(226, 90, 168, .35); }
+html.rv7 .rb7-share svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* round 10: earning sections (Today's quests + How to win) */
+html.rv7 .er7 { margin: 10px 0 6px; }
+html.rv7 .er7 h4, html.rv7 .er7-rh h4, html.rv7 .er7-fph { margin: 10px 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .03em; text-transform: none; color: #ffc2e1; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html.rv7 .er7-how { margin: 4px 0 6px; font-size: 20px; font-weight: 800; line-height: 1.25; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+html.rv7 .er7-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html.rv7 .er7-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 16px; background: rgba(14, 15, 30, .62); text-align: center; }
+html.rv7 .er7-tile i { width: 20px; height: 20px; } html.rv7 .er7-tile svg { width: 20px; height: 20px; stroke: #ff9fd0; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .er7-tile b { font-size: 26px; font-weight: 800; line-height: 1.1; } html.rv7 .er7-tile small { font-size: 12px; color: rgba(255, 255, 255, .82); line-height: 1.25; }
+html.rv7 .er7-sharerow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 2px; font-size: 13.5px; font-weight: 700; text-shadow: var(--rv-shadow); }
+html.rv7 .er7-share { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; font: 800 13.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+html.rv7 .er7-share svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+html.rv7 .er7-gate { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .14); overflow: hidden; } html.rv7 .er7-gate i { display: block; height: 100%; background: linear-gradient(90deg, #6d6cff, #e25aa8); }
+html.rv7 .er7-gl { display: block; margin: 4px 0 2px; font-size: 12.5px; color: rgba(255, 255, 255, .85); }
+html.rv7 .er7-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+html.rv7 .er7-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(14, 15, 30, .62); font-size: 13px; }
+html.rv7 .er7-chip b { font-weight: 800; }
+html.rv7 .er7-fold { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; }
+html.rv7 .er7-fold svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.2; transition: transform .2s; } html.rv7 .er7-bon.open .er7-fold svg { transform: rotate(180deg); }
+html.rv7 .er7-bb { display: flex; flex-direction: column; gap: 6px; }
+html.rv7 .er7-br { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; } html.rv7 .er7-br b { color: #ffc2e1; white-space: nowrap; }
+html.rv7 .er7-pz { list-style: none; margin: 0 0 4px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+html.rv7 .er7-pz li { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 12px; background: rgba(14, 15, 30, .62); }
+html.rv7 .er7-pz small { font-size: 11px; color: rgba(255, 255, 255, .7); } html.rv7 .er7-pz b { font-size: 13.5px; }
+html.rv7 .qs7-ln { white-space: nowrap; font-size: 13px; }
+
+/* round 11 (founder: two ideas only — the prize ticket and people). Cards on the photo, no borders, black/blue/pink. */
+html.rv7 .tk7-card { margin: 10px 0; padding: 14px 14px 12px; border-radius: 20px; background: rgba(14, 15, 30, .72); }
+html.rv7 .tk7-hd { display: flex; align-items: center; gap: 10px; }
+html.rv7 .tk7 h4, html.rv7 .tk7-lh { margin: 0; font-size: 16px; font-weight: 800; color: #fff; text-transform: none; letter-spacing: 0; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+html.rv7 .tk7-lh { margin: 16px 2px 6px; }
+html.rv7 .tk7-ic { flex: none; width: 26px; height: 26px; fill: none; stroke: #ff9fd0; stroke-width: 1.9; stroke-linejoin: round; }
+html.rv7 .tk7-ic .cut { stroke-dasharray: 1.6 1.8; }
+html.rv7 .tk7-ic.full { fill: #e25aa8; stroke: #ffc2e1; } html.rv7 .tk7-ic.full .cut { stroke: #fff; }
+html.rv7 .tk7-bar { margin: 12px 0 8px; height: 12px; border-radius: 12px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+html.rv7 .tk7-bar i { display: block; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #6d6cff, #e25aa8); }
+html.rv7 .tk7-n { display: block; font-size: 20px; font-weight: 800; line-height: 1.2; }
+html.rv7 .tk7-card.full .tk7-n { color: #ffc2e1; }
+html.rv7 .tk7-sub { display: block; margin-top: 2px; font-size: 13.5px; color: rgba(255, 255, 255, .82); }
+html.rv7 .tk7-pi { flex: none; width: 26px; height: 26px; } html.rv7 .tk7-pi svg { width: 26px; height: 26px; fill: none; stroke: #9fa0ff; stroke-width: 1.9; stroke-linecap: round; }
+html.rv7 .tk7-share { all: unset; box-sizing: border-box; cursor: pointer; margin: 12px 0 8px; width: 100%; height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; font: 800 16px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+html.rv7 .tk7-share svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .tk7-line { margin: 0 2px 4px; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, .86); }
+html.rv7 .tk7-people .qs7-row { margin: 6px 0 0; background: rgba(255, 255, 255, .06); }
+html.rv7 .tk7-pz { margin: 12px 0 6px; padding: 4px 14px 8px; border-radius: 20px; background: rgba(14, 15, 30, .72); }
+html.rv7 .tk7-fold { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; }
+html.rv7 .tk7-fold svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.2; transition: transform .2s; } html.rv7 .tk7-pz.open .tk7-fold svg { transform: rotate(180deg); }
+html.rv7 .tk7-pl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.35; }
+html.rv7 .tk7-pl li.dim { color: rgba(255, 255, 255, .75); font-size: 13px; margin-top: -4px; }
+/* How to win: three big picture cards + one example */
+html.rv7 .tk7-how { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 10px; }
+html.rv7 .tk7-hc { position: relative; display: flex; align-items: center; gap: 14px; min-height: 96px; padding: 14px 16px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(109, 108, 255, .42), rgba(14, 15, 30, .78) 70%); }
+html.rv7 .tk7-hc.c2 { background: linear-gradient(135deg, rgba(226, 90, 168, .42), rgba(14, 15, 30, .78) 70%); }
+html.rv7 .tk7-hc.c3 { background: linear-gradient(135deg, rgba(109, 108, 255, .34), rgba(226, 90, 168, .34) 55%, rgba(14, 15, 30, .78)); }
+html.rv7 .tk7-hi { flex: none; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: rgba(8, 8, 16, .55); }
+html.rv7 .tk7-hi svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .tk7-hi svg.tk7-ic.full { fill: #e25aa8; stroke: #ffc2e1; }
+html.rv7 .tk7-hn { position: absolute; right: 14px; top: 6px; font-size: 40px; font-weight: 900; color: rgba(255, 255, 255, .12); }
+html.rv7 .tk7-hc b { position: relative; padding-right: 26px; font-size: 17px; font-weight: 800; line-height: 1.3; }
+html.rv7 .tk7-ex { margin: 0 0 8px; padding: 12px 14px; border-radius: 18px; background: rgba(8, 8, 16, .66); font-size: 14px; line-height: 1.45; color: #fff; }
+/* board: one line under the tabs, ticket on rows, small +N Rings */
+html.rv7 .rb7-one { margin: 2px 2px 10px; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.3; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+html.rv7 .rb7-nm .tk7-ic, html.rv7 .rb7-pn .tk7-ic { width: 18px; height: 18px; margin-left: 6px; vertical-align: -3px; }
+html.rv7 .rb7-end em.rb7-rs { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .8); }
+html.rv7 .rb7-you .tk7-ic { width: 24px; height: 24px; }
+
+/* round 12 (founder: declutter + Rings back): one top card, single-line task rows, two small stats on board rows */
+html.rv7 .tk12 { padding: 14px 14px 12px; }
+html.rv7 .tk12-l { display: flex; align-items: center; gap: 10px; }
+html.rv7 .tk12-l b { font-size: 18px; font-weight: 800; line-height: 1.2; }
+html.rv7 .tk12-l > svg { flex: none; }
+html.rv7 .tk12-l.rg.full b { color: #ffc2e1; }
+html.rv7 .tk12 .tk7-bar { margin: 8px 0 12px; height: 8px; }
+html.rv7 .tk12 .tk7-pi, html.rv7 .tk12 .tk7-pi svg { width: 24px; height: 24px; }
+html.rv7 .tk12 .tk7-share { margin: 12px 0 0; }
+html.rv7 .qs12 .tk7-lh { margin: 16px 2px 2px; }
+html.rv7 .qs7-row.qs7-one { padding: 7px 0; gap: 10px; }
+html.rv7 .qs7-one .qs7-ic { width: 38px; height: 38px; }
+html.rv7 .qs7-one .qs7-ic .qs7-ring { width: 38px; height: 38px; }
+html.rv7 .qs7-one.tap { cursor: pointer; }
+html.rv7 .qs7-one .qs7-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .qs7-pg { flex: none; font-style: normal; font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
+html.rv7 .qs7-one .qs7-ln { font-size: 12px; }
+html.rv7 .qs12 .qs7-sub { margin: 0 0 6px 48px; flex-wrap: wrap; }
+html.rv7 .rb7-st { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; flex: none; font-size: 12.5px; }
+html.rv7 .rb7-pc .rb7-st { margin: 4px 0 0; justify-content: center; font-size: 13.5px; }
+html.rv7 .rb7-sp, html.rv7 .rb7-sr { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-weight: 700; color: rgba(255, 255, 255, .9); }
+html.rv7 .rb7-sp svg { width: 14px; height: 14px; fill: none; stroke: #9fa0ff; stroke-width: 2.2; stroke-linecap: round; }
+html.rv7 .rb7-sr svg { width: 15px; height: 15px; }
+html.rv7 .rb7-sr.ok, html.rv7 .rb7-sr.ok b { color: #ff8fc8; }
+html.rv7 .rb7-ys { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+html.rv7 .rb7-ys .rb7-sp svg, html.rv7 .rb7-ys .rb7-sr svg { width: 17px; height: 17px; }
+html.rv7 .rb7-ys .rb7-sp, html.rv7 .rb7-ys .rb7-sr { font-size: 15px; font-weight: 800; }
+html.rv7 .tk12-l > svg.rg7-ic { width: 34px; height: 22px; }
+html.rv7 .rb7-sr svg.rg7-ic { width: 20px; height: 13px; }
+html.rv7 .rb7-ys .rb7-sr svg.rg7-ic { width: 24px; height: 16px; }
+html.rv7 .tk7-hi svg.rg7-ic { width: 46px; height: 30px; }
+/* round 13: payout line + How to win card 3 second line */
+html.rv7 .tk7-hl { position: relative; display: flex; flex-direction: column; gap: 4px; padding-right: 26px; }
+html.rv7 .tk7-hl b { padding-right: 0 !important; }
+html.rv7 .tk7-hl small { font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, .88); }
+html.rv7 .tk7-pl li.pay { color: #ffc2e1; }
+/* round 14 (phone audit): the floating board button docks ON the top edge of the bottom nav (half over the nav), so it never sits on a row's
+   buttons (Answer, Say hi, Book, Do them, Go); scroll containers keep room under their last row */
+html.rv7 .kr7-ring:not(.top) { width: 48px !important; height: 44px !important; right: 10px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 20px) !important; }
+html.rv7 .kr7-ring:not(.top) .kr7-float { top: 2px; width: 48px; height: 32px; animation: none; }
+html.rv7 .kr7-ring:not(.top) .kr7-float svg { width: 48px; height: 32px; }
+html.rv7 .kr7-ring:not(.top) .kr7-shadow { display: none; }
+html.rv7 .ds7-sh.qs7 { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
+/* round 14: Thai task names wrap to two lines on 320-360px phones instead of "ก…" */
+html.rv7 .qs7-one .qs7-t b { white-space: normal !important; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+/* round 14: the alerts card never squeezes its text to one word per line: the button wraps under the text on narrow phones */
+html.rv7 .al7 { flex-wrap: wrap; row-gap: 8px; }
+html.rv7 .al7-t { flex: 1 1 170px; }
+html.rv7 .al7-go { margin-left: auto; }
+/* hotfix A (6 Dec, live): an empty board is never an empty dark area: empty podium + how to get points + last week's real winners */
+html.rv7 .rb7-empty { display: flex; flex-direction: column; gap: 14px; }
+html.rv7 .rb7-ph.sil { display: grid; place-items: center; background: linear-gradient(160deg, rgba(109, 108, 255, .28), rgba(226, 90, 168, .22)); }
+html.rv7 .rb7-sil { width: 58%; height: 58%; fill: rgba(255, 255, 255, .28); }
+html.rv7 .rb7-pc.open .rb7-pn { color: rgba(255, 255, 255, .85); }
+html.rv7 .rb7-pc.p1.open .rb7-pn { color: #ffc2e1; }
+html.rv7 .rb7-how, html.rv7 .rb7-last { padding: 12px 14px; border-radius: 20px; background: rgba(14, 15, 30, .72); }
+html.rv7 .rb7-how h4, html.rv7 .rb7-last h4 { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: #fff; }
+html.rv7 .rb7-hr { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+html.rv7 .rb7-hr i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); }
+html.rv7 .rb7-hr i svg { width: 18px; height: 18px; fill: none; stroke: #ff9fd0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .rb7-hr span { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
+html.rv7 .rb7-hr b { flex: none; font-size: 15px; font-weight: 800; color: #ffc2e1; }
+html.rv7 .rb7-hs { all: unset; cursor: pointer; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; background: linear-gradient(135deg, #6d6cff, #e25aa8); color: #fff; font: 800 13px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+html.rv7 .rb7-hs svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+html.rv7 .rb7-lw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html.rv7 .rb7-lwp { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; }
+html.rv7 .rb7-lwp .rb7-av.sm { width: 44px; height: 44px; }
+html.rv7 .rb7-lwt { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+html.rv7 .rb7-lwt b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.rv7 .rb7-lwt small { font-size: 12.5px; font-weight: 800; color: #ffc2e1; }
+/* round 17: friends on the pinned row; fill under a short weekly list; luck reward short on narrow phones; clearance for the floating buttons */
+html.rv7 .rb7-sf { font-style: normal; font-weight: 700; color: rgba(255, 255, 255, .9); white-space: nowrap; } html.rv7 .rb7-sf.ok { color: #ff8fc8; }
+html.rv7 .rb7-under { margin-top: 14px; }
+html.rv7 .qs7-ln.short { display: none; }
+@media (max-width: 359px) { html.rv7 .qs7-ln.long { display: none; } html.rv7 .qs7-ln.short { display: inline; } }
+html.rv7 .v8-app-root .v8-screen:not(#s-feed) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 68px) !important; }
+html.rv7 #s-people #pplGrid { margin-bottom: 68px !important; }
+html.rv7 .soi-end { padding-bottom: 72px; }
+html.rv7 .pv7-btn { right: 72px !important; }
+html.rv7 .rb7-need { display: block; margin-top: 2px; font-size: 11.5px; color: rgba(255, 255, 255, .68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* round 20: active friends */
+html.rv7 .rb7-one-sub { margin: -6px 2px 10px; text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .78); text-shadow: 0 1px 6px rgba(0, 0, 0, .85); }
+html.rv7 .qs7-frsub { margin: -4px 0 4px 48px; font-size: 12px; color: rgba(255, 255, 255, .7); text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
+/* round 21: icon-only gate line, big points, parrot scenes, How to win parrot sheets */
+html.rv7 .rb7-q { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, .62); white-space: nowrap; }
+html.rv7 .rb7-q i { display: inline-flex; align-items: center; gap: 3px; font-style: normal; }
+html.rv7 .rb7-q i.ok { color: #ff8fc8; }
+html.rv7 .rb7-q svg { width: 14px; height: 14px; fill: none; stroke: #9fa0ff; stroke-width: 2.2; stroke-linecap: round; }
+html.rv7 .rb7-q svg.rg7-ic { width: 19px; height: 12px; }
+html.rv7 .rb7-q.pod { margin-top: 5px; justify-content: center; font-size: 12.5px; }
+html.rv7 .rb7-big { margin-top: 2px; font-size: 24px; font-weight: 900; line-height: 1.05; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+html.rv7 .rb7-big small, html.rv7 .rb7-pt small { margin-left: 3px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .6); }
+html.rv7 .rb7-pt { font-size: 19px; font-weight: 900; line-height: 1.1; color: #fff; }
+html.rv7 .rb7-you .rb7-pt { flex: none; font-size: 20px; }
+html.rv7 .rb7-sf { display: inline-flex; align-items: center; gap: 3px; }
+html.rv7 .rb7-sf svg { width: 17px; height: 17px; fill: none; stroke: #9fa0ff; stroke-width: 2.2; stroke-linecap: round; }
+html.rv7 .rb7-b { font-size: 10px; padding: 0 5px; }
+html.rv7 .pp7-av { position: relative; flex: none; display: inline-flex; align-items: center; }
+html.rv7 .pp7-av .hp-pav { border-radius: 50%; object-fit: cover; display: block; background: #262842; }
+html.rv7 .pp7-av .hp-pav + .hp-pav { margin-left: -9px; }
+html.rv7 .pp7-e { position: absolute; right: -8px; bottom: -4px; font-style: normal; font-size: 15px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+html.rv7 .pp7 { display: flex; flex-direction: column; gap: 4px; }
+html.rv7 .pp7-l { display: flex; align-items: center; gap: 12px; padding: 5px 0; }
+html.rv7 .pp7-t { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; padding-left: 4px; }
+html.rv7 .pp7-l > b { flex: none; font-size: 16px; font-weight: 900; color: #ffc2e1; }
+html.rv7 .pp7-row { display: flex; align-items: center; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
+html.rv7 .pp7-c { display: inline-flex; align-items: center; gap: 9px; }
+html.rv7 .pp7-c b { font-size: 16px; font-weight: 900; color: #fff; }
+html.rv7 button.tk7-hc { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: flex; align-items: center; gap: 14px; min-height: 96px; padding: 14px 16px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(109, 108, 255, .42), rgba(14, 15, 30, .78) 70%); color: #fff; -webkit-tap-highlight-color: transparent; }
+html.rv7 button.tk7-hc.c2 { background: linear-gradient(135deg, rgba(226, 90, 168, .42), rgba(14, 15, 30, .78) 70%); }
+html.rv7 button.tk7-hc.c3 { background: linear-gradient(135deg, rgba(109, 108, 255, .34), rgba(226, 90, 168, .34) 55%, rgba(14, 15, 30, .78)); }
+html.rv7 button.tk7-hc:active { transform: scale(.985); }
+html.rv7 .tk7-hl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+html.rv7 .tk7-hgo { flex: none; width: 22px; height: 22px; fill: none; stroke: rgba(255, 255, 255, .75); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .hs7-scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; background: rgba(4, 4, 10, .62); animation: hs7in .18s ease-out; }
+html.rv7 .hs7 { width: 100%; box-sizing: border-box; max-height: 86vh; overflow-y: auto; padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, #17183a, #0b0b16 70%); color: #fff; animation: hs7up .22s cubic-bezier(.2, .8, .2, 1); }
+html.rv7 .hs7-grab { display: block; width: 40px; height: 5px; margin: 0 auto 10px; border-radius: 9px; background: rgba(255, 255, 255, .28); }
+html.rv7 .hs7 h3 { margin: 0 0 12px; font-size: 20px; font-weight: 900; }
+html.rv7 .hs7-bs { display: flex; flex-direction: column; gap: 10px; }
+html.rv7 .hs7-b { display: flex; align-items: flex-end; gap: 8px; }
+html.rv7 .hs7-b .hp-pav { flex: none; border-radius: 50%; object-fit: cover; background: #262842; }
+html.rv7 .hs7-b.both .hp-pav + .hp-pav { margin-left: -14px; }
+html.rv7 .hs7-b > span { max-width: 82%; padding: 10px 13px; border-radius: 20px 20px 20px 6px; font-size: 15px; line-height: 1.45; background: #232442; }
+html.rv7 .hs7-b[data-parrot='kaew'] > span { background: linear-gradient(135deg, rgba(226, 90, 168, .38), #232442 80%); }
+html.rv7 .hs7-b[data-parrot='mango'] > span { background: linear-gradient(135deg, rgba(109, 108, 255, .42), #232442 80%); }
+html.rv7 .hs7-b.ex { justify-content: center; }
+html.rv7 .hs7-b.ex > span { max-width: 100%; border-radius: 16px; background: rgba(255, 255, 255, .08); font-weight: 800; text-align: center; }
+html.rv7 .hs7-go { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; margin-top: 16px; border-radius: 999px;
+  background: linear-gradient(135deg, #6d6cff, #e25aa8); font: 800 16px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff; }
+@keyframes hs7in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hs7up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+html.rv7 .pp7-row { flex-wrap: nowrap; gap: 12px; }
+html.rv7 .pp7-row .hp-pav { width: 26px; height: 26px; }
+html.rv7 .pp7-row .pp7-c { gap: 8px; } html.rv7 .pp7-row .pp7-c b { font-size: 15px; }
+html.rv7 .pp7-row .pp7-e { font-size: 13px; right: -6px; }
+html.rv7 .soi-rt { display: inline; } html.rv7 .soi-body .at-tr { display: block; margin: 2px 0 4px; font-size: 12px; color: rgba(255, 255, 255, .55); }
+/* round 21b: every prize position shows its baht; locked until qualified */
+html.rv7 .rb7-pz.lock, html.rv7 .rb7-end em.thb.lock { opacity: .62; color: #e9c9dc; background: rgba(226, 90, 168, .12); }
+html.rv7 .rb7-end em.thb { padding: 1px 8px; border-radius: 999px; background: rgba(226, 90, 168, .22); }
+html.rv7 .upd7 { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translateX(-50%); z-index: 9000; }
+/* round 23: one number (Rings), 4 friend circles, filled / outline prize pills */
+html.rv7 .rb7-fc { display: inline-flex; gap: 4px; margin-top: 2px; }
+html.rv7 .rb7-fc i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 255, 255, .1) center / cover no-repeat; }
+html.rv7 .rb7-fc i.jn { opacity: .42; background-color: rgba(159, 160, 255, .5); }
+html.rv7 .rb7-fc i.st { background-color: #e25aa8; box-shadow: 0 0 0 1.5px #ff8fc8; }
+html.rv7 .rb7-fc.pod { justify-content: center; margin-top: 5px; } html.rv7 .rb7-fc.pod i { width: 18px; height: 18px; }
+html.rv7 .rb7-fc.me { margin-top: 4px; } html.rv7 .rb7-fc.me i { width: 18px; height: 18px; }
+html.rv7 .rb7-pt, html.rv7 .rb7-big { display: inline-flex; align-items: center; gap: 4px; }
+html.rv7 .rb7-pt svg.rg7-ic { width: 22px; height: 14px; } html.rv7 .rb7-big svg.rg7-ic { width: 26px; height: 17px; }
+html.rv7 .rb7-pill { font-style: normal; font-weight: 800; border-radius: 999px; }
+html.rv7 .rb7-pill.fill { color: #fff; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
+html.rv7 .rb7-pill.out { color: #ffc2e1; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(226, 90, 168, .85); }
+html.rv7 .rb7-end em.thb.rb7-pill { margin-top: 4px; padding: 2px 9px; font-size: 12.5px; }
+html.rv7 .rb7-ys { white-space: normal; font-size: 14.5px; line-height: 1.3; }
+html.rv7 .rb7-one { white-space: nowrap; font-size: min(15px, 3.55vw); letter-spacing: -0.1px; overflow: hidden; text-overflow: ellipsis; }
+/* round 25: headline fits one line (JS shrinks the font, never truncates); 👥 marks the friend circles */
+html.rv7 .rb7-one { text-overflow: clip; }
+html.rv7 .rb7-fcm { font-size: 12px; line-height: 16px; margin-right: 1px; filter: saturate(.9); }
+html.rv7 .rb7-fc.pod .rb7-fcm { font-size: 13px; line-height: 18px; }
+/* round 25: 👥 N + up to 3 overlapping photos (no empty dots); pink once 4+ stayed */
+html.rv7 .rb7-fc { align-items: center; gap: 0; }
+html.rv7 .rb7-fc .rb7-fcm { font-size: 12.5px; font-weight: 800; color: rgba(255, 255, 255, .72); margin-right: 6px; white-space: nowrap; }
+html.rv7 .rb7-fc.ok .rb7-fcm { color: #ff8fc8; }
+html.rv7 .rb7-fc i { width: 16px; height: 16px; box-shadow: 0 0 0 1.5px #0e0f1e; }
+html.rv7 .rb7-fc i + i { margin-left: -5px; }
+html.rv7 .rb7-fc i.st { box-shadow: 0 0 0 1.5px #ff8fc8; }
+html.rv7 .rb7-ysub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .72); }
+html.rv7 .tk7-hsm { display: block; margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, .75); }
+html.rv7 .rb7-you .rb7-ys { display: block; white-space: normal; font-size: 14.5px; line-height: 1.25; }
+
+/* ───────── Lucky card (8 Dec): shirt, parrots, dye reveal. Black / blue / pink; no borders, no glow. ───────── */
+html.rv7 .lw { position: relative; border-radius: 24px; overflow: hidden; color: #fff; padding: 16px 0 14px; margin: 0 0 4px; background: linear-gradient(180deg, rgba(7, 7, 15, .86), rgba(14, 14, 44, .78) 60%, rgba(22, 20, 62, .82)); font-family: var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.lw-head { padding: 0 18px; } .lw-head small { display: block; font-weight: 600; font-size: 12.5px; color: rgba(255, 255, 255, .62); margin-bottom: 4px; }
+.lw-hs { display: grid; } .lw-hs h3 { grid-area: 1/1; margin: 0; font: 800 21px/1.18 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); letter-spacing: -.01em; opacity: 0; transition: opacity .14s; }
+.lw-hs h3.on { opacity: 1; transition: opacity .3s .18s; }
+.lw-sw { position: relative; z-index: 2; }
+.lw-stage { position: relative; height: 312px; }
+.lw-spot { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 62% 36% at 50% 44%, rgba(5, 5, 13, 0) 0, rgba(5, 5, 13, 0) 40%, rgba(5, 5, 13, .82) 100%); }
+.lw-head, .lw-bot { position: relative; z-index: 2; }
+.lw-sh { position: absolute; left: 0; top: 0; width: 260px; height: 296px; transform-origin: 120px 20px; will-change: transform; pointer-events: none; opacity: 0; }
+.lw-l { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.lw-dye { transition: opacity .3s; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.lw-bird { position: absolute; left: 0; top: 0; background-repeat: no-repeat; pointer-events: none; will-change: transform; }
+.lw-bub { position: absolute; max-width: 170px; background: #fff; color: #14122b; font: 700 12.5px/1.28 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); padding: 9px 12px; border-radius: 14px; opacity: 0; pointer-events: none; }
+.lw-bub i { position: absolute; bottom: -5px; width: 11px; height: 11px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.lw-seal { position: absolute; left: 0; top: 0; transform: translate(-50%, 8px) scale(.4); opacity: 0; transition: opacity .3s, transform .5s cubic-bezier(.3, 1.5, .5, 1); pointer-events: none; z-index: 2; }
+.lw-seal.on { opacity: 1; transform: translate(-50%, 8px) scale(1); }
+.lw-seal .soi-seal { height: 32px !important; padding: 0 11px 0 8px; box-shadow: none; }
+.lw-bot { display: grid; padding: 0 18px; }
+.lw-bot > div { grid-area: 1/1; opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s; text-align: center; }
+.lw-idle .lw-chips, .lw-busy .lw-busy, .lw-done .lw-res { opacity: 1; visibility: visible; transition: opacity .3s .18s, visibility 0s .18s; }
+.lw-chiprow { display: flex; flex-wrap: wrap; gap: 9px 8px; justify-content: center; }
+.lw-chip { all: unset; box-sizing: border-box; cursor: pointer; height: 40px; padding: 0 15px; border-radius: 999px; background: rgba(255, 255, 255, .1); display: inline-flex; align-items: center; gap: 7px; font: 700 14px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); white-space: nowrap; transition: background .2s, transform .15s; }
+.lw-chip:active { transform: scale(.96); } .lw-chip.on { background: #ff4fa3; }
+.lw-hint { margin: 12px 0 0; font: 600 12.5px/1.45 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .56); } .lw-hint b { color: #ff7ac0; font-weight: 800; }
+.lw-busy { align-self: center; } .lw-busy p { margin: 18px 0 12px; font: 700 15.5px/1.3 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.lw-shim { display: block; width: 150px; height: 3px; margin: 0 auto; border-radius: 3px; overflow: hidden; position: relative; background: rgba(255, 255, 255, .12); }
+.lw-shim::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50%; border-radius: 3px; background: linear-gradient(90deg, transparent, #8f8eff, #ff7ac0, transparent); animation: lwShim 1.3s ease-in-out infinite; }
+@keyframes lwShim { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.lw-fort { margin: 0 0 8px; font: 700 17px/1.3 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.lw-av { margin: 0 0 4px; display: flex; align-items: center; justify-content: center; gap: 7px; font: 600 12.5px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .66); }
+.lw-av i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.lw-sl { margin: 6px 0 12px; font: 700 12.5px/1.3 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .8); }
+.lw-cta { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 48px; border-radius: 999px; background: #ff4fa3; display: flex; align-items: center; justify-content: center; font: 800 15.5px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); margin-top: 10px; }
+.lw-cta:active { opacity: .85; }
+.lw-chg { all: unset; cursor: pointer; display: inline-block; margin-top: 12px; padding: 6px 10px; font: 700 13px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .66); }
+.lw-posted { margin: 4px 0 0; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .86); font: 800 15px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+@media (prefers-reduced-motion: reduce) { .lw-shim::after { animation: none; width: 100%; } .lw-bot > div, .lw-hs h3, .lw-seal { transition-duration: .25s !important; } }
+/* composer: today's prompt + two clear photo buttons (no fake viewfinder) */
+.soi-lwprompt { border-radius: 14px; background: rgba(255, 255, 255, .07); padding: 10px 12px; margin: 0 0 10px; }
+.soi-lwprompt small { display: block; font: 800 10.5px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; color: #ff7ac0; margin-bottom: 6px; }
+.soi-lwprompt b { display: block; font-size: 15px; line-height: 1.3; }
+.soi-lwph { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+.soi-lwph label { flex: 1; min-height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .09); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-align: center; padding: 0 8px; }
+.soi-lwph label svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 1.8; flex: none; }
+.soi-lwph .soi-thumb { width: 44px; height: 44px; flex: none; }
+
+/* 8 Dec QA (lucky card): fits 667px phones, 44px chips and links, readable hints, room above the dock and the Rings button */
+.lw { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.lw-chip { height: 44px; }
+.lw-chip:disabled { opacity: .55; }
+.lw-hint { font-size: 13px; color: rgba(255, 255, 255, .78); }
+.lw-chg { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; padding: 0 16px; margin-top: 4px; font-size: 14px; }
+.lw-sl { font-size: 13px; }
+.lw-hold .lw-bub { visibility: hidden; }
+.lw-dye { contain: paint; }
+@media (max-height: 700px) { .lw-hs h3 { font-size: 19px; } .lw-fort { font-size: 15px; margin-bottom: 4px; } .lw-busy p { margin-top: 8px; } }
+
+/* 8 Dec QA round 2 (lucky card): the pour layer is promoted at mount; room for Change goal above the dock + Rings pill; one-line photo labels */
+.lw-dye { transform: translateZ(0); backface-visibility: hidden; }
+.lw { padding-bottom: calc(150px + env(safe-area-inset-bottom)); margin-bottom: 12px; }
+.soi-lwph label span { white-space: nowrap; }
+@media (max-height: 700px) { .lw { padding-bottom: calc(132px + env(safe-area-inset-bottom)); } }
+
+
+/* ───────── Soi polish (8 Dec): beautify only, nothing moves. One glass surface for Luck / Thread / Questions, brand pink + blue only,
+   a slim text-pill sub-tab row, one calm composer line. No borders, no glow, no purple. ───────── */
+html.rv7 .soi { --soi-glass: rgba(18, 19, 32, .66); --soi-r: 20px; --soi-p: 14px; --soi-pink: #ff4fa3; --soi-blue: #5b6cff; }
+
+/* 1 · sub-tab row: slim text pills (the icons stay in the markup for the dots / ticks, but are not drawn) */
+html.rv7 .soi .soi-rail { gap: 8px; padding: 8px 16px 6px; }
+html.rv7 .soi .soi-ic { position: relative; flex-direction: row; justify-content: center; align-items: center; gap: 0; width: auto; height: 36px; box-sizing: border-box; padding: 0 18px; border-radius: 999px; background: rgba(10, 11, 20, .5); color: rgba(255, 255, 255, .66); font: 700 14px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); transition: background .2s, color .2s; }
+html.rv7 .soi .soi-ic.on { background: rgba(255, 79, 163, .24); color: #fff; }
+html.rv7 .soi .soi-ic.on::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 2px; margin-left: -8px; border-radius: 2px; background: var(--soi-pink); }
+html.rv7 .soi .soi-ic i { position: absolute; inset: 0; width: auto; height: auto; border-radius: 999px; background: none !important; pointer-events: none; }
+html.rv7 .soi .soi-ic i > svg { display: none; }
+html.rv7 .soi .soi-ic .rv7-lb { max-width: none; text-shadow: none; white-space: nowrap; }
+html.rv7 .soi .soi-ic .rv7-dot { top: 5px; right: 8px; width: 8px; height: 8px; box-shadow: none; background: var(--soi-pink); }
+html.rv7 .soi .soi-ic .rv7-ok { bottom: auto; top: 3px; right: 6px; width: 14px; height: 14px; font-size: 9px; box-shadow: none; background: var(--soi-blue); }
+
+/* 2 · one card surface */
+html.rv7 .soi .soi-tw, html.rv7 .soi .soi-tw.q { background: var(--soi-glass); border-radius: var(--soi-r); padding: var(--soi-p); margin: 0 0 10px; gap: 10px; position: relative; }
+html.rv7 .soi .lw { background: var(--soi-glass); border-radius: var(--soi-r); padding: var(--soi-p) 0 var(--soi-p); margin: 0; }
+html.rv7 .soi .lw-head, html.rv7 .soi .lw-bot { padding-left: var(--soi-p); padding-right: var(--soi-p); }
+html.rv7 .soi .soi-av { width: 36px; height: 36px; background: rgba(255, 255, 255, .12) center / cover no-repeat; font-size: 14px; }
+html.rv7 .soi .soi-av.ph svg { width: 20px; height: 20px; fill: rgba(255, 255, 255, .5); stroke: none; }
+html.rv7 .soi .soi-hd, html.rv7 .soi .soi-tw p, html.rv7 .soi .soi-hd b { text-shadow: none; }
+html.rv7 .soi .soi-media { margin: 4px 0 6px; }
+html.rv7 .soi .soi-tag { background: rgba(255, 79, 163, .2); color: #ffa6d2; }
+html.rv7 .soi .soi-tag.v { background: rgba(91, 108, 255, .26); color: #b6c0ff; }
+/* questions: no box inside the box; the top answer is an indented line with a thin accent */
+html.rv7 .soi .soi-reply { position: relative; margin: 8px 0 0; padding: 4px 0 4px 12px; border-radius: 0; background: none; gap: 8px; align-items: flex-start; font-size: 14px; min-height: 44px; box-sizing: border-box; align-content: center; }
+html.rv7 .soi .soi-reply::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; border-radius: 2px; background: rgba(255, 79, 163, .6); }
+html.rv7 .soi .soi-reply b { font-weight: 700; }
+html.rv7 .soi .soi-acts .on, html.rv7 .soi .soi-acts .lk.on { color: var(--soi-pink); }
+html.rv7 .soi .soi-acts .lk.on svg { fill: var(--soi-pink); stroke: var(--soi-pink); }
+html.rv7 .soi .soi-top { background: rgba(255, 79, 163, .2); color: #ffa6d2; }
+
+/* 3 · brand pink buttons */
+html.rv7 .soi .soi-pill { background: var(--soi-pink) !important; color: #fff; font-size: 14.5px; padding: 0 18px; }
+
+/* 4 · one calm composer line */
+html.rv7 .soi .soi-comp { background: var(--soi-glass); border-radius: 999px; padding: 4px 4px 4px 14px; margin: 0 0 12px; min-height: 52px; box-sizing: border-box; gap: 10px; }
+html.rv7 .soi .soi-comp .soi-av { width: 32px; height: 32px; margin-left: -6px; }
+html.rv7 .soi .soi-comp .soi-psw { width: 14px; height: 14px; box-shadow: none; flex: none; }
+html.rv7 .soi .soi-ph { color: rgba(255, 255, 255, .72); text-shadow: none; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 44px; }
+html.rv7 .soi .soi-ph.static { cursor: default; padding-right: 12px; }
+html.rv7 .soi .soi-wait { font-style: normal; font-size: 12px; font-weight: 700; color: #ffc2e1; white-space: nowrap; flex: none; }
+
+/* 6 · clutter: translate switch is a small icon; end-of-list is a faint centred line */
+html.rv7 .soi .soi-tw .at-tr.at-ic { position: absolute; top: 6px; right: 52px; width: 36px; height: 36px; margin: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: rgba(255, 255, 255, .42); min-height: 36px; }
+html.rv7 .soi .soi-tw .at-tr.at-ic svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .soi .soi-tw .at-tr.at-ic.on { color: var(--soi-pink); }
+html.rv7 .soi .soi-end { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: rgba(255, 255, 255, .38); text-shadow: none; padding: 14px 0 0; margin: 4px 0 0; }
+
+/* 5 + 7 · room for the Rings button and the M avatar; luck card one compact group */
+html.rv7 .soi .soi-pad { padding: 4px 16px calc(120px + env(safe-area-inset-bottom)); }
+html.rv7 .soi .lw { padding-bottom: var(--soi-p); margin-bottom: 0; }
+html.rv7 .soi .lw-head small { margin-bottom: 2px; }
+html.rv7 .soi .lw-stage { margin: -38px 0 -6px; }
+html.rv7 .soi .lw-hint { margin-top: 8px; }
+html.rv7 .soi .soi-week { margin-top: 18px; }
+/* brand colours only: week dots and the share pill leave the purple gradient */
+html.rv7 .soi .soi-dots i { background: rgba(255, 255, 255, .12); }
+html.rv7 .soi .soi-dots .done i { background: var(--soi-pink); }
+html.rv7 .soi .soi-dots .now i { box-shadow: inset 0 0 0 3px var(--soi-pink); }
+html.rv7 .soi .soi-seal.gold { background: var(--soi-pink); }
+html.rv7 .soi .soi-lkshare { background: var(--soi-blue); }
+html.rv7 .soi .soi-wkh span { color: #ff8cc4; }
+
+/* Soi: "Your week of luck" is one collapsible glass row (closed by default) */
+html.rv7 .soi .soi-week { margin-top: 12px; background: var(--soi-glass); border-radius: var(--soi-r); }
+html.rv7 .soi .soi-wkrow { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 var(--soi-p); }
+html.rv7 .soi .soi-wkrow b { font-size: 14px; font-weight: 700; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: none; }
+html.rv7 .soi .soi-mini { display: inline-flex; gap: 3px; flex: none; }
+html.rv7 .soi .soi-mini i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
+html.rv7 .soi .soi-mini i.done { background: var(--soi-pink); }
+html.rv7 .soi .soi-mini i.now { box-shadow: inset 0 0 0 1.5px var(--soi-pink); background: none; }
+html.rv7 .soi .soi-wkrun { margin-left: auto; font-size: 12px; font-weight: 700; color: #ff8cc4; white-space: nowrap; flex: none; }
+html.rv7 .soi .soi-wkrow svg { width: 18px; height: 18px; flex: none; stroke: rgba(255, 255, 255, .7); fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+html.rv7 .soi .soi-wkrun + svg { margin-left: 0; }
+html.rv7 .soi .soi-mini + svg { margin-left: auto; }
+html.rv7 .soi .soi-wkrow svg.up { transform: rotate(180deg); }
+html.rv7 .soi .soi-wkbody { padding: 2px var(--soi-p) var(--soi-p); animation: soiWk .28s cubic-bezier(.2, .8, .2, 1); }
+html.rv7 .soi .soi-wkbody .soi-rules { margin-top: 14px; }
+@keyframes soiWk { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html.rv7 .soi .soi-wkbody { animation: none; } html.rv7 .soi .soi-wkrow svg { transition: none; } }
+
+/* iOS QA round: 44px hit areas, one-line "more luck", brighter translate icon, week row clear of the Rings pill on short phones */
+html.rv7 .soi .soi-ic::before { content: ""; position: absolute; left: -2px; right: -2px; top: -4px; bottom: -4px; }
+html.rv7 .soi .soi-lkmore { white-space: nowrap; flex: none; }
+html.rv7 .soi .soi-lkcd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .soi .soi-tw .at-tr.at-ic { width: 44px; height: 44px; min-height: 44px; top: 0; right: 40px; color: rgba(255, 255, 255, .62); }
+@media (max-height: 700px) { html.rv7 .soi .soi-wkrow { padding-left: 44px; padding-right: 84px; } html.rv7 .soi .soi-wkrow svg { position: absolute; right: 84px; } }
+html.rv7 .soi .soi-lkshare { background: #5b6cff !important; background-image: none !important; }
+/* 8 Dec: Your prize ticket (board, This week), compact. Black / blue / pink only, no borders, no glow. */
+html.rv7 .pt7 { margin: 0 0 10px; padding: 11px 12px 10px; border-radius: 18px; background: rgba(10, 11, 20, .62); }
+html.rv7 .pt7-top { display: flex; align-items: baseline; gap: 6px; }
+html.rv7 .pt7-h { margin: 0; flex: 1; font-size: 15px; font-weight: 800; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .pt7-l { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .72); white-space: nowrap; }
+html.rv7 .pt7-v { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; color: #ffc2e1; }
+html.rv7 .pt7-mid { display: flex; align-items: center; gap: 10px; margin: 8px 0 7px; }
+html.rv7 .pt7-dots { flex: 1; min-width: 0; overflow: hidden; padding: 0 4px 4px 0; display: flex; align-items: center; gap: 5px; }
+html.rv7 .pt7-d { position: relative; width: 28px; height: 28px; border-radius: 50%; background-size: cover; background-position: center; display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff; flex: none; }
+html.rv7 .pt7-d.a { background-color: #e25aa8; }
+html.rv7 .pt7-d.p { background-color: #5a5b68; background-blend-mode: luminosity; color: rgba(255, 255, 255, .75); }
+html.rv7 .pt7-d.e { background-color: rgba(255, 255, 255, .09); }
+html.rv7 .pt7-d u { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .26); color: rgba(255, 255, 255, .75); font-size: 9px; text-decoration: none; display: grid; place-items: center; }
+html.rv7 .pt7-d u.on { background: #6d6cff; color: #fff; }
+html.rv7 .pt7-more { font-weight: 800; font-size: 13px; color: #ffc2e1; }
+html.rv7 .pt7-btn { all: unset; box-sizing: border-box; flex: none; cursor: pointer; padding: 9px 16px; border-radius: 999px; background: #e25aa8; color: #fff; font: 800 14px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+html.rv7 .pt7-st { margin: 0; font-size: 12px; line-height: 1.3; color: rgba(255, 255, 255, .78); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.rv7 .pt7-st.one { display: block; white-space: nowrap; text-overflow: ellipsis; margin-top: 2px; }
+html.rv7 .pt7-st.ok { color: #ffc2e1; font-weight: 700; }
+html.rv7 .rb7-chip { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; font-style: normal; color: #fff; background: rgba(109, 108, 255, .85); vertical-align: 1px; white-space: nowrap; }
+html.rv7 .rb7-lock { display: inline-block; width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; opacity: .6; fill: none; stroke: currentColor; stroke-width: 2.2; }
+html.rv7 .rb7-one-sub.pt7-rule { margin: 0 2px 10px; }
+
+/* 8 Dec leaderboard "supreme level up": money first, one clean line per row, no purple. Brand: black, blue, pink. */
+html.rv7 .lb8, html.rv7 .pt7 { --lb-blue: #6db2ff; --lb-pink: #ff7ac0; }
+html.rv7 .rb7-tabs { background: none; padding: 0; gap: 0; margin: 4px 16px 2px; }
+html.rv7 .rb7-tabs button { height: 42px; line-height: 42px; border-radius: 0; position: relative; font: 700 15px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .66); text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+html.rv7 .rb7-tabs button.on { background: none; color: #fff; }
+html.rv7 .rb7-tabs button.on::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 34px; height: 3px; margin-left: -17px; border-radius: 3px; background: #e25aa8; }
+html.rv7 .rb7-pad { padding-bottom: 112px; }
+html.rv7 .pt7-d u.on { background: #4d8dff; }
+html.rv7 .pt7-d u svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .pt7-v { color: var(--lb-pink); }
+/* podium */
+html.rv7 .lb8-pod { display: grid; grid-template-columns: 1fr 1.18fr 1fr; align-items: end; gap: 6px; margin: 8px 0 10px; }
+html.rv7 .lb8-pc { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+html.rv7 .lb8-pc.p1 { margin-bottom: 14px; }
+html.rv7 .lb8-ph { all: unset; cursor: pointer; box-sizing: border-box; border-radius: 50%; padding: 3px; display: block; -webkit-tap-highlight-color: transparent; }
+html.rv7 .lb8-ph.gold { background: linear-gradient(135deg, #fbe29a, #c9972f 45%, #fff1b8 60%, #b9852a); }
+html.rv7 .lb8-ph.silver { background: linear-gradient(135deg, #f3f6fb, #9ba5b6 45%, #e9eef6 60%, #8c96a8); }
+html.rv7 .lb8-ph.bronze { background: linear-gradient(135deg, #efb98a, #9a6538 45%, #f2c79f 60%, #86552e); }
+html.rv7 .lb8-pi { display: grid; place-items: center; width: 82px; height: 82px; border-radius: 50%; background: #20233a center / cover; color: #fff; font-weight: 800; font-size: 28px; }
+html.rv7 .lb8-pc.p1 .lb8-pi { width: 104px; height: 104px; font-size: 34px; }
+html.rv7 .lb8-pi .rb7-sil { width: 60%; height: 60%; fill: rgba(255, 255, 255, .28); }
+html.rv7 .lb8-amt { margin-top: 8px; font-style: normal; font-weight: 800; font-size: 25px; line-height: 1.05; color: var(--lb-pink); font-variant-numeric: tabular-nums; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+html.rv7 .lb8-pc.p1 .lb8-amt { font-size: 31px; }
+html.rv7 .lb8-amt.dim { opacity: .82; }
+html.rv7 .lb8-pn { margin-top: 3px; max-width: 100%; font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+html.rv7 .lb8-pr { display: inline-flex; align-items: center; gap: 3px; margin-top: 1px; font-size: 13.5px; font-weight: 700; color: var(--lb-blue); font-variant-numeric: tabular-nums; }
+html.rv7 .lb8-ok, html.rv7 .lb8-lk { margin-top: 3px; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--lb-blue); }
+html.rv7 .lb8-lk { color: rgba(255, 255, 255, .5); }
+html.rv7 .lb8-tk { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* rows */
+html.rv7 .lb8-list { margin-top: 2px; }
+html.rv7 .lb8-row { display: grid; grid-template-columns: 22px 40px minmax(0, 1fr) 56px 80px; align-items: center; gap: 10px; padding: 7px 10px; margin: 2px 0; border-radius: 16px; background: rgba(10, 11, 20, .42); }
+html.rv7 .lb8-row.me { background: rgba(226, 90, 168, .16); }
+html.rv7 .lb8-n { text-align: center; font-size: 15px; font-weight: 800; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; }
+html.rv7 .lb8-av { all: unset; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; background: #20233a center / cover; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px; }
+html.rv7 .lb8-nm { min-width: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+html.rv7 .lb8-nm b { font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .lb8-up { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: var(--lb-pink); }
+html.rv7 .lb8-fr { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .62); }
+html.rv7 .lb8-pp { width: 11px; height: 11px; fill: currentColor; }
+html.rv7 .lb8-list.nochip .lb8-row { grid-template-columns: 22px 40px minmax(0, 1fr) 56px; }
+html.rv7 .lb8-list.nochip .lb8-chip { display: none; }
+html.rv7 .lb8-pt { justify-self: end; display: inline-flex; align-items: center; gap: 3px; font-size: 16px; font-weight: 800; color: var(--lb-blue); font-variant-numeric: tabular-nums; }
+html.rv7 .lb8-chip { display: flex; justify-content: flex-end; }
+html.rv7 .lb8 .rb7-pill { display: inline-flex; align-items: center; margin: 0; padding: 3px 10px; font-size: 13px; font-weight: 800; box-shadow: none; font-variant-numeric: tabular-nums; }
+html.rv7 .lb8 .rb7-pill.fill { background: #e25aa8; color: #fff; }
+html.rv7 .lb8 .rb7-pill.out { background: rgba(226, 90, 168, .16); color: #f0b3d3; }
+html.rv7 .lb8-line { margin: 8px 0 6px; }
+/* pinned You bar */
+html.rv7 .lb8-pin { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 22px; background: #0b0c18; box-shadow: 0 6px 22px rgba(0, 0, 0, .55); }
+html.rv7 .lb8-yr { flex: none; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+html.rv7 .lb8-yt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+html.rv7 .lb8-yp { display: inline-flex; align-items: center; gap: 3px; font-size: 16px; font-weight: 800; color: var(--lb-blue); }
+html.rv7 .lb8-gap { font-size: 12.5px; line-height: 1.3; color: rgba(255, 255, 255, .82); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.rv7 .lb8-inv { all: unset; box-sizing: border-box; flex: none; cursor: pointer; padding: 12px 18px; border-radius: 999px; background: #e25aa8; color: #fff; font: 800 14px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+
+/* 8 Dec round 2 (founder: "podium and photos look bad", "too much text"): classic stepped podium, one-line ticket, minimal rows. */
+html.rv7 .lb8-pod { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 6px; margin: 12px 0 8px; }
+html.rv7 .lb8-pc { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; margin: 0; }
+html.rv7 .lb8-pc.p1 { margin-bottom: 0; }
+html.rv7 .lb8-ph { all: unset; cursor: pointer; box-sizing: border-box; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 18px; padding: 0; background: linear-gradient(145deg, #2c3160, #14172b) center top / cover; color: #fff; font-weight: 800; font-size: 26px; margin-bottom: 8px; -webkit-tap-highlight-color: transparent; }
+html.rv7 .lb8-pc.p1 .lb8-ph { width: 88px; height: 88px; border-radius: 22px; font-size: 32px; }
+html.rv7 .lb8-ph .rb7-sil { width: 58%; height: 58%; fill: rgba(255, 255, 255, .28); }
+html.rv7 .lb8-step { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 10px; border-radius: 16px 16px 0 0; background: rgba(10, 11, 20, .72); min-height: 96px; }
+html.rv7 .lb8-pc.p1 .lb8-step { min-height: 124px; background: rgba(10, 11, 20, .72); }
+html.rv7 .lb8-pc.p3 .lb8-step { min-height: 88px; }
+html.rv7 .lb8-medal { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 12.5px; color: #20180a; }
+html.rv7 .lb8-medal.gold { background: linear-gradient(135deg, #fbe29a, #c9972f); }
+html.rv7 .lb8-medal.silver { background: linear-gradient(135deg, #f3f6fb, #9ba5b6); }
+html.rv7 .lb8-medal.bronze { background: linear-gradient(135deg, #efb98a, #9a6538); }
+html.rv7 .lb8-pn { max-width: 100%; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; margin: 0; }
+html.rv7 .lb8-amt { display: inline-flex; align-items: center; margin: 0; font-style: normal; font-weight: 800; font-size: 19px; line-height: 1.1; color: var(--lb-pink); font-variant-numeric: tabular-nums; text-shadow: none; }
+html.rv7 .lb8-pc.p1 .lb8-amt { font-size: 22px; }
+html.rv7 .lb8-amt.dim { opacity: 1; }
+html.rv7 .lb8-amt .rb7-lock { width: 12px; height: 12px; margin-right: 3px; opacity: .55; }
+html.rv7 .lb8-pr { margin: 0; font-size: 12.5px; }
+
+/* 8 Dec round 3: the ticket is just dots + Invite; the one rule line sits at the top */
+html.rv7 .pt7 { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 14px; margin: 4px 0 4px; }
+html.rv7 .pt7-dots { margin: 0; flex: 1; min-width: 0; padding-bottom: 0; }
+html.rv7 .pt7-btn { padding: 11px 18px; }
+html.rv7 .rb7-one-sub.pt7-rule { margin: 8px 6px 8px; font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.3; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+
+/* 8 Dec one-build */
+.soi-rhint { margin: 2px 16px 8px; font-size: .75rem; font-weight: 600; color: rgba(255,255,255,.62); }
+/* 8 Dec one-build: the floating board button is small and perches on the tab bar, so it never covers Collect / Go / content */
+html.rv7 .kr7-ring:not(.top) { width: 40px !important; height: 30px !important; right: 8px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 6px) !important; }
+html.rv7 .kr7-ring:not(.top) .kr7-float, html.rv7 .kr7-ring:not(.top) .kr7-float svg { width: 38px; height: 26px; }
+/* 8 Dec: every counted friend gets a pink tick; pending = grey + ⏳ and tappable (nudge sheet) */
+html.rv7 button.pt7-d { border: 0; padding: 0; cursor: pointer; }
+html.rv7 .pt7-d u.on { background: #e25aa8; color: #fff; }
+html.rv7 .pt7-d u.wait { background: #1b1c2a; font-size: 9px; }
+html.rv7 .pt7-sheet { text-align: center; padding-top: 22px; }
+html.rv7 .pt7-sface { display: block; width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; background: #3a3b4a center/cover; filter: grayscale(.6); }
+html.rv7 .pt7-sheet h3 { margin: 0 0 6px; }
+html.rv7 .pt7-sheet p { margin: 0 0 14px; opacity: .85; line-height: 1.4; }
+html.rv7 .pt7-nudge { width: 100%; }
+
+/* 8 Dec board v4: prize hero + one-tap collapsible rows + compact rank rows (dark black / blue / pink only, no new borders) */
+html.rv7 .hr7 { position: relative; display: flex; align-items: center; gap: 14px; margin: 6px 4px 2px; padding: 4px 4px 0; }
+html.rv7 .hr7-ring { flex: none; position: relative; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; }
+html.rv7 .hr7-ring i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #4d8dff, #ff7ac0, rgba(77, 141, 255, .15) 55%, #4d8dff); -webkit-mask: radial-gradient(circle, transparent 20px, #000 21px, #000 27px, transparent 28px); mask: radial-gradient(circle, transparent 20px, #000 21px, #000 27px, transparent 28px); animation: hr7spin 7s linear infinite; }
+html.rv7 .hr7-ring svg { position: relative; width: 26px; height: 26px; }
+@keyframes hr7spin { to { transform: rotate(360deg); } }
+html.rv7 .hr7-t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+html.rv7 .hr7-amt { font-size: 29px; line-height: 1.05; font-weight: 800; letter-spacing: -.3px; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 14px rgba(0, 0, 0, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .hr7-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html.rv7 .hr7-chips { display: flex; gap: 5px; min-width: 0; }
+html.rv7 .hr7-chips em { font-style: normal; font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 999px; background: rgba(226, 90, 168, .2); color: #ffb3da; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.rv7 .hr7-chips em.more { background: none; color: rgba(255, 255, 255, .6); padding-left: 2px; padding-right: 2px; }
+html.rv7 .hr7-left { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, .9); font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); white-space: nowrap; }
+html.rv7 .bv7-cd .bv7-live { background: #ff7ac0; }
+@media (prefers-reduced-motion: reduce) { html.rv7 .hr7-ring i { animation: none; } }
+/* collapsible row */
+html.rv7 .cv7 { margin: 4px 0; }
+html.rv7 .cv7-h { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 16px; border-radius: 16px; background: rgba(10, 11, 20, .42); cursor: pointer; -webkit-tap-highlight-color: transparent; color: #fff; }
+html.rv7 .cv7-h:focus-visible { outline: 2px solid #ff7ac0; outline-offset: 2px; }
+html.rv7 .cv7-l { flex: 1; min-width: 0; font: 700 15px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.rv7 .cv7-m { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: rgba(255, 255, 255, .78); font-variant-numeric: tabular-nums; }
+html.rv7 .cv7-dots { display: inline-flex; gap: 4px; }
+html.rv7 .cv7-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+html.rv7 .cv7-dots i.on { background: #ff7ac0; }
+html.rv7 .cv7-chev { flex: none; width: 18px; height: 18px; fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+html.rv7 .cv7.open .cv7-chev { transform: rotate(90deg); }
+html.rv7 .cv7-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s ease, visibility 0s linear .28s; }
+html.rv7 .cv7.open .cv7-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .28s ease, visibility 0s; }
+html.rv7 .cv7-in { min-height: 0; overflow: hidden; }
+html.rv7 .cv7.open .cv7-in { padding-top: 2px; }
+@media (prefers-reduced-motion: reduce) { html.rv7 .cv7-body, html.rv7 .cv7-chev { transition: none; } }
+html.rv7 .cv7-fr .pt7 { margin: 0; padding-left: 4px; padding-right: 4px; background: none; }
+html.rv7 .cv7-fr .rb7-one-sub.pt7-rule { margin: 8px 6px 6px; font-size: 13px; text-align: left; }
+html.rv7 .cv7-how .rb7-how { background: none; padding: 4px 2px 0; }
+html.rv7 .cv7-how .rb7-how h4 { display: none; }
+/* compact rank rows (#4+) */
+html.rv7 .lb8-list .lb8-row { padding: 4px 10px; gap: 9px; margin: 2px 0; grid-template-columns: 24px 34px minmax(0, 1fr) 52px 74px; }
+html.rv7 .lb8-list.nochip .lb8-row { grid-template-columns: 24px 34px minmax(0, 1fr) 52px; }
+html.rv7 .lb8-list .lb8-av { width: 34px; height: 34px; font-size: 14px; }
+html.rv7 .lb8-list .lb8-nm b { font-size: 15px; }
+html.rv7 .lb8-list .lb8-pt { font-size: 15px; }
+html.rv7 .lb8-list .rb7-pill { padding: 2px 9px; font-size: 12.5px; }
+html.rv7 .rb7-pad { padding-bottom: 96px; }
+
+/* 8 Dec audit: Daily board: a one-line caption (what the number is + tie rule), and the weekly friends line fits on one row */
+html.rv7 .lb8-ptscap { margin: 8px 6px 2px; font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, .68); }
+html.rv7 .cv7-fr .cv7-l { min-width: 0; font-size: 14px; line-height: 1.25; white-space: normal; }
+html.rv7 .cv7-fr .cv7-m { flex: none; gap: 6px; }
+/* 8 Dec audit (Thai, 360 wide): the countdown never prints over the prize chips; when the row is too narrow it drops to its own line */
+html.rv7 .hr7-sub { flex-wrap: wrap; row-gap: 4px; justify-content: flex-start; column-gap: 10px; }
+html.rv7 .hr7-chips { flex: none; }
+html.rv7 .hr7-left { margin-left: auto; }
+
+/* 8 Dec Thai-user audit: at 360px wide the big prize line must not be cut ("฿3,000 this w...") and the four board tabs get a little air */
+@media (max-width: 380px) {
+  html.rv7 .hr7-amt { font-size: 25px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  html.rv7 .rb7-tabs { margin-left: 10px; margin-right: 10px; }
+  html.rv7 .rb7-tabs button { font-size: 14px; padding: 0 4px; }
+}

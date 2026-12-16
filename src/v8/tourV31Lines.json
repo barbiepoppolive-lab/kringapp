@@ -1,0 +1,306 @@
+{
+ "en": {
+  "thai": {
+   "hello": [
+    [
+     "M",
+     "Bangkok humans have 300 friends on LINE…",
+     ""
+    ],
+    [
+     "K",
+     "…and eat 7-Eleven toasties alone. Let’s fix that.",
+     "meme_01_toastie"
+    ]
+   ],
+   "vote": [
+    [
+     "K",
+     "Rooftop bar or night market? Choose wisely. People are watching.",
+     "meme_04_vote"
+    ]
+   ],
+   "twins": [
+    [
+     "M",
+     "Congrats, you have a twin. Relax, it’s not me.",
+     ""
+    ]
+   ],
+   "post": [
+    [
+     "K",
+     "Welcome! Bangkok has been waiting for you!",
+     "meme_10_love"
+    ],
+    [
+     "M",
+     "Bangkok has 11 million people. It wasn’t waiting.",
+     "meme_13_city"
+    ],
+    [
+     "K",
+     "Your turn: one post or heart and you’re racing. Win daily: ฿400 shared across 14 places, top prize ฿150. Mango’s on zero.",
+     null
+    ]
+   ],
+   "rewards": [
+    [
+     "K",
+     "Post, say hi, earn Rings. Weekly prizes (฿3,000) are a bonus.",
+     ""
+    ]
+   ],
+   "faces": [
+    [
+     "M",
+     "Every face here is real. I wore a fake mustache.",
+     ""
+    ],
+    [
+     "K",
+     "The app said: “That’s a mango.”",
+     "meme_03_mustache"
+    ]
+   ],
+   "join": [
+    [
+     "M",
+     "Joining takes 10 seconds.",
+     ""
+    ],
+    [
+     "K",
+     "Mango took 40. No thumbs. Don’t be Mango.",
+     "meme_09_join"
+    ]
+   ]
+  },
+  "traveller": {
+   "hello": [
+    [
+     "M",
+     "Bangkok humans have 300 friends on LINE…",
+     ""
+    ],
+    [
+     "K",
+     "…and eat 7-Eleven toasties alone. Let’s fix that.",
+     "meme_01_toastie"
+    ]
+   ],
+   "treasure": [
+    [
+     "M",
+     "Local deals, no tourist price.",
+     ""
+    ],
+    [
+     "K",
+     "He still paid ฿200 for a coconut. He’s a parrot.",
+     "meme_07_coconut"
+    ]
+   ],
+   "people": [
+    [
+     "M",
+     "You type in Thai, they read it in English.",
+     ""
+    ],
+    [
+     "K",
+     "Finally, something that understands Mango.",
+     "meme_05_translate"
+    ]
+   ],
+   "ask": [
+    [
+     "K",
+     "Ask Bangkok anything. Like: best mango sticky rice?",
+     ""
+    ],
+    [
+     "M",
+     "PLEASE don’t. I have family there.",
+     "meme_06_mango"
+    ]
+   ],
+   "faces": [
+    [
+     "M",
+     "Every face here is real. I wore a fake mustache.",
+     ""
+    ],
+    [
+     "K",
+     "The app said: “That’s a mango.”",
+     "meme_03_mustache"
+    ]
+   ],
+   "join": [
+    [
+     "M",
+     "Joining takes 10 seconds.",
+     ""
+    ],
+    [
+     "K",
+     "Mango took 40. No thumbs. Don’t be Mango.",
+     "meme_09_join"
+    ]
+   ]
+  }
+ },
+ "th": {
+  "thai": {
+   "hello": [
+    [
+     "M",
+     "คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…",
+     ""
+    ],
+    [
+     "K",
+     "…แต่กินโทสต์เซเว่นคนเดียวค่ะ มาแก้กันนะคะ",
+     "meme_01_toastie"
+    ]
+   ],
+   "vote": [
+    [
+     "K",
+     "รูฟท็อปบาร์ หรือตลาดนัดกลางคืน เลือกดี ๆ นะคะ มีคนดูอยู่",
+     "meme_04_vote"
+    ]
+   ],
+   "twins": [
+    [
+     "M",
+     "ยินดีด้วย คุณมีแฝดแล้วครับ ใจเย็น ไม่ใช่ผมนะ",
+     ""
+    ]
+   ],
+   "post": [
+    [
+     "K",
+     "ยินดีต้อนรับค่ะ! กรุงเทพฯ รอคุณอยู่นะคะ!",
+     "meme_10_love"
+    ],
+    [
+     "M",
+     "กรุงเทพฯ มีคน 11 ล้านคน ไม่ได้รอใครหรอกครับ",
+     "meme_13_city"
+    ],
+    [
+     "K",
+     "ตาคุณแล้ว: โพสต์หรือกดหัวใจครั้งเดียวก็ได้ลงแข่ง รางวัลทุกวัน ฿400 แบ่ง 14 อันดับ ที่ 1 รับ ฿150 มะม่วงยังศูนย์อยู่เลยค่ะ",
+     null
+    ]
+   ],
+   "rewards": [
+    [
+     "K",
+     "โพสต์ ทักทาย สะสม ริงส์ ค่ะ รางวัลรายสัปดาห์ (฿3,000) เป็นโบนัสนะคะ",
+     ""
+    ]
+   ],
+   "faces": [
+    [
+     "M",
+     "ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป",
+     ""
+    ],
+    [
+     "K",
+     "แอปบอกว่า “นั่นมะม่วงค่ะ”",
+     "meme_03_mustache"
+    ]
+   ],
+   "join": [
+    [
+     "M",
+     "สมัครแค่ 10 วินาทีครับ",
+     ""
+    ],
+    [
+     "K",
+     "มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง อย่าเป็นมะม่วงนะคะ",
+     "meme_09_join"
+    ]
+   ]
+  },
+  "traveller": {
+   "hello": [
+    [
+     "M",
+     "คนกรุงเทพฯ มีเพื่อนในไลน์ 300 คน…",
+     ""
+    ],
+    [
+     "K",
+     "…แต่กินโทสต์เซเว่นคนเดียวค่ะ มาแก้กันนะคะ",
+     "meme_01_toastie"
+    ]
+   ],
+   "treasure": [
+    [
+     "M",
+     "ดีลคนท้องถิ่น ไม่ใช่ราคานักท่องเที่ยวครับ",
+     ""
+    ],
+    [
+     "K",
+     "แต่เขายังจ่ายมะพร้าว ฿200 ค่ะ ก็เป็นนกแก้วนี่นะคะ",
+     "meme_07_coconut"
+    ]
+   ],
+   "people": [
+    [
+     "M",
+     "คุณพิมพ์ไทย เขาอ่านเป็นอังกฤษครับ",
+     ""
+    ],
+    [
+     "K",
+     "ในที่สุด ก็มีอะไร เข้าใจมะม่วงสักทีค่ะ",
+     "meme_05_translate"
+    ]
+   ],
+   "ask": [
+    [
+     "K",
+     "ถามกรุงเทพฯ ได้ทุกเรื่องค่ะ เช่น ข้าวเหนียวมะม่วงร้านไหนอร่อยสุด?",
+     ""
+    ],
+    [
+     "M",
+     "อย่าถามเลยครับ ผมมีญาติอยู่ที่นั่น",
+     "meme_06_mango"
+    ]
+   ],
+   "faces": [
+    [
+     "M",
+     "ทุกหน้าในนี้ของจริงครับ ผมติดหนวดปลอมไป",
+     ""
+    ],
+    [
+     "K",
+     "แอปบอกว่า “นั่นมะม่วงค่ะ”",
+     "meme_03_mustache"
+    ]
+   ],
+   "join": [
+    [
+     "M",
+     "สมัครแค่ 10 วินาทีครับ",
+     ""
+    ],
+    [
+     "K",
+     "มะม่วงใช้ 40 ค่ะ ไม่มีนิ้วโป้ง อย่าเป็นมะม่วงนะคะ",
+     "meme_09_join"
+    ]
+   ]
+  }
+ }
+}

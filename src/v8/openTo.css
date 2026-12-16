@@ -1,0 +1,85 @@
+/* People tab Variant B (29 Nov): Open to chips, the one-time prompt, the Show me switch, quick chips, results line, card tags. */
+.kot-row { margin: 14px 0 4px; }
+.kot-row .kx-lab { display: block; margin: 0 0 9px; font-size: 0.8125rem; font-weight: 600; color: rgba(255,255,255,.62); }
+.kot-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kot-chips button { height: 38px; padding: 0 15px; border: 0; border-radius: 19px; display: inline-flex; align-items: center; gap: 6px; background: none;
+  color: #E9E6F2; font: inherit; font-size: 0.875rem; font-weight: 500; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); cursor: pointer; }
+.kot-chips button em { font-style: normal; }
+.kot-chips button.on { color: #fff; background: rgba(236,70,182,.14); box-shadow: inset 0 0 0 1px rgba(236,70,182,.55); }
+.kot-chips.kot-g button.on { background: #fff; color: #15131F; box-shadow: none; font-weight: 600; }
+.kot-chips button:disabled { opacity: .6; }
+.kot-ask h2 { font-size: 1.3125rem; line-height: 1.25; }
+.kot-ask .kpo-body { margin: 6px 0 2px; }
+.kot-ask .kpo-go { margin-top: 18px; }
+.kot-ask .kpo-go:disabled { opacity: .45; }
+
+/* Show me switch */
+.v8-app-root #s-people .kot-sm { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; }
+.v8-app-root #s-people .kot-sm > span { flex: none; font-size: 0.8125rem; font-weight: 500; color: #A6A4B5; }
+.v8-app-root #s-people .kot-sw { flex: 1; min-width: 0; display: flex; height: 34px; padding: 3px; border-radius: 17px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.v8-app-root #s-people .kot-sw button { flex: 1; min-width: 0; border: 0; border-radius: 14px; background: none; color: #A6A4B5; font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; white-space: nowrap; padding: 0 2px; }
+.v8-app-root #s-people .kot-sw button.on { background: #fff; color: #15131F; }
+/* quick chips sit in the existing .rv-fchips row */
+.v8-app-root #s-people .rv-fchips button em { font-style: normal; font-size: 0.8125rem; }
+/* results line + Clear all */
+.v8-app-root #s-people .kot-rl { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; font-size: 0.8125rem; }
+.v8-app-root #s-people .kot-rl b { min-width: 0; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root #s-people .kot-rl button { flex: none; border: 0; background: none; padding: 4px 0; color: #ff8cd6; font: inherit; font-weight: 600; cursor: pointer; }
+/* interest suggestions while typing */
+.v8-app-root #s-people .kot-sug { display: flex; gap: 8px; margin: 10px 0 0; overflow-x: auto; scrollbar-width: none; }
+.v8-app-root #s-people .kot-sug::-webkit-scrollbar { display: none; }
+.v8-app-root #s-people .kot-sug button { flex: none; height: 34px; padding: 0 14px; border: 0; border-radius: 17px; display: inline-flex; align-items: center; gap: 6px;
+  background: none; color: #E9E6F2; font: inherit; font-size: 0.8125rem; font-weight: 500; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); cursor: pointer; white-space: nowrap; }
+.v8-app-root #s-people .kot-sug button.on { color: #fff; background: rgba(236,70,182,.14); box-shadow: inset 0 0 0 1px rgba(236,70,182,.5); }
+/* card: Open to tag + New label */
+.v8-app-root #pplGrid .rv-pc .rv-tags span.kot-more { background: rgba(236,70,182,.25); box-shadow: inset 0 0 0 1px rgba(255,127,208,.4); }
+.v8-app-root #pplGrid .rv-pc .rv-tags span mark { background: none; color: #ffd6f0; font-weight: 700; }
+.v8-app-root #pplGrid .rv-pc .kot-new { position: absolute; z-index: 2; left: 9px; top: 7px; height: 20px; padding: 0 8px; border-radius: 10px;
+  background: rgba(14,15,25,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font-size: 0.6875rem; font-weight: 600; line-height: 20px; color: #fff; }
+.v8-app-root #pplGrid .rv-pc .odot + .kot-new { left: 24px; }
+/* profile meta: Open to */
+.kme-meta .kot-p { color: #fff; }
+/* the chat button only sits beside the title row: everything below it uses the full width (switch, search) and the chip rows run to the screen edge */
+.v8-app-root #s-people .rv-phead .kot-sm,
+.v8-app-root #s-people .rv-phead .kot-rl { margin-right: -52px; }
+.v8-app-root #s-people .ppl-head .rv-phead .search-row.kot-srow { margin: 10px -52px 0 0; }
+.v8-app-root #s-people .rv-phead .rv-fchips,
+.v8-app-root #s-people .rv-phead .kot-sug,
+.v8-app-root #s-people .rv-phead .rv-fsub { margin-right: -66px; padding-right: 14px; }
+/* member profile: Open to pills sit above the interest pills */
+.v8-app-root .rv4-ptags.kot-ptags span { color: #E9E6F2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.v8-app-root .rv4-ptags.kot-ptags span.kot-more { color: #fff; background: rgba(236,70,182,.14); box-shadow: inset 0 0 0 1px rgba(236,70,182,.55); }
+.v8-app-root #pplGrid .kot-moreb { grid-column: 1 / -1; justify-self: center; margin: 6px auto 10px; }
+/* m304 (5 Dec): signed-out visitor — member-only filters look softly dimmed; tapping one shows "Sign in to use this filter" */
+.v8-app-root #s-people .rv-fchips button.vlock, .v8-app-root #s-people .kot-sw button.vlock { opacity: .5; }
+.v8-app-root #s-people #pplLockNote b { color: #E9E6F2; font-weight: 500; }
+
+/* 8 Dec one-build: the first-visit question is an inline card at the top of People (not a sheet), "Later" is a real button */
+.v8-app-root #s-people .kot-card { margin: 12px 0 4px; padding: 14px 14px 12px; border-radius: 20px; background: rgba(255,255,255,.07); }
+.v8-app-root #s-people .kot-card h2 { margin: 0 0 2px; font-size: 1rem; line-height: 1.3; font-weight: 800; }
+.v8-app-root #s-people .kot-card .kot-row { margin: 10px 0 2px; }
+.v8-app-root #s-people .kot-card-btns { display: flex; gap: 10px; margin-top: 12px; }
+.v8-app-root #s-people .kot-card-btns button { flex: 1; min-height: 44px; border: 0; border-radius: 22px; font: inherit; font-size: .9375rem; font-weight: 800; cursor: pointer; }
+.v8-app-root #s-people .kot-save { background: #FF4FA3; color: #fff; }
+.v8-app-root #s-people .kot-save:disabled { opacity: .45; }
+.v8-app-root #s-people .kot-later { background: rgba(255,255,255,.1); color: #fff; }
+
+/* one-8dec: small Help '?' perched on the tab bar, left side */
+.v8-app-root #voteTwins, .v8-app-root #twinPromise { scroll-margin-top: calc(150px + env(safe-area-inset-top, 0px)); }
+.v8-app-root .kr8-qhelp { position: fixed; z-index: 40; left: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) - 4px); width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(14,16,30,.7); color: rgba(255,255,255,.85); font: 700 13px/1 inherit; display: flex; align-items: center; justify-content: center; padding: 0; }
+
+/* one-8dec tester: small phones - drop the 7 dots so "This week's luck" is not cut; ring icon gets air in the Soi hint */
+@media (max-width: 380px) { html.rv7 .soi .soi-wkrow .soi-mini { display: none !important; } }
+html.rv7 .soi-rhint svg, .v8-app-root .soi-rhint svg { margin: 0 3px 0 0 !important; vertical-align: -3px; }
+
+/* one-8dec tester: signed-out join line above the tab bar */
+.v8-app-root .kr8-joinstrip { position: fixed; z-index: 39; left: 56px; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-h, 72px) + 6px); min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px 0 14px; border: 0; border-radius: 20px; background: rgba(20,22,44,.78); color: #fff; font: 700 12px/1.2 inherit; text-align: left; backdrop-filter: blur(8px); }
+.v8-app-root .kr8-joinstrip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .kr8-joinstrip b { flex: none; padding: 7px 12px; border-radius: 16px; background: #ff4fa3; color: #fff; font-size: 12px; font-weight: 800; }
+/* 13 Dec QA: the signed-out join strip must not cover the reel's place/hashtags or the last answer in a list */
+.v8-app-root:has(#kr8JoinStrip) .reel-meta { transform: translateY(-46px); }
+.v8-app-root:has(#kr8JoinStrip) .at-list, .v8-app-root:has(#kr8JoinStrip) .rv7-sec { padding-bottom: 64px; }
+
+/* 16 Dec: the one slim line that replaces the big "Help the right people find you" panel */
+.v8-app-root #s-people button.kot-slim { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; margin: 10px 0 4px; padding: 0 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left; color: rgba(255,255,255,.86); background: rgba(255,255,255,.07); font: 600 0.8125rem/1.2 var(--rv-f, system-ui); }
+.v8-app-root #s-people button.kot-slim i { font-style: normal; color: #FFB3D7; }

@@ -1,0 +1,119 @@
+/* Treasure 3D (5 Dec 2026). One focal moment: the wallet. Gold = prices, blue = actions. No glow outside the one-time opening. */
+.tvx { position: relative; margin: 2px 0 0; }
+.tvx-head { margin: 0 0 8px; font-size: .8125rem; font-weight: 600; letter-spacing: .02em; color: rgba(233,230,242,.72); }
+.tvx-stage { position: relative; perspective: 1000px; perspective-origin: 50% 40%; }
+.tvx.up .tvx-stage { overflow: hidden; margin: 0 -16px; padding: 0 16px; }
+/* fade at the bottom of the restacked cards: a plain gradient layer (a CSS mask re-rasters every frame on cheap phones) */
+.tvx.up .tvx-stage::after { content: ''; position: absolute; z-index: 35; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(180deg, rgba(21,19,31,0), #15131F 92%); pointer-events: none; }
+.tvx.up .tvx-card, .tvx.up .tvx-info, .tvx.up .tvx-lock { left: 16px; right: 16px; }
+.tvx-card { position: absolute; top: 0; left: 0; right: 0; height: 196px; transform-origin: 50% 0%; transition: transform .5s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+.tvx-ci { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; background: #1A1B2C; isolation: isolate; backface-visibility: hidden;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.06), 0 -6px 14px -8px rgba(0,0,0,.6), 0 18px 30px -16px rgba(0,0,0,.85); }
+/* one soft contact shadow under the stack (depth, not glow) */
+.tvx-stage::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: 2px; height: 28px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); pointer-events: none; }
+.tvx.up .tvx-stage::before { display: none; }
+.tvx-ph { position: absolute; inset: 0; z-index: -2; background-size: cover; }
+.tvx-ci::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11,10,18,.78) 0%, rgba(11,10,18,.35) 24%, rgba(11,10,18,0) 46%, rgba(11,10,18,0) 80%, rgba(11,10,18,.35) 100%); }
+.tvx-ci::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 22%, rgba(255,255,255,0) 38%); }
+.tvx-hit { position: absolute; inset: 0; z-index: 4; border: 0; background: none; padding: 0; cursor: pointer; border-radius: inherit; -webkit-tap-highlight-color: transparent; }
+.tvx-top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px 0 16px; pointer-events: none; }
+.tvx-top b { min-width: 0; font-size: 1.0625rem; line-height: 1.5; padding: 2px 0; font-weight: 700; letter-spacing: -.012em; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 1px 10px rgba(0,0,0,.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvx-top:lang(th) b { font-size: 1rem; letter-spacing: 0; }
+.tvx-top em { flex: none; font-style: normal; font-weight: 800; font-size: .9375rem; line-height: 1.3; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--gold, #D8B477); padding: 5px 11px; border-radius: 14px; background: rgba(12,12,22,.74); box-shadow: inset 0 0 0 1px rgba(216,180,119,.34); }
+/* dim the restacked cards with a layer's opacity (composited), not a CSS filter (re-rasters) */
+.tvx-ci .tvx-dim { position: absolute; inset: 0; z-index: 3; background: #0B0A12; opacity: 0; transition: opacity .35s; pointer-events: none; border-radius: inherit; }
+.tvx.up .tvx-card:not(.on) .tvx-dim { opacity: .38; }
+.tvx-card.on .tvx-ci { box-shadow: 0 -1px 0 rgba(255,255,255,.2) inset, 0 0 0 1px rgba(216,180,119,.35), 0 30px 44px -18px rgba(0,0,0,.95); }
+.tvx-info { position: absolute; z-index: 25; top: 212px; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 14px; animation: tvx-in .45s .12s cubic-bezier(.2,.8,.2,1) both; }
+.tvx-price { margin: 0; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tvx-price b { font-size: 2rem; font-weight: 800; letter-spacing: -.025em; font-variant-numeric: tabular-nums; color: var(--gold, #D8B477); line-height: 1.1; }
+.tvx-price span { font-size: .8125rem; line-height: 1.45; color: rgba(233,230,242,.78); }
+.tvx-price i { font-style: normal; font-weight: 700; color: #fff; }
+.tvx-book { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 23px; background: var(--blue-d, #5B6CFF); color: #fff;
+  font-weight: 700; font-size: 1rem; text-decoration: none; white-space: nowrap; }
+.tvx-book:active { transform: scale(.97); }
+.tvx-badges { grid-column: 1 / -1; margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tvx-badges span { font-size: .75rem; font-weight: 600; color: var(--gold, #D8B477); padding: 4px 9px; border-radius: 11px; box-shadow: inset 0 0 0 1px rgba(216,180,119,.4); }
+.tvx-incl { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.tvx-incl li { position: relative; padding-left: 16px; font-size: .875rem; line-height: 1.4; color: rgba(255,255,255,.88); }
+.tvx-incl li::before { content: ''; position: absolute; left: 2px; top: .45em; width: 7px; height: 4px; border-left: 2px solid #A9AEFF; border-bottom: 2px solid #A9AEFF; transform: rotate(-45deg); }
+.tvx-alt { grid-column: 1 / -1; justify-self: start; font-size: .8125rem; font-weight: 600; color: var(--blue2, #A9AEFF); text-decoration: none; padding: 2px 0; }
+.tvx-alt b { color: var(--gold, #D8B477); }
+.tvx-chk { grid-column: 1 / -1; margin: 0; font-size: .6875rem; color: rgba(233,230,242,.5); }
+@keyframes tvx-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* opening: rings swing open like vault doors, one sparkle, the cards rise from behind */
+.tvx-lock { position: absolute; z-index: 40; top: 34px; left: 0; right: 0; height: 150px; pointer-events: none; perspective: 600px; animation: tvx-lockfade .3s .8s ease-in both; transform: translateZ(300px); }
+.tvx .tvx-ring { position: absolute; top: 15px; width: 120px !important; height: 120px !important; overflow: visible; stroke: none; }
+.tvx-ring circle { fill: none; stroke-width: 9; }
+.tvx-ring.b { left: calc(50% - 94px); transform-origin: 14px 60px; } .tvx-ring.b circle { stroke: #7B8BFF; }
+.tvx-ring.p { left: calc(50% - 26px); transform-origin: 106px 60px; } .tvx-ring.p circle { stroke: #FF4FA3; }
+.tvx.intro .tvx-ring.b { animation: tvx-door-l .62s .1s cubic-bezier(.55,0,.25,1) both; }
+.tvx.intro .tvx-ring.p { animation: tvx-door-r .62s .1s cubic-bezier(.55,0,.25,1) both; }
+@keyframes tvx-door-l { 0% { transform: none; } 25% { transform: rotate(-8deg); } 70% { opacity: 1; } 100% { transform: translateX(-64px) rotateY(-80deg); opacity: 0; } }
+@keyframes tvx-door-r { 0% { transform: none; } 25% { transform: rotate(8deg); } 70% { opacity: 1; } 100% { transform: translateX(64px) rotateY(80deg); opacity: 0; } }
+.tvx-glow { position: absolute; left: 50%; top: 75px; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; background: radial-gradient(circle, rgba(242,198,109,.38) 0%, rgba(242,198,109,0) 62%); opacity: 0; }
+.tvx.intro .tvx-glow { animation: tvx-glow .8s .3s ease-out both; }
+@keyframes tvx-glow { 0% { opacity: 0; transform: scale(.4); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
+.tvx .tvx-spark { position: absolute; left: 50%; top: 75px; width: 44px !important; height: 44px !important; stroke: none; margin: -22px 0 0 -22px; fill: #F2C66D; opacity: 0; filter: drop-shadow(0 0 8px rgba(242,198,109,.8)); }
+.tvx.intro .tvx-spark { animation: tvx-spark .7s .34s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes tvx-spark { 0% { opacity: 0; transform: scale(.2) rotate(-40deg); } 45% { opacity: 1; transform: scale(1.15) rotate(10deg); } 100% { opacity: 0; transform: scale(.6) rotate(45deg); } }
+.tvx.intro .tvx-ci { animation: tvx-rise .7s cubic-bezier(.2,.9,.25,1.05) both; }
+@keyframes tvx-rise { 0% { opacity: 0; transform: translate3d(0, 90px, -80px) rotateX(-18deg) scale(.9); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes tvx-lockfade { to { opacity: 0; } }
+.tvx.armed .tvx-ci { opacity: 0; } .tvx.armed .tvx-lock { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tvx-card, .tvx-stage { transition: none; } .tvx-info { animation: none; } .tvx-lock { display: none; } }
+
+/* the two-set switch under the title: Bangkok life / Visiting */
+.tr-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; margin: 0 0 14px; border-radius: 18px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.tr-seg button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 15px; background: none; color: rgba(233,230,242,.72); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.tr-seg button[aria-pressed='true'] { background: rgba(255,255,255,.14); color: #fff; }
+
+/* Locals' picks + product rails + events (paired) */
+.tp-pick { flex: 0 0 82%; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #1A1B2C; box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
+.tp-ph { height: 150px; background-size: cover; background-position: center; position: relative; }
+.tp-ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,0) 50%, rgba(26,27,44,.95) 100%); }
+.tp-q { position: relative; margin: -34px 14px 0; display: flex; gap: 10px; align-items: flex-start; z-index: 1; }
+.tp-av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #2B2C40 center/cover; display: grid; place-items: center; font-size: .875rem; font-weight: 700; color: var(--gold, #D8B477); box-shadow: 0 0 0 2px #1A1B2C, 0 0 0 3px rgba(216,180,119,.5); }
+.tp-q p { margin: 0; font-size: .9375rem; line-height: 1.32; font-weight: 600; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tp-q small { display: block; margin-top: 3px; font-size: .75rem; font-weight: 500; color: rgba(233,230,242,.6); }
+.tp-buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: auto 14px 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.tp-q + .tp-buy { margin-top: 12px; }
+.tp-buy span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tp-buy span b { font-size: .875rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-buy span em { font-style: normal; font-size: 1rem; font-weight: 800; color: var(--gold, #D8B477); white-space: nowrap; }
+.tp-buy span em small { font-size: .75rem; font-weight: 600; color: rgba(233,230,242,.66); margin-left: 4px; }
+.tp-go { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 19px; background: var(--blue-d, #5B6CFF); color: #fff; font-weight: 700; font-size: .875rem; text-decoration: none; white-space: nowrap; }
+.tp-ev { flex: 0 0 78%; scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #1A1B2C; box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
+.tp-ev .dh-tile.ev { flex: none; height: 200px; border-radius: 0; }
+.tp-ev .tp-buy { margin-top: 0; border-top: 0; padding-top: 12px; }
+.tp-buy span small.tp-lead { font-size: .75rem; font-weight: 500; color: rgba(233,230,242,.6); }
+.tp-prod { flex: 0 0 66%; scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #1A1B2C; box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
+.tp-prod .tp-ph { height: 132px; }
+.tp-prod .tp-buy { border-top: 0; padding-top: 0; margin-top: 8px; align-items: flex-end; }
+.tp-prod .tp-buy span b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+.tp-prod .tp-sub { margin: 10px 14px 0; font-size: .8125rem; line-height: 1.3; color: rgba(233,230,242,.72); }
+
+/* bundle: the items, each with its own price and Book (one tap each, every link keeps the member's sub_id) */
+.tvx-items { grid-column: 1 / -1; margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.tvx-items li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 9px 10px 9px 14px; }
+.tvx-items li + li { border-top: 1px solid rgba(255,255,255,.07); }
+.tvx-items span { min-width: 0; display: flex; flex-direction: column; }
+.tvx-items span b { font-size: .875rem; font-weight: 650; line-height: 1.4; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvx-items span small { font-size: .6875rem; line-height: 1.4; color: rgba(233,230,242,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvx-items em { font-style: normal; font-weight: 800; font-size: .875rem; font-variant-numeric: tabular-nums; color: var(--gold, #D8B477); white-space: nowrap; }
+.tvx-items a { min-height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 17px; background: var(--blue-d, #5B6CFF); color: #fff; font-size: .8125rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.tvx-info.bundle .tvx-price { grid-column: 1 / -1; }
+/* Thai: room for vowel and tone marks wherever text is clipped or clamped */
+.tp-q p:lang(th), .tp-buy span b:lang(th), .tvx-incl li:lang(th) { line-height: 1.5; }
+.tp-q p:lang(th) { padding-top: 1px; }
+.tp-buy span em, .tp-buy span b { font-variant-numeric: tabular-nums; }
+
+.tvx-cmp { grid-column: 1 / -1; margin: 0; font-size: .75rem; line-height: 1.45; color: rgba(233,230,242,.62); }
+.tvx-chk { line-height: 1.45; }
+.tp-buy span em small.tp-save { display: block; margin: 2px 0 0; font-size: .6875rem; line-height: 1.35; font-weight: 600; color: var(--gold, #D8B477); opacity: .9; white-space: normal; }
+
+/* partner tag (TAGTHAi): small, quiet, bottom-left of the card photo */
+.tvx-tag { position: absolute; z-index: 2; left: 12px; bottom: 10px; padding: 3px 8px; border-radius: 9px; background: rgba(12,12,22,.72); color: #fff; font-size: .6875rem; font-weight: 700; letter-spacing: .02em; line-height: 1.3; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); pointer-events: none; }
+.tvx-oh { grid-column: 1 / -1; margin: 4px 0 0; font-size: .75rem; font-weight: 600; color: rgba(233,230,242,.66); }
+.tp-buy span small.tp-partner { font-size: .6875rem; font-weight: 700; letter-spacing: .02em; color: rgba(233,230,242,.6); }

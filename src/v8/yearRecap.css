@@ -1,0 +1,21 @@
+/* My Kring 2026: dark card, blue + pink numbers, no glow, no frames */
+.yr-row { display: inline-flex; align-items: center; gap: 6px; }
+.yr-sheet { padding-bottom: 22px; }
+.yr-x { position: absolute; right: 12px; top: 10px; }
+.yr-card { margin: 18px 4px 14px; padding: 20px 18px 16px; border-radius: 22px; background: linear-gradient(160deg, #13172E, #0B0A12); color: #fff; text-align: center; }
+.yr-top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.yr-title { margin: 14px 0 2px; font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+.yr-name { margin: 0 0 10px; color: rgba(255, 255, 255, .7); font-size: 15px; }
+.yr-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 10px; }
+.yr-n b { display: block; font-size: 30px; font-weight: 800; line-height: 1.1; }
+.yr-n.bl b { color: #5B8CFF; }
+.yr-n.pk b { color: #FF4FD8; }
+.yr-n small { display: block; margin-top: 4px; font-size: 12px; color: rgba(255, 255, 255, .78); }
+.yr-site { margin: 6px 0 0; font-size: 12px; color: rgba(255, 255, 255, .45); }
+.yr-acts { display: flex; gap: 10px; padding: 0 4px; }
+.yr-acts .sc-btn { flex: 1; }
+/* patch15: the sheet renders on the app root (a full-size layer, so absolute sheets cover the screen like every other sheet) */
+.yr-layer { position: fixed; inset: 0; z-index: 9300; }
+.yr-row7.yr-wait, .yr-row7.yr-empty { cursor: default; }
+.yr-sk { display: block; height: 12px; width: 140px; border-radius: 6px; background: rgba(255, 255, 255, .12); }
+.yr-sk.s { width: 190px; height: 10px; margin-top: 6px; background: rgba(255, 255, 255, .08); }

@@ -1,0 +1,186 @@
+/* This or that hero (20 Nov, founder): full-bleed, edge to edge, no card. Folds into a slim glass strip after the vote. */
+.v8-app-root .toth { position: relative; margin: 0 0 6px; color: #fff; font-family: var(--rv-f, system-ui); }
+.v8-app-root .at-list > .toth:first-child { margin-top: calc(-1 * var(--toth-pull, 0px)); }
+.v8-app-root .toth-hero { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .55s cubic-bezier(.2, .8, .2, 1), opacity .4s ease; }
+.v8-app-root .toth.folded .toth-hero { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+.v8-app-root .toth-pair { position: relative; overflow: hidden; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; height: clamp(300px, 50dvh, 540px); }
+.v8-app-root .toth.folded .toth-pair { height: 0; }
+.v8-app-root .toth-hero > .toth-pair { transition: height .55s cubic-bezier(.2, .8, .2, 1); }
+
+.v8-app-root .toth-side { position: relative; overflow: hidden; border: 0; padding: 0; margin: 0; border-radius: 0; background: #120f1e; color: #fff; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: filter .45s ease, opacity .45s ease; }
+.v8-app-root .toth-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; transform: scale(1.02);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.v8-app-root .toth-side:active:not(:disabled) img { transform: scale(1.06); }
+.v8-app-root .toth-side.mine img { transform: scale(1.06); }
+.v8-app-root .toth-side + .toth-side { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .22); }
+.v8-app-root .toth-bfade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 6, 16, 0) 52%, rgba(8, 6, 16, .82) 100%); pointer-events: none; }
+.v8-app-root .toth-tfade { position: absolute; left: 0; right: 0; top: 0; height: 46%; background: linear-gradient(180deg, rgba(7, 6, 14, .82) 0%, rgba(7, 6, 14, .45) 55%, rgba(7, 6, 14, 0) 100%); pointer-events: none; }
+.v8-app-root .toth-top { position: absolute; left: 0; right: 0; top: 0; padding: 26px 18px 0; pointer-events: none; text-align: center; }
+.v8-app-root .toth-cap { display: inline-flex; align-items: center; gap: 6px; font: 700 11px var(--rv-f, system-ui); letter-spacing: .16em; text-transform: uppercase; color: #E9C98A; }
+.v8-app-root .toth[lang='th'] .toth-cap { letter-spacing: .04em; font-size: 12px; }
+.v8-app-root .toth-q { margin: 8px auto 0; max-width: 420px; font: 800 clamp(22px, 6.4vw, 28px)/1.2 var(--rv-f, system-ui); letter-spacing: -.01em; text-wrap: balance; text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+.v8-app-root .toth[lang='th'] .toth-q { line-height: 1.35; letter-spacing: 0; }
+.v8-app-root .toth-nm { position: absolute; left: 14px; right: 14px; bottom: 18px; font: 800 clamp(17px, 4.8vw, 21px)/1.2 var(--rv-f, system-ui); text-align: left; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); transition: bottom .5s ease; }
+.v8-app-root .toth-side[data-side='b'] .toth-nm { text-align: right; }
+.v8-app-root .toth.shown .toth-nm { bottom: 74px; }
+.v8-app-root .toth.shown.extra .toth-nm { bottom: 110px; }
+
+/* 24 Nov: guess first — a big "?" over each side until the member votes */
+.v8-app-root .toth-qm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 clamp(46px, 14vw, 68px)/1 var(--rv-f, system-ui);
+  color: rgba(255, 255, 255, .92); text-shadow: 0 2px 18px rgba(0, 0, 0, .55), 0 0 26px rgba(91, 140, 255, .35); pointer-events: none; animation: tothIn .5s ease both; }
+.v8-app-root .toth-side[data-side='a'] .toth-qm { left: 50%; }
+.v8-app-root .toth-sub { margin: 6px 0 0; font: 700 12.5px/1.3 var(--rv-f, system-ui); color: rgba(255, 255, 255, .72); text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+
+/* 24 Nov: under the pair — how many voted (in words, under 10) and who voted */
+.v8-app-root .toth-under { position: absolute; left: 0; right: 0; bottom: 38px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0 12px; pointer-events: none; }
+.v8-app-root .toth-cnt { font: 700 13px/1.3 var(--rv-f, system-ui); color: rgba(255, 255, 255, .9); text-shadow: 0 1px 10px rgba(0, 0, 0, .65); text-align: center; animation: tothIn .5s ease .3s both; }
+.v8-app-root .toth-who { display: flex; align-items: center; gap: 7px; max-width: 100%; animation: tothIn .5s ease .45s both; }
+.v8-app-root .toth-avs { display: flex; flex: none; }
+.v8-app-root .toth-av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: center / cover no-repeat #3a3350;
+  box-shadow: 0 0 0 1.5px rgba(10, 8, 18, .75); font: 800 10px var(--rv-f, system-ui); color: #fff; }
+.v8-app-root .toth-av + .toth-av { margin-left: -7px; }
+.v8-app-root .toth-wn { font: 700 12.5px/1.3 var(--rv-f, system-ui); color: rgba(255, 255, 255, .88); text-shadow: 0 1px 10px rgba(0, 0, 0, .65);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .toth-or { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  font: 800 15px var(--rv-f, system-ui); color: #fff; background: rgba(20, 16, 34, .45); border: 1.5px solid rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 22px rgba(255, 79, 216, .55), 0 0 44px rgba(91, 140, 255, .35); pointer-events: none;
+  animation: tothGlow 2.6s ease-in-out infinite; transition: opacity .35s ease; }
+.v8-app-root .toth.voted .toth-or { opacity: 0; }
+@keyframes tothGlow { 50% { box-shadow: 0 0 30px rgba(255, 79, 216, .8), 0 0 60px rgba(91, 140, 255, .5); } }
+
+/* reveal (unchanged rules: glow + ✓ on the pick, other dims, bars rise) */
+.v8-app-root .toth-side.mine::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px #FF4FD8, inset 0 0 40px rgba(255, 79, 216, .55); pointer-events: none; animation: tothIn .4s ease both; }
+.v8-app-root .toth-side.other { filter: saturate(.35) brightness(.5); }
+.v8-app-root .toth-check { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  font: 900 28px var(--rv-f, system-ui); background: linear-gradient(135deg, #5B8CFF, #FF4FD8); box-shadow: 0 0 30px rgba(255, 79, 216, .7); animation: tothPop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.v8-app-root .toth-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; pointer-events: none; display: flex; align-items: flex-end; }
+.v8-app-root .toth-bar i { width: 100%; background: linear-gradient(0deg, rgba(255, 79, 216, .55), rgba(91, 140, 255, .12)); transition: height 1s cubic-bezier(.2, .8, .2, 1) .15s; }
+.v8-app-root .toth-side.other .toth-bar i { background: linear-gradient(0deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .04)); }
+.v8-app-root .toth-pc { position: absolute; left: 14px; bottom: 30px; font: 900 34px/1 var(--rv-f, system-ui); text-shadow: 0 2px 12px rgba(0, 0, 0, .5); animation: tothIn .5s ease .4s both; }
+.v8-app-root .toth.extra .toth-pc { bottom: 66px; }
+.v8-app-root .toth-side[data-side='b'] .toth-pc { left: auto; right: 14px; }
+.v8-app-root .toth-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px; padding: 0 12px 8px; pointer-events: none; }
+.v8-app-root .toth-sum { display: none; }
+.v8-app-root .toth-chip { padding: 5px 11px; border-radius: 999px; font: 700 12px var(--rv-f, system-ui); background: rgba(20, 16, 34, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.v8-app-root .toth-chip.ok { color: #8ff0bf; border: 1px solid rgba(143, 240, 191, .35); animation: tothPop .45s cubic-bezier(.2, 1.6, .4, 1) .5s both; }
+.v8-app-root .toth-fold { position: absolute; right: 12px; top: 18px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(20, 16, 34, .4); color: #fff; font-size: 18px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@keyframes tothPop { from { opacity: 0; transform: translate(-50%, -50%) scale(.4); } }
+.v8-app-root .toth-chip.ok { animation-name: tothChip; }
+@keyframes tothChip { from { opacity: 0; transform: scale(.6); } }
+@keyframes tothIn { from { opacity: 0; } }
+
+/* the slim glass strip */
+.v8-app-root .toth-strip { display: flex; align-items: center; gap: 12px; width: calc(100% - 24px); margin: 0 12px; padding: 0 14px 0 8px; height: 0; opacity: 0; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0); border-radius: 18px; background: rgba(255, 255, 255, .07); color: #fff; text-align: left; cursor: pointer;
+  -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); transition: height .5s cubic-bezier(.2, .8, .2, 1) .1s, opacity .4s ease .15s, margin .5s ease; }
+.v8-app-root .toth.folded .toth-strip { height: 62px; opacity: 1; border-color: rgba(255, 255, 255, .12); margin: 6px 12px 8px; }
+.v8-app-root .toth-thumb { flex: none; width: 46px; height: 46px; border-radius: 12px; background: center / cover no-repeat; box-shadow: 0 0 0 2px rgba(255, 79, 216, .7); }
+.v8-app-root .toth-st { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.v8-app-root .toth-st b { font: 800 14.5px/1.25 var(--rv-f, system-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .toth-st small { font: 600 12px/1.25 var(--rv-f, system-ui); color: rgba(255, 255, 255, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .toth-chev { flex: none; font-size: 18px; color: rgba(255, 255, 255, .7); }
+@media (prefers-reduced-motion: reduce) { .v8-app-root :is(.toth-hero, .toth-pair, .toth-strip, .toth-bar i, .toth-or) { transition: none; animation: none; } }
+
+/* 24 Nov: one-tap reasons (m204) + the guess streak (m205). Under the pair, on the page itself — no card, no border, no
+   panel, same glass pills as the strip above them. They stay put when the hero folds. */
+.v8-app-root .toth-rsn { display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 2px; animation: tothIn .45s ease both; }
+.v8-app-root .tor-lab { font: 700 12px var(--rv-f, system-ui); color: rgba(255, 255, 255, .58); }
+.v8-app-root .tor-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.v8-app-root .tor-chip { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 9px 14px; border-radius: 999px; background: rgba(255, 255, 255, .08);
+  color: #fff; font: 600 13px var(--rv-f, system-ui); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .25s ease, transform .18s ease; }
+.v8-app-root .toth[lang='th'] .tor-chip { font-size: 13.5px; }
+.v8-app-root .tor-chip:active:not(:disabled) { transform: scale(.96); }
+.v8-app-root .tor-chip.on { background: linear-gradient(135deg, rgba(91, 140, 255, .92), rgba(255, 79, 216, .92)); }
+.v8-app-root .tor-chip i { font-style: normal; font-size: 11px; }
+/* own words (24 Nov): the one chip that opens a box; outlined so it reads as "or type" next to the solid presets */
+.v8-app-root .tor-chip.own { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .17); color: rgba(255, 255, 255, .8); }
+.v8-app-root .tor-chip.own.on { background: linear-gradient(135deg, rgba(91, 140, 255, .92), rgba(255, 79, 216, .92)); box-shadow: none; color: #fff; }
+.v8-app-root .tor-own { display: flex; align-items: center; gap: 8px; padding: 9px 0 0; animation: tothIn .3s ease both; }
+.v8-app-root .tor-in { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 10px 15px; background: rgba(255, 255, 255, .08);
+  font: 600 14px var(--rv-f, system-ui); color: #fff; outline: none; }
+.v8-app-root .tor-in::placeholder { color: rgba(255, 255, 255, .42); }
+.v8-app-root .tor-in:focus { background: rgba(255, 255, 255, .13); }
+.v8-app-root .tor-send { flex: none; border: 0; border-radius: 999px; padding: 10px 17px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(135deg, #5B8CFF, #FF4FD8); color: #fff; font: 700 13.5px var(--rv-f, system-ui); transition: opacity .2s ease, transform .18s ease; }
+.v8-app-root .tor-send:disabled { opacity: .38; }
+.v8-app-root .tor-send:active:not(:disabled) { transform: scale(.95); }
+.v8-app-root .tor-err { display: block; padding: 7px 2px 0; font: 600 12px var(--rv-f, system-ui); color: #FFAFD6; }
+.v8-app-root .tor-top { display: flex; align-items: center; gap: 10px; padding: 2px 0 0; animation: tothIn .4s ease both; }
+.v8-app-root .tor-av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  background: center / cover no-repeat #3a3350; font: 800 12px var(--rv-f, system-ui); color: #fff; }
+.v8-app-root .tor-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.v8-app-root .tor-tx small { font: 600 11px var(--rv-f, system-ui); color: rgba(255, 255, 255, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .tor-tx b { font: 700 13.5px/1.3 var(--rv-f, system-ui); color: #fff; }
+.v8-app-root :is(.tor-up, .tor-ups) { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 7px 11px; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .08); color: #fff; font: 700 12.5px var(--rv-f, system-ui); }
+/* 24 Nov audit: the agree button looked exactly like the plain count beside it, so nobody knew it was tappable.
+   It now carries the word and a tint of its own; the static count stays flat. */
+.v8-app-root .tor-up { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .25s ease, transform .18s ease;
+  background: rgba(255, 79, 216, .14); box-shadow: inset 0 0 0 1px rgba(255, 79, 216, .3); }
+.v8-app-root .tor-up em { font-style: normal; font-size: 11.5px; font-weight: 700; opacity: .85; }
+.v8-app-root .tor-up:disabled { box-shadow: none; }
+.v8-app-root .tor-up:active:not(:disabled) { transform: scale(.94); }
+.v8-app-root .tor-up.on { background: rgba(255, 79, 216, .26); color: #FFBDEF; }
+.v8-app-root .tor-stk { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; animation: tothIn .45s ease .1s both; }
+.v8-app-root .tor-fire { flex: none; font-size: 14px; line-height: 1; }
+.v8-app-root .tor-sl { flex: 1; min-width: 0; font: 700 12.5px var(--rv-f, system-ui); color: rgba(255, 255, 255, .76); }
+.v8-app-root .tor-dots { display: flex; gap: 5px; flex: none; }
+.v8-app-root .tor-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .14); }
+.v8-app-root .tor-dots i.miss { background: rgba(255, 255, 255, .3); }
+.v8-app-root .tor-dots i.hit { background: linear-gradient(135deg, #5B8CFF, #FF4FD8); box-shadow: 0 0 8px rgba(255, 79, 216, .5); }
+@media (prefers-reduced-motion: reduce) { .v8-app-root :is(.toth-rsn, .tor-chip, .tor-top, .tor-stk, .tor-up) { transition: none; animation: none; } }
+
+/* This or That "why" (founder 4 Dec): ONE swipeable line of small reason chips after the vote, never three stacked pills.
+   "Why?" muted label, 13-14 px chips 34 px tall with a 44 px hit area, long reasons end in "…" (the picked one shows in full),
+   a compact ✏️ chip last. No wrapping at 360 or 390, EN or TH. */
+.v8-app-root .tor-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v8-app-root .tor-row .tor-lab { flex: none; font: 600 12.5px var(--rv-f, system-ui); color: rgba(255, 255, 255, .5); }
+.v8-app-root .tor-row .tor-chips { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 5px 2px;
+  margin: -5px 0; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+.v8-app-root .tor-row .tor-chips::-webkit-scrollbar { display: none; }
+.v8-app-root .tor-row .tor-chip { position: relative; flex: none; height: 34px; padding: 0 12px; font-size: 13.5px; white-space: nowrap; max-width: 64%; scroll-snap-align: start; }
+.v8-app-root .toth[lang='th'] .tor-row .tor-chip { font-size: 13.5px; }
+.v8-app-root .tor-row .tor-chip .tor-ct { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .tor-row .tor-chip.on { max-width: 100%; }
+.v8-app-root .tor-row .tor-chip.own { width: 40px; padding: 0; justify-content: center; font-size: 15px; }
+.v8-app-root .tor-row .tor-chip.own.on, .v8-app-root .tor-row .tor-chip.own[aria-expanded='true'] { width: auto; padding: 0 12px; }
+.v8-app-root .tor-row .tor-chip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+
+/* 15 Dec v2 (founder): after the vote MY photo grows and carries the wall; the other side folds into a slim strip at its edge.
+   Same photo, same place. No pink frame, no bars, no chips over it: only the question, my pick and the notes. */
+.v8-app-root .toth-pair { transition: grid-template-columns .6s cubic-bezier(.2, .8, .2, 1), height .55s cubic-bezier(.2, .8, .2, 1); }
+.v8-app-root .toth.walled .toth-pair { height: clamp(460px, 66dvh, 620px); }
+.v8-app-root .toth.walled[data-mine='a'] .toth-pair { grid-template-columns: minmax(0, 1fr) 40px; }
+.v8-app-root .toth.walled[data-mine='b'] .toth-pair { grid-template-columns: 40px minmax(0, 1fr); }
+.v8-app-root .toth.walled :is(.toth-top, .toth-tfade, .toth-check, .toth-team, .toth-bar, .toth-foot, .toth-under, .toth-or, .toth-pc, .toth-bfade) { display: none; }
+.v8-app-root .toth.walled .toth-side.mine::after { display: none; }
+.v8-app-root .toth.walled .toth-side.mine img { transform: scale(1.02); }
+.v8-app-root .toth.walled .toth-side.mine .toth-nm { display: none; }
+/* the folded other side: its photo dimmed, its name running up the strip */
+.v8-app-root .toth.walled .toth-side.other { filter: saturate(.4) brightness(.45); }
+.v8-app-root .toth.walled .toth-side.other .toth-nm { left: 0; right: 0; bottom: 50%; transform: translateY(50%) rotate(180deg); writing-mode: vertical-rl; text-align: center;
+  font-size: 12.5px; font-weight: 700; color: rgba(255, 255, 255, .8); white-space: nowrap; margin: 0 auto; width: 40px; display: flex; align-items: center; justify-content: center; }
+.v8-app-root .toth.walled .toth-side + .toth-side { box-shadow: none; }
+.v8-app-root .toth-wall { position: absolute; top: 0; bottom: 0; left: 0; right: 40px; display: flex; flex-direction: column; gap: 10px; padding: 18px 12px 12px; z-index: 2;
+  background: linear-gradient(180deg, rgba(7, 6, 14, .74) 0%, rgba(7, 6, 14, .28) 26%, rgba(7, 6, 14, .08) 50%, rgba(7, 6, 14, .5) 82%, rgba(7, 6, 14, .78) 100%);
+  animation: tothIn .45s ease both; }
+.v8-app-root .toth-wall[data-side='b'] { left: 40px; right: 0; }
+.v8-app-root .toth-wh { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-right: 40px; }
+.v8-app-root .toth-wq { margin: 0; font: 800 18px/1.25 var(--rv-f, system-ui); letter-spacing: -.005em; text-shadow: 0 2px 12px rgba(0, 0, 0, .55); text-wrap: balance; }
+.v8-app-root .toth[lang='th'] .toth-wq { line-height: 1.38; letter-spacing: 0; }
+.v8-app-root .toth-wpick { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 4px 11px 4px 5px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(91, 140, 255, .9), rgba(255, 79, 216, .9)); font: 800 13px/1.2 var(--rv-f, system-ui); color: #fff; }
+.v8-app-root .toth-wpick i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .25); font: 900 11px/1 var(--rv-f, system-ui); font-style: normal; }
+.v8-app-root .toth-wall .tos { flex: 1 1 auto; }
+.v8-app-root .toth.walled .toth-fold { top: 14px; z-index: 3; }
+.v8-app-root .toth.walled[data-mine='a'] .toth-fold { right: 50px; }
+/* no gold: the This or That caption in pink like the rest of the card */
+.v8-app-root .toth-cap { color: #ff9ccf; }
+@media (prefers-reduced-motion: reduce) { .v8-app-root :is(.toth-wall, .toth-pair) { transition: none; animation: none; } }
+/* the own-words chip: the app's line pencil (was the ✏️ emoji) */
+.v8-app-root .tor-chip .tos-pen { width: 15px; height: 15px; }

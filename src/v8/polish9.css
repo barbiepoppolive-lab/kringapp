@@ -1,0 +1,32 @@
+/* 9 Dec polish (founder marked up the calm preview: "too much glow, large border"). Loaded after calm9.css. Black, blue, pink only; no glow, no heavy boxes.
+   No text, flow, rule or prize-amount change. */
+
+/* Me: the headline, the prize line and everything in the header keep only a thin dark shadow for legibility (was an 8px halo) */
+html.rv7 .m7 .m7-id,
+html.rv7 .m7 .m7-id *,
+html.rv7 .m7 .m7-rank,
+html.rv7 .m7 .m7-rank *,
+html.rv7 .m7 .m7-tasks,
+html.rv7 .m7 .m7-tasks * { text-shadow: 0 1px 2px rgba(0, 0, 0, .55) !important; }
+html.rv7 .m7 .m7-ring, html.rv7 .m7 .m7-ring * { text-shadow: none !important; }
+html.rv7 .m7 #mePostBig { box-shadow: none !important; filter: none !important; text-shadow: none !important; }
+
+/* Me: "Prize alerts" is a slim, borderless row, not a boxed card */
+html.rv7 #meAlerts, html.rv7 .m7 .al7 { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 4px 16px 0 !important; padding: 0 !important; min-height: 44px !important; }
+html.rv7 #meAlerts .al7-ic { background: none !important; width: 26px; height: 26px; }
+html.rv7 #meAlerts .al7-ic svg { width: 20px; height: 20px; }
+html.rv7 #meAlerts .al7-t b { font-size: 15px; font-weight: 700; }
+html.rv7 #meAlerts .al7-go { min-height: 32px !important; height: 32px !important; padding: 0 14px !important; background: #5663ff !important; color: #fff !important; font-size: 13px !important; box-shadow: none !important; }
+html.rv7 #meAlerts .al7-go svg { stroke: #fff; fill: #fff; width: 14px; height: 14px; }
+
+/* Me: the levitating orb keeps a small, tight halo (about half its old size) */
+.lv9-halo { width: 56px; height: 56px; background: radial-gradient(closest-side, rgba(236, 70, 182, .5), rgba(109, 108, 255, .22) 60%, rgba(109, 108, 255, 0)); }
+
+/* Ask BKK: small, flat, borderless Answer buttons */
+html.rv7 .v8-app-root .rva-ans, html.rv7 .at-tw.rv4-q .rva-ans, .v8-app-root .rv4-q .rva-ans, .v8-app-root .rva-noans .rva-ans.big {
+  height: 30px !important; min-height: 30px !important; padding: 0 14px !important; border: 0 !important; box-shadow: none !important; border-radius: 15px !important;
+  font: 600 .8125rem var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif) !important; background: #5663ff !important; }
+.v8-app-root .rva-ans .at-ic { width: 14px; height: 14px; }
+
+/* This or That: the vote card under the photos is a light dark panel with no gold ring */
+.v8-app-root .t2-under { box-shadow: none !important; background: rgba(8, 9, 22, .5) !important; }

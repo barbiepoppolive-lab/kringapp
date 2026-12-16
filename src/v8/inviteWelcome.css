@@ -1,0 +1,187 @@
+/* Invite welcome (27 Nov): same tokens as the app, glass over the feed, one green LINE button. */
+.iw{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(11,10,22,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.iw-card{width:100%;max-width:380px;border-radius:30px;padding:28px 22px 20px;text-align:center;color:#F4F1FA;
+  background:linear-gradient(160deg,rgba(91,140,255,.18),rgba(255,79,216,.10) 55%,rgba(20,18,31,.94));border:1px solid rgba(255,255,255,.16)}
+.iw-face{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #F3D98B;display:block;margin:0 auto 12px}
+.iw-ph{display:grid;place-items:center;background:#24202f;font-size:2rem;font-weight:700}
+.iw-k{margin:0 0 4px;color:#F3D98B;font-weight:700;font-size:.9rem}
+.iw-h{margin:0 0 8px;font-size:1.5rem;line-height:1.25;font-weight:800}
+.iw-s{margin:0 0 16px;color:rgba(244,241,250,.72);font-size:.95rem;line-height:1.55}
+.iw-ok{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 18px;color:rgba(244,241,250,.72);font-size:.85rem}
+.iw-ok i{display:flex}.iw-ok i img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid #14121F;margin-left:-8px}.iw-ok i img:first-child{margin-left:0}
+.iw-line{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border:0;border-radius:99px;background:#06C755;color:#fff;font-weight:700;font-size:1rem;font-family:inherit;cursor:pointer}
+.iw-line:disabled{opacity:.7}.iw-plain{background:#fff;color:#0B0A16}
+.iw-lg{display:inline-flex;width:24px;height:24px}.iw-lg svg{width:100%;height:100%}
+.iw-g{display:block;width:100%;margin-top:10px;height:46px;border-radius:99px;background:transparent;border:1px solid rgba(255,255,255,.2);color:#F4F1FA;font-weight:600;font-size:.92rem;font-family:inherit;cursor:pointer}
+.iw-look{display:block;margin:12px auto 0;padding:6px 12px;background:none;border:0;color:rgba(244,241,250,.8);font-weight:600;font-size:.95rem;font-family:inherit;cursor:pointer}
+.iw-fine{margin:6px 0 0;color:rgba(244,241,250,.45);font-size:.75rem}
+.iw button:focus-visible,.iwb button:focus-visible{outline:2px solid #F3D98B;outline-offset:3px}
+.iwb{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:60}
+.iwb .iw-line{height:46px;font-size:.95rem;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.iwb-face{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.iwb-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:no-preference){.iw-card{animation:iwIn .32s ease-out}@keyframes iwIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}}
+/* 30 Nov: invite landing per founder sheet 12 C (full-screen skyline, one green LINE button) */
+.iw.iw2 { display: flex; flex-direction: column; justify-content: space-between; padding: max(18px, env(safe-area-inset-top)) 22px max(26px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(8,7,16,.1) 0%, rgba(8,7,16,0) 30%, rgba(8,7,16,.55) 58%, #0b0a14 82%), #0b0a14 url('/media/board/skyline.jpg') center top / cover no-repeat; }
+.iw2-logo { margin: 0; text-align: center; color: #fff; font: 800 1.2rem/1 var(--kx-j, system-ui); text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.iw2-body { text-align: center; color: #fff; }
+.iw2-faces { display: flex; justify-content: center; align-items: center; margin-bottom: 14px; }
+.iw2-face { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff; position: relative; z-index: 1; display: grid; place-items: center; background: #2b2740; font: 800 2rem var(--kx-j, system-ui); }
+.iw2-side { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255,255,255,.7); margin: 0 -10px; }
+.iw2-h { margin: 0 0 8px; font: 800 1.85rem/1.15 var(--kx-j, system-ui); }
+.iw2-s { margin: 0 auto 18px; max-width: 330px; color: rgba(255,255,255,.82); font: 500 1rem/1.45 var(--kx-j, system-ui); }
+.iw2-line { width: 100%; max-width: 360px; height: 54px; border: 0; border-radius: 999px; background: #06C755; color: #fff; font: 800 1.1rem/1 var(--kx-j, system-ui); cursor: pointer; }
+.iw2-line:disabled { opacity: .7; }
+.iw2-line { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.iw2-lg { flex: none; display: block; }
+.iw2-credit { margin: 14px auto 6px; max-width: 340px; color: rgba(255,255,255,.65); font: 500 0.86rem/1.45 var(--kx-j, system-ui); }
+.iw2-credit b { color: #FFD36B; }
+.iw2-look { border: 0; background: none; color: rgba(255,255,255,.6); font: 600 0.84rem var(--kx-j, system-ui); text-decoration: underline; cursor: pointer; padding: 6px; }
+.iw2-j { margin: -4px auto 8px; max-width: 330px; color: #FFD27A; font: 700 .9375rem/1.4 var(--kx-j, system-ui); }
+.iw2-email { display: block; margin: 10px auto 0; padding: 6px 12px; border: 0; background: none; color: rgba(255,255,255,.85); font: 600 .9375rem var(--kx-j, system-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* 3 Dec: host-of-the-week landing (visitor with no ?ref=): the host's latest Reel plays muted behind the card instead of the skyline */
+.iw.iw2.iw2-host { background: #0b0a14; }
+.iw2-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.iw.iw2-host::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,7,16,0) 0%, rgba(8,7,16,0) 38%, rgba(8,7,16,.7) 66%, #0b0a14 90%); }
+.iw.iw2-host > * { position: relative; z-index: 1; }
+.iw.iw2-host > .iw2-vid { position: absolute; z-index: 0; }
+.iw2-prize { display: inline-block; margin: 0 auto 10px; padding: 6px 13px; border-radius: 99px; background: rgba(255,210,122,.16); border: 1px solid rgba(255,210,122,.45); color: #FFD27A; font: 700 .875rem/1.2 var(--kx-j, system-ui); }
+/* 3 Dec v2: a personal invitation. Four things only: portrait, headline, gold prize line, one LINE button. The button is the only bright thing. */
+.iw.iw3 { justify-content: flex-start; padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(18px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(8,7,16,.86) 0%, rgba(8,7,16,.9) 55%, #0b0a14 100%), #0b0a14 url('/media/board/skyline.jpg') center top / cover no-repeat; }
+.iw3 .iw2-logo { opacity: .55; }
+.iw3 .iw2-body { display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: space-evenly; }
+.iw3-card { position: relative; width: 62%; max-width: 250px; aspect-ratio: 3 / 3.8; transform: rotate(-3deg); margin: 0 0 6px; }
+.iw3-rings { position: absolute; left: -22%; top: -10%; width: 144%; height: 124%; pointer-events: none; }
+.iw3-photo { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 26px; box-shadow: 0 14px 34px rgba(0,0,0,.55), 0 0 0 3px rgba(255,255,255,.92); }
+.iw3-ph { display: grid; place-items: center; background: #2b2740; font: 800 3.5rem/1 var(--kx-j, system-ui); color: #fff; }
+.iw3-stub { position: absolute; left: -12px; top: 14px; padding: 5px 10px; border-radius: 9px 9px 9px 2px; background: rgba(255,255,255,.92); color: #1b1426; font: 700 .6875rem/1.1 var(--kx-j, system-ui); transform: rotate(3deg); white-space: nowrap; }
+.iw3-fr { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%) rotate(3deg); display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 6px; border-radius: 99px; background: rgba(10,9,20,.72); white-space: nowrap; }
+.iw3-faces { display: flex; } .iw3-faces img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px #14111f; margin-left: -6px; } .iw3-faces img:first-child { margin-left: 0; }
+.iw3-fr b { color: #fff; font: 700 .6875rem/1 var(--kx-j, system-ui); }
+.iw3-h { margin: 0 8px; font: 800 1.75rem/1.15 var(--kx-j, system-ui); text-align: center; text-wrap: balance; }
+.iw3-prize { margin: 12px 0 24px; color: #FFD27A; font: 800 .9375rem/1.2 var(--kx-j, system-ui); text-align: center; }
+.iw3 .iw2-line { position: relative; overflow: hidden; height: 58px; max-width: none; width: 100%; font-size: 1.1875rem; box-shadow: 0 10px 28px rgba(6,199,85,.35); }
+.iw3 .iw2-line::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); opacity: 0; }
+.iw3-alt { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: rgba(255,255,255,.4); }
+.iw3-alt i { font-style: normal; } .iw3-alt button, .iw3-look { padding: 4px 2px; border: 0; background: none; color: rgba(255,255,255,.5); font: 500 .75rem var(--kx-j, system-ui); text-decoration: underline; cursor: pointer; }
+.iw3-look { margin-top: 10px; font-size: .6875rem; color: rgba(255,255,255,.38); }
+@media (prefers-reduced-motion: no-preference) {
+  .iw3-card { animation: iw3in .5s cubic-bezier(.2,.8,.2,1); } @keyframes iw3in { from { opacity: 0; transform: rotate(-8deg) translateY(18px); } to { opacity: 1; transform: rotate(-3deg); } }
+  .iw3 .iw2-line::after { animation: iw3shine 4.2s ease-in-out 1.2s infinite; } @keyframes iw3shine { 0% { left: -40%; opacity: 0; } 8% { opacity: 1; } 28% { left: 120%; opacity: 1; } 29%, 100% { left: 120%; opacity: 0; } }
+}
+.iw3-s { margin: 6px 12px 0; color: rgba(255,255,255,.82); font: 500 .875rem/1.35 var(--kx-j, system-ui); text-align: center; }
+.iw3-meet { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.iw3-mf { display: flex; } .iw3-m { position: relative; width: 36px; height: 36px; padding: 0; margin-left: -8px; border: 0; border-radius: 50%; background: none; cursor: pointer; } .iw3-m:first-child { margin-left: 0; }
+.iw3-m img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 0 0 2px #14111f; }
+.iw3-on { position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #34D17A; box-shadow: 0 0 0 2px #14111f; }
+.iw3-mt { max-width: 150px; color: rgba(255,255,255,.78); font: 600 .75rem/1.3 var(--kx-j, system-ui); text-align: left; }
+/* Funnel revamp (4 Dec, founder: "subtly pitch the app"). Borrowed: Hinge/Bumble invite (the inviter small, the product big),
+   BeReal (real people's posts as proof), Airbnb/Klook (photo tiles with one line). Bangkok skyline on top, ink below, no boxes;
+   gold = the prize, LINE green = the one action, Kring blue for the lock. */
+.iw.iw4 { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; overflow-x: hidden; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) 20px max(12px, env(safe-area-inset-bottom));
+  background: #0B0A12; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff; font-family: var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+.iw4-sky { position: absolute; left: 0; right: 0; top: 0; height: 64%; z-index: 0; background: #0B0A12 center 30% / cover no-repeat; pointer-events: none; }
+.iw4-sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,.4) 0%, rgba(11,10,18,0) 22%, rgba(11,10,18,.15) 48%, rgba(11,10,18,.78) 78%, #0B0A12 100%); }
+.iw4 > .iw4-top, .iw4 > .iw4-body { position: relative; z-index: 1; }
+.iw4-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.iw4-logo { margin: 0; color: #fff; font: 800 1.0625rem/1 var(--kx-j, system-ui); text-shadow: 0 1px 10px rgba(0,0,0,.5); white-space: nowrap; }
+.iw4-by { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 13px 4px 4px; border-radius: 99px; background: rgba(11,10,18,.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.iw4-av { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; box-shadow: 0 0 0 2px #D8B477; }
+.iw4-ph { display: grid; place-items: center; background: #2A2C44; font: 800 1rem var(--rv-f); }
+.iw4-byt { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.iw4-byt b { font: 700 .8125rem/1.15 var(--rv-f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iw4-fr { display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,.75); font: 600 .6875rem/1 var(--rv-f); white-space: nowrap; }
+.iw4-ff { display: flex; } .iw4-ff img { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px #14111f; margin-left: -4px; } .iw4-ff img:first-child { margin-left: 0; }
+.iw4-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; padding-top: 18px; }
+.iw4-h { margin: 0; color: #fff; font: 800 2.25rem/1.04 var(--rv-f); letter-spacing: -.03em; text-shadow: 0 2px 18px rgba(0,0,0,.45); text-wrap: balance; }
+.iw4-h:lang(th) { font-size: 2rem; line-height: 1.2; letter-spacing: 0; }
+.iw4-s { margin: 8px auto 0; max-width: 330px; color: rgba(255,255,255,.82); font: 500 .875rem/1.42 var(--rv-f); text-wrap: balance; }
+.iw4-reels { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px auto 0; padding: 2px; border: 0; background: none; color: #fff; cursor: pointer; font-family: inherit; }
+.iw4-rr { display: flex; padding-left: 8px; }
+.iw4-rr i { width: 36px; height: 50px; margin-left: -8px; border-radius: 9px; background: #1A1B2C center / cover no-repeat; box-shadow: 0 0 0 2px #0B0A12, 0 6px 14px rgba(0,0,0,.35); transform: rotate(-4deg); }
+.iw4-rr i:nth-child(even) { transform: rotate(4deg) translateY(-3px); }
+.iw4-rt { max-width: 172px; color: rgba(255,255,255,.82); font: 600 .75rem/1.3 var(--rv-f); text-align: left; }
+.iw4-tot { margin: 16px 0 0; text-align: left; }
+.iw4-tq { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; color: #fff; font: 700 .9375rem/1.3 var(--rv-f); }
+.iw4-live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #FF6FAE; transform: translateY(-1px); }
+.iw4-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.iw4-side { position: relative; height: 116px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #1A1B2C; cursor: pointer; font-family: inherit; transition: transform .12s; }
+.iw4-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.iw4-side::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,10,18,0) 40%, rgba(11,10,18,.82) 100%); }
+.iw4-side b { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 9px; color: #fff; font: 700 .875rem/1.2 var(--rv-f); text-align: left; }
+.iw4-side:active { transform: scale(.97); }
+.iw4-or { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #0B0A12; color: #D8B477; font: 800 .6875rem var(--rv-f); box-shadow: 0 0 0 2px rgba(216,180,119,.55); pointer-events: none; }
+.iw4-tn { margin: 7px 0 0; color: rgba(255,255,255,.72); font: 600 .75rem/1.3 var(--rv-f); }
+.iw4-tn span { color: rgba(255,255,255,.5); font-weight: 500; white-space: nowrap; }
+.iw4-prize { margin: 14px 0 10px; color: #F0D7A4; font: 800 .9375rem/1.2 var(--rv-f); }
+.iw.iw4 .iw4-line { width: 100%; max-width: none; height: 56px; font-size: 1.125rem; box-shadow: 0 10px 24px -12px rgba(6,199,85,.75); }
+.iw4-alt { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+.iw4-alt > span { color: rgba(255,255,255,.5); font: 500 .75rem var(--rv-f); }
+.iw4-alt button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 19px; background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); color: #fff; font: 600 .8125rem var(--rv-f); cursor: pointer; }
+.iw4-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
+.iw4-trav, .iw4-peek { min-height: 40px; padding: 6px 2px; border: 0; background: none; color: rgba(255,255,255,.62); font: 600 .8125rem var(--rv-f); cursor: pointer; }
+.iw4-trav span { margin-right: 6px; color: #D8B477; }
+.iw4-peek { color: rgba(255,255,255,.78); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
+.iw4 button:focus-visible { outline: 2px solid #F0D7A4; outline-offset: 3px; }
+/* the cheeky "Explore Kring first" sheet */
+.iw4-pk { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; background: rgba(11,10,18,.62); }
+.iw4-pks { width: 100%; padding: 10px 22px max(18px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #1A1B2C; text-align: center; box-shadow: 0 -12px 40px rgba(0,0,0,.4); }
+.iw4-grab { display: block; width: 38px; height: 4px; margin: 0 auto 16px; border-radius: 2px; background: rgba(255,255,255,.2); }
+.iw4-pkr { position: relative; display: flex; justify-content: center; margin: 0 auto 16px; }
+.iw4-pkr i { width: 54px; height: 72px; margin: 0 -5px; border-radius: 12px; background: #2A2C44 center / cover no-repeat; filter: blur(6px); box-shadow: 0 0 0 2px #1A1B2C; }
+.iw4-pkr i:nth-child(odd) { transform: rotate(-5deg); } .iw4-pkr i:nth-child(even) { transform: rotate(5deg) translateY(-4px); }
+.iw4-pkr b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #737BFF; box-shadow: 0 0 0 3px #1A1B2C; }
+.iw4-pks h3 { margin: 0; color: #fff; font: 800 1.625rem/1.15 var(--rv-f); letter-spacing: -.02em; }
+.iw4-pkp { margin: 6px 0 18px; color: #F0D7A4; font: 700 1.0625rem/1.35 var(--rv-f); }
+.iw4-keep { display: block; margin: 8px auto 0; min-height: 40px; padding: 6px 12px; border: 0; background: none; color: rgba(255,255,255,.6); font: 600 .875rem var(--rv-f); cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .iw4-pks { animation: iw4up .26s cubic-bezier(.2,.8,.2,1); } @keyframes iw4up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .iw4 .iw2-line::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.4), transparent); transform: skewX(-18deg); animation: iw3shine 4.2s ease-in-out 1.2s infinite; }
+}
+.iw4 .iw2-line { position: relative; overflow: hidden; }
+@media (max-height: 720px) { .iw4-h { font-size: 1.875rem; } .iw4-side { height: 96px; } .iw4-reels { margin-top: 10px; } .iw4-tot { margin-top: 12px; } }
+/* ── public fixes (4 Dec, visual audit) ── */
+/* bug 1: the hero is never black (dusk colour + the tiny blurred skyline layer under the photo) */
+.iw4-sky { background-color: #2B2442; }
+/* bug 21: the subtitle stays readable over bright towers at 360 wide (a little more ink behind the text, a softer shadow) */
+.iw4-sky::after { background: linear-gradient(180deg, rgba(11,10,18,.42) 0%, rgba(11,10,18,.06) 20%, rgba(11,10,18,.34) 42%, rgba(11,10,18,.82) 70%, #0B0A12 96%); }
+.iw4-s { color: rgba(255,255,255,.92); text-shadow: 0 1px 12px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.5); }
+@media (max-width: 370px) { .iw4-h { font-size: 2rem; } .iw4-h:lang(th) { font-size: 1.75rem; } }
+/* bug 19: the faces strip shows the face (upper part of the portrait), not the middle of the photo */
+.iw4-rr i { background-position: 50% 20%; background-size: cover; }
+/* bug 22: the strip arrives softly instead of jumping in */
+@media (prefers-reduced-motion: no-preference) { .iw4-reels { animation: iw4fade .35s ease-out both; } @keyframes iw4fade { from { opacity: 0; } to { opacity: 1; } } }
+/* bug 5: on a computer the landing is a phone-width column over the full-bleed blurred skyline, like a mobile app on desktop */
+@media (min-width: 600px) {
+  .iw.iw4 { left: calc(50% - 220px); right: auto; width: 440px; top: max(0px, calc(50% - 460px)); bottom: auto; height: min(100%, 920px);
+    border-radius: 0; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); background: transparent; }
+  .iw.iw4::before { content: ''; position: fixed; inset: -40px; z-index: -1; pointer-events: none; background: #1B1932 url('/app/media/board/skyline.jpg') center / cover no-repeat;
+    filter: blur(28px) brightness(.45) saturate(1.1); }
+  .iw.iw4::after { content: ''; position: absolute; inset: 0; z-index: -1; background: #0B0A12; pointer-events: none; }
+  .iw4-pk { justify-content: center; }
+  .iw4-pks { max-width: 440px; }
+}
+@media (min-width: 600px) and (min-height: 940px) { .iw.iw4 { border-radius: 28px; overflow: hidden auto; } }
+.iw4-reels-wait { cursor: default; animation: none !important; }
+.iw4-reels-wait .iw4-rr i { opacity: .55; }
+.iw4-reels-wait .iw4-rt { opacity: .55; }
+/* This or That reveal (4 Dec 20:15): the picked card grows a little with ONE Kring blue/pink ring pulse; the other card fades back */
+.iw4-side { transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s ease-out, filter .32s ease-out; }
+.iw4-side.mine { transform: scale(1.04); z-index: 1; box-shadow: 0 0 0 2px rgba(255,255,255,.92); animation: iw4-pulse .75s ease-out both; }
+@keyframes iw4-pulse { 0% { box-shadow: 0 0 0 0 rgba(115,123,255,.8), 0 0 0 0 rgba(255,111,174,.55); } 100% { box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 0 18px rgba(255,111,174,0); } }
+.iw4-side.dim { opacity: .42; filter: saturate(.6); transform: scale(.98); }
+.iw4-ring { position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  padding: 3px; background: linear-gradient(135deg, #737BFF, #FF6FAE); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: iw4-ring 0.7s ease-out both; }
+@keyframes iw4-ring { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .iw4-side, .iw4-side.mine { transition: none; animation: none; } .iw4-ring { display: none; } }
+/* onboarding v2 B (5 Dec): the main button inside Instagram / Facebook / TikTok browsers is the phone's browser (Android) or email (iPhone) */
+.iw.iw4 .iw4-out, .iw.iw4 .iw4-mail { background: linear-gradient(100deg, #5B6CFF, #FF5FA8); box-shadow: 0 10px 24px -12px rgba(255,95,168,.7); text-decoration: none; }
+.iw4-outtip { display: block; margin: 8px 0 0; color: rgba(255,255,255,.72); font: 500 .8125rem/1.35 var(--rv-f); text-align: center; text-decoration: none; }
+a.iw4-safari { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 8 Dec QA round 2: the join bar is always one line (prize amounts stay in the text) */
+.iwb .iw-line{white-space:nowrap;overflow:hidden;gap:8px;padding-left:10px;padding-right:12px}
+@media (max-width:400px){.iwb .iw-line{font-size:.8125rem}}

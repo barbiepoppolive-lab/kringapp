@@ -1,0 +1,15 @@
+/* first-Reel ideas: small chips, black/blue/pink only, no glow, no border box */
+.fi { margin: 8px 0 2px; }
+.fi-h { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .72); margin: 0 2px 6px; }
+.fi-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.fi-c {
+  appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 13px; line-height: 1.25; text-align: left;
+  padding: 7px 11px; border-radius: 999px; color: #fff; background: rgba(77, 107, 255, .22);
+}
+.fi-c:nth-child(even) { background: rgba(255, 79, 163, .22); }
+.fi-c:active { transform: scale(.97); }
+.rn-sheet .fi { margin: 4px 0 10px; }
+/* 15 Dec QA: on Me the chips sit straight on the Bangkok photo; a dark tint under the colour keeps the words readable (no glow, no border) */
+.nx-cardwrap .fi-h { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.nx-cardwrap .fi-c { background: linear-gradient(rgba(77, 107, 255, .32), rgba(77, 107, 255, .32)), rgba(10, 10, 16, .72); }
+.nx-cardwrap .fi-c:nth-child(even) { background: linear-gradient(rgba(255, 79, 163, .3), rgba(255, 79, 163, .3)), rgba(10, 10, 16, .72); }

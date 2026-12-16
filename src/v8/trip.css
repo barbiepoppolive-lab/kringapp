@@ -1,0 +1,101 @@
+/* "For your trip" partner cards (Deals tab). 17 Nov polish: the same language as the Stay & do cards above it
+   (night card #171520, 22px corners, sharp Bangkok photo on top, orange→pink gradient button), one line icon badge per need.
+   No yellow (monarchy rule). */
+.ktrip { margin: 26px 0 8px; }
+.ktrip-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 0 2px 12px; }
+.ktrip-head h3 { margin: 0; min-width: 0; }
+.ktrip-title { display: flex; flex-direction: column; font: 800 1.25rem/1.15 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; color: #fff; }
+.ktrip-title small { font: 600 0.75rem/1.3 'Bricolage Grotesque', sans-serif; color: rgba(255,247,236,.55); margin-top: 2px; }
+.ktrip-info { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); color: rgba(255,247,236,.7); transition: background-color .2s, color .2s; }
+.ktrip-info svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.ktrip-info.on { color: #fff; background: rgba(255,138,61,.18); box-shadow: inset 0 0 0 1px rgba(255,138,61,.5); }
+.ktrip-info:focus-visible { outline: 2px solid #FF4FA3; outline-offset: 2px; }
+.ktrip-infop { margin: -4px 2px 12px; font-size: 0.7188rem; line-height: 1.4; color: rgba(255,247,236,.62); }
+
+.ktrip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ktrip-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; text-decoration: none; color: #fff;
+  border-radius: 22px; background: #171520; border: 1px solid rgba(255,255,255,.1); padding: 0 12px 12px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.28); transition: transform .15s ease; -webkit-tap-highlight-color: transparent;
+  animation: ktripIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.ktrip-card:nth-child(2) { animation-delay: 60ms; } .ktrip-card:nth-child(3) { animation-delay: 120ms; } .ktrip-card:nth-child(4) { animation-delay: 180ms; }
+.ktrip-card:active { transform: scale(.97); }
+.ktrip-card:focus-visible { outline: 2px solid #FF4FA3; outline-offset: 2px; }
+.ktrip-photo { display: block; margin: 0 -12px; height: 118px; background-color: #1d1a29; background-size: cover; background-position: center; filter: saturate(1.12) contrast(1.04); }
+.ktrip-badge { position: relative; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; margin: -19px 0 8px; border-radius: 50%;
+  background: linear-gradient(135deg, #FF8A3D, #FF4FA3); box-shadow: 0 0 0 3px #171520, 0 6px 16px rgba(255,79,163,.35); }
+.ktrip-badge svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ktrip-name { font: 800 0.9688rem/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ktrip-sub { display: flex; flex-direction: column; flex: 1; margin-top: 3px; min-width: 0; }
+.ktrip-sub > span { font-size: 0.7812rem; line-height: 1.3; color: rgba(255,247,236,.82); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ktrip-sub small { font: 500 0.6875rem/1.3 'Bricolage Grotesque', sans-serif; color: rgba(255,247,236,.5); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 1px; }
+.ktrip-cta { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 4px; height: 38px; padding: 0 8px; border-radius: 999px;
+  font-weight: 800; font-size: 0.8125rem; color: #fff; background: linear-gradient(90deg, #FF8A3D, #FF4FA3); box-shadow: 0 6px 16px rgba(255,79,163,.25);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ktrip-cta i { font-style: normal; }
+.ktrip-disc { margin: 10px 2px 0; font-size: 0.6875rem; line-height: 1.4; color: rgba(255,247,236,.45); }
+@keyframes ktripIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ktrip-card { animation: none; transition: none; } }
+@media (max-width: 330px) { .ktrip-grid { grid-template-columns: 1fr; } }
+
+/* ===== Kring Light 3a (founder-approved 18 Nov): photo-first. The photo fills the whole card (same corners),
+   the icon badge sits in the top-left, the name and value line sit on the soft bottom gradient, the whole card
+   is the link, and a tiny ↗ in the bottom-right corner says it opens. Grid, order and partner links unchanged. ===== */
+.ktrip-card { justify-content: flex-end; aspect-ratio: 3 / 4; padding: 12px; }
+.ktrip-photo { position: absolute; inset: 0; margin: 0; height: auto; z-index: 0; }
+.ktrip-photo::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(14,12,22,.88) 0%, rgba(14,12,22,.82) 20%, rgba(14,12,22,.6) 34%, rgba(14,12,22,.22) 44%, rgba(14,12,22,0) 52%); }
+.ktrip-badge { position: absolute; top: 10px; left: 10px; margin: 0; width: 34px; height: 34px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.ktrip-badge svg { width: 18px; height: 18px; }
+.ktrip-name, .ktrip-sub { position: relative; z-index: 1; padding-right: 16px; text-shadow: 0 1px 2px rgba(0,0,0,.55); }
+.ktrip-sub { flex: none; }
+.ktrip-go { position: absolute; right: 12px; bottom: 13px; z-index: 1; font-size: 0.9375rem; font-weight: 800; line-height: 1; color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+
+/* ===== deals-1 (18 Nov): TAGTHAi Bangkok Pass hero above the 2×2 grid. Same 22px corners, thin border and shadow as the tiles.
+   One small label, a big title, a short line, the price once and one pill button. Looks: a cinematic · b frosted strip · c tall + thumbs. ===== */
+.ktrip-feat { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; overflow: hidden; text-decoration: none; color: #fff;
+  aspect-ratio: 4 / 4.4; margin-bottom: 10px; border-radius: 22px; background: #171520; border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 10px 24px rgba(0,0,0,.28); transition: transform .15s ease; -webkit-tap-highlight-color: transparent; isolation: isolate;
+  animation: ktripIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.ktrip-feat:active { transform: scale(.985); }
+.ktrip-feat:focus-visible { outline: 2px solid #FF4FA3; outline-offset: 2px; }
+.ktrip-feat .ktrip-photo { background-position: center 0%; filter: saturate(1.1) contrast(1.04); }
+.ktrip-feat .ktrip-photo::after { background:
+  linear-gradient(to top, rgba(14,12,22,.92) 0%, rgba(14,12,22,.74) 20%, rgba(14,12,22,.3) 40%, rgba(14,12,22,0) 56%),
+  linear-gradient(to bottom, rgba(14,12,22,.3) 0%, rgba(14,12,22,0) 18%); }
+.kf-label { position: absolute; top: 14px; left: 14px; z-index: 1; padding: 5px 11px; border-radius: 999px;
+  font: 700 0.6875rem/1.2 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; letter-spacing: .02em; color: #fff;
+  background: rgba(14,12,22,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.kf-body { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 0 16px 16px; }
+.kf-title { font: 800 1.875rem/1.05 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; letter-spacing: -.02em; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+.kf-title [lang=th] { font-size: 1.625rem; line-height: 1.25; letter-spacing: 0; }
+.kf-sub { margin-top: 5px; font: 600 0.875rem/1.3 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; color: rgba(255,247,236,.86); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.kf-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.kf-price { font: 600 0.8125rem/1.2 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; color: rgba(255,247,236,.78); white-space: nowrap; }
+.kf-price b { margin-left: 4px; font-size: 1.1875rem; font-weight: 800; color: #fff; letter-spacing: -.01em; }
+.kf-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; border-radius: 999px;
+  font: 800 0.875rem/1 'Bricolage Grotesque', var(--kr-thai-body), 'Anuphan', sans-serif; color: #fff;
+  background: linear-gradient(90deg, #FF8A3D, #FF4FA3); box-shadow: 0 8px 20px rgba(255,79,163,.35); }
+.kf-btn i { font-style: normal; font-size: .9em; }
+
+/* b · frosted strip: the photo stays open, price + button sit on a thin glass strip */
+.kf-b { aspect-ratio: 4 / 4.9; }
+.kf-b .ktrip-photo::after { background:
+  linear-gradient(to top, rgba(14,12,22,.6) 0%, rgba(14,12,22,.45) 28%, rgba(14,12,22,0) 52%),
+  linear-gradient(to bottom, rgba(14,12,22,.3) 0%, rgba(14,12,22,0) 18%); }
+.kf-b .kf-body { padding: 0 10px 10px; }
+.kf-b .kf-title, .kf-b .kf-sub { padding: 0 6px; }
+.kf-glass { margin-top: 12px; padding: 8px 8px 8px 14px; border-radius: 16px;
+  background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
+.kf-glass .kf-row { margin-top: 0; }
+
+/* c · tall hero with three attraction thumbs */
+.kf-c { aspect-ratio: 3 / 3.8; }
+.kf-c .ktrip-photo { background-position: center 34%; }
+.kf-thumbs { display: flex; margin-bottom: 12px; }
+.kf-thumb { width: 38px; height: 38px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 4px 10px rgba(0,0,0,.35); }
+.kf-thumb + .kf-thumb { margin-left: -8px; }
+@media (prefers-reduced-motion: reduce) { .ktrip-feat { animation: none; transition: none; } }
+/* 30 Nov (live audit): deal titles wrap to 2 lines instead of "Airport pickup, fi…" */
+.ktrip-name { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

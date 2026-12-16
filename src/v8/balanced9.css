@@ -1,0 +1,189 @@
+/* Balanced build (9 Dec 2026, preview only): Saturday's brighter, livelier look on top of the 8 Dec layout and features.
+   Colours stay dark black, blue and pink; gold only for ranks #1-3. Loaded after revamp7.css. Nothing here changes a flow, a rule or a prize amount. */
+
+/* ───────── 1. Backgrounds: the Bangkok photo is bright again at the top and melts into the night below (was ~half as bright) ───────── */
+html.rv7 #s-me.v8-screen {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .16) 0, rgba(8, 9, 22, .30) 200px, rgba(8, 9, 22, .76) 400px, #0a0b1a 520px) 0 0 / 100% 520px no-repeat local,
+    url('./art/b9/me-sky.webp') 58% 0 / auto 520px no-repeat local,
+    #0a0b1a;
+}
+html.rv7 #s-deals.v8-screen {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .38) 0, rgba(8, 9, 22, .50) 140px, rgba(8, 9, 22, .82) 360px, #0a0b1a 470px) 0 0 / 100% 470px no-repeat local,
+    url('./art/b9/sky.webp') 40% 0 / auto 470px no-repeat local,
+    #0a0b1a;
+}
+html.rv7 #s-people.v8-screen {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .42) 0, rgba(8, 9, 22, .54) 130px, rgba(8, 9, 22, .85) 330px, #0a0b1a 430px) 0 0 / 100% 430px no-repeat local,
+    url('./art/b9/sky.webp') 70% 0 / auto 430px no-repeat local,
+    #0a0b1a;
+}
+html.rv7 #kxRewards {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .22) 0, rgba(8, 9, 22, .34) 220px, rgba(8, 9, 22, .80) 460px, #0a0b1a 580px) 0 0 / 100% 580px no-repeat local,
+    url('./art/b9/sky.webp') 45% 0 / auto 580px no-repeat local,
+    #0a0b1a;
+}
+html.rv7 .bv7 {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 22, .10) 0, rgba(8, 9, 22, .22) 260px, rgba(8, 9, 22, .70) 540px, #0a0b1a 700px) 0 0 / 100% 700px no-repeat,
+    url('./art/b9/sky.webp') 38% 0 / auto 700px no-repeat,
+    #0a0b1a;
+}
+
+/* ───────── 2. Me: Saturday's photo header, the big "You're #N this week" headline, today's buttons and stats below ───────── */
+.v8-app-root .m7 { background: none; }
+.m7 .m7-top { padding-bottom: 4px; }
+.m7-id { position: relative; align-items: flex-start; text-align: left; padding: 8px 20px 0; }
+.m7-ring { position: absolute; right: 20px; top: 4px; width: 84px; height: 84px; }
+.m7-id h1 { margin: 56px 0 0; font-size: 32px; }
+.m7-sub { margin-top: 0; color: rgba(255, 255, 255, .86); }
+.m7-rank { display: block; margin-top: 16px; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.m7-rank .m7-rk1 { display: block; font: 800 25px/1.15 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); letter-spacing: 0; text-wrap: balance; }
+.m7-rank .m7-rk2 { display: block; margin-top: 3px; font: 600 14px/1.35 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .88); }
+.m7-win { flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 8px; }
+.m7-prize { color: #ffb3da; font-size: 15px; line-height: 1.35; }
+.m7-myp { background: rgba(10, 11, 24, .62); }
+.m7-acts { margin-top: 16px; }
+.m7-stats { margin-top: 14px; background: linear-gradient(90deg, rgba(10, 10, 24, 0), rgba(10, 10, 24, .52) 14%, rgba(10, 10, 24, .52) 86%, rgba(10, 10, 24, 0)); }
+.m7-postbig { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); height: 52px; margin: 14px 16px 0; border-radius: 26px;
+  background: linear-gradient(135deg, #6d6cff, #ec46b6); color: #fff; font: 800 16.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: none; -webkit-tap-highlight-color: transparent; }
+.m7-postbig b { font-size: 22px; font-weight: 700; line-height: 1; }
+.m7-postbig:active { transform: scale(.98); }
+.m7-tile.first { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
+.m7-tile.first::before { background: linear-gradient(rgba(10, 10, 24, .25), rgba(10, 10, 24, .7)); }
+.m7-tile.first span { padding: 12px 14px; font-size: 15px; }
+
+/* ───────── 3. Rewards: Saturday's purple/pink hero card on top, then today's daily race winnings and the prize grid; gold #1-3 ───────── */
+html.rv7 #kxRewards .kx-bal.wk { position: relative; overflow: hidden; margin: 10px 16px 6px; padding: 16px 20px 18px; border-radius: 28px; text-shadow: none;
+  background: linear-gradient(135deg, #3b1670 0, #7b2a8f 55%, #c23aa8 100%) !important; box-shadow: 0 14px 34px rgba(123, 42, 143, .38) !important; }
+html.rv7 #kxRewards .kx-bal.wk .cap { color: #fff; opacity: .9; }
+html.rv7 #kxRewards .kx-rankchip { background: rgba(10, 8, 24, .42) !important; }
+html.rv7 #kxRewards .kx-stk { background: rgba(10, 8, 24, .36) !important; padding: 4px 10px; border-radius: 10px; color: #fff; }
+html.rv7 #kxRewards #kxWeekNext { color: #ffe3f3 !important; margin-top: 8px; }
+html.rv7 #kxRewards .kx-ladder span { background: rgba(255, 255, 255, .09) !important; }
+html.rv7 #kxRewards .kx-ladder span b { color: #ffe4f1; }
+/* 15 Dec (founder: no gold): the top-3 seats in the app's pink and blue only; #1 pink→blue, #2 and #3 a softer pink/blue */
+html.rv7 #kxRewards .kx-ladder span:nth-child(-n+3) b { color: #ffd0ea; }
+html.rv7 #kxRewards .kx-ladder span:first-child { background: linear-gradient(160deg, rgba(255, 79, 216, .34), rgba(91, 108, 255, .26)) !important; box-shadow: none !important; }
+html.rv7 #kxRewards .kx-ladder span:first-child b, html.rv7 #kxRewards .kx-ladder span:first-child i { color: #fff; }
+html.rv7 #kxRewards .kx-ladder span:nth-child(2), html.rv7 #kxRewards .kx-ladder span:nth-child(3) { background: linear-gradient(160deg, rgba(255, 79, 216, .16), rgba(91, 108, 255, .14)) !important; }
+
+/* ───────── 4. Ranking: Saturday's podium glow (gold #1, silver #2, rose #3) over the photo; Daily / This week / How to win / Fair play stay ───────── */
+html.rv7 .lb8-step { background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(12, 13, 30, .58)); }
+html.rv7 .lb8-pc.p1 .lb8-step { background: linear-gradient(180deg, rgba(255, 211, 107, .36), rgba(34, 22, 58, .62)); box-shadow: 0 0 34px rgba(255, 200, 90, .26); }
+html.rv7 .lb8-pc.p2 .lb8-step { background: linear-gradient(180deg, rgba(170, 184, 255, .30), rgba(12, 13, 30, .58)); }
+html.rv7 .lb8-pc.p3 .lb8-step { background: linear-gradient(180deg, rgba(255, 150, 195, .28), rgba(12, 13, 30, .58)); }
+html.rv7 .lb8-pc.p1 .lb8-ph { box-shadow: 0 0 0 3px #ffd36b, 0 0 24px rgba(255, 200, 90, .5); }
+html.rv7 .lb8-pc.p2 .lb8-ph { box-shadow: 0 0 0 3px #c9d3ff; }
+html.rv7 .lb8-pc.p3 .lb8-ph { box-shadow: 0 0 0 3px #ff9cc6; }
+html.rv7 .lb8-pc.p1 .lb8-amt { color: #ffd36b; }
+html.rv7 .lb8-row.me { background: linear-gradient(90deg, rgba(109, 108, 255, .36), rgba(236, 70, 182, .30)); }
+
+html.rv7 #kxRewards .kx-bal.wk { min-height: 0; }
+
+/* ═════════ Round 2 (founder: much less text) ═════════ */
+/* (i) tap: 44px target, 18px icon; the note opens as a small dark sheet above the tab bar */
+.i9 { all: unset; box-sizing: border-box; cursor: pointer; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -13px -9px -13px -4px; vertical-align: middle; -webkit-tap-highlight-color: transparent; }
+.i9 svg { width: 18px; height: 18px; fill: none; stroke: rgba(255, 255, 255, .78); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.i9:focus-visible { outline: 2px solid #ff9fd0; outline-offset: -4px; border-radius: 50%; }
+.i9-shade { position: fixed; inset: 0; z-index: 99999; background: rgba(4, 5, 14, .45); }
+.i9-note { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); margin: 0; padding: 16px 18px; border-radius: 22px; background: rgba(14, 15, 34, .96); color: #fff;
+  font: 500 14.5px/1.5 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-shadow: none; }
+
+/* Me: top bar stays on top (sticky) and holds the visitors parrot, so the parrot never covers a button */
+.m7 .m7-top { position: sticky; top: 0; z-index: 6; padding-bottom: 12px; background: linear-gradient(rgba(8, 9, 22, .62), rgba(8, 9, 22, 0)); }
+html.rv7 #meVisitors.pv7-btn { top: calc(env(safe-area-inset-top, 0px) + 12px) !important; bottom: auto !important; right: 120px !important; }
+.m7-id { isolation: isolate; }
+.m7-id::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 70px; bottom: -8px; pointer-events: none; background: linear-gradient(rgba(8, 9, 22, 0), rgba(8, 9, 22, .5) 38%, rgba(8, 9, 22, .42)); }
+.m7-rkw { display: flex; align-items: center; margin-top: 16px; }
+.m7-rkw .m7-rank { margin-top: 0; }
+.m7-win { margin-top: 6px; }
+.m7-myp { min-height: 44px; box-sizing: border-box; }
+.m7-stats b { font-size: 28px; line-height: 1.1; } .m7-stats span { font-size: 12px; }
+.al7 { border-radius: 22px; }
+#meAlerts { flex-wrap: nowrap; align-items: center; min-height: 60px; padding: 8px 10px 8px 14px; box-sizing: border-box; }
+#meAlerts .al7-t { flex: 1; min-width: 0; } #meAlerts .al7-t b { font-size: 16px; }
+#meAlerts .al7-go { flex: none; min-height: 44px; margin: 0; padding: 0 18px; width: auto; }
+.vh7 { align-items: center; }
+.vh7 > span { font-size: 15px; font-weight: 700; }
+.vh7-go { min-height: 44px !important; height: 44px !important; }
+
+/* Rewards: one hero card, then one short race line */
+html.rv7 #kxRewards .kx-bal.wk { border-radius: 22px; padding-bottom: 16px; }
+html.rv7 #kxRewards .kx-bal.wk .n { font-size: 3.1rem; }
+html.rv7 #kxRewards .kx-rankchip { min-height: 44px; box-sizing: border-box; }
+html.rv7 #kxRewards .kx-soft { min-height: 44px; }
+html.rv7 #kxRewards .sv7 { margin: 0 16px 10px; padding: 12px 16px 10px; border-radius: 22px; background: linear-gradient(rgba(8, 9, 22, .5), rgba(8, 9, 22, .38)); text-shadow: none; }
+html.rv7 #kxRewards .sv7 small { font-size: 12px; }
+html.rv7 #kxRewards .sv7 .amt { font-size: 40px; margin: 2px 0; }
+html.rv7 #kxRewards .sv7 p { margin: 0 0 8px; font-size: 14px; color: rgba(255, 255, 255, .9); }
+html.rv7 #kxRewards .kx-sec { padding-left: 20px; padding-right: 20px; }
+html.rv7 #kxRewards .kx-pzs, html.rv7 #kxRewards .kx-ladder { margin-left: 16px; margin-right: 16px; }
+html.rv7 #kxRewards .kx-ladder-note { margin: 8px 20px 0; font-size: 13px; color: rgba(255, 255, 255, .78); }
+html.rv7 #kxRewards .kx-ladder span { border-radius: 16px; }
+
+/* Ranking */
+html.rv7 .hr7-amt { overflow: visible; }
+html.rv7 .rb7-tabs button { min-height: 44px; line-height: 44px; height: 44px; }
+html.rv7 .lb8-inv { min-height: 44px; }
+html.rv7 .lb8-step { border-radius: 16px 16px 0 0; }
+html.rv7 .lb8-row { border-radius: 16px; }
+.m7.sc .m7-top { background: rgba(10, 11, 26, .98); }
+.cs-cap { display: flex; align-items: center; gap: 2px; }
+
+/* ═════════ Round 3: Ranking = Saturday's spotlight on the top 3 ═════════ */
+/* header: one short line (amount + (i) + time left); the chips live in the podium */
+html.rv7 .hr7 { margin: 2px 4px 0; padding: 0; gap: 0; }
+html.rv7 .hr7-ring, html.rv7 .hr7-chips { display: none; }
+html.rv7 .hr7-t { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+html.rv7 .hr7-amt { font-size: 26px; }
+html.rv7 .hr7-sub { margin-left: auto; flex-wrap: nowrap; }
+html.rv7 .hr7-left { margin-left: 0; font-size: 13px; }
+/* Daily | This week toggle */
+html.rv7 .rb7-tabs { margin: 4px 16px 0; padding: 4px; }
+html.rv7 .rb7-tabs button { font-size: 15px; }
+/* More row */
+.bm9 { margin: 2px 16px 0; text-align: right; }
+.bm9-h { all: unset; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px 0 10px; font: 700 13.5px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .85); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); -webkit-tap-highlight-color: transparent; }
+.bm9-h svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+.bm9.open .bm9-h svg { transform: rotate(180deg); }
+.bm9-b { display: flex; flex-direction: column; margin-top: 2px; border-radius: 16px; background: rgba(12, 13, 30, .92); overflow: hidden; text-align: left; }
+.bm9-b[hidden] { display: none; }
+.bm9-b button { all: unset; cursor: pointer; box-sizing: border-box; min-height: 48px; padding: 0 16px; display: flex; align-items: center; font: 700 15px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff; }
+.bm9-b button.on { color: #ff9fd0; }
+/* podium: big circles with glow, crown on #1, name + Rings + prize large */
+html.rv7 .lb8-pod { margin: 6px 0 6px; gap: 8px; align-items: end; }
+html.rv7 .lb8-pc.p1 { padding-top: 24px; }
+html.rv7 .lb8-pc .lb8-ph { width: 92px; height: 92px; border-radius: 50%; margin-bottom: -40px; position: relative; z-index: 2; background-position: center; font-size: 32px; }
+html.rv7 .lb8-pc.p1 .lb8-ph { width: 116px; height: 116px; border-radius: 50%; margin-bottom: -46px; }
+html.rv7 .lb8-pc.p1 .lb8-ph::after { content: ''; position: absolute; left: 50%; top: -26px; width: 40px; height: 26px; transform: translateX(-50%) rotate(-6deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 26'%3E%3Cpath d='M3 23L1 6l10 8 9-12 9 12 10-8-2 17z' fill='%23ffd36b'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5)); }
+html.rv7 .lb8-pc.p1 .lb8-ph { box-shadow: 0 0 0 4px #ffd36b, 0 0 34px rgba(255, 200, 90, .55); }
+html.rv7 .lb8-pc.p2 .lb8-ph { box-shadow: 0 0 0 4px #c9d3ff, 0 0 22px rgba(170, 184, 255, .38); }
+html.rv7 .lb8-pc.p3 .lb8-ph { box-shadow: 0 0 0 4px #ff9cc6, 0 0 22px rgba(255, 140, 190, .38); }
+html.rv7 .lb8-step { padding: 48px 4px 14px; min-height: 132px; border-radius: 24px 24px 18px 18px; gap: 2px; }
+html.rv7 .lb8-pc.p1 .lb8-step { padding-top: 54px; min-height: 164px; border-radius: 26px 26px 18px 18px; }
+html.rv7 .lb8-pc.p3 .lb8-step { min-height: 124px; }
+html.rv7 .lb8-medal { display: none; }
+html.rv7 .lb8-pn { font-size: 16px; font-weight: 800; }
+html.rv7 .lb8-amt { font-size: 26px; font-weight: 800; line-height: 1.1; }
+html.rv7 .lb8-pc.p1 .lb8-amt { font-size: 32px; }
+html.rv7 .lb8-pr { font-size: 14px; font-weight: 700; }
+html.rv7 .lb8-pc.p2 .lb8-amt { color: #e3e8ff; }
+html.rv7 .lb8-pc.p3 .lb8-amt { color: #ffc0dc; }
+html.rv7 .rb7-pad { padding-bottom: 120px; }
+html.rv7 .lb8-pc.p1 .lb8-ph { border: 4px solid #ffd36b !important; box-shadow: 0 0 34px rgba(255, 200, 90, .6) !important; }
+html.rv7 .lb8-pc.p2 .lb8-ph { border: 4px solid #c9d3ff !important; box-shadow: 0 0 22px rgba(170, 184, 255, .4) !important; }
+html.rv7 .lb8-pc.p3 .lb8-ph { border: 4px solid #ff9cc6 !important; box-shadow: 0 0 22px rgba(255, 140, 190, .4) !important; }
+
+/* ═════════ Round 3: Ask BKK, This or That, Soi, face check ═════════ */
+.v8-app-root .toth-tfade { height: 58%; background: linear-gradient(180deg, rgba(7, 6, 14, .9) 0%, rgba(7, 6, 14, .62) 55%, rgba(7, 6, 14, 0) 100%); }
+.v8-app-root .toth-sub { font-size: 13px; color: rgba(255, 255, 255, .9); }
+.v8-app-root .toth-nm { text-shadow: 0 2px 12px rgba(0, 0, 0, .85); font-size: 20px; }
+.v8-app-root .rva-noans > span:not(.rva-rings) { display: none; }
+.v8-app-root .rva-noans { padding: 28px 28px 12px; }
+.v8-app-root .rva-noans .rva-ans.big { min-height: 48px; border-radius: 24px; padding: 0 28px; margin-top: 10px; background: linear-gradient(135deg, #ff4fa3, #7a5cff); color: #fff; border: 0; font-weight: 700; }
+/* the Reels | Ask BKK | Soi bar: a soft dark fade so scrolled cards never run through the tab names */
+.v8-app-root .v8-screen.at-on .at-sw::before { content: ''; position: absolute; z-index: -1; left: 50%; width: 100vw; max-width: 100vw; transform: translateX(-50%); top: calc(-1 * var(--at-top) - 16px); bottom: -16px; background: linear-gradient(180deg, rgba(8, 9, 22, .96) 0%, rgba(8, 9, 22, .86) 72%, rgba(8, 9, 22, 0) 100%); pointer-events: none; }

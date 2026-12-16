@@ -1,0 +1,29 @@
+/* 13 Dec (founder): Ask BKK / Soi question answers as a group chat. Bubbles with photo + name, oldest first, newest next to the reply box.
+   Others on the left (dark glass), mine on the right (Kring blue). Actions sit small under each bubble. */
+.v8-app-root .at-thread .at-chat { display: flex; flex-direction: column; gap: 14px; padding: 14px 12px 6px; }
+.v8-app-root .at-thread .at-c.at-cb { display: flex; align-items: flex-start; gap: 8px; padding: 0; max-width: 100%; }
+.v8-app-root .at-thread .at-c.at-cb.me { flex-direction: row-reverse; }
+.v8-app-root .at-thread .at-c.at-cb.reply { padding-left: 0; }
+.v8-app-root .at-thread .at-cb-av { flex: none; margin-top: 18px; }
+.v8-app-root .at-thread .at-cb-av .at-av { width: 32px; height: 32px; }
+.v8-app-root .at-thread .at-cb-col { min-width: 0; max-width: calc(100% - 52px); display: flex; flex-direction: column; align-items: flex-start; }
+.v8-app-root .at-thread .at-cb.me .at-cb-col { align-items: flex-end; max-width: 84%; }
+.v8-app-root .at-thread .at-c.at-cb .h { gap: 6px; flex-wrap: wrap; margin: 0 4px 4px; font: 600 0.8125rem var(--rva-f, system-ui); color: rgba(255, 255, 255, 0.86); }
+.v8-app-root .at-thread .at-c.at-cb .h .at-pbtn { font-weight: 700; color: #fff; }
+.v8-app-root .at-thread .at-c.at-cb .h small { font-size: 0.6875rem; }
+.v8-app-root .at-thread .at-c.at-cb .h .star { margin-left: 2px; }
+.v8-app-root .at-thread .at-cb-me { font-weight: 700; color: #fff; }
+.v8-app-root .at-thread .at-cb-bub { position: relative; min-width: 64px; max-width: 100%; padding: 9px 13px 10px; border-radius: 4px 18px 18px 18px;
+  background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.07); color: #EDEBF5; box-sizing: border-box; }
+.v8-app-root .at-thread .at-cb.me .at-cb-bub { border-radius: 18px 4px 18px 18px; background: #5B6CFF; border-color: transparent; color: #fff; }
+.v8-app-root .at-thread .at-c.at-cb .t { margin: 0; font: 400 0.9375rem/1.45 var(--rva-f, system-ui); color: inherit; }
+.v8-app-root .at-thread .at-c.at-cb .img { margin: 6px 0 2px; height: 150px; width: min(220px, 60vw); }
+.v8-app-root .at-thread .at-c.at-cb .at-tr { margin-left: 0; }
+.v8-app-root .at-thread .at-cb-q { display: block; margin: 0 0 6px; padding: 5px 9px; border-left: 3px solid #FF4FA3; border-radius: 6px; background: rgba(0, 0, 0, 0.22);
+  font-size: 0.75rem; line-height: 1.35; color: rgba(255, 255, 255, 0.78); }
+.v8-app-root .at-thread .at-cb-qt::before { content: attr(data-q); }   /* quoted text drawn by CSS: one copy of each answer in the page text */
+.v8-app-root .at-thread .at-cb-qt { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.v8-app-root .at-thread .at-cb-q b { display: block; color: #fff; font-weight: 700; }
+.v8-app-root .at-thread .at-c.at-cb .f { margin: 4px 2px 0; padding: 0; border: 0; gap: 8px; font: 500 0.75rem var(--rva-f, system-ui); color: rgba(255, 255, 255, 0.6); }
+.v8-app-root .at-thread .at-cb.me .f { justify-content: flex-end; }
+.v8-app-root .at-thread .at-c.at-cb .f .ar-sharebtn { margin-left: 0; }

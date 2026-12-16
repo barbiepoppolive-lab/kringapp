@@ -1,0 +1,105 @@
+/* 20 Nov · founder: "less opaque, less border" — ONE light-glass recipe for every bottom sheet, dialog and pop-up.
+   Low-opacity tint + strong blur, no borders, no divider lines: rows are separated by space only.
+   Loaded last so it wins over the older per-sheet backgrounds. Low-end Android keeps the glass (a lighter blur). */
+.v8-app-root {
+  --glass-bg: rgba(24, 20, 38, .46);
+  --glass-bg-2: rgba(255, 255, 255, .06);
+  --glass-blur: blur(26px) saturate(165%);
+}
+.v8-app-root :is(.v8-sheet, .go-sheet, .dt-sheet, .at-sheet, .kx-lsheet, .bx-sharesheet, .kme-a .kme-pop, .unv-sheet, .kx-psheet, .go-compose, .dt-vote, .tot-sheet) {
+  background: var(--glass-bg) !important;
+  border: 0 !important;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, .28) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+}
+.v8-app-root.kr-lowend :is(.v8-sheet, .go-sheet, .dt-sheet, .at-sheet, .kx-lsheet, .bx-sharesheet, .kme-a .kme-pop, .unv-sheet, .kx-psheet, .go-compose, .dt-vote, .tot-sheet) {
+  --glass-bg: rgba(24, 20, 38, .58);
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+}
+/* the dim layer behind a sheet: lighter, so the app shows through the glass */
+.v8-app-root :is(.sheet-backdrop, .kx-psheet-bg, .at-sheet-bg, .unv-scrim) { background: rgba(6, 4, 14, .28) !important; }
+/* rows: no divider lines, a little more air; tappable rows get a faint glass pill on press only */
+.v8-app-root .reel-share-list { gap: 4px; }
+.v8-app-root .reel-share { border: 0 !important; border-bottom: 0 !important; border-radius: 14px; padding: 13px 10px; background: transparent; }
+.v8-app-root .reel-share:active { background: var(--glass-bg-2); }
+.v8-app-root .reel-share:not(.line) .ic { background: rgba(255, 255, 255, .08); border-radius: 12px; }
+.v8-app-root .dt-row { box-shadow: none !important; padding: 10px 0; }
+.v8-app-root :is(.v8-sheet, .go-sheet, .dt-sheet, .at-sheet, .kx-lsheet, .bx-sharesheet) :is(hr, .sep, .divider) { display: none; }
+.v8-app-root :is(.v8-sheet, .go-sheet, .dt-sheet, .at-sheet, .kx-lsheet, .bx-sharesheet) .sh-head { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+/* inner cards / inputs inside sheets: glass tiles, no outlines */
+.v8-app-root :is(.v8-sheet, .go-sheet, .dt-sheet, .at-sheet) :is(input[type="text"], textarea, .go-field, .at-in) {
+  background: rgba(255, 255, 255, .07) !important; border: 0 !important; box-shadow: none !important;
+}
+.v8-app-root .grab { background: rgba(255, 255, 255, .32); }
+
+/* ── Me: one compact glass strip (Rings · this week | daily tasks ring ›), less empty space above the Reels grid ── */
+.v8-app-root #s-me .rv5-mstrip { display: flex; align-items: center; gap: 6px; margin: 14px 16px 0; padding: 4px 6px 4px 14px; border-radius: 20px;
+  background: rgba(255, 255, 255, .06); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+.v8-app-root #s-me .rv5-mstrip .rv4-mline { flex: 1; min-width: 0; margin: 0 !important; }
+.v8-app-root #s-me .rv5-mstrip .rv4-msep { margin: 0 10px; height: 22px; background: rgba(255, 255, 255, .14); }
+.v8-app-root #s-me .rv5-mstrip .rv4-mw span { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.v8-app-root #s-me .rv5-mstrip .rv4-mw b { font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.v8-app-root #s-me .rv5-mstrip .rv4-mpost { height: 34px; margin-left: 8px; padding: 0 14px !important; font-size: 0.8125rem !important; }
+.v8-app-root #s-me .rv5-mstrip .dt-meline { flex: none; width: auto !important; margin: 0 !important; padding: 6px 8px 6px 10px !important; gap: 6px; border-radius: 16px; background: rgba(255, 255, 255, .06); }
+.v8-app-root #s-me .rv5-mstrip .dt-meline .t b { display: none; }
+.v8-app-root #s-me .rv5-mstrip .dt-meline .t small { font: 700 12.5px var(--rv-f, system-ui); color: #fff; white-space: nowrap; }
+.v8-app-root #s-me .rv5-mstrip .dt-meline .dt-ring { width: 28px !important; height: 28px !important; }
+.v8-app-root #s-me .rv5-mstrip .dt-meline .dt-btn.claim.sm { padding: 0 10px; height: 26px; font-size: 12px; }
+.v8-app-root #s-me .rv5-mstrip .dt-meline .go { font-size: 18px; }
+.v8-app-root #s-me .rv4-me .go-me { margin-top: 10px !important; }
+.v8-app-root #s-me .rv4-me .kme-verify { margin-top: 10px; }
+.v8-app-root #s-me .rv4-me .nx-cardwrap { margin-top: 10px; }
+/* the strip stays one tight row: the "Post" pill lives on the grid's + tile, the week line gets the room */
+.v8-app-root #s-me .rv5-mstrip .rv4-mpost { display: none; }
+/* 20 Nov live bug (Android 412 px): the week line ran under the daily-tasks pill. Now nothing can overlap: the line and the pill wrap
+   onto two rows when they don't both fit (and always at <= 400 px); both week lines are one line with an ellipsis. */
+.v8-app-root #s-me .rv5-mstrip { flex-wrap: wrap; row-gap: 4px; }
+.v8-app-root #s-me .rv5-mstrip .rv4-mline { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.v8-app-root #s-me .rv5-mstrip .rv4-mw { min-width: 0; overflow: hidden; }
+.v8-app-root #s-me .rv5-mstrip .rv4-mw > * { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root #s-me .rv5-mstrip .dt-meline { flex: 1 0 auto; min-width: 0; max-width: 100%; justify-content: flex-start; }
+.v8-app-root #s-me .rv5-mstrip .dt-meline .t { flex: 1; min-width: 0; text-align: left; }
+.v8-app-root #s-me .rv5-mstrip .dt-meline .t small { display: block; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) { .v8-app-root #s-me .rv5-mstrip .dt-meline { flex-basis: 100%; } }
+
+/* 20 Nov (founder): Ranking bottom dock matches the page: no solid purple block, a soft see-through fade (city + rows show through),
+   a glass "#33 · …" bar with a thin progress line, and a slimmer "Post a Reel" (48 px, softer pink, low glow, no white outline). */
+/* 20 Nov round 2 (founder): no purple at all: the page's own dark night colour fades in, so the rows and the city show through */
+.v8-app-root .bx-pin { background: linear-gradient(to bottom, rgba(8, 8, 16, 0) 0%, rgba(8, 8, 16, .22) 45%, rgba(8, 8, 16, .6) 100%) !important;
+  padding-top: 22px !important; isolation: isolate; }
+.v8-app-root .bx-pin::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 60%); mask-image: linear-gradient(to bottom, transparent 0, #000 60%); }
+.v8-app-root .bx-pin .bx-you { background: rgba(255, 255, 255, .07) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1) !important; border: 0 !important;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.v8-app-root .bx-pin .bx-you .l1 { text-shadow: 0 1px 6px rgba(14, 8, 40, .55); }
+.v8-app-root .bx-pin .bx-bar { height: 3px; margin-top: 6px; background: rgba(255, 255, 255, .14); }
+.v8-app-root .bx-pin .bx-bar i { box-shadow: none; }
+.v8-app-root .bx .bx-pin .bx-cta { height: 48px; min-height: 48px; background: linear-gradient(180deg, #F25CC4 0%, #DE43A8 100%);
+  box-shadow: 0 4px 10px -6px rgba(0, 0, 0, .5); }
+.v8-app-root .bx .bx-pin .bx-cta::before { top: 2px; height: 16px; background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0)); }
+.v8-app-root .bx .bx-pin .bx-cta .tx { font-size: 1rem; text-shadow: 0 1px 4px rgba(120, 0, 70, .35); }
+.v8-app-root .bx.lth .bx-pin .bx-cta .tx { font-size: 1.0625rem; }
+.v8-app-root .bx .bx-pin .bx-cta .ic svg { width: 20px; height: 20px; }
+
+/* 20 Nov (founder): chat header photo + name open the profile (44 px tap areas) */
+.v8-app-root .th-head .th-av { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; margin: -4px 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.v8-app-root .th-head .th-nm { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+
+/* 21 Nov (founder): soft share nudges — light glass, no new boxes */
+.v8-app-root #s-me .rv5-mstrip .rv4-mshare, .v8-app-root .rv4-mshare { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 30px; margin-left: 6px; padding: 0 12px;
+  border: 0; border-radius: 999px; color: #fff; font: 700 0.78rem/1 var(--rv-f, system-ui); background: rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); white-space: nowrap; }
+.v8-app-root .rv4-mshare span { opacity: .8; }
+.v8-app-root .rv4-mshare:active { transform: scale(.96); }
+.v8-app-root .go-stats-push { display: flex; align-items: center; gap: 10px; margin: 14px 2px 0; }
+.v8-app-root .go-stats-push > span { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.4; color: rgba(255, 255, 255, .86); }
+.v8-app-root .go-stats-share { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 16px; border: 0; border-radius: 999px;
+  color: #fff; font: 700 0.875rem/1 inherit; background: rgba(255, 79, 192, .22); }
+.v8-app-root .go-stats-share:active { transform: scale(.96); }
+.v8-app-root .v8-posted-push { margin: 8px 0 0; font-size: 0.8125rem; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); white-space: nowrap; }
+.v8-app-root .v8-posted-push + .kx-ihint { margin-top: 2px; }
+.v8-app-root #s-me .rv5-mstrip .rv4-mline[data-near] .rv4-mw b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  font-size: 0.8125rem; line-height: 1.25; }

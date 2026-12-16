@@ -1,0 +1,94 @@
+/* tour slide 2 scene (Slide2Scene.tsx): see-through blue lanes on the dimmed app, pink only for the prize that matters */
+.s2 { position: fixed; left: 50%; z-index: 2; transform: translateX(-50%); pointer-events: none; color: #fff; font-family: var(--rv-f, system-ui); }
+.s2-h { margin: 0 0 6px; text-align: center; font: 800 .6875rem/20px var(--rv-f, system-ui); letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.s2-ln { display: grid; grid-template-columns: 18px 1fr 46px; gap: 8px; align-items: center; height: 38px; margin-bottom: 4px; animation: s2-in .42s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+.s2-n { font-weight: 800; font-size: .8125rem; color: rgba(255,255,255,.6); text-align: center; }
+.s2-tr { position: relative; height: 34px; border-radius: 17px; background: rgba(255,255,255,.05); }
+.s2-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 17px; background: rgba(91,108,255,.5); transform-origin: left; animation: s2-grow .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0ms) + 120ms); }
+.s2-lab { position: relative; display: flex; align-items: center; gap: 7px; height: 34px; padding-left: 2px; font-size: .8125rem; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.s2-lab img, .s2-lab em { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; flex: none; font-style: normal; display: grid; place-items: center; background: #2A2C44; font-size: .75rem; }
+.s2-lab em.you { background: linear-gradient(135deg, #5B6CFF, #FF4FA3); }
+.s2-pz { text-align: right; font-weight: 800; font-size: .875rem; color: #fff; }
+.s2-pz.hot { color: #FF4FA3; animation: s2-pop .5s .9s both; }
+.s2-ln.inv .s2-bar { background: rgba(255,79,163,.45); }
+.s2-cut { margin: 2px 0 6px 26px; font-size: .6875rem; font-weight: 600; color: rgba(255,255,255,.5); border-top: 1px dashed rgba(255,255,255,.22); padding-top: 4px; }
+.s2-ln.me { animation: s2-slide .5s cubic-bezier(.2,.8,.2,1) both; }
+.s2-ln.me .s2-tr { box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); }
+.s2-tot { margin: 10px 0 0; text-align: center; font-weight: 800; font-size: 1.75rem; letter-spacing: -.02em; text-shadow: 0 2px 6px rgba(0,0,0,.6); animation: s2-in .4s .3s both; }
+.s2-tot small { font-size: .875rem; color: rgba(255,255,255,.7); font-weight: 700; }
+.s2-tot small:last-child { color: #FF8AC4; }
+/* beat 0, invited: inviter card → heart along a dotted line → your empty seat */
+.s2-inv { display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; }
+.s2-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 104px; animation: s2-in .45s both; }
+.s2-card img, .s2-card i { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid #FF4FA3; display: grid; place-items: center; font: 800 1.75rem var(--rv-f, system-ui); font-style: normal; background: #2A2C44; }
+.s2-card b { font-size: .9375rem; } .s2-card small { font-size: .75rem; color: rgba(255,255,255,.65); }
+.s2-card.you { animation-delay: .25s; } .s2-card.you i { border: 2px dashed rgba(255,255,255,.6); background: rgba(255,255,255,.06); animation: s2-pulse 1.6s 1.4s ease-in-out infinite; }
+.s2-path { position: relative; width: 92px; height: 30px; margin-bottom: 36px; }
+.s2-dots { position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dotted rgba(255,138,196,.7); }
+.s2-heart { position: absolute; top: 50%; left: 0; transform: translate(-50%, -55%); color: #FF4FA3; font-size: 22px; animation: s2-fly 1.2s .5s cubic-bezier(.4,0,.2,1) both; }
+@keyframes s2-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes s2-in2 { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes s2-out { to { opacity: 0; transform: scale(.85); } }
+@keyframes s2-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes s2-pop { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes s2-slide { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes s2-fly { from { left: 0; opacity: 0; } 15% { opacity: 1; } to { left: 100%; opacity: 1; } }
+@keyframes s2-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,79,163,0); } 50% { box-shadow: 0 0 0 8px rgba(255,79,163,.25); } }
+.s2.still *, .s2.still { animation: none !important; }
+.s2.still .s2-heart { left: 100%; }
+@media (prefers-reduced-motion: reduce) { .s2 *, .s2 { animation: none !important; } .s2-heart { left: 100%; } }
+.s2-h { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.s2-ri { width: 26px; height: 17px; }
+/* top 3 in the spotlight: pink ring on the photo, a soft glow on the lane, a bigger number */
+.s2-ln.top .s2-lab img, .s2-ln.top .s2-lab em { border-color: #FF8AC4; box-shadow: 0 0 10px rgba(255,79,163,.55); }
+.s2-ln.top .s2-n { color: #FF8AC4; font-size: .9375rem; }
+.s2-ln.top .s2-tr { box-shadow: 0 0 14px rgba(91,108,255,.28); }
+/* new-friend mark: lit or faded, no ticks */
+.s2-fr { margin-left: 4px; font-size: .8125rem; opacity: .28; filter: grayscale(1); transition: opacity .3s, filter .3s; }
+.s2-fr.on { opacity: 1; filter: none; }
+.s2-fr.turn.on { animation: s2-lit .5s 1s both; }
+@keyframes s2-lit { 0% { opacity: .28; filter: grayscale(1); transform: scale(1); } 60% { transform: scale(1.5); } 100% { opacity: 1; filter: none; transform: scale(1); } }
+
+/* short phones: tighter lanes so the scene ends above the words */
+.s2.sm .s2-ln { height: 30px; margin-bottom: 3px; } .s2.sm .s2-tr, .s2.sm .s2-lab { height: 28px; } .s2.sm .s2-bar { border-radius: 14px; }
+.s2.sm .s2-lab img, .s2.sm .s2-lab em { width: 25px; height: 25px; }
+.s2.sm .s2-tot { margin-top: 4px; font-size: 1.375rem; } .s2.sm .s2-cut { margin-bottom: 3px; }
+.s2.sm .s2-card img, .s2.sm .s2-card i { width: 70px; height: 70px; }
+
+/* 13 Dec audit pass: readable sizes, one composition with the birds below */
+.s2 { display: flex; flex-direction: column; justify-content: center; }
+.s2-h { font-size: .75rem; margin-bottom: 8px; }
+.s2-ln { height: 44px; margin-bottom: 5px; grid-template-columns: 20px 1fr 52px; }
+.s2-tr, .s2-lab { height: 40px; } .s2-bar { border-radius: 20px; } .s2-tr { border-radius: 20px; }
+.s2-lab { font-size: .9375rem; gap: 8px; }
+.s2-lab img, .s2-lab em { width: 34px; height: 34px; }
+.s2-pz { font-size: 1rem; }
+.s2-n { font-size: .9375rem; }
+.s2-fr { font-size: .9375rem; opacity: .35; }
+.s2-cut { font-size: .75rem; margin: 4px 0 0 28px; }
+.s2-gap { margin: -2px 0 2px 26px; color: rgba(255,255,255,.4); font-size: 1rem; line-height: 1; }
+.s2-tot { margin-top: 12px; font-size: 1.875rem; }
+.s2-inv { gap: 4px; }
+.s2-card { width: 124px; }
+.s2-card img, .s2-card i { width: 112px; height: 112px; border-width: 3px; font-size: 2.25rem; box-shadow: 0 0 24px rgba(255,79,163,.35); }
+.s2-card.you i { box-shadow: none; }
+.s2-card b { font-size: 1.0625rem; } .s2-card small { font-size: .8125rem; }
+.s2-path { width: 70px; margin-bottom: 44px; } .s2-heart { font-size: 28px; }
+.s2.sm .s2-ln { height: 38px; margin-bottom: 4px; } .s2.sm .s2-tr, .s2.sm .s2-lab { height: 34px; }
+.s2.sm .s2-lab img, .s2.sm .s2-lab em { width: 30px; height: 30px; } .s2.sm .s2-lab { font-size: .875rem; }
+.s2.sm .s2-card img, .s2.sm .s2-card i { width: 96px; height: 96px; } .s2.sm .s2-tot { font-size: 1.5rem; margin-top: 8px; }
+
+.s2-fi { width: 24px; height: 17px; margin-left: 6px; flex: none; }
+.s2-fi circle, .s2-fi path { transition: fill .4s; }
+
+/* beat 3: your lane slides up past Mango's empty one */
+.s2-duel { position: relative; }
+.s2-ln.pass { animation: s2-pass .9s .35s cubic-bezier(.2,.8,.2,1) both; position: relative; z-index: 1; }
+.s2-ln.mango { animation: s2-drop .9s .35s cubic-bezier(.2,.8,.2,1) both; opacity: .75; }
+.s2-ln.mango .s2-lab img.mg { object-fit: cover; object-position: 50% 12%; background: #1d2a1d; }
+.s2-rg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: .8125rem; color: rgba(255,255,255,.7); }
+@keyframes s2-pass { from { transform: translateY(49px); } to { transform: none; } }
+@keyframes s2-drop { from { transform: translateY(-49px); } to { transform: none; } }
+.s2.sm .s2-ln.pass { animation-name: s2-pass-sm; } .s2.sm .s2-ln.mango { animation-name: s2-drop-sm; }
+@keyframes s2-pass-sm { from { transform: translateY(42px); } to { transform: none; } }
+@keyframes s2-drop-sm { from { transform: translateY(-42px); } to { transform: none; } }

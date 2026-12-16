@@ -1,0 +1,97 @@
+/* 10 Dec Me tidy v2 (founder: "this is looking very shoddy" then "Why so much big things, can't you revamp"). Only the top of Me (class m7t).
+   Compact and light: no big boxes, no faint half-visible circles, one slim rank line, a small pink prize line, the alerts bell in the
+   top bar, the actions and a slim Post a Reel on one row, the numbers as one short line. Black, blue, pink only. No glow, no borders. */
+
+/* top bar: Install app is a clean pill that matches the round buttons; the alerts bell sits with ? / share / settings */
+html.rv7 .m7.m7t .m7-top { gap: 6px; }
+html.rv7 .m7.m7t .m7-top .a2s-chip { height: 44px; min-height: 44px; padding: 0 14px 0 11px; gap: 7px; border: 0 !important; border-radius: 22px;
+  background: rgba(10, 11, 20, .55) !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important; color: #fff; font-weight: 600; font-size: 13px; }
+/* the two-rings mark is drawn with a gradient, not a border (the rv7 build step makes every box border transparent, which hid it) */
+html.rv7 .m7.m7t .m7-top .a2s-chip-ic i { border: 0 !important; background: radial-gradient(circle closest-side, transparent 4.6px, #8b93ff 5px 6.6px, transparent 7px); }
+html.rv7 .m7.m7t .m7-top .a2s-chip-ic i:last-child { background: radial-gradient(circle closest-side, transparent 4.6px, #ff7ac0 5px 6.6px, transparent 7px); }
+html.rv7 .m7.m7t .m7-tic { flex: none; }
+html.rv7 .m7.m7t .m7-tic svg { display: block; }
+html.rv7 .m7.m7t .m7-top #meAlerts.al7-bell { position: relative; flex: none; width: 44px !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 50% !important; display: grid !important; place-items: center; background: rgba(10, 11, 20, .55) !important; box-shadow: none !important; color: #fff; }
+html.rv7 .m7.m7t .al7-bell svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.rv7 .m7.m7t .al7-bell .al7-bdot { position: absolute; top: 11px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: #ff4fa3; }
+html.rv7 .m7.m7t .al7-bell:disabled { opacity: .6; }
+
+/* one soft scrim from the name down through the actions (the header's own scrim ended in a visible line above the rank) */
+html.rv7 .m7.m7t .m7-id::before { bottom: -190px; background: linear-gradient(rgba(8, 9, 22, 0), rgba(8, 9, 22, .48) 22%, rgba(8, 9, 22, .5) 70%, rgba(8, 9, 22, 0)); }
+
+html.rv7 .m7.m7t .m7-rl, html.rv7 .m7.m7t .m7-acts, html.rv7 .m7.m7t .m7-sl { position: relative; z-index: 1; }
+
+/* rank: one slim line, no box */
+html.rv7 .m7.m7t .m7-rl { margin: 12px 16px 0; padding: 0; color: #fff; }
+html.rv7 .m7.m7t .m7-rl, html.rv7 .m7.m7t .m7-rl * { text-shadow: 0 1px 2px rgba(0, 0, 0, .6) !important; }
+html.rv7 .m7.m7t .m7-c1 { display: flex; align-items: center; gap: 4px; min-height: 40px; }
+html.rv7 .m7.m7t .m7-rkw { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px; margin: 0; }
+html.rv7 .m7.m7t .m7-rank { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; margin: 0; }
+html.rv7 .m7.m7t .m7-rank .m7-rk1 { display: inline; font: 800 15px/1.25 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); letter-spacing: 0; color: #fff; }
+html.rv7 .m7.m7t .m7-rkt { display: inline-flex; align-items: center; white-space: nowrap; }
+html.rv7 .m7.m7t .m7-rk2 { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 40px; white-space: nowrap;
+  font: 700 15px/1.25 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #a9afff; }
+html.rv7 .m7.m7t .m7-rk2 span { color: rgba(255, 255, 255, .55); }
+html.rv7 .m7.m7t .m7-rl .i9 { width: 36px; height: 40px; margin: 0 -8px 0 -6px; }
+html.rv7 .m7.m7t .m7-rl .i9 svg { width: 16px; height: 16px; }
+html.rv7 .m7.m7t .m7-orb { all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: 32px; height: 40px; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+html.rv7 .m7.m7t .m7-orb svg { width: 28px; height: 19px; display: block; }
+html.rv7 .m7.m7t .m7-orb:active svg { transform: scale(.94); }
+html.rv7 .m7.m7t .m7-rl .m7-myp { flex: none; position: relative; min-height: 30px; height: 30px; padding: 0 10px 0 8px; gap: 4px; border-radius: 15px;
+  background: rgba(115, 123, 255, .26); color: #fff; font: 700 12px var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); box-shadow: none; text-shadow: none !important; }
+html.rv7 .m7.m7t .m7-rl .m7-myp::after { content: ''; position: absolute; inset: -7px -2px; }
+html.rv7 .m7.m7t .m7-rl .m7-myp svg { width: 14px; height: 14px; }
+html.rv7 .m7.m7t .m7-rl .m7-myp .dot { top: -1px; right: -1px; background: #ff4fa3; }
+html.rv7 .m7.m7t .m7-rl .m7-prize { display: block; margin: -4px 0 0; color: #ffb3da; font: 600 12.5px/1.35 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); }
+
+/* Edit profile / Share card / My code + a slim Post a Reel on one row */
+html.rv7 .m7.m7t .m7-acts { display: flex; align-items: center; justify-content: flex-start; gap: 6px; margin: 14px 16px 0; }
+html.rv7 .m7.m7t .m7-acts button:not(.m7-postbig) { flex: none; width: auto; min-width: 54px; min-height: 48px; padding: 0 3px; gap: 4px; justify-content: center; color: #fff;
+  font: 600 11.5px/1.2 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); white-space: nowrap; }
+html.rv7 .m7.m7t .m7-acts i { width: 20px; height: 20px; border-radius: 0; background: none !important; box-shadow: none !important; }
+html.rv7 .m7.m7t .m7-acts i svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+html.rv7 .m7.m7t .m7-acts button:not(.m7-postbig):active { opacity: .7; }
+html.rv7 .m7.m7t .m7-acts .m7-postbig { box-sizing: border-box; cursor: pointer; flex: 1; min-width: 0; width: auto; height: 44px; margin: 0 0 0 4px; padding: 0 10px;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; border-radius: 22px; background: linear-gradient(135deg, #6d6cff, #ec46b6); color: #fff;
+  font: 700 15px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); white-space: nowrap; box-shadow: none; text-shadow: none; }
+html.rv7 .m7.m7t .m7-acts .m7-postbig:active { transform: scale(.98); }
+html.rv7 .m7.m7t .m7-acts .m7-postbig b { font-size: 18px; font-weight: 700; }
+
+/* the numbers: one short line */
+html.rv7 .m7.m7t .m7-sl { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 16px 0; min-height: 36px;
+  font: 500 14px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: rgba(255, 255, 255, .72); }
+html.rv7 .m7.m7t .m7-sl > div, html.rv7 .m7.m7t .m7-sl > button { all: unset; cursor: default; display: inline-flex; align-items: baseline; gap: 5px; min-height: 36px; align-items: center; }
+html.rv7 .m7.m7t .m7-sl > button { cursor: pointer; }
+html.rv7 .m7.m7t .m7-sl b { font: 800 16px/1 var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); color: #fff; }
+html.rv7 .m7.m7t .m7-sl i { font-style: normal; color: rgba(255, 255, 255, .4); }
+html.rv7 .m7.m7t .m7-tasks { margin-top: 4px; }
+
+/* small phones (360 wide) */
+@media (max-width: 379px) {
+  html.rv7 .m7.m7t .m7-top { gap: 4px; }
+  html.rv7 .m7.m7t .m7-top .a2s-chip { padding: 0 11px 0 9px; font-size: 12px; }
+  html.rv7 .m7.m7t .m7-rank .m7-rk1, html.rv7 .m7.m7t .m7-rk2 { font-size: 14px; }
+  html.rv7 .m7.m7t .m7-acts button:not(.m7-postbig) { min-width: 50px; font-size: 11px; }
+  html.rv7 .m7.m7t .m7-rl .m7-myp svg { display: none; }
+  html.rv7 .m7.m7t .m7-rl .m7-myp { padding: 0 10px; }
+  html.rv7 .m7.m7t .m7-acts { flex-wrap: wrap; justify-content: space-around; row-gap: 8px; }
+  html.rv7 .m7.m7t .m7-acts .m7-postbig { flex: 1 0 100%; margin: 0; }
+}
+
+/* 15 Dec: the pink prize line is a button (opens the race); looks exactly like the line it replaced */
+.m7 .m7-prize-go { display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html.rv7 .m7.m7t .m7-rl .m7-prize-go { min-height: 24px; }
+/* 13 Dec: Kring wallet inside the Rewards card (#meRankCard). One slim glass row: icon · balance · "Cash out from ฿300, paid every Sunday" + bar */
+html.rv7 .m7.m7t .m7-rl .m7-wal { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0 0; padding: 9px 12px; border-radius: 14px; box-sizing: border-box;
+  background: rgba(10, 10, 16, 0.66); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; text-align: left; font: inherit; }
+html.rv7 .m7.m7t .m7-rl .m7-wal, html.rv7 .m7.m7t .m7-rl .m7-wal * { text-shadow: none !important; }
+html.rv7 .m7.m7t .m7-wal-ic { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: rgba(91, 108, 255, 0.22); }
+html.rv7 .m7.m7t .m7-wal-ic svg { width: 18px; height: 18px; fill: none; stroke: #9aa5ff; stroke-width: 1.8; stroke-linecap: round; }
+html.rv7 .m7.m7t .m7-wal-t { flex: none; display: flex; flex-direction: column; line-height: 1.15; }
+html.rv7 .m7.m7t .m7-wal-t small { font-size: 11px; color: rgba(255, 255, 255, 0.66); }
+html.rv7 .m7.m7t .m7-wal-t b { font-size: 18px; font-weight: 800; color: #fff; }
+html.rv7 .m7.m7t .m7-wal-r { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; text-align: right; }
+html.rv7 .m7.m7t .m7-wal-r small { font-size: 11.5px; line-height: 1.3; color: rgba(255, 255, 255, 0.8); text-wrap: balance; }
+html.rv7 .m7.m7t .m7-wal-bar { display: block; width: 100%; max-width: 150px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+html.rv7 .m7.m7t .m7-wal-bar b { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #5B6CFF, #FF4FA3); }
