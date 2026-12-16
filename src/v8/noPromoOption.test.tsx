@@ -12,7 +12,7 @@ describe('the option is gone, only the option', () => {
   const app = src('KringAppV8.tsx');
   it('Settings has no promotion switch; other switches and the Terms dialog stay', () => {
     expect(app).not.toMatch(/id="setPromo"|v5SetPromo|v5PromoGet/);
-    for (const id of ['id="setWebReels"', 'id="setCalm"', 'id="termsDlg"', 'id="termsAgree"', 'id="termsLater"']) expect(app, id).toContain(id);
+    for (const id of ['id="setCalm"', 'id="termsDlg"', 'id="termsAgree"', 'id="termsLater"']) expect(app, id).toContain(id);
   });
   it('sign-up line names promotion in one line, Thai mode Thai only', () => {
     expect(src('V5Sheets.tsx')).toContain(`props.L('${K1}')`);

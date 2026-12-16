@@ -451,6 +451,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Save': 'บันทึก',
     'Saved': 'บันทึกแล้ว',
     'Say hi': 'ทักทาย',
+    'Stories': 'สตอรี่',
     'Scan to see my Kring card and follow me': 'สแกนเพื่อดูบัตร กริ๊ง! ของฉันและติดตามฉัน',
     'Sending to the Kring team…': 'กำลังส่งให้ทีม กริ๊ง!…',
     'Sent · we check within 24 hours': 'ส่งแล้ว · เราจะตรวจภายใน 24 ชั่วโมง',

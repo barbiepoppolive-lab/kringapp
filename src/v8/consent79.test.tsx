@@ -96,7 +96,7 @@ describe('0079 app wiring', () => {
     expect(app).not.toContain('id="setPromo"');
     expect(app).not.toContain('togglePromo');
     expect(app).not.toContain('Turn it off any time in Settings');
-    expect(app).toContain('id="setWebReels"');   // "Show my Reels on the web" stays
+    expect(app).not.toContain('id="setWebReels"');   // 16 Dec: the Settings switch is gone (the one-time ask card on Me stays)
   });
   it('the new member-facing words avoid the banned list', () => {
     const keys = Object.keys(V5_L.th).filter((k) => /promot|Terms|Privacy Policy|feature|surname|take down|all set|^Agree$/.test(k));

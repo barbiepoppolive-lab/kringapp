@@ -1,0 +1,26 @@
+/* People stories (16 Dec 2026). Same dark / blue / pink look; no glow. */
+.v8-app-root .pst { display: flex; gap: 12px; overflow-x: auto; padding: 6px 20px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.v8-app-root .pst::-webkit-scrollbar { display: none; }
+.v8-app-root .pst-b { flex: none; width: 64px; padding: 0; border: 0; background: none; color: #fff; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.v8-app-root .pst-ring { display: block; width: 62px; height: 62px; padding: 3px; border-radius: 50%; background: linear-gradient(135deg, #FF5FA2, #7C8CFF); }
+.v8-app-root .pst-b.seen .pst-ring { background: rgba(255,255,255,.28); }
+.v8-app-root .pst-img { display: block; width: 100%; height: 100%; border-radius: 50%; border: 2px solid #0B0A14; background: #14122B center / cover no-repeat; box-sizing: border-box; }
+.v8-app-root .pst-n { display: block; margin-top: 4px; font: 600 .6875rem/1.2 var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .pst-b:focus-visible { outline: 2px solid #8FA2FF; outline-offset: 2px; border-radius: 12px; }
+.pst-v { position: fixed; inset: 0; z-index: 2600; background: #08070E; color: #fff; display: flex; flex-direction: column; font-family: var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); touch-action: pan-y; }
+.pst-bars { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 10px; right: 10px; display: flex; gap: 4px; }
+.pst-bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); }
+.pst-bars i.done, .pst-bars i.on { background: #fff; }
+.pst-top { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 20px); left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; }
+.pst-av { width: 32px; height: 32px; border-radius: 50%; background: #14122B center / cover no-repeat; }
+.pst-top b { flex: 1; font-size: .9375rem; font-weight: 800; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.pst-x { width: 44px; height: 44px; border: 0; background: none; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.pst-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.pst-stage img { width: 100%; height: 100%; object-fit: contain; }
+.pst-load { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: pstSpin .8s linear infinite; }
+@keyframes pstSpin { to { transform: rotate(360deg); } }
+.pst-tap { position: absolute; z-index: 2; top: 80px; bottom: 120px; width: 40%; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pst-tap.l { left: 0; } .pst-tap.r { right: 0; }
+.pst-cap { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); margin: 0; font-size: .875rem; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+.pst-hi { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); height: 52px; border: 0; border-radius: 26px; background: linear-gradient(135deg, #FF5FA2, #7C8CFF); color: #fff; font: 800 1rem/1 var(--rv-f, system-ui); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .pst-load { animation: none; } }

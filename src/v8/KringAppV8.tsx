@@ -326,9 +326,9 @@ import { taskVote } from './v5Tasks';
 import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
 import { JoinPrompt, useJoinGo, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { VisitorLanding } from './VisitorLanding';
-import { BestReelsStrip } from './BestReels';
+import { PeopleStoriesRow, peopleStories, type StoryMember } from './PeopleStories';
 import { GoGroups, GoJoinRunner, GoRow, useGoTags } from './GoRow';
-import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickBestReels, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
+import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
 import { photoStore as photoStoreOf, b5AfterPost, b5Hidden, b5Store, errCode as r10Err, extraStore, openHtw, poStore, r10Tx, reelOpeners, type R10Reel } from './ret10';
@@ -3866,15 +3866,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     const t = setInterval(load, 10 * 60_000);
     return () => { dead = true; clearInterval(t); };
   }, [live, signedIn, adminView]);
-  // 8 Dec (founder): "Best Reels this week" on People: this week's real Reels, one per member, likes + recency (the feed behind it already leaves out hidden, pending, held and ghosted members)
-  const bestReels = useMemo(() => pickBestReels(feedItems as V5FeedItem[]), [feedItems]);
-  const openBestReel = (i: number) => {
-    const rs = bestReels.filter((f) => f.vPath && f.pPath);
-    if (i < 0 || i >= rs.length) return;
-    v5LogClient('best_reels', 'open');
-    goOpenPlayer(rs.map((f) => ({ id: f.id, video_path: f.vPath as string, poster_path: f.pPath as string, body: f.cap || null, status: 'approved', likes: f.likes || 0, liked: !!f.liked, saved: !!f.saved,
-      mine: !!f.mine, author: { id: f.authorId || '', name: f.name || '', photo: realFace(f) || null } })), i, { title: lang === 'th' ? 'รีลเด็ดสัปดาห์นี้' : 'Best Reels this week' });
-  };
+  // 16 Dec (founder): People stories (members' approved photo posts, 48 h); refreshed when People opens
+  const [pplStories, setPplStories] = useState<StoryMember[]>([]);
+  useEffect(() => {
+    if (!live || !signedIn || adminView || tab !== 'people') return;
+    let dead = false;
+    peopleStories().then((x) => { if (!dead) setPplStories(x); }).catch(() => undefined);
+    return () => { dead = true; };
+  }, [live, signedIn, adminView, tab]);
   const openNewFaceReel = (i: number) => {
     const reels = newFaces.filter((f) => f.k === 'reel' && f.video_path && f.poster_path);
     if (i < 0 || !reels.length) return;
@@ -6459,8 +6458,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </div>
             )}
           </div>
-          {/* 8 Dec (founder): our best member Reels this week, on top of People (the cards below are unchanged) */}
-          {live && !unvRef.current ? <BestReelsStrip lang={lang} items={bestReels} onOpen={openBestReel} /> : null}
+          {/* 16 Dec (founder): stories row (members' photo posts, last 48 h) replaces "Best Reels this week" */}
+          {live && signedIn && !adminView ? <PeopleStoriesRow L={L} items={pplStories} onSayHi={(m) => openSayHi(m.name, m.photo || initialAvatar(m.name), L('Replying to their story'), m.author_id, false)} /> : null}
           {live && signedIn && v5Card && !adminView ? <GoGroups lang={lang} onPerson={(id) => void openProfile(id)} onFollow={alikeFollow} toast={showToast} /> : null}
 
           {/* 30 Nov (founder): members who are not face-checked see the full list too; Say hi / chat still ask for the face check */}
@@ -6558,8 +6557,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             </div>
           ) : (
             <div className="ppl-grid" id="pplGrid" data-total={pplRemoteNow ? pplRemoteNow.total : undefined} data-server={pplRemoteNow ? '1' : pplFindKey ? '0' : undefined}>
-              {/* m214: "Answered like you" (after 2+ answers/votes), above the cards, only without filters */}
-              {!pplAny ? alikeRow('any', null, 'people') : null}
               {filteredPeople.map((p, pi) => {
                 // 30 Nov: one small heading where the not-yet-face-checked members start
                 const unvHead = !p.verified && (pi === 0 || filteredPeople[pi - 1].verified) ? (
@@ -9078,11 +9075,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <div className="srow" role="switch" tabIndex={0} id="setAnalytics" aria-checked={analyticsOn} onClick={toggleAnalytics}>
                 <span>{lang === 'th' ? 'การวิเคราะห์และรายงานข้อผิดพลาด' : 'Analytics & error reports'}</span>
                 <span className={`sw-ctrl ${analyticsOn ? 'on' : ''}`} />
-              </div>
-              <div className="srow" role="switch" tabIndex={0} id="setWebReels" aria-checked={webReels?.on === true} aria-busy={webBusy}
-                onClick={() => void setWeb(!(webReels?.on === true))}>
-                <span>{L('Show my Reels on the web')}<small className="kpa-sub" id="setWebReelsSub">{L('Approved Reels get a public page on kringapp.com. First name and area only.')}</small></span>
-                <span className={`sw-ctrl ${webReels?.on === true ? 'on' : ''}`} />
               </div>
             </div>
             <div className="kme-grp">
