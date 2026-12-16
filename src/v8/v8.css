@@ -3755,3 +3755,10 @@
 .hs-view { position: fixed; inset: 0; z-index: 99999; background: rgba(5,4,10,.94); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .hs-view img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
 .hs-view button { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 16px; cursor: pointer; }
+
+/* 16 Dec (slow data): quiet shimmer + one-line note while the Feed is on its way. Existing dark colours only. */
+.v8-app-root .kr-slide-wait{position:relative}
+.v8-app-root .kr-skel{position:absolute;inset:0;background:linear-gradient(110deg,#0B0A12 30%,#15122a 50%,#0B0A12 70%);background-size:200% 100%;animation:krSkel 1.6s linear infinite}
+.v8-app-root .kr-slow-note{position:absolute;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));text-align:center;font:600 13px/1.3 system-ui,-apple-system,'Noto Sans Thai',sans-serif;color:rgba(255,255,255,.78);text-shadow:0 1px 8px rgba(0,0,0,.7);pointer-events:none}
+@keyframes krSkel{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.v8-app-root .kr-skel{animation:none}}

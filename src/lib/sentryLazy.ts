@@ -7,6 +7,13 @@ import { chunkReloadPending, isChunkError } from './chunkGuard';
 
 const onLive = typeof location !== 'undefined' && /(^|\.)kringapp\.com$/.test(location.hostname);
 
+const slowLine = (): boolean => {
+  try {
+    const c = (navigator as unknown as { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+    return !c || !c.effectiveType || /(^|-)(2g|3g)$/.test(c.effectiveType) || !!c.saveData || performance.now() > 8000;
+  } catch { return true; }
+};
+
 export function startSentryLater(): void {
   if (!onLive || typeof window === 'undefined') return;
   const early: unknown[] = [];
@@ -25,7 +32,9 @@ export function startSentryLater(): void {
       .catch(() => undefined);
   };
   const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-  const later = () => { if (w.requestIdleCallback) w.requestIdleCallback(load, { timeout: 4000 }); else window.setTimeout(load, 1500); };
+  // 16 Dec (slow data): Sentry is 155 KB. On Slow 3G it used to download right after the app code, in front of the first Reels.
+  // It now waits until the first screen has had ~12 s of quiet (or 3 s on a fast line), then loads when the phone is idle.
+  const later = () => { window.setTimeout(() => { if (w.requestIdleCallback) w.requestIdleCallback(load, { timeout: 4000 }); else load(); }, slowLine() ? 12000 : 3000); };
   if (document.readyState === 'complete') later();
   else window.addEventListener('load', later, { once: true });
 }

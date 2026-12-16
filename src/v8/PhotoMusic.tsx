@@ -349,6 +349,16 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
   const ref = useRef<HTMLAudioElement>(null);
   const [near, setNear] = useState(!!props.first || !!props.always);
   const [onScreen, setOnScreen] = useState(!!props.always);
+  // 16 Dec (slow data): the picture itself is fetched only when the post is within ~2.5 screens (the first posts at once)
+  const [pic, setPic] = useState<boolean>(!!props.first || !!props.always || typeof IntersectionObserver === 'undefined' || /^(data:|blob:)/.test(props.photo));
+  useEffect(() => {
+    if (pic) return undefined;
+    const el = box.current;
+    if (!el) { setPic(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => { if (e && e.isIntersecting) { setPic(true); io.disconnect(); } }, { rootMargin: '250% 0px 250% 0px', threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [pic]);
   // the song as a blob: URL (iPhone needs Range on a plain URL, which the host does not give); null while it loads
   const [song, setSong] = useState<string | null>(() => (props.track ? pmAudioSrcNow(props.track) : null));
   const onScreenRef = useRef(onScreen); onScreenRef.current = onScreen;
@@ -404,7 +414,7 @@ export function V5PhotoMusic(props: { photo: string; choice: PmChoice; track: Pm
   useEffectLoop(img, { on: onScreen && !!track, effect: choice.effect, start, track, audio: getA });
   return (
     <div className="bg reel-bg pm-feedbg" ref={box}>
-      <div className="pm-img" ref={img} style={{ backgroundImage: `url("${props.photo}")` }} role="img" aria-label={props.label} />
+      <div className="pm-img" ref={img} style={pic ? { backgroundImage: `url("${props.photo}")` } : undefined} role="img" aria-label={props.label} />
       {track ? (
         <audio ref={ref} data-reel="1" muted preload={onScreen ? 'auto' : near ? 'metadata' : 'none'}
           src={near && song ? (song.startsWith('blob:') ? song : `${song}#t=${start}`) : undefined} playsInline aria-hidden="true" />

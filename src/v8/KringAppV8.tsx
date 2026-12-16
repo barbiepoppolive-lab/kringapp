@@ -149,6 +149,32 @@ import { isGender as isGenderV } from './V5Gender';
 const EscapeScreen = lazyPart(() => import('./V5Escape').then((m) => m.EscapeScreen));
 import { inAppOf, isLiffOpen, openEscape } from './escape';
 const DealsHome = lazyPart(() => import('./DealsHome').then((m) => m.DealsHome));   // 8 Dec waves: Treasure tab is not the first screen
+/** 16 Dec (slow data): a photo post's picture is fetched only when its slide is within ~2.5 screens of the one on screen (the
+ *  first two slides at once), so the pictures far down the Feed no longer share a slow line with the first Reel. Same look. */
+function LazyBg({ url, now }: { url: string; now?: boolean }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [on, setOn] = useState<boolean>(!!now || typeof IntersectionObserver === 'undefined' || /^(data:|blob:)/.test(url));
+  useEffect(() => {
+    if (on) return;
+    const el = ref.current;
+    if (!el) { setOn(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e && e.isIntersecting) { setOn(true); io.disconnect(); } }, { rootMargin: '250% 0px 250% 0px', threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [on]);
+  return <div className="bg" ref={ref} style={on ? { backgroundImage: `url('${url}')` } : undefined} />;
+}
+/** 16 Dec (slow data): while the Feed is still on its way, a quiet shimmer (existing dark colours) and, after 6 s, one line in the app's language. */
+function FeedWait({ lang, poster }: { lang: V8Lang; poster: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setSlow(true), 6000); return () => window.clearTimeout(id); }, []);
+  return (
+    <div className="slide kr-slide-wait" aria-busy="true">
+      {poster ? <div className="bg" style={{ backgroundImage: `url('${poster}')` }} /> : <div className="kr-skel" aria-hidden="true" />}
+      {slow ? <div className="kr-slow-note" role="status">{lang === 'th' ? 'สัญญาณช้า กำลังโหลด…' : 'Slow connection, loading…'}</div> : null}
+    </div>
+  );
+}
 // founder 17 Nov: hide café treats / stays; Deals = trip partners + "more deals coming soon"
 const DEALS_TRIP_ONLY = true;
 // Kring Light (18 Nov): low-end Android phones get a plain dark tint on sheets instead of a costly blur.
@@ -5949,9 +5975,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <div className="feed-scroll" id="feedScroll" ref={feedScrollRef}>
               {live && !feedSettled ? (
                 // 16 Nov perf 2: while the feed is on its way, keep the first Reel's poster the loading screen already showed
-                <div className="slide kr-slide-wait" aria-busy="true">
-                  {boot0Poster && <div className="bg" style={{ backgroundImage: `url('${boot0Poster}')` }} />}
-                </div>
+                <FeedWait lang={lang} poster={boot0Poster} />
               ) : renderFillerSlides()}
             </div>
           ) : (
@@ -6018,10 +6042,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     ) : pmC ? (
                       <V5PhotoMusic photo={p.img || ''} choice={pmC} track={pmT} first={idx === 0} label={`${L('Photo')} · ${p.name || ''} · ${p.area || ''}`} soundHint={L('Tap for sound 🔊')} />
                     ) : (
-                    <div
-                      className="bg"
-                      style={{ backgroundImage: `url('${p.img}')` }}
-                    />
+                    <LazyBg url={String(p.img || '')} now={idx < 2} />
                     )}
                     <div className="scrim" />
                     {rl && heartBurst?.id === p.id && (
