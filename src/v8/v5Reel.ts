@@ -514,11 +514,29 @@ export async function createReel(u: UploadedReel, r: ReelReady, area: string, bo
 }
 
 const signCache = new Map<string, { url: string; until: number }>();
+/** 16 Dec: approved Reels are also copied to Cloudflare R2 (media.kringapp.com, same paths) to cut Supabase egress.
+ *  We try R2 first; if it has no such file (new, hidden or removed Reel) the element falls back to the signed link. */
+const R2_BASE = 'https://media.kringapp.com';
+const r2Fallback = new Map<string, string>();
+const R2_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(mp4|webm|mov)$/; // videos only: posters are used as CSS backgrounds, which cannot fall back
+export function toR2(path: string, fallback: string, host: string = typeof location === 'undefined' ? '' : location.hostname): string {
+  if (!/(^|\.)kringapp\.com$|\.pages\.dev$/.test(host) || !R2_PATH.test(path)) return fallback;
+  const u = `${R2_BASE}/${path}`; r2Fallback.set(u, fallback); return u;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('error', (e) => {
+    const t = e.target as (HTMLVideoElement | HTMLImageElement | null);
+    const src = t && (t as HTMLImageElement).src; const fb = src ? r2Fallback.get(src) : undefined;
+    if (!t || !fb || t.dataset.r2fb === '1') return;
+    t.dataset.r2fb = '1'; t.src = fb;
+    if (t.tagName === 'VIDEO') { const v = t as HTMLVideoElement; v.load(); if (v.autoplay) v.play().catch(() => undefined); }
+  }, true);
+}
 /** Links the edge already signed (/feed0, 16 Nov perf 2) go straight into the cache, so they are not signed a second time. */
 export function primeSigned(signed: Record<string, string>, until: number): void {
   for (const [p, url] of Object.entries(signed || {})) {
     const hit = signCache.get(p);
-    if (url && (!hit || hit.until < until)) signCache.set(p, { url, until });
+    if (url && (!hit || hit.until < until)) signCache.set(p, { url: toR2(p, url), until });
   }
 }
 /**
@@ -546,7 +564,7 @@ export async function signReelPaths(paths: string[]): Promise<Record<string, str
     const c = await v5Client();
     const { data } = await c.storage.from('kr8-reels').createSignedUrls(need, 3600);
     for (const row of data || []) {
-      if (row.signedUrl && row.path) { const u = viaEdge(row.path, row.signedUrl); out[row.path] = u; signCache.set(row.path, { url: u, until: now + 3600_000 }); }
+      if (row.signedUrl && row.path) { const u = toR2(row.path, viaEdge(row.path, row.signedUrl)); out[row.path] = u; signCache.set(row.path, { url: u, until: now + 3600_000 }); }
     }
   }
   return out;
