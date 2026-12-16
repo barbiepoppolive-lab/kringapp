@@ -1594,6 +1594,8 @@ async function flushQueuedStorageDeletions(): Promise<{ verifyRemoved: number; o
 
 let apLogFilter = 'all';
 let apShowMemberCopy = false;
+type ApFlag = { key: string; on_: boolean; note: string | null };
+let apFlags: ApFlag[] = [];
 const apOpen = new Set<string>();
 export async function autopilotView() {
   apShowMemberCopy = false;
@@ -1634,6 +1636,7 @@ export async function autopilotView() {
       gn = fallbackGrowthNudgesPreview(snap, st);
       ai = fallbackAiSlotStatus(st);
     }
+    try { const fl = await rpc<ApFlag[]>('kr8_admin_flags'); apFlags = Array.isArray(fl) ? fl : []; } catch { apFlags = []; }
     snapAt = Date.now();
     const freshEl = document.getElementById('v2Fresh');
     if (freshEl) freshEl.textContent = 'Updated 0s ago';
@@ -2207,6 +2210,16 @@ export async function autopilotView() {
           el('small', {}, `${passCount}/${hw.checks.length} checks green · checked ${ago(hw.at)}`))),
       killCard,
       el('div', { class: 'lt-list', id: 'apList' },
+        ...(apFlags.length ? [fold('apFlagsFold', foldHead('Emergency switches', apFlags.some((x) => x.on_) ? `${apFlags.filter((x) => x.on_).length} paused` : 'all running', apFlags.some((x) => x.on_) ? 'r' : 'g'), [
+          el('div', { id: 'apFlags' }, ...apFlags.map((x) => {
+            const b = el('button', { type: 'button', id: `apFlag-${x.key}`, class: `v2btn ${x.on_ ? 'bad' : 'ok'}` }, x.on_ ? 'PAUSED · tap to resume' : 'Running · tap to pause');
+            b.onclick = async () => {
+              b.disabled = true;
+              try { await rpc('kr8_admin_set_flag', { p_key: x.key, p_on: !x.on_ }); toast(`${x.note || x.key}: ${x.on_ ? 'resumed' : 'paused'}`); await load(); }
+              catch (e) { b.disabled = false; toast(`Could not change switch: ${(e as Error).message}`); }
+            };
+            return el('div', { class: 'v2card', style: 'display:flex;gap:10px;align-items:center;justify-content:space-between' }, el('span', {}, x.note || x.key), b);
+          }))])] : []),
         fold('apHealthFold', foldHead('Health watch', `${passCount}/${hw.checks.length} green`, hw.all_ok ? 'g' : 'r'), [healthCard]),
         fold('apHbFold', foldHead('Heartbeats', hbOk ? 'on time' : 'late', hbOk ? 'g' : hb.tone === 'a' ? 'a' : 'r'), [hbCard]),
         fold('apSelfFixFold', foldHead('Self-fix & PDPA', sf.pdpa_late > 0 ? `${sf.pdpa_late} late` : 'on time', sf.pdpa_late > 0 ? 'r' : lowStock ? 'a' : 'g'), [selfFixCard]),
