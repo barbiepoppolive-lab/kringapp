@@ -1,11 +1,11 @@
 // Supabase Edge Function: kr6-translate-chat
-// Translates Kring v6 chat messages across all 7 supported languages (en, th, zh, ko, hi, ru, ms).
+// Translates Kring v6 chat messages across all 8 supported languages (en, th, zh, ko, hi, ru, ms, ja).
 // RED LINE #4 ENFORCED: Masks phone numbers, LINE/WeChat/Kakao/WhatsApp/IG handles, emails, and
 // non-allowlisted links BEFORE translation so raw PII never reaches any external translation API.
 
-export type KringLang = 'en' | 'th' | 'zh' | 'ko' | 'hi' | 'ru' | 'ms'
+export type KringLang = 'en' | 'th' | 'zh' | 'ko' | 'hi' | 'ru' | 'ms' | 'ja'
 
-const SUPPORTED_LANGS: readonly KringLang[] = ['en', 'th', 'zh', 'ko', 'hi', 'ru', 'ms']
+const SUPPORTED_LANGS: readonly KringLang[] = ['en', 'th', 'zh', 'ko', 'hi', 'ru', 'ms', 'ja']
 
 const LANG_NAMES: Record<KringLang, string> = {
   en: 'English',
@@ -15,12 +15,51 @@ const LANG_NAMES: Record<KringLang, string> = {
   hi: 'Hindi',
   ru: 'Russian',
   ms: 'Malay',
+  ja: 'Japanese',
 }
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
+const ORIGIN_OK = /^https:\/\/([a-z0-9-]+\.)*kringapp\.(com|pages\.dev)$/i
+const BASE_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  Vary: 'Origin',
+}
+let CORS_HEADERS: Record<string, string> = { ...BASE_HEADERS, 'Access-Control-Allow-Origin': 'https://kringapp.com' }
+function corsFor(req: Request): Record<string, string> {
+  const o = req.headers.get('origin') || ''
+  return { ...BASE_HEADERS, 'Access-Control-Allow-Origin': ORIGIN_OK.test(o) ? o : 'https://kringapp.com' }
+}
+
+const DAILY_LIMIT_USER = 200
+const DAILY_LIMIT_ANON = 20
+const MAX_CHARS = 1500
+
+async function rest(path: string, init: RequestInit & { key: string; base: string }): Promise<Response> {
+  return fetch(`${init.base}${path}`, { ...init, headers: { apikey: init.key, Authorization: `Bearer ${init.key}`, 'Content-Type': 'application/json' } })
+}
+
+/** Returns { paused, over }: ai_paused kill switch and per-caller daily cap. Fails open if the database is unreachable. */
+async function guard(req: Request): Promise<{ paused: boolean; over: boolean }> {
+  const base = typeof Deno !== 'undefined' ? Deno?.env?.get('SUPABASE_URL') : undefined
+  const key = typeof Deno !== 'undefined' ? Deno?.env?.get('SUPABASE_SERVICE_ROLE_KEY') : undefined
+  if (!base || !key) return { paused: false, over: false }
+  try {
+    const fl = await rest('/rest/v1/rpc/kr8_flag', { method: 'POST', body: JSON.stringify({ p_key: 'ai_paused' }), key, base })
+    if (fl.ok && (await fl.json()) === true) return { paused: true, over: false }
+    let who = 'ip:' + (req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '?').split(',')[0].trim())
+    let limit = DAILY_LIMIT_ANON
+    const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
+    if (tok.split('.').length === 3) {
+      const u = await fetch(`${base}/auth/v1/user`, { headers: { apikey: key, Authorization: `Bearer ${tok}` } })
+      if (u.ok) {
+        const uj = (await u.json().catch(() => null)) as { id?: string } | null
+        if (uj?.id) { who = 'u:' + uj.id; limit = DAILY_LIMIT_USER }
+      }
+    }
+    const h = await rest('/rest/v1/rpc/kr8_fn_hit', { method: 'POST', body: JSON.stringify({ p_who: 'tr:' + who, p_limit: limit }), key, base })
+    if (h.ok) return { paused: false, over: ((await h.json()) as number) > limit }
+  } catch { /* fail open: translation is a convenience */ }
+  return { paused: false, over: false }
 }
 
 const APPS_PATTERN =
@@ -132,6 +171,7 @@ declare const Deno:
   | undefined
 
 export async function handleTranslateRequest(req: Request): Promise<Response> {
+  CORS_HEADERS = corsFor(req)
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS_HEADERS })
   }
@@ -148,12 +188,20 @@ export async function handleTranslateRequest(req: Request): Promise<Response> {
     targetLang?: string
   } | null
 
-  const rawText = typeof body?.text === 'string' ? body.text.trim() : ''
+  const rawText = typeof body?.text === 'string' ? body.text.trim().slice(0, MAX_CHARS) : ''
   const targetLang = (body?.targetLang || 'en') as KringLang
 
   if (!rawText || !SUPPORTED_LANGS.includes(targetLang)) {
     return new Response(JSON.stringify({ error: 'INVALID_INPUT' }), {
       status: 400,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const g = await guard(req)
+  if (g.paused || g.over) {
+    return new Response(JSON.stringify({ error: g.paused ? 'AI_PAUSED' : 'DAILY_LIMIT' }), {
+      status: g.paused ? 503 : 429,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
     })
   }
