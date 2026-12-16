@@ -12,7 +12,10 @@ declare const __KR8_RELEASE__: string;
 
 const onLive = typeof location !== 'undefined' && /(^|\.)kringapp\.com$/.test(location.hostname);
 
-if (onLive) {
+let optedOut = false;
+try { optedOut = localStorage.getItem('kr8_consent') === 'no'; } catch { /* private mode */ }
+
+if (onLive && !optedOut) {
   Sentry.init({
     dsn: DSN,
     release: typeof __KR8_RELEASE__ === 'string' ? __KR8_RELEASE__ : undefined,

@@ -337,6 +337,7 @@ import './appFix4dec.css';   // 4 Dec: signed-in visual audit fixes (after glass
 import './waves/qaFix.css';   // 8 Dec QA fixes (tap targets, spacing)
 import './qaFix5dec.css';   // 5 Dec: overnight iPhone QA fixes (last so they win)
 import './revamp7.css';   // revamp 7 Dec: the new skin, scoped under html.rv7 (the revamp_7dec switch); after everything so it wins
+import { KringNotices } from './notices';
 import './balanced9.css';   // 9 Dec balanced preview: Saturday's brighter look on the new layout (after revamp7.css)
 import './lbfix9.css';
 import './calm9.css';   // 9 Dec calm: removes coloured glows (last so it wins)
@@ -6583,7 +6584,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     <div className="img" style={{ backgroundImage: `url('${p.img}')` }} />
                     {rv7 ? (
                       /* round 3 (founder): tiny badges only: online · local · traveller */
-                      <span className="pp7-b" aria-label={`${p.online ? L('Online') + ' · ' : ''}${p.who === 'traveller' ? L('Traveller') : L('Thai local')}`}>{p.online ? <i className="pp7-on" /> : null}<span aria-hidden="true">{p.who === 'traveller' ? '✈️' : '🏠'}</span></span>
+                      <span className="pp7-b" role="img" aria-label={`${p.online ? L('Online') + ' · ' : ''}${p.who === 'traveller' ? L('Traveller') : L('Thai local')}`}>{p.online ? <i className="pp7-on" /> : null}<span aria-hidden="true">{p.who === 'traveller' ? '✈️' : '🏠'}</span></span>
                     ) : (<>
                     {p.online ? <span className="odot" aria-label={L('Online')} /> : null}
                     {p.isNew ? <span className="kot-new">{L('New')}</span> : null}
@@ -10055,6 +10056,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         )}
         {/* People tab Variant B: one-time prompt on opening People or tapping Say hi (replaces the old full-card sheet) */}
         {/* Toast Notification (only mounted when active) */}
+        <KringNotices lang={lang} />
         {toastMsg && (
           <div className={`v8-toast${toastMsg === L('Press Back again to exit') ? ' v8-toast-exit' : ''}`} id="toast">
             {toastMsg}
