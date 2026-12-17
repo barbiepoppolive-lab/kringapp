@@ -31,6 +31,8 @@ import { postAgo } from './postTime';
 import { poOpen, r10Tx, usePoMap } from './ret10';
 import { PHOTO_VIEW, usePhotos } from './V5Ret10';
 import { delTx, openDelPost, TileMore, useLongPress } from './delPost';
+import { PlanChipRow } from './PlanToday';
+import type { PlanDraft } from './planTodayLogic';
 
 type Tx = (en: string) => string;
 type Txf = (en: string, a: string, b?: string) => string;
@@ -645,6 +647,8 @@ export function GoCompose(props: {
   caption: string; onCaption: (s: string) => void; places: PickedPlace[]; onAddPlace: () => void; onRemovePlace: (id: string) => void;
   people: KxTagPerson[]; onPeople: (list: KxTagPerson[]) => void; onPick: (f: File | undefined) => void; onPost: () => void; onClose: () => void;
   loadPeople?: (q: string) => Promise<KxTagPerson[]>;
+  /** m461 (17 Dec): the "📍 Plan" chip under the caption (When / Spots / Women only); the place is the Add place row (or a Today pick) */
+  plan?: PlanDraft; onPlan?: (d: PlanDraft) => void; canWomenOnly?: boolean;
   /** tests only: what the browser says about the camera */
   camAccess?: () => Promise<CamAccess>;
 }) {
@@ -654,7 +658,8 @@ export function GoCompose(props: {
   const hl = useRef<HTMLDivElement>(null);
   const busy = ['preparing', 'uploading', 'saving'].includes(props.stage);
   const place = props.places[0];
-  const placeLabel = props.places.map((p) => (props.lang === 'th' && p.name_th ? p.name_th : p.name_en)).join(' · ');
+  const pickName = props.plan?.on && props.plan.pick ? (props.lang === 'th' ? props.plan.pick.venue_th || props.plan.pick.venue_en : props.plan.pick.venue_en) : '';
+  const placeLabel = props.places.map((p) => (props.lang === 'th' && p.name_th ? p.name_th : p.name_en)).join(' · ') || pickName;
   useEffect(() => { if (place) setNeed(false); }, [place]);
   // m259 (founder 29 Nov): the place pin is optional; a Reel just needs you in it
   const post = () => {
@@ -691,14 +696,15 @@ export function GoCompose(props: {
             onChange={(e) => props.onCaption(e.target.value)} onScroll={(e) => { if (hl.current) hl.current.scrollTop = (e.target as HTMLTextAreaElement).scrollTop; }} disabled={busy} />
         </div>
       </div>
+      {props.plan && props.onPlan ? <PlanChipRow th={props.lang === 'th'} draft={props.plan} onDraft={props.onPlan} canWomen={!!props.canWomenOnly} disabled={busy} /> : null}
       <p className="go-idea" id="goIdea">{L('✨ Be in it today:')} {L(youIdea())}</p>
       <BestPostLine lang={props.lang} id="goBestLine" />
       <div className="go-hrow" id="goTags"><span># {L('Hashtags')}</span>
         {GO_TAGS.map((h) => <button type="button" key={h} data-tag={h} disabled={busy} onClick={() => props.onCaption(addTag(props.caption, h))}>{h}</button>)}
       </div>
       <button type="button" className={`go-crow${need ? ' need' : ''}`} id="goPlaceRow" disabled={busy} onClick={props.onAddPlace}>
-        <IcPin /><span className="ct"><b>{L('Add place')}</b><small id="goPlaceHint">{need ? L('Add a place first. It puts your Reel on the ranking.') : L('Optional · helps friends find the spot')}</small></span>
-        {place ? <span className="go-cchip" id="goPlaceChip">{placeLabel}</span> : <span className="go-cgo">›</span>}
+        <IcPin /><span className="ct"><b>{L('Add place')}</b><small id="goPlaceHint">{need ? L('Add a place first. It puts your Reel on the ranking.') : props.plan?.on && !place && !pickName ? (props.lang === 'th' ? 'แผนต้องมีสถานที่ · ที่สาธารณะเท่านั้น' : 'Your plan needs a place · public spots only') : L('Optional · helps friends find the spot')}</small></span>
+        {place || pickName ? <span className="go-cchip" id="goPlaceChip">{placeLabel}</span> : <span className="go-cgo">›</span>}
       </button>
       <button type="button" className="go-crow" id="goPeopleRow" disabled={busy} onClick={() => setPicker(true)}>
         <IcPeople /><span className="ct"><b>{L('Tag people')}</b><small>{props.people.length ? props.people.map((m) => `@${m.first_name}`).join(' ') : L('Friends who are in this Reel')}</small></span>

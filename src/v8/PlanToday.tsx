@@ -1,0 +1,189 @@
+/**
+ * 17 Dec 2026 (founder yes 23:05, m461). Screens for "A · Plan chip" and "#4 Today near you" (approved mockups plan_A, today_1..3):
+ *  · PlanChipRow   New Reel composer: a small "📍 Plan" chip under the caption -> When / Spots / Women only (place = the Add place row)
+ *  · PlanLine      ONE slim line above the name row on a Reel in the Feed: "📍 <place> · <day time>", joined faces, Join
+ *  · TodayBubble   first bubble in the People stories row (Kaew, ☀️ badge)
+ *  · TodayCard     story-card style: 3 picks near her area + the 4th "Got your own plan tonight?" slide
+ * Joining a plan = the go-together group (kr8_go_join + group screen). One language at a time (th).
+ */
+import { useEffect, useRef, useState } from 'react';
+import { initialAvatar } from './v8Data';
+import {
+  SPOTS_MAX, SPOTS_MIN, areaLabel, clampSpots, dayChipLabel, draftFromPick, fromLocalInput, mapsDir, photoSrc, pickPlanText, planErr, planJoin, planLineText,
+  planWhenLabel, spotsLeft, toLocalInput, todaySub, whenAt, type PlanCard, type PlanDraft, type PlanWhen, type TodayList, type TodayPick,
+} from './planTodayLogic';
+import './planToday.css';
+
+const base = () => (import.meta.env.BASE_URL || '/app/');
+const kaewSrc = () => `${base()}media/parrots/twins/kaew.webp`;
+const mangoSrc = () => `${base()}media/parrots/twins/mango.webp`;
+const Pin = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 4.8 6.5 12.5 6.5 12.5s6.5-7.7 6.5-12.5A6.5 6.5 0 0 0 12 2.5zm0 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" /></svg>;
+
+// ───────────── composer ─────────────
+export function PlanChipRow(p: { th: boolean; draft: PlanDraft; onDraft: (d: PlanDraft) => void; canWomen: boolean; disabled?: boolean }) {
+  const { th, draft: d } = p;
+  const [open, setOpen] = useState(d.on);
+  useEffect(() => { if (d.on) setOpen(true); }, [d.on]);
+  const pickRef = useRef<HTMLInputElement>(null);
+  const set = (x: Partial<PlanDraft>) => p.onDraft({ ...d, ...x });
+  const when = (w: PlanWhen) => {
+    if (w === 'pick') { set({ when: 'pick' }); setTimeout(() => { try { pickRef.current?.showPicker?.(); } catch { pickRef.current?.focus(); } }, 0); return; }
+    set({ when: w, at: whenAt(w) });
+  };
+  const toggle = () => { if (d.on) { p.onDraft({ ...d, on: false }); setOpen(false); } else { p.onDraft({ ...d, on: true }); setOpen(true); } };
+  const W: [PlanWhen, string][] = [['tonight', th ? 'คืนนี้' : 'Tonight'], ['tomorrow', th ? 'พรุ่งนี้' : 'Tomorrow'], ['day', dayChipLabel(th)], ['pick', th ? 'เลือกเวลา' : 'Pick']];
+  const label = planWhenLabel(th, d.at);
+  return (
+    <div className="pl-cmp" id="goPlanBox">
+      <div className="pl-chips">
+        <button type="button" className={`pl-chip main${d.on ? ' on' : ''}`} id="goPlanChip" aria-pressed={d.on} disabled={p.disabled} onClick={toggle}><Pin />{th ? 'แผน' : 'Plan'}</button>
+        {d.on ? <>
+          <button type="button" className="pl-chip" id="goPlanWhenChip" disabled={p.disabled} onClick={() => setOpen(!open)}>{label}</button>
+          <button type="button" className="pl-chip" id="goPlanSpotsChip" disabled={p.disabled} onClick={() => setOpen(!open)}>{th ? `${d.spots} คน` : `${d.spots} spots`}</button>
+          {d.women ? <span className="pl-chip wo">{th ? 'ผู้หญิงเท่านั้น' : 'Women only'}</span> : null}
+        </> : <span className="pl-hint">{th ? 'ชวนคนมาด้วยกัน' : 'Let others join you'}</span>}
+      </div>
+      {d.on && open ? (
+        <div className="pl-panel" id="goPlanPanel">
+          <div className="pl-lbl">{th ? 'เมื่อไหร่' : 'When'}</div>
+          <div className="pl-when" role="radiogroup" aria-label={th ? 'เมื่อไหร่' : 'When'}>
+            {W.map(([k, t]) => (
+              <button type="button" role="radio" aria-checked={d.when === k} key={k} data-when={k} className={d.when === k ? 'on' : ''} disabled={p.disabled} onClick={() => when(k)}>
+                {d.when === k && k !== 'tonight' && k !== 'tomorrow' ? label : t}
+              </button>
+            ))}
+            <input ref={pickRef} type="datetime-local" className="pl-dt" id="goPlanPick" aria-label={th ? 'เลือกเวลา' : 'Pick a time'} value={toLocalInput(d.at)}
+              onChange={(e) => { const iso = fromLocalInput(e.target.value); if (iso) set({ when: 'pick', at: iso }); }} />
+          </div>
+          <div className="pl-row">
+            <span>{th ? 'จำนวนคน' : 'Spots'}</span>
+            <div className="pl-step">
+              <button type="button" aria-label={th ? 'ลด' : 'Fewer'} id="goPlanMinus" disabled={p.disabled || d.spots <= SPOTS_MIN} onClick={() => set({ spots: clampSpots(d.spots - 1) })}>−</button>
+              <b id="goPlanSpots" aria-live="polite">{d.spots}</b>
+              <button type="button" aria-label={th ? 'เพิ่ม' : 'More'} id="goPlanPlus" disabled={p.disabled || d.spots >= SPOTS_MAX} onClick={() => set({ spots: clampSpots(d.spots + 1) })}>+</button>
+            </div>
+          </div>
+          <label className={`pl-row pl-wo${p.canWomen ? '' : ' na'}`}>
+            <span>🔒 {th ? 'ผู้หญิงเท่านั้น' : 'Women only'}</span>
+            <input type="checkbox" role="switch" id="goPlanWomen" checked={d.women} disabled={p.disabled || !p.canWomen} onChange={(e) => set({ women: e.target.checked })} />
+            <i aria-hidden="true" />
+          </label>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// ───────────── Feed: one slim line ─────────────
+export function PlanLine(p: { th: boolean; plan: PlanCard; onJoin: (c: PlanCard) => void; onOpen: (c: PlanCard) => void }) {
+  const { th, plan: c } = p;
+  const faces = [c.host, ...c.faces].filter(Boolean).slice(0, 3) as NonNullable<PlanCard['host']>[];
+  const full = !c.joined && !c.mine && spotsLeft(c) <= 0;
+  const inIt = c.joined || c.mine;
+  return (
+    <div className="pl-line" data-plan={c.slug} onClick={(e) => e.stopPropagation()}>
+      <button type="button" className="pl-what" onClick={() => (inIt ? p.onOpen(c) : p.onJoin(c))} aria-label={planLineText(th, c)}>
+        <Pin /><span>{planLineText(th, c)}</span>
+      </button>
+      <span className="pl-faces" aria-hidden="true">
+        {faces.map((f, i) => <i key={f.user_id} className={i > 0 && !inIt && !f.clear ? 'blur' : ''} style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}
+      </span>
+      <button type="button" className={`pl-join${inIt ? ' in' : ''}`} data-act="plan-join" disabled={full} onClick={() => (inIt ? p.onOpen(c) : p.onJoin(c))}>
+        {c.mine ? (th ? 'แผนของคุณ' : 'Your plan') : c.joined ? (th ? 'ไปด้วย ✓' : 'Joined ✓') : full ? (th ? 'เต็มแล้ว' : 'Full') : (th ? 'ไปด้วย' : 'Join')}
+      </button>
+    </div>
+  );
+}
+
+// ───────────── People: the Today bubble + card ─────────────
+export function TodayBubble(p: { th: boolean; seen: boolean; onOpen: () => void }) {
+  return (
+    <button type="button" className={`pst-b today${p.seen ? ' seen' : ''}`} id="pplTodayBubble" aria-label={p.th ? 'วันนี้ใกล้คุณ' : 'Today near you'} onClick={p.onOpen}>
+      <span className="pst-ring"><span className="pst-img kaew" style={{ backgroundImage: `url("${kaewSrc()}")` }} /><span className="pst-gi" aria-hidden="true">☀️</span></span>
+      <span className="pst-n">{p.th ? 'วันนี้' : 'Today'}</span>
+    </button>
+  );
+}
+
+export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void; onMakePlan: (d: PlanDraft | null) => void;
+  onOpenGroup: (slug: string, fresh: boolean) => void; needFace: () => boolean; openVerify: () => void; onChanged: () => void; toast: (t: string) => void }) {
+  const { th, data } = p;
+  const picks = data.picks.slice(0, 3);
+  const n = picks.length + 1;
+  const [act, setAct] = useState(0);
+  const [joined, setJoined] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState('');
+  const sc = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sc.current; if (!el) return;
+    const on = () => {
+      const kids = [...el.querySelectorAll<HTMLElement>('[data-slide]')];
+      const top = el.getBoundingClientRect().top + 40;
+      let i = 0; kids.forEach((k, j) => { if (k.getBoundingClientRect().top <= top + 120) i = j; });
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 8) i = kids.length - 1;
+      setAct(i);
+    };
+    el.addEventListener('scroll', on, { passive: true }); return () => el.removeEventListener('scroll', on);
+  }, []);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); });
+  const join = async (c: PlanCard) => {
+    if (busy) return;
+    if (p.needFace()) { p.onClose(); p.openVerify(); return; }
+    setBusy(c.slug);
+    try { await planJoin(c); setJoined((j) => ({ ...j, [c.slug]: true })); p.onChanged(); p.onOpenGroup(c.slug, true); }
+    catch (e) { if (/KR8_NEED_FACE/.test(String((e as { message?: string })?.message || ''))) { p.onClose(); p.openVerify(); } else p.toast(planErr(th, e)); }
+    finally { setBusy(''); }
+  };
+  const area = areaLabel(th, data.area);
+  const tipBy = (k: TodayPick['tip_by']) => (k === 'mango' ? { src: mangoSrc(), nm: th ? 'มะม่วง' : 'Mango' } : { src: kaewSrc(), nm: th ? 'แก้ว' : 'Kaew' });
+  const plans = data.plans && data.plans.n > 0 ? data.plans : null;
+  return (
+    <div className="pst-v td-v" id="pplTodayCard" role="dialog" aria-modal="true" aria-label={th ? `วันนี้ใกล้${area}` : `Today near ${area}`}>
+      <div className="pst-bars td-bars" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < act ? 'done' : i === act ? 'on' : ''} />)}</div>
+      <div className="td-top">
+        <span className="pst-av" style={{ backgroundImage: `url("${kaewSrc()}")` }} />
+        <b>{th ? `วันนี้ใกล้${area}` : `Today near ${area}`}<small>{todaySub(th, data.day, picks.length)}</small></b>
+        <button type="button" className="pst-x" id="pplTodayClose" aria-label={th ? 'ปิด' : 'Close'} onClick={p.onClose}>✕</button>
+      </div>
+      <div className="td-scroll" ref={sc}>
+        {picks.map((k, i) => {
+          const t = tipBy(k.tip_by); const c = k.plan; const isIn = !!c && (c.joined || c.mine || joined[c.slug]);
+          const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en, th ? k.price_th : k.price_en].filter(Boolean).join(' · ');
+          return (
+            <section className="td-pick" key={k.id} data-slide={i} data-pick={k.id}>
+              <div className="td-ph" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,0) 45%, rgba(8,7,14,.88) 100%), url("${photoSrc(k.photo_path)}")` }}>
+                <h3>{th ? k.title_th : k.title_en}</h3>
+                <p>{meta}</p>
+              </div>
+              <div className="td-tip"><img src={t.src} alt="" width={34} height={34} /><p><b>{t.nm}</b>{th ? k.tip_th : k.tip_en}</p></div>
+              {c ? <p className="td-going" data-plan={c.slug}>
+                <span className="pl-faces">{[c.host, ...c.faces].filter(Boolean).slice(0, 3).map((f, j) => <i key={f!.user_id} className={j > 0 && !isIn && !f!.clear ? 'blur' : ''} style={{ backgroundImage: `url("${f!.photo || initialAvatar(f!.first_name)}")` }} />)}</span>
+                {pickPlanText(th, c)}</p> : null}
+              <div className="td-btns">
+                <a className="td-go" href={mapsDir(k)} target="_blank" rel="noopener noreferrer" data-act="go">{th ? 'ไป' : 'Go'}</a>
+                {c ? (
+                  <button type="button" className={`td-plan${isIn ? ' in' : ''}`} data-act="join" disabled={busy === c.slug || (!isIn && spotsLeft(c) <= 0)}
+                    onClick={() => (isIn ? p.onOpenGroup(c.slug, false) : void join(c))}>
+                    {isIn ? (th ? 'เข้ากลุ่มแล้ว ✓ ›' : 'Joined ✓ ›') : spotsLeft(c) <= 0 ? (th ? 'เต็มแล้ว' : 'Full') : (th ? 'ไปด้วย' : 'Join')}</button>
+                ) : (
+                  <button type="button" className="td-plan" data-act="make" onClick={() => p.onMakePlan(draftFromPick(k))}>{th ? 'ชวนคนไปด้วย' : 'Make it a plan'}</button>
+                )}
+              </div>
+            </section>
+          );
+        })}
+        <section className="td-pick td-own" data-slide={picks.length} id="pplTodayOwn">
+          <div className="td-ph tall" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.05) 40%, rgba(8,7,14,.9) 100%), url("${photoSrc(picks[0]?.photo_path || null)}")` }}>
+            <span className="td-badge">{th ? 'แผนของคุณ' : 'Your plan'}</span>
+            <h3>{th ? 'คืนนี้มีแผนของตัวเองไหม?' : 'Got your own plan tonight?'}</h3>
+            <p className="big">{th ? 'ลงไว้เลย ให้คนอื่นมาด้วยได้' : 'List it. Others can join.'}</p>
+          </div>
+          <div className="td-tip"><img src={mangoSrc()} alt="" width={34} height={34} /><p><b>{th ? 'มะม่วง' : 'Mango'}</b>{th ? 'วิ่ง คาเฟ่ฮอปปิ้ง คอนเสิร์ต… ลงไว้ แล้วดูว่าใครมาบ้างครับ' : 'Running, café hopping, a concert... post it, see who’s in.'}</p></div>
+          {plans ? <p className="td-going" id="pplTodayPlansN"><span className="pl-faces">{plans.faces.map((f, j) => <i key={j} style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}</span>
+            {th ? <><b>{plans.n} แผน</b> ลงไว้แถว{area}วันนี้</> : <><b>{plans.n} plan{plans.n === 1 ? '' : 's'}</b> posted near {area} today</>}</p> : null}
+          <button type="button" className="td-make" id="pplTodayMake" onClick={() => p.onMakePlan(null)}><Pin />{th ? 'ลงแผน' : 'Make a plan'}</button>
+        </section>
+      </div>
+    </div>
+  );
+}

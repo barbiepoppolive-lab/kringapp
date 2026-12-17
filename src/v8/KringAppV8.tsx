@@ -329,6 +329,8 @@ import { VisitorLanding } from './VisitorLanding';
 import { PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
 import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
+import { PlanLine } from './PlanToday';
+import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
@@ -3615,6 +3617,18 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }).catch(() => undefined);
     return () => { dead = true; };
   }, [live, feedItems]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // m461: the plan line on Reels (one call per new batch, signed in only)
+  useEffect(() => {
+    if (!live || !signedIn) return;
+    const ids = feedItems.filter((f) => (f as { video?: string }).video && /^[0-9a-f-]{36}$/.test(f.id) && !(f.id in feedPlans)).map((f) => f.id).slice(0, 60);
+    if (!ids.length) return;
+    let dead = false;
+    plansForPosts(ids).then((rows) => {
+      if (dead) return;
+      setFeedPlans((prev) => { const next = { ...prev }; for (const id of ids) if (!(id in next)) next[id] = null; for (const r of rows) if (r.post_id) next[r.post_id] = r; return next; });
+    }).catch(() => undefined);
+    return () => { dead = true; };
+  }, [live, signedIn, feedItems]);   // eslint-disable-line react-hooks/exhaustive-deps
   // 0189: comment counts for the Reels in the feed (one call per new batch)
   useEffect(() => {
     if (!live) return;
@@ -3875,6 +3889,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [pplStories, setPplStories] = useState<StoryMember[]>([]);
   const [pplStoryGroups, setPplStoryGroups] = useState<StoryGroup[]>([]);
   const loadStoryGroups = () => { peopleStoryGroups().then(setPplStoryGroups).catch(() => undefined); };
+  // m461 (17 Dec): Plan chip draft for the New Reel composer, plans on Feed Reels, Today near you (People)
+  const [planDraft, setPlanDraft] = useState<PlanDraft>(() => newPlanDraft());
+  const [feedPlans, setFeedPlans] = useState<Record<string, PlanCard | null>>({});
+  const [todayData, setTodayData] = useState<TodayList | null>(null);
+  const loadToday = () => { todayList(null).then(setTodayData).catch(() => undefined); };
   // 17 Dec (m458): the Go-together GROUP SCREEN. Opens after a join, from the group bubble / People title, or from a notification (?gogroup=<slug>)
   const [grpOpen, setGrpOpen] = useState<{ slug: string; fresh: boolean } | null>(null);
   const grpUrl = useRef<string | null>((() => { try { const s = new URLSearchParams(window.location.search).get('gogroup'); return s && /^[a-z0-9-]{3,61}$/.test(s) ? s : null; } catch { return null; } })());
@@ -3904,8 +3923,29 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     let dead = false;
     peopleStories().then((x) => { if (!dead) setPplStories(x); }).catch(() => undefined);
     peopleStoryGroups().then((x) => { if (!dead) setPplStoryGroups(x); }).catch(() => undefined);
+    todayList(null).then((x) => { if (!dead) setTodayData(x); }).catch(() => undefined);   // m461: Today near you
     return () => { dead = true; };
   }, [live, signedIn, adminView, tab]);
+  /** m461: "Make a plan" / "Make it a plan" (Today card) -> the New Reel composer with the Plan chip on (place + time from the pick) */
+  const openPlanComposer = (d: PlanDraft | null) => {
+    if (faceGateRef.current) { verifyFirstRef.current(); return; }
+    setPlanDraft(d || { ...newPlanDraft(), on: true });
+    setPostPhotoUrl('');
+    setSheet('post');
+    v5LogClient('reel_open', d ? 'today_pick' : 'today_plan');
+  };
+  /** m461: Join on a plan (Feed line) = join its go-together group, then the group screen */
+  const joinPlan = async (c: PlanCard) => {
+    if (unvRef.current) { setVerifyMode('me'); setSheet('verify'); return; }
+    try {
+      await planJoin(c);
+      setFeedPlans((m) => { const n = { ...m }; for (const k of Object.keys(n)) if (n[k]?.slug === c.slug) n[k] = { ...n[k]!, joined: true, going: n[k]!.going + 1 }; return n; });
+      openGroup(c.slug, true);
+    } catch (e) {
+      if (/KR8_NEED_FACE/.test(String((e as { message?: string })?.message || ''))) { setVerifyMode('me'); setSheet('verify'); return; }
+      showToast(planErr(lang === 'th', e));
+    }
+  };
   const openNewFaceReel = (i: number) => {
     const reels = newFaces.filter((f) => f.k === 'reel' && f.video_path && f.poster_path);
     if (i < 0 || !reels.length) return;
@@ -4811,6 +4851,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (v5Ghost) { setReelProblem(L('Ghost mode is on, so this account can’t post Reels. Turn ghost mode off, or post from a normal account.')); v5LogClient('reel_ghost_block', 'publish'); return; }
     // m259 (founder 29 Nov): the pin is optional; with no place and no area the Reel is filed under Bangkok
     const reelArea = postArea || postPlaces[0]?.kr_area || 'Bangkok';
+    // m461: a plan needs a public place (Add place or the Today pick) and a time in the next 7 days, checked before any upload
+    if (planDraft.on && !postPlaces.length && !planDraft.pick) { setReelProblem(lang === 'th' ? 'แผนต้องมีสถานที่ กด "เพิ่มสถานที่" ก่อนนะ' : 'Your plan needs a place. Tap Add place first.'); return; }
+    if (planDraft.on && !planTimeOk(planDraft.at)) { setReelProblem(planErr(lang === 'th', 'KR8_PLAN_TIME')); return; }
     const ac = reelWorkRef.current.ready ? null : makeAudio();   // inside the tap: lets the phone capture the sound
     try {
       if (!reelWorkRef.current.ready) {
@@ -4827,6 +4870,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         : { ...(await createReel(reelWorkRef.current.up, reelWorkRef.current.ready, reelArea, cap, postHereNow)), rings: 0, places: 0 };
       if (postPeople.length) await kxTagPeople(r.id, postPeople.map((x) => x.user_id)).catch(() => undefined);
       setPostPeople([]);
+      // m461: the plan goes on the Reel just posted (the Reel stays posted even when the plan is refused)
+      let planMsg = '';
+      if (planDraft.on && r.id) {
+        try { const pr = await planCreate(r.id, planDraft, postPlaces[0]?.id || null); planMsg = lang === 'th' ? 'ลงแผนแล้ว · ใครกดไปด้วยจะเข้ากลุ่มเดียวกัน' : 'Plan is up · people who join land in one group'; loadStoryGroups(); setFeedPlans((m) => { const n = { ...m }; delete n[r.id]; return n; }); void pr; }
+        catch (e) { planMsg = planErr(lang === 'th', e); }
+      }
+      setPlanDraft(newPlanDraft());
       goLoadMine();
       if (postPlace) await v5SetReelPlace(r.id, postPlace).catch(() => undefined);
       setPostPlace('');
@@ -4840,7 +4890,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       setSheet(null);
       setTab('feed');
       triggerRingBurst();
-      showToast(r.status === 'approved' ? L('Reel posted · Kring!') : L('Reel sent · it shows in the feed after a quick check'));
+      showToast(planMsg || (r.status === 'approved' ? L('Reel posted · Kring!') : L('Reel sent · it shows in the feed after a quick check')));
       // invite-1 + founder 18 Nov: one-tap share right after posting, for EVERYONE (in review → my profile link, see sharePosted)
       if (r.id) {
         if (r.status === 'approved') { if (v5Uid) markLiveSeen(v5Uid, r.id); setPostedShare({ id: r.id, mode: 'posted' }); prefetchReelLink(r.id); }
@@ -6197,6 +6247,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       )}
                     </div>
                     <div className={`meta${rl ? ' reel-meta' : ''}`}>
+                      {rl && live && signedIn && feedPlans[p.id] ? <PlanLine th={lang === 'th'} plan={feedPlans[p.id]!} onJoin={(c) => void joinPlan(c)} onOpen={(c) => openGroup(c.slug, false)} /> : null}
                       <div className="who">
                         {live && ((p as V5FeedItem).authorId || (!signedIn && rl && !p.reelPending)) ? (
                           <button type="button" className="av-btn" data-act="author-av" aria-label={p.name || ''} onClick={(e) => { e.stopPropagation(); void openAuthor(p); }}><img className="av" src={p.av} alt="" loading="lazy" decoding="async" /></button>
@@ -6515,7 +6566,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onSayHi={(m) => openSayHi(m.name, m.photo || initialAvatar(m.name), L('Replying to their story'), m.author_id, false)}
             onReel={(m) => { if (!m.id || !m.video_path || !m.poster_path) return; goOpenPlayer([{ id: m.id, video_path: m.video_path, poster_path: m.poster_path, body: m.body || null, status: 'approved', likes: m.likes || 0, liked: !!m.liked, saved: !!m.saved,
               mine: !!m.mine, author: { id: m.author_id, name: m.name, photo: m.photo || null } }], 0, { title: L('Stories') }); }}
-            onGroupChanged={loadStoryGroups} onOpenGroup={openGroup} needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
+            onGroupChanged={() => { loadStoryGroups(); loadToday(); }} onOpenGroup={openGroup} needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }}
+            today={todayData} onMakePlan={openPlanComposer} toast={showToast} /> : null}
           {/* 17 Dec (founder): no group chips/sections in People; the group bubble in the stories row is the only entry */}
 
           {/* 30 Nov (founder): members who are not face-checked see the full list too; Say hi / chat still ask for the face check */}
@@ -7838,7 +7890,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <GoCompose L={L} Lf={Lf} lang={lang} reel={reelInfo} stage={reelStage} progress={reelProgress} problem={reelProblem}
             caption={postCaption} onCaption={setPostCaption} places={postPlaces} onAddPlace={() => setPlaceSearchOpen(true)}
             onRemovePlace={(id) => setPostPlaces((prev) => prev.filter((x) => x.id !== id))}
-            people={postPeople} onPeople={setPostPeople} onPick={(f) => void pickReel(f)} onPost={handlePublishPost} onClose={() => setSheet(null)} />
+            people={postPeople} onPeople={setPostPeople} onPick={(f) => void pickReel(f)} onPost={handlePublishPost} onClose={() => { setSheet(null); setPlanDraft(newPlanDraft()); }}
+            plan={planDraft} onPlan={setPlanDraft} canWomenOnly={v5Card?.gender === 'female'} />
         )}
         {sheet === 'post' && live && reelTrim && (
           <GoTrim L={L} lang={lang} reel={reelTrim} poster={reelPreviewPoster} onUse={chooseTrim} onBack={leaveTrim} />

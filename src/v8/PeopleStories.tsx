@@ -11,12 +11,14 @@ import { initialAvatar } from './v8Data';
 import { usePosters } from './V5Go';
 import { goWhen } from './goWhen';
 import './peopleStories.css';
+import { TodayBubble, TodayCard } from './PlanToday';
+import { photoSrc, type PlanDraft, type TodayList } from './planTodayLogic';
 
 export interface StoryMember { k: 'photo' | 'reel' | 'new'; author_id: string; name: string; photo: string | null; mine: boolean; n: number; last_id: string; at: string;
   id?: string; poster_path?: string; video_path?: string; body?: string | null; likes?: number; liked?: boolean; saved?: boolean }
 export interface StoryFace { user_id: string; first_name: string; photo: string | null }
 export interface StoryGroup { slug: string; kind: string; emoji: string; tag_en: string; tag_th: string; title_en: string; title_th: string; venue_en: string | null; venue_th: string | null;
-  note_en: string | null; note_th: string | null; next_at: string; date_only?: boolean; joined: boolean; faces: StoryFace[]; peek?: StoryFace[] }
+  note_en: string | null; note_th: string | null; next_at: string; date_only?: boolean; joined: boolean; faces: StoryFace[]; peek?: StoryFace[]; photo?: string | null }
 interface StoryPost { id: string; photo: string; body: string | null; at: string }
 type LFn = (en: string) => string;
 
@@ -35,7 +37,7 @@ const storyPosts = (m: StoryMember) => rpc<StoryPost[]>('kr8_people_story_posts'
 // each event's own Go-together page background (site root /assets/go/bg/), by slug; kind as the fallback
 const BG_SLUG: Record<string, string> = { 'lumpini-evening-run': 'run', 'muay-thai-dropin': 'muay', 'cafe-cowork-thonglor': 'cafe', 'floating-market-saturday': 'float' };
 const BG_KIND: Record<string, string> = { concert: 'concert', trip_home: 'home', activity: 'run' };
-const sceneOf = (g: StoryGroup) => `/assets/go/bg/go-${BG_SLUG[g.slug] || BG_KIND[g.kind] || 'home'}-m.webp`;
+const sceneOf = (g: StoryGroup) => (g.kind === 'plan' && g.photo ? photoSrc(g.photo) : `/assets/go/bg/go-${BG_SLUG[g.slug] || BG_KIND[g.kind] || (g.kind === 'plan' ? 'run' : 'home')}-m.webp`);
 const gKey = (g: StoryGroup) => `g:${g.slug}`;
 const mKey = (m: StoryMember) => m.author_id;
 const lastOf = (m: StoryMember) => m.last_id;
@@ -49,12 +51,16 @@ function markSeen(key: string, val: string) {
 type Slide = { t: 'g'; g: StoryGroup } | { t: 'm'; m: StoryMember };
 
 export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]; groups: StoryGroup[]; onSayHi: (m: StoryMember) => void; onReel: (m: StoryMember) => void; onOpenGroup?: (slug: string, fresh: boolean) => void;
-  onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void }) {
+  onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void;
+  /** m461 (17 Dec): "Today near you" first bubble (Kaew, ☀️) -> 3 picks + "Got your own plan tonight?" */
+  today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void }) {
   const th = p.lang === 'th';
   const [seen, setSeen] = useState<Record<string, string>>(readSeen);
   const [open, setOpen] = useState<number | null>(null);
+  const [todayOpen, setTodayOpen] = useState(false);
   const posters = usePosters(p.items.filter((x) => x.k === 'reel' && x.poster_path).map((x) => x.poster_path as string));
-  if (p.items.length + p.groups.length < MIN_STORY_BUBBLES) return null;
+  const hasToday = !!(p.today && p.today.picks.length && p.onMakePlan);
+  if (p.items.length + p.groups.length + (hasToday ? 1 : 0) < MIN_STORY_BUBBLES) return null;
   const isSeenM = (m: StoryMember) => seen[mKey(m)] === lastOf(m);
   const bubbles: Slide[] = [...p.groups.map((g) => ({ t: 'g', g }) as Slide),
     ...p.items.map((m) => ({ t: 'm', m }) as Slide)];
@@ -69,6 +75,7 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
   return (
     <>
       <div className="pst" id="pplStories" role="group" aria-label={p.L('Stories')}>
+        {hasToday ? <TodayBubble th={th} seen={seen['today'] === p.today!.day} onOpen={() => { markSeen('today', p.today!.day); setSeen(readSeen()); setTodayOpen(true); }} /> : null}
         {bubbles.map((s) => s.t === 'g' ? (
           <button type="button" key={gKey(s.g)} className={`pst-b grp${seen[gKey(s.g)] === s.g.next_at ? ' seen' : ''}`} data-slug={s.g.slug} aria-label={th ? s.g.tag_th : s.g.tag_en} onClick={() => tap(s)}>
             <span className="pst-ring"><span className="pst-img" style={{ backgroundImage: `url("${sceneOf(s.g)}")` }} /><span className="pst-gi" aria-hidden="true">{s.g.emoji || '👥'}</span></span>
@@ -81,6 +88,11 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
           </button>
         ))}
       </div>
+      {todayOpen && hasToday ? (
+        <TodayCard th={th} data={p.today!} onClose={() => setTodayOpen(false)} onMakePlan={(d) => { setTodayOpen(false); p.onMakePlan?.(d); }}
+          onOpenGroup={(s, f) => { setTodayOpen(false); p.onOpenGroup?.(s, f); }} needFace={p.needFace} openVerify={p.openVerify} onChanged={p.onGroupChanged}
+          toast={(t) => p.toast?.(t)} />
+      ) : null}
       {open !== null && open >= 0 ? (
         <StoryViewer L={p.L} th={th} slides={viewable} start={open} onOpenGroup={p.onOpenGroup ? (s, f) => { setOpen(null); setSeen(readSeen()); p.onOpenGroup?.(s, f); } : undefined} needFace={p.needFace} openVerify={p.openVerify} onGroupChanged={p.onGroupChanged}
           onClose={() => { setOpen(null); setSeen(readSeen()); }}
