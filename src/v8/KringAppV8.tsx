@@ -4556,7 +4556,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       goDeepRef.current = false;
       pendingActionRef.current = null;
       setIvMode(null);
-      setSignInNotice(lang === 'th' ? 'เข้าสู่ระบบเพื่อเข้ากลุ่ม' : 'Sign in to join the group');
+      setV5SignInNotice(lang === 'th' ? 'เข้าสู่ระบบเพื่อเข้ากลุ่ม' : 'Sign in to join the group');
       setSheet('signin');
     }, 300);
     return () => window.clearTimeout(t);
