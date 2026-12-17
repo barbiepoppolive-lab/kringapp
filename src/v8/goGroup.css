@@ -44,3 +44,36 @@
 .gg-cf-yes { min-height: 44px; border: 0; border-radius: 22px; background: none; color: #FFB3D4; font: 700 .875rem/1 var(--rv-f, system-ui); cursor: pointer; }
 .gg-leave:focus-visible, .gg-cf-yes:focus-visible { outline: 2px solid #8FA2FF; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .gg * { transition: none !important; animation: none !important; } }
+/* m460 (17 Dec): My plan chips, Still going? / I'm here, Say hi in one tap. Kring dark + blue + pink, no borders, no glow. */
+.gg-nm { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
+.gp-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: #1A1830; }
+.gp-card h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+.gp-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gp-pill { flex: none; padding: 4px 10px; border-radius: 12px; background: #262347; color: #B9C2FF; font-size: .75rem; font-weight: 700; }
+.gp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.gp-chip { position: relative; min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: #2A2840; color: #E4E1F5; font: 700 .875rem/1 var(--rv-f, system-ui); cursor: pointer; display: inline-flex; align-items: center; }
+.gp-chip.on { background: #C7357A; color: #fff; }
+.gp-taxi.on { background: #4F5FE0; }
+.gp-sel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.gp-q { display: flex; flex-direction: column; gap: 8px; }
+.gp-q p { margin: 0; font-size: .9375rem; font-weight: 700; }
+.gp-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.gp-c { padding: 4px 9px; border-radius: 11px; background: #2A2840; color: #D6D3E8; font-size: .75rem; font-weight: 700; line-height: 1.2; }
+.gp-c.on { background: #4F5FE0; color: #fff; }
+.gp-mine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: .8125rem; color: #C9C6DC; }
+.gp-edit { min-height: 32px; padding: 0 8px; border: 0; background: none; color: #FFB3D4; font: 700 .8125rem/1 var(--rv-f, system-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gp-yes, .gp-no { min-height: 46px; border: 0; border-radius: 23px; background: #2A2840; color: #E4E1F5; font: 800 .875rem/1.1 var(--rv-f, system-ui); cursor: pointer; padding: 0 8px; }
+.gp-yes.on { background: #C7357A; color: #fff; }
+.gp-no.on { background: #3A3758; color: #fff; }
+.gp-herebtn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; margin: 0; border: 0; border-radius: 29px; background: linear-gradient(135deg, #C7357A, #4F5FE0); color: #fff; font: 800 1.0625rem/1 var(--rv-f, system-ui); cursor: pointer; }
+.gp-herebtn.done { background: #262347; color: #B9C2FF; font-size: .9375rem; }
+.gp-who { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.gp-who li { display: flex; align-items: center; gap: 10px; }
+.gp-who img, .gp-who .gg-ini { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #14122B; }
+.gp-who b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; }
+.gp-s { flex: none; padding: 5px 10px; border-radius: 13px; font-size: .75rem; font-weight: 700; }
+.gp-s.here { background: #4F5FE0; color: #fff; }
+.gp-s.way { background: #2A2840; color: #E4E1F5; }
+.gp-s.no { color: #A9A6C2; padding-right: 0; }
+.gp-chip:focus-visible, .gp-sel:focus-within, .gp-yes:focus-visible, .gp-no:focus-visible, .gp-herebtn:focus-visible, .gp-edit:focus-visible { outline: 2px solid #8FA2FF; outline-offset: 2px; }

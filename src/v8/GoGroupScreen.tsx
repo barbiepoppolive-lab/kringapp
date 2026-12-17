@@ -7,11 +7,14 @@ import { useEffect, useRef, useState } from 'react';
 import { v5Client } from './v5Live';
 import { goWhen } from './goWhen';
 import './goGroup.css';
+import { MyPlanCard, ReadyQuestions, StillGoing, MemberChips, type Plan, type Answers, type Choices, type Phase } from './goPlan';
 
-export interface GroupPerson { user_id: string; first_name: string; photo: string | null; verified: boolean; hi: 'none' | 'sent' | 'got' }
+export interface GroupPerson { user_id: string; first_name: string; photo: string | null; verified: boolean; hi: 'none' | 'sent' | 'got';
+  plan?: Plan; answers?: Answers; st?: 'yes' | 'no' | 'here' | null; here_at?: string | null; same_day?: boolean }   // m460
 export interface GroupPeek { user_id: string; first_name: string; photo: string | null }
 interface GroupView { joined: boolean; slug: string; peek?: GroupPeek[]; kind?: string; emoji?: string; title_en?: string; title_th?: string; tag_en?: string; tag_th?: string; venue_en?: string; venue_th?: string;
-  next_at?: string; date_only?: boolean; meet_en?: string; meet_th?: string; waved_today?: boolean; people?: GroupPerson[] }
+  next_at?: string; date_only?: boolean; meet_en?: string; meet_th?: string; waved_today?: boolean; people?: GroupPerson[];
+  choices?: Choices; my_plan?: Plan; my_answers?: Answers; phase?: Phase }   // m460
 
 const BG_SLUG: Record<string, string> = { 'lumpini-evening-run': 'run', 'muay-thai-dropin': 'muay', 'cafe-cowork-thonglor': 'cafe', 'floating-market-saturday': 'float' };
 const BG_KIND: Record<string, string> = { concert: 'concert', trip_home: 'home', activity: 'run' };
@@ -38,13 +41,17 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
   const [askLeave, setAskLeave] = useState(false);   // 17 Dec fix #7: in-app Leave with a confirm sheet (no browser dialog)
   const closeRef = useRef<HTMLButtonElement>(null);
   const askLeaveRef = useRef(false); askLeaveRef.current = askLeave;
+  // m460: her plan / ready answers / Still going (optimistic, saved through kr8_go_set_plan, kr8_go_answer, kr8_go_status)
+  const [plan, setPlan] = useState<Plan>({});
+  const [ans, setAns] = useState<Answers>({});
+  const [stBusy, setStBusy] = useState(false);
   useEffect(() => {
     if (p.hidden) return undefined;
     let on = true; setErr(false);
     v5Client().then((c) => c.rpc('kr8_go_group_view', { p_slug: p.slug })).then((r) => {
       if (!on) return;
       if (r.error || !r.data) { setErr(true); return; }
-      const d = r.data as GroupView; setV(d); setWaved(!!d.waved_today);
+      const d = r.data as GroupView; setV(d); setWaved(!!d.waved_today); setPlan(d.my_plan || {}); setAns(d.my_answers || {});
     }).catch(() => { if (on) setErr(true); });
     return () => { on = false; };
   }, [p.slug, p.hidden, reload]);
@@ -133,6 +140,35 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
       p.onClose();
     } catch { p.toast(th ? 'ลองใหม่อีกครั้งนะ' : 'Couldn’t leave. Try again.'); } finally { setBusy(false); }
   };
+  const savePlan = async (next: Plan) => {
+    const prev = plan; setPlan(next);
+    try {
+      const c = await v5Client();
+      const r = await c.rpc('kr8_go_set_plan', { p_slug: p.slug, p_plan: next });
+      if (r.error) throw new Error(r.error.message);
+    } catch { setPlan(prev); p.toast(th ? 'บันทึกไม่ได้ ลองใหม่นะ' : 'Couldn’t save. Try again.'); }
+  };
+  const answer = async (k: string, o: string) => {
+    const prevA = ans; const prevP = plan;
+    if (k === 'day') setPlan({ ...plan, day: o }); else setAns({ ...ans, [k]: o });
+    try {
+      const c = await v5Client();
+      const r = await c.rpc('kr8_go_answer', { p_slug: p.slug, p_q: k, p_a: o });
+      if (r.error) throw new Error(r.error.message);
+    } catch { setAns(prevA); setPlan(prevP); p.toast(th ? 'บันทึกไม่ได้ ลองใหม่นะ' : 'Couldn’t save. Try again.'); }
+  };
+  const setStatus = async (st: 'yes' | 'no' | 'here') => {
+    if (stBusy) return;
+    setStBusy(true);
+    try {
+      const c = await v5Client();
+      const r = await c.rpc('kr8_go_status', { p_slug: p.slug, p_st: st });
+      if (r.error) throw new Error(r.error.message);
+      if (st === 'here') p.toast(th ? 'บอกกลุ่มแล้วว่าคุณถึงแล้ว 📍' : 'Your group knows you’re here 📍');
+      else if (st === 'no') p.toast(th ? 'บอกกลุ่มแล้ว ไว้เจอกันครั้งหน้านะ' : 'Your group knows. See you next time.');
+      setReload((n) => n + 1);
+    } catch { p.toast(th ? 'ลองใหม่อีกครั้งนะ' : 'Couldn’t send. Try again.'); } finally { setStBusy(false); }
+  };
   const peek = (v && !v.joined && Array.isArray(v.peek)) ? v.peek : [];
   const title = v ? (th ? v.title_th : v.title_en) || '' : '';
   const meet = v ? (th ? v.meet_th : v.meet_en) || '' : '';
@@ -189,6 +225,10 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
               </section>
             ) : null}
 
+            {v.phase ? <StillGoing th={th} phase={v.phase} busy={stBusy} onStatus={(st) => void setStatus(st)} people={people} /> : null}
+            {v.choices ? <ReadyQuestions th={th} kind={v.kind} ev={v.next_at} tag={tag} qs={v.choices.qs || []} ans={ans} plan={plan} onAnswer={(k, o) => void answer(k, o)} /> : null}
+            {v.choices ? <MyPlanCard th={th} kind={v.kind} ev={v.next_at} choices={v.choices.plan || {}} plan={plan} onSave={(n) => void savePlan(n)} /> : null}
+
             {people.length ? (
               <section className="gg-list" aria-label={th ? 'คนที่ไปด้วยกัน' : 'Going together'}>
                 <h3>{th ? 'คนที่ไปด้วยกัน' : 'Going together'}</h3>
@@ -199,7 +239,8 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
                       <li key={x.user_id}>
                         <button type="button" className="gg-who" onClick={() => p.onPerson(x.user_id)}>
                           {x.photo ? <img src={x.photo} alt="" loading="lazy" decoding="async" /> : <span className="gg-ini" aria-hidden="true">{ch}</span>}
-                          <b>{x.first_name}{x.verified ? <i aria-label="verified"> ✓</i> : null}</b>
+                          <span className="gg-nm"><b>{x.first_name}{x.verified ? <i aria-label="verified"> ✓</i> : null}</b>
+                            <MemberChips x={x} mine={plan} myAns={ans} th={th} kind={v.kind} ev={v.next_at} /></span>
                         </button>
                         <button type="button" className={`gg-hi${x.hi === 'none' ? '' : ' done'}`} data-hi={x.hi} onClick={() => p.onSayHi(x, { tag, text: hiText(x.first_name), openers: openers(x.first_name) })}>
                           {x.hi === 'none' ? (th ? 'ทักทาย' : 'Say hi') : x.hi === 'sent' ? (th ? 'ทักแล้ว ✓' : 'Hi sent ✓') : (th ? 'ตอบกลับ' : 'Reply')}
