@@ -65,7 +65,7 @@ describe('Content page', () => {
     expect(root().querySelector('[data-piece="p3"] [data-reason]')!.textContent).toMatch(/Not approved by slot time/);
     expect(root().querySelector('[data-piece="p4"] [data-reason]')!.textContent).toMatch(/upload rejected/);
     expect(root().querySelector('#cqApproveAll')!.textContent).toBe('Approve all (2)');
-    expect(root().querySelectorAll('.cq-days a')).toHaveLength(8);
+    expect(root().querySelectorAll('.cq-days a')).toHaveLength(9);
     expect(root().textContent).not.toMatch(/undefined|null|NaN/);
   });
 
@@ -118,5 +118,26 @@ describe('Content page', () => {
     ROWS = [];
     const c2 = contentNeedsCard(); await flush(); await flush();
     expect(c2.children).toHaveLength(0);
+  });
+
+  it('Tomorrow chip comes first with its waiting count; Today stays the default; Approve all acts on the chosen day', async () => {
+    const tmr = new Date(Date.parse(today + 'T00:00:00Z') + 86400_000).toISOString().slice(0, 10);
+    await contentView(root()); await flush(); await flush();
+    const chips = [...root().querySelectorAll<HTMLAnchorElement>('.cq-days a')];
+    expect(chips[0].getAttribute('href')).toBe('#content/' + tmr);
+    expect(chips[0].textContent).toBe('Tomorrow · 2');
+    expect(chips[1].className).toBe('on');
+    expect(calls[0]).toEqual(['kr8_admin_content_list', { p_day: today }]);
+    calls.length = 0;
+    await contentView(root(), tmr); await flush(); await flush();
+    expect(calls[0]).toEqual(['kr8_admin_content_list', { p_day: tmr }]);
+    expect(root().querySelector('#cqTomorrow')!.className).toBe('on');
+    root().querySelector<HTMLButtonElement>('#cqApproveAll')!.click(); await flush(); await flush();
+    expect(calls.find((c) => c[0] === 'kr8_admin_content_approve_all')).toEqual(['kr8_admin_content_approve_all', { p_day: tmr }]);
+  });
+
+  it('home card also says how many wait for tomorrow', async () => {
+    const c = contentNeedsCard(); document.body.append(c); await flush(); await flush(); await flush();
+    expect(c.querySelector('#v2ContentTmr')!.textContent).toBe('Approve, change or drop · Tomorrow: 2 waiting');
   });
 });

@@ -1,8 +1,8 @@
 // m420 admin Content review gate: card logic (status shown, buttons, media, captions, chips, times, Approve all count).
 import { describe, expect, it } from 'vitest';
 import {
-  actionsFor, approvable, approveLabel, bkkDay, captionPairs, contentErr, dayOptions, mediaPlan, noteProblem, pathsToSign, pickDay,
-  platformLine, shownStatus, slotLine, toggleChip, waitingCount, type ContentRow,
+  actionsFor, approvable, approveLabel, bkkDay, captionPairs, contentErr, dayChipLabel, dayOptions, mediaPlan, noteProblem, pathsToSign, pickDay,
+  platformLine, shownStatus, slotLine, toggleChip, tomorrowDay, waitingCount, type ContentRow,
 } from './contentLogic';
 
 const NOW = Date.parse('2026-12-16T03:00:00Z');   // 10:00 Bangkok, 08:30 India
@@ -17,15 +17,24 @@ describe('days and times', () => {
     expect(bkkDay(Date.parse('2026-12-15T16:59:00Z'))).toBe('2026-12-15');
     expect(bkkDay(Date.parse('2026-12-15T17:00:00Z'))).toBe('2026-12-16');
   });
-  it('date switch: today + 7 days back, newest first', () => {
+  it('date switch: tomorrow first, then today + 7 days back, newest first', () => {
     const d = dayOptions(NOW);
-    expect(d).toHaveLength(8);
-    expect(d[0]).toEqual({ day: '2026-12-16', label: 'Today' });
-    expect(d[1].label).toBe('Yesterday');
-    expect(d[7].day).toBe('2026-12-09');
+    expect(d).toHaveLength(9);
+    expect(d[0]).toEqual({ day: '2026-12-17', label: 'Tomorrow' });
+    expect(d[1]).toEqual({ day: '2026-12-16', label: 'Today' });
+    expect(d[2].label).toBe('Yesterday');
+    expect(d[8].day).toBe('2026-12-09');
+    expect(tomorrowDay(NOW)).toBe('2026-12-17');
   });
-  it('a day from the link is used only inside the 8 days', () => {
+  it('tomorrow chip shows the waiting count only when there is one', () => {
+    expect(dayChipLabel('Tomorrow', 3)).toBe('Tomorrow · 3');
+    expect(dayChipLabel('Tomorrow', 0)).toBe('Tomorrow');
+    expect(dayChipLabel('Tomorrow', null)).toBe('Tomorrow');
+  });
+  it('a day from the link is used only inside the 9 days', () => {
     expect(pickDay('2026-12-10', NOW)).toBe('2026-12-10');
+    expect(pickDay('2026-12-17', NOW)).toBe('2026-12-17');   // tomorrow can be opened
+    expect(pickDay('2026-12-18', NOW)).toBe('2026-12-16');   // the day after is not offered
     expect(pickDay('2026-12-01', NOW)).toBe('2026-12-16');
     expect(pickDay('junk', NOW)).toBe('2026-12-16');
     expect(pickDay(undefined, NOW)).toBe('2026-12-16');

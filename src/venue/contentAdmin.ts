@@ -8,7 +8,7 @@
 import { el, rpc, v5Client } from './shared';
 import {
   BUCKET, CHIP, EMPTY_TEXT, NOTE_MAX, QUICK_CHIPS, actionsFor, approvable, approveLabel, captionPairs, contentErr, dayOptions, mediaPlan,
-  noteProblem, pathsToSign, pickDay, platformLine, shownStatus, slotLine, toggleChip, waitingCount, type ContentRow,
+  noteProblem, pathsToSign, pickDay, platformLine, shownStatus, slotLine, toggleChip, tomorrowDay, dayChipLabel, waitingCount, type ContentRow,
 } from './contentLogic';
 
 type Kid = Node | string | null | undefined | false;
@@ -151,8 +151,12 @@ export async function contentView(root: HTMLElement, askedDay?: string, tabbar?:
   css();
   const day = pickDay(askedDay);
   const seq = ++loadSeq;
+  const tmr = tomorrowDay();
   const days = el('nav', { class: 'cq-days', 'aria-label': 'Day' }, ...dayOptions().map((d) =>
-    el('a', { href: '#content/' + d.day, class: d.day === day ? 'on' : '', 'data-day': d.day }, d.label)));
+    el('a', { href: '#content/' + d.day, class: d.day === day ? 'on' : '', 'data-day': d.day, ...(d.day === tmr ? { id: 'cqTomorrow' } : {}) }, d.label)));
+  // 17 Dec: "Tomorrow · N" (pieces in review for tomorrow), so the founder can approve ahead. Count only; Today stays the default.
+  const tmrChip = days.querySelector<HTMLElement>('#cqTomorrow');
+  const setTmr = (rows: ContentRow[]) => { if (tmrChip) tmrChip.textContent = dayChipLabel('Tomorrow', waitingCount(rows)); };
   const sub = el('span', { class: 'sub' }, 'Loading…');
   const list = el('div', { id: 'cqList' });
   const allBox = el('div', { class: 'cq-all', id: 'cqAll' });
@@ -168,21 +172,24 @@ export async function contentView(root: HTMLElement, askedDay?: string, tabbar?:
     urls = await signAll(pathsToSign(rows)).catch(() => ({}));
   } catch (e) { if (seq === loadSeq) { sub.textContent = ''; list.replaceChildren(el('p', { class: 'err' }, contentErr(e))); } return; }
   if (seq !== loadSeq) return;
-  paintList(rows, urls, day, sub, list, allBox);
+  paintList(rows, urls, day, sub, list, allBox, day === tmr ? setTmr : undefined);
+  if (day !== tmr) void rpc<ContentRow[]>('kr8_admin_content_list', { p_day: tmr }).then((r) => setTmr(r || [])).catch(() => { /* plain label */ });
 }
 
-function paintList(rows: ContentRow[], urls: Record<string, string>, day: string, sub: HTMLElement, list: HTMLElement, allBox: HTMLElement) {
+function paintList(rows: ContentRow[], urls: Record<string, string>, day: string, sub: HTMLElement, list: HTMLElement, allBox: HTMLElement,
+  onCount?: (rows: ContentRow[]) => void) {
   const now = Date.now();
+  onCount?.(rows);
   const n = rows.length;
   const waiting = approvable(rows, now).length;
   sub.textContent = n ? `${n} piece${n === 1 ? '' : 's'} · ${waiting} waiting` : '';
   const onChanged = (row: ContentRow) => {
     const i = rows.findIndex((x) => x.id === row.id);
     if (i >= 0) rows[i] = { ...rows[i], ...row };
-    paintList(rows, urls, day, sub, list, allBox);
+    paintList(rows, urls, day, sub, list, allBox, onCount);
   };
   if (!n) {
-    list.replaceChildren(el('div', { class: 'cq-empty', id: 'cqEmpty' }, day === pickDay(undefined) ? EMPTY_TEXT : 'No pieces on this day.'));
+    list.replaceChildren(el('div', { class: 'cq-empty', id: 'cqEmpty' }, day === pickDay(undefined) ? EMPTY_TEXT : day === tomorrowDay() ? 'Tomorrow’s pieces are not ready yet.' : 'No pieces on this day.'));
     allBox.replaceChildren();
     return;
   }
@@ -205,7 +212,7 @@ function paintList(rows: ContentRow[], urls: Record<string, string>, day: string
       await rpc<number>('kr8_admin_content_approve_all', { p_day: day });
       const fresh = await rpc<ContentRow[]>('kr8_admin_content_list', { p_day: day });
       rows.splice(0, rows.length, ...fresh);
-      paintList(rows, urls, day, sub, list, allBox);
+      paintList(rows, urls, day, sub, list, allBox, onCount);
     } catch (e) { b.disabled = false; b.textContent = `Approve all (${can.length})`; allBox.append(el('p', { class: 'err' }, contentErr(e))); }
   };
   allBox.replaceChildren(b);
@@ -221,11 +228,16 @@ export function contentNeedsCard(): HTMLElement {
   if (!document.getElementById('kr-content-card-css')) document.head.append(el('style', { id: 'kr-content-card-css' },
     '#v2Content a{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:16px;border-radius:16px;background:#15131d;color:#fff;text-decoration:none}' +
     '#v2Content .n{font:800 28px/1 inherit;color:#ff4fa3;min-width:30px;text-align:center}#v2Content b{display:block;font-size:16px}#v2Content small{display:block;color:#a9a3b8;margin-top:3px;font-size:13px}'));
-  void rpc<ContentRow[]>('kr8_admin_content_list', { p_day: null }).then((rows) => {
-    const n = waitingCount(rows || []);
-    if (!n) return;
-    box.replaceChildren(el('a', { class: 'kr-glow', href: '#content', id: 'v2ContentGo' }, el('span', { class: 'n' }, String(n)),
-      el('span', { style: 'flex:1' }, el('b', {}, 'Review today’s content'), el('small', {}, 'Approve, change or drop · nothing posts without your OK')),
+  const tmr = tomorrowDay();
+  void Promise.all([
+    rpc<ContentRow[]>('kr8_admin_content_list', { p_day: null }).then((r) => waitingCount(r || [])),
+    rpc<ContentRow[]>('kr8_admin_content_list', { p_day: tmr }).then((r) => waitingCount(r || [])).catch(() => 0),
+  ]).then(([n, t]) => {
+    if (!n && !t) return;
+    // 17 Dec: today's count as before; tomorrow's waiting pieces in the small line. Only tomorrow waiting -> opens tomorrow.
+    const small = [n ? 'Approve, change or drop' : '', t ? `Tomorrow: ${t} waiting` : 'nothing posts without your OK'].filter(Boolean).join(' · ');
+    box.replaceChildren(el('a', { class: 'kr-glow', href: n ? '#content' : '#content/' + tmr, id: 'v2ContentGo' }, el('span', { class: 'n' }, String(n || t)),
+      el('span', { style: 'flex:1' }, el('b', {}, n ? 'Review today’s content' : 'Review tomorrow’s content'), el('small', { id: 'v2ContentTmr' }, small)),
       el('span', { style: 'font-size:22px;color:#4f8cff' }, '›')));
   }).catch(() => { /* card stays hidden */ });
   return box;

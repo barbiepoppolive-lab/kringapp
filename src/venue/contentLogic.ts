@@ -25,17 +25,22 @@ const DAY_MS = 86_400_000;
 export const bkkDay = (now: number = Date.now()) => new Date(now + 7 * 3600_000).toISOString().slice(0, 10);
 export const addDays = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * DAY_MS).toISOString().slice(0, 10);
 
-/** Today + the 7 days before it, newest first, with short English labels. */
+/** Tomorrow (first, so the founder can review ahead), then today + the 7 days before it, newest first, with short English labels. */
 export function dayOptions(now: number = Date.now()): { day: string; label: string }[] {
   const today = bkkDay(now);
-  return Array.from({ length: DAYS_BACK + 1 }, (_, i) => {
+  const back = Array.from({ length: DAYS_BACK + 1 }, (_, i) => {
     const day = addDays(today, -i);
     const label = i === 0 ? 'Today' : i === 1 ? 'Yesterday'
       : new Date(day + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
     return { day, label };
   });
+  return [{ day: addDays(today, 1), label: 'Tomorrow' }, ...back];
 }
-/** A day from the address bar is used only when it is one of the 8 days shown. */
+/** Bangkok date of tomorrow (the day the content machine fills in the evening before). */
+export const tomorrowDay = (now: number = Date.now()) => addDays(bkkDay(now), 1);
+/** Chip text for a day: "Tomorrow · 3" when pieces wait for review there, else just the label. */
+export const dayChipLabel = (label: string, waiting: number | null | undefined) => (waiting && waiting > 0 ? `${label} · ${waiting}` : label);
+/** A day from the address bar is used only when it is one of the 9 days shown (tomorrow + today + 7 back). Today stays the default. */
 export function pickDay(asked: string | undefined, now: number = Date.now()): string {
   return asked && dayOptions(now).some((d) => d.day === asked) ? asked : bkkDay(now);
 }
