@@ -67,6 +67,8 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
   // viewer plays groups, photo and new-member slides in the bubble order; a Reel bubble opens the Reels player instead
   const viewable = bubbles.filter((s) => s.t === 'g' || (s as { m: StoryMember }).m.k !== 'reel');
   const tap = (s: Slide) => {
+    // 17 Dec (founder): a joined group's bubble opens the group screen straight away (not-joined: the story card with blurred faces + Join)
+    if (s.t === 'g' && s.g.joined && p.onOpenGroup) { markSeen(gKey(s.g), s.g.next_at); setSeen(readSeen()); p.onOpenGroup(s.g.slug, false); return; }
     if (s.t === 'm' && s.m.k === 'reel') { markSeen(mKey(s.m), lastOf(s.m)); setSeen(readSeen()); p.onReel(s.m); return; }
     setOpen(viewable.indexOf(s));
   };
@@ -76,7 +78,7 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
         {bubbles.map((s) => s.t === 'g' ? (
           <button type="button" key={gKey(s.g)} className={`pst-b grp${seen[gKey(s.g)] === s.g.next_at ? ' seen' : ''}`} data-slug={s.g.slug} aria-label={th ? s.g.tag_th : s.g.tag_en} onClick={() => tap(s)}>
             <span className="pst-ring"><span className="pst-img" style={{ backgroundImage: `url("${sceneOf(s.g)}")` }} /><span className="pst-gi" aria-hidden="true">{s.g.emoji || '👥'}</span></span>
-            <span className="pst-n">{th ? s.g.tag_th : s.g.tag_en}</span>
+            <span className="pst-n">{s.g.joined ? (th ? 'ไปด้วย ✓' : 'Joined ✓') : (th ? s.g.tag_th : s.g.tag_en)}</span>
           </button>
         ) : (
           <button type="button" key={mKey(s.m)} className={`pst-b${isSeenM(s.m) ? ' seen' : ''}`} data-id={s.m.author_id} data-k={s.m.k} aria-label={s.m.mine ? p.L('You') : s.m.name} onClick={() => tap(s)}>

@@ -327,7 +327,7 @@ import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
 import { JoinPrompt, useJoinGo, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { VisitorLanding } from './VisitorLanding';
 import { PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
-import { GoGroups, GoJoinRunner, GoRow, useGoTags } from './GoRow';
+import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
@@ -5831,6 +5831,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <V7Visitors lang={lang} uid={v5Uid} onPerson={(id) => void openProfile(id)}
             onHi={(v) => { if (v.id) openSayHi(v.name, v.photo || initialAvatar(v.name), L('Visited your profile'), v.id); }} />
         ) : null}
+        {/* 17 Dec: group screen lives outside the Feed section so it opens on People too (it was invisible there) */}
+        {live && signedIn && grpOpen ? <GoGroupScreen slug={grpOpen.slug} fresh={grpOpen.fresh} lang={lang} hidden={!!sheet || adminView}
+            onClose={() => setGrpOpen(null)} toast={showToast} onPerson={(id) => void openProfile(id)}
+            onSayHi={(x, v) => { if (x.hi === 'none') kitHelloRef.current = { text: v.text, t: Date.now() }; openSayHi(x.first_name, x.photo || initialAvatar(x.first_name), v.tag, x.user_id, false); }} /> : null}
         {(tab === 'feed' || tab === 'people') && !sheet && !goPlayer && (
           <button
             type="button"
@@ -5854,11 +5858,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           aria-label={L('Feed')}
         >
           {((live && signedIn) || duoDemo) && tab === 'feed' && feedMode === 'reels' && !sheet ? <DuoCard lang={lang} signedIn={signedIn} myName={v5Card?.first_name || ''} myPhoto={meProfile?.photo || null} onAsk={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
-          {live && tab === 'feed' && feedMode === 'reels' && !sheet && !adminView ? <GoRow lang={lang} /> : null}
+          {/* 17 Dec (founder): the 'Going together' pill row is removed (cluttered); groups are reached from the People story bubbles only */}
           {live ? <GoJoinRunner live={live} uid={v5Uid || null} hasCard={!!v5Card} lang={lang} unverified={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} onJoined={(slug) => openGroup(slug, true)} /> : null}
-          {live && signedIn && grpOpen ? <GoGroupScreen slug={grpOpen.slug} fresh={grpOpen.fresh} lang={lang} hidden={!!sheet || adminView}
-            onClose={() => setGrpOpen(null)} toast={showToast} onPerson={(id) => void openProfile(id)}
-            onSayHi={(x, v) => { if (x.hi === 'none') kitHelloRef.current = { text: v.text, t: Date.now() }; openSayHi(x.first_name, x.photo || initialAvatar(x.first_name), v.tag, x.user_id, false); }} /> : null}
           {newPillVisible && newRowsCount > 0 && feedItems.length > 0 && (
             <button
               type="button"
@@ -6482,7 +6483,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onReel={(m) => { if (!m.id || !m.video_path || !m.poster_path) return; goOpenPlayer([{ id: m.id, video_path: m.video_path, poster_path: m.poster_path, body: m.body || null, status: 'approved', likes: m.likes || 0, liked: !!m.liked, saved: !!m.saved,
               mine: !!m.mine, author: { id: m.author_id, name: m.name, photo: m.photo || null } }], 0, { title: L('Stories') }); }}
             onGroupChanged={loadStoryGroups} onOpenGroup={openGroup} needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
-          {live && signedIn && v5Card && !adminView ? <GoGroups lang={lang} onPerson={(id) => void openProfile(id)} onFollow={alikeFollow} toast={showToast} onOpenGroup={(s) => openGroup(s, false)} /> : null}
+          {/* 17 Dec (founder): no group chips/sections in People; the group bubble in the stories row is the only entry */}
 
           {/* 30 Nov (founder): members who are not face-checked see the full list too; Say hi / chat still ask for the face check */}
           {peopleLoading || (pplWaiting && filteredPeople.length === 0) ? (
