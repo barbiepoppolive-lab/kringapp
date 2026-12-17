@@ -38,7 +38,7 @@ export function GoRow({ lang }: { lang: string }) {
   );
 }
 
-export function GoJoinRunner(p: { live: boolean; uid: string | null; hasCard: boolean; lang: string; unverified: () => boolean; openVerify: () => void }) {
+export function GoJoinRunner(p: { live: boolean; uid: string | null; hasCard: boolean; lang: string; unverified: () => boolean; openVerify: () => void; onJoined?: (slug: string) => void }) {
   useEffect(() => {
     try {
       const s = new URLSearchParams(location.search).get('gojoin');
@@ -57,7 +57,12 @@ export function GoJoinRunner(p: { live: boolean; uid: string | null; hasCard: bo
       try {
         const c = await v5Client();
         const r = await c.rpc('kr8_go_join', { p_slug: it.slug, p_tags: it.tags, p_women_only: it.women, p_home: it.home });
-        if (!r.error) { clearIntent(); window.location.assign(`${it.lang === 'th' ? '' : '/en'}/go/${it.slug}?joined=1`); }
+        if (!r.error) {
+          clearIntent();
+          // 17 Dec (m458): stay in the app and open the group screen (no dead end on the event page)
+          if (p.onJoined) { try { const u = new URL(window.location.href); u.searchParams.delete('gojoin'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch { /* ignore */ } p.onJoined(it.slug); }
+          else window.location.assign(`${it.lang === 'th' ? '' : '/en'}/go/${it.slug}?joined=1`);
+        }
         else if (!/KR8_NEED_FACE/.test(r.error.message || '')) { clearIntent(); window.location.assign(`${it.lang === 'th' ? '' : '/en'}/go/${it.slug}`); }
       } catch { /* try again on the next tick */ } finally { busy = false; }
     }, 2000);
@@ -71,7 +76,7 @@ type GPerson = { user_id: string; first_name: string; photo: string | null; veri
 
 /** People tab, just below Best Reels: one section per group the member joined ("🏠 Going home to Khon Kaen"), a swipeable row of people with Follow
  *  (same look as "Answered like you"), and a small "👋 Wave" button that sends one hello to the group (max once a day, blocks respected). Joiners only. */
-export function GoGroups(p: { lang: string; onPerson: (id: string) => void; onFollow: (id: string) => Promise<boolean>; toast: (m: string) => void }) {
+export function GoGroups(p: { lang: string; onPerson: (id: string) => void; onFollow: (id: string) => Promise<boolean>; toast: (m: string) => void; onOpenGroup?: (slug: string) => void }) {
   const th = p.lang === 'th';
   const [gs, setGs] = useState<Grp[]>([]);
   useEffect(() => {
@@ -80,10 +85,10 @@ export function GoGroups(p: { lang: string; onPerson: (id: string) => void; onFo
     return () => { on = false; };
   }, []);
   if (!gs.length) return null;
-  return <>{gs.map((g) => <GoGroup key={g.slug} g={g} th={th} lang={p.lang} onPerson={p.onPerson} onFollow={p.onFollow} toast={p.toast} />)}</>;
+  return <>{gs.map((g) => <GoGroup key={g.slug} g={g} th={th} lang={p.lang} onPerson={p.onPerson} onFollow={p.onFollow} toast={p.toast} onOpenGroup={p.onOpenGroup} />)}</>;
 }
 
-function GoGroup(p: { g: Grp; th: boolean; lang: string; onPerson: (id: string) => void; onFollow: (id: string) => Promise<boolean>; toast: (m: string) => void }) {
+function GoGroup(p: { g: Grp; th: boolean; lang: string; onPerson: (id: string) => void; onFollow: (id: string) => Promise<boolean>; toast: (m: string) => void; onOpenGroup?: (slug: string) => void }) {
   const { g, th } = p;
   const [rows, setRows] = useState<GPerson[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -111,11 +116,13 @@ function GoGroup(p: { g: Grp; th: boolean; lang: string; onPerson: (id: string) 
     setFol((f) => { const o = { ...f }; if (on) o[id] = 'on'; else delete o[id]; return o; });
   };
   // 16 Dec (founder): a group with 0-1 other people is not shown (near-empty row)
-  if (!loaded || rows.length < 2) return null;
+  if (!loaded) return null;
+  // 17 Dec (m458): with 0-1 others there is no row, but a slim chip still opens the group screen (first-joiner state)
+  if (rows.length < 2) return p.onOpenGroup ? <button type="button" className="gog-chip" id={`gog-${g.slug}`} lang={th ? 'th' : 'en'} onClick={() => p.onOpenGroup?.(g.slug)}>{g.emoji} {th ? g.sect_th : g.sect_en} <span aria-hidden="true">›</span></button> : null;
   return (
     <section className="al al-people gog" id={`gog-${g.slug}`} aria-label={th ? g.sect_th : g.sect_en} lang={th ? 'th' : 'en'}>
       <div className="gog-h">
-        <h4 className="al-h">{g.emoji} {th ? g.sect_th : g.sect_en}</h4>
+        {p.onOpenGroup ? <h4 className="al-h"><button type="button" className="gog-t" onClick={() => p.onOpenGroup?.(g.slug)}>{g.emoji} {th ? g.sect_th : g.sect_en} <span aria-hidden="true">›</span></button></h4> : <h4 className="al-h">{g.emoji} {th ? g.sect_th : g.sect_en}</h4>}
         <button type="button" className="gog-wave" disabled={waved} onClick={() => void wave()}>{waved ? (th ? '👋 ทักแล้ว' : '👋 Waved') : (th ? '👋 ทัก' : '👋 Wave')}</button>
       </div>
       {rows.length ? (

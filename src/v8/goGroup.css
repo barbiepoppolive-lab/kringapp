@@ -1,0 +1,33 @@
+/* Go-together group screen (17 Dec 2026). Kring look: dark, blue and pink; no glow. */
+.gg { position: fixed; inset: 0; z-index: 2650; background: #08070E; color: #fff; font-family: var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); }
+.gg-scroll { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
+.gg-hero { position: relative; min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 60px) 20px 20px; background-size: cover; background-position: center; background-color: #14122B; }
+.gg-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(8,7,14,.6); color: #fff; font-size: 1.1rem; cursor: pointer; }
+.gg-x:focus-visible, .gg-btn:focus-visible, .gg-hi:focus-visible, .gg-who:focus-visible { outline: 2px solid #8FA2FF; outline-offset: 2px; }
+.gg-em { font-size: 40px; line-height: 1; }
+.gg-in { margin: 0; font-size: 1.0625rem; font-weight: 800; color: #FFD0E6; }
+.gg-t { margin: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 800; }
+.gg-m { margin: 0; font-size: .9375rem; font-weight: 700; color: #FFD0E6; }
+.gg-pin { margin: 4px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(8,7,14,.78); font-size: .9375rem; }
+.gg-body { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 0; }
+.gg-pars { display: flex; flex-direction: column; gap: 10px; }
+.gg-par { display: flex; align-items: flex-start; gap: 10px; }
+.gg-par img { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #14122B; }
+.gg-par p { margin: 0; padding: 10px 12px; border-radius: 4px 16px 16px 16px; background: #1A1830; font-size: .875rem; line-height: 1.4; }
+.gg-par b { display: block; margin-bottom: 2px; font-size: .75rem; color: #FFB3D4; }
+.gg-first { padding: 14px; border-radius: 16px; background: #1A1830; display: flex; flex-direction: column; gap: 10px; }
+.gg-first h3, .gg-list h3 { margin: 0; font-size: 1rem; font-weight: 800; }
+.gg-sm { margin: 0; font-size: .8125rem; color: #C9C6DC; }
+.gg-btn { min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: linear-gradient(135deg, #C7357A, #4F5FE0); color: #fff; font: 800 .9375rem/1 var(--rv-f, system-ui); cursor: pointer; }
+.gg-btn:disabled { background: #2A2840; color: #D6D3E8; cursor: default; }
+.gg-list ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gg-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 16px; background: #1A1830; }
+.gg-who { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; text-align: left; }
+.gg-who img, .gg-ini { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #14122B; }
+.gg-ini { display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.gg-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; }
+.gg-who i { font-style: normal; color: #8FD0FF; }
+.gg-hi { flex: none; min-width: 92px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: #C7357A; color: #fff; font: 800 .8125rem/1 var(--rv-f, system-ui); cursor: pointer; }
+.gg-hi.done { background: #2A2840; color: #E4E1F5; }
+.gg-wave { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .gg * { transition: none !important; animation: none !important; } }

@@ -328,6 +328,7 @@ import { JoinPrompt, useJoinGo, joinPromptCameBack, joinPromptSeen, markJoinProm
 import { VisitorLanding } from './VisitorLanding';
 import { PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
 import { GoGroups, GoJoinRunner, GoRow, useGoTags } from './GoRow';
+import { GoGroupScreen } from './GoGroupScreen';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
@@ -3870,6 +3871,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [pplStories, setPplStories] = useState<StoryMember[]>([]);
   const [pplStoryGroups, setPplStoryGroups] = useState<StoryGroup[]>([]);
   const loadStoryGroups = () => { peopleStoryGroups().then(setPplStoryGroups).catch(() => undefined); };
+  // 17 Dec (m458): the Go-together GROUP SCREEN. Opens after a join, from the group bubble / People title, or from a notification (?gogroup=<slug>)
+  const [grpOpen, setGrpOpen] = useState<{ slug: string; fresh: boolean } | null>(null);
+  const grpUrl = useRef<string | null>((() => { try { const s = new URLSearchParams(window.location.search).get('gogroup'); return s && /^[a-z0-9-]{3,61}$/.test(s) ? s : null; } catch { return null; } })());
+  const grpFresh = useRef<boolean>((() => { try { return new URLSearchParams(window.location.search).get('fresh') === '1'; } catch { return false; } })());
+  const openGroup = (slug: string, fresh = false) => { if (/^[a-z0-9-]{3,61}$/.test(slug)) { setGrpOpen({ slug, fresh }); loadStoryGroups(); } };
+  useEffect(() => {
+    if (!live || !signedIn || !v5Card || !grpUrl.current) return;
+    const s = grpUrl.current; grpUrl.current = null;
+    try { const u = new URL(window.location.href); u.searchParams.delete('gogroup'); u.searchParams.delete('fresh'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); } catch { /* ignore */ }
+    setGrpOpen({ slug: s, fresh: grpFresh.current });
+  }, [live, signedIn, v5Card]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!live || !signedIn || adminView || tab !== 'people') return;
     let dead = false;
@@ -5843,7 +5855,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         >
           {((live && signedIn) || duoDemo) && tab === 'feed' && feedMode === 'reels' && !sheet ? <DuoCard lang={lang} signedIn={signedIn} myName={v5Card?.first_name || ''} myPhoto={meProfile?.photo || null} onAsk={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
           {live && tab === 'feed' && feedMode === 'reels' && !sheet && !adminView ? <GoRow lang={lang} /> : null}
-          {live ? <GoJoinRunner live={live} uid={v5Uid || null} hasCard={!!v5Card} lang={lang} unverified={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
+          {live ? <GoJoinRunner live={live} uid={v5Uid || null} hasCard={!!v5Card} lang={lang} unverified={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} onJoined={(slug) => openGroup(slug, true)} /> : null}
+          {live && signedIn && grpOpen ? <GoGroupScreen slug={grpOpen.slug} fresh={grpOpen.fresh} lang={lang} hidden={!!sheet || adminView}
+            onClose={() => setGrpOpen(null)} toast={showToast} onPerson={(id) => void openProfile(id)}
+            onSayHi={(x, v) => { kitHelloRef.current = { text: v.text, t: Date.now() }; openSayHi(x.first_name, x.photo || initialAvatar(x.first_name), v.tag, x.user_id, false); }} /> : null}
           {newPillVisible && newRowsCount > 0 && feedItems.length > 0 && (
             <button
               type="button"
@@ -6466,8 +6481,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onSayHi={(m) => openSayHi(m.name, m.photo || initialAvatar(m.name), L('Replying to their story'), m.author_id, false)}
             onReel={(m) => { if (!m.id || !m.video_path || !m.poster_path) return; goOpenPlayer([{ id: m.id, video_path: m.video_path, poster_path: m.poster_path, body: m.body || null, status: 'approved', likes: m.likes || 0, liked: !!m.liked, saved: !!m.saved,
               mine: !!m.mine, author: { id: m.author_id, name: m.name, photo: m.photo || null } }], 0, { title: L('Stories') }); }}
-            onGroupChanged={loadStoryGroups} needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
-          {live && signedIn && v5Card && !adminView ? <GoGroups lang={lang} onPerson={(id) => void openProfile(id)} onFollow={alikeFollow} toast={showToast} /> : null}
+            onGroupChanged={loadStoryGroups} onOpenGroup={openGroup} needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} /> : null}
+          {live && signedIn && v5Card && !adminView ? <GoGroups lang={lang} onPerson={(id) => void openProfile(id)} onFollow={alikeFollow} toast={showToast} onOpenGroup={(s) => openGroup(s, false)} /> : null}
 
           {/* 30 Nov (founder): members who are not face-checked see the full list too; Say hi / chat still ask for the face check */}
           {peopleLoading || (pplWaiting && filteredPeople.length === 0) ? (

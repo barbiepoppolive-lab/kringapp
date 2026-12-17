@@ -54,7 +54,7 @@ const dayStr = (iso: string, th: boolean) => { try { return new Intl.DateTimeFor
 
 type Slide = { t: 'g'; g: StoryGroup } | { t: 'm'; m: StoryMember };
 
-export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]; groups: StoryGroup[]; onSayHi: (m: StoryMember) => void; onReel: (m: StoryMember) => void;
+export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]; groups: StoryGroup[]; onSayHi: (m: StoryMember) => void; onReel: (m: StoryMember) => void; onOpenGroup?: (slug: string, fresh: boolean) => void;
   onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void }) {
   const th = p.lang === 'th';
   const [seen, setSeen] = useState<Record<string, string>>(readSeen);
@@ -86,7 +86,7 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
         ))}
       </div>
       {open !== null && open >= 0 ? (
-        <StoryViewer L={p.L} th={th} slides={viewable} start={open} needFace={p.needFace} openVerify={p.openVerify} onGroupChanged={p.onGroupChanged}
+        <StoryViewer L={p.L} th={th} slides={viewable} start={open} onOpenGroup={p.onOpenGroup ? (s, f) => { setOpen(null); setSeen(readSeen()); p.onOpenGroup?.(s, f); } : undefined} needFace={p.needFace} openVerify={p.openVerify} onGroupChanged={p.onGroupChanged}
           onClose={() => { setOpen(null); setSeen(readSeen()); }}
           onSayHi={(m) => { setOpen(null); setSeen(readSeen()); p.onSayHi(m); }} />
       ) : null}
@@ -94,7 +94,7 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
   );
 }
 
-function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; needFace: () => boolean; openVerify: () => void; onGroupChanged: () => void; onClose: () => void; onSayHi: (m: StoryMember) => void }) {
+function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; onOpenGroup?: (slug: string, fresh: boolean) => void; needFace: () => boolean; openVerify: () => void; onGroupChanged: () => void; onClose: () => void; onSayHi: (m: StoryMember) => void }) {
   const [si, setSi] = useState(p.start);
   const [pi, setPi] = useState(0);
   const [cache, setCache] = useState<Record<string, StoryPost[] | 'err'>>({});
@@ -128,6 +128,7 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; n
     try {
       await rpc('kr8_go_join', { p_slug: g.slug, p_tags: [], p_women_only: false, p_home: g.kind === 'trip_home' });
       setJoined((j) => ({ ...j, [g.slug]: true })); p.onGroupChanged();
+      if (p.onOpenGroup) p.onOpenGroup(g.slug, true);
     } catch (e) { if (/KR8_NEED_FACE/.test(String((e as { message?: string })?.message || ''))) { p.onClose(); p.openVerify(); } } finally { setBusy(false); }
   };
   const total = s.t === 'm' ? Math.max(list.length, 1) : 1;
@@ -174,8 +175,8 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; n
       {s.t === 'm' && cur?.body ? <p className="pst-cap">{cur.body}</p> : null}
       {s.t === 'm' && !s.m.mine ? <button type="button" className="pst-hi" id="pplStoryHi" onClick={() => p.onSayHi(s.m)}>{p.L('Say hi')}</button> : null}
       {s.t === 'g' ? (() => { const isIn = s.g.joined || joined[s.g.slug]; return (
-        <button type="button" className={`pst-hi${isIn ? ' in' : ''}`} id="pplGroupJoin" disabled={isIn || busy} aria-live="polite" onClick={() => void join(s.g)}>
-          {isIn ? (p.th ? 'เข้ากลุ่มแล้ว ✓' : 'Joined ✓') : (p.th ? 'เข้ากลุ่ม' : 'Join the group')}</button>); })() : null}
+        <button type="button" className={`pst-hi${isIn ? ' in' : ''}`} id="pplGroupJoin" disabled={(isIn && !p.onOpenGroup) || busy} aria-live="polite" onClick={() => { if (isIn) p.onOpenGroup?.(s.g.slug, false); else void join(s.g); }}>
+          {isIn ? (p.th ? 'เข้ากลุ่มแล้ว ✓ ›' : 'Joined ✓ ›') : (p.th ? 'เข้ากลุ่ม' : 'Join the group')}</button>); })() : null}
     </div>
   );
 }
