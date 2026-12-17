@@ -49,7 +49,7 @@ export function PlanChipRow(p: { th: boolean; draft: PlanDraft; onDraft: (d: Pla
           <div className="pl-when" role="radiogroup" aria-label={th ? 'เมื่อไหร่' : 'When'}>
             {W.map(([k, t]) => (
               <button type="button" role="radio" aria-checked={d.when === k} key={k} data-when={k} className={d.when === k ? 'on' : ''} disabled={p.disabled} onClick={() => when(k)}>
-                {d.when === k && k !== 'tonight' && k !== 'tomorrow' ? label : t}
+                {t}
               </button>
             ))}
             <input ref={pickRef} type="datetime-local" className="pl-dt" id="goPlanPick" aria-label={th ? 'เลือกเวลา' : 'Pick a time'} value={toLocalInput(d.at)}
@@ -77,13 +77,13 @@ export function PlanChipRow(p: { th: boolean; draft: PlanDraft; onDraft: (d: Pla
 // ───────────── Feed: one slim line ─────────────
 export function PlanLine(p: { th: boolean; plan: PlanCard; onJoin: (c: PlanCard) => void; onOpen: (c: PlanCard) => void }) {
   const { th, plan: c } = p;
-  const faces = [c.host, ...c.faces].filter(Boolean).slice(0, 3) as NonNullable<PlanCard['host']>[];
+  const faces = [c.host, ...c.faces].filter(Boolean).slice(0, 2) as NonNullable<PlanCard['host']>[];
   const full = !c.joined && !c.mine && spotsLeft(c) <= 0;
   const inIt = c.joined || c.mine;
   return (
     <div className="pl-line" data-plan={c.slug} onClick={(e) => e.stopPropagation()}>
       <button type="button" className="pl-what" onClick={() => (inIt ? p.onOpen(c) : p.onJoin(c))} aria-label={planLineText(th, c)}>
-        <Pin /><span>{planLineText(th, c)}</span>
+        <Pin /><span className="pl-pl">{th ? c.place_th || c.place_en : c.place_en}</span><span className="pl-t">· {planWhenLabel(th, c.at)}</span>
       </button>
       <span className="pl-faces" aria-hidden="true">
         {faces.map((f, i) => <i key={f.user_id} className={i > 0 && !inIt && !f.clear ? 'blur' : ''} style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}
@@ -155,7 +155,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
                 <h3>{th ? k.title_th : k.title_en}</h3>
                 <p>{meta}</p>
               </div>
-              <div className="td-tip"><img src={t.src} alt="" width={34} height={34} /><p><b>{t.nm}</b>{th ? k.tip_th : k.tip_en}</p></div>
+              <div className="td-tip"><span className={`td-av ${k.tip_by}`} aria-hidden="true" style={{ backgroundImage: `url("${t.src}")` }} /><p><b>{t.nm}</b>{th ? k.tip_th : k.tip_en}</p></div>
               {c ? <p className="td-going" data-plan={c.slug}>
                 <span className="pl-faces">{[c.host, ...c.faces].filter(Boolean).slice(0, 3).map((f, j) => <i key={f!.user_id} className={j > 0 && !isIn && !f!.clear ? 'blur' : ''} style={{ backgroundImage: `url("${f!.photo || initialAvatar(f!.first_name)}")` }} />)}</span>
                 {pickPlanText(th, c)}</p> : null}
@@ -178,7 +178,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
             <h3>{th ? 'คืนนี้มีแผนของตัวเองไหม?' : 'Got your own plan tonight?'}</h3>
             <p className="big">{th ? 'ลงไว้เลย ให้คนอื่นมาด้วยได้' : 'List it. Others can join.'}</p>
           </div>
-          <div className="td-tip"><img src={mangoSrc()} alt="" width={34} height={34} /><p><b>{th ? 'มะม่วง' : 'Mango'}</b>{th ? 'วิ่ง คาเฟ่ฮอปปิ้ง คอนเสิร์ต… ลงไว้ แล้วดูว่าใครมาบ้างครับ' : 'Running, café hopping, a concert... post it, see who’s in.'}</p></div>
+          <div className="td-tip"><span className="td-av mango" aria-hidden="true" style={{ backgroundImage: `url("${mangoSrc()}")` }} /><p><b>{th ? 'มะม่วง' : 'Mango'}</b>{th ? 'วิ่ง คาเฟ่ฮอปปิ้ง คอนเสิร์ต… ลงไว้ แล้วดูว่าใครมาบ้างครับ' : 'Running, café hopping, a concert... post it, see who’s in.'}</p></div>
           {plans ? <p className="td-going" id="pplTodayPlansN"><span className="pl-faces">{plans.faces.map((f, j) => <i key={j} style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}</span>
             {th ? <><b>{plans.n} แผน</b> ลงไว้แถว{area}วันนี้</> : <><b>{plans.n} plan{plans.n === 1 ? '' : 's'}</b> posted near {area} today</>}</p> : null}
           <button type="button" className="td-make" id="pplTodayMake" onClick={() => p.onMakePlan(null)}><Pin />{th ? 'ลงแผน' : 'Make a plan'}</button>
