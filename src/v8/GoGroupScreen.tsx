@@ -5,10 +5,12 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { v5Client } from './v5Live';
+import { goWhen } from './goWhen';
 import './goGroup.css';
 
 export interface GroupPerson { user_id: string; first_name: string; photo: string | null; verified: boolean; hi: 'none' | 'sent' | 'got' }
-interface GroupView { joined: boolean; slug: string; kind?: string; emoji?: string; title_en?: string; title_th?: string; tag_en?: string; tag_th?: string; venue_en?: string; venue_th?: string;
+export interface GroupPeek { user_id: string; first_name: string; photo: string | null }
+interface GroupView { joined: boolean; slug: string; peek?: GroupPeek[]; kind?: string; emoji?: string; title_en?: string; title_th?: string; tag_en?: string; tag_th?: string; venue_en?: string; venue_th?: string;
   next_at?: string; date_only?: boolean; meet_en?: string; meet_th?: string; waved_today?: boolean; people?: GroupPerson[] }
 
 const BG_SLUG: Record<string, string> = { 'lumpini-evening-run': 'run', 'muay-thai-dropin': 'muay', 'cafe-cowork-thonglor': 'cafe', 'floating-market-saturday': 'float' };
@@ -16,13 +18,6 @@ const BG_KIND: Record<string, string> = { concert: 'concert', trip_home: 'home',
 export const goScene = (slug: string, kind?: string) => `/assets/go/bg/go-${BG_SLUG[slug] || BG_KIND[kind || ''] || 'home'}-m.webp`;
 const base = () => ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.BASE_URL) || '/app/';
 
-function countdown(th: boolean, iso: string): string {
-  const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400_000);
-  if (d <= 0) return th ? 'วันนี้' : 'Today';
-  if (d === 1) return th ? 'พรุ่งนี้' : 'Tomorrow';
-  return th ? `อีก ${d} วัน` : `In ${d} days`;
-}
-const dayStr = (iso: string, th: boolean) => { try { return new Intl.DateTimeFormat(th ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso)); } catch { return ''; } };
 
 /** every line Kaew (sarcastic diva, ค่ะ/คะ) and Mango (dramatic, ครับ) say on this screen */
 export const GROUP_LINES = {
@@ -31,14 +26,18 @@ export const GROUP_LINES = {
   back: { kaew: { en: 'Your people are below. Pick one and say hi. Don’t just stare.', th: 'คนของคุณอยู่ข้างล่างนะคะ เลือกสักคนแล้วทักไปเลยค่ะ อย่าแค่มองเฉยๆ' }, mango: { en: 'A hi today, a travel buddy tomorrow!', th: 'ทักวันนี้ ได้เพื่อนเดินทางพรุ่งนี้ครับ!' } },
 };
 
-export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; hidden: boolean; onClose: () => void; onSayHi: (x: GroupPerson, view: { tag: string; text: string }) => void;
-  onPerson: (id: string) => void; toast: (m: string) => void }) {
+export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; hidden: boolean; onClose: () => void; onSayHi: (x: GroupPerson, view: { tag: string; text: string; openers: string[] }) => void;
+  onPerson: (id: string) => void; toast: (m: string) => void; needFace?: () => boolean; openVerify?: () => void; onChanged?: () => void }) {
   const th = p.lang === 'th';
   const [v, setV] = useState<GroupView | null>(null);
   const [err, setErr] = useState(false);
   const [waved, setWaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [fresh, setFresh] = useState(p.fresh);
+  const [reload, setReload] = useState(0);
+  const [askLeave, setAskLeave] = useState(false);   // 17 Dec fix #7: in-app Leave with a confirm sheet (no browser dialog)
   const closeRef = useRef<HTMLButtonElement>(null);
+  const askLeaveRef = useRef(false); askLeaveRef.current = askLeave;
   useEffect(() => {
     if (p.hidden) return undefined;
     let on = true; setErr(false);
@@ -48,18 +47,20 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
       const d = r.data as GroupView; setV(d); setWaved(!!d.waved_today);
     }).catch(() => { if (on) setErr(true); });
     return () => { on = false; };
-  }, [p.slug, p.hidden]);
+  }, [p.slug, p.hidden, reload]);
+  useEffect(() => { setFresh(p.fresh); }, [p.slug, p.fresh]);
   useEffect(() => {
     if (p.hidden) return undefined;
     closeRef.current?.focus();
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); };
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (askLeaveRef.current) setAskLeave(false); else p.onClose(); } };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [p.hidden]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (p.hidden) return null;
 
   const people = v?.people || [];
-  const first = people.length <= 1;
-  const mood = p.fresh ? (first ? 'first' : 'fresh') : (first ? 'first' : 'back');
+  // 17 Dec fix #1: "first" only when NOBODY else is here (one other member is somebody)
+  const first = people.length === 0;
+  const mood = first ? 'first' : (fresh ? 'fresh' : 'back');
   const lines = GROUP_LINES[mood];
   const tag = v ? (th ? v.tag_th : v.tag_en) || '' : '';
   const shareUrl = `https://kringapp.com${th ? '' : '/en'}/go/${p.slug}`;
@@ -92,6 +93,47 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
     if (v?.kind === 'activity') return `Hi! I’m joining the ${ev} too 😊`;
     return `Hi! I’m going to ${/concert/i.test(ev) ? 'the ' : ''}${ev} too 😊`;
   };
+  // 17 Dec: hello suggestions about THIS event (zone at a concert, bus on a trip home), one language at a time
+  const openers = (name: string): string[] => {
+    const hi = th ? `สวัสดี ${name}! ` : `Hi ${name}! `;
+    const q = v?.kind === 'trip_home'
+      ? (th ? ['นั่งรถทัวร์เที่ยวไหนเหรอ?', 'เจอกันที่สถานีก่อนไหม?'] : ['Which bus are you taking?', 'Want to meet at the terminal first?'])
+      : v?.kind === 'concert'
+        ? (th ? ['อยู่โซนไหนเหรอ?', 'เจอกันก่อนเข้างานไหม?'] : ['Which zone are you in?', 'Want to meet before the doors open?'])
+        : (th ? ['มาครั้งแรกเหมือนกันไหม?', 'เจอกันก่อนเวลาสักหน่อยไหม?'] : ['Is it your first time too?', 'Want to meet a little early?']);
+    return [hiText(name), ...q.map((x) => hi + x)];
+  };
+  // 17 Dec fix #5: a non-member sees the group preview (blurred faces) with a working Join (women-only ON for trip-home groups, fix #9)
+  const join = async () => {
+    if (busy || !v) return;
+    if (p.needFace && p.needFace()) { p.openVerify?.(); return; }
+    setBusy(true);
+    try {
+      const c = await v5Client();
+      const trip = v.kind === 'trip_home';
+      const r = await c.rpc('kr8_go_join', { p_slug: p.slug, p_tags: [], p_women_only: trip, p_home: trip });
+      if (r.error) throw new Error(r.error.message || 'x');
+      setFresh(true); setReload((n) => n + 1); p.onChanged?.();
+    } catch (e) {
+      const m = String((e as { message?: string })?.message || '');
+      if (/KR8_NEED_FACE|KR8_NEED_CARD/.test(m)) p.openVerify?.();
+      else if (/KR8_WOMEN_ONLY_NA/.test(m)) p.toast(th ? 'กลุ่มนี้สำหรับผู้หญิงเท่านั้น' : 'This group is for women only.');
+      else p.toast(th ? 'ลองใหม่อีกครั้งนะ' : 'Couldn’t join. Try again.');
+    } finally { setBusy(false); }
+  };
+  const leave = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const c = await v5Client();
+      const r = await c.rpc('kr8_go_leave', { p_slug: p.slug });
+      if (r.error) throw new Error(r.error.message || 'x');
+      setAskLeave(false); p.onChanged?.();
+      p.toast(th ? 'ออกจากกลุ่มแล้ว' : 'You left the group.');
+      p.onClose();
+    } catch { p.toast(th ? 'ลองใหม่อีกครั้งนะ' : 'Couldn’t leave. Try again.'); } finally { setBusy(false); }
+  };
+  const peek = (v && !v.joined && Array.isArray(v.peek)) ? v.peek : [];
   const title = v ? (th ? v.title_th : v.title_en) || '' : '';
   const meet = v ? (th ? v.meet_th : v.meet_en) || '' : '';
 
@@ -103,13 +145,34 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
           {v?.joined ? (
             <>
               <div className="gg-em" aria-hidden="true">{v.emoji || '👥'}</div>
-              <p className="gg-in">{p.fresh ? (th ? 'คุณอยู่ในกลุ่มแล้ว! 🎉' : 'You’re in! 🎉') : (th ? 'คุณไปด้วย ✓' : 'You’re going ✓')}</p>
+              <p className="gg-in">{fresh ? (th ? 'คุณอยู่ในกลุ่มแล้ว! 🎉' : 'You’re in! 🎉') : (th ? 'คุณไปด้วย ✓' : 'You’re going ✓')}</p>
               <h2 className="gg-t">{title}</h2>
-              <p className="gg-m">{v.next_at ? `${countdown(th, v.next_at)} · ${dayStr(v.next_at, th)}` : ''}</p>
+              <p className="gg-m">{v.next_at ? goWhen(th, v.next_at, !!v.date_only) : ''}</p>
               {meet ? <p className="gg-pin"><span aria-hidden="true">📍</span> {th ? 'จุดนัดพบ: ' : 'Meet at: '}<b>{meet}</b></p> : null}
             </>
-          ) : <h2 className="gg-t">{err ? (th ? 'เปิดกลุ่มไม่ได้ ลองใหม่นะ' : 'Couldn’t open the group. Try again.') : v ? (th ? 'เข้ากลุ่มก่อนนะ' : 'Join the group first') : ''}</h2>}
+          ) : v && !v.joined && title ? (
+            <>
+              <div className="gg-em" aria-hidden="true">{v.emoji || '👥'}</div>
+              <h2 className="gg-t">{title}</h2>
+              <p className="gg-m">{v.next_at ? goWhen(th, v.next_at, !!v.date_only) : ''}</p>
+            </>
+          ) : <h2 className="gg-t">{err ? (th ? 'เปิดกลุ่มไม่ได้ ลองใหม่นะ' : 'Couldn’t open the group. Try again.') : ''}</h2>}
         </header>
+
+        {v && !v.joined ? (
+          <div className="gg-body">
+            {peek.length ? (
+              <section className="gg-peek" aria-label={th ? 'คนที่ไปด้วยกัน' : 'Going together'}>
+                <div className="gg-pf" aria-hidden="true">
+                  {peek.map((f) => <span key={f.user_id} className="gg-pfa"><i style={f.photo ? { backgroundImage: `url("${f.photo}")` } : undefined}>{f.photo ? '' : (Array.from((f.first_name || '?').trim())[0] || '?').toUpperCase()}</i></span>)}
+                </div>
+                <p className="gg-pn">{peek.map((f) => f.first_name).join(' · ')}</p>
+                <p className="gg-sm">{th ? 'เข้ากลุ่มเพื่อเห็นหน้าและทักทาย' : 'Join the group to see their faces and say hi.'}</p>
+              </section>
+            ) : <p className="gg-sm">{th ? 'เข้ากลุ่มแล้วคุณจะเห็นว่าใครไปด้วย' : 'Join the group to see who is going.'}</p>}
+            <button type="button" className="gg-btn" id="ggJoin" disabled={busy} onClick={() => void join()}>{busy ? (th ? 'กำลังเข้าร่วม…' : 'Joining…') : (th ? 'เข้ากลุ่ม' : 'Join the group')}</button>
+          </div>
+        ) : null}
 
         {v?.joined ? (
           <div className="gg-body">
@@ -138,7 +201,7 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
                           {x.photo ? <img src={x.photo} alt="" loading="lazy" decoding="async" /> : <span className="gg-ini" aria-hidden="true">{ch}</span>}
                           <b>{x.first_name}{x.verified ? <i aria-label="verified"> ✓</i> : null}</b>
                         </button>
-                        <button type="button" className={`gg-hi${x.hi === 'none' ? '' : ' done'}`} data-hi={x.hi} onClick={() => p.onSayHi(x, { tag, text: hiText(x.first_name) })}>
+                        <button type="button" className={`gg-hi${x.hi === 'none' ? '' : ' done'}`} data-hi={x.hi} onClick={() => p.onSayHi(x, { tag, text: hiText(x.first_name), openers: openers(x.first_name) })}>
                           {x.hi === 'none' ? (th ? 'ทักทาย' : 'Say hi') : x.hi === 'sent' ? (th ? 'ทักแล้ว ✓' : 'Hi sent ✓') : (th ? 'ตอบกลับ' : 'Reply')}
                         </button>
                       </li>
@@ -153,9 +216,21 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
                 {waved ? (th ? '👋 ทักทุกคนแล้ว' : '👋 Waved to everyone') : (th ? '👋 ทักทายทุกคน' : '👋 Wave to everyone')}
               </button>
             ) : null}
+
+            <button type="button" className="gg-leave" id="ggLeave" onClick={() => setAskLeave(true)}>{th ? 'ออกจากกลุ่ม' : 'Leave group'}</button>
           </div>
         ) : null}
       </div>
+      {askLeave ? (
+        <div className="gg-cf" role="dialog" aria-modal="true" aria-labelledby="ggCfT" onClick={(e) => { if (e.target === e.currentTarget) setAskLeave(false); }}>
+          <div className="gg-cf-in">
+            <h3 id="ggCfT">{th ? 'ออกจากกลุ่มนี้ใช่ไหม?' : 'Leave this group?'}</h3>
+            <p>{th ? 'คุณจะไม่เห็นคนในกลุ่มนี้ และจะไม่ได้รับการแจ้งเตือนของกลุ่มอีก' : 'You won’t see the people here or get this group’s updates any more.'}</p>
+            <button type="button" className="gg-btn" id="ggStay" onClick={() => setAskLeave(false)}>{th ? 'อยู่ในกลุ่มต่อ' : 'Stay in the group'}</button>
+            <button type="button" className="gg-cf-yes" id="ggLeaveYes" disabled={busy} onClick={() => void leave()}>{th ? 'ออกจากกลุ่ม' : 'Leave the group'}</button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

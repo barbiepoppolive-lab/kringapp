@@ -37,7 +37,7 @@
 .pst-gn { margin: 0; font-size: .875rem; opacity: .9; }
 .pst-gf { display: flex; margin-top: 4px; }
 .pst-gfa { width: 40px; height: 40px; border-radius: 50%; margin-right: -8px; background: #14122B center / cover no-repeat; border: 2px solid #0B0A14; }
-.pst-hi.in { background: rgba(255,255,255,.18); }
+.pst-hi.in { background: #3C6EFF; color: #fff; }   /* 17 Dec fix #11: Joined ✓ is the way into the group, so it looks tappable (Kring blue) */
 .pst-hi:disabled { cursor: default; }
 .pst-gf.blur .pst-gfa { filter: blur(7px); }
 .pst-gf.blur { overflow: hidden; }

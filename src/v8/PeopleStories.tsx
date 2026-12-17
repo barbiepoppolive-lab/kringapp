@@ -9,13 +9,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { initialAvatar } from './v8Data';
 import { usePosters } from './V5Go';
+import { goWhen } from './goWhen';
 import './peopleStories.css';
 
 export interface StoryMember { k: 'photo' | 'reel' | 'new'; author_id: string; name: string; photo: string | null; mine: boolean; n: number; last_id: string; at: string;
   id?: string; poster_path?: string; video_path?: string; body?: string | null; likes?: number; liked?: boolean; saved?: boolean }
 export interface StoryFace { user_id: string; first_name: string; photo: string | null }
 export interface StoryGroup { slug: string; kind: string; emoji: string; tag_en: string; tag_th: string; title_en: string; title_th: string; venue_en: string | null; venue_th: string | null;
-  note_en: string | null; note_th: string | null; next_at: string; joined: boolean; faces: StoryFace[]; peek?: StoryFace[] }
+  note_en: string | null; note_th: string | null; next_at: string; date_only?: boolean; joined: boolean; faces: StoryFace[]; peek?: StoryFace[] }
 interface StoryPost { id: string; photo: string; body: string | null; at: string }
 type LFn = (en: string) => string;
 
@@ -44,13 +45,6 @@ function readSeen(): Record<string, string> { try { return JSON.parse(localStora
 function markSeen(key: string, val: string) {
   try { const s = readSeen(); s[key] = val; const k = Object.keys(s); if (k.length > 200) delete s[k[0]]; localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } catch { /* private mode: ring stays */ }
 }
-function countdown(th: boolean, iso: string): string {
-  const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400_000);
-  if (d <= 0) return th ? 'วันนี้' : 'Today';
-  if (d === 1) return th ? 'พรุ่งนี้' : 'Tomorrow';
-  return th ? `อีก ${d} วัน` : `In ${d} days`;
-}
-const dayStr = (iso: string, th: boolean) => { try { return new Intl.DateTimeFormat(th ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso)); } catch { return ''; } };
 
 type Slide = { t: 'g'; g: StoryGroup } | { t: 'm'; m: StoryMember };
 
@@ -128,7 +122,8 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; o
     if (p.needFace()) { p.onClose(); p.openVerify(); return; }
     setBusy(true);
     try {
-      await rpc('kr8_go_join', { p_slug: g.slug, p_tags: [], p_women_only: false, p_home: g.kind === 'trip_home' });
+      // 17 Dec fix #9: same default as the event page: women-only ON for trip-home groups, OFF for the others
+      await rpc('kr8_go_join', { p_slug: g.slug, p_tags: [], p_women_only: g.kind === 'trip_home', p_home: g.kind === 'trip_home' });
       setJoined((j) => ({ ...j, [g.slug]: true })); p.onGroupChanged();
       if (p.onOpenGroup) p.onOpenGroup(g.slug, true);
     } catch (e) { if (/KR8_NEED_FACE/.test(String((e as { message?: string })?.message || ''))) { p.onClose(); p.openVerify(); } } finally { setBusy(false); }
@@ -154,7 +149,7 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; o
           <div className="pst-g" id="pplGroupCard" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.15) 0%, rgba(8,7,14,.85) 100%), url("${sceneOf(g)}")` }}>
             <div className="pst-gem" aria-hidden="true">{g.emoji || '👥'}</div>
             <h2>{p.th ? g.title_th : g.title_en}</h2>
-            <p className="pst-gm">{countdown(p.th, g.next_at)} · {dayStr(g.next_at, p.th)}{(p.th ? g.venue_th : g.venue_en) ? ` · ${p.th ? g.venue_th : g.venue_en}` : ''}</p>
+            <p className="pst-gm">{goWhen(p.th, g.next_at, !!g.date_only)}{(p.th ? g.venue_th : g.venue_en) ? ` · ${p.th ? g.venue_th : g.venue_en}` : ''}</p>
             {(p.th ? g.note_th : g.note_en) ? <p className="pst-gn">{p.th ? g.note_th : g.note_en}</p> : null}
             {isIn && g.faces.length ? (
               <div className="pst-gf" aria-label={p.th ? 'คนที่ไปด้วยกัน' : 'Going together'}>

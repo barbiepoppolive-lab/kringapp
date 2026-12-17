@@ -1550,6 +1550,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     fromReel?: boolean;
     /** Retention 10: the Reel's pinned place (reader's language) for the playful openers */
     place?: string;
+    /** 17 Dec: hello suggestions about the Go-together event (zone, bus) when opened from the group screen */
+    openers?: string[];
   }>({
     name: '',
     img: NEUTRAL_IMG,
@@ -1557,6 +1559,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   });
   const [hiMessage, setHiMessage] = useState<string>('');
   const kitHelloRef = useRef<{ text: string; t: number } | null>(null);
+  const grpOpenersRef = useRef<{ list: string[]; t: number } | null>(null);   // 17 Dec: event-aware hello chips from the group screen
   // 4 Dec: one-tap "Ask a local" on a deal: per-deal state (sending / sent / limit), kept for the Bangkok day
   const [askedDeals, setAskedDeals] = useState<Record<string, AskState>>(() => askSentLoad());
   const askedRef = useRef(askedDeals); askedRef.current = askedDeals;
@@ -2741,7 +2744,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       setSheet('thread');
       return;
     }
-    setHiTarget({ name, img, context, id, fromReel, place });
+    const gop = grpOpenersRef.current; grpOpenersRef.current = null;
+    setHiTarget({ name, img, context, id, fromReel, place, openers: gop && Date.now() - gop.t < 60_000 && !fromReel ? gop.list : undefined });
     setHiMessage(fromReel ? Lf('Hi {0}! Love this Reel! Where is it?', name) : Lf('Hi {0}! 👋 Hi from Kring.', name));
     if (kitHelloRef.current && Date.now() - kitHelloRef.current.t < 30 * 60_000 && !fromReel) { setHiMessage(kitHelloRef.current.text); kitHelloRef.current = null; }   // Trip Kit: "Ask a local" question ready to send
     setHiError('');
@@ -3876,6 +3880,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const grpUrl = useRef<string | null>((() => { try { const s = new URLSearchParams(window.location.search).get('gogroup'); return s && /^[a-z0-9-]{3,61}$/.test(s) ? s : null; } catch { return null; } })());
   const grpFresh = useRef<boolean>((() => { try { return new URLSearchParams(window.location.search).get('fresh') === '1'; } catch { return false; } })());
   const openGroup = (slug: string, fresh = false) => { if (/^[a-z0-9-]{3,61}$/.test(slug)) { setGrpOpen({ slug, fresh }); loadStoryGroups(); } };
+  // 17 Dec fix #3: the group screen is one Back layer (phone Back closes it; the tab underneath stays as it was)
+  useBackLayer(!!grpOpen, () => setGrpOpen(null));
+  // 17 Dec: while the group screen is open its link stays in the address bar (?gogroup=<slug>), so a refresh reopens it
+  useEffect(() => {
+    if (!grpOpen) return;
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.get('gogroup') !== grpOpen.slug || u.searchParams.has('fresh')) {
+        u.searchParams.set('gogroup', grpOpen.slug); u.searchParams.delete('fresh');
+        window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+      }
+    } catch { /* ignore */ }
+  }, [grpOpen]);
   useEffect(() => {
     if (!live || !signedIn || !v5Card || !grpUrl.current) return;
     const s = grpUrl.current; grpUrl.current = null;
@@ -4529,6 +4546,21 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     };
   }, [jpOk, tab, feedMode, feedItems.length > 0, sheet, ivMode, tour.phase]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (signedIn) { setJpWhy(null); joinPromptCameBack(); funnelSignedIn(v5LogClient); } }, [signedIn]);
+  // 17 Dec fix #2/#5: a signed-out visitor who tapped "Join the group" (?gojoin) or a group link (?gogroup) gets the sign-in sheet straight away
+  // (no tour, no bare People tab). After sign-in the saved join intent finishes the join (GoJoinRunner) and the group screen opens.
+  const goDeepRef = useRef<boolean>((() => { try { const q = new URLSearchParams(window.location.search); return !!(q.get('gojoin') || q.get('gogroup')); } catch { return false; } })());
+  useEffect(() => {
+    if (!goDeepRef.current || !live || !v5AuthReady || signedIn || v5Uid || adminWantedRef.current) return undefined;
+    const t = window.setTimeout(() => {
+      if (sheetRef.current || !goDeepRef.current) return;
+      goDeepRef.current = false;
+      pendingActionRef.current = null;
+      setIvMode(null);
+      setSignInNotice(lang === 'th' ? 'เข้าสู่ระบบเพื่อเข้ากลุ่ม' : 'Sign in to join the group');
+      setSheet('signin');
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [live, v5AuthReady, signedIn, v5Uid, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
   // ── invite welcome (27 Nov, founder): a signed-out visitor on a member's invite link (?ref=) gets the inviter's invitation card once
   // per invite, then a quiet LINE bar while browsing. Only when the inviter is a verified, visible adult (kr8_ref_card); else nothing new. ──
   const duoDemo = (() => { try { return !/(^|\.)kringapp\.com$/.test(location.hostname) && new URLSearchParams(location.search).get('kd') === 'duo'; } catch { return false; } })();   // test site only
@@ -4542,11 +4574,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     const code = ivCodeRef.current;
     const sp = new URLSearchParams(location.search);
     // organic = no ?ref= at all and no place / person / venue deep link (a shared Reel is fine: its poster becomes the inviter)
-    const organic = !code && !sp.get('ref') && !['u', 'place', 'v', 'so', 'person'].some((k) => sp.get(k));
+    const organic = !code && !sp.get('ref') && !['u', 'place', 'v', 'so', 'person', 'gojoin', 'gogroup'].some((k) => sp.get(k));
     if (duoDemo || (!code && !organic) || adminWantedRef.current || mirrorActive()) { setIvNone(true); return undefined; }
     if (!live || !v5AuthReady || signedIn || v5Uid) return undefined;
     // a shared Reel / place / person link keeps its own flow for a friend's invite (the Reel first, then the join prompt)
-    if (code && ['reel', 'post', 'u', 'place', 'v', 'so', 'person'].some((k) => sp.get(k))) { setIvNone(true); return undefined; }
+    if (code && ['reel', 'post', 'u', 'place', 'v', 'so', 'person', 'gojoin', 'gogroup'].some((k) => sp.get(k))) { setIvNone(true); return undefined; }
     let dead = false;
     if (organic) {
       const tc = tour.claim(null, null);   // cold visitor: the tour owns the first screen (the host of the week still sets the sign-up ref quietly)
@@ -5834,7 +5866,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {/* 17 Dec: group screen lives outside the Feed section so it opens on People too (it was invisible there) */}
         {live && signedIn && grpOpen ? <GoGroupScreen slug={grpOpen.slug} fresh={grpOpen.fresh} lang={lang} hidden={!!sheet || adminView}
             onClose={() => setGrpOpen(null)} toast={showToast} onPerson={(id) => void openProfile(id)}
-            onSayHi={(x, v) => { if (x.hi === 'none') kitHelloRef.current = { text: v.text, t: Date.now() }; openSayHi(x.first_name, x.photo || initialAvatar(x.first_name), v.tag, x.user_id, false); }} /> : null}
+            needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} onChanged={loadStoryGroups}
+            onSayHi={(x, v) => { if (x.hi === 'none') { kitHelloRef.current = { text: v.text, t: Date.now() }; grpOpenersRef.current = { list: v.openers, t: Date.now() }; } openSayHi(x.first_name, x.photo || initialAvatar(x.first_name), v.tag, x.user_id, false); }} /> : null}
         {(tab === 'feed' || tab === 'people') && !sheet && !goPlayer && (
           <button
             type="button"
@@ -7429,7 +7462,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 onError={(c) => showToast(v5Msg(new Error(`KR8_${c}`), hiTarget.name))} />
             ) : (<>
             <div className="openers">
-              {(hiTarget.fromReel ? reelOpeners(lang, hiTarget.place) : [   // Retention 10: playful, place-aware openers from a Reel
+              {(hiTarget.fromReel ? reelOpeners(lang, hiTarget.place) : hiTarget.openers && hiTarget.openers.length ? hiTarget.openers : [   // Retention 10: playful, place-aware openers from a Reel
                 Lf('Hi {0}! 👋 Hi from Kring.', hiTarget.name),
                 Lf('Hi {0}! Any favourite spot around here?', hiTarget.name),
                 Lf('Hey {0}! Which spot in this area is your favourite right now?', hiTarget.name),

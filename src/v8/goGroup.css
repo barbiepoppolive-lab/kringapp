@@ -30,4 +30,17 @@
 .gg-hi { flex: none; min-width: 92px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: #C7357A; color: #fff; font: 800 .8125rem/1 var(--rv-f, system-ui); cursor: pointer; }
 .gg-hi.done { background: #2A2840; color: #E4E1F5; }
 .gg-wave { width: 100%; }
+/* 17 Dec fixes: non-member preview (blurred faces), quiet Leave link + confirm sheet */
+.gg-peek { display: flex; flex-direction: column; gap: 8px; }
+.gg-pf { display: flex; gap: 8px; flex-wrap: wrap; }
+.gg-pfa { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: #14122B; }
+.gg-pfa i { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background-size: cover; background-position: center; filter: blur(7px); transform: scale(1.25); font-style: normal; font-weight: 800; }
+.gg-pn { margin: 0; font-size: .9375rem; font-weight: 700; }
+.gg-leave { align-self: center; min-height: 44px; margin-top: 4px; padding: 0 12px; border: 0; background: none; color: #A9A6C2; font: 600 .8125rem/1 var(--rv-f, system-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gg-cf { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; background: rgba(8,7,14,.66); }
+.gg-cf-in { width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 20px 16px calc(env(safe-area-inset-bottom, 0px) + 18px); border-radius: 20px 20px 0 0; background: #14122B; }
+.gg-cf-in h3 { margin: 0; font-size: 1.0625rem; font-weight: 800; }
+.gg-cf-in p { margin: 0 0 4px; font-size: .875rem; line-height: 1.45; color: #C9C6DC; }
+.gg-cf-yes { min-height: 44px; border: 0; border-radius: 22px; background: none; color: #FFB3D4; font: 700 .875rem/1 var(--rv-f, system-ui); cursor: pointer; }
+.gg-leave:focus-visible, .gg-cf-yes:focus-visible { outline: 2px solid #8FA2FF; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .gg * { transition: none !important; animation: none !important; } }

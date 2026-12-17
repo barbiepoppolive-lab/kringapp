@@ -9,7 +9,7 @@ import { v5Client } from './v5Live';
 
 type Ev = { slug: string; kind: 'concert' | 'activity'; title_th: string; title_en: string; next_at: string };
 const KEY = 'kr_go_intent';
-type Intent = { slug: string; lang: string; tags: string[]; women: boolean; home: boolean; ts: number };
+type Intent = { slug: string; lang: string; tags: string[]; women: boolean | null; home: boolean | null; ts: number };   // null = not chosen: the event's default (fix #9)
 const readIntent = (): Intent | null => { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && /^[a-z0-9-]{3,61}$/.test(j.slug) && Date.now() - (j.ts || 0) < 30 * 60e3 ? j : null; } catch { return null; } };
 const clearIntent = () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } };
 const short = (t: string) => t.replace(/\s*\(.*\)\s*$/, '');
@@ -42,7 +42,7 @@ export function GoJoinRunner(p: { live: boolean; uid: string | null; hasCard: bo
   useEffect(() => {
     try {
       const s = new URLSearchParams(location.search).get('gojoin');
-      if (s && /^[a-z0-9-]{3,61}$/.test(s) && !readIntent()) localStorage.setItem(KEY, JSON.stringify({ slug: s, lang: p.lang === 'th' ? 'th' : 'en', tags: [], women: false, home: false, ts: Date.now() }));
+      if (s && /^[a-z0-9-]{3,61}$/.test(s) && !readIntent()) localStorage.setItem(KEY, JSON.stringify({ slug: s, lang: p.lang === 'th' ? 'th' : 'en', tags: [], women: null, home: null, ts: Date.now() }));
     } catch { /* ignore */ }
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -56,7 +56,15 @@ export function GoJoinRunner(p: { live: boolean; uid: string | null; hasCard: bo
       busy = true;
       try {
         const c = await v5Client();
-        const r = await c.rpc('kr8_go_join', { p_slug: it.slug, p_tags: it.tags, p_women_only: it.women, p_home: it.home });
+        // 17 Dec fix #9: a bare ?gojoin link gets the same default as the event page (women-only ON for trip-home groups, OFF for the others)
+        let women = it.women, home = it.home;
+        if (women === null || women === undefined || home === null || home === undefined) {
+          const e = await c.rpc('kr8_go_event', { p_slug: it.slug });
+          const trip = !!(e.data && (e.data as { kind?: string }).kind === 'trip_home');
+          if (women === null || women === undefined) women = trip;
+          if (home === null || home === undefined) home = trip;
+        }
+        const r = await c.rpc('kr8_go_join', { p_slug: it.slug, p_tags: it.tags, p_women_only: !!women, p_home: !!home });
         if (!r.error) {
           clearIntent();
           // 17 Dec (m458): stay in the app and open the group screen (no dead end on the event page)
