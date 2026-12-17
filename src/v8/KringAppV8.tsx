@@ -5858,7 +5858,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {live ? <GoJoinRunner live={live} uid={v5Uid || null} hasCard={!!v5Card} lang={lang} unverified={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} onJoined={(slug) => openGroup(slug, true)} /> : null}
           {live && signedIn && grpOpen ? <GoGroupScreen slug={grpOpen.slug} fresh={grpOpen.fresh} lang={lang} hidden={!!sheet || adminView}
             onClose={() => setGrpOpen(null)} toast={showToast} onPerson={(id) => void openProfile(id)}
-            onSayHi={(x, v) => { kitHelloRef.current = { text: v.text, t: Date.now() }; openSayHi(x.first_name, x.photo || initialAvatar(x.first_name), v.tag, x.user_id, false); }} /> : null}
+            onSayHi={(x, v) => { if (x.hi === 'none') kitHelloRef.current = { text: v.text, t: Date.now() }; openSayHi(x.first_name, x.photo || initialAvatar(x.first_name), v.tag, x.user_id, false); }} /> : null}
           {newPillVisible && newRowsCount > 0 && feedItems.length > 0 && (
             <button
               type="button"

@@ -81,7 +81,17 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
       setWaved(true); p.toast(th ? 'ส่งคำทักทายถึงทุกคนแล้ว 👋' : 'Hello sent to everyone 👋');
     } catch { p.toast(th ? 'ลองใหม่อีกครั้งนะ' : 'Couldn’t send. Try again.'); } finally { setBusy(false); }
   };
-  const hiText = (name: string) => th ? `สวัสดี ${name}! 👋 เราไป${tag}เหมือนกัน ไปด้วยกันนะ` : `Hi ${name}! 👋 I’m going to ${tag} too. See you there?`;
+  // 17 Dec (founder): a natural hello, no tag punctuation ("Khon Kaen · New Year"). Home trips use the place name, others the event name.
+  const hiText = (_name: string) => {
+    const place = (tag.split('·')[0] || '').trim();
+    const ev = ((v ? (th ? v.title_th : v.title_en) : '') || tag).replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+(Bangkok|กรุงเทพฯ?)$/, '').trim();
+    const thx = (t: string) => `${/^[A-Za-z0-9]/.test(t) ? ' ' : ''}${t}${/[A-Za-z0-9]$/.test(t) ? ' ' : ''}`;   // a space around English words in a Thai line
+    if (v?.kind === 'trip_home' && place) return th ? `สวัสดี! เรากลับ${place}เหมือนกันเลย 😊` : `Hi! I’m going home to ${place} too 😊`;
+    if (!ev) return th ? 'สวัสดี! เราไปด้วยเหมือนกันเลย 😊' : 'Hi! I’m going too 😊';
+    if (th) return `สวัสดี! เราจะไป${thx(ev)}เหมือนกันเลย 😊`;
+    if (v?.kind === 'activity') return `Hi! I’m joining the ${ev} too 😊`;
+    return `Hi! I’m going to ${/concert/i.test(ev) ? 'the ' : ''}${ev} too 😊`;
+  };
   const title = v ? (th ? v.title_th : v.title_en) || '' : '';
   const meet = v ? (th ? v.meet_th : v.meet_en) || '' : '';
 
