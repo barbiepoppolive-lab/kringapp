@@ -190,7 +190,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         {rv7 ? null : <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>}
       </div>
       {/* 15 Dec (Thai tester): when the wallet pays out, on the main screen for every member (not only inside an opened prize) */}
-      <p className="kx-payline" id="kxPayLine" data-wallet-payout="main">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿300 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿300+, every Sunday'}</p>
+      <p className="kx-payline" id="kxPayLine" data-wallet-payout="main">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿100+, every Sunday'}</p>
       {rwv ? (
         <Rewards9 v={rwv} P={{ lang: props.lang, ladder: paid, daily: daily ? { full: daily.full } : null, floor: data?.floor ?? R.min_rings_for_paid_seat, myRank: tableRank, week: data?.week ?? props.fallbackWeek ?? 0,
           conn, saved: saved9, prizeN: prizes.length, rows: rowsNode, hasRows: prizes.length > 0 || inSeat, onPrizes: undefined, onRanking: props.onRanking }} />
@@ -413,7 +413,7 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
                   return rest > 0 ? <div className="kx-mrow wal" data-wallet-rest={rest}><span className="a">{baht(rest)}</span>
                     <span className="code">{props.lang === 'th' ? 'อยู่ในกระเป๋า Kring' : 'In your Kring wallet'}</span>
                     {/* 15 Dec: when the wallet pays out */}
-                    <small className="wpay" data-wallet-payout="1">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿300 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿300+, every Sunday'}</small></div> : null; })()}
+                    <small className="wpay" data-wallet-payout="1">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿100+, every Sunday'}</small></div> : null; })()}
               </div>
             ) : <>{isLink(c.code) ? <div className="code link" id="kxCode" data-link="1">{L('Your redeem link')}<small>{linkHost(c.code)}</small></div> : <div className="code" id="kxCode">{c.code}</div>}
             <button type="button" className="cp" id="kxCopy" onClick={() => void copy(c.code || '')}>{isLink(c.code) ? L('Copy link') : L('Copy')}</button></>}

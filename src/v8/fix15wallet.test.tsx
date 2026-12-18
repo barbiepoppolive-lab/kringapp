@@ -16,10 +16,10 @@ const base = { L: (s: string) => s, Lf: (s: string, ...a: (string | undefined)[]
 describe('fix 2: the wallet main screen says when it pays out', () => {
   it('a member with ฿0 and no prizes sees the payout line (EN, TH, one language at a time)', () => {
     const en = render(<RewardsPage {...base} lang="en" data={rw({})} />);
-    expect(en.container.querySelector('#kxPayLine')!.textContent).toBe('Pays out at ฿300+, every Sunday');
+    expect(en.container.querySelector('#kxPayLine')!.textContent).toBe('Pays out at ฿100+, every Sunday');
     cleanup();
     const th = render(<RewardsPage {...base} lang="th" data={rw({})} />);
-    expect(th.container.querySelector('#kxPayLine')!.textContent).toBe('จ่ายออกเมื่อยอดถึง ฿300 ขึ้นไป ทุกวันอาทิตย์');
+    expect(th.container.querySelector('#kxPayLine')!.textContent).toBe('จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์');
     cleanup();
   });
   it('also before the rewards answer arrives', () => {
