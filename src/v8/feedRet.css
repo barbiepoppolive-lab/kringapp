@@ -82,3 +82,9 @@
 
 /* 8 Dec audit: with the badge strip AND the watch bar on top, "New in Bangkok" starts under both (the pink line used to cut its title) */
 .v8-app-root #s-feed:has(.onb):has(.dt-wbar) .nf { top: calc(env(safe-area-inset-top, 0px) + 120px); }
+
+/* 18 Dec: Today (parrot) + Go-together group bubbles lead this row too (FeedStoryLead, PeopleStories.tsx); group ring = the People group ring */
+.v8-app-root #s-feed .nf-ring.fst-ring { position: relative; }
+.v8-app-root #s-feed .fst-grp .nf-ring { background: linear-gradient(135deg, #7C8CFF, #FF5FA2); }
+.v8-app-root #s-feed .fst-grp.seen .nf-ring, .v8-app-root #s-feed .fst-today.seen .nf-ring { background: rgba(255,255,255,.38); }
+.v8-app-root #s-feed .fst-ring .pst-gi { right: -4px; bottom: -4px; width: 20px; height: 20px; font-size: 11px; line-height: 20px; }

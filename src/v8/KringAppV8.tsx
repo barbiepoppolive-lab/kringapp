@@ -326,7 +326,7 @@ import { taskVote } from './v5Tasks';
 import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
 import { JoinPrompt, useJoinGo, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { VisitorLanding } from './VisitorLanding';
-import { PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
+import { FeedStoryLead, PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
 import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
 import { PlanLine } from './PlanToday';
@@ -3919,9 +3919,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setGrpOpen({ slug: s, fresh: grpFresh.current });
   }, [live, signedIn, v5Card]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!live || !signedIn || adminView || tab !== 'people') return;
+    // 18 Dec: groups + Today also lead the Feed's "New in Bangkok" row, so they load on Feed too (member stories: People only)
+    if (!live || !signedIn || adminView || (tab !== 'people' && tab !== 'feed')) return;
     let dead = false;
-    peopleStories().then((x) => { if (!dead) setPplStories(x); }).catch(() => undefined);
+    if (tab === 'people') peopleStories().then((x) => { if (!dead) setPplStories(x); }).catch(() => undefined);
     peopleStoryGroups().then((x) => { if (!dead) setPplStoryGroups(x); }).catch(() => undefined);
     todayList(null).then((x) => { if (!dead) setTodayData(x); }).catch(() => undefined);   // m461: Today near you
     return () => { dead = true; };
@@ -3972,7 +3973,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         .finally(() => setVoteBusy((b) => { const n = { ...b }; delete n[card.id]; return n; }));
     });
   };
-  const nfOn = live && signedIn && !adminView && (newFaces.length > 0 || !!b5Row10?.items?.length);
+  const nfOn = live && signedIn && !adminView && (newFaces.length > 0 || !!b5Row10?.items?.length || pplStoryGroups.length > 0 || !!todayData?.picks?.length);
   // The row floats over the top of the Feed (not inside one slide: the signed-in feed can land a few Reels down when it
   // replaces the first one). It slides away once the member swipes on, and comes back at the top.
   const [nfAway, setNfAway] = useState(false);
@@ -6083,7 +6084,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onThanks={(id) => { if (id) void openProfile(id); }} onLuck={() => { try { window.dispatchEvent(new CustomEvent('kr8:soi', { detail: 'luck' })); } catch { /* old browser */ } }} />
           {nfOn && tab === 'feed' && feedMode === 'reels' ? (
             <NewFacesRow L={L} items={newFaces} away={!nfShow} onReel={openNewFaceReel}
-              lead={b5Row10?.items?.length ? <B5Tile lang={lang} onOpen={() => setB5Open(true)} /> : null}
+              lead={<>
+                <FeedStoryLead L={L} lang={lang} groups={pplStoryGroups} onOpenGroup={openGroup} onGroupChanged={() => { loadStoryGroups(); loadToday(); }}
+                  needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} today={todayData} onMakePlan={openPlanComposer} toast={showToast} />
+                {b5Row10?.items?.length ? <B5Tile lang={lang} onOpen={() => setB5Open(true)} /> : null}
+              </>}
               onAnswer={(f) => { v5LogClient('newfaces_open', 'ans'); if (f.post_id) { setAskOpenThread(f.post_id); pickFeedMode('ask'); } }} />
           ) : null}
           {/* Vertical Snap Feed or Redesigned V9 Feed Hub */}

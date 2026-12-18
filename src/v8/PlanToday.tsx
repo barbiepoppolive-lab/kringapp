@@ -16,6 +16,8 @@ import './planToday.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
 const kaewSrc = () => `${base()}media/parrots/twins/kaew.webp`;
+/** the Today bubble's parrot picture (People row + Feed row) */
+export const TODAY_BUBBLE_IMG = () => kaewSrc();
 const mangoSrc = () => `${base()}media/parrots/twins/mango.webp`;
 const Pin = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 4.8 6.5 12.5 6.5 12.5s6.5-7.7 6.5-12.5A6.5 6.5 0 0 0 12 2.5zm0 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" /></svg>;
 

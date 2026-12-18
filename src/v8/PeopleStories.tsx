@@ -7,12 +7,14 @@
  * One bubble per member. Hidden only when fewer than 3 bubbles in total. Data: m457 RPCs. No counts shown.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { initialAvatar } from './v8Data';
 import { usePosters } from './V5Go';
 import { goWhen } from './goWhen';
 import './peopleStories.css';
 import { TodayBubble, TodayCard } from './PlanToday';
 import { photoSrc, type PlanDraft, type TodayList } from './planTodayLogic';
+import { TODAY_BUBBLE_IMG } from './PlanToday';
 
 export interface StoryMember { k: 'photo' | 'reel' | 'new'; author_id: string; name: string; photo: string | null; mine: boolean; n: number; last_id: string; at: string;
   id?: string; poster_path?: string; video_path?: string; body?: string | null; likes?: number; liked?: boolean; saved?: boolean }
@@ -97,6 +99,58 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
         <StoryViewer L={p.L} th={th} slides={viewable} start={open} onOpenGroup={p.onOpenGroup ? (s, f) => { setOpen(null); setSeen(readSeen()); p.onOpenGroup?.(s, f); } : undefined} needFace={p.needFace} openVerify={p.openVerify} onGroupChanged={p.onGroupChanged}
           onClose={() => { setOpen(null); setSeen(readSeen()); }}
           onSayHi={(m) => { setOpen(null); setSeen(readSeen()); p.onSayHi(m); }} />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * 18 Dec (founder: "I don't see that group feature"): the same Today (parrot) bubble + up to 3 Go-together group bubbles also lead the
+ * Feed's "New in Bangkok" story row, so the feature shows where a member lands (Feed), not only on People. Same taps as on People:
+ * Today -> Today card; joined group -> group screen; other group -> the group story card with Join. Pop-ups go to the app root
+ * (the Feed row is its own stacking layer).
+ */
+export function FeedStoryLead(p: { L: LFn; lang: string; groups: StoryGroup[]; onOpenGroup?: (slug: string, fresh: boolean) => void;
+  onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void; today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void }) {
+  const th = p.lang === 'th';
+  const [seen, setSeen] = useState<Record<string, string>>(readSeen);
+  const [open, setOpen] = useState<number | null>(null);
+  const [todayOpen, setTodayOpen] = useState(false);
+  const hasToday = !!(p.today && p.today.picks.length && p.onMakePlan);
+  const groups = p.groups.slice(0, 3);
+  if (!hasToday && !groups.length) return null;
+  const slides: Slide[] = groups.map((g) => ({ t: 'g', g }) as Slide);
+  const host = (typeof document !== 'undefined' && document.querySelector('.v8-app-root')) || null;
+  const port = (el: JSX.Element) => (host ? createPortal(el, host) : el);
+  const tapG = (g: StoryGroup, i: number) => {
+    if (g.joined && p.onOpenGroup) { markSeen(gKey(g), g.next_at); setSeen(readSeen()); p.onOpenGroup(g.slug, false); return; }
+    setOpen(i);
+  };
+  return (
+    <>
+      {hasToday ? (
+        <button type="button" role="listitem" className={`nf-t fst-today${seen['today'] === p.today!.day ? ' seen' : ''}`} id="feedTodayBubble"
+          aria-label={th ? 'วันนี้ใกล้คุณ' : 'Today near you'} onClick={() => { markSeen('today', p.today!.day); setSeen(readSeen()); setTodayOpen(true); }}>
+          <span className="nf-ring fst-ring"><span className="nf-img" style={{ backgroundImage: `url("${TODAY_BUBBLE_IMG()}")` }} /><span className="pst-gi" aria-hidden="true">☀️</span></span>
+          <span className="nf-n">{th ? 'วันนี้' : 'Today'}</span>
+        </button>
+      ) : null}
+      {groups.map((g, i) => (
+        <button type="button" role="listitem" key={gKey(g)} className={`nf-t fst-grp${seen[gKey(g)] === g.next_at ? ' seen' : ''}`} data-slug={g.slug}
+          aria-label={th ? g.tag_th : g.tag_en} onClick={() => tapG(g, i)}>
+          <span className="nf-ring fst-ring"><span className="nf-img" style={{ backgroundImage: `url("${sceneOf(g)}")` }} /><span className="pst-gi" aria-hidden="true">{g.emoji || '👥'}</span></span>
+          <span className="nf-n">{g.joined ? (th ? 'ไปด้วย ✓' : 'Joined ✓') : (th ? g.tag_th : g.tag_en)}</span>
+        </button>
+      ))}
+      {todayOpen && hasToday ? port(
+        <TodayCard th={th} data={p.today!} onClose={() => setTodayOpen(false)} onMakePlan={(d) => { setTodayOpen(false); p.onMakePlan?.(d); }}
+          onOpenGroup={(s, f) => { setTodayOpen(false); p.onOpenGroup?.(s, f); }} needFace={p.needFace} openVerify={p.openVerify} onChanged={p.onGroupChanged}
+          toast={(t) => p.toast?.(t)} />,
+      ) : null}
+      {open !== null && open >= 0 && slides[open] ? port(
+        <StoryViewer L={p.L} th={th} slides={slides} start={open} onOpenGroup={p.onOpenGroup ? (s, f) => { setOpen(null); setSeen(readSeen()); p.onOpenGroup?.(s, f); } : undefined}
+          needFace={p.needFace} openVerify={p.openVerify} onGroupChanged={p.onGroupChanged}
+          onClose={() => { setOpen(null); setSeen(readSeen()); }} onSayHi={() => { setOpen(null); }} />,
       ) : null}
     </>
   );
