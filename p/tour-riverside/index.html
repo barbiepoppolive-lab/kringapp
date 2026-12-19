@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bangkok riverside, one evening · Kring preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+/* Plan: the map is the page. Time of day is the story: the sky and the city
+   change as you move down the river. Text sits on the map, bottom left, no frames.
+   Palette: night #07071C, ink #0D0D2E, Kring blue #5B6CFF, Kring pink #FF4FA3, paper #FFF7EC. */
+:root{
+  --night:#07071C; --ink:#0D0D2E; --blue:#5B6CFF; --pink:#FF4FA3; --paper:#FFF7EC;
+  --t2:rgba(255,247,236,.78); --t3:rgba(255,247,236,.55);
+  --sans:'Bricolage Grotesque',system-ui,sans-serif; --serif:'Instrument Serif',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--night);color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#map{position:fixed;inset:0;width:100%;height:100%}
+/* light that changes with the hour, laid over the map */
+#light{position:fixed;inset:0;pointer-events:none;transition:opacity 1.6s ease, background 1.6s ease;opacity:0;mix-blend-mode:soft-light}
+#light.dusk{opacity:.9;background:linear-gradient(180deg,#ff9a5a 0%,#ff5fa2 45%,#5b3bd6 100%)}
+#light.gold{opacity:.55;background:linear-gradient(180deg,#ffd9a0 0%,#ffb36b 60%,#ff8a5c 100%)}
+#light.night{opacity:.35;background:linear-gradient(180deg,#1a1f6b 0%,#2a1a5e 100%)}
+/* keeps the words readable on any map */
+#scrim{position:fixed;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,rgba(7,7,28,.55) 0%,rgba(7,7,28,0) 22%,rgba(7,7,28,0) 42%,rgba(7,7,28,.72) 74%,rgba(7,7,28,.94) 100%)}
+
+/* the hour, as a thin line down the left edge */
+#hours{position:fixed;left:14px;top:84px;bottom:46vh;width:3px;border-radius:3px;pointer-events:none;
+  background:linear-gradient(180deg,#8fd0ff 0%,#ffd08a 30%,#ff8a5c 52%,#ff4fa3 68%,#3a2c9c 86%,#10103a 100%);opacity:.9}
+#hours i{position:absolute;left:50%;width:13px;height:13px;margin:-6px 0 0 -6.5px;border-radius:50%;background:var(--paper);
+  box-shadow:0 0 0 4px rgba(255,247,236,.18);transition:top 1.2s cubic-bezier(.2,.7,.2,1);top:0}
+
+header{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0 30px;z-index:5}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em;color:var(--paper);text-decoration:none}
+.brand small{font-weight:500;font-size:12px;color:var(--t3);margin-left:8px}
+.sw{display:flex;background:rgba(7,7,28,.55);border-radius:999px;padding:3px;backdrop-filter:blur(8px)}
+.sw button{font:600 13px var(--sans);color:var(--t2);background:none;border:0;padding:7px 13px;border-radius:999px;cursor:pointer}
+.sw button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.sw button:focus-visible,.go:focus-visible,.more:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+
+/* the scroller carries the words; the map sits still behind it */
+#steps{position:relative;z-index:2;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.step{min-height:100%;scroll-snap-align:start;display:flex;align-items:flex-end;padding:0 22px 34px 40px}
+.say{max-width:34rem}
+.when{font-size:14px;font-weight:500;color:var(--t2);margin:0 0 6px}
+h1,h2{font-weight:800;letter-spacing:-.025em;line-height:.98;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(40px,11vw,76px)}
+h2{font-size:clamp(32px,8.6vw,56px)}
+.vibe{font-size:17px;line-height:1.42;color:var(--t2);margin:0 0 14px;max-width:30rem}
+blockquote{margin:0 0 14px;font-family:var(--serif);font-size:clamp(22px,5.6vw,28px);line-height:1.18;color:var(--paper)}
+blockquote footer{font-family:var(--sans);font-size:13px;color:var(--t3);margin-top:7px}
+.cost{font-size:15px;font-weight:700;color:var(--paper);margin:0 0 14px}
+.cost span{font-weight:500;color:var(--t3)}
+.hint{font-size:14px;color:var(--t3);margin:0}
+.go{display:inline-block;font:700 16px var(--sans);color:var(--ink);background:linear-gradient(90deg,#8ea0ff,var(--pink));
+  padding:14px 22px;border-radius:999px;text-decoration:none;margin:4px 12px 10px 0}
+.more{font:600 15px var(--sans);color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+.kit{list-style:none;padding:0;margin:0 0 16px;max-width:26rem}
+.kit li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-size:16px;color:var(--t2);border-bottom:1px solid rgba(255,247,236,.14)}
+.kit b{color:var(--paper);white-space:nowrap}
+.note{font-size:12px;color:var(--t3);margin:0 0 4px}
+
+/* Kring rings mark each stop */
+.pin{width:34px;height:22px;position:relative;filter:drop-shadow(0 0 10px rgba(255,79,163,.9))}
+.pin::before,.pin::after{content:"";position:absolute;top:0;width:22px;height:22px;border-radius:50%;border:3.5px solid var(--blue)}
+.pin::before{left:0}.pin::after{right:0;border-color:var(--pink)}
+#diag{position:fixed;left:0;bottom:0;font:11px monospace;color:#9f9;background:#000;padding:2px 6px;z-index:9;display:none}
+</style>
+</head>
+<body>
+<div id="map" aria-hidden="true"></div>
+<div id="light"></div>
+<div id="scrim"></div>
+<div id="hours"><i></i></div>
+
+<header>
+  <a class="brand" href="https://kringapp.com/en/">Kring<small>preview</small></a>
+  <div class="sw" role="group" aria-label="Time of day">
+    <button type="button" id="bDay" aria-pressed="false">Day</button>
+    <button type="button" id="bNight" aria-pressed="false">Night</button>
+  </div>
+</header>
+
+<main id="steps">
+  <section class="step" data-i="0">
+    <div class="say">
+      <h1>Bangkok riverside, one evening</h1>
+      <p class="vibe">Five stops along the Chao Phraya, from late afternoon to after dark, picked from what people who live here told us.</p>
+      <p class="hint">Scroll to fly down the river.</p>
+    </div>
+  </section>
+
+  <section class="step" data-i="1">
+    <div class="say">
+      <p class="when">Late afternoon</p>
+      <h2>The Artist’s House, Khlong Bang Luang</h2>
+      <p class="vibe">A wooden house on a quiet canal, a long way from the tour buses.</p>
+      <blockquote>“Sit by the water, watch the long-tail boats, see the art.”
+        <footer>M., lives in Bangkok. Asked for a secret spot tourists don’t know yet.</footer></blockquote>
+    </div>
+  </section>
+
+  <section class="step" data-i="2">
+    <div class="say">
+      <p class="when">Golden hour</p>
+      <h2>Wat Arun</h2>
+      <p class="vibe">The Temple of Dawn is at its best in the hour before sunset, when the spires catch the low light off the river.</p>
+      <a class="more" href="https://kringapp.com/ask/">Ask Bangkok locals about it</a>
+    </div>
+  </section>
+
+  <section class="step" data-i="3">
+    <div class="say">
+      <p class="when">Just before sunset</p>
+      <h2>Orange-flag boat to Sathorn Pier</h2>
+      <p class="vibe">The cheapest river cruise in the city is the public boat.</p>
+      <blockquote>“Take the orange-flag express boat to Sathorn Pier.”
+        <footer>O., lives in Bangkok. Asked how to spend ฿500 on a whole day.</footer></blockquote>
+      <p class="cost">฿16 <span>the fare he quotes</span></p>
+    </div>
+  </section>
+
+  <section class="step" data-i="4">
+    <div class="say">
+      <p class="when">Sunset</p>
+      <h2>Taksin Bridge</h2>
+      <p class="vibe">Walk up from the pier and face west.</p>
+      <blockquote>“Then watch the sunset from Taksin Bridge. Every stop is photo-ready.”
+        <footer>O., lives in Bangkok.</footer></blockquote>
+    </div>
+  </section>
+
+  <section class="step" data-i="5">
+    <div class="say">
+      <p class="when">After dark</p>
+      <h2>Asiatique The Riverfront</h2>
+      <p class="vibe">An open-air night market on the water, with a big wheel and a breeze. People on Kring post from here most weeks.</p>
+    </div>
+  </section>
+
+  <section class="step" data-i="6">
+    <div class="say">
+      <h2>Plan the rest on Kring</h2>
+      <ul class="kit">
+        <li>First 24 hours in Bangkok <b>about ฿766</b></li>
+        <li>Airport to Sukhumvit <b>about ฿545</b></li>
+        <li>5 Bangkok sights, 1 pass <b>about ฿2,617</b></li>
+        <li>Thailand eSIM, 7 days <b>about ฿102</b></li>
+      </ul>
+      <p class="note">Prices as shown in Kring Treasure on 19 Dec 2026.</p>
+      <a class="go" href="https://kringapp.com/app/">Open Kring</a>
+      <a class="more" href="https://kringapp.com/ask/">Ask Bangkok locals</a>
+    </div>
+  </section>
+</main>
+<div id="diag"></div>
+
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<script>
+// Each stop: where the camera lands, and what hour it is there.
+const STOPS = [
+  {c:[100.4930,13.7250], z:12.7, p:48, b:-18, hour:'day',   t:0.02},
+  {c:[100.4640,13.7333], z:16.6, p:64, b:35,  hour:'day',   t:0.14},
+  {c:[100.4889,13.7437], z:16.4, p:66, b:-70, hour:'gold',  t:0.36},
+  {c:[100.5133,13.7186], z:16.5, p:62, b:120, hour:'dusk',  t:0.54},
+  {c:[100.5108,13.7197], z:16.2, p:68, b:-95, hour:'dusk',  t:0.66},
+  {c:[100.5031,13.7046], z:16.4, p:64, b:150, hour:'night', t:0.90},
+  {c:[100.4980,13.7240], z:13.2, p:55, b:20,  hour:'night', t:0.99}
+];
+const diag = document.getElementById('diag');
+const debug = /debug/.test(location.search);
+if (debug) diag.style.display = 'block';
+const say = m => { diag.textContent = m; diag.dataset.msg = m; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let map, ready = false, current = -1, forced = null, nightOn = false;
+const saved = [];   // original paint, so day can come back
+
+try {
+  map = new maplibregl.Map({
+    container: 'map',
+    style: 'https://tiles.openfreemap.org/styles/liberty',
+    center: STOPS[0].c, zoom: STOPS[0].z, pitch: STOPS[0].p, bearing: STOPS[0].b,
+    interactive: false, attributionControl: {compact: true}, maxPitch: 75
+  });
+  map.on('error', e => say('map error: ' + (e && e.error && e.error.message || 'unknown')));
+  map.on('load', () => {
+    ensureBuildings();
+    STOPS.slice(1, 6).forEach(s => {
+      const el = document.createElement('div'); el.className = 'pin';
+      new maplibregl.Marker({element: el}).setLngLat(s.c).addTo(map);
+    });
+    ready = true;
+    const ex = map.getStyle().layers.filter(l => l.type === 'fill-extrusion').length;
+    say('loaded; layers ' + map.getStyle().layers.length + '; 3d layers ' + ex);
+    go(Math.max(current, 0), true);
+    orbit();
+  });
+} catch (err) { say('init failed: ' + err.message); }
+
+// Make sure buildings stand up, whatever the base style ships with.
+function ensureBuildings() {
+  const st = map.getStyle();
+  if (st.layers.some(l => l.type === 'fill-extrusion')) return;
+  const src = Object.keys(st.sources).find(k => st.sources[k].type === 'vector');
+  if (!src) return;
+  map.addLayer({
+    id: 'kring-3d', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 13,
+    paint: {
+      'fill-extrusion-color': '#d9d3c7',
+      'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
+      'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+      'fill-extrusion-opacity': 0.92
+    }
+  });
+}
+
+// Night: repaint the same map instead of loading another one.
+function paintNight(on) {
+  if (!ready || on === nightOn) return;
+  nightOn = on;
+  const layers = map.getStyle().layers;
+  if (on && !saved.length) {
+    layers.forEach(l => {
+      const keep = {id: l.id, props: {}};
+      const names = {
+        background: ['background-color'],
+        fill: ['fill-color', 'fill-opacity'],
+        line: ['line-color'],
+        symbol: ['text-color', 'text-halo-color'],
+        'fill-extrusion': ['fill-extrusion-color']
+      }[l.type] || [];
+      names.forEach(n => { try { keep.props[n] = map.getPaintProperty(l.id, n); } catch (e) {} });
+      saved.push(keep);
+    });
+  }
+  if (!on) {
+    saved.forEach(k => Object.keys(k.props).forEach(n => { try { map.setPaintProperty(k.id, n, k.props[n]); } catch (e) {} }));
+    return;
+  }
+  layers.forEach(l => {
+    const id = l.id.toLowerCase();
+    const set = (n, v) => { try { map.setPaintProperty(l.id, n, v); } catch (e) {} };
+    if (l.type === 'background') set('background-color', '#0b0b26');
+    else if (l.type === 'fill') {
+      if (/water|ocean|river/.test(id)) set('fill-color', '#16245c');
+      else if (/park|wood|grass|green|landcover|forest/.test(id)) set('fill-color', '#0f1f2e');
+      else if (/building/.test(id)) set('fill-color', '#1b1b45');
+      else set('fill-color', '#0f0f2d');
+    } else if (l.type === 'line') {
+      if (/water|river/.test(id)) set('line-color', '#1d2f75');
+      else if (/motorway|trunk|primary/.test(id)) set('line-color', '#ffb36b');
+      else if (/rail|transit/.test(id)) set('line-color', '#5b6cff');
+      else if (/bridge|road|street|secondary|tertiary|minor|highway|tunnel|path/.test(id)) set('line-color', '#3a3a78');
+      else set('line-color', '#23234f');
+    } else if (l.type === 'symbol') {
+      set('text-color', '#f4ecff'); set('text-halo-color', '#07071c');
+    } else if (l.type === 'fill-extrusion') {
+      set('fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8],
+        0, '#1a1a48', 40, '#2b2a78', 120, '#5b4fd0', 250, '#ff6fb1']);
+    }
+  });
+}
+
+function setHour(h) {
+  const light = document.getElementById('light');
+  light.className = h === 'day' ? '' : h;
+  paintNight(h === 'night');
+  document.getElementById('bDay').setAttribute('aria-pressed', String(forced === 'day'));
+  document.getElementById('bNight').setAttribute('aria-pressed', String(forced === 'night'));
+}
+
+function go(i, instant) {
+  current = i;
+  const s = STOPS[i];
+  document.querySelector('#hours i').style.top = (s.t * 100) + '%';
+  setHour(forced || s.hour);
+  if (!ready) return;
+  const cam = {center: s.c, zoom: s.z, pitch: s.p, bearing: s.b};
+  if (instant || calm) map.jumpTo(cam);
+  else map.flyTo(Object.assign(cam, {duration: 3200, curve: 1.3, essential: true}));
+}
+
+// A slow turn while you read, so the buildings read as solid.
+function orbit() {
+  if (calm) return;
+  let last = performance.now();
+  (function turn(now) {
+    const dt = Math.min(now - last, 80); last = now;
+    if (ready && !map.isMoving() && current > 0 && current < 6) map.setBearing(map.getBearing() + dt * 0.0032);
+    requestAnimationFrame(turn);
+  })(last);
+}
+
+const io = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) { forced = null; const i = +e.target.dataset.i; if (i !== current) go(i); }
+  });
+}, {root: document.getElementById('steps'), threshold: 0.6});
+document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+document.getElementById('bDay').addEventListener('click', () => { forced = forced === 'day' ? null : 'day'; setHour(forced || STOPS[Math.max(current,0)].hour); });
+document.getElementById('bNight').addEventListener('click', () => { forced = forced === 'night' ? null : 'night'; setHour(forced || STOPS[Math.max(current,0)].hour); });
+</script>
+</body>
+</html>
