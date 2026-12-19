@@ -64,8 +64,8 @@ blockquote footer{font-family:var(--sans);font-size:13px;color:var(--t3);margin-
   padding:14px 22px;border-radius:999px;text-decoration:none;margin:4px 12px 10px 0}
 .more{font:600 15px var(--sans);color:var(--paper);text-decoration:underline;text-underline-offset:4px}
 .kit{list-style:none;padding:0;margin:0 0 16px;max-width:26rem}
-.kit li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-size:16px;color:var(--t2);border-bottom:1px solid rgba(255,247,236,.14)}
-.kit b{color:var(--paper);white-space:nowrap}
+.kit li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;font-size:15px;color:var(--t2);border-bottom:1px solid rgba(255,247,236,.14)}
+.kit b{color:var(--paper);text-align:right}
 .note{font-size:12px;color:var(--t3);margin:0 0 4px}
 
 /* Kring rings mark each stop */
@@ -95,71 +95,77 @@ body.nomap #steps::before{content:"This phone can’t draw the 3D map. The stops
 <main id="steps">
   <section class="step" data-i="0">
     <div class="say">
+      <p class="when">Works every day · about ฿285 a person</p>
       <h1>Bangkok riverside, one evening</h1>
-      <p class="vibe">Five stops along the Chao Phraya, from late afternoon to after dark, picked from what people who live here told us.</p>
+      <p class="vibe">Temple, sunset, river and night market, in the order that actually works. Every price and time here was checked on 19 Dec 2026.</p>
       <p class="hint">Scroll to fly down the river.</p>
     </div>
   </section>
 
   <section class="step" data-i="1">
     <div class="say">
-      <p class="when">Late afternoon</p>
-      <h2>The Artist’s House, Khlong Bang Luang</h2>
-      <p class="vibe">A wooden house on a quiet canal, a long way from the tour buses.</p>
-      <blockquote>“Sit by the water, watch the long-tail boats, see the art.”
-        <footer>M., lives in Bangkok. Asked for a secret spot tourists don’t know yet.</footer></blockquote>
+      <p class="when">3:30 pm · start</p>
+      <h2>Sathorn Pier</h2>
+      <p class="vibe">BTS to Saphan Taksin, Exit 2, two minutes’ walk. Take the blue-flag tourist boat upriver to Wat Arun, about 20 minutes.</p>
+      <ul class="kit"><li>Tourist boat, one ride <b>฿40</b></li></ul>
+      <blockquote>“Take the orange-flag express boat.”
+        <footer>O., lives in Bangkok. Cheaper at ฿18, but it runs on weekdays at rush hour only.</footer></blockquote>
+      <a class="more" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=13.7186,100.5133">Look around in 360</a>
     </div>
   </section>
 
   <section class="step" data-i="2">
     <div class="say">
-      <p class="when">Golden hour</p>
+      <p class="when">4:00 pm</p>
       <h2>Wat Arun</h2>
-      <p class="vibe">The Temple of Dawn is at its best in the hour before sunset, when the spires catch the low light off the river.</p>
-      <a class="more" href="https://kringapp.com/ask/">Ask Bangkok locals about it</a>
+      <p class="vibe">Go now, not at sunset. The gate shuts at 6 pm and the last ticket is sold around 5:30.</p>
+      <ul class="kit"><li>Entry, foreign visitors <b>฿200, cash</b></li><li>Entry, Thai citizens <b>Free</b></li><li>Dress <b>Shoulders and knees covered</b></li></ul>
+      <a class="more" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=13.7437,100.4889">Look around in 360</a>
     </div>
   </section>
 
   <section class="step" data-i="3">
     <div class="say">
-      <p class="when">Just before sunset</p>
-      <h2>Orange-flag boat to Sathorn Pier</h2>
-      <p class="vibe">The cheapest river cruise in the city is the public boat.</p>
-      <blockquote>“Take the orange-flag express boat to Sathorn Pier.”
-        <footer>O., lives in Bangkok. Asked how to spend ฿500 on a whole day.</footer></blockquote>
-      <p class="cost">฿16 <span>the fare he quotes</span></p>
+      <p class="when">5:40 pm · sunset</p>
+      <h2>Cross to Tha Tien</h2>
+      <p class="vibe">The best view of Wat Arun is from the other bank. Take the small ferry across and face west. The spire is lit from 6 pm.</p>
+      <ul class="kit"><li>Cross-river ferry <b>฿5</b></li></ul>
+      <a class="more" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=13.7457,100.4906">Look around in 360</a>
     </div>
   </section>
 
   <section class="step" data-i="4">
     <div class="say">
-      <p class="when">Sunset</p>
-      <h2>Taksin Bridge</h2>
-      <p class="vibe">Walk up from the pier and face west.</p>
-      <blockquote>“Then watch the sunset from Taksin Bridge. Every stop is photo-ready.”
+      <p class="when">6:30 pm</p>
+      <h2>Boat back under Taksin Bridge</h2>
+      <p class="vibe">Ride the tourist boat back down to Sathorn. The last one leaves around 7:15 pm, so check the board at the pier.</p>
+      <ul class="kit"><li>Tourist boat, one ride <b>฿40</b></li></ul>
+      <blockquote>“Watch the sunset from Taksin Bridge. Every stop is photo-ready.”
         <footer>O., lives in Bangkok.</footer></blockquote>
     </div>
   </section>
 
   <section class="step" data-i="5">
     <div class="say">
-      <p class="when">After dark</p>
+      <p class="when">7:30 pm to late</p>
       <h2>Asiatique The Riverfront</h2>
-      <p class="vibe">An open-air night market on the water, with a big wheel and a breeze. People on Kring post from here most weeks.</p>
+      <p class="vibe">A night market in old riverside warehouses. The free boat leaves from Sathorn Pier every 25 to 30 minutes.</p>
+      <ul class="kit"><li>Shuttle boat, 4 pm to 11:30 pm <b>Free</b></li><li>Getting in, open to midnight <b>Free</b></li><li>The big wheel, if you want it <b>฿500 to ฿600</b></li></ul>
+      <a class="more" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=13.7046,100.5031">Look around in 360</a>
     </div>
   </section>
 
   <section class="step" data-i="6">
     <div class="say">
-      <h2>Plan the rest on Kring</h2>
+      <h2>The whole evening: ฿285</h2>
       <ul class="kit">
-        <li>First 24 hours in Bangkok <b>about ฿766</b></li>
-        <li>Airport to Sukhumvit <b>about ฿545</b></li>
-        <li>5 Bangkok sights, 1 pass <b>about ฿2,617</b></li>
-        <li>Thailand eSIM, 7 days <b>about ฿102</b></li>
+        <li>Two boat rides <b>฿80</b></li>
+        <li>Wat Arun <b>฿200</b></li>
+        <li>Ferry <b>฿5</b></li>
+        <li>Asiatique and its boat <b>Free</b></li>
       </ul>
-      <p class="note">Prices as shown in Kring Treasure on 19 Dec 2026.</p>
-      <a class="go" href="https://kringapp.com/app/">Open Kring</a>
+      <p class="note">For a foreign visitor, without the wheel. Boat fares move a baht or two with fuel prices.</p>
+      <a class="go" href="https://kringapp.com/app/">Plan the rest on Kring</a>
       <a class="more" href="https://kringapp.com/ask/">Ask Bangkok locals</a>
     </div>
   </section>
@@ -170,11 +176,11 @@ body.nomap #steps::before{content:"This phone can’t draw the 3D map. The stops
 <script>
 // Each stop: where the camera lands, and what hour it is there.
 const STOPS = [
-  {c:[100.4930,13.7250], z:12.7, p:48, b:-18, hour:'day',   t:0.02},
-  {c:[100.4640,13.7333], z:16.6, p:64, b:35,  hour:'day',   t:0.14},
-  {c:[100.4889,13.7437], z:16.4, p:66, b:-70, hour:'gold',  t:0.36},
-  {c:[100.5133,13.7186], z:16.5, p:62, b:120, hour:'dusk',  t:0.54},
-  {c:[100.5108,13.7197], z:16.2, p:68, b:-95, hour:'dusk',  t:0.66},
+  {c:[100.4980,13.7250], z:12.9, p:50, b:-18, hour:'day',   t:0.02},
+  {c:[100.5133,13.7186], z:16.4, p:62, b:120, hour:'day',   t:0.14},
+  {c:[100.4889,13.7437], z:16.5, p:66, b:-70, hour:'gold',  t:0.34},
+  {c:[100.4906,13.7457], z:16.3, p:68, b:-115, hour:'dusk', t:0.54},
+  {c:[100.5108,13.7197], z:16.0, p:68, b:-95, hour:'dusk',  t:0.68},
   {c:[100.5031,13.7046], z:16.4, p:64, b:150, hour:'night', t:0.90},
   {c:[100.4980,13.7240], z:13.2, p:55, b:20,  hour:'night', t:0.99}
 ];
