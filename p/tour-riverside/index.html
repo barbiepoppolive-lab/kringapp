@@ -256,7 +256,8 @@ function paintNight(on) {
         fill: ['fill-color', 'fill-opacity'],
         line: ['line-color'],
         symbol: ['text-color', 'text-halo-color'],
-        'fill-extrusion': ['fill-extrusion-color']
+        'fill-extrusion': ['fill-extrusion-color'],
+        raster: ['raster-opacity']
       }[l.type] || [];
       names.forEach(n => { try { keep.props[n] = map.getPaintProperty(l.id, n); } catch (e) {} });
       saved.push(keep);
@@ -270,6 +271,7 @@ function paintNight(on) {
     const id = l.id.toLowerCase();
     const set = (n, v) => { try { map.setPaintProperty(l.id, n, v); } catch (e) {} };
     if (l.type === 'background') set('background-color', '#0b0b26');
+    else if (l.type === 'raster') set('raster-opacity', 0.08);
     else if (l.type === 'fill') {
       if (/water|ocean|river/.test(id)) set('fill-color', '#16245c');
       else if (/park|wood|grass|green|landcover|forest/.test(id)) set('fill-color', '#0f1f2e');
