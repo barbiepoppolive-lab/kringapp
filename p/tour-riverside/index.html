@@ -313,6 +313,7 @@ function go(i, instant) {
   setHour(forced || s.hour);
   if (!ready) return;
   const cam = {center: s.c, zoom: s.z, pitch: s.p, bearing: s.b};
+  cam.padding = {top: 60, bottom: Math.round(innerHeight * (i === 0 || i === 6 ? 0.2 : 0.46)), left: 0, right: 0};
   if (instant || calm) map.jumpTo(cam);
   else map.flyTo(Object.assign(cam, {duration: 3200, curve: 1.3, essential: true}));
 }
