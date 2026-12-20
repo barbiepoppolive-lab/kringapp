@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+
+// Kring Android shell: a Trusted Web Activity that opens the LIVE web app.
+// Nothing from the web app is bundled, so the Play app can never fall behind the site.
+android {
+    namespace 'com.kringapp.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.kringapp.app'
+        minSdk 24
+        targetSdk 36
+        versionCode 12
+        versionName '1.3.0'
+    }
+    buildTypes {
+        release { minifyEnabled true; shrinkResources true
+                  proguardFiles getDefaultProguardFile('proguard-android-optimize.txt') }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}
