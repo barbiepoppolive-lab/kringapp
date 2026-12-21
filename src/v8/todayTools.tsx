@@ -159,7 +159,7 @@ const GROUPS: { id: string; en: string; th: string; list: Phrase[] }[] = [
   { id: 'shop', en: 'Shop', th: 'ช้อป', list: [
     { en: 'How much?', th: 'เท่าไหร่', rom: 'thao rai' },
     { en: 'Can you go lower?', th: 'ลดหน่อยได้ไหม', rom: 'lot noi dai mai' },
-    { en: 'No, thank you', th: 'ไม่เอา ขอบคุณ', rom: 'mai ao, khop khun' },
+    { en: 'No, thank you', th: 'ไม่เป็นไร ขอบคุณ', rom: 'mai pen rai, khop khun' },
   ] },
   { id: 'ride', en: 'Ride', th: 'เดินทาง', list: [
     { en: 'Meter, please', th: 'เปิดมิเตอร์ด้วย', rom: 'poet mi-toe duai' },
@@ -273,7 +273,7 @@ function SignTool({ th }: { th: boolean }) {
         <form className="tl-find sg-write" onSubmit={(e) => { e.preventDefault(); if (canTurn) void turn(); }}>
           <input className="sg-own" id="tlSignOwn" value={own} onChange={(e) => { setOwn(e.target.value.slice(0, 80)); setMiss(false); }} enterKeyHint="done"
             placeholder={th ? 'หรือพิมพ์เอง ภาษาไหนก็ได้' : 'Or type it in your language'} aria-label={th ? 'พิมพ์ข้อความเอง' : 'Write your own sign, in any language'} />
-          {canTurn ? <button type="submit" id="tlSignTurn" disabled={busy}>{busy ? '…' : th ? 'เป็นอังกฤษ' : 'In Thai'}</button> : null}
+          {canTurn ? <button type="submit" id="tlSignTurn" disabled={busy}>{busy ? '…' : th ? 'แปลเป็นอังกฤษ' : 'In Thai'}</button> : null}
         </form>
       </div>
       <div className="tl-foot">
@@ -426,11 +426,11 @@ function CallTool({ th }: { th: boolean }) {
         <div className="tl-chips" role="radiogroup">
           {DELAYS.map((d, n) => <button key={d[0]} type="button" role="radio" aria-checked={n === delayIx} onClick={() => setDelay(n)}>{th ? d[2] : d[1]}</button>)}
         </div>
-        <p className="pr-src">{th ? 'ใช้เสียงสื่อของเครื่อง เปิดเสียงไว้ด้วย' : 'It rings on your media volume, so turn that up.'}</p>
+        <p className="pr-src">{th ? 'ดังผ่านเสียงมีเดีย อย่าลืมเปิดเสียงไว้นะ' : 'It rings on your media volume, so turn that up.'}</p>
       </div>
       <div className="tl-foot">
         <PageSay by="mango" name={th ? 'มะม่วง' : 'Mango'} poses={['m_look', 'm_roll', 'm_shrug']} nudge={stage === 'done' ? 1 : 0}
-          line={stage === 'done' ? w.after[L] : th ? 'ล็อกจอแล้วเก็บใส่กระเป๋าได้เลย ถึงเวลาฉันจะดังเอง' : 'Lock it and pocket it. I ring out loud when it is time.'} />
+          line={stage === 'done' ? w.after[L] : th ? 'ล็อกจอแล้วเก็บใส่กระเป๋าได้เลย ถึงเวลาเดี๋ยวผมโทรเอง' : 'Lock it and pocket it. I ring out loud when it is time.'} />
         <div className="tl-btns one"><button type="button" className="td-plan" id="tlCallGo" onClick={arm}>{th ? 'ให้มะม่วงโทรมา' : stage === 'done' ? 'Ring me again' : 'Ring me'}</button></div>
       </div>
     </>
@@ -481,7 +481,7 @@ function Face({ t, th }: { t: ToolId; th: boolean }) {
   if (t === 'call') {
     return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
       <div className="cl-mini" aria-hidden="true"><i /><i /><span style={mangoFace()} /></div>
-      <div className="tl-txt"><h3>{th ? 'มะม่วงโทรมาช่วย' : 'Mango is calling'}</h3><p>{th ? 'ทางออกในแตะเดียว' : 'A way out in one tap.'}</p></div></>);
+      <div className="tl-txt"><h3>{th ? 'มะม่วงโทรมาช่วย' : 'Mango is calling'}</h3><p>{th ? 'แตะเดียว หนีได้เลย' : 'A way out in one tap.'}</p></div></>);
   }
   if (t === 'price') {
     const it = PRICE_DEMO[k];
