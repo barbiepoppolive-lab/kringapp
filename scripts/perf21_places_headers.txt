@@ -1,0 +1,93 @@
+# 21 Dec speed fix 4: these /app/media/places/*.jpg now hold WebP pictures (same names, ~25% smaller). Add to the site's root _headers on deploy:
+/app/media/places/asiatique-the-riverfront.jpg
+  Content-Type: image/webp
+/app/media/places/bacc.jpg
+  Content-Type: image/webp
+/app/media/places/benjakitti-forest-park.jpg
+  Content-Type: image/webp
+/app/media/places/centralworld.jpg
+  Content-Type: image/webp
+/app/media/places/charoen-krung.jpg
+  Content-Type: image/webp
+/app/media/places/chatuchak-park.jpg
+  Content-Type: image/webp
+/app/media/places/chatuchak-weekend-market.jpg
+  Content-Type: image/webp
+/app/media/places/democracy-monument.jpg
+  Content-Type: image/webp
+/app/media/places/ekkamai.jpg
+  Content-Type: image/webp
+/app/media/places/emquartier.jpg
+  Content-Type: image/webp
+/app/media/places/giant-swing.jpg
+  Content-Type: image/webp
+/app/media/places/hua-lamphong.jpg
+  Content-Type: image/webp
+/app/media/places/khao-san-road.jpg
+  Content-Type: image/webp
+/app/media/places/lhong-1919.jpg
+  Content-Type: image/webp
+/app/media/places/lumphini-park.jpg
+  Content-Type: image/webp
+/app/media/places/one-bangkok.jpg
+  Content-Type: image/webp
+/app/media/places/pak-khlong-talat.jpg
+  Content-Type: image/webp
+/app/media/places/phra-athit-road.jpg
+  Content-Type: image/webp
+/app/media/places/queen-sirikit-park.jpg
+  Content-Type: image/webp
+/app/media/places/rama-viii-bridge.jpg
+  Content-Type: image/webp
+/app/media/places/river-city-bangkok.jpg
+  Content-Type: image/webp
+/app/media/places/rv4-yaowarat.jpg
+  Content-Type: image/webp
+/app/media/places/sampeng-lane.jpg
+  Content-Type: image/webp
+/app/media/places/santichaiprakan-park.jpg
+  Content-Type: image/webp
+/app/media/places/siam-paragon.jpg
+  Content-Type: image/webp
+/app/media/places/siam-square.jpg
+  Content-Type: image/webp
+/app/media/places/silom-road.jpg
+  Content-Type: image/webp
+/app/media/places/suan-luang-rama-ix.jpg
+  Content-Type: image/webp
+/app/media/places/talat-phlu.jpg
+  Content-Type: image/webp
+/app/media/places/terminal-21-asok.jpg
+  Content-Type: image/webp
+/app/media/places/thonglor.jpg
+  Content-Type: image/webp
+/app/media/places/tot-ari.jpg
+  Content-Type: image/webp
+/app/media/places/tot-bts.jpg
+  Content-Type: image/webp
+/app/media/places/tot-bubble-tea-love.jpg
+  Content-Type: image/webp
+/app/media/places/tot-kring-forgive.jpg
+  Content-Type: image/webp
+/app/media/places/tot-kring-roast.jpg
+  Content-Type: image/webp
+/app/media/places/tot-lumpini-night.jpg
+  Content-Type: image/webp
+/app/media/places/tot-mall-night.jpg
+  Content-Type: image/webp
+/app/media/places/tot-memes-all-day.jpg
+  Content-Type: image/webp
+/app/media/places/tot-river-walk.jpg
+  Content-Type: image/webp
+/app/media/places/tot-rooftop-bar.jpg
+  Content-Type: image/webp
+/app/media/places/tot-soi-party.jpg
+  Content-Type: image/webp
+/app/media/places/tot-songkran.jpg
+  Content-Type: image/webp
+/app/media/places/tot-stay-home.jpg
+  Content-Type: image/webp
+/app/media/places/tot-sukhumvit-night.jpg
+  Content-Type: image/webp
+/app/media/places/tot-temple-dawn.jpg
+  Content-Type: image/webp
