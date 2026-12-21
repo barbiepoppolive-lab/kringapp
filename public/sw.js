@@ -8,12 +8,27 @@
 // - Reel posters (/media/kr8-reels/*.jpg|webp): kept by file path (a new upload always gets a new name). The signed-link
 //   token in the address changes every hour; the picture does not, so the kept copy is used whatever the token.
 // - Reel videos, the feed (/feed0) and every Supabase call: never touched here (always live).
+// - App pictures (/app/media/*, 21 Dec speed fix 6): the kept copy is shown at once and refreshed in the background (so a picture
+//   that changes under the same name still updates). When the app says 'kr8-warm' (idle, after the feed), the Today / Tools
+//   pictures and the Thai font are kept too, so Today and Tools open instantly and work offline.
 // - Dings (16 Nov push): 'push' shows the notification the server sent (title, body, in-app link); tapping it focuses an open
 //   Kring window and moves it to the link, or opens /app/ at the link. Links are only ever inside /app/.
-const SHELL = 'kring-shell-v13'   // round 21b: new shell name so old shells are dropped
+const SHELL = 'kring-shell-v14'   // 21 Dec speed fix 6: new shell name so old shells are dropped (v13: round 21b)
 const ASSETS = 'kring-assets-v1'
 const POSTERS = 'kring-posters-v1'
-const KEEP = [SHELL, ASSETS, POSTERS]
+const MEDIA = 'kring-media-v1'
+const KEEP = [SHELL, ASSETS, POSTERS, MEDIA]
+// Today (todayBoard.tsx) and Tools (todayTools.tsx) pictures, the parrots on those pages, and the Thai font (Anuphan, thai range).
+// Keep in step with those files; a missing name is simply skipped.
+const TD = ['art', 'cinema', 'dj', 'fair', 'gig', 'jazz', 'market', 'night', 'popup', 'river', 'troop', 'workshop', 'sky', 'wall', 'wish-love', 'wish-money', 'wish-work']
+const WARM = [
+  ...TD.map((n) => '/app/media/trip/td-' + n + '.webp'),
+  ...['driver', 'sign', 'call', 'price', 'wai'].map((n) => '/app/media/trip/tl-' + n + '.webp'),
+  '/app/media/trip/bkk-night.webp', '/app/media/trip/bkk-sukhumvit-night.webp',
+  '/app/media/parrots/twins/kaew.webp', '/app/media/parrots/twins/mango.webp',
+  ...['k_curious', 'k_gasp', 'k_hide', 'k_hope', 'k_joy', 'k_neutral', 'k_talk', 'm_cam', 'm_look', 'm_neutral', 'm_roll', 'm_sad', 'm_shrug', 'm_side', 'm_talk'].map((n) => '/app/media/parrots/big/' + n + '.webp'),
+  '/app/fonts/anuphan-1.woff2',
+]
 const CORE_SHELL = ['./', './manifest.json', './kring-icon.svg', './icon-192.png', './icon-512.png']
 const NAV_TIMEOUT_MS = 4000
 
@@ -44,7 +59,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((k) => !KEEP.includes(k)).map((k) => caches.delete(k))))
-      .then(() => Promise.all([trim(ASSETS, 160), trim(POSTERS, 80)]))
+      .then(() => Promise.all([trim(ASSETS, 160), trim(POSTERS, 80), trim(MEDIA, 150)]))
       .then(() => self.clients.claim())
       .catch(() => {})
   )
@@ -58,6 +73,34 @@ async function cacheFirst(request, name, key) {
   if (res && res.status === 200 && (res.type === 'basic' || res.type === 'default')) c.put(key || request, res.clone()).catch(() => {})
   return res
 }
+
+/** kept copy at once (refreshed quietly in the background); nothing kept yet: the network, then kept */
+async function keptThenRefresh(event, name) {
+  const c = await caches.open(name)
+  const hit = await c.match(event.request)
+  const net = fetch(event.request).then((res) => {
+    if (res && res.status === 200 && res.type === 'basic') c.put(event.request, res.clone()).catch(() => {})
+    return res
+  })
+  if (hit) { try { event.waitUntil(net.catch(() => {})) } catch { /* old browser */ } return hit }
+  return net
+}
+
+/** 'kr8-warm': keep the Today / Tools pictures and the Thai font, one at a time, only those not kept yet */
+let warming = null
+async function warm() {
+  const media = await caches.open(MEDIA)
+  const assets = await caches.open(ASSETS)
+  for (const u of WARM) {
+    const c = u.startsWith('/app/fonts/') ? assets : media
+    try { if (!(await c.match(u))) { const res = await fetch(u); if (res && res.status === 200) await c.put(u, res) } } catch { /* offline: next time */ }
+  }
+}
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'kr8-warm') return
+  if (!warming) warming = warm().finally(() => { warming = null })
+  event.waitUntil(warming)
+})
 
 /** 8 Dec waves: nothing kept yet and no network: a small page with Try again, never a blank screen */
 function offlinePage() {
@@ -101,7 +144,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(req, POSTERS, new Request(url.origin + p)).catch(() => fetch(req)))
     return
   }
-  // everything else (videos, /feed0, version.json, images): straight to the network, as if there were no worker
+  if (/^\/app\/media\//.test(p) && !req.headers.get('range') && !/\.(mp4|webm|mov|mp3|m4a|wav|task|wasm)$/i.test(p)) {
+    event.respondWith(keptThenRefresh(event, MEDIA).catch(() => fetch(req)))
+    return
+  }
+  // everything else (videos, /feed0, version.json, other images): straight to the network, as if there were no worker
 })
 
 // ───────── dings (Web Push, migration 0059 + /api/push) ─────────

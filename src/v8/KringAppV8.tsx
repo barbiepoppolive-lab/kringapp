@@ -258,6 +258,7 @@ import { Kr7Rings } from './Kr7Rings';
 import { recordProfileView, V7Visitors } from './V7Visitors';
 import { createAskApi, type AskPerson } from './askThai';
 import { lazyPart, prefetchParts } from './lazyPart';
+import { warmOffline } from './offlineWarm';
 import { PrizeBanner } from './V5PrizeBanner';
 import { E9Banner, E9Popups, RecapRow, useEngage9 } from './Engage9';   // 9 Dec engagement picks
 import { NextStepCard } from './V5NextStep';
@@ -1497,7 +1498,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => {   // once the feed is up, fetch the other screens quietly so opening them is instant
     if (!feedSettled) return;
     const id = window.setTimeout(prefetchParts, 2500);
-    return () => window.clearTimeout(id);
+    const id2 = window.setTimeout(warmOffline, 6000);   // 21 Dec speed fix 6: Today / Tools pictures + Thai font kept for offline
+    return () => { window.clearTimeout(id); window.clearTimeout(id2); };
   }, [feedSettled]);
   const boot0Poster = typeof window === 'undefined' ? '' : String((window as unknown as { __kr8Poster0?: string }).__kr8Poster0 || '');
   const [stories, setStories] = useState<Record<string, V8StorySlide[]>>({});
