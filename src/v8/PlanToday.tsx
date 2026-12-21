@@ -14,7 +14,7 @@ import {
   SPOTS_MAX, SPOTS_MIN, areaLabel, clampSpots, dayChipLabel, draftFromPick, fromLocalInput, mapsDir, photoSrc, pickPlanText, planErr, planJoin, planLineText,
   planWhenLabel, spotsLeft, toLocalInput, todaySub, whenAt, type PlanCard, type PlanDraft, type PlanWhen, type TodayList, type TodayPick,
 } from './planTodayLogic';
-import { SlangSection, TB_BG, TodayBoard, WishSection, useAir, type WishKind } from './todayBoard';
+import { SlangSection, TB_BG, TodayBoard, WishSection, pickPhoto, useAir, type WishKind } from './todayBoard';
 import './planToday.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
@@ -160,7 +160,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
   const plans = data.plans && data.plans.n > 0 ? data.plans : null;
   return (
     <div className="pst-v td-v" id="pplTodayCard" data-view={view} role="dialog" aria-modal="true" aria-label={th ? `วันนี้ใกล้${area}` : `Today near ${area}`}
-      style={{ ['--tb-bg' as string]: `url("${picks[0]?.photo_path ? photoSrc(picks[0].photo_path) : TB_BG()}")` }}>
+      style={{ ['--tb-bg' as string]: `url("${picks[0] ? pickPhoto(picks[0], data.day) : TB_BG()}")` }}>
       {view === 'board' ? <div className="tb-bg" aria-hidden="true" /> : <div className="pst-bars td-bars" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < act ? 'done' : i === act ? 'on' : ''} />)}</div>}
       <div className="td-top">
         {view === 'list' ? <button type="button" className="td-back" id="pplTodayBack" aria-label={th ? 'กลับ' : 'Back'} onClick={() => morph('board', null)}>‹</button> : null}
@@ -177,7 +177,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
           const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en, th ? k.price_th : k.price_en].filter(Boolean).join(' · ');
           return (
             <section className="td-pick" key={k.id} data-slide={i} data-pick={k.id}>
-              <div className="td-ph" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,0) 45%, rgba(8,7,14,.88) 100%), url("${photoSrc(k.photo_path)}")`, ...(i === 0 && vt === 'pick' ? { viewTransitionName: 'tb-morph' } : {}) }}>
+              <div className="td-ph" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,0) 45%, rgba(8,7,14,.88) 100%), url("${pickPhoto(k, data.day)}")`, ...(i === 0 && vt === 'pick' ? { viewTransitionName: 'tb-morph' } : {}) }}>
                 <h3>{th ? k.title_th : k.title_en}</h3>
                 <p>{meta}</p>
               </div>

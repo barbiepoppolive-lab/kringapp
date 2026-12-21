@@ -1,17 +1,15 @@
 /**
- * 21 Dec 2026 (founder lock, decisions #309 + "peak detailing" pass). "Today" opens on ONE screen that shows all four daily items at once:
- *   On today (real picks) · Mask today? (live PM2.5) · Slang of the day · Wish of the day (Love / Money / Work).
- * Design rules taken from the apps studied (Apple widgets + Weather, bento practice, Duolingo, Co-Star, DICE, Not Boring):
- *   one idea per tile · one visual language (ink tiles, same radius/padding/type scale) · only the hero carries a photo ·
- *   data is drawn as a graphic (ring), words are the art (slang) · the parrots stand on the tile floor and breathe ·
- *   motion, sound and haptics give back what a flat screen takes away. Dark black, blue and pink only; no borders.
- * Animation pass (same day, founder: "why are these static"): the parrots pop up, breathe and act (second pose + hop, and they react to taps);
- *   the slang word comes in letter by letter and ripples; the ring carries a moving light and the tile has drifting air; the wish counts its
- *   nine roses in light; the hero runs a story-style timer; tiles tilt under the finger and morph into their card (View Transitions).
- * Tapping On today / Slang / Wish opens the usual Today list at that card; the Mask tile is the answer itself.
+ * 21 Dec 2026 (founder lock #309: all four daily items on ONE screen; then "revamp the cards from scratch, they are dull, the motion is generic").
+ * Each card is a small living piece of Bangkok, built on a real photo, with motion that belongs to its subject:
+ *   On today  = a stack of event posters; the front one is thrown to the back every few seconds or with a flick.
+ *   Mask today? = the night skyline IS the answer: crisp and twinkling in clean air, swallowed by haze as PM2.5 rises (live reading).
+ *   Slang of the day = the word as a neon sign on a Yaowarat wall: it strikes on, one tube buzzes, Mango sits on its cable.
+ *   Wish of the day = the real place at night, incense burning, the offering counted out, a clock running to the right hour, Kaew with her gift.
+ * Dark black, blue and pink only; no borders; the neon sign is the one glowing thing on the screen.
+ * Tapping On today / Slang / Wish opens the usual Today list at that card; the Mask card is the answer itself.
  * One language at a time. Slang and wish content lives here (no database) until the wording is checked by a Thai speaker.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { airBand, fetchAir, type Air } from './dealsLocals';
 import { photoSrc, type TodayPick } from './planTodayLogic';
 import './todayBoard.css';
@@ -20,6 +18,17 @@ const base = () => (import.meta.env.BASE_URL || '/app/');
 const big = (f: string) => `${base()}media/parrots/big/${f}.webp`;
 const twin = (k: 'kaew' | 'mango') => `${base()}media/parrots/twins/${k}.webp`;
 export const TB_BG = () => `${base()}media/trip/bkk-night.webp`;
+const media = (f: string) => `${base()}media/${f}`;
+/** The real places behind the cards: the skyline, the plaza in front of centralwOrld (both shrines stand there), Gaysorn (the Lakshmi shrine), a Yaowarat wall. */
+const SCENE = { sky: () => media('trip/bkk-night.webp'), plaza: () => media('places/tot-mall-night.jpg'), gaysorn: () => media('trip/ev-gaysorn.webp'), wall: () => '/assets/hoods/yaowarat.webp' };
+/** A photo of the actual venue where the app already has one (the December tree only in December); otherwise the pick's own photo. */
+export function pickPhoto(k: Pick<TodayPick, 'photo_path' | 'venue_en' | 'title_en'> | undefined, day: string): string {
+  const s = `${k?.venue_en ?? ''} ${k?.title_en ?? ''}`.toLowerCase();
+  if (s.includes('centralworld')) return media(day.slice(5, 7) === '12' ? 'trip/ev-tree.webp' : 'places/centralworld.jpg');
+  if (s.includes('paragon')) return media('places/siam-paragon.jpg');
+  if (s.includes('one bangkok')) return media('trip/ev-onebkk.webp');
+  return photoSrc(k?.photo_path);
+}
 const PM_LIMIT = 37.5;   // Thailand's 24-hour PM2.5 standard, the same figure the Treasure tab's air sheet quotes
 
 // ───────────── content ─────────────
@@ -54,12 +63,12 @@ export function slangIndex(day: string, n: number): number {
 export type WishKind = 'love' | 'money' | 'work';
 export const WISH_KINDS: WishKind[] = ['love', 'money', 'work'];
 type Lt = { en: string; th: string };
-/** dow: the one weekday the custom is tied to (0 = Sunday), if any. count: how many of the offering, if the custom fixes a number. */
-export interface Wish { name: Lt; where: Lt; when: Lt; bring: Lt; tip: Lt; by: 'kaew' | 'mango'; dest: string; dow?: number; count?: number }
+/** dow: the one weekday the custom is tied to (0 = Sunday), if any. hm: its hour and minute in Bangkok. count: how many of the offering, if the custom fixes a number. */
+export interface Wish { name: Lt; where: Lt; when: Lt; bring: Lt; tip: Lt; by: 'kaew' | 'mango'; dest: string; dow?: number; hm?: [number, number]; count?: number }
 /** Sources (checked 21 Dec 2026): Time Out Bangkok shrine pages, Khaosod English, TAGTHAi Ratchaprasong guide. */
 export const WISH: Record<WishKind, Wish> = {
   love: { name: { en: 'Trimurti shrine', th: 'ศาลพระตรีมูรติ' }, where: { en: 'in front of centralwOrld', th: 'หน้าเซ็นทรัลเวิลด์' },
-    when: { en: 'Thu 9:30 pm', th: 'พฤหัสฯ 3 ทุ่มครึ่ง' }, bring: { en: 'Nine red roses', th: 'กุหลาบแดง 9 ดอก' }, dow: 4, count: 9,
+    when: { en: 'Thu 9:30 pm', th: 'พฤหัสฯ 3 ทุ่มครึ่ง' }, bring: { en: 'Nine red roses', th: 'กุหลาบแดง 9 ดอก' }, dow: 4, hm: [21, 30], count: 9,
     tip: { en: 'Wear red. Have one person in mind, not a shortlist.', th: 'ใส่สีแดงไป แล้วนึกถึงคนเดียวพอนะคะ ไม่ใช่ทั้งลิสต์' }, by: 'kaew', dest: 'Trimurti Shrine, CentralWorld, Bangkok' },
   money: { name: { en: 'Lakshmi shrine', th: 'ศาลพระแม่ลักษมี' }, where: { en: 'Gaysorn, 4th floor', th: 'เกษร ชั้น 4' },
     when: { en: 'Daytime', th: 'ช่วงกลางวัน' }, bring: { en: 'Pink lotus flowers', th: 'ดอกบัวสีชมพู' },
@@ -102,69 +111,43 @@ const calm = () => typeof window !== 'undefined' && !!window.matchMedia && windo
 const buzz = () => { try { if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8); } catch { /* no haptics on this phone */ } };
 const tap = (fn: () => void) => ({ role: 'button' as const, tabIndex: 0, onClick: () => { buzz(); fn(); },
   onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } } });
-
-/** The tile leans toward the finger while it is held, like a physical card. */
+/** The card leans toward the finger while it is held, like a physical card. */
 const lean = {
   onPointerDown: (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget, r = el.getBoundingClientRect();
-    el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) - 0.5) * 9}deg`); el.style.setProperty('--rx', `${(0.5 - ((e.clientY - r.top) / r.height)) * 9}deg`); el.style.setProperty('--ps', '.972'); },
+    el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) - 0.5) * 8}deg`); el.style.setProperty('--rx', `${(0.5 - ((e.clientY - r.top) / r.height)) * 8}deg`); el.style.setProperty('--ps', '.975'); },
   onPointerUp: (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ps', '1'); },
   onPointerLeave: (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ps', '1'); },
 };
 const named = (on: boolean): CSSProperties => (on ? ({ viewTransitionName: 'tb-morph' } as CSSProperties) : {});
+const bgUrl = (u: string): CSSProperties => ({ backgroundImage: `url("${u}")` });
+const two = (n: number) => String(n).padStart(2, '0');
 
 /**
- * A parrot that lives on the tile: it pops up onto the floor, breathes, and every few seconds does its bit (its second pose, with a hop).
- * `nudge` changing makes it react at once (a tap on listen, a new wish).
+ * A parrot in the scene. It lands on its perch, breathes, and every few seconds does its bit (pose b, with a hop).
+ * `nudge` changing makes it react at once with pose n (a tap on the sign, a new wish).
  */
-function Bird(p: { a: string; b: string; every: number; nudge?: number }) {
+function Bird(p: { a: string; b: string; n?: string; every: number; nudge?: number; cls?: string }) {
+  const [pose, setPose] = useState(0);
   const [act, setAct] = useState(0);
-  const [showB, setShowB] = useState(false);
-  const run = useRef<() => void>(() => undefined);
+  const run = useRef<(i: number) => void>(() => undefined);
   useEffect(() => {
     let back = 0;
-    run.current = () => { setShowB(true); setAct((x) => x + 1); window.clearTimeout(back); back = window.setTimeout(() => { setShowB(false); setAct((x) => x + 1); }, 1500); };
-    const first = window.setTimeout(() => run.current(), 2400);
-    const loop = window.setInterval(() => { if (!document.hidden) run.current(); }, p.every);
+    run.current = (i) => { setPose(i); setAct((x) => x + 1); window.clearTimeout(back); back = window.setTimeout(() => setPose(0), 1700); };
+    if (calm()) return () => window.clearTimeout(back);
+    const first = window.setTimeout(() => run.current(1), 3600);
+    const loop = window.setInterval(() => { if (!document.hidden) run.current(1); }, p.every);
     return () => { window.clearTimeout(first); window.clearInterval(loop); window.clearTimeout(back); };
   }, [p.every]);
   const seen = useRef(p.nudge);
-  useEffect(() => { if (p.nudge !== seen.current) { seen.current = p.nudge; run.current(); } }, [p.nudge]);
+  useEffect(() => { if (p.nudge !== seen.current) { seen.current = p.nudge; run.current(p.n ? 2 : 1); } }, [p.nudge, p.n]);
+  const srcs = p.n ? [p.a, p.b, p.n] : [p.a, p.b];
   return (
-    <span className="tb-bird" aria-hidden="true">
+    <span className={`tb-bird${p.cls ? ` ${p.cls}` : ''}`} aria-hidden="true">
       <span className={`tb-hop${act ? ' go' : ''}`} key={act}>
-        <img src={big(p.a)} alt="" className={showB ? '' : 'on'} />
-        <img src={big(p.b)} alt="" className={showB ? 'on' : ''} />
+        {srcs.map((s, i) => <img key={s} src={big(s)} alt="" className={i === pose ? 'on' : ''} />)}
       </span>
     </span>
   );
-}
-
-/** The slang word, one written unit at a time (Thai vowels and tone marks stay attached to their consonant), so each can rise in and ripple. */
-function Word(p: { word: string; lang: string; size: string }) {
-  const parts = useMemo(() => {
-    try {
-      const S = (Intl as unknown as { Segmenter?: new (l: string, o: { granularity: string }) => { segment: (t: string) => Iterable<{ segment: string }> } }).Segmenter;
-      if (S) return Array.from(new S(p.lang, { granularity: 'grapheme' }).segment(p.word), (x) => x.segment);
-    } catch { /* older phone: the word animates as one piece */ }
-    return [p.word];
-  }, [p.word, p.lang]);
-  return (
-    <div className="tb-word" lang={p.lang} style={{ fontSize: p.size }} aria-label={p.word}>
-      {parts.map((c, i) => (c.trim() === '' ? <span key={i} className="sp"> </span> : <span key={i} aria-hidden="true" style={{ ['--n' as string]: i }}><b>{c}</b></span>))}
-    </div>
-  );
-}
-
-/** The number rolls up to its value once, so the reading feels live. Reduced motion: it is simply there. */
-function useCountUp(to: number, ms = 700): number {
-  const [v, setV] = useState(calm() ? to : 0);
-  useEffect(() => {
-    if (calm()) { setV(to); return; }
-    let raf = 0; const t0 = performance.now();
-    const step = (t: number) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
-  }, [to, ms]);
-  return v;
 }
 
 /** True only when this phone really has a voice for the language, so the listen button never shows up dead. */
@@ -182,29 +165,177 @@ function say(text: string, lang: string) {
   try { const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.85; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { /* silent */ }
 }
 
-/** The air reading as a ring: how full it is = how close to Thailand's limit. Blue when clear, pink as it fills. */
-const RING: Record<string, [string, string]> = { good: ['#9DB0FF', '#6F7CFF'], moderate: ['#8FA2FF', '#FF7DB6'], high: ['#FF8FC0', '#FF4F9A'], veryhigh: ['#FF8FC0', '#FF4F9A'] };
-function AirRing(p: { pm: number }) {
-  const [c0, c1] = RING[airBand(p.pm)];
-  const R = 44, C = 2 * Math.PI * R;
-  const frac = Math.max(0.03, Math.min(1, p.pm / PM_LIMIT));
-  const n = useCountUp(Math.round(p.pm));
-  const [on, setOn] = useState(calm());
-  useEffect(() => { const t = window.setTimeout(() => setOn(true), 120); return () => window.clearTimeout(t); }, []);
+// ───────────── 1. On today: a stack of posters. The front one is thrown to the back every few seconds, or with a flick ─────────────
+function Deck(p: { th: boolean; day: string; picks: TodayPick[]; onOpen: () => void; vt: boolean }) {
+  const { th, picks } = p; const n = picks.length;
+  const [at, setAt] = useState(0);
+  const [fly, setFly] = useState(false);
+  const hold = useRef(false);
+  const drag = useRef<{ x: number; dx: number } | null>(null);
+  const moved = useRef(false);
+  const front = useRef<HTMLDivElement | null>(null);
+  const next = useRef<() => void>(() => undefined);
+  next.current = () => { if (n < 2 || fly) return; setFly(true); window.setTimeout(() => { setAt((x) => (x + 1) % n); setFly(false); }, 430); };
+  useEffect(() => {
+    if (n < 2 || calm()) return;
+    const t = window.setInterval(() => { if (!hold.current && !document.hidden) next.current(); }, 5200);
+    return () => window.clearInterval(t);
+  }, [n]);
+  const setDrag = (dx: number, on: boolean) => { const el = front.current; if (!el) return; el.classList.toggle('drag', on); el.style.setProperty('--dx', `${dx}px`); el.style.setProperty('--dr', `${dx / 22}deg`); };
+  const end = () => { const d = drag.current; drag.current = null; hold.current = false; if (!d) return; setDrag(0, false); if (d.dx < -46) { buzz(); next.current(); } };
   return (
-    <div className="tb-ring">
-      <svg viewBox="0 0 104 104" aria-hidden="true">
-        <defs><linearGradient id="tbRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={c0} /><stop offset="1" stopColor={c1} /></linearGradient></defs>
-        <circle cx="52" cy="52" r={R} fill="none" stroke="rgba(255,255,255,.13)" strokeWidth="9" />
-        <circle cx="52" cy="52" r={R} fill="none" stroke="url(#tbRingG)" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 52 52)"
-          strokeDasharray={C} strokeDashoffset={on ? C * (1 - frac) : C} className="tb-arc" />
-        <circle cx="52" cy="52" r={R} fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${C * 0.05} ${C}`} className="tb-comet" />
-      </svg>
-      <b key={n === Math.round(p.pm) ? 'done' : 'roll'} className={n === Math.round(p.pm) ? 'pop' : ''}>{n}</b>
+    <div className="tb-deck" id="tbPick" style={named(p.vt)} role="button" tabIndex={0}
+      onClick={() => { if (moved.current) { moved.current = false; return; } buzz(); p.onOpen(); }}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.onOpen(); } }}
+      onPointerDown={(e) => { hold.current = true; moved.current = false; drag.current = { x: e.clientX, dx: 0 }; }}
+      onPointerMove={(e) => { const d = drag.current; if (!d) return; d.dx = e.clientX - d.x; if (Math.abs(d.dx) > 8) { moved.current = true; setDrag(Math.min(24, d.dx), true); } }}
+      onPointerUp={end} onPointerCancel={end} onPointerLeave={end}>
+      {picks.map((k, i) => {
+        const pos = (i - at + n) % n;
+        const price = th ? k.price_th : k.price_en;
+        const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en].filter(Boolean).join(' · ');
+        return (
+          <div key={k.id} ref={pos === 0 ? front : undefined} className={`dk-c ${fly && pos === 0 ? 'fly' : `p${Math.min(pos, 3)}`}`} aria-hidden={pos !== 0}>
+            <span className="dk-ph" aria-hidden="true" style={bgUrl(pickPhoto(k, p.day))} />
+            <span className="dk-scrim" aria-hidden="true" />
+            <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
+            {n > 1 ? <span className="tb-cap dk-n">{i + 1}/{n}</span> : null}
+            <div className="dk-txt">
+              <h3>{th ? k.title_th : k.title_en}</h3>
+              <p>{meta}{price ? <em>{price}</em> : null}</p>
+              {n > 1 && pos === 0 && !fly ? <span className="dk-bar" aria-hidden="true" key={`bar-${at}`}><i /></span> : null}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
+// ───────────── 2. Mask today? The skyline is the answer: crisp and twinkling in clean air, swallowed by haze in bad air ─────────────
+const TWINKLE: [number, number, number, number][] = [[8, 64, 0, 2.6], [19, 71, 1.1, 3.4], [27, 58, .4, 2.2], [36, 77, 2.0, 3.0], [44, 66, .8, 2.8], [52, 60, 1.6, 3.6], [61, 73, .2, 2.4], [69, 63, 2.4, 3.2],
+  [77, 79, 1.3, 2.7], [85, 68, .6, 3.8], [92, 61, 1.9, 2.5], [14, 84, 2.7, 3.1], [57, 88, 1.0, 2.9], [81, 90, .3, 3.5],
+  [72, 9, .5, 3.3], [88, 21, 1.8, 4.1], [58, 30, 2.6, 3.7], [94, 36, .9, 4.4], [80, 39, 2.2, 3.9]];
+/** 0 = the reading of a clear night, 1 = the city can't be seen. 13 gives ~0, Thailand's limit (37.5) ~0.33, 75 ~0.8. */
+const hazeOf = (pm: number) => Math.max(0, Math.min(1, (pm - 12) / 78));
+function MaskFace(p: { th: boolean; air: Air | null }) {
+  const { th, air } = p;
+  const clear = !!air && hazeOf(air.pm) < 0.2;
+  return (
+    <>
+      <span className="mk-sky" aria-hidden="true" style={bgUrl(SCENE.sky())} />
+      <span className="mk-tw" aria-hidden="true">{TWINKLE.map(([x, y, t, d], i) => <i key={i} className={y < 40 ? 'st' : ''} style={{ left: `${x}%`, top: `${y}%`, ['--t' as string]: `${t}s`, ['--d' as string]: `${d}s` }} />)}</span>
+      <span className="mk-plane" aria-hidden="true" />
+      <span className="mk-haze" aria-hidden="true" /><span className="mk-fog" aria-hidden="true" />
+      <span className="mk-scrim" aria-hidden="true" />
+      <span className="tb-cap">{th ? 'ต้องใส่แมสก์ไหม' : 'Mask today?'}</span>
+      {air ? (
+        <div className="mk-txt" key={clear ? 'c' : 'h'}>
+          <h3>{maskLine(th, air.pm)}</h3>
+          <p><i className={`tb-live${clear ? '' : ' pink'}`} aria-hidden="true" />PM2.5 <b>{Math.round(air.pm)}</b><span>{th ? `เกณฑ์ ${PM_LIMIT}` : `limit ${PM_LIMIT}`}</span></p>
+        </div>
+      ) : <div className="mk-txt"><h3>{th ? 'เช็กค่าฝุ่นก่อนออกไป' : 'Check the air before you go'}</h3></div>}
+    </>
+  );
+}
+
+// ───────────── 3. Slang of the day: the word is a neon sign on a Yaowarat wall. It strikes on, one tube buzzes, Mango sits on its cable ─────────────
+function Neon(p: { word: string; lang: string; size: string; k: number }) {
+  const parts = useMemo(() => {
+    try {
+      const S = (Intl as unknown as { Segmenter?: new (l: string, o: { granularity: string }) => { segment: (t: string) => Iterable<{ segment: string }> } }).Segmenter;
+      if (S) return Array.from(new S(p.lang, { granularity: 'grapheme' }).segment(p.word), (x) => x.segment);
+    } catch { /* older phone: the sign lights as one piece */ }
+    return [p.word];
+  }, [p.word, p.lang]);
+  const buzzAt = Math.max(0, parts.length - 2);
+  return (
+    <div className={`ne-word l-${p.lang}`} lang={p.lang} style={{ fontSize: p.size }} aria-label={p.word}>
+      <span className="ne-off" aria-hidden="true">{p.word}</span>
+      <span className="ne-on" aria-hidden="true" key={p.k}>{parts.map((c, i) => <b key={i} className={i === buzzAt ? 'bz' : ''}>{c}</b>)}</span>
+    </div>
+  );
+}
+const wordSize = (w: string, tall: boolean) => (w.length <= 5 ? (tall ? 'min(92px, 23vw)' : 'min(58px, 14.6vw, 8.4vh)') : w.length <= 8 ? (tall ? 'min(60px, 15vw)' : 'min(36px, 9.4vw, 5.6vh)') : (tall ? 'min(46px, 11.5vw)' : 'min(28px, 7.4vw, 4.4vh)'));
+function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
+  const [said, setSaid] = useState(0);
+  const { th } = p;
+  const sEn = SLANG_EN[slangIndex(p.day, SLANG_EN.length)], sTh = SLANG_TH[slangIndex(p.day, SLANG_TH.length)];
+  const word = th ? sTh.w : sEn.w, lang = th ? 'en' : 'th';
+  const voice = useVoice(lang);
+  const again = (e: { stopPropagation: () => void }) => { e.stopPropagation(); buzz(); setSaid((x) => x + 1); if (voice) say(word, lang === 'th' ? 'th-TH' : 'en-US'); };
+  return (
+    <>
+      <span className="ne-wall" aria-hidden="true" style={bgUrl(SCENE.wall())} />
+      <span className="ne-halo" aria-hidden="true" key={`h${said}`} />
+      <span className="tb-cap">{th ? 'ศัพท์วันนี้' : 'Slang of the day'}</span>
+      <div className="ne-sign" {...(p.tall ? { onClick: again, role: 'button', 'aria-label': th ? 'ฟังเสียง' : 'Hear it' } : {})}>
+        <Neon word={word} lang={lang} size={wordSize(word, !!p.tall)} k={said} />
+        {th ? null : <p className="ne-say" key={`s${said}`}>{sEn.say}</p>}
+      </div>
+      <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>
+      {p.tall && voice ? (
+        <button type="button" className="tb-hear" aria-label={th ? 'ฟังเสียง' : 'Hear it'} onClick={again}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" /><path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        </button>
+      ) : null}
+      <svg className="ne-wire" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 5 Q 52 21 102 9" fill="none" stroke="#05040A" strokeWidth="1.7" vectorEffect="non-scaling-stroke" /></svg>
+      <Bird a="m_look" b="m_roll" n="m_side" every={7400} nudge={said} cls="lit" />
+    </>
+  );
+}
+
+// ───────────── 4. Wish of the day: the real place at night, incense burning, the offering counted out, a clock running to the right hour ─────────────
+/** Incense smoke: soft puffs rise from the stick tips, widen and drift. One small canvas; it stops while the tab is hidden. */
+function useSmoke(ref: RefObject<HTMLCanvasElement | null>, ex: number, ey: number) {
+  useEffect(() => {
+    const cv = ref.current; if (!cv || calm()) return;
+    const ctx = cv.getContext('2d'); if (!ctx) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let w = 0, h = 0;
+    const fit = () => { const r = cv.getBoundingClientRect(); w = r.width; h = r.height; cv.width = Math.max(1, Math.round(w * dpr)); cv.height = Math.max(1, Math.round(h * dpr)); };
+    fit();
+    const puff = document.createElement('canvas'); puff.width = puff.height = 64;
+    const pc = puff.getContext('2d'); if (!pc) return;
+    const g = pc.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,236,245,.5)'); g.addColorStop(.45, 'rgba(255,220,236,.17)'); g.addColorStop(1, 'rgba(255,220,236,0)');
+    pc.fillStyle = g; pc.fillRect(0, 0, 64, 64);
+    const ps: { x: number; y: number; age: number; life: number; ph: number; r: number }[] = [];
+    let raf = 0, last = performance.now(), acc = 0;
+    const step = (t: number) => {
+      raf = requestAnimationFrame(step);
+      if (document.hidden) { last = t; return; }
+      const dt = Math.min(50, t - last) / 16.7; last = t; acc += dt;
+      while (acc > 6) { acc -= 6; for (const off of [-6, 0, 6]) ps.push({ x: w * ex + off, y: h * ey, age: 0, life: 170 + Math.random() * 110, ph: Math.random() * 6.28, r: 2.5 + Math.random() * 2 }); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = 'lighter';
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const q = ps[i]; q.age += dt; if (q.age > q.life) { ps.splice(i, 1); continue; }
+        const k = q.age / q.life;
+        q.y -= (0.5 + k * 0.4) * dt; q.x += (Math.sin(q.age * 0.034 + q.ph) * (0.12 + k * 0.95) - 0.22 * k) * dt;
+        const r = q.r + k * 24;
+        ctx.globalAlpha = Math.sin(Math.PI * Math.min(1, k * 1.04)) * 0.46 * (1 - k * 0.35);
+        ctx.drawImage(puff, q.x - r, q.y - r, r * 2, r * 2);
+      }
+    };
+    raf = requestAnimationFrame(step);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null; ro?.observe(cv);
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); };
+  }, [ref, ex, ey]);
+}
+/** A running clock to the next time the custom falls due (Bangkok time). '' when the custom has no fixed hour. */
+function useCountdown(th: boolean, dow?: number, hm?: [number, number]): string {
+  const calc = () => {
+    if (dow == null || !hm) return '';
+    const now = Date.now(), bk = new Date(now + 7 * 3_600_000);
+    let target = Date.UTC(bk.getUTCFullYear(), bk.getUTCMonth(), bk.getUTCDate() + ((dow - bk.getUTCDay() + 7) % 7), hm[0], hm[1]) - 7 * 3_600_000;
+    if (target <= now) target += 7 * 86_400_000;
+    const s = Math.floor((target - now) / 1000), d = Math.floor(s / 86_400);
+    const clock = `${two(Math.floor((s % 86_400) / 3600))}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`;
+    return d === 0 ? clock : th ? `${d} วัน ${clock}` : `${d} ${d === 1 ? 'day' : 'days'} ${clock}`;
+  };
+  const [v, setV] = useState(calc);
+  useEffect(() => { setV(calc()); const t = window.setInterval(() => setV(calc()), 1000); return () => window.clearInterval(t); }, [th, dow, hm?.[0], hm?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  return v;
+}
 function Kinds(p: { th: boolean; kind: WishKind; onKind: (k: WishKind) => void }) {
   const i = WISH_KINDS.indexOf(p.kind);
   return (
@@ -217,101 +348,64 @@ function Kinds(p: { th: boolean; kind: WishKind; onKind: (k: WishKind) => void }
     </span>
   );
 }
-
-const wordSize = (w: string, tall: boolean) => (w.length <= 5 ? (tall ? 'min(84px, 21vw)' : 'min(60px, 15vw, 8.6vh)') : w.length <= 8 ? (tall ? 'min(56px, 14vw)' : 'min(38px, 9.8vw, 5.8vh)') : (tall ? 'min(44px, 11vw)' : 'min(30px, 7.8vw, 4.6vh)'));
-
-/** Slang: the word is the picture. Mango stands on the tile floor, breathing; the listen button appears only if the phone can say it. */
-function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
-  const [said, setSaid] = useState(0);
-  const { th } = p;
-  const sEn = SLANG_EN[slangIndex(p.day, SLANG_EN.length)], sTh = SLANG_TH[slangIndex(p.day, SLANG_TH.length)];
-  const word = th ? sTh.w : sEn.w, lang = th ? 'en' : 'th';
-  const voice = useVoice(lang);
-  return (
-    <>
-      <span className="tb-cap">{th ? 'ศัพท์วันนี้' : 'Slang of the day'}</span>
-      <Word word={word} lang={lang} size={wordSize(word, !!p.tall)} />
-      {th ? <p className="tb-mean">{sTh.mean}</p> : <><p className="tb-say">{sEn.say}</p><p className="tb-mean">{sEn.mean}</p></>}
-      {voice ? (
-        <button type="button" className="tb-hear" aria-label={th ? 'ฟังเสียง' : 'Hear it'} onClick={(e) => { e.stopPropagation(); buzz(); setSaid((x) => x + 1); say(word, lang === 'th' ? 'th-TH' : 'en-US'); }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" /><path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-          {said ? <i className="tb-wave" key={said} aria-hidden="true" /> : null}
-        </button>
-      ) : null}
-      <span className="tb-floor" aria-hidden="true" /><Bird a="m_look" b={said ? 'm_talk' : 'm_roll'} every={6800} nudge={said} />
-    </>
-  );
-}
-
-/** Wish: which shrine, when, what to bring. The roses are counted out as dots when the custom fixes a number. */
-function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: WishKind) => void }) {
+/** One rose, seen from the side: the bloom, its stem and a leaf. Nine of them are laid down in a row. */
+const Rose = (p: { n: number }) => (
+  <svg viewBox="0 0 12 24" style={{ ['--n' as string]: p.n }} aria-hidden="true">
+    <path d="M6 11.5V23" stroke="#2F7A4B" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+    <path d="M6 17.5c2.6-.2 3.8-1.7 3.9-3.4-2 .1-3.5 1.2-3.9 3.4z" fill="#2F7A4B" />
+    <path d="M6 12.2c-3 0-4.9-2.2-4.9-5 0-1.6.6-3 1.6-4 .5 1 1.3 1.6 2.2 1.8C5.1 3.6 5.5 2 6.6.8c1.3 1.3 2 2.7 2.1 4 .7-.3 1.3-.9 1.7-1.6.6.9.9 2 .9 3.2 0 3.2-2.200 5.800-5.300 5.800z" fill="#E11D4E" />
+    <path d="M6 12.2c-1.900-1.300-2.600-3.100-2.100-5.400M6 12.200c1.700-1.200 2.500-3 2.300-5.300M6 12.200V6.400" stroke="#8A0B2C" strokeWidth=".9" strokeLinecap="round" fill="none" />
+    <path d="M3.200 4.600c.4 1.200 1.500 2 2.800 2 1.200 0 2.200-.6 2.700-1.700" stroke="#FF7C9E" strokeWidth=".8" strokeLinecap="round" fill="none" />
+  </svg>
+);
+function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: WishKind) => void; tall?: boolean }) {
   const { th } = p; const w = WISH[p.kind];
-  const cd = wishCountdown(th, p.day, w.dow);
+  const cv = useRef<HTMLCanvasElement | null>(null);
+  useSmoke(cv, 0.925, p.tall ? 0.7 : 0.66);
+  const clock = useCountdown(th, w.dow, w.hm);
+  const soon = wishCountdown(th, p.day, w.dow);
   return (
     <>
+      <span className="wi-ph plaza" aria-hidden="true" style={bgUrl(SCENE.plaza())} />
+      <span className="wi-ph mall" aria-hidden="true" style={bgUrl(SCENE.gaysorn())} />
+      <span className="wi-scrim" aria-hidden="true" />
+      <span className="wi-sticks" aria-hidden="true"><i /><i /><i /></span>
+      <canvas className="wi-smoke" ref={cv} aria-hidden="true" />
       <span className="tb-cap">{th ? 'ขอพรวันนี้' : 'Wish of the day'}</span>
       <Kinds th={th} kind={p.kind} onKind={p.onKind} />
-      <div className="tb-wtxt" key={p.kind}>
+      <div className="wi-txt" key={p.kind}>
         <h3>{th ? w.name.th : w.name.en}</h3>
-        <p className="tb-where">{th ? w.where.th : w.where.en}</p>
-        <p className="tb-when"><b>{th ? w.when.th : w.when.en}</b>{cd ? <em>{cd}</em> : null}</p>
-        <p className="tb-bring">{w.count ? <span className="tb-dots9" aria-hidden="true">{Array.from({ length: w.count }, (_, i) => <i key={i} style={{ ['--n' as string]: i }} />)}</span> : null}{th ? w.bring.th : w.bring.en}</p>
+        <p className="wi-where">{th ? w.where.th : w.where.en}</p>
+        <p className="wi-when"><b>{th ? w.when.th : w.when.en}</b>{clock ? <em className="wi-clock" aria-label={soon}>{clock}</em> : null}</p>
+        <p className="wi-bring">{w.count ? <span className="wi-roses" aria-hidden="true">{Array.from({ length: w.count }, (_, i) => <Rose key={i} n={i} />)}</span> : null}<span>{th ? w.bring.th : w.bring.en}</span></p>
       </div>
-      <span className="tb-glow" aria-hidden="true" />
-      <span className={`tb-rise k-${p.kind}`} aria-hidden="true" key={`r-${p.kind}`}>{[0, 1, 2].map((i) => <i key={i} style={{ ['--n' as string]: i }}>{p.kind === 'love' ? '♥' : '✦'}</i>)}</span>
-      <span className="tb-floor" aria-hidden="true" /><Bird a="k_hope" b="k_joy" every={8200} nudge={WISH_KINDS.indexOf(p.kind)} />
+      <Bird a="k_hope" b="k_joy" every={8600} nudge={WISH_KINDS.indexOf(p.kind)} />
     </>
   );
 }
 
 // ───────────── the one screen ─────────────
 export function TodayBoard(p: { th: boolean; day: string; picks: TodayPick[]; air: Air | null; kind: WishKind; onKind: (k: WishKind) => void; onOpen: (sec: 'pick' | 'slang' | 'wish') => void; vt?: 'pick' | 'slang' | 'wish' | null }) {
-  const { th, picks } = p;
-  // the hero turns through today's picks by itself, so one tile still shows that there is more than one thing on
-  const [at, setAt] = useState(0);
-  const hold = useRef(false);
-  useEffect(() => {
-    if (picks.length < 2 || calm()) return;
-    const t = window.setInterval(() => { if (!hold.current && !document.hidden) setAt((x) => (x + 1) % picks.length); }, 5200);
-    return () => window.clearInterval(t);
-  }, [picks.length]);
-  const k0 = picks[Math.min(at, picks.length - 1)];
-  const price = k0 ? (th ? k0.price_th : k0.price_en) : null;
-  const meta0 = k0 ? [th ? k0.time_th : k0.time_en, th ? k0.venue_th : k0.venue_en].filter(Boolean).join(' · ') : '';
-  const band = p.air ? airBand(p.air.pm) : 'good';
+  const { th } = p;
+  // until the reading arrives the city sits behind a light veil; then the picture settles to the truth (it clears, or the haze thickens)
+  const hz = p.air ? hazeOf(p.air.pm) : 0.45;
   return (
     <div className="td-scroll tb" id="pplTodayBoard">
-      <div className="tb-t tb-w tb-hero" id="tbPick" {...tap(() => p.onOpen('pick'))} style={named(p.vt === 'pick')}
-        onPointerDown={(e) => { hold.current = true; lean.onPointerDown(e); }} onPointerUp={(e) => { hold.current = false; lean.onPointerUp(e); }} onPointerLeave={(e) => { hold.current = false; lean.onPointerLeave(e); }}>
-        <span className="tb-photo" aria-hidden="true" key={`ph-${at}`} style={{ backgroundImage: `url("${photoSrc(k0?.photo_path)}")` }} />
-        <span className="tb-sheen" aria-hidden="true" />
-        <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
-        {picks.length > 1 ? <span className="tb-pager" aria-hidden="true">{picks.map((x, i) => <i key={i === at ? `on-${at}` : x.id} className={i === at ? 'on' : i < at ? 'done' : ''} />)}</span> : null}
-        <div className="tb-htxt" key={k0?.id ?? 'none'}>
-          <h3>{k0 ? (th ? k0.title_th : k0.title_en) : ''}</h3>
-          <p>{meta0}{price ? <em>{price}</em> : null}</p>
-        </div>
-      </div>
-      <div className={`tb-t tb-mask b-${band}`} id="tbMask">
-        <span className="tb-air" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ ['--n' as string]: i }} />)}</span>
-        <span className="tb-cap">{th ? 'ต้องใส่แมสก์ไหม' : 'Mask today?'}</span>
-        {p.air ? <>
-          <AirRing pm={p.air.pm} />
-          <h3>{maskLine(th, p.air.pm)}</h3>
-          <p className="tb-fine"><i className="tb-live" aria-hidden="true" />PM2.5 · {th ? `เกณฑ์ ${PM_LIMIT}` : `limit ${PM_LIMIT}`}</p>
-        </> : <h3 className="tb-nodata">{th ? 'เช็กค่าฝุ่นก่อนออกไป' : 'Check the air before you go'}</h3>}
+      <Deck th={th} day={p.day} picks={p.picks} onOpen={() => p.onOpen('pick')} vt={p.vt === 'pick'} />
+      <div className={`tb-t tb-mask ${!p.air ? 'is-wait' : hz < 0.2 ? 'is-clear' : 'is-hazy'}`} id="tbMask" style={{ ['--hz' as string]: hz.toFixed(3) }}>
+        <MaskFace th={th} air={p.air} />
       </div>
       <div className="tb-t tb-slang" id="tbSlang" {...tap(() => p.onOpen('slang'))} {...lean} style={named(p.vt === 'slang')}>
         <SlangFace th={th} day={p.day} />
       </div>
-      <div className="tb-t tb-w tb-wish" id="tbWish" {...tap(() => p.onOpen('wish'))} {...lean} style={named(p.vt === 'wish')}>
+      <div className={`tb-t tb-w tb-wish k-${p.kind}`} id="tbWish" {...tap(() => p.onOpen('wish'))} {...lean} style={named(p.vt === 'wish')}>
         <WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} />
       </div>
     </div>
   );
 }
 
-// ───────────── the two new cards inside the Today list (same faces, more room) ─────────────
+// ───────────── the two new cards inside the Today list (same scenes, more room) ─────────────
 export function SlangSection(p: { th: boolean; day: string; slide: number; morph?: boolean }) {
   const { th } = p;
   const sEn = SLANG_EN[slangIndex(p.day, SLANG_EN.length)];
@@ -328,7 +422,7 @@ export function WishSection(p: { th: boolean; day: string; kind: WishKind; onKin
   const nm = w.by === 'mango' ? (th ? 'มะม่วง' : 'Mango') : (th ? 'แก้ว' : 'Kaew');
   return (
     <section className="td-pick tb-sec" data-slide={p.slide} data-sec="wish" id="pplTodayWish">
-      <div className="tb-t tb-wish tb-tall" style={named(!!p.morph)}><WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} /></div>
+      <div className={`tb-t tb-wish tb-tall k-${p.kind}`} style={named(!!p.morph)}><WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} tall /></div>
       <div className="td-tip"><span className={`td-av ${w.by}`} aria-hidden="true" style={{ backgroundImage: `url("${twin(w.by)}")` }} /><p><b>{nm}</b>{th ? w.tip.th : w.tip.en}</p></div>
       <div className="td-btns">
         <a className="td-go" href={wishMaps(p.kind)} target="_blank" rel="noopener noreferrer" data-act="go">{th ? 'ไป' : 'Go'}</a>

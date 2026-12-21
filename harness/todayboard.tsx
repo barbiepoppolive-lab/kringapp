@@ -15,6 +15,14 @@ import '../src/v8/peopleStories.css';
 import { TodayCard } from '../src/v8/PlanToday';
 import type { TodayList, TodayPick } from '../src/v8/planTodayLogic';
 const th = new URLSearchParams(location.search).get('lang') === 'th';
+// Preview only: ?pm=80 shows how the Mask card looks on a bad-air day (the app itself always uses the live reading).
+const fakePm = Number(new URLSearchParams(location.search).get('pm'));
+if (fakePm > 0) {
+  const real = window.fetch.bind(window);
+  window.fetch = ((u: RequestInfo | URL, o?: RequestInit) => (String(u).includes('air-quality-api.open-meteo.com')
+    ? Promise.resolve(new Response(JSON.stringify({ current: { time: '', pm2_5: fakePm } }), { status: 200, headers: { 'content-type': 'application/json' } })) : real(u, o))) as typeof window.fetch;
+  try { Object.keys(localStorage).filter((k) => /air/i.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { /* private */ }
+}
 document.documentElement.lang = th ? 'th' : 'en';
 const P = (id: string, title_en: string, title_th: string, venue_en: string, venue_th: string, time_en: string, time_th: string, price_en: string | null, price_th: string | null,
   tip_by: 'kaew' | 'mango', tip_en: string, tip_th: string): TodayPick => ({ id, area: 'siam', title_en, title_th, venue_en, venue_th, lat: null, lng: null,
