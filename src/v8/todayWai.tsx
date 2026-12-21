@@ -1,10 +1,12 @@
 /**
  * Wai mirror: the front camera becomes a mirror that reads your wai and tells you what to fix.
  * Everything runs on the phone (MediaPipe pose, self-hosted under /media/mp). No picture leaves the device and nothing is recorded.
+ * Both hands are busy in a wai, so the phone is never held: it is leant against something, the person steps back, and the mirror
+ * coaches out loud in big type. With a friend holding the phone, the back camera does the same job.
  * Without a camera the page still teaches the three levels.
  */
 import { useEffect, useRef, useState } from 'react';
-import { PageSay, media } from './todayBoard';
+import { PageSay, media, say, useVoice } from './todayBoard';
 import { readWai, waiDone, type Pt, type WaiLevel, type WaiRead } from './waiGrade';
 
 const LEVELS: { id: WaiLevel; name: string; who: string; how: string; tips: string; bow: string; done: string }[] = [
@@ -22,7 +24,7 @@ async function makeLandmarker(): Promise<Landmarker> {
   try { return await PoseLandmarker.createFromOptions(files, opts('GPU')) as unknown as Landmarker; } catch { return await PoseLandmarker.createFromOptions(files, opts('CPU')) as unknown as Landmarker; }
 }
 const hint = (r: WaiRead | null, lv: (typeof LEVELS)[number]): string => {
-  if (!r) return 'Step back until I can see your shoulders.';
+  if (!r) return 'Lean the phone on something, then step back until I can see your shoulders.';
   if (!r.palms) return 'Palms flat together, in front of your chest.';
   if (r.height === 'low') return `Higher: ${lv.tips}.`;
   if (r.height === 'high') return `A little lower: ${lv.tips}.`;
@@ -36,6 +38,9 @@ export default function WaiTool() {
   const [cam, setCam] = useState<Cam>('off');
   const [read, setRead] = useState<WaiRead | null>(null);
   const [done, setDone] = useState(false);
+  const [back, setBack] = useState(false);     // a friend is holding the phone: use the back camera
+  const [loud, setLoud] = useState(true);
+  const voice = useVoice('en');
   const video = useRef<HTMLVideoElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const live = useRef<{ stream?: MediaStream; lm?: Landmarker; raf: number; base: number; held: number; level: WaiLevel; done: boolean }>({ raf: 0, base: 0, held: 0, level: 'friend', done: false });
@@ -48,10 +53,10 @@ export default function WaiTool() {
   };
   useEffect(() => stop, []);
   const again = () => { live.current.done = false; live.current.held = 0; live.current.base = 0; setDone(false); };
-  const start = async () => {
-    setCam('load'); again();
+  const start = async (rear = back) => {
+    stop(); setCam('load'); again(); setRead(null);
     let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); } catch { setCam('denied'); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: rear ? 'environment' : 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); } catch { setCam('denied'); return; }
     live.current.stream = stream;
     try {
       const lm = await makeLandmarker(); live.current.lm = lm;
@@ -80,18 +85,29 @@ export default function WaiTool() {
       tick();
     } catch { stop(); setCam('failed'); }
   };
-  const close = () => { stop(); setCam('off'); setRead(null); setDone(false); };
+  const close = () => { stop(); setCam('off'); setRead(null); setDone(false); try { window.speechSynthesis?.cancel(); } catch { /* no voice */ } };
+  // hands are busy and the phone is a few steps away, so the mirror says each instruction out loud (once, when it changes)
+  const tip = cam !== 'on' ? '' : done ? `Suay. Beautiful. ${level.done}` : hint(read, level);
+  useEffect(() => {
+    if (!tip || !loud || !voice) return undefined;
+    const t = window.setTimeout(() => say(tip, 'en-US'), done ? 0 : 700);
+    return () => window.clearTimeout(t);
+  }, [tip, loud, voice, done]);
 
   if (cam === 'on' || cam === 'load') {
     const ok = [!!read?.palms, read?.height === 'ok', !!read?.palms && !!read?.elbows, !!read?.bow];
     return (
-      <div className={`wa-cam${done ? ' is-done' : ''}`} id="tlWaiCam" role="dialog" aria-modal="true" aria-label="Wai mirror">
+      <div className={`wa-cam${done ? ' is-done' : ''}${back ? ' is-back' : ''}`} id="tlWaiCam" role="dialog" aria-modal="true" aria-label="Wai mirror">
         <video ref={video} playsInline muted aria-hidden="true" /><canvas ref={canvas} aria-hidden="true" />
         <i className="wa-veil" aria-hidden="true" />
         <button type="button" className="wa-x" onClick={close} aria-label="Close the mirror">✕</button>
         <div className="wa-top">
           <div className="tl-chips" role="radiogroup">
             {LEVELS.map((x, k) => <button key={x.id} type="button" role="radio" aria-checked={k === lv} onClick={() => { setLv(k); again(); }}>{x.name}</button>)}
+          </div>
+          <div className="tl-chips wa-opts">
+            <button type="button" id="tlWaiFlip" aria-pressed={back} onClick={() => { const r = !back; setBack(r); void start(r); }}>A friend is holding it</button>
+            {voice ? <button type="button" aria-pressed={loud} onClick={() => { setLoud(!loud); try { window.speechSynthesis?.cancel(); } catch { /* no voice */ } }}>Say it out loud</button> : null}
           </div>
         </div>
         <div className="wa-bot">
@@ -115,12 +131,13 @@ export default function WaiTool() {
           {LEVELS.map((x, k) => <button key={x.id} type="button" role="radio" aria-checked={k === lv} onClick={() => setLv(k)}>{x.name}</button>)}
         </div>
         <div className="wa-how" key={level.id}><small>{level.who}</small><p>{level.how}</p></div>
+        <p className="wa-prop">Your hands will be busy, so lean the phone against a glass or a wall and step back two steps. The mirror talks you through it.</p>
         {cam === 'denied' ? <p className="tl-note">The camera is blocked for Kring. Allow it in your phone’s settings and the mirror will open.</p> : null}
         {cam === 'failed' ? <p className="tl-note">The mirror could not start on this phone. The steps above still hold.</p> : null}
       </div>
       <div className="tl-foot">
         <PageSay by="kaew" name="Kaew" line="You never wai first to someone younger, or to staff serving you. Smile and nod instead." />
-        <div className="tl-btns one"><button type="button" className="td-plan" id="tlWaiGo" onClick={start}>Open the mirror</button></div>
+        <div className="tl-btns one"><button type="button" className="td-plan" id="tlWaiGo" onClick={() => { void start(); }}>Stand it up and start</button></div>
         <p className="wa-priv">Stays on your phone. Nothing is recorded or sent.</p>
       </div>
     </>

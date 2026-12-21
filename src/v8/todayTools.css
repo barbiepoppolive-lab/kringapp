@@ -228,3 +228,11 @@
 
 /* a focused field must never drag the whole screen sideways: clip cannot be scrolled, hidden can */
 .pst-v.td-v { overflow: clip; }
+
+/* wai: the phone stands on its own and the person is two steps away, so the words are big and the options small */
+.wa-prop { margin: 14px 0 0; max-width: 34ch; font-size: .9375rem; font-weight: 600; line-height: 1.4; color: rgba(255,255,255,.86); }
+.wa-opts { margin-top: 8px !important; } .wa-opts button { height: 32px; padding: 0 12px; font-size: .8125rem; line-height: 32px; }
+.wa-cam.is-back video, .wa-cam.is-back canvas { transform: none; }
+.wa-cam .wa-hint { font-size: 2rem; line-height: 1.12; }
+.wa-cam .wa-win + .wa-hint { font-size: 1.25rem; }
+@media (max-height: 700px) { .wa-cam .wa-hint { font-size: 1.625rem; } }
