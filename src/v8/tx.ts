@@ -29,7 +29,9 @@ export function tx(en: unknown, ...args: unknown[]): unknown {
 }
 
 /** 22 Dec: words built in code ("5h 12m left", "Hey Ploy, look around") match a key with {0} / {n} holes; the match is kept */
-type Tpl = { re: RegExp; to: string; names: string[] };
+type Tpl = { re: RegExp; to: string; names: string[]; w: number };
+/** 22 Dec QA: a hole never swallows a piece of an English sentence ("Your {0}" must not turn an untranslated line into half Chinese) */
+const sentence = (x: string): boolean => x.length > 60 || (x.match(/(?:^|\s)[a-z][a-z’']+(?=$|[\s.,:;!?])/g) || []).length >= 3;
 let tplFor: Record<string, string> | null = null; let tpls: Tpl[] = []; const memo = new Map<string, string>();
 const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function byTemplate(d: Record<string, string>, en: string): string {
@@ -37,12 +39,12 @@ function byTemplate(d: Record<string, string>, en: string): string {
     tplFor = d; memo.clear();
     tpls = Object.keys(d).filter((k) => /\{[0-9a-z]+\}/.test(k) && k.replace(/\{[0-9a-z]+\}/g, '').trim().length >= 4).map((k) => {
       const names: string[] = []; const re = new RegExp('^' + k.split(/(\{[0-9a-z]+\})/).map((p) => (/^\{[0-9a-z]+\}$/.test(p) ? (names.push(p), '(.+?)') : esc(p))).join('') + '$');
-      return { re, to: d[k], names };
-    });
+      return { re, to: d[k], names, w: k.replace(/\{[0-9a-z]+\}/g, '').length };
+    }).sort((x, y) => y.w - x.w);   // the most exact line first ("Say hi to {0}, who invited you" before "Say hi to {0}")
   }
   const m0 = memo.get(en); if (m0 !== undefined) return m0;
   let out = en;
-  if (en.length < 400) for (const t of tpls) { const m = t.re.exec(en); if (m) { out = t.names.reduce((o, n, i) => o.split(n).join(m[i + 1]), t.to); break; } }
+  if (en.length < 400) for (const t of tpls) { const m = t.re.exec(en); if (m && !m.slice(1).some(sentence)) { out = t.names.reduce((o, n, i) => o.split(n).join(m[i + 1]), t.to); break; } }
   if (memo.size > 3000) memo.clear();
   memo.set(en, out); return out;
 }
