@@ -47,6 +47,17 @@ function startMediaGate(poster?: string) {
 /** test helper */
 export function _resetReelMediaGate(open = false) { mediaOk = open; mediaGateStarted = false; }
 
+/** 21 Dec (speed fix 3): a signed-in member first sees the visitor feed for a moment, then their own ranked feed replaces it, usually
+ *  with a different Reel on top. The first visitor Reel used to start its MP4 (1-2 MB) in that moment and then vanish. While the
+ *  member's own feed is still coming, Reels show their poster only; the video starts as soon as the real list is in. */
+let ownFeedWait = false;
+const OWN_FEED_EVENT = 'kr8-reel-own-feed';
+export function waitForOwnFeed(on: boolean) {
+  if (ownFeedWait === on) return;
+  ownFeedWait = on;
+  try { window.dispatchEvent(new Event(OWN_FEED_EVENT)); } catch { /* ignore */ }
+}
+
 /** Tap anywhere on a Reel slide (except its buttons) toggles sound for this and every later Reel. */
 export function toggleReelSound(e: { target: EventTarget | null; currentTarget: EventTarget | null }) {
   const t = e.target as HTMLElement | null;
@@ -98,8 +109,15 @@ export function V5ReelVideo({ src, poster, label, pending, onViewed, first, soun
     if (mediaOk) setMedia(true);
     return () => window.removeEventListener(MEDIA_EVENT, on);
   }, [media]);
+  const [feedWait, setFeedWait] = useState(ownFeedWait);
+  useEffect(() => {
+    const on = () => setFeedWait(ownFeedWait);
+    window.addEventListener(OWN_FEED_EVENT, on);
+    on();
+    return () => window.removeEventListener(OWN_FEED_EVENT, on);
+  }, []);
   const show = nearRaw && !hold;   // poster (and the stage background) as before
-  const near = show && media;      // the video itself only once the first screen is painted
+  const near = show && media && !feedWait;   // the video itself only once the first screen is painted (and the member's own feed is in)
   useEffect(() => { if (show && !mediaOk) startMediaGate(poster); }, [show]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [onScreen, setOnScreen] = useState(false);
   const [mayPrefetch, setMayPrefetch] = useState(somethingPlaying);

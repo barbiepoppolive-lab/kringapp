@@ -242,7 +242,7 @@ const V5ShareCard = lazyPart(() => import('./V5ShareCard').then((m) => m.V5Share
 import { FirstIdeas } from './firstIdeas';
 import { YearRecapLine } from './yearRecap';
 import { FirstReelChip, ReelNudgeSheet, markReelNudgeSeen, setReelNudgeLater, showFirstReelChip } from './V5ReelNudge';
-import { V5ReelVideo, holdReels, reelsHeld, toggleReelSound } from './V5ReelVideo';
+import { V5ReelVideo, holdReels, reelsHeld, toggleReelSound, waitForOwnFeed } from './V5ReelVideo';
 import { PmSongLine, usePmLibrary, V5PhotoMusic } from './PhotoMusic';
 import { postMusic, type PmChoice } from './photoMusic';
 import { TasksFeed, TasksFromMe, tasksClaimReady, tasksRefresh, ThisOrThatCard, ThisOrThatChip, useTasksSummary } from './V5Tasks';
@@ -2071,7 +2071,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       // member first sees the visitor feed index.html already fetched, then their own. Treats and people start after the feed,
       // so on a slow phone they do not compete with the first Reel for the network.
       let shown = false;
-      v5FeedPeek().then((q) => { if (q && q.length) { shown = true; setFeedItems((prev) => (prev.length ? prev : q)); setFeedSettled(true); } }).catch(() => undefined);
+      let ownIn = false;   // 21 Dec speed fix 3: the visitor Reels shown meanwhile keep to their posters (no MP4) until the member's own feed is in
+      const releaseVideos = () => { ownIn = true; waitForOwnFeed(false); };
+      v5FeedPeek().then((q) => { if (q && q.length) { shown = true; if (!ownIn) { waitForOwnFeed(true); window.setTimeout(releaseVideos, 8000); } setFeedItems((prev) => (prev.length ? prev : q)); setFeedSettled(true); } }).catch(() => undefined);
       const feedP = v5Feed().then((f) => {
         if (!(f.length || !shown)) return;
         // 25 Nov: the member's own ranked feed replaces the visitor feed. Scroll snap re-snaps to the Reel that was on screen, which can sit
@@ -2079,7 +2081,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         const el = feedScrollRef.current;
         if (shown && !reelLinkRef.current && (!el || el.scrollTop < (el.clientHeight || 600) / 2)) feedTopRef.current = true;
         setFeedItems(f);
-      }, () => { if (!shown) setFeedItems([]); }).finally(() => setFeedSettled(true));
+      }, () => { if (!shown) setFeedItems([]); }).finally(() => { setFeedSettled(true); releaseVideos(); });
       const after = <T,>(f: () => Promise<T>) => Promise.race([feedP, new Promise((r) => setTimeout(r, 2500))]).then(f);
       const [p, d] = await Promise.all([
         v5Card || adminViewRef.current ? after(() => v5People()).catch(() => [] as V8Person[]) : Promise.resolve([] as V8Person[]),
