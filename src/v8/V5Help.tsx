@@ -40,7 +40,7 @@ const fill = (s: string, name: string) => s.replace('{0}', name).replace(/\s+ðŸ‘
 /** ONE language: Thai only in Thai mode, English only otherwise (never Thai with an English line under it) */
 function Bi({ k, th, en, thai, name = '', cls }: { k?: UiKey; th?: string; en?: string; thai: boolean; name?: string; cls?: string }) {
   const t = k ? fill(HELP_UI[k][0], name) : th || '';
-  const e = k ? fill(HELP_UI[k][1], name) : en || '';
+  const e = k ? fill(tx(HELP_UI[k][1]), name) : tx(en || '');   // 22 Dec: zh / hi / ja / ko through tx()
   return thai
     ? <span className={`hp-bi ${cls || ''}`}><span lang="th" className="th">{t}</span></span>
     : <span className={`hp-bi ${cls || ''}`}><span lang="en">{e}</span></span>;
