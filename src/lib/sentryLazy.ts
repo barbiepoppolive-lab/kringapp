@@ -14,6 +14,14 @@ const slowLine = (): boolean => {
   } catch { return true; }
 };
 
+/** 21 Dec (speed fix 5b): Settings "Analytics & error reports" OFF. If Sentry already loaded, close it; if not, it never starts
+ *  (lib/sentry.ts reads the same consent before init). The member app no longer imports lib/sentry directly for this, which had
+ *  pulled the 151 KB Sentry chunk into the start-up downloads. */
+let loaded: Promise<{ Sentry: { close: (t?: number) => PromiseLike<boolean> } }> | null = null;
+export function stopSentry(): void {
+  if (loaded) void loaded.then(({ Sentry }) => Sentry.close(0)).catch(() => undefined);
+}
+
 export function startSentryLater(): void {
   if (!onLive || typeof window === 'undefined') return;
   const early: unknown[] = [];
@@ -23,7 +31,8 @@ export function startSentryLater(): void {
   window.addEventListener('error', onError);
   window.addEventListener('unhandledrejection', onReject);
   const load = () => {
-    import('./sentry')
+    loaded = import('./sentry');
+    loaded
       .then(({ Sentry }) => {
         window.removeEventListener('error', onError);
         window.removeEventListener('unhandledrejection', onReject);

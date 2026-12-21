@@ -343,7 +343,7 @@ import './qaFix5dec.css';   // 5 Dec: overnight iPhone QA fixes (last so they wi
 import './revamp7.css';   // revamp 7 Dec: the new skin, scoped under html.rv7 (the revamp_7dec switch); after everything so it wins
 import { KringNotices } from './notices';
 import { blockInsights, getConsent, setConsent } from '../lib/consent';
-import { Sentry } from '../lib/sentry';
+import { stopSentry } from '../lib/sentryLazy';
 import './balanced9.css';   // 9 Dec balanced preview: Saturday's brighter look on the new layout (after revamp7.css)
 import './lbfix9.css';
 import './calm9.css';   // 9 Dec calm: removes coloured glows (last so it wins)
@@ -4152,7 +4152,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     const on = !analyticsOn;
     setAnalyticsOn(on);
     setConsent(on ? 'ok' : 'no');
-    if (!on) { blockInsights(); void Sentry.close(0); }
+    if (!on) { blockInsights(); stopSentry(); }
   };
   // 0184: Settings → Privacy → who can see my followers & following
   const [listsOpen, setListsOpen] = useState(false);
