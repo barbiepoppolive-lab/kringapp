@@ -4,25 +4,26 @@
  *   driver — your hotel's address written big in Thai, to hold up to a taxi driver (free OpenStreetMap search; nothing is stored off the phone)
  *   sign   — the screen becomes a big Thai light sign you hold up to someone
  *   call   — the phone rings as "Mango" after a delay, so you can walk away
- *   price, wai — tiles only for now
+ *   price  — the usual price of everyday things and a verdict on the one you were quoted (todayPrices.tsx)
+ *   wai    — the front camera as a mirror that reads your wai (todayWai.tsx)
  * Thai lines here are drafts until a Thai speaker has checked them.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { PageSay, calm, lean, media, say, tap, useVoice } from './todayBoard';
+import { PRICES, PriceTool, priceText } from './todayPrices';
+import WaiTool from './todayWai';
+import { detectLang, deviceAvailability, deviceTranslate } from './v5Translate';
 import './todayTools.css';
 
 export type ToolId = 'driver' | 'sign' | 'call' | 'price' | 'wai';
 const pic = (t: ToolId) => media(`trip/tl-${t}.webp`);
 const mangoFace = (): CSSProperties => ({ backgroundImage: `url("${media('parrots/twins/mango.webp')}")` });
 /** Thai members get the tools that are of use to someone who already speaks Thai. */
-export const toolList = (th: boolean): ToolId[] => (th ? ['sign', 'call', 'price'] : ['driver', 'sign', 'call', 'price', 'wai']);
-/** Tools that open. The other tiles are scenes until their page is built. */
-export const toolReady = (t: ToolId) => t === 'driver' || t === 'sign' || t === 'call';
+export const toolList = (th: boolean): ToolId[] => (th ? ['sign', 'call'] : ['driver', 'sign', 'call', 'price', 'wai']);
 const NAME: Record<ToolId, [string, string]> = {
   driver: ['Show the driver', 'โชว์คนขับ'], sign: ['Kring Sign', 'ป้ายไฟ'], call: ['Fake call', 'สายหลอก'], price: ['Price check', 'เช็กราคา'], wai: ['Wai mirror', 'กระจกไหว้'],
 };
 export const toolName = (th: boolean, t: ToolId) => NAME[t][th ? 1 : 0];
-export const toolsSub = (th: boolean) => (th ? 'ตัวช่วยเล็ก ๆ ที่ใช้ได้คนเดียว' : 'For when you are stuck');
 
 const store = {
   get<T>(k: string): T | null { try { return JSON.parse(localStorage.getItem(k) || 'null') as T | null; } catch { return null; } },
@@ -111,6 +112,7 @@ function DriverTool() {
               ))}
             </ul>
           ) : null}
+          {rows ? <p className="pr-src">Place search © OpenStreetMap contributors</p> : null}
         </div>
         <div className="tl-foot">
           <PageSay by="mango" name="Mango" line={rows?.length ? 'Pick yours. I keep it on this phone, nowhere else.' : 'Taxi drivers read Thai, not your booking email.'} />
@@ -206,32 +208,73 @@ function BigSign(p: { text: string; onClose: () => void }) {
   );
 }
 
+/**
+ * A typed line into Thai (or into English for a Thai member), at no cost: the phone's own language pack when it has one,
+ * otherwise the free MyMemory service. Machine translation, so the page says so and keeps the typed line beside it.
+ */
+export async function signTranslate(text: string, target: 'th' | 'en', fetchFn: typeof fetch = fetch): Promise<string | null> {
+  const source = detectLang(text) ?? 'en';
+  if (source === target) return null;
+  try {
+    const a = await deviceAvailability(source, target);
+    // only a pack that is already on the phone: a sign is not worth a language download, and a slow pack must not hold the sign up
+    if (a === 'available') { const out = await Promise.race([deviceTranslate(text, source, target), new Promise<null>((r) => { window.setTimeout(() => r(null), 3500); })]); if (out) return out; }
+  } catch { /* fall through to the web service */ }
+  try {
+    const from = /[^\u0000-\u024F]/.test(text) ? source : 'autodetect';
+    const res = await fetchFn(`https://api.mymemory.translated.net/get?langpair=${from}%7C${target}&q=${encodeURIComponent(text)}`);
+    if (!res.ok) return null;
+    const j = (await res.json()) as { responseStatus?: number | string; responseData?: { translatedText?: string } };
+    const out = (j.responseData?.translatedText || '').trim();
+    return Number(j.responseStatus) === 200 && out && !/^MYMEMORY WARNING/i.test(out) ? out : null;
+  } catch { return null; }
+}
+
 function SignTool({ th }: { th: boolean }) {
   const [g, setG] = useState(0); const [i, setI] = useState(0);
   const [own, setOwn] = useState(''); const [full, setFull] = useState(false);
   const voice = useVoice('th');
+  const [tr, setTr] = useState<{ of: string; out: string } | null>(null);
+  const [busy, setBusy] = useState(false); const [miss, setMiss] = useState(false);
   const ph = GROUPS[g].list[Math.min(i, GROUPS[g].list.length - 1)];
   const mine = own.trim();
-  const text = mine || (th ? ph.en : ph.th);
+  const turned = tr && tr.of === mine ? tr.out : '';
+  const text = turned || mine || (th ? ph.en : ph.th);
+  const into = th ? 'en' : 'th';
+  const canTurn = !!mine && !turned && (detectLang(mine) ?? 'en') !== into;
+  const turn = async () => {
+    if (busy || !mine) return;
+    setBusy(true); setMiss(false);
+    const out = await signTranslate(mine, into);
+    setBusy(false);
+    if (out) { setTr({ of: mine, out }); buzz(8); } else setMiss(true);
+  };
   return (
     <>
       <div className="tl-body sg">
         <button type="button" className="sg-prev" id="tlSignPrev" onClick={() => { setFull(true); buzz(8); }} aria-label={th ? 'เปิดป้ายเต็มจอ' : 'Open the sign full screen'}>
           <span className="sg-led" key={text} lang={hasThai(text) ? 'th' : undefined} style={{ ['--n' as string]: cols(text) } as CSSProperties}>{text}</span><i className="sg-dots" aria-hidden="true" />
         </button>
-        {mine ? <p className="sg-mean">{th ? 'ข้อความของคุณ ขึ้นป้ายตามที่พิมพ์' : 'Your own words, shown exactly as typed.'}</p> : (
+        {turned ? (
+          <p className="sg-mean"><b>{mine}</b><span>{th ? 'แปลด้วยเครื่อง ใช้ประโยคสั้น ๆ จะแม่นกว่า' : 'Machine translation. Short, simple lines come out best.'}</span>
+            <button type="button" className="sg-hear" onClick={() => setTr(null)}>{th ? 'ใช้ตามที่พิมพ์' : 'Show as typed'}</button></p>
+        ) : mine ? <p className="sg-mean">{miss ? (th ? 'ตอนนี้แปลไม่ได้ ป้ายจะขึ้นตามที่พิมพ์' : 'Could not translate just now. The sign shows it as typed.') : th ? 'ข้อความของคุณ ขึ้นป้ายตามที่พิมพ์' : 'Your own words, shown as typed.'}</p> : (
           <p className="sg-mean"><b>{th ? ph.th : ph.en}</b>{th ? null : <span>say “{ph.rom}”</span>}
             {!th && voice ? <button type="button" className="sg-hear" onClick={() => say(ph.th, 'th-TH')} aria-label="Hear it in Thai">Hear it</button> : null}</p>
         )}
         <div className="tl-chips sg-groups" role="tablist">
-          {GROUPS.map((x, n) => <button key={x.id} type="button" role="tab" aria-selected={n === g && !mine} onClick={() => { setG(n); setI(0); setOwn(''); }}>{th ? x.th : x.en}</button>)}
+          {GROUPS.map((x, n) => <button key={x.id} type="button" role="tab" aria-selected={n === g && !mine} onClick={() => { setG(n); setI(0); setOwn(''); setTr(null); }}>{th ? x.th : x.en}</button>)}
         </div>
         <ul className="sg-list" id="tlSignList">
           {GROUPS[g].list.map((x, n) => (
             <li key={x.th}><button type="button" aria-pressed={n === i && !mine} onClick={() => { setI(n); setOwn(''); buzz(6); }}>{th ? x.th : x.en}</button></li>
           ))}
         </ul>
-        <input className="sg-own" id="tlSignOwn" value={own} onChange={(e) => setOwn(e.target.value.slice(0, 60))} placeholder={th ? 'หรือพิมพ์เอง เช่น ชื่อศิลปิน' : 'Or write your own: a name, a table number'} aria-label={th ? 'พิมพ์ข้อความเอง' : 'Write your own sign'} />
+        <form className="tl-find sg-write" onSubmit={(e) => { e.preventDefault(); if (canTurn) void turn(); }}>
+          <input className="sg-own" id="tlSignOwn" value={own} onChange={(e) => { setOwn(e.target.value.slice(0, 80)); setMiss(false); }} enterKeyHint="done"
+            placeholder={th ? 'หรือพิมพ์เอง ภาษาไหนก็ได้' : 'Or type it in your language'} aria-label={th ? 'พิมพ์ข้อความเอง' : 'Write your own sign, in any language'} />
+          {canTurn ? <button type="submit" id="tlSignTurn" disabled={busy}>{busy ? '…' : th ? 'เป็นอังกฤษ' : 'In Thai'}</button> : null}
+        </form>
       </div>
       <div className="tl-foot">
         <PageSay by="kaew" name={th ? 'แก้ว' : 'Kaew'} lit line={th ? 'หมุนมือถือเป็นแนวนอน แล้วชูเลย' : 'Turn the phone sideways and hold it up. Pointing works too, but this is classier.'} />
@@ -259,61 +302,86 @@ const WHY: { id: Why; en: string; th: string; say: [string[], string[]]; after: 
 const DELAYS: [number, string, string][] = [[0, 'Now', 'ตอนนี้'], [10, '10 sec', '10 วิ'], [60, '1 min', '1 นาที'], [300, '5 min', '5 นาที']];
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-/** A ringtone made in the phone (no sound file) plus the buzz. `prime` must run inside the tap so a later ring is allowed to play. */
-function makeRinger() {
-  const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  let ctx: AudioContext | null = null; let loop = 0;
-  const bar = () => {
-    buzz([500, 180, 500]);
-    if (!ctx) return;
-    const t0 = ctx.currentTime + 0.04;
-    [1318.5, 1046.5, 1318.5, 1568, 1318.5, 1046.5].forEach((f, n) => {
-      const o = ctx!.createOscillator(); const gn = ctx!.createGain(); const at = t0 + n * 0.15;
-      o.type = 'triangle'; o.frequency.value = f;
-      gn.gain.setValueAtTime(0.0001, at); gn.gain.exponentialRampToValueAtTime(0.28, at + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
-      o.connect(gn).connect(ctx!.destination); o.start(at); o.stop(at + 0.34);
-    });
-  };
-  return {
-    prime() { try { if (AC && !ctx) ctx = new AC(); void ctx?.resume(); } catch { ctx = null; } },
-    start() { bar(); loop = window.setInterval(bar, 2100); },
-    stop() { window.clearInterval(loop); buzz(0); },
-    end() { window.clearInterval(loop); buzz(0); void ctx?.close().catch(() => undefined); ctx = null; },
-  };
+/**
+ * One sound file made on the phone: `delay` seconds of near-silence, then the ringtone. A sound that is playing carries on with the
+ * screen locked and the phone in a pocket, which a timer on a web page does not, so the wait is part of the sound itself.
+ */
+export function ringFile(delay: number, ring = 40): Blob {
+  const sr = 8000; const n = Math.floor((delay + ring) * sr); const from = Math.floor(delay * sr);
+  const buf = new ArrayBuffer(44 + n * 2); const v = new DataView(buf);
+  const txt = (o: number, t: string) => { for (let k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); };
+  txt(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); txt(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, n * 2, true);
+  const notes = [1318.5, 1046.5, 1318.5, 1568, 1318.5, 1046.5];
+  for (let k = 0; k < n; k++) {
+    let out = ((k * 7919) % 5) - 2;                     // too faint to hear; keeps the phone treating it as sound that is playing
+    if (k >= from) {
+      const t = (k - from) / sr; const bar = t % 2.1; const note = Math.floor(bar / 0.15);
+      if (note < notes.length) {
+        const u = bar - note * 0.15; const env = Math.min(1, u / 0.008) * Math.exp(-u * 9); const f = notes[note];
+        out = (Math.sin(2 * Math.PI * f * t) * 0.62 + Math.sin(4 * Math.PI * f * t) * 0.16) * env * 30000;
+      }
+    }
+    v.setInt16(44 + k * 2, out, true);
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+/** The card the lock screen shows while the sound plays: plain "Kring" during the wait, "Mango, Incoming call" once it rings. */
+function lockScreen(ringing: boolean, onStop: (() => void) | null) {
+  try {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    const ms = navigator.mediaSession;
+    ms.metadata = onStop ? new MediaMetadata(ringing ? { title: 'Mango', artist: 'Incoming call', artwork: [{ src: media('parrots/twins/mango.webp'), sizes: '512x512', type: 'image/webp' }] } : { title: 'Kring', artist: '' }) : null;
+    ms.setActionHandler('pause', onStop); ms.setActionHandler('stop', onStop);
+  } catch { /* no lock-screen card on this phone */ }
 }
 
 function CallTool({ th }: { th: boolean }) {
-  const [why, setWhy] = useState(0); const [delay, setDelay] = useState(1);
+  const [why, setWhy] = useState(0); const [delayIx, setDelay] = useState(1);
   const [stage, setStage] = useState<'idle' | 'wait' | 'ring' | 'talk' | 'done'>('idle');
   const [left, setLeft] = useState(0); const [sec, setSec] = useState(0);
-  const ring = useRef<ReturnType<typeof makeRinger> | null>(null);
+  const ring = useRef<{ a: HTMLAudioElement; url: string; delay: number } | null>(null);
   const w = WHY[why]; const L = th ? 1 : 0;
-  useAwake(stage === 'wait' || stage === 'ring' || stage === 'talk');
-  useEffect(() => () => ring.current?.end(), []);
+  useAwake(stage === 'ring' || stage === 'talk');
+  const hush = () => { const r = ring.current; ring.current = null; if (r) { r.a.pause(); URL.revokeObjectURL(r.url); } lockScreen(false, null); buzz(0); };
+  const leave = (to: 'idle' | 'talk') => { hush(); setStage(to); };
+  useEffect(() => hush, []);
+  // the sound is the clock: where it has got to says how long is left, and that holds with the screen locked
   useEffect(() => {
-    if (stage !== 'wait') return undefined;
-    if (left <= 0) { setStage('ring'); return undefined; }
-    const t = window.setTimeout(() => setLeft((x) => x - 1), 1000);
-    return () => window.clearTimeout(t);
-  }, [stage, left]);
+    const r = ring.current;
+    if (!r || (stage !== 'wait' && stage !== 'ring')) return undefined;
+    const sync = () => {
+      const togo = Math.ceil(r.delay - r.a.currentTime);
+      if (togo > 0) setLeft(togo); else if (stage === 'wait') { lockScreen(true, () => leave('idle')); setStage('ring'); }
+    };
+    const over = () => leave('idle');
+    sync(); r.a.addEventListener('timeupdate', sync); r.a.addEventListener('ended', over); document.addEventListener('visibilitychange', sync);
+    return () => { r.a.removeEventListener('timeupdate', sync); r.a.removeEventListener('ended', over); document.removeEventListener('visibilitychange', sync); };
+  }, [stage]);
   useEffect(() => {
     if (stage !== 'ring') return undefined;
-    ring.current?.start();
-    const miss = window.setTimeout(() => setStage('idle'), 32000);
-    return () => { ring.current?.stop(); window.clearTimeout(miss); };
+    const shake = () => { if (!document.hidden) buzz([500, 180, 500]); };
+    shake(); const t = window.setInterval(shake, 2100);
+    return () => window.clearInterval(t);
   }, [stage]);
   useEffect(() => {
     if (stage !== 'talk') return undefined;
     setSec(0); const t = window.setInterval(() => setSec((x) => x + 1), 1000);
     return () => window.clearInterval(t);
   }, [stage]);
-  const arm = () => { ring.current ??= makeRinger(); ring.current.prime(); setLeft(DELAYS[delay][0]); setStage('wait'); buzz(8); };
+  const arm = () => {
+    hush();
+    const delay = DELAYS[delayIx][0]; const url = URL.createObjectURL(ringFile(delay)); const a = new Audio(url);
+    ring.current = { a, url, delay }; lockScreen(false, () => leave('idle'));
+    void a.play().catch(() => undefined);
+    setLeft(delay); setStage('wait'); buzz(8);
+  };
   const lines = w.say[L]; const shown = Math.min(lines.length, 1 + Math.floor(sec / 3));
 
   if (stage === 'wait') {
     return (
-      <div className="cl-dark" id="tlCallWait" role="dialog" aria-modal="true" onClick={() => setStage('idle')}>
-        <p><b>{mmss(left)}</b>{th ? 'เปิดหน้านี้ค้างไว้ แตะเพื่อยกเลิก' : 'Keep this screen open. Tap to cancel.'}</p>
+      <div className="cl-dark" id="tlCallWait" role="dialog" aria-modal="true" onClick={() => leave('idle')}>
+        <p><b>{mmss(left)}</b>{th ? 'ล็อกจอหรือเก็บมือถือได้เลย แตะเพื่อยกเลิก' : 'Lock the phone or put it away. Tap here to cancel.'}</p>
       </div>
     );
   }
@@ -337,8 +405,8 @@ function CallTool({ th }: { th: boolean }) {
             <button type="button" className="cl-k cl-end" id="tlCallEnd" onClick={() => setStage('done')} aria-label={th ? 'วางสาย' : 'End call'}><i />{th ? 'วางสาย' : 'End'}</button>
           ) : (
             <>
-              <button type="button" className="cl-k cl-end" onClick={() => setStage('idle')} aria-label={th ? 'ปฏิเสธ' : 'Decline'}><i />{th ? 'ปฏิเสธ' : 'Decline'}</button>
-              <button type="button" className="cl-k cl-ans" id="tlCallYes" onClick={() => setStage('talk')} aria-label={th ? 'รับสาย' : 'Answer'}><i />{th ? 'รับสาย' : 'Answer'}</button>
+              <button type="button" className="cl-k cl-end" onClick={() => leave('idle')} aria-label={th ? 'ปฏิเสธ' : 'Decline'}><i />{th ? 'ปฏิเสธ' : 'Decline'}</button>
+              <button type="button" className="cl-k cl-ans" id="tlCallYes" onClick={() => leave('talk')} aria-label={th ? 'รับสาย' : 'Answer'}><i />{th ? 'รับสาย' : 'Answer'}</button>
             </>
           )}
         </div>
@@ -356,12 +424,13 @@ function CallTool({ th }: { th: boolean }) {
         </div>
         <small className="cl-lab">{th ? 'ให้ดังเมื่อไหร่' : 'Ring me in'}</small>
         <div className="tl-chips" role="radiogroup">
-          {DELAYS.map((d, n) => <button key={d[0]} type="button" role="radio" aria-checked={n === delay} onClick={() => setDelay(n)}>{th ? d[2] : d[1]}</button>)}
+          {DELAYS.map((d, n) => <button key={d[0]} type="button" role="radio" aria-checked={n === delayIx} onClick={() => setDelay(n)}>{th ? d[2] : d[1]}</button>)}
         </div>
+        <p className="pr-src">{th ? 'ใช้เสียงสื่อของเครื่อง เปิดเสียงไว้ด้วย' : 'It rings on your media volume, so turn that up.'}</p>
       </div>
       <div className="tl-foot">
         <PageSay by="mango" name={th ? 'มะม่วง' : 'Mango'} poses={['m_look', 'm_roll', 'm_shrug']} nudge={stage === 'done' ? 1 : 0}
-          line={stage === 'done' ? w.after[L] : th ? 'จอจะมืดเหมือนปิดอยู่ จนกว่าฉันจะโทร' : 'The screen goes dark, like it is off, until I ring.'} />
+          line={stage === 'done' ? w.after[L] : th ? 'ล็อกจอแล้วเก็บใส่กระเป๋าได้เลย ถึงเวลาฉันจะดังเอง' : 'Lock it and pocket it. I ring out loud when it is time.'} />
         <div className="tl-btns one"><button type="button" className="td-plan" id="tlCallGo" onClick={arm}>{th ? 'ให้มะม่วงโทรมา' : stage === 'done' ? 'Ring me again' : 'Ring me'}</button></div>
       </div>
     </>
@@ -374,7 +443,7 @@ export function ToolView(p: { th: boolean; tool: ToolId }) {
   return (
     <div className={`td-scroll tl-page tl-p-${p.tool}`} id="pplTool" data-tool={p.tool}>
       <i className="tl-ph" style={{ backgroundImage: `url("${pic(p.tool)}")` }} aria-hidden="true" /><i className="tl-scrim" aria-hidden="true" />
-      {p.tool === 'driver' ? <DriverTool /> : p.tool === 'sign' ? <SignTool th={p.th} /> : p.tool === 'call' ? <CallTool th={p.th} /> : null}
+      {p.tool === 'driver' ? <DriverTool /> : p.tool === 'sign' ? <SignTool th={p.th} /> : p.tool === 'call' ? <CallTool th={p.th} /> : p.tool === 'price' ? <PriceTool /> : <WaiTool />}
     </div>
   );
 }
@@ -391,7 +460,7 @@ function useCycle(n: number, ms: number): number {
   }, [n, ms]);
   return k;
 }
-const PRICE_DEMO: [string, string][] = [['Fresh coconut', 'มะพร้าว'], ['Foot massage', 'นวดเท้า'], ['Tuk-tuk, short hop', 'ตุ๊กตุ๊กใกล้ ๆ'], ['Pad thai', 'ผัดไทย']];
+const PRICE_DEMO = ['Fresh coconut', 'Foot massage, 1 hour', 'Tuk-tuk, 1 to 2 km', 'Pad thai, street stall'].map((nm) => PRICES.find((x) => x.name === nm)).filter((x): x is (typeof PRICES)[number] => !!x);
 
 function Face({ t, th }: { t: ToolId; th: boolean }) {
   const k = useCycle(t === 'sign' ? SIGN_DEMO.length : t === 'price' ? PRICE_DEMO.length : 1, t === 'sign' ? 4200 : 2600);
@@ -417,8 +486,8 @@ function Face({ t, th }: { t: ToolId; th: boolean }) {
   if (t === 'price') {
     const it = PRICE_DEMO[k];
     return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
-      <div className="pr-tag" aria-hidden="true"><span key={k}>฿ {it[th ? 1 : 0]}</span></div>
-      <div className="tl-txt"><h3>{th ? 'ราคานี้โอเคไหม' : 'Is that a fair price?'}</h3><p>{th ? 'รู้ราคาก่อนถาม' : 'Know it before you ask.'}</p></div></>);
+      <div className="pr-tag" aria-hidden="true"><span key={k}>{priceText(it)}</span></div>
+      <div className="tl-txt"><h3>Is that a fair price?</h3><p key={k} className="tl-swap">{it.name.split(',')[0]}</p></div></>);
   }
   return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
     <div className="wa-mark" aria-hidden="true"><i /><i /><i /><b /></div>
@@ -430,8 +499,7 @@ export function ToolsBoard(p: { th: boolean; onOpen: (t: ToolId) => void }) {
   return (
     <div className={`td-scroll tb tl n${list.length}`} id="pplToolsBoard">
       {list.map((t, n) => {
-        const open = toolReady(t) ? { ...tap(() => p.onOpen(t)), ...lean } : {};
-        return <div key={t} className={`tb-t tl-t tl-${t}${n === 0 ? ' tb-w' : ''}`} id={`tl_${t}`} {...open}><Face t={t} th={p.th} /></div>;
+        return <div key={t} className={`tb-t tl-t tl-${t}${n === 0 || list.length < 3 ? ' tb-w' : ''}`} id={`tl_${t}`} {...tap(() => p.onOpen(t))} {...lean}><Face t={t} th={p.th} /></div>;
       })}
     </div>
   );
