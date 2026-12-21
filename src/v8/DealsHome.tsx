@@ -97,7 +97,7 @@ const calUrl = (e: { title: Lt; where: Lt; start: string; end: string; src: stri
 
 export function DealsHome(props: DealsHomeProps) {
   const th = props.lang === 'th';
-  const tx = (x: LtX) => (th ? x.th : (x as Record<string, string | undefined>)[props.lang] ?? x.en);
+  const tx = (x: LtX) => (th ? x.th : (x as Record<string, string | undefined>)[props.lang] ?? tx8(x.en));
   const r7 = rv7Tx(props.lang);   // round 6: the revamp lines here read in all six languages
   // round 7: the big set icons collapse into a sticky pill once they leave the screen
   const trRailBox = useRef<HTMLDivElement>(null);
