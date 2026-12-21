@@ -18,26 +18,33 @@ const base = () => (import.meta.env.BASE_URL || '/app/');
 const big = (f: string) => `${base()}media/parrots/big/${f}.webp`;
 export const TB_BG = () => `${base()}media/trip/bkk-night.webp`;
 const media = (f: string) => `${base()}media/${f}`;
-/** The pictures behind the cards. The skyline and the Yaowarat wall are photos; the shrine offerings and the event moods were made for Kring with Gemini (21 Dec 2026). */
-const SCENE = { sky: () => media('trip/bkk-night.webp'), wish: (k: string) => media(`trip/td-wish-${k}.webp`), wall: () => '/assets/hoods/yaowarat.webp' };
-/** An event picture by what kind of thing the pick is: [what the title or venue says, picture, how far down the picture the subject sits (%)]. */
+/** The pictures behind the cards: all made for Kring with Gemini (21 Dec 2026), night scenes in one look. They are mood pictures, not photos of the actual venue. */
+const SCENE = { sky: () => media('trip/td-sky.webp'), wish: (k: string) => media(`trip/td-wish-${k}.webp`), wall: () => media('trip/td-wall.webp') };
+/** An event picture by what kind of thing the pick is: [what the title or venue says, picture, how far down the picture the subject sits (%)]. First match wins. */
 const SHOT: [RegExp, string, number][] = [
-  [/countdown|concert|\bgigs?\b|live music|dj set/, 'trip/td-gig.webp', 46],
+  [/countdown|concert|\bgigs?\b|live music|festival/, 'trip/td-gig.webp', 46],
+  [/jazz|live band|acoustic/, 'trip/td-jazz.webp', 56],
+  [/cinema|film|movie|screening/, 'trip/td-cinema.webp', 56],
   [/troop|parade|performers?/, 'trip/td-troop.webp', 56],
   [/market|flea/, 'trip/td-market.webp', 66],
+  [/turntables|\bdj\b|party|rooftop/, 'trip/td-dj.webp', 50],
+  [/exhibition|galler|\bart\b|museum|portrait|prize/, 'trip/td-art.webp', 64],
+  [/iconsiam|riverside|chao phraya|asiatique|fountain|tree show/, 'trip/td-river.webp', 54],
+  [/pop-?up|themed|pokemon|center bangkok/, 'trip/td-popup.webp', 60],
+  [/wine|tasting|dessert|caf[eé]|\bfair\b/, 'trip/td-fair.webp', 68],
+  [/workshop|drawing|craft|\bclass\b|paint/, 'trip/td-workshop.webp', 62],
 ];
-/** The picture for a pick: a mood picture for its kind of event where there is one, else a photo of the venue the app already has, else the pick's own photo. */
-export function pickPhoto(k: Pick<TodayPick, 'photo_path' | 'venue_en' | 'title_en'> | undefined, day: string): string {
+const NIGHT_OUT: [string, number] = ['trip/td-night.webp', 62];
+/** The picture for a pick: the mood picture for its kind of event; a photo someone chose for this pick if it has one; otherwise friends out on a Bangkok soi at night. */
+export function pickPhoto(k: Pick<TodayPick, 'photo_path' | 'venue_en' | 'title_en'> | undefined): string {
   const s = `${k?.title_en ?? ''} ${k?.venue_en ?? ''}`.toLowerCase();
   const shot = SHOT.find(([re]) => re.test(s));
   if (shot) return media(shot[1]);
-  if (s.includes('centralworld')) return media(day.slice(5, 7) === '12' ? 'trip/ev-tree.webp' : 'places/centralworld.jpg');
-  if (s.includes('paragon')) return media('places/siam-paragon.jpg');
-  if (s.includes('one bangkok')) return media('trip/ev-onebkk.webp');
-  return photoSrc(k?.photo_path);
+  if (k?.photo_path && !k.photo_path.startsWith('/assets/hoods/')) return photoSrc(k.photo_path);
+  return media(NIGHT_OUT[0]);
 }
 /** Where the subject sits in a picture, so a wide card crops to it. */
-export const photoPos = (src: string): string => { const shot = SHOT.find(([, f]) => src.endsWith(f)); return shot ? `50% ${shot[2]}%` : '50% 38%'; };
+export const photoPos = (src: string): string => { const f = [...SHOT.map(([, file, y]) => [file, y] as [string, number]), NIGHT_OUT].find(([file]) => src.endsWith(file)); return f ? `50% ${f[1]}%` : '50% 38%'; };
 const PM_LIMIT = 37.5;   // Thailand's 24-hour PM2.5 standard, the same figure the Treasure tab's air sheet quotes
 
 // ───────────── content ─────────────
@@ -129,13 +136,12 @@ const lean = {
 };
 const named = (on: boolean): CSSProperties => (on ? ({ viewTransitionName: 'tb-morph' } as CSSProperties) : {});
 const bgUrl = (u: string): CSSProperties => ({ backgroundImage: `url("${u}")` });
-/** Daytime venue photos get an evening grade, so every picture on this screen reads as Bangkok at night. */
-export const dayPhoto = (src: string) => /siam-paragon|ev-onebkk|places\/centralworld\.jpg/.test(src);
 export const ownPlanPhoto = () => media('trip/bkk-sukhumvit-night.webp');
 const two = (n: number) => String(n).padStart(2, '0');
 
 /**
  * A parrot in the scene. It lands on its perch, breathes, and every few seconds does its bit (pose b, with a hop).
+ * Each pose carries a shadow layer and a light layer cut to the bird's own shape, so the scene can light it (pink from the sign, warm from the candles, dark on the far side).
  * `nudge` changing makes it react at once with pose n (a tap on the sign, a new wish).
  */
 function Bird(p: { a: string; b: string; n?: string; every: number; nudge?: number; cls?: string }) {
@@ -156,7 +162,10 @@ function Bird(p: { a: string; b: string; n?: string; every: number; nudge?: numb
   return (
     <span className={`tb-bird${p.cls ? ` ${p.cls}` : ''}`} aria-hidden="true">
       <span className={`tb-hop${act ? ' go' : ''}`} key={act}>
-        {srcs.map((s, i) => <img key={s} src={big(s)} alt="" className={i === pose ? 'on' : ''} />)}
+        {srcs.map((s, i) => {
+          const shape = { WebkitMaskImage: `url("${big(s)}")`, maskImage: `url("${big(s)}")` } as CSSProperties;
+          return <span key={s} className={`tb-pose${i === pose ? ' on' : ''}`}><img src={big(s)} alt="" /><i className="tb-tone" style={shape} /><i className="tb-lite" style={shape} /></span>;
+        })}
       </span>
     </span>
   );
@@ -222,7 +231,7 @@ function Deck(p: { th: boolean; day: string; picks: TodayPick[]; onOpen: () => v
         const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en].filter(Boolean).join(' · ');
         return (
           <div key={k.id} ref={pos === 0 ? front : undefined} className={`dk-c ${fly && pos === 0 ? 'fly' : `p${Math.min(pos, 3)}`}`} aria-hidden={pos !== 0}>
-            <span className={`dk-ph${dayPhoto(pickPhoto(k, p.day)) ? ' day' : ''}`} aria-hidden="true" style={{ ...bgUrl(pickPhoto(k, p.day)), backgroundPosition: photoPos(pickPhoto(k, p.day)) }} />
+            <span className="dk-ph" aria-hidden="true" style={{ ...bgUrl(pickPhoto(k)), backgroundPosition: photoPos(pickPhoto(k)) }} />
             <span className="dk-scrim" aria-hidden="true" />
             <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
             {n > 1 ? <span className="tb-cap dk-n">{i + 1}/{n}</span> : null}

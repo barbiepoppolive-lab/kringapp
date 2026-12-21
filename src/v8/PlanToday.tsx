@@ -14,7 +14,7 @@ import {
   SPOTS_MAX, SPOTS_MIN, areaLabel, clampSpots, dayChipLabel, draftFromPick, fromLocalInput, mapsDir, pickPlanText, planErr, planJoin, planLineText,
   planWhenLabel, spotsLeft, toLocalInput, todaySub, whenAt, type PlanCard, type PlanDraft, type PlanWhen, type TodayList, type TodayPick,
 } from './planTodayLogic';
-import { PageSay, SlangSection, TB_BG, TodayBoard, WishSection, dayPhoto, ownPlanPhoto, photoPos, pickPhoto, useAir, type WishKind } from './todayBoard';
+import { PageSay, SlangSection, TB_BG, TodayBoard, WishSection, ownPlanPhoto, photoPos, pickPhoto, useAir, type WishKind } from './todayBoard';
 import './planToday.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
@@ -160,7 +160,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
   const plans = data.plans && data.plans.n > 0 ? data.plans : null;
   return (
     <div className="pst-v td-v" id="pplTodayCard" data-view={view} role="dialog" aria-modal="true" aria-label={th ? `วันนี้ใกล้${area}` : `Today near ${area}`}
-      style={{ ['--tb-bg' as string]: `url("${picks[0] ? pickPhoto(picks[0], data.day) : TB_BG()}")` }}>
+      style={{ ['--tb-bg' as string]: `url("${picks[0] ? pickPhoto(picks[0]) : TB_BG()}")` }}>
       {view === 'board' ? <div className="tb-bg" aria-hidden="true" /> : <div className="pst-bars td-bars" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < act ? 'done' : i === act ? 'on' : ''} />)}</div>}
       <div className="td-top">
         {view === 'list' ? <button type="button" className="td-back" id="pplTodayBack" aria-label={th ? 'กลับ' : 'Back'} onClick={() => morph('board', null)}>‹</button> : null}
@@ -176,10 +176,10 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
           const t = tipBy(k.tip_by); const c = k.plan; const isIn = !!c && (c.joined || c.mine || joined[c.slug]);
           const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en].filter(Boolean).join(' · ');
           const price = th ? k.price_th : k.price_en;
-          const ph = pickPhoto(k, data.day);
+          const ph = pickPhoto(k);
           return (
             <section className="td-pick pg" key={k.id} data-slide={i} data-pick={k.id} style={i === 0 && vt === 'pick' ? { viewTransitionName: 'tb-morph' } : undefined}>
-              <span className={`pg-ph${dayPhoto(ph) ? ' day' : ''}`} aria-hidden="true" style={{ backgroundImage: `url("${ph}")`, backgroundPosition: photoPos(ph) }} />
+              <span className="pg-ph" aria-hidden="true" style={{ backgroundImage: `url("${ph}")`, backgroundPosition: photoPos(ph) }} />
               <span className="pg-scrim" aria-hidden="true" />
               <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
               {picks.length > 1 ? <span className="tb-cap dk-n">{i + 1}/{picks.length}</span> : null}
