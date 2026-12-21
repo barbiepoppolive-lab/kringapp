@@ -140,7 +140,21 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   if (r.error) throw r.error;
   return r.data as T;
 }
-export const todayList = (area?: string | null) => rpc<TodayList>('kr8_today_list', { p_area: area || null }).then((r) => (r && Array.isArray(r.picks) ? r : null));
+/** 21 Dec (speed fix 6): the last Today list is kept on the phone, so with no signal Today (and Tools behind it) still opens with
+ *  the last picks the member saw; online it is always the fresh list. Only the all-Bangkok list is kept. */
+const TODAY_KEY = 'kr8.today.last';
+export const todayList = (area?: string | null) => rpc<TodayList>('kr8_today_list', { p_area: area || null })
+  .then((r) => {
+    const ok = r && Array.isArray(r.picks) ? r : null;
+    if (ok && !area) { try { localStorage.setItem(TODAY_KEY, JSON.stringify(ok)); } catch { /* full or private */ } }
+    return ok;
+  })
+  .catch((e) => {
+    if (!area && typeof navigator !== 'undefined' && navigator.onLine === false) {
+      try { const k = JSON.parse(localStorage.getItem(TODAY_KEY) || 'null') as TodayList | null; if (k && Array.isArray(k.picks)) return k; } catch { /* bad copy */ }
+    }
+    throw e;
+  });
 export const plansForPosts = (ids: string[]) => rpc<PlanCard[]>('kr8_plan_for_posts', { p_ids: ids.slice(0, 60) }).then((r) => (Array.isArray(r) ? r : []));
 export const planCreate = (post: string, d: PlanDraft, placeId: string | null) => rpc<{ slug: string }>('kr8_plan_create', {
   p_post: post, p_place: d.pick ? null : placeId, p_pick: d.pick ? d.pick.id : null, p_at: d.at, p_spots: clampSpots(d.spots), p_women_only: !!d.women,
