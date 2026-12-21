@@ -3,6 +3,7 @@
  * so it can be tested. A plan = a member-created go-together event linked to her Reel (kind 'plan'); joining reuses kr8_go_join and the
  * group screen. One language at a time: every label takes `th`.
  */
+import { tx } from './tx';
 export interface PlanFace { user_id: string; first_name: string; photo: string | null; clear?: boolean }
 export interface PlanCard {
   slug: string; post_id: string | null; pick_id: string | null; at: string; spots: number; women_only: boolean; place_en: string; place_th: string;
@@ -61,8 +62,8 @@ const DOW_TH = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 export function planWhenLabel(th: boolean, iso: string, now: number = Date.now()): string {
   const t = Date.parse(iso); if (!Number.isFinite(t)) return '';
   const d = bkkDate(t); const today = bkkDate(now);
-  const day = d === today ? (bkkHour(t) >= 17 ? (th ? 'คืนนี้' : 'Tonight') : (th ? 'วันนี้' : 'Today'))
-    : d === addDay(today, 1) ? (th ? 'พรุ่งนี้' : 'Tomorrow') : (th ? DOW_TH : DOW_EN)[bkkDow(t)];
+  const day = d === today ? (bkkHour(t) >= 17 ? (th ? 'คืนนี้' : tx('Tonight')) : (th ? 'วันนี้' : tx('Today')))
+    : d === addDay(today, 1) ? (th ? 'พรุ่งนี้' : tx('Tomorrow')) : (th ? DOW_TH : DOW_EN)[bkkDow(t)];
   return `${day} ${clock(iso, th)}`;
 }
 /** Chip label for the 3rd When chip ("Sat"). */
@@ -89,9 +90,9 @@ export const spotsLeft = (c: PlanCard) => Math.max(0, (c.spots || 0) - (c.going 
 export const planLineText = (th: boolean, c: PlanCard, now: number = Date.now()) => `${th ? c.place_th || c.place_en : c.place_en} · ${planWhenLabel(th, c.at, now)}`;
 /** "June is going · 2 spots" */
 export function pickPlanText(th: boolean, c: PlanCard): string {
-  const n = spotsLeft(c); const nm = c.host?.first_name || (th ? 'สมาชิก' : 'A member');
-  if (c.mine) return th ? `แผนของคุณ · ว่างอีก ${n} ที่` : `Your plan · ${n} spot${n === 1 ? '' : 's'} left`;
-  return th ? `${nm} จะไป · ว่างอีก ${n} ที่` : `${nm} is going · ${n} spot${n === 1 ? '' : 's'}`;
+  const n = spotsLeft(c); const nm = c.host?.first_name || (th ? 'สมาชิก' : tx('A member'));
+  if (c.mine) return th ? `แผนของคุณ · ว่างอีก ${n} ที่` : tx("Your plan · {0} spot{1} left", n, n === 1 ? '' : 's');
+  return th ? `${nm} จะไป · ว่างอีก ${n} ที่` : tx("{0} is going · {1} spot{2}", nm, n, n === 1 ? '' : 's');
 }
 export function photoSrc(path: string | null | undefined): string {
   if (!path) return '/assets/hoods/bangkok.webp';
@@ -107,12 +108,12 @@ export function mapsDir(p: Pick<TodayPick, 'maps_url' | 'lat' | 'lng' | 'venue_e
 export const AREA_LABEL: Record<string, { en: string; th: string }> = {
   siam: { en: 'Siam', th: 'สยาม' }, riverside: { en: 'Riverside', th: 'ริมแม่น้ำ' }, chinatown: { en: 'Chinatown', th: 'เยาวราช' }, sukhumvit: { en: 'Sukhumvit', th: 'สุขุมวิท' },
 };
-export const areaLabel = (th: boolean, a: string) => (AREA_LABEL[a] ? (th ? AREA_LABEL[a].th : AREA_LABEL[a].en) : (th ? 'กรุงเทพฯ' : 'Bangkok'));
+export const areaLabel = (th: boolean, a: string) => (AREA_LABEL[a] ? (th ? AREA_LABEL[a].th : tx(AREA_LABEL[a].en)) : (th ? 'กรุงเทพฯ' : tx('Bangkok')));
 /** "Fri 18 Dec · 3 picks" */
 export function todaySub(th: boolean, day: string, n: number): string {
   const d = new Date(`${day}T05:00:00Z`);
   const ds = new Intl.DateTimeFormat(th ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(d);
-  return th ? `${ds} · ${n} ที่น่าไป` : `${ds} · ${n} pick${n === 1 ? '' : 's'}`;
+  return th ? `${ds} · ${n} ที่น่าไป` : tx("{0} · {1} pick{2}", ds, n, n === 1 ? '' : 's');
 }
 
 const ERR: Record<string, [string, string]> = {
@@ -129,7 +130,7 @@ const ERR: Record<string, [string, string]> = {
 export function planErr(th: boolean, e: unknown): string {
   const m = String((e as { message?: string })?.message || e || '');
   for (const k of Object.keys(ERR)) if (m.includes(k)) return ERR[k][th ? 1 : 0];
-  return th ? 'ยังทำไม่ได้ ลองใหม่อีกครั้งนะ' : 'That didn’t work. Try again.';
+  return th ? 'ยังทำไม่ได้ ลองใหม่อีกครั้งนะ' : tx('That didn’t work. Try again.');
 }
 
 // ───────── RPC (lazy client, same as PeopleStories) ─────────

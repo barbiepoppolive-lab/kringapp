@@ -3,6 +3,7 @@
  * the Coming soon teaser (variant B) and the profile "Brought X friends" card. Every number comes from the server
  * (kr8_rules_v3_me / kr8_conn_profile / kr8_last_week_winners, m261). One language at a time: Thai mode = Thai, every other mode = English.
  */
+import { tx } from './tx';
 import { b9 } from './bal9Strings';
 import { Tip } from './V9Info';
 import { useRv7 } from './revamp7';
@@ -309,7 +310,7 @@ export function Rising50Board(props: { lang: string; d: KxRising50 | null; onPer
   useEffect(() => { if (d) return undefined; const t = window.setTimeout(() => setSlow(true), 5000); return () => window.clearTimeout(t); }, [!!d]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!d && slow) return (
     <div className="cn-board rs-board" id="rsBoard" data-filled="0" data-fallback="1">
-      <p className="rs-state" id="rsState">{lang === 'th' ? 'เป็น 1 ใน 10 คนแรก' : 'Be one of the first 10'}</p>
+      <p className="rs-state" id="rsState">{lang === 'th' ? 'เป็น 1 ใน 10 คนแรก' : tx('Be one of the first 10')}</p>
       <p className="cn-def" id="rsRule">{T.riseRule(10, 50)}</p>
       <button type="button" className="kx-row bx-row seat" data-seat="open" onClick={props.onPost}><i className="kx-plus" aria-hidden="true"><PlusIcon /></i>
         <span className="bx-rt"><span className="t">{T.yourSpot}</span></span></button>
@@ -320,17 +321,17 @@ export function Rising50Board(props: { lang: string; d: KxRising50 | null; onPer
   const seats = Array.from({ length: d.slots }, (_, i) => d.seats.find((x) => x.rank === i + 1) || null);
   return (
     <div className="cn-board rs-board" id="rsBoard" data-filled={d.filled}>
-      <p className={`rs-state${d.full ? ' full' : ''}`} id="rsState">{d.full ? T.allTaken(d.slots) : d.filled === 0 ? (lang === 'th' ? `เป็น 1 ใน ${d.slots} คนแรก` : `Be one of the first ${d.slots}`) /* 5 Dec iPhone QA #23: no "10 of 10 left" */ : T.seatsLeft(Math.max(0, d.slots - d.filled), d.slots)}</p>
+      <p className={`rs-state${d.full ? ' full' : ''}`} id="rsState">{d.full ? T.allTaken(d.slots) : d.filled === 0 ? (lang === 'th' ? `เป็น 1 ใน ${d.slots} คนแรก` : tx("Be one of the first {0}", d.slots)) /* 5 Dec iPhone QA #23: no "10 of 10 left" */ : T.seatsLeft(Math.max(0, d.slots - d.filled), d.slots)}</p>
       <div className="kx-list bx-list" id="rsSeats">
         {seats.map((r, i) => r ? (
           <div className={`kx-row bx-row${r.is_me ? ' mer' : ''}`} data-rank={i + 1} data-seat="won" key={`w${i}`}>
             <button type="button" className="who" onClick={() => props.onPerson(r.user_id)} aria-label={r.first_name}><span className="n">{i + 1}</span><span className="bx-ra">{Av(r)}</span></button>
             <span className="bx-rt"><button type="button" className="t" onClick={() => props.onPerson(r.user_id)}>{r.is_me ? `${T.you} · ${r.first_name}` : r.first_name}</button>
-              <span className="cn-sub">{fmtN(r.rings)} {lang === 'th' ? 'ริง' : 'Rings'} ✓</span></span>
+              <span className="cn-sub">{fmtN(r.rings)} {lang === 'th' ? 'ริง' : tx('Rings')} ✓</span></span>
             <span className="kx-pz rs-pz">{T.grab(d.amount)}</span>
           </div>
         ) : (
-          <button type="button" className="kx-row bx-row seat" data-rank={i + 1} data-seat="open" key={`o${i}`} onClick={props.onPost}>
+          <button type="button" className="kx-row bx-row seat" data-rank={i + 1} data-seat="open" key={tx("o{0}", i)} onClick={props.onPost}>
             <span className="n">{i + 1}</span><i className="kx-plus" aria-hidden="true"><PlusIcon /></i>
             <span className="bx-rt"><span className="t">{riseOld(d) ? T.openSeat : T.yourSpot}</span></span>
             <span className="kx-pz rs-pz">{T.grab(d.amount)}</span>
@@ -401,7 +402,7 @@ export function ConnHowSheet(props: { lang: string; d: KxConnMe | null; onClose:
         <div className="cn-chips">{(d?.prizes || [400, 250, 150, 100]).map((p, i) => <span key={i}><b>#{i + 1}</b> {baht(p)}</span>)}</div></div>
       {RISING50_ON && (d?.w50.amount ?? 50) > 0 ? <p className="cn-w50l"><i aria-hidden="true">⚡</i><span><b>{T.w50}</b> · {T.w50Line(d?.w50.slots ?? 10, d?.w50.amount ?? 50, d?.w50.target ?? 50)}</span></p> : null}
       <button type="button" className="htw-cta" data-go="rising" id="cnHowRising" onClick={() => { props.onClose(); htwGo('rising'); }}>
-        {props.lang === 'th' ? 'ดูการแข่ง' : 'See the race'}<i aria-hidden="true">›</i></button>
+        {props.lang === 'th' ? 'ดูการแข่ง' : tx('See the race')}<i aria-hidden="true">›</i></button>
       <button type="button" className="cn-ok" id="cnHowOk" onClick={props.onClose}>{T.gotIt}</button>
     </Sheet>
   );
@@ -506,7 +507,7 @@ export function ConnSheetRows(props: { lang: string; d: KxConnMe | null; onInvit
         <span className="mc-e" aria-hidden="true">⚡</span>
         <span className="mc-t"><b>{T.sheetW50}{d.w50.mine ? ' ✓' : ''}</b>
           <small>{d.w50.mine ? T.sheetW50Got(d.w50.amount, d.w50.left) : d.w50.new === false ? T.riseOld : T.sheetW50Go(d.w50.target, d.w50.left)}</small></span>
-        <span className="mc-go">{d.w50.mine ? T.prizesGo : d.w50.new === false ? T.invite.split(' ')[0] : (props.lang === 'th' ? 'ดูการแข่ง' : 'Race')}<i aria-hidden="true">›</i></span>
+        <span className="mc-go">{d.w50.mine ? T.prizesGo : d.w50.new === false ? T.invite.split(' ')[0] : (props.lang === 'th' ? 'ดูการแข่ง' : tx('Race'))}<i aria-hidden="true">›</i></span>
       </button>
       ) : null}
     </>
@@ -614,7 +615,7 @@ export function ConnActivityRow(props: { lang: string; d: KxConnMe | null; onPer
   const more = rk && rk > 1 && d.me.above ? Math.max(1, d.me.above.n - d.me.n + 1) : null;
   const head = th
     ? `🎉 ${last.first_name} สมัครผ่านคุณแล้ว${rk ? ` · ตอนนี้คุณเป็นคอนเนคเตอร์อันดับ ${rk}${more ? ` อีก ${more} เพื่อนถึงอันดับ ${rk - 1}` : ''}` : ''}`
-    : `🎉 ${last.first_name} joined through you${rk ? ` · you’re now #${rk} Connector${more ? `, ${more} more ${more === 1 ? 'friend' : 'friends'} to #${rk - 1}` : ''}` : ''}`;
+    : tx("🎉 {0} joined through you{1}", last.first_name, rk ? ` · you’re now #${rk} Connector${more ? `, ${more} more ${more === 1 ? 'friend' : 'friends'} to #${rk - 1}` : ''}` : '');
   const sub = th ? `เพื่อน ${fmtN(fr.length)} คน${rk ? ` · คอนเนคเตอร์อันดับ ${rk}` : ''}` : `${fmtN(fr.length)} ${fr.length === 1 ? 'friend' : 'friends'}${rk ? ` · #${rk} Connector` : ''}`;
   const ph = boardPhoto(last.user_id, last.pv);
   return (
@@ -626,7 +627,7 @@ export function ConnActivityRow(props: { lang: string; d: KxConnMe | null; onPer
         <span className="n">{head}<small>{props.ago(last.joined_at)}</small>
           <span className="cn-actf"><Faces faces={fr.map((f) => ({ user_id: f.user_id, pv: f.pv }))} n={fr.length} size={20} /><em>{sub}</em></span></span>
       </button>
-      <button type="button" className="pb cn-hi" id="actSayHi" onClick={() => props.onPerson(last.user_id)}>{th ? 'ทักทาย' : 'Say hi'}</button>
+      <button type="button" className="pb cn-hi" id="actSayHi" onClick={() => props.onPerson(last.user_id)}>{th ? 'ทักทาย' : tx('Say hi')}</button>
     </div>
   );
 }

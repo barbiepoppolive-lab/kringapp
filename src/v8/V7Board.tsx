@@ -5,6 +5,7 @@
  * prizes" + Share ("friends can heart without joining"). How to win = the Rings v3 table in 10 seconds. Fair play = every anti-farm
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
+import { tx } from './tx';
 import { RISING50_ON } from './risingName';
 import { ReachBoard, type ReachRow } from './V7ReachBoard';
 import { bfTx } from './boardFix';
@@ -320,8 +321,8 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   };
   const frChip = frKnown ? (
     <button type="button" className={`lb8-fr${tkN >= minF ? ' ok' : ''}`} id="bv7FrChip" onClick={openTicket}
-      aria-label={th ? `เพื่อน ${Math.min(tkN, minF)}/${minF}` : `Friends ${Math.min(tkN, minF)}/${minF}`}>
-      {th ? 'เพื่อน' : 'Friends'} {Math.min(tkN, minF)}/{minF}{tkN >= minF ? ' ✓' : ''}
+      aria-label={th ? `เพื่อน ${Math.min(tkN, minF)}/${minF}` : tx("Friends {0}/{1}", Math.min(tkN, minF), minF)}>
+      {th ? 'เพื่อน' : tx('Friends')} {Math.min(tkN, minF)}/{minF}{tkN >= minF ? ' ✓' : ''}
     </button>
   ) : null;
   const myLine = sec === 'today'
@@ -345,7 +346,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
           {/* 9 Dec balanced v3: How to win and Fair play live behind ONE small "More" row (one tap opens it) */}
           <div className={`bm9${moreOpen ? ' open' : ''}`} id="bv7More">
             <button type="button" className="bm9-h" id="bv7MoreBtn" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
-              <span>{th ? 'เพิ่มเติม' : 'More'}</span>{tkOn ? <em className={`bm9-n${tkN >= minF ? ' ok' : ''}`} id="bv7MoreBadge">{ticketBadge(tkN, minF)}</em> : null}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+              <span>{th ? 'เพิ่มเติม' : tx('More')}</span>{tkOn ? <em className={`bm9-n${tkN >= minF ? ' ok' : ''}`} id="bv7MoreBadge">{ticketBadge(tkN, minF)}</em> : null}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </button>
             <div className="bm9-b" hidden={!moreOpen}>
               {/* 10 Dec (founder-approved): the prize entry lives here, inside More — never a "you need 4 friends" strip on the board */}

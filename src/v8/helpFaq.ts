@@ -4,6 +4,7 @@
  * each FAQ has Thai keywords (substring, spaces ignored) and English keywords (word-start match; "!" = whole word only).
  * Best score ≥ MATCH_MIN wins; otherwise "not sure" + Talk to the team.
  */
+import { tx } from './tx';
 import { RISING50_ON, RISING_NAME } from './risingName';
 import { RINGS, fmtBaht, ringsRules, sumBaht, weeklyLadder, type RingsRules } from './rewardsConfig';
 import { cashMinDefault } from './d2Switch';
@@ -255,7 +256,7 @@ export function faqAnswer(f: HelpFaq, thai: boolean, server?: Record<string, num
     seats: String(paid.length || ladder.length), first: fmtBaht(paid[0] ?? ladder[0] ?? 0), last: fmtBaht(paid[paid.length - 1] ?? 0),
   });
   const g = rv7Faq(f);
-  return (thai ? g.aTh : g.aEn).replace(/\{([a-z0-9_]+)\}/g, (m, k: string) => (k in tok ? tok[k] : m));
+  return (thai ? g.aTh : tx(g.aEn)).replace(/\{([a-z0-9_]+)\}/g, (m, k: string) => (k in tok ? tok[k] : m));
 }
 
 /** lower case, NFC, curly quotes → straight, punctuation → space, one space between words */

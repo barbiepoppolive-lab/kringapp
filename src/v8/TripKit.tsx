@@ -3,6 +3,7 @@
  * "Copy code" chips from kr8_coupons, tick-when-opened progress, "Ask a local" (one tap, 4 Dec: the question goes straight to 3 Thai locals, see askLocal.ts; People is only the fallback),
  * trip dates (optional), safety strip, share. One language at a time: every visible string is picked by `lang`.
  */
+import { tx as tx8 } from './tx';
 import { treasureTap } from './treasureTap';
 import { useEffect, useMemo, useState } from 'react';
 import './tripKit.css';
@@ -52,7 +53,7 @@ export interface TripKitProps { lang: string; memberNo?: number | null; signedIn
 
 export function TripKit(props: TripKitProps) {
   const th = props.lang === 'th';
-  const tx = (x: Lt) => (th ? x.th : x.en);
+  const tx = (x: Lt) => (th ? x.th : tx8(x.en));
   const demo = kitDemo();
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
   const sub = subIdFor(props.memberNo);
@@ -195,7 +196,7 @@ export function TripKit(props: TripKitProps) {
           </div>
         </div>
       ) : dates ? (
-        <p className="tk-dline"><span>{fmtD(dates.arrive, th)} → {fmtD(dates.depart, th)}{daysTo > 0 ? ` · ${th ? `อีก ${daysTo} วัน` : `in ${daysTo} days`}` : ''}{stay.kind === 'in' ? <b className="tk-stay"> · {th ? `วันที่ ${stay.day} จาก ${STAY_DAYS}` : `Day ${stay.day} of ${STAY_DAYS}`}</b> : null}</span>
+        <p className="tk-dline"><span>{fmtD(dates.arrive, th)} → {fmtD(dates.depart, th)}{daysTo > 0 ? ` · ${th ? `อีก ${daysTo} วัน` : tx8("in {0} days", daysTo)}` : ''}{stay.kind === 'in' ? <b className="tk-stay"> · {th ? `วันที่ ${stay.day} จาก ${STAY_DAYS}` : tx8("Day {0} of {1}", stay.day, STAY_DAYS)}</b> : null}</span>
           <button type="button" className="tk-skip" onClick={change}>{tx(U.change)}</button></p>
       ) : null}
 
@@ -217,7 +218,7 @@ export function TripKit(props: TripKitProps) {
       <button type="button" className="tk-share" onClick={props.onShare}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>{tx(U.share)}</button>
       {props.sheet ? null : <>
       <p className="tk-foot" lang={th ? 'th' : undefined}>
-        <a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a>
+        <a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : tx8('Tourist police 1155')}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : tx8('Ambulance 1669')}</a>
       </p>
       <p className="tk-disc" id="tripDisclosure" lang={th ? 'th' : undefined}>{tx(U.disc)}</p></>}
     </section>

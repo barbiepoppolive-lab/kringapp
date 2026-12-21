@@ -5,6 +5,7 @@
  * Tap a card: it lifts out of the stack and shows the exact price, what it buys, true badges, what's included, "checked 5 Dec" and a
  * Book button (the exact partner link with the member's sub_id). The price on every card is the real one from treasureData.ts.
  */
+import { tx as tx8 } from './tx';
 import { rv7Tx } from './rv7Strings';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import './treasure3d.css';
@@ -22,7 +23,7 @@ const CARD_H = 196;
 const INFO_TOP = 212; // the lifted card's details start here; the other cards restack under them
 
 export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: liftedInit = '' }: { th: boolean; lang?: string; sub: string; img: (p: string) => string; cards: WalletItem[]; head: Lt; lifted?: string }) {
-  const tx = (x: Lt) => (th ? x.th : x.en);
+  const tx = (x: Lt) => (th ? x.th : tx8(x.en));
   const book = rv7Tx(lang || (th ? 'th' : 'en'))('book');   // round 6: six languages
   const L = th ? 'th' : undefined;
   const [intro] = useState(() => !played && !reduced());
@@ -77,7 +78,7 @@ export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: lifted
       <div className="tvx7-info">
         {cur ? (
           <div className={`tvx-info${cur.items ? ' bundle' : ''}`} key={cur.id} lang={L} ref={infoRef}>
-            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : `all-in · ${tx(cur.unit)}`) : tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
+            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : tx8("all-in · {0}", tx8(cur.unit))) : tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
             {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'} onClick={() => treasureTap(cur.id, cur.partner, 'wallet')}>{tx(cur.book)}</a>}
             {cur.badges.length ? <p className="tvx-badges">{cur.badges.map((b, k) => <span key={k}>{tx(b)}</span>)}</p> : null}
             {cur.items ? (
@@ -115,7 +116,7 @@ export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: lifted
         ))}
         {cur ? (
           <div className={`tvx-info${cur.items ? ' bundle' : ''}`} key={cur.id} lang={L} ref={infoRef}>
-            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : `all-in · ${tx(cur.unit)}`) : tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
+            <p className="tvx-price"><b>{priceTxt(cur.price, th)}</b><span>{cur.items ? (th ? `รวมทั้งหมด · ${tx(cur.unit)}` : tx8("all-in · {0}", tx8(cur.unit))) : tx(cur.unit)}{cur.per ? <> · <i>{tx(cur.per)}</i></> : null}</span></p>
             {cur.items ? null : <a className="tvx-book" href={withSubId(cur.url, sub)} target="_blank" rel={cur.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'} onClick={() => treasureTap(cur.id, cur.partner, 'wallet')}>{tx(cur.book)}</a>}
             {cur.badges.length ? <p className="tvx-badges">{cur.badges.map((b, k) => <span key={k}>{tx(b)}</span>)}</p> : null}
             {cur.items ? (
@@ -141,7 +142,7 @@ export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: lifted
                 </ul>
               </>
             ) : null}
-            <p className="tvx-chk">{cur.items ? (th ? `จอง ${cur.items.length} รายการ แยกกับแต่ละเจ้า` : `${cur.items.length} bookings, each with its partner`) : <>{cur.partner}{cur.price.orig ? ` · ${cur.price.orig}` : ''}{cur.fine ? ` · ${tx(cur.fine)}` : ''}</>} · {tx(CHECKED)}</p>
+            <p className="tvx-chk">{cur.items ? (th ? `จอง ${cur.items.length} รายการ แยกกับแต่ละเจ้า` : tx8("{0} bookings, each with its partner", cur.items.length)) : <>{cur.partner}{cur.price.orig ? ` · ${cur.price.orig}` : ''}{cur.fine ? ` · ${tx(cur.fine)}` : ''}</>} · {tx(CHECKED)}</p>
           </div>
         ) : null}
         {introOn ? (

@@ -5,24 +5,25 @@
  * link of my best Reel this week, or "Post a Reel first"), the icon row LINE · Facebook · IG Story · My Reel +5 · Copy, one ask line.
  * Invite rules unchanged (both get +10 once the friend passes the face check). One language at a time: Thai mode Thai, else English.
  */
+import { tx } from './tx';
 import './shareWin.css';
 
 export const shareWinText = (lang: string): string => (lang === 'th'
   ? 'มาเล่นกริ๊ง! ด้วยกัน 🙌 สมัครผ่านลิงก์นี้ แล้วมาหาเพื่อนใหม่ในกรุงเทพฯ ด้วยกันนะ'
-  : 'Join me on Kring! 🙌 Sign up with my link and come make friends in Bangkok with me');
+  : tx('Join me on Kring! 🙌 Sign up with my link and come make friends in Bangkok with me'));
 export const facebookShareUrl = (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
 
 type Hook = { rank: number | null; prize: number; toLine: number | null; needs?: number | null } | null;
 /** Title + sub-line from the board hook. closes = the board's real close time already formatted ("tonight 23:59" / "Sun 23:59"). */
 export function shareWinHead(lang: string, h: Hook, rings: number, closes: string): { title: string; sub: string } {
   const th = lang === 'th';
-  const sub = (r: string) => [r, closes ? (th ? `ปิดบอร์ด ${closes}` : `board closes ${closes}`) : ''].filter(Boolean).join(' · ');
-  if (!h || !h.rank) return { title: th ? 'แชร์รับริง' : 'Share & win Rings', sub: sub('') };
-  const you = th ? `คุณอยู่อันดับ ${h.rank}` : `You’re #${h.rank}`;
+  const sub = (r: string) => [r, closes ? (th ? `ปิดบอร์ด ${closes}` : tx("board closes {0}", closes)) : ''].filter(Boolean).join(' · ');
+  if (!h || !h.rank) return { title: th ? 'แชร์รับริง' : tx('Share & win Rings'), sub: sub('') };
+  const you = th ? `คุณอยู่อันดับ ${h.rank}` : tx("You’re #{0}", h.rank);
   const n = h.prize > 0 ? (h.needs ? Math.max(1, h.needs - rings) : 0) : (h.toLine || 0);
-  if (n > 0) return { title: th ? `อีก ${n} ริงได้รางวัล 🏆` : `${n} ${n === 1 ? 'Ring' : 'Rings'} to a prize 🏆`, sub: sub(you) };
-  if (h.prize > 0) return { title: th ? `รักษาอันดับไว้ 🏆 #${h.rank}` : `Hold your seat 🏆 #${h.rank}`, sub: sub(you) };
-  return { title: th ? 'แชร์รับริง' : 'Share & win Rings', sub: sub(you) };
+  if (n > 0) return { title: th ? `อีก ${n} ริงได้รางวัล 🏆` : tx("{0} {1} to a prize 🏆", n, n === 1 ? 'Ring' : 'Rings'), sub: sub(you) };
+  if (h.prize > 0) return { title: th ? `รักษาอันดับไว้ 🏆 #${h.rank}` : tx("Hold your seat 🏆 #{0}", h.rank), sub: sub(you) };
+  return { title: th ? 'แชร์รับริง' : tx('Share & win Rings'), sub: sub(you) };
 }
 /** "tonight 23:59" when the board closes today (Bangkok), else the board's own "Sun 23:59". */
 const EN_D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -31,7 +32,7 @@ export function closesWhen(end: number, lang: string, now = Date.now()): string 
   const bkk = (t: number) => new Date(t + 7 * 3600_000).toISOString().slice(0, 10);
   const b = new Date(end - 60_000 + 7 * 3600_000);
   const hm = `${String(b.getUTCHours()).padStart(2, '0')}:${String(b.getUTCMinutes()).padStart(2, '0')}`;
-  if (end > now && bkk(end - 60_000) === bkk(now)) return lang === 'th' ? `คืนนี้ ${hm}` : `tonight ${hm}`;
+  if (end > now && bkk(end - 60_000) === bkk(now)) return lang === 'th' ? `คืนนี้ ${hm}` : tx("tonight {0}", hm);
   return `${(lang === 'th' ? TH_D : EN_D)[b.getUTCDay()]} ${hm}`;
 }
 

@@ -4,6 +4,7 @@
  * ✕ hides both for the rest of the Bangkok day. Motion: spring-in, rolling digits when Rings change, a sheen on the prize,
  * a soft pulse on the countdown in the last 6 hours. All of it stops with "reduce motion".
  */
+import { tx } from './tx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './prize.css';
 import type { KxRanking } from './v5Kx';
@@ -183,7 +184,7 @@ export function PrizeBanner(props: PrizeBannerProps) {
     leaveT.current = window.setTimeout(() => { setHidden(true); props.onHide?.(); }, 240);
   };
   const x = (
-    <button type="button" className="kpz-x" aria-label={props.lang === 'th' ? 'ซ่อนวันนี้' : props.lang ? 'Hide for today' : 'ซ่อนวันนี้ · Hide for today'} onClick={hide}>
+    <button type="button" className="kpz-x" aria-label={props.lang === 'th' ? 'ซ่อนวันนี้' : props.lang ? tx('Hide for today') : 'ซ่อนวันนี้ · Hide for today'} onClick={hide}>
       <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
     </button>
   );
@@ -193,7 +194,7 @@ export function PrizeBanner(props: PrizeBannerProps) {
     const chip = clock.last && !!copy.tight;
     const line = chip && copy.tight ? copy.tight : copy.short;
     return (
-      <div className={`kpz kpz-tick${leaving ? ' out' : ''}${clock.last ? ' last' : ''}`} id="kpzTicker" data-one={props.lang ? (props.lang === 'th' ? 'th' : 'en') : undefined} data-kind={pick.kind} role="group" aria-label={props.lang === 'th' ? 'อันดับประจำสัปดาห์ของกริ๊ง' : 'Kring weekly ranking'}>
+      <div className={`kpz kpz-tick${leaving ? ' out' : ''}${clock.last ? ' last' : ''}`} id="kpzTicker" data-one={props.lang ? (props.lang === 'th' ? 'th' : 'en') : undefined} data-kind={pick.kind} role="group" aria-label={props.lang === 'th' ? 'อันดับประจำสัปดาห์ของกริ๊ง' : tx('Kring weekly ranking')}>
         <button type="button" className="kpz-hit" onClick={props.onOpen} aria-label={label}>
           <RingsMeter progress={pick.progress} small />
           <span className="kpz-tx" key={pick.kind}>
@@ -209,7 +210,7 @@ export function PrizeBanner(props: PrizeBannerProps) {
   }
 
   return (
-    <div className={`kpz kpz-card${leaving ? ' out' : ''}${clock.last ? ' last' : ''}`} id="kpzCard" data-one={props.lang ? (props.lang === 'th' ? 'th' : 'en') : undefined} data-kind={pick.kind} role="group" aria-label={props.lang === 'th' ? 'อันดับประจำสัปดาห์ของกริ๊ง' : 'Kring weekly ranking'}>
+    <div className={`kpz kpz-card${leaving ? ' out' : ''}${clock.last ? ' last' : ''}`} id="kpzCard" data-one={props.lang ? (props.lang === 'th' ? 'th' : 'en') : undefined} data-kind={pick.kind} role="group" aria-label={props.lang === 'th' ? 'อันดับประจำสัปดาห์ของกริ๊ง' : tx('Kring weekly ranking')}>
       <button type="button" className="kpz-hit" onClick={props.onOpen} aria-label={label}>
         <span className="kpz-em">
           <RingsMeter progress={pick.progress} />

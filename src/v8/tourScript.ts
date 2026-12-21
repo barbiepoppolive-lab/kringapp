@@ -5,6 +5,7 @@
  * Markup inside a line: "*" wraps the key words that turn pink; "|" and "/" are old breath marks that plain() / wordsOf() turn into spaces. One language at a time (Thai mode Thai only, everything else English).
  * {t} = the live weekly prize total (฿3,000 by default).
  */
+import { tx } from './tx';
 import type { BeatId, TourFlowId } from './tourLogic';
 
 export type Who = 'kaew' | 'mango';
@@ -108,7 +109,7 @@ export function tourUtts(lang: string, script: TourFlowId, id: BeatId, o: { tot?
   const st = stepOf(script, id); if (!st) return [];
   return st.map((b, i) => {
     const l = script === 'thai' && o.name && i === 0 && id === 'hello' ? inviteHello(o.name) : o.name && id === 'post' ? invitePost(o.name)[i] || b.line : b.line;
-    return { w: b.who, t: (lang === 'th' ? l.th : l.en).replace('{t}', o.tot || '฿3,000'), meme: (l as { meme?: MemeId }).meme || b.meme };
+    return { w: b.who, t: (lang === 'th' ? l.th : tx(l.en)).replace('{t}', o.tot || '฿3,000'), meme: (l as { meme?: MemeId }).meme || b.meme };
   });
 }
 /** the markup-free lines, for tests and screen readers */

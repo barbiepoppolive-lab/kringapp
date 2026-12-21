@@ -11,6 +11,7 @@
  *  · ONE sign-up button (the existing LINE / Google / email sheet). No "Saved 0" row, no member counts, no percentages.
  * One language at a time (en / th; other languages read English). The orb is the one glow on the page. Reduced motion: no animation.
  */
+import { tx } from './tx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './visitorMe.css';
@@ -44,7 +45,7 @@ const D2 = {
   en: { race: 'Today’s prize race is on', prize: 'Win up to ฿150 every day', amt: '฿150', orbLabel: 'Today’s prize race', cardSub: 'Win up to ฿150 every day', top8: '14 prizes every day · up to ฿150' },
   th: { race: 'แข่งชิงรางวัลวันนี้เริ่มแล้ว', prize: 'รับสูงสุด ฿150 ทุกวัน', amt: '฿150', orbLabel: 'แข่งชิงรางวัลวันนี้', cardSub: 'รับสูงสุด ฿150 ทุกวัน', top8: '14 รางวัลทุกวัน สูงสุด ฿150' },
 };
-export const vmTx = (lang: string) => { const b = lang === 'th' ? T.th : T.en; return d2On() ? { ...b, ...(lang === 'th' ? D2.th : D2.en) } : b; };
+export const vmTx = (lang: string) => { const b = lang === 'th' ? T.th : tx(T.en); return d2On() ? { ...b, ...(lang === 'th' ? D2.th : tx(D2.en)) } : b; };
 
 
 /** the weekly board closes Monday 00:00 Bangkok = Sunday 17:00 UTC (kr8_week_start) */

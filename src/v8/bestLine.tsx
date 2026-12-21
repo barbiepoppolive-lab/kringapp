@@ -3,6 +3,7 @@
  * "Best post of the day wins +10 Rings". Only while kr8_rings_config.daily_rules_v2 is on (d2Switch); nothing at all before.
  * One language at a time: Thai in Thai mode, English for every other language (same rule as the daily race strings).
  */
+import { tx } from './tx';
 import { useD2 } from './d2Switch';
 import './bestLine.css';
 
@@ -10,7 +11,7 @@ export const BEST_LINE: Record<'en' | 'th', string> = {
   en: 'Best post of the day wins +10 Rings',
   th: 'โพสต์ที่ดีที่สุดของวันได้ +10 ริง',
 };
-export const bestLineText = (lang: string) => (lang === 'th' ? BEST_LINE.th : BEST_LINE.en);
+export const bestLineText = (lang: string) => (lang === 'th' ? BEST_LINE.th : tx(BEST_LINE.en));
 
 export function BestPostLine(props: { lang: string; id: string; cls?: string }) {
   const on = useD2();

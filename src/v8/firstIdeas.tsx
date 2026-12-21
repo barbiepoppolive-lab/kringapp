@@ -4,6 +4,7 @@
  * A tap opens the usual composer with the idea already in the caption (the member can edit or delete it).
  * One language at a time: Thai mode = Thai only, every other language = English only. No ปลดล็อก / ลุ้น, no Rings promise.
  */
+import { tx } from './tx';
 import './firstIdeas.css';
 
 export type FirstIdeaId = 'window' | 'coffee' | 'ootd' | 'colour';
@@ -19,19 +20,19 @@ export const FIRST_IDEAS_HEAD = { th: 'ไม่ต้องโชว์หน�
 export const firstIdeaText = (id: FirstIdeaId, lang?: string): string => {
   const i = FIRST_IDEAS.find((x) => x.id === id);
   if (!i) return '';
-  return lang === 'th' ? i.th : i.en;
+  return lang === 'th' ? i.th : tx(i.en);
 };
 
 export function FirstIdeas(props: { lang?: string; onPick: (text: string, id: FirstIdeaId) => void }) {
   const th = props.lang === 'th';
   return (
     <div className="fi" id="firstIdeas" data-one={th ? 'th' : 'en'}>
-      <div className="fi-h">{th ? FIRST_IDEAS_HEAD.th : FIRST_IDEAS_HEAD.en}</div>
+      <div className="fi-h">{th ? FIRST_IDEAS_HEAD.th : tx(FIRST_IDEAS_HEAD.en)}</div>
       <div className="fi-row" role="list">
         {FIRST_IDEAS.map((i) => (
           <button type="button" role="listitem" key={i.id} className="fi-c" data-idea={i.id}
-            onClick={(e) => { e.stopPropagation(); props.onPick(th ? i.th : i.en, i.id); }}>
-            {th ? i.th : i.en}
+            onClick={(e) => { e.stopPropagation(); props.onPick(th ? i.th : tx(i.en), i.id); }}>
+            {th ? i.th : tx(i.en)}
           </button>
         ))}
       </div>

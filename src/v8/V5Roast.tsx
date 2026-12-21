@@ -4,6 +4,7 @@
  * - Comments float on each photo (roast left, forgive right), no boxes, slow scroll, top comment gets a crown.
  * - Posting a comment also casts the day's vote on that side (Daily Card vote task). 3 comments a day, no contacts.
  */
+import { tx as tx8 } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import './roast.css';
 import { v5Client, V5Error, v5ErrCode } from './v5Live';
@@ -49,7 +50,7 @@ function GhostIntro(props: { lang: string; onDone: () => void }) {
     const safety = window.setTimeout(props.onDone, 40000);
     return () => { window.removeEventListener('message', on); window.clearTimeout(safety); };
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const tx = props.lang === 'th' ? T.th : T.en;
+  const tx = props.lang === 'th' ? T.th : tx8(T.en);
   return (
     <div className="rk-intro" role="dialog" aria-label="Kring">
       <iframe title="Kring" src={`${BASE}media/ghost/story.html?lang=${props.lang === 'th' ? 'th' : 'en'}`} />
@@ -120,7 +121,7 @@ export function RoastCard(props: { lang: string; q: string; aImg: string | null;
       </div>
       {(() => { const mine = (data?.items || []).filter((x) => !x.seed).sort((a, b) => b.id - a.id); return mine.length ? (
         <div className="rk-list">
-          <p className="rk-lh">{L === 'th' ? 'ความเห็นจากสมาชิก' : 'From members'} · {mine.length}</p>
+          <p className="rk-lh">{L === 'th' ? 'ความเห็นจากสมาชิก' : tx8('From members')} · {mine.length}</p>
           {mine.slice(0, 40).map((x) => <div key={x.id} className={`rk-li ${x.side}`}><i className="dot" aria-hidden="true" /><span>{x.body}</span></div>)}
         </div>) : null; })()}
       {compose ? (

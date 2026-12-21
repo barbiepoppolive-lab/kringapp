@@ -12,6 +12,7 @@
  * 'life' (Thai / local members, Thai visitors signed out): long weekend away, with someone special, weekend in Bangkok.
  * No percentages, no crossed-out "was" prices, "≈" only on converted prices, "See price" when a price is not confirmed.
  */
+import { tx } from './tx';
 import type { Lt } from './tripKit';
 import BUILT_IN from './treasureCatalog.json';
 import LAYOUT_IN from './treasureLayout.json';
@@ -181,7 +182,7 @@ export function walletOf(c: Catalog, m: TreasureMode): WalletItem[] {
 
 /** "≈ ฿1,294" (converted) · "฿968" (partner's own baht) · "See price" (not confirmed) */
 export function priceTxt(p: Price, th: boolean): string {
-  if (p.thb == null) return th ? 'ดูราคา' : 'See price';
+  if (p.thb == null) return th ? 'ดูราคา' : tx('See price');
   return `${p.approx ? '≈ ' : ''}฿${p.thb.toLocaleString('en-US')}`;
 }
 /** which set opens first: traveller-tagged → visit; any other signed-in member → life; signed out → by language */

@@ -11,6 +11,7 @@
  * Instagram/TikTok story controls cover the top ~250 px and bottom ~300 px: nothing important is drawn there.
  */
 
+import { tx } from './tx';
 export const STORY_W = 1080;
 export const STORY_H = 1920;
 export const SAFE_TOP = 250;
@@ -54,39 +55,39 @@ export function cardText(c: Pick<ShareCard, 'lang' | 'moment' | 'rank' | 'daysLe
   const d = Math.max(0, Math.floor(c.daysLeft));
   const left = th ? (d <= 0 ? 'วันสุดท้าย' : `เหลือ ${d} วัน`) : d <= 0 ? 'last day' : d === 1 ? '1 day left' : `${d} days left`;
   const headline = c.moment === 'help'
-    ? (th ? 'ช่วยดันคลิปฉัน\nขึ้นอันดับหน่อย 🙏' : 'Help my clip\nclimb 🙏')
+    ? (th ? 'ช่วยดันคลิปฉัน\nขึ้นอันดับหน่อย 🙏' : tx('Help my clip\nclimb 🙏'))
     : c.moment === 'challenge'
-      ? (th ? `อันดับ ${c.rank} ของกรุงเทพฯ\nสัปดาห์นี้\nใครจะแซงฉันได้?` : `#${c.rank} in Bangkok\nthis week.\nCan you beat me?`)
-      : (th ? 'ฉันได้รางวัล\nจากกริ๊งสัปดาห์นี้ 🏆' : 'I won on Kring\nthis week 🏆');
+      ? (th ? `อันดับ ${c.rank} ของกรุงเทพฯ\nสัปดาห์นี้\nใครจะแซงฉันได้?` : tx("#{0} in Bangkok\nthis week.\nCan you beat me?", c.rank))
+      : (th ? 'ฉันได้รางวัล\nจากกริ๊งสัปดาห์นี้ 🏆' : tx('I won on Kring\nthis week 🏆'));
   const chip = c.moment === 'help'
-    ? (th ? `อันดับ ${c.rank} สัปดาห์นี้ · ${left}` : `#${c.rank} this week · ${left}`)
+    ? (th ? `อันดับ ${c.rank} สัปดาห์นี้ · ${left}` : tx("#{0} this week · {1}", c.rank, left))
     : c.moment === 'challenge'
       ? (th ? (d <= 0 ? 'วันสุดท้ายแล้ว ไล่ตามให้ทัน' : `เหลือ ${d} วันให้ไล่ตาม`) : d <= 0 ? 'Last day to catch me' : d === 1 ? '1 day to catch me' : `${d} days to catch me`)
-      : (th ? `อันดับ ${c.rank} สัปดาห์นี้` : `#${c.rank} this week`);
+      : (th ? `อันดับ ${c.rank} สัปดาห์นี้` : tx("#{0} this week", c.rank));
   // the polaroid strip has room for two lines: the challenge headline in two
-  const strip = c.moment === 'challenge' ? (th ? `อันดับ ${c.rank} ของกรุงเทพฯ\nสัปดาห์นี้ ใครจะแซงฉันได้?` : `#${c.rank} in Bangkok this week.\nCan you beat me?`) : headline;
+  const strip = c.moment === 'challenge' ? (th ? `อันดับ ${c.rank} ของกรุงเทพฯ\nสัปดาห์นี้ ใครจะแซงฉันได้?` : tx("#{0} in Bangkok this week.\nCan you beat me?", c.rank)) : headline;
   return {
     headline,
     strip,
     chip,
     amount: c.moment === 'proof' && c.won > 0 ? `฿${fmt(c.won)}` : '',
-    brand: th ? 'กริ๊ง!' : 'Kring',
+    brand: th ? 'กริ๊ง!' : tx('Kring'),
     pool: c.pool > 0 ? (th ? `${c.paidN} อันดับแรกแบ่ง ฿${fmt(c.pool)} ทุกสัปดาห์` : `Top ${c.paidN} share ฿${fmt(c.pool)} weekly`) : '',
     site: 'kringapp.com',
-    code: c.code ? (th ? `โค้ด ${c.code.toUpperCase()}` : `Search Kring · ${c.code.toUpperCase()}`) : (th ? '' : 'Search Kring'),
+    code: c.code ? (th ? `โค้ด ${c.code.toUpperCase()}` : tx("Search Kring · {0}", c.code.toUpperCase())) : (th ? '' : 'Search Kring'),
   };
 }
 
 /** The caption that goes with the picture in the share sheet (plus the link). */
 export function cardCaption(lang: string, moment: Moment): string {
   const th = isThai(lang);
-  if (moment === 'help') return th ? 'มาช่วยกดหัวใจคลิปเราหน่อย 💜' : 'Come heart my clip 💜';
-  if (moment === 'challenge') return th ? 'ใครแซงฉันได้ ลองดู 😏' : 'Think you can beat me? 😏';
-  return th ? 'ได้รางวัลจริง! มาเล่นด้วยกันนะ 🏆' : 'I actually won! Come play 🏆';
+  if (moment === 'help') return th ? 'มาช่วยกดหัวใจคลิปเราหน่อย 💜' : tx('Come heart my clip 💜');
+  if (moment === 'challenge') return th ? 'ใครแซงฉันได้ ลองดู 😏' : tx('Think you can beat me? 😏');
+  return th ? 'ได้รางวัลจริง! มาเล่นด้วยกันนะ 🏆' : tx('I actually won! Come play 🏆');
 }
-export const linkCopiedToast = (lang: string) => (isThai(lang) ? 'คัดลอกลิงก์แล้ว · ใน IG สตอรี่ ใส่สติกเกอร์ลิงก์แล้ววาง' : 'Link copied · on IG Stories add a Link sticker and paste');
-export const storyButton = (lang: string) => (isThai(lang) ? 'แชร์อันดับ' : 'Share my rank');
-export const storyButtonLabel = (lang: string) => (isThai(lang) ? 'แชร์อันดับของฉันเป็นสตอรี่' : 'Share my rank as a story');
+export const linkCopiedToast = (lang: string) => (isThai(lang) ? 'คัดลอกลิงก์แล้ว · ใน IG สตอรี่ ใส่สติกเกอร์ลิงก์แล้ววาง' : tx('Link copied · on IG Stories add a Link sticker and paste'));
+export const storyButton = (lang: string) => (isThai(lang) ? 'แชร์อันดับ' : tx('Share my rank'));
+export const storyButtonLabel = (lang: string) => (isThai(lang) ? 'แชร์อันดับของฉันเป็นสตอรี่' : tx('Share my rank as a story'));
 export const storyFileName = (moment: Moment, rank: number) => `kring-${moment}-${rank}.png`;
 /** board: in the paid seats (top N) → challenge; otherwise → help */
 export const boardMoment = (rank: number | null | undefined, paidN: number): Moment => (rank && rank <= paidN ? 'challenge' : 'help');

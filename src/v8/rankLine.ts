@@ -5,6 +5,7 @@
  * Every number comes from the server (kr8_weekly_ranking gap / kr8_rules_v3_me / kr8_rising50). One language at a time:
  * Thai mode = Thai only, every other mode = English only. Pure functions (tested in rankLine.test.ts).
  */
+import { tx } from './tx';
 import { fmtN } from './kxLogic';
 import type { KxConnMe, KxGap, KxRanking, KxRising50 } from './v5Kx';
 
@@ -34,11 +35,11 @@ const rings = (lang: string, n: number) => (th(lang) ? `${fmtN(n)} ริง` : 
 export const partsText = (p: RankPart[]): string => p.map((x) => (typeof x === 'string' ? x : x.pz)).join('');
 
 /** shared lines */
-const youAre = (lang: string, rank: number, rest: RankPart[]): RankPart[] => [th(lang) ? `คุณอยู่อันดับ ${rank} · ` : `You’re #${rank} · `, ...rest];
+const youAre = (lang: string, rank: number, rest: RankPart[]): RankPart[] => [th(lang) ? `คุณอยู่อันดับ ${rank} · ` : tx("You’re #{0} · ", rank), ...rest];
 const spot = (lang: string, prize: number): RankPart[] => (th(lang) ? ['ที่นั่ง ', { pz: baht(prize) }] : [{ pz: baht(prize) }, ' spot']);
-const notOnBoard = (lang: string) => [th(lang) ? 'ยังไม่ติดบอร์ด' : 'Not on the board yet'];
+const notOnBoard = (lang: string) => [th(lang) ? 'ยังไม่ติดบอร์ด' : tx('Not on the board yet')];
 /** founder rule: the prize always shows. State (c) ends with the board's top prize from the live settings, in gold. */
-const upTo = (lang: string, top: number | null | undefined): RankPart[] => (top && top > 0 ? [th(lang) ? ' · รับสูงสุด ' : ' · up to ', { pz: baht(top) }] : []);
+const upTo = (lang: string, top: number | null | undefined): RankPart[] => (top && top > 0 ? [th(lang) ? ' · รับสูงสุด ' : tx(' · up to '), { pz: baht(top) }] : []);
 
 // ───────────── Weekly ─────────────
 /** Weekly board, from the server's gap (kr8_rank_gap: top / paid / floor / board / far / off). */
@@ -46,17 +47,17 @@ export function weeklyLine(lang: string, gap: KxGap | null | undefined, mine: Kx
   const T = th(lang);
   const g = gap;
   if (!g || !g.rank) {
-    const l2 = mine && mine.pending > 0 ? (T ? 'กำลังตรวจ · ปกติ < 2 ชม.' : 'In review · usually < 2 h')
-      : mine && mine.live > 0 ? (T ? 'ได้ริงแรกก็ติดบอร์ดแล้ว' : 'Your first Ring gets you in')
-        : (T ? 'โพสต์คลิปแรกก็ติดบอร์ดแล้ว' : 'Your first Reel gets you in');
+    const l2 = mine && mine.pending > 0 ? (T ? 'กำลังตรวจ · ปกติ < 2 ชม.' : tx('In review · usually < 2 h'))
+      : mine && mine.live > 0 ? (T ? 'ได้ริงแรกก็ติดบอร์ดแล้ว' : tx('Your first Ring gets you in'))
+        : (T ? 'โพสต์คลิปแรกก็ติดบอร์ดแล้ว' : tx('Your first Reel gets you in'));
     return { state: 'c', key: mine && mine.pending > 0 ? 'review' : 'none', coin: null, tone: 'mid', l1: notOnBoard(lang), l2: [l2, ...upTo(lang, top)], pct: null };
   }
   const rk = g.rank, t = g.target, tone = coinTone(rk);
-  const toRank = (need: number, to: number, prize: number): RankPart[] => [T ? `อีก ${fmtN(need)} ริงถึงอันดับ ${to}` : `${rings(lang, need)} to #${to}`, ...(prize > 0 ? [' · ', { pz: baht(prize) }] : [])];
+  const toRank = (need: number, to: number, prize: number): RankPart[] => [T ? `อีก ${fmtN(need)} ริงถึงอันดับ ${to}` : tx("{0} to #{1}", rings(lang, need), to), ...(prize > 0 ? [' · ', { pz: baht(prize) }] : [])];
   if (g.state === 'top') {
     const l1 = g.prize_now > 0 ? youAre(lang, 1, spot(lang, g.prize_now)) : youAre(lang, 1, [rings(lang, g.rings)]);
     const d = g.behind?.diff ?? 0;
-    const l2 = d > 0 ? (T ? `นำอันดับ 2 อยู่ ${fmtN(d)} ริง` : `${rings(lang, d)} ahead of #2`) : (T ? 'อันดับ 1 ของบอร์ด' : 'Top of the board');
+    const l2 = d > 0 ? (T ? `นำอันดับ 2 อยู่ ${fmtN(d)} ริง` : tx("{0} ahead of #2", rings(lang, d))) : (T ? 'อันดับ 1 ของบอร์ด' : tx('Top of the board'));
     return { state: 'a', key: 'top', coin: 1, tone, l1, l2: [l2], pct: 100, gold: true };
   }
   if (g.state === 'paid' && t) {
@@ -75,11 +76,11 @@ export function weeklyLine(lang: string, gap: KxGap | null | undefined, mine: Kx
 }
 
 // ───────────── Connectors ─────────────
-const friendsMore = (lang: string, n: number, active: boolean) => (th(lang) ? `อีก ${fmtN(n)} เพื่อน` : `${fmtN(n)} more ${active ? 'active ' : ''}${n === 1 ? 'friend' : 'friends'}`);
+const friendsMore = (lang: string, n: number, active: boolean) => (th(lang) ? `อีก ${fmtN(n)} เพื่อน` : tx("{0} more {1}{2}", fmtN(n), active ? 'active ' : '', n === 1 ? 'friend' : 'friends'));
 /** Connectors board (kr8_rules_v3_me): prizes for the top 4 who qualify (3 active friends + 25 own Rings). */
 export function connLine(lang: string, d: KxConnMe | null | undefined): RankLine {
   const T = th(lang);
-  const none: RankLine = { state: 'c', key: 'none', coin: null, tone: 'mid', l1: notOnBoard(lang), l2: [T ? 'เพื่อนใช้งานจริง 1 คนก็ติดบอร์ดแล้ว' : '1 active friend gets you in', ...upTo(lang, d?.prizes?.[0])], pct: null };
+  const none: RankLine = { state: 'c', key: 'none', coin: null, tone: 'mid', l1: notOnBoard(lang), l2: [T ? 'เพื่อนใช้งานจริง 1 คนก็ติดบอร์ดแล้ว' : tx('1 active friend gets you in'), ...upTo(lang, d?.prizes?.[0])], pct: null };
   if (!d || !d.me || !d.me.n || !d.me.rank) return none;
   const me = d.me, rk = me.rank as number, prize = (r: number) => d.prizes[r - 1] || 0;
   const seats = d.rows.filter((r) => r.qualified && r.rank <= d.prizes.length).sort((a, b) => a.rank - b.rank);
@@ -90,18 +91,18 @@ export function connLine(lang: string, d: KxConnMe | null | undefined): RankLine
     if (rk === 1) {
       const second = d.rows.find((r) => r.rank === 2);
       const lead = second ? me.n - second.n : 0;
-      const l2 = lead > 0 ? (T ? `นำอันดับ 2 อยู่ ${fmtN(lead)} เพื่อน` : `${fmtN(lead)} active ${lead === 1 ? 'friend' : 'friends'} ahead of #2`)
-        : (T ? `เพื่อนที่ใช้งานจริง ${fmtN(me.n)} คน` : `${fmtN(me.n)} active ${me.n === 1 ? 'friend' : 'friends'}`);
+      const l2 = lead > 0 ? (T ? `นำอันดับ 2 อยู่ ${fmtN(lead)} เพื่อน` : tx("{0} active {1} ahead of #2", fmtN(lead), lead === 1 ? 'friend' : 'friends'))
+        : (T ? `เพื่อนที่ใช้งานจริง ${fmtN(me.n)} คน` : tx("{0} active {1}", fmtN(me.n), me.n === 1 ? 'friend' : 'friends'));
       return { state: 'a', key: 'top', coin: 1, tone, l1, l2: [l2], pct: 100, gold: true };
     }
     const ab = me.above || (() => { const r = d.rows.find((x) => x.rank === rk - 1); return r ? { rank: r.rank, n: r.n } : null; })();
     const need = ab ? Math.max(1, ab.n - me.n + 1) : 1;
     const to = ab ? ab.rank : rk - 1;
-    return { state: 'a', key: 'paid', coin: rk, tone, l1, l2: [`${friendsMore(lang, need, true)}${T ? 'ถึงอันดับ ' : ' to #'}${to} · `, { pz: baht(prize(to)) }],
+    return { state: 'a', key: 'paid', coin: rk, tone, l1, l2: [`${friendsMore(lang, need, true)}${T ? 'ถึงอันดับ ' : tx(' to #')}${to} · `, { pz: baht(prize(to)) }],
       pct: clampPct((me.n * 100) / Math.max(1, me.n + need)) };
   }
   // ranked, not (yet) in a prize seat: the gap to the lowest prize seat (or the first open one)
-  const l1 = youAre(lang, rk, [T ? `เพื่อนใช้งานจริง ${fmtN(me.n)} คน` : `${fmtN(me.n)} active ${me.n === 1 ? 'friend' : 'friends'}`]);
+  const l1 = youAre(lang, rk, [T ? `เพื่อนใช้งานจริง ${fmtN(me.n)} คน` : tx("{0} active {1}", fmtN(me.n), me.n === 1 ? 'friend' : 'friends')]);
   const full = seats.length >= d.prizes.length;
   const seatPrize = full ? prize(d.prizes.length) : prize(seats.length + 1);
   const last = full ? seats[seats.length - 1] : null;
@@ -120,25 +121,25 @@ export function connLine(lang: string, d: KxConnMe | null | undefined): RankLine
 export function riseLine(lang: string, d: KxRising50 | null | undefined): RankLine | null {
   if (!d) return null;
   const T = th(lang);
-  const grab: RankPart = { pz: T ? `โค้ดรางวัล ${baht(d.amount)}` : `${baht(d.amount)} prize` };
+  const grab: RankPart = { pz: T ? `โค้ดรางวัล ${baht(d.amount)}` : tx("{0} prize", baht(d.amount)) };
   if (d.me.won) {
     const seat = d.seats.find((r) => r.is_me);
     const sr = seat ? (seat.rank ?? d.seats.indexOf(seat) + 1) : null;
     const l1: RankPart[] = T ? [sr ? `ได้ที่นั่ง ${sr} · ` : 'ได้', grab] : [sr ? `Seat #${sr} · ` : '', grab, ' code won'];
-    return { state: 'a', key: 'won', coin: sr, tone: 'mid', l1, l2: [T ? `ถึง ${d.target} ริงแล้ว` : `You reached ${d.target} Rings`], pct: 100, gold: true };
+    return { state: 'a', key: 'won', coin: sr, tone: 'mid', l1, l2: [T ? `ถึง ${d.target} ริงแล้ว` : tx("You reached {0} Rings", d.target)], pct: 100, gold: true };
   }
-  const notYet = T ? 'ยังไม่ได้เริ่มล่า' : 'Not racing yet';
+  const notYet = T ? 'ยังไม่ได้เริ่มล่า' : tx('Not racing yet');
   // m267: only members who joined this board week race; everyone else gets a friendly line (and the Invite button)
-  if (d.new_only && d.me.is_new === false) return { state: 'c', key: 'old', coin: null, tone: 'mid', l1: [notYet], l2: [T ? 'สำหรับสมาชิกใหม่ · ' : 'New members only · ', grab, ...(T ? [] : [' code'])], pct: null };
+  if (d.new_only && d.me.is_new === false) return { state: 'c', key: 'old', coin: null, tone: 'mid', l1: [notYet], l2: [T ? 'สำหรับสมาชิกใหม่ · ' : tx('New members only · '), grab, ...(T ? [] : [' code'])], pct: null };
   const r = Math.max(0, d.me.rings | 0);
-  if (r <= 0) return { state: 'c', key: 'none', coin: null, tone: 'mid', l1: [notYet], l2: [T ? 'โพสต์คลิปแรกก็เริ่มได้เลย · ' : 'Your first Reel gets you in · ', grab, ...(T ? [] : [' code'])], pct: null };
+  if (r <= 0) return { state: 'c', key: 'none', coin: null, tone: 'mid', l1: [notYet], l2: [T ? 'โพสต์คลิปแรกก็เริ่มได้เลย · ' : tx('Your first Reel gets you in · '), grab, ...(T ? [] : [' code'])], pct: null };
   const i = d.racers.findIndex((x) => x.is_me);
   const rank = i >= 0 ? i + 1 : null;
   const shown = Math.min(r, d.target);
   const l1: RankPart[] = rank ? (T ? [`คุณอยู่อันดับ ${rank} · ${fmtN(shown)}/${d.target} ริง`] : [`You’re #${rank} racing · ${fmtN(shown)}/${d.target} Rings`])
     : (T ? [`กำลังล่า · ${fmtN(shown)}/${d.target} ริง`] : [`Racing · ${fmtN(shown)}/${d.target} Rings`]);
   const left = Math.max(0, d.target - r);
-  const l2: RankPart[] = d.full ? [T ? 'ที่นั่งเต็มแล้วสัปดาห์นี้' : 'All seats taken this week']
+  const l2: RankPart[] = d.full ? [T ? 'ที่นั่งเต็มแล้วสัปดาห์นี้' : tx('All seats taken this week')]
     : T ? [`อีก ${fmtN(left)} ริงรับ `, grab] : [`${rings(lang, left)} to a `, grab, ' code'];
   return { state: 'b', key: d.full ? 'full' : 'racing', coin: rank, tone: 'mid', l1, l2, pct: clampPct((r * 100) / Math.max(1, d.target)) };
 }

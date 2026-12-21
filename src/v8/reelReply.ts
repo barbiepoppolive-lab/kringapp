@@ -3,6 +3,7 @@
  * 4 one-tap stickers and an optional one-line message. The server keeps the sticker as a code (m285 kr8_reel_hello), so each side
  * reads it in their own language. One language at a time: Thai mode = Thai only, every other mode = English only.
  */
+import { tx } from './tx';
 export type StickerCode = 'yum' | 'where' | 'take' | 'hi';
 export const STICKERS: { code: StickerCode; emoji: string }[] = [
   { code: 'yum', emoji: '😋' }, { code: 'where', emoji: '📍' }, { code: 'take', emoji: '🙌' }, { code: 'hi', emoji: '👋' },
@@ -65,12 +66,12 @@ export function rrTx(lang: string) {
 export function rrError(lang: string, code: string): string | null {
   const T = th(lang);
   switch (code) {
-    case 'REPLIES_OFF': return T ? 'เขาปิดการตอบรีลไว้' : 'Reel replies are off for this person';
-    case 'DAILY_LIMIT': return T ? 'วันนี้ทักครบ 15 คนแล้ว พรุ่งนี้ทักใหม่ได้' : 'You’ve said hi to 15 people today. More tomorrow.';
-    case 'BAD_TEXT': return T ? 'ข้อความนี้ส่งไม่ได้ ห้ามใส่เบอร์โทร ไอดี LINE หรือลิงก์' : 'That line can’t be sent: no phone numbers, LINE IDs or links.';
-    case 'NO_LINKS': return T ? 'ห้ามใส่ลิงก์ในข้อความแรกนะ' : 'Links can’t go in a first hello.';
-    case 'NO_POST': return T ? 'รีลนี้ไม่มีแล้ว' : 'This Reel is no longer here.';
-    case 'BAD_STICKER': return T ? 'เลือกสติกเกอร์ก่อนนะ' : 'Pick a sticker first';
+    case 'REPLIES_OFF': return T ? 'เขาปิดการตอบรีลไว้' : tx('Reel replies are off for this person');
+    case 'DAILY_LIMIT': return T ? 'วันนี้ทักครบ 15 คนแล้ว พรุ่งนี้ทักใหม่ได้' : tx('You’ve said hi to 15 people today. More tomorrow.');
+    case 'BAD_TEXT': return T ? 'ข้อความนี้ส่งไม่ได้ ห้ามใส่เบอร์โทร ไอดี LINE หรือลิงก์' : tx('That line can’t be sent: no phone numbers, LINE IDs or links.');
+    case 'NO_LINKS': return T ? 'ห้ามใส่ลิงก์ในข้อความแรกนะ' : tx('Links can’t go in a first hello.');
+    case 'NO_POST': return T ? 'รีลนี้ไม่มีแล้ว' : tx('This Reel is no longer here.');
+    case 'BAD_STICKER': return T ? 'เลือกสติกเกอร์ก่อนนะ' : tx('Pick a sticker first');
     default: return null;
   }
 }

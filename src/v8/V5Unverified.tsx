@@ -5,6 +5,7 @@
  * Copy rule: never "your photo isn't stored" — the selfie is deleted within 30 days (terms §8).
  * One language at a time: Thai when the app is in Thai, English otherwise.
  */
+import { tx as tx8 } from './tx';
 import './unv.css';
 
 type Lng = 'th' | 'en';
@@ -240,7 +241,7 @@ export const FACE_V2 = {
       'รหัสใบหน้าลบไปพร้อมบัญชี (ถ้าเคยได้รางวัล เก็บ 1 ปี กันรับรางวัลซ้ำ)'],
     consent: 'เมื่อกด “ยินยอมและเริ่มเลย” ฉันยินยอมให้กริ๊งใช้ข้อมูลใบหน้าของฉัน ซึ่งเป็นข้อมูลอ่อนไหวตาม PDPA เฉพาะตามที่เขียนไว้ข้างบน และถอนความยินยอมได้ทุกเมื่อที่ ops@kringapp.com' },
 };
-export const faceV2Tx = (lang: string) => (lang === 'th' ? FACE_V2.th : FACE_V2.en);
+export const faceV2Tx = (lang: string) => (lang === 'th' ? FACE_V2.th : tx8(FACE_V2.en));
 /** the versions the two face checks record (V5VerifyAws FACE_AWS_CONSENT_V2; the on-phone check keeps its own) */
 const AWS_V2 = 'face-2026-12-05a';
 function FaceAskV2(p: { lang: string; why: UnvWhy; aws: boolean; onStart: () => void; onClose: () => void }) {

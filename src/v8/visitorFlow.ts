@@ -6,6 +6,7 @@
  * - The one gate: a visitor meets the sign-up sheet at a moment of intent (like, comment, post, vote, follow, say hi) or after 2 Reels / 25 s.
  *   It never opens twice in a row (GATE_GAP_MS), and the automatic opening happens once per visit.
  */
+import { tx } from './tx';
 export type Logger = (kind: string, code?: string, detail?: string) => void;
 export const VISITOR_KIND = 'join_prompt';
 export const AUTO_GATE_MS = 25000;
@@ -34,10 +35,10 @@ export function agoLine(lang: string, iso: string | undefined, now = Date.now())
   const m = Math.max(1, Math.round((now - t) / 60000));
   const th = lang === 'th';
   if (m >= 7 * 24 * 60) return '';
-  if (m >= 24 * 60) { const d = Math.floor(m / (24 * 60)); return th ? `${d} วันที่แล้ว` : `${d} ${d === 1 ? 'day' : 'days'} ago`; }
-  if (m < 60) return th ? `${m} นาทีที่แล้ว` : `${m} min ago`;
+  if (m >= 24 * 60) { const d = Math.floor(m / (24 * 60)); return th ? `${d} วันที่แล้ว` : tx("{0} {1} ago", d, d === 1 ? 'day' : 'days'); }
+  if (m < 60) return th ? `${m} นาทีที่แล้ว` : tx("{0} min ago", m);
   const h = Math.round(m / 60);
-  return th ? `${h} ชม.ที่แล้ว` : `${h} h ago`;
+  return th ? `${h} ชม.ที่แล้ว` : tx("{0} h ago", h);
 }
 
 /** the member's own face, or '' (a missing face is filled by the Reel's poster or a drawn initial: not a face) */

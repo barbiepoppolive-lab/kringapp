@@ -5,6 +5,7 @@
  *  4. "Say hi in one tap": 3 event-specific ready questions with one-tap answers; answers show as chips under her name for the group.
  * What can be picked comes from the server (kr8_go_choices); the server only accepts those values. One language at a time.
  */
+import { tx } from './tx';
 import { useState } from 'react';
 
 export type Plan = { tr?: string; day?: string; tm?: string; seat?: string; arr?: string; taxi?: boolean };
@@ -35,7 +36,7 @@ const TR: Record<string, [string, string, string]> = {   // emoji, en, th
   bus: ['🚌', 'Bus', 'รถทัวร์'], train: ['🚆', 'Train', 'รถไฟ'], van: ['🚐', 'Van', 'รถตู้'], car: ['🚗', 'Car', 'รถยนต์'],
   bts: ['🚇', 'BTS/MRT', 'รถไฟฟ้า'], taxi: ['🚕', 'Taxi', 'แท็กซี่'], walk: ['🚶', 'Walk', 'เดินไป'],
 };
-const trLabel = (k: string, th: boolean, kind?: string) => { const x = TR[k]; if (!x) return k; if (k === 'car' && kind === 'trip_home') return `${x[0]} ${th ? 'รถยนต์/แท็กซี่' : 'Car or taxi'}`; return `${x[0]} ${th ? x[2] : x[1]}`; };
+const trLabel = (k: string, th: boolean, kind?: string) => { const x = TR[k]; if (!x) return k; if (k === 'car' && kind === 'trip_home') return `${x[0]} ${th ? 'รถยนต์/แท็กซี่' : tx('Car or taxi')}`; return `${x[0]} ${th ? x[2] : x[1]}`; };
 const SEAT: Record<string, [string, string]> = { front: ['Front seats', 'นั่งหน้า'], middle: ['Middle seats', 'นั่งกลาง'], back: ['Back seats', 'นั่งหลัง'] };
 const ARR: Record<string, [string, string]> = { early: ['Arrive early', 'ไปถึงก่อนเวลา'], ontime: ['On time', 'ไปตรงเวลา'] };
 const TIMES: string[] = Array.from({ length: 38 }, (_, i) => { const mins = 5 * 60 + i * 30; return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${mins % 60 ? '30' : '00'}`; });
@@ -87,7 +88,7 @@ export function MemberChips(p: { x: PlanPerson; mine: Plan; myAns: Answers; th: 
   }
   if (pl.seat && SEAT[pl.seat]) chips.push({ k: 's', t: th ? SEAT[pl.seat][1] : SEAT[pl.seat][0], on: pl.seat === mine.seat });
   if (pl.arr && ARR[pl.arr]) chips.push({ k: 'a', t: th ? ARR[pl.arr][1] : ARR[pl.arr][0], on: pl.arr === mine.arr });
-  if (pl.taxi) chips.push({ k: 't', t: th ? '🚕 แชร์แท็กซี่' : '🚕 Taxi buddy', on: !!mine.taxi });
+  if (pl.taxi) chips.push({ k: 't', t: th ? '🚕 แชร์แท็กซี่' : tx('🚕 Taxi buddy'), on: !!mine.taxi });
   for (const [k, o] of Object.entries(x.answers || {})) { const t = chipText(k, o, th, ev); if (t) chips.push({ k: 'q' + k, t, on: myAns[k] === o }); }
   if (!chips.length) return null;
   return <span className="gp-chips">{chips.map((c) => <span key={c.k} className={`gp-c${c.on ? ' on' : ''}`}>{c.t}</span>)}</span>;
@@ -107,15 +108,15 @@ export function MyPlanCard(p: { th: boolean; kind?: string; ev?: string; choices
     </label>
   );
   return (
-    <section className="gp-card" aria-label={th ? 'แผนของฉัน' : 'My plan'} id="ggPlan">
-      <div className="gp-hd"><h3>{th ? 'แผนของฉัน' : 'My plan'}</h3><span className="gp-pill">{th ? 'เห็นเฉพาะในกลุ่ม' : 'Only the group sees it'}</span></div>
+    <section className="gp-card" aria-label={th ? 'แผนของฉัน' : tx('My plan')} id="ggPlan">
+      <div className="gp-hd"><h3>{th ? 'แผนของฉัน' : tx('My plan')}</h3><span className="gp-pill">{th ? 'เห็นเฉพาะในกลุ่ม' : tx('Only the group sees it')}</span></div>
       <div className="gp-row">
         {(c.tr || []).map((k) => <button key={k} type="button" className={`gp-chip${plan.tr === k ? ' on' : ''}`} aria-pressed={plan.tr === k} onClick={() => set({ tr: plan.tr === k ? undefined : k })}>{trLabel(k, th, kind)}</button>)}
-        {c.day && c.day.length ? sel('gpDay', plan.day ? dayLabel(plan.day, th, ev) : (th ? 'วันไหน ▾' : 'Day ▾'), plan.day, c.day.map((d) => [d, dayLabel(d, th, ev)]), (v) => set({ day: v })) : null}
-        {c.tm ? sel('gpTm', plan.tm ? tmStr(plan.tm, th) : (th ? 'เวลา ▾' : 'Time ▾'), plan.tm, TIMES.map((t) => [t, tmStr(t, th)]), (v) => set({ tm: v })) : null}
-        {c.seat && c.seat.length ? sel('gpSeat', plan.seat && SEAT[plan.seat] ? SEAT[plan.seat][th ? 1 : 0] : (th ? 'ที่นั่ง ▾' : 'Seat ▾'), plan.seat, c.seat.map((s) => [s, SEAT[s] ? SEAT[s][th ? 1 : 0] : s]), (v) => set({ seat: v })) : null}
+        {c.day && c.day.length ? sel('gpDay', plan.day ? dayLabel(plan.day, th, ev) : (th ? 'วันไหน ▾' : tx('Day ▾')), plan.day, c.day.map((d) => [d, dayLabel(d, th, ev)]), (v) => set({ day: v })) : null}
+        {c.tm ? sel('gpTm', plan.tm ? tmStr(plan.tm, th) : (th ? 'เวลา ▾' : tx('Time ▾')), plan.tm, TIMES.map((t) => [t, tmStr(t, th)]), (v) => set({ tm: v })) : null}
+        {c.seat && c.seat.length ? sel('gpSeat', plan.seat && SEAT[plan.seat] ? SEAT[plan.seat][th ? 1 : 0] : (th ? 'ที่นั่ง ▾' : tx('Seat ▾')), plan.seat, c.seat.map((s) => [s, SEAT[s] ? SEAT[s][th ? 1 : 0] : s]), (v) => set({ seat: v })) : null}
         {(c.arr || []).map((k) => <button key={k} type="button" className={`gp-chip${plan.arr === k ? ' on' : ''}`} aria-pressed={plan.arr === k} onClick={() => set({ arr: plan.arr === k ? undefined : k })}>{ARR[k] ? ARR[k][th ? 1 : 0] : k}</button>)}
-        {c.taxi ? <button type="button" className={`gp-chip gp-taxi${plan.taxi ? ' on' : ''}`} aria-pressed={!!plan.taxi} onClick={() => set({ taxi: !plan.taxi })}>{th ? '🚕 หาเพื่อนแชร์แท็กซี่' : '🚕 Need a taxi buddy'}</button> : null}
+        {c.taxi ? <button type="button" className={`gp-chip gp-taxi${plan.taxi ? ' on' : ''}`} aria-pressed={!!plan.taxi} onClick={() => set({ taxi: !plan.taxi })}>{th ? '🚕 หาเพื่อนแชร์แท็กซี่' : tx('🚕 Need a taxi buddy')}</button> : null}
       </div>
     </section>
   );
@@ -131,14 +132,14 @@ export function ReadyQuestions(p: { th: boolean; kind?: string; ev?: string; tag
   if (done && !edit) {
     const mine = qs.map((q) => { const v = val(q.k) || ''; return q.k === 'day' ? dayLabel(v, th, ev) : (chipText(q.k, v, th, ev) || optText(q.k, v, th, ev)); }).filter(Boolean);
     return (
-      <p className="gp-mine" id="ggMyAnswers"><span>{th ? 'คำตอบของคุณ' : 'Your answers'}</span>{mine.map((t) => <span key={t} className="gp-c">{t}</span>)}
-        <button type="button" className="gp-edit" onClick={() => setEdit(true)}>{th ? 'แก้ไข' : 'Edit'}</button></p>
+      <p className="gp-mine" id="ggMyAnswers"><span>{th ? 'คำตอบของคุณ' : tx('Your answers')}</span>{mine.map((t) => <span key={t} className="gp-c">{t}</span>)}
+        <button type="button" className="gp-edit" onClick={() => setEdit(true)}>{th ? 'แก้ไข' : tx('Edit')}</button></p>
     );
   }
   const who = artistOf(p.tag);
   return (
-    <section className="gp-card" aria-label={th ? 'ทักทายแบบแตะเดียว' : 'Say hi in one tap'} id="ggQs">
-      <div className="gp-hd"><h3>{th ? 'ทักทายแบบแตะเดียว' : 'Say hi in one tap'}</h3>{done ? <button type="button" className="gp-edit" onClick={() => setEdit(false)}>{th ? 'เสร็จแล้ว' : 'Done'}</button> : null}</div>
+    <section className="gp-card" aria-label={th ? 'ทักทายแบบแตะเดียว' : tx('Say hi in one tap')} id="ggQs">
+      <div className="gp-hd"><h3>{th ? 'ทักทายแบบแตะเดียว' : tx('Say hi in one tap')}</h3>{done ? <button type="button" className="gp-edit" onClick={() => setEdit(false)}>{th ? 'เสร็จแล้ว' : tx('Done')}</button> : null}</div>
       {qs.map((q) => (
         <div key={q.k} className="gp-q" role="group" aria-label={qText(q.k, th, kind, who)}>
           <p>{qText(q.k, th, kind, who)}</p>
@@ -161,22 +162,22 @@ export function StillGoing(p: { th: boolean; phase: Phase; busy: boolean; onStat
   return (
     <>
       {phase.ask && st !== 'here' ? (
-        <section className="gp-card" aria-label={th ? 'ยังไปอยู่ไหม?' : 'Still going?'} id="ggStill">
-          <h3>{th ? 'ยังไปอยู่ไหม?' : 'Still going?'}</h3>
+        <section className="gp-card" aria-label={th ? 'ยังไปอยู่ไหม?' : tx('Still going?')} id="ggStill">
+          <h3>{th ? 'ยังไปอยู่ไหม?' : tx('Still going?')}</h3>
           <div className="gp-two">
-            <button type="button" className={`gp-yes${st === 'yes' ? ' on' : ''}`} aria-pressed={st === 'yes'} disabled={busy} onClick={() => p.onStatus('yes')}>{th ? '✓ ไปแน่นอน' : '✓ Yes, I’m going'}</button>
-            <button type="button" className={`gp-no${st === 'no' ? ' on' : ''}`} aria-pressed={st === 'no'} disabled={busy} onClick={() => p.onStatus('no')}>{th ? 'ไปไม่ได้แล้ว' : 'Can’t make it'}</button>
+            <button type="button" className={`gp-yes${st === 'yes' ? ' on' : ''}`} aria-pressed={st === 'yes'} disabled={busy} onClick={() => p.onStatus('yes')}>{th ? '✓ ไปแน่นอน' : tx('✓ Yes, I’m going')}</button>
+            <button type="button" className={`gp-no${st === 'no' ? ' on' : ''}`} aria-pressed={st === 'no'} disabled={busy} onClick={() => p.onStatus('no')}>{th ? 'ไปไม่ได้แล้ว' : tx('Can’t make it')}</button>
           </div>
         </section>
       ) : null}
       {phase.here_open ? (
         st === 'here'
-          ? <p className="gp-herebtn done" id="ggHereDone">{th ? `📍 คุณถึงแล้ว · ${hm(phase.here_at, true)}` : `📍 You’re here · ${hm(phase.here_at, false)}`}</p>
-          : <button type="button" className="gp-herebtn" id="ggHere" disabled={busy} onClick={() => p.onStatus('here')}>{th ? '📍 ฉันถึงแล้ว' : '📍 I’m here'}</button>
+          ? <p className="gp-herebtn done" id="ggHereDone">{th ? `📍 คุณถึงแล้ว · ${hm(phase.here_at, true)}` : tx("📍 You’re here · {0}", hm(phase.here_at, false))}</p>
+          : <button type="button" className="gp-herebtn" id="ggHere" disabled={busy} onClick={() => p.onStatus('here')}>{th ? '📍 ฉันถึงแล้ว' : tx('📍 I’m here')}</button>
       ) : null}
       {showWho && who.length ? (
-        <section className="gp-card" aria-label={th ? 'ใครถึงแล้วบ้าง' : 'Who’s here'} id="ggWho">
-          <div className="gp-hd"><h3>{th ? 'ใครถึงแล้วบ้าง' : 'Who’s here'}</h3><span className="gp-pill">{th ? '🔒 เห็นเฉพาะในกลุ่ม' : '🔒 Only the group'}</span></div>
+        <section className="gp-card" aria-label={th ? 'ใครถึงแล้วบ้าง' : tx('Who’s here')} id="ggWho">
+          <div className="gp-hd"><h3>{th ? 'ใครถึงแล้วบ้าง' : tx('Who’s here')}</h3><span className="gp-pill">{th ? '🔒 เห็นเฉพาะในกลุ่ม' : tx('🔒 Only the group')}</span></div>
           <ul className="gp-who">
             {[...who].sort((a, b) => rank(a) - rank(b)).map((x) => {
               const ch = (Array.from((x.first_name || '?').trim())[0] || '?').toUpperCase();
@@ -184,10 +185,10 @@ export function StillGoing(p: { th: boolean; phase: Phase; busy: boolean; onStat
                 <li key={x.user_id}>
                   {x.photo ? <img src={x.photo} alt="" loading="lazy" decoding="async" /> : <span className="gg-ini" aria-hidden="true">{ch}</span>}
                   <b>{x.first_name}</b>
-                  {x.st === 'here' ? <span className="gp-s here">{th ? `📍 ถึงแล้ว · ${hm(x.here_at, true)}` : `📍 Here · ${hm(x.here_at, false)}`}</span>
-                    : x.st === 'yes' ? <span className="gp-s way">{th ? 'กำลังไป' : 'On the way'}</span>
-                      : x.st === 'no' ? <span className="gp-s no">{th ? 'ไปไม่ได้' : 'Can’t make it'}</span>
-                        : <span className="gp-s no">{th ? 'ยังไม่ตอบ' : 'No reply yet'}</span>}
+                  {x.st === 'here' ? <span className="gp-s here">{th ? `📍 ถึงแล้ว · ${hm(x.here_at, true)}` : tx("📍 Here · {0}", hm(x.here_at, false))}</span>
+                    : x.st === 'yes' ? <span className="gp-s way">{th ? 'กำลังไป' : tx('On the way')}</span>
+                      : x.st === 'no' ? <span className="gp-s no">{th ? 'ไปไม่ได้' : tx('Can’t make it')}</span>
+                        : <span className="gp-s no">{th ? 'ยังไม่ตอบ' : tx('No reply yet')}</span>}
                 </li>
               );
             })}

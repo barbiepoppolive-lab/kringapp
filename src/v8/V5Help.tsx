@@ -4,6 +4,7 @@
  * (👍 / Not quite), similar questions, "Talk to the team" (opens the member's thread with the Kring Team, 0097).
  * ONE language at a time (founder rule, 18 Nov): Thai mode shows Thai only; every other language shows English only.
  */
+import { tx } from './tx';
 import React, { useEffect, useRef, useState } from 'react';
 import { FAQ_GO, FAQ_GO_LABEL, HELP_CHIPS, HELP_EMAIL, HELP_TEAM_PROMISE, faqAnswer, faqById, matchHelp, type FaqGo, type HelpFaq } from './helpFaq';
 import './help.css';
@@ -55,7 +56,7 @@ export const PARROT: Record<Parrot, { img: string; th: string; en: string }> = {
 /** topic routing: Rings / points / prizes / payouts / codes → Mango, everything else → Kaew */
 export const parrotFor = (f: { id: string; cat?: string } | null | undefined): Parrot =>
   f && (f.cat === 'rings' || f.cat === 'codes' || /ring|point|prize|payout|cash|board|rank|race|win|code|reward/i.test(f.id)) ? 'mango' : 'kaew';
-const pName = (p: Parrot, lang: string) => (lang === 'th' ? PARROT[p].th : PARROT[p].en);
+const pName = (p: Parrot, lang: string) => (lang === 'th' ? PARROT[p].th : tx(PARROT[p].en));
 export function ParrotAv({ p, size = 26 }: { p: Parrot; size?: number }) {
   return <img className="hp-pav" src={PARROT[p].img} alt="" width={size} height={size} decoding="async" />;
 }
@@ -181,7 +182,7 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
     if (!query) return;
     lastQ.current = query;
     const m = fromChip ? { faq: fromChip, similar: matchHelp(fromChip.qEn).similar } : matchHelp(query);
-    const said = fromChip ? (thai ? fromChip.qTh : fromChip.qEn) : query;
+    const said = fromChip ? (thai ? fromChip.qTh : tx(fromChip.qEn)) : query;
     if (m.faq) {
       onEvent?.('shown', m.faq.id, query);
       setMsgs((p) => [...p, { id: nid(), kind: 'me', text: said }, { id: nid(), kind: 'answer', faq: m.faq!, similar: m.similar, query }]);

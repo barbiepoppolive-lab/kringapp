@@ -3,6 +3,7 @@
  *  first app open for the Me moment, at most once per 3 days per device, never when notifications are on or blocked.
  *  [Turn on] uses the existing web-push code (push.ts pushEnable). iPhone Safari tab: the 3-step Add to Home Screen guide instead.
  *  One language at a time. Logged as kr8_log_client 'push_prompt' shown / accepted / denied / later (detail = trigger + variant). */
+import { tx as tx8 } from './tx';
 import { alertsMoment } from './V7Alerts';
 import { rv7On } from './revamp7';
 import { useEffect, useRef, useState } from 'react';
@@ -37,7 +38,7 @@ const TX = {
     ios1: 'Tap Share ⬆️ in Safari', ios2: 'Tap “Add to Home Screen”', ios3: 'Open Kring from your Home Screen, tap “Turn on notifications”', gotIt: 'Got it',
     okToast: 'Notifications on · Kring!', denied: 'Notifications are blocked. Allow them for kringapp.com in your browser settings.', err: 'Couldn’t turn on notifications. Try again in Settings.' },
 };
-export const optInTx = (lang: string) => (lang === 'th' ? TX.th : TX.en);
+export const optInTx = (lang: string) => (lang === 'th' ? TX.th : tx8(TX.en));
 
 export function PushOptInHost(props: { lang: string; blocked: boolean; toast: (m: string) => void; onOpenChange?: (open: boolean) => void }) {
   const [open, setOpen] = useState<{ by: OptInTrigger; v: OptInVariant } | null>(null);

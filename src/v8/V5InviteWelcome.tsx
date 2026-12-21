@@ -5,6 +5,7 @@
  * After "Watch Reels first" (or ✕) a quiet bar with the same LINE button stays at the bottom while they browse. Nothing else changes.
  * Logged as kr8_log_client 'invite_welcome' (shown / bar / line / google / look). One language at a time.
  */
+import { tx as tx8 } from './tx';
 import { GoogleG } from './GoogleG';
 import { useEffect, useRef, useState } from 'react';
 import { refAlias } from './refAlias';
@@ -165,7 +166,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
         ) : null}
         {p.tot && p.onTotPick ? (
           <section className="iw4-tot" id="iwTot" aria-label={t2.cap}>
-            <p className="iw4-tq"><span className="iw4-live" aria-hidden="true" />{p.lang === 'th' ? p.tot.q_th : p.tot.q_en}</p>
+            <p className="iw4-tq"><span className="iw4-live" aria-hidden="true" />{p.lang === 'th' ? p.tot.q_th : tx8(p.tot.q_en)}</p>
             <div className={`iw4-pair${tp ? ' picked' : ''}`}>
               {(['a', 'b'] as const).map((k) => (
                 <button type="button" key={k} data-side={k} className={`iw4-side${tp === k ? ' mine' : tp ? ' dim' : ''}`} aria-pressed={tp === k} onClick={() => pickTot(k)}>
@@ -185,7 +186,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
           <a className="iw2-line iw4-line iw4-out" id="iwOpenBrowser" href={out} onClick={() => v5LogClient('invite_welcome', 'open_browser', 'card')}>{it.open}</a>
           <p className="iw4-outtip" id="iwOutTip">{it.openTip}</p>
         </>) : via ? (
-          <button type="button" className="iw2-line iw4-line iw4-mail" id="iwGoogleMain" disabled={busy} onClick={() => void go('google')}><GIcon />{p.lang === 'th' ? 'สมัครด้วย Google · ฟรี' : 'Join with Google · free'}</button>
+          <button type="button" className="iw2-line iw4-line iw4-mail" id="iwGoogleMain" disabled={busy} onClick={() => void go('google')}><GIcon />{p.lang === 'th' ? 'สมัครด้วย Google · ฟรี' : tx8('Join with Google · free')}</button>
         ) : !lineOn && p.onEmail && (out !== null || safari !== null) ? (<>
           <button type="button" className="iw2-line iw4-line iw4-mail" id="iwEmailMain" onClick={() => { v5LogClient('invite_welcome', 'email', 'main'); p.onEmail?.(); }}><MailIcon />{it.email}</button>
           {safari ? <a className="iw4-outtip iw4-safari" id="iwSafari" href={safari}>{it.safari}</a> : null}
@@ -247,7 +248,7 @@ export function InviteBar(p: { lang: string; inviter: Inviter; onFallback: () =>
   return (
     <div className="iwb" id="inviteBar" lang={p.lang} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <button type="button" className="iw-line" id="iwbLine" disabled={busy} onClick={() => (p.resume ? p.resume() : lineOn ? void go('line') : p.onFallback())}>
-        <Face inviter={p.inviter} cls="iwb-face" />{p.resume ? (p.lang === 'th' ? 'ทำการ์ดต่อ · อีก 1 ขั้น' : 'Finish your card · 1 step left') : onbV2(p.lang).joinBar}
+        <Face inviter={p.inviter} cls="iwb-face" />{p.resume ? (p.lang === 'th' ? 'ทำการ์ดต่อ · อีก 1 ขั้น' : tx8('Finish your card · 1 step left')) : onbV2(p.lang).joinBar}
       </button>
       <p className="iwb-s">{tx.pill(name)} · {tx.fine}</p>{/* 5 Dec: no "everyone is face-verified" claim (not true since open join) */}
     </div>

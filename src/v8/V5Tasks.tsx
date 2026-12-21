@@ -3,6 +3,7 @@
  * watch-3 B (thin top bar), check-in A (soft toast), reminder A (bubble, no border), Me line B (mini ring). Poppo workflow, not its look.
  * The server decides everything (v5Tasks.ts); this file only shows state and asks.
  */
+import { tx as tx8 } from './tx';
 import { takeOpenSlot } from './openGate';
 import { TotSides } from './totSides';
 import { BestPostLine } from './bestLine';
@@ -94,8 +95,8 @@ function rowText(t: TaskRow, tx: TaskTx, lang: 'th' | 'en'): { title: string; su
         : t.question ? `${rule} · “${askLine(t.question, lang)}”` : rule }; }
     case 'vote': {
       const v = t.vote;
-      if (v && v.pick) { const lab = v.pick === 'a' ? (lang === 'th' ? v.a_th : v.a_en) : v.pick === 'b' ? (lang === 'th' ? v.b_th : v.b_en) : (lang === 'th' ? v.c_th : v.c_en) || ''; return { title: tx.vote, sub: fmt(tx.voteDone, lab) }; }
-      return { title: tx.vote, sub: v ? (lang === 'th' ? v.q_th : v.q_en) : '' };
+      if (v && v.pick) { const lab = v.pick === 'a' ? (lang === 'th' ? v.a_th : tx8(v.a_en)) : v.pick === 'b' ? (lang === 'th' ? v.b_th : tx8(v.b_en)) : (lang === 'th' ? v.c_th : tx8(v.c_en)) || ''; return { title: tx.vote, sub: fmt(tx.voteDone, lab) }; }
+      return { title: tx.vote, sub: v ? (lang === 'th' ? v.q_th : tx8(v.q_en)) : '' };
     }
     case 'watch': return { title: tx.watch, sub: fmt(tx.watchS, t.progress ?? 0, t.goal ?? 3) };
     case 'say': return { title: tx.say, sub: tx.sayS };
@@ -509,8 +510,8 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
     return () => { off = true; };
   }, [voted, day]);
   if (!v) return null;
-  if (v.kind === 'roast') return props.inline ? <RoastCard lang={props.lang} day={data?.day} q={L === 'th' ? v.q_th : v.q_en} aImg={v.a_img} bImg={v.b_img} aLab={L === 'th' ? v.a_th : v.a_en} bLab={L === 'th' ? v.b_th : v.b_en} /> : null;
-  const lab = (k: 'a' | 'b' | 'c') => (k === 'a' ? (L === 'th' ? v.a_th : v.a_en) : k === 'b' ? (L === 'th' ? v.b_th : v.b_en) : (L === 'th' ? v.c_th : v.c_en) || '');
+  if (v.kind === 'roast') return props.inline ? <RoastCard lang={props.lang} day={data?.day} q={L === 'th' ? v.q_th : tx8(v.q_en)} aImg={v.a_img} bImg={v.b_img} aLab={L === 'th' ? v.a_th : tx8(v.a_en)} bLab={L === 'th' ? v.b_th : tx8(v.b_en)} /> : null;
+  const lab = (k: 'a' | 'b' | 'c') => (k === 'a' ? (L === 'th' ? v.a_th : tx8(v.a_en)) : k === 'b' ? (L === 'th' ? v.b_th : tx8(v.b_en)) : (L === 'th' ? v.c_th : tx8(v.c_en)) || '');
   const mine = v.pick || busy;
   const shown = !!(v.pick && v.pct);
   // 8 Dec one-build: the result card already says "+1 Ring", so a voted-but-uncollected vote is credited right here (never a Collect afterwards)
@@ -532,7 +533,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   // 24 Nov (founder): one vote read as "100% / 0%" and looked broken — no digits at all under 10 votes, the count in words instead
   const nums = shown && n >= VOTE_NUMS_MIN;
   // 4 Dec (founder): no vote counts and no percentages on screen ("13 votes", "4 voted so far", "62%"): words from the real split only
-  const countLine = shown && !nums ? (L === 'th' ? 'ผลจะขึ้นเมื่อมีคนโหวตเพิ่มอีกนิด' : 'Results show once a few more people vote') : '';
+  const countLine = shown && !nums ? (L === 'th' ? 'ผลจะขึ้นเมื่อมีคนโหวตเพิ่มอีกนิด' : tx8('Results show once a few more people vote')) : '';
   const myPick0 = (v.pick || null) as 'a' | 'b' | 'c' | null;
   const summary = shown ? (nums && myPick0 ? totPickWord(L === 'th', myPick0, pc, keys) : countLine) : '';
   const earned = fresh && !!data?.verified && (t?.rings ?? 0) > 0;
@@ -606,7 +607,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
                 </button>
               );
             })}
-            <div className="totc-mid"><span className="totc-cap"><Rings s={12} />{tx.thisOrThat}</span><b>{th ? v.q_th : v.q_en}</b></div>
+            <div className="totc-mid"><span className="totc-cap"><Rings s={12} />{tx.thisOrThat}</span><b>{th ? v.q_th : tx8(v.q_en)}</b></div>
           </div>
           <div className="totc-p totc-p2">{shown ? <span className="totc-sum">{summary || fmt(tx.youPicked, lab((v.pick || 'a') as 'a' | 'b'))}</span> : <TotUnder lang={props.lang} d={pub} />}</div>
         </div>
@@ -616,10 +617,10 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   }
   if (props.inline && v.kind === 'pair' && !props.compact) {
     return (
-      <TotHero tease={<><TotUnder lang={props.lang} d={pub} /><TotNext9 lang={props.lang} voted={false} /></>} th={L === 'th'} q={L === 'th' ? v.q_th : v.q_en} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
+      <TotHero tease={<><TotUnder lang={props.lang} d={pub} /><TotNext9 lang={props.lang} voted={false} /></>} th={L === 'th'} q={L === 'th' ? v.q_th : tx8(v.q_en)} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
         pick={(v.pick as 'a' | 'b' | null) || null} busy={(busy as 'a' | 'b' | null) || null} shown={shown} grow={grow} fresh={fresh}
         onPick={(k) => void pick(k)} summary={summary} counted={tx.counted} locked={tx.locked} cap={<><Rings s={13} />{tx.thisOrThat}</>}
-        nums={nums} countLine={countLine} who={shown ? <VoteWho rows={who} tx={tx} /> : null} team={L === 'th' ? 'ทีมเรา' : 'Your team'}
+        nums={nums} countLine={countLine} who={shown ? <VoteWho rows={who} tx={tx} /> : null} team={L === 'th' ? 'ทีมเรา' : tx8('Your team')}
         guessQ={tx.guessQ} picked={fmt(tx.youPicked, lab((v.pick || busy || 'a') as 'a' | 'b'))} after={after} wall={wall}
         ringChip={earned ? <span className="toth-chip ring"><Rings s={12} />{tx.ringPlus}</span> : null} />
     );
@@ -630,7 +631,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
         <span className="tot-cap"><Rings s={13} />{v.kind === 'price' ? tx.priceCheck : tx.thisOrThat}</span>
         {props.onClose ? <button type="button" className="tot-x" aria-label={tx.close} onClick={props.onClose}>×</button> : null}
       </div>
-      <h3 className="tot-q">{L === 'th' ? v.q_th : v.q_en}</h3>
+      <h3 className="tot-q">{L === 'th' ? v.q_th : tx8(v.q_en)}</h3>
       {v.kind === 'pair' ? (
         <div className="tot-pair">
           {keys.map((k) => {
@@ -646,7 +647,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
               </button>
             );
           })}
-          <span className="tot-or" aria-hidden="true">{L === 'th' ? 'หรือ' : 'or'}</span>
+          <span className="tot-or" aria-hidden="true">{L === 'th' ? 'หรือ' : tx8('or')}</span>
         </div>
       ) : (
         <>
@@ -698,7 +699,7 @@ export function ThisOrThatChip(props: { lang: string }) {
     <>
       <button type="button" className={`totchip${voted ? ' done' : ''}`} id="totChip" onClick={() => setOpen(true)} aria-label={tx.thisOrThat}>
         <span className="totchip-ph"><i style={{ backgroundImage: `url('${placeImg(v.a_img)}')` }} /><i style={{ backgroundImage: `url('${placeImg(v.b_img)}')` }} /></span>
-        <span className="totchip-t"><small>{tx.thisOrThat}</small><b>{voted ? (L === 'th' ? 'โหวตแล้ว ✓' : 'Voted ✓') : (L === 'th' ? 'โหวตวันนี้ +1 ริง' : 'Vote today · +1 Ring')}</b></span>
+        <span className="totchip-t"><small>{tx.thisOrThat}</small><b>{voted ? (L === 'th' ? 'โหวตแล้ว ✓' : tx8('Voted ✓')) : (L === 'th' ? 'โหวตวันนี้ +1 ริง' : tx8('Vote today · +1 Ring'))}</b></span>
       </button>
       {open ? <ThisOrThatCard lang={props.lang} onClose={() => setOpen(false)} /> : null}
     </>

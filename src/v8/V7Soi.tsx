@@ -4,6 +4,7 @@
  * heart / comment / share) · Questions (open to visitors). Members see 3 sections, visitors and signed-out people 2.
  * Every read is null when its RPC is missing (before m314) → a quiet empty line, never an error.
  */
+import { tx } from './tx';
 import { luckStory, luckyNumber, luckySpot, mapsUrl, toNextCard, todaysFaces } from './luckCard';
 import { shareCard } from './rankStory';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -145,12 +146,12 @@ export function V7Soi(p: SoiProps) {
   useEffect(() => { try { localStorage.setItem('kr8_luck_more', moreOpen ? '1' : '0'); } catch { /* private */ } }, [moreOpen]);
   const [cd, setCd] = useState(() => toNextCard());
   useEffect(() => { const id = window.setInterval(() => setCd(toNextCard()), 30000); return () => window.clearInterval(id); }, []);
-  const spot = luckySpot(day); const spotName = th ? spot.th : spot.en;
+  const spot = luckySpot(day); const spotName = th ? spot.th : tx(spot.en);
   const faces = todaysFaces(feed || [], day);
   const shareLuck = async (e: React.MouseEvent) => {
     e.stopPropagation();
     const link = p.luckLink ? p.luckLink() : `${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`;
-    const blob = await luckStory({ day: dayLong(day, p.lang), colour: th ? colourWord : capWord(colourWord), hex: colourHex, fortune: other ? t('showColour', colourWord) : String((th ? luck?.fortune_th : luck?.fortune_en) || ''),
+    const blob = await luckStory({ day: dayLong(day, p.lang), colour: th ? colourWord : capWord(colourWord), hex: colourHex, fortune: other ? t('showColour', colourWord) : String((th ? luck?.fortune_th : tx(luck?.fortune_en)) || ''),
       label: t('luckyColour'), boost: `+${boost ?? 1}`, brand: 'Kring', link });
     await shareCard(blob, { name: `kring-luck-${day}.png`, caption: t('shLuckT'), link, copy: async (x) => { try { await navigator.clipboard.writeText(x); return true; } catch { return false; } }, toast: p.toast, copied: t('linkCopied') });
   };
@@ -322,7 +323,7 @@ export function V7Soi(p: SoiProps) {
             {member ? <button type="button" className="soi-pill" id="soiPostBtn" onClick={() => openComposer('post')}>{t('post')}</button> : null}</div>
         ) : null}
         <BestPostLine lang={p.lang} id="soiBestLine" />
-        {member ? <p className="soi-rhint" id="soiRingsHint">{ringsNode(p.lang === 'th' ? 'รูปที่ผ่านการอนุมัติ +2 ริง (โพสต์ที่ได้ริงวันละ 2 โพสต์)' : '+2 Rings for an approved photo (2 paying posts a day)')}</p> : null}
+        {member ? <p className="soi-rhint" id="soiRingsHint">{ringsNode(p.lang === 'th' ? 'รูปที่ผ่านการอนุมัติ +2 ริง (โพสต์ที่ได้ริงวันละ 2 โพสต์)' : tx('+2 Rings for an approved photo (2 paying posts a day)'))}</p> : null}
         {feed === undefined ? <><div className="soi-skel" /><div className="soi-skel" /><div className="soi-skel" /></> : feed === null || !feed.length ? empty(feed === null) : feed.map((it) => (
           <Post key={it.id} it={it} t={t} lang={p.lang} onHeart={() => heart(it)} onRep={() => (p.who === 'out' ? needSignIn(() => undefined) : p.onComments(it.id))}
             onShare={() => { if (!needSignIn(() => undefined)) p.onShare(it.body); }} onMore={() => openMore('post', it.id, it.author)} />

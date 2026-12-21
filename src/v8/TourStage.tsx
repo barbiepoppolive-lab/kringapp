@@ -6,6 +6,7 @@
  * Motion: pop-in with a small squash-and-settle, a pose swap with a tiny bounce, a very slow 2 px breathing, words that fade and rise. prefers-reduced-motion: none of it.
  * Tap anywhere = next beat (the Join step lights the real Join buttons instead). Skip is always there. Colours: black, blue, pink (plus the green birds). No member counts anywhere.
  */
+import { tx } from './tx';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Fx, PALETTES } from './V5Celebrate';
 import { TOUR_STEPS, type Beat, type BeatId, type TourFlowId } from './tourLogic';
@@ -21,7 +22,7 @@ const TX = {
 };
 /** the second line of a step follows the first by itself after this long (short in the unit tests) */
 const AUTO_MS = (import.meta as unknown as { env?: Record<string, string> }).env?.MODE === 'test' ? 600 : 2700;
-export const tourTx = (lang: string) => (lang === 'th' ? TX.th : TX.en);
+export const tourTx = (lang: string) => (lang === 'th' ? TX.th : tx(TX.en));
 const base = () => ((import.meta as unknown as { env?: Record<string, string> }).env?.BASE_URL) || '/';
 const asset = (p: string) => `${base()}media/parrots/${p}`;
 
@@ -495,7 +496,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const openR: Rect | null = tapMode === 'next' ? (litHole ? hole : null) : tapR;
   // the Next button's own zone (safe-area aware): the birds, words and pill stay above it, and it hides itself when the lit element sits in that zone (the bottom tab bar)
   const hint = id === 'hello' ? HELLO_HINT[p.script] : (TOUR_HINT[id] || TOUR_HINT.soi);
-  const hintWords = wordsOf(p.lang === 'th' ? hint.th : hint.en);
+  const hintWords = wordsOf(p.lang === 'th' ? hint.th : tx(hint.en));
   const short = vh <= 720;
   const NXB = (short ? 12 : 40) + sab, NXH = short ? 46 : 52;
   const nxBtn: Rect = { x: Math.round((vw - 236) / 2), y: vh - NXB - NXH, w: 236, h: NXH };
@@ -576,7 +577,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
   const wg = cards && wall && n >= 1 ? wallGeometry(wall, vw, vh) : null;
   const ws = u ? wordsOf(u.t) : [];
   const memeId: MemeId | undefined = u?.meme;
-  const meme = memeId ? { id: memeId, cap: p.lang === 'th' ? MEME_CAP[memeId].th : MEME_CAP[memeId].en } : null;
+  const meme = memeId ? { id: memeId, cap: p.lang === 'th' ? MEME_CAP[memeId].th : tx(MEME_CAP[memeId].en) } : null;
   // the words rise above the speaker: centred on its beak, never closer than 18 px to an edge
   const beakX = who === 'kaew' ? lay.xk + K_R * 0.55 : lay.xm - M_L * 0.55;
   const wLeft = Math.max(MARGIN, Math.min(vw - MARGIN - lay.wordsW, Math.round(beakX - lay.wordsW / 2)));
@@ -622,18 +623,18 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       {daily && n >= 1 ? <Slide2Scene lang={p.lang} bi={bi} name={p.inviteName || ''} photo={p.invitePhoto || null} asset={asset} reduced={reduced} h={rewardsRect.h - 8} top={rewardsRect.y + 12} w={Math.min(330, vw - 40)} /> : null}
       {board && !daily && n >= 1 ? (
         <div className="tr-board" id="tourBoard" style={{ top: rewardsRect.y + 12, width: Math.min(330, vw - 40), ['--rh' as string]: `${rowH}px` }} lang={p.lang}>
-          {daily ? <p className="tr-wk">{t.today} <small style={{ opacity: 0.6, fontWeight: 600 }}>· {t.fr}</small></p> : <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : WINNERS_WEEK.en}</p>}
+          {daily ? <p className="tr-wk">{t.today} <small style={{ opacity: 0.6, fontWeight: 600 }}>· {t.fr}</small></p> : <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : tx(WINNERS_WEEK.en)}</p>}
           {daily ? DAILY_SEATS.map((w) => (
             <div className="tr-wr" key={w.rank} data-rank={w.rank}>
               <b className="tr-wn" style={w.rank.length > 1 ? { fontSize: 10.5, whiteSpace: 'nowrap', letterSpacing: -0.3 } : undefined}>{w.rank.replace('-', '–')}</b>
-              <span className="tr-wm">{p.lang === 'th' ? w.th : w.en}{w.fr ? <small style={{ marginLeft: 6, opacity: 0.75 }}>👥</small> : null}</span>
+              <span className="tr-wm">{p.lang === 'th' ? w.th : tx(w.en)}{w.fr ? <small style={{ marginLeft: 6, opacity: 0.75 }}>👥</small> : null}</span>
               <b className="tr-wb">{w.baht}</b>
             </div>
           )) : WINNERS.map((w) => (
             <div className="tr-wr" key={w.rank} data-rank={w.rank}>
               <b className="tr-wn">{w.rank}</b>
-              {w.photo ? <img src={asset(w.photo)} alt="" draggable={false} /> : <i className="tr-wi" aria-hidden="true">{(p.lang === 'th' ? w.th : w.en).slice(0, 1).toUpperCase()}</i>}
-              <span className="tr-wm">{p.lang === 'th' ? w.th : w.en}</span>
+              {w.photo ? <img src={asset(w.photo)} alt="" draggable={false} /> : <i className="tr-wi" aria-hidden="true">{(p.lang === 'th' ? w.th : tx(w.en)).slice(0, 1).toUpperCase()}</i>}
+              <span className="tr-wm">{p.lang === 'th' ? w.th : tx(w.en)}</span>
               <b className="tr-wb">{fmt(w.baht)}</b>
             </div>
           ))}

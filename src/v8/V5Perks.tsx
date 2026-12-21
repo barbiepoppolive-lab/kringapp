@@ -1,5 +1,6 @@
 /* "Why post on Kring": the 6 perks of posting (founder list, 13 Nov). Thai first, English under, like the first-Reel nudge.
    PerksCard: Me tab, under the member card. PerksStrip: compact row inside the first-Reel nudge. */
+import { tx } from './tx';
 import './perks.css';
 import { fmtBaht, weeklySeats, weeklyTotal } from './rewardsConfig';
 
@@ -44,7 +45,7 @@ export function PerksStrip(props: { thai?: boolean; daily?: boolean } = {}) {
   // 15 Dec: weekly prizes ended; under daily rules v2 the prize tile reads the daily race
   const short = (k: string, ths: string, ens: string) => (k === 'prize' && props.daily ? (thai ? '฿150 ทุกวัน' : '฿150 a day') : thai ? ths : ens);
   return (
-    <div className="pk-strip" id="rnPerks" aria-label={thai ? 'ทำไมต้องโพสต์บนกริ๊ง!' : 'Why post on Kring'}>
+    <div className="pk-strip" id="rnPerks" aria-label={thai ? 'ทำไมต้องโพสต์บนกริ๊ง!' : tx('Why post on Kring')}>
       {PERKS.map(([k, , , , , ths, ens]) => (
         <span key={k} data-perk={k}><Ic k={k} /><b className={thai ? undefined : 'en1'}>{short(k, ths, ens)}</b></span>
       ))}

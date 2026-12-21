@@ -5,6 +5,7 @@
  * Not signed in: the question waits on the phone (2 hours) and goes out by itself right after sign-in.
  * 4 Dec: the test-site stand-in send is removed; every host calls the real RPC (migration renamed m299 -> m300: m299 is taken live).
  */
+import { tx } from './tx';
 import type { Lt } from './tripKit';
 
 export type AskRes = { status: 'sent' | 'already' | 'none' | 'limit'; sent: number; left?: number; cap?: number };
@@ -65,4 +66,4 @@ export const ASK_TX = {
   limit: { en: 'You asked 3 times today. Ask again tomorrow.', th: 'วันนี้ถามครบ 3 ครั้งแล้ว ถามใหม่พรุ่งนี้นะ' } as Lt,
 };
 export const askSentText = (n: number, th: boolean) =>
-  th ? `ส่งถึงคนไทย ${n} คนแล้ว คำตอบจะมาที่แชตของคุณ` : `Sent to ${n} ${n === 1 ? 'local' : 'locals'}. Replies come to your chats.`;
+  th ? `ส่งถึงคนไทย ${n} คนแล้ว คำตอบจะมาที่แชตของคุณ` : tx("Sent to {0} {1}. Replies come to your chats.", n, n === 1 ? 'local' : 'locals');

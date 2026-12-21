@@ -5,6 +5,7 @@
  * Rules and flows: tourLogic.ts. One language at a time (Thai mode Thai only, everything else English). Birds never use ครับ/ค่ะ/จ้า.
  * Art: public/media/parrots (all images face RIGHT, mirrored with scaleX(-1) to face left). Colours: black, blue, pink only. No member counts.
  */
+import { tx } from './tx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './tour.css';
 import { totLab, totTx, BlurRow, placeImg, type TotPublic } from './tot2';
@@ -167,7 +168,7 @@ export function TourVoted(p: { lang: string; d: TotPublic; k: 'a' | 'b'; onPick:
   return (
     <section className="t2 tr-voted" id="totTease" lang={p.lang}>
       <p className="t2-cap">{t.cap}</p>
-      <h3 className="t2-q">{p.lang === 'th' ? p.d.q_th : p.d.q_en}</h3>
+      <h3 className="t2-q">{p.lang === 'th' ? p.d.q_th : tx(p.d.q_en)}</h3>
       <div className="t2-pair">
         {(['a', 'b'] as const).map((k) => (
           <button type="button" key={k} data-side={k} className={`t2-side${p.k === k ? ' mine' : ' tr-off'}`} aria-pressed={p.k === k} onClick={() => p.onPick(k)}>

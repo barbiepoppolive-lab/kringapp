@@ -1,3 +1,4 @@
+import { tx } from './tx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { v8sfx } from './v8sfx';
 import { createPortal } from 'react-dom';
@@ -24,7 +25,7 @@ const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => {
 /** 9:16 card: "I'm Lv 21 · Aura on Kring", both parrots. Share sheet with the file if the phone can, else a download. */
 export async function shareLevelCard(lang: string, lv: number, name: string): Promise<boolean> {
   try {
-    const t = lang === 'th' ? S.th : S.en;
+    const t = lang === 'th' ? S.th : tx(S.en);
     const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'); if (!g) return false;
     g.fillStyle = '#0b0c18'; g.fillRect(0, 0, W, H);
@@ -75,7 +76,7 @@ function LvRing({ pct }: { pct: number }) {
 
 /** The Me pill + the ladder sheet + the once-per-tier celebration. lifetime = null while Rings are still loading (nothing shows). */
 export function Levels9(props: { lang: string; lifetime: number | null | undefined; gender?: LvGender; demoTierUp?: boolean }) {
-  const t = props.lang === 'th' ? S.th : S.en;
+  const t = props.lang === 'th' ? S.th : tx(S.en);
   const [floor] = useState(() => lvSeenMax());
   const known = props.lifetime !== null && props.lifetime !== undefined;
   const p = levelProgress(props.lifetime ?? 0, floor);

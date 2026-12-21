@@ -3,6 +3,7 @@
  * read V7Saved and the Rewards chips use) and "Pays out at ฿100+, every Sunday" (same words as the wallet page, Fix 2) (the minimum comes from the server, ฿300 under daily
  * rules v2 while it has not answered). Tap → the Rewards page (My prizes). Hidden while the read is missing or off (before m314).
  */
+import { tx as tx8 } from './tx';
 import { useEffect, useState } from 'react';
 import * as A from './soiApi';
 import { cashMinDefault } from './d2Switch';
@@ -12,7 +13,7 @@ const TX = {
   en: { title: 'Kring wallet', line: 'Pays out at {0}+, every Sunday' },
   th: { title: 'กระเป๋า Kring', line: 'จ่ายออกเมื่อยอดถึง {0} ขึ้นไป ทุกวันอาทิตย์' },
 };
-export const walletLine = (lang: string, min: number) => (lang === 'th' ? TX.th : TX.en).line.replace('{0}', baht(min));
+export const walletLine = (lang: string, min: number) => (lang === 'th' ? TX.th : tx8(TX.en)).line.replace('{0}', baht(min));
 
 export function MeWallet(props: { lang: string; onOpen?: () => void; saved?: A.SavedBalance | null }) {
   const [b, setB] = useState<A.SavedBalance | null | undefined>(props.saved);
@@ -23,7 +24,7 @@ export function MeWallet(props: { lang: string; onOpen?: () => void; saved?: A.S
     return () => { off = true; };
   }, [props.saved]);
   if (!b || typeof b.balance_thb !== 'number') return null;
-  const tx = props.lang === 'th' ? TX.th : TX.en;
+  const tx = props.lang === 'th' ? TX.th : tx8(TX.en);
   const min = b.cashout_min_thb || cashMinDefault();
   const pct = Math.max(0, Math.min(100, Math.round((Math.max(0, b.balance_thb) * 100) / Math.max(1, min))));
   return (

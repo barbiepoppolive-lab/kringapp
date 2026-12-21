@@ -3,6 +3,7 @@
  * bus/drop/deals_3dec/data/RESEARCH.md or coupons.json (3 Dec 2026). Nothing is invented; where a price is not verified the card says nothing about it.
  * No cashback and no member payouts (founder decision 148): Kring keeps the commission; the inviter gets Rings per confirmed booking (m294).
  */
+import { tx } from './tx';
 export type Stage = 'before' | 'landing' | 'city' | 'last';
 export type Lt = { en: string; th: string };
 export interface KitCard {
@@ -122,9 +123,9 @@ export const LOCAL_TILES: LocalTile[] = [
 /** The line under a code chip, never a percentage: the curated tile line when there is one, else the coupon text without its % part. */
 export function couponLine(r: { service_key: string; provider: string; code: string | null; deal_en: string; deal_th: string; saving_text_en: string }, th: boolean): string {
   const t = LOCAL_TILES.find((x) => x.provider === r.provider && x.service_key === r.service_key && (!x.code || x.code === r.code));
-  if (t) return `${th ? t.chip.th : t.chip.en} · ${th ? t.line.th : t.line.en}`;
+  if (t) return `${th ? t.chip.th : tx(t.chip.en)} · ${th ? t.line.th : tx(t.line.en)}`;
   const raw = th ? r.deal_th : r.saving_text_en || r.deal_en;
-  return /%/.test(raw) ? (th ? 'โค้ดสมาชิก' : 'Member code') : raw;
+  return /%/.test(raw) ? (th ? 'โค้ดสมาชิก' : tx('Member code')) : raw;
 }
 
 export interface TripDates { arrive: string; depart: string }   // YYYY-MM-DD

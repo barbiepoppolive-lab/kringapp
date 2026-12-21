@@ -6,6 +6,7 @@
  * Same server calls as the old new-card screen (kr8_save_card with age_ok, the photo face check, kr8_agree_terms 'signup').
  * One language at a time (Thai in Thai mode, English otherwise).
  */
+import { tx } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import './onbCardV2.css';
 import { checkProfilePhoto } from './v5Face';
@@ -34,7 +35,7 @@ export const CARD_V2 = {
     needPhoto: 'เพิ่มรูปของคุณก่อน', needTick: 'ติ๊กช่องนี้ก่อนนะ', checking: 'กำลังเช็กรูป…', saving: 'กำลังบันทึก…', back: 'ย้อนกลับ', close: 'ปิด',
     lineNoFace: 'รูปใน LINE ยังไม่เห็นหน้าชัด ลองเพิ่มรูปที่เห็นหน้าคุณนะ' },
 };
-export const cardV2Tx = (lang: string) => (lang === 'th' ? CARD_V2.th : CARD_V2.en);
+export const cardV2Tx = (lang: string) => (lang === 'th' ? CARD_V2.th : tx(CARD_V2.en));
 export const TERMS_URL = '/terms.html';
 const BASE = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL) || '/';
 export const PRIVACY_URL = '/privacy.html';

@@ -3,6 +3,7 @@
  * Thai mode: "เมื่อกี้", "5 นาที", "3 ชม.", "2 วัน", "21 พ.ย.". Dates are Bangkok days. One language: the app's language
  * (<html lang> is set by the app; th = Thai, anything else = English).
  */
+import { tx } from './tx';
 const BKK = 7 * 3600_000;
 const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const EN_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -30,12 +31,12 @@ export function postAgo(iso: string | number | null | undefined, lang: TimeLang 
   if (!Number.isFinite(t)) return '';
   const m = Math.max(0, Math.floor((now - t) / 60000));
   const th = lang === 'th';
-  if (m < 1) return th ? 'เมื่อกี้' : 'now';
-  if (m < 60) return th ? `${m} นาที` : `${m}m`;
+  if (m < 1) return th ? 'เมื่อกี้' : tx('now');
+  if (m < 60) return th ? `${m} นาที` : tx("{0}m", m);
   const h = Math.floor(m / 60);
-  if (h < 24) return th ? `${h} ชม.` : `${h}h`;
+  if (h < 24) return th ? `${h} ชม.` : tx("{0}h", h);
   const d = Math.floor(h / 24);
-  if (d < 7) return th ? `${d} วัน` : `${d}d`;
+  if (d < 7) return th ? `${d} วัน` : tx("{0}d", d);
   return bkkDate(t, lang, now);
 }
 
@@ -44,8 +45,8 @@ export function dayLabel(iso: string | number, lang: TimeLang = appTimeLang(), n
   const t = ms(iso);
   if (!Number.isFinite(t)) return '';
   const th = lang === 'th';
-  if (bkkDay(t) === bkkDay(now)) return th ? 'วันนี้' : 'Today';
-  if (bkkDay(t) === bkkDay(now - 86400_000)) return th ? 'เมื่อวาน' : 'Yesterday';
+  if (bkkDay(t) === bkkDay(now)) return th ? 'วันนี้' : tx('Today');
+  if (bkkDay(t) === bkkDay(now - 86400_000)) return th ? 'เมื่อวาน' : tx('Yesterday');
   const dow = new Date(t + BKK).getUTCDay();
   return `${(th ? TH_DOW : EN_DOW)[dow]} ${bkkDate(t, lang, now)}`;
 }

@@ -4,6 +4,7 @@
  * from then: a friend counts when they pass the face check and come back on another day (within their first 7 days).
  * The server's kr8_rules_v3_me sends rule_v2_from (m305); this constant is the fallback and the date for screens without that data.
  */
+import { tx } from './tx';
 export const CONN_RULE_V2_FROM = Date.parse('2026-12-06T17:00:00Z');
 
 /** true once the new Connectors rule is in force (server date first, this constant otherwise) */
@@ -19,4 +20,4 @@ export const CONN_V2 = {
   th: { line: 'เพื่อนจะนับเมื่อสแกนหน้าผ่าน และกลับมาเปิดกริ๊ง!อีกวัน',
     news: 'ใหม่ตั้งแต่วันจันทร์ 7 ธ.ค.: เพื่อนจะนับเมื่อสแกนหน้าผ่าน และกลับมาเปิดกริ๊ง!อีกวัน' },
 } as const;
-export const connV2Tx = (lang: string) => (lang === 'th' ? CONN_V2.th : CONN_V2.en);
+export const connV2Tx = (lang: string) => (lang === 'th' ? CONN_V2.th : tx(CONN_V2.en));

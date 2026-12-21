@@ -3,6 +3,7 @@
  * One language per screen: Thai members see Thai only, everyone else English (other app languages fall back to English).
  * No push / LINE / email from anything here: in-app only.
  */
+import { tx as tx8 } from './tx';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { v5Client } from './v5Live';
 import { rv7On } from './revamp7';
@@ -325,7 +326,7 @@ export const PO_REASONS: Record<string, { en: [string, string]; th: [string, str
 };
 export const poReason = (lang: string, key: string | null | undefined): [string, string] => {
   const r = PO_REASONS[key && PO_REASONS[key] ? key : '_'];
-  return lang === 'th' ? r.th : r.en;
+  return lang === 'th' ? r.th : tx8(r.en);
 };
 
 /** opening-question presets per language (the member can also write their own) */

@@ -5,6 +5,7 @@
  * coaches out loud in big type. With a friend holding the phone, the back camera does the same job.
  * Without a camera the page still teaches the three levels.
  */
+import { tx } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import { PageSay, media, say, useVoice } from './todayBoard';
 import { readWai, waiDone, type Pt, type WaiLevel, type WaiRead } from './waiGrade';
@@ -111,7 +112,7 @@ export default function WaiTool() {
           </div>
         </div>
         <div className="wa-bot">
-          {cam === 'load' ? <p className="wa-hint" id="tlWaiHint">Opening the mirror…</p> : done ? (
+          {cam === 'load' ? <p className="wa-hint" id="tlWaiHint">{tx("Opening the mirror…")}</p> : done ? (
             <><p className="wa-win" id="tlWaiWin">สวย<span>Suay. Beautiful.</span></p><p className="wa-hint">{level.done}</p>
               <button type="button" className="td-plan" onClick={again}>Do it again</button></>
           ) : <p className="wa-hint" id="tlWaiHint" key={hint(read, level)} aria-live="polite">{hint(read, level)}</p>}

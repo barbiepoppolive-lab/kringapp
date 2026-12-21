@@ -4,6 +4,7 @@
  * Off unless VITE_AUTH_LIVE=1, so the current "Sign-in opens on 1 Dec · join the waitlist" sheet stays the default.
  * supabase-js is lazy-loaded, so the waitlist build never downloads it.
  */
+import { tx } from './tx';
 import type { V5LastWeek } from './badges';
 import { refAlias } from './refAlias';
 import { photoFirst } from './peopleSort';
@@ -813,7 +814,7 @@ export async function v5Inbox(): Promise<{ threads: V5Thread[]; requests: V8Hell
   const requests: V8HelloRequest[] = [];
   for (const r0 of rows || []) {
     const official = team.has(r0.other_id);
-    const offLabel = readingThai() ? 'ทางการ' : 'Official';
+    const offLabel = readingThai() ? 'ทางการ' : tx('Official');
     const lastEn = official && !r0.last_sender_me ? en?.lastByThread.get(r0.thread_id) : undefined;
     const r = official ? { ...r0, other_name: KRING_TEAM_NAME, other_photo: kringTeamLogo(), other_area: offLabel, other_langs: [] as string[], last_body: lastEn || r0.last_body } : r0;
     const twin = twins.get(r.thread_id);

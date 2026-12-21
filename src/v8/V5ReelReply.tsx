@@ -3,6 +3,7 @@
  * One tap on a sticker sends it (with the line, if one was typed); the arrow sends the line with 👋. Every rule is the server's
  * (m285 kr8_reel_hello → kr8_send_hello): one hello per person, 15 new chats a Bangkok day, closed until they reply, blocks.
  */
+import { tx } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import './reelReply.css';
 import { rrShortName, rrTx, stickerLabel, STICKERS, type StickerCode } from './reelReply';
@@ -50,7 +51,7 @@ export function ReelReplySheet(props: {
   const send = async (code: StickerCode) => {
     if (locked) return;
     setBusy(code); setErr('');
-    const e = await props.onSend(code, line.trim()).catch(() => (lang === 'th' ? 'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ' : 'Couldn’t send. Try again.'));
+    const e = await props.onSend(code, line.trim()).catch(() => (lang === 'th' ? 'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ' : tx('Couldn’t send. Try again.')));
     setBusy(null);
     if (e) setErr(e);
   };

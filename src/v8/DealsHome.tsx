@@ -7,6 +7,7 @@
  * Facts and sources: dealsLocals.ts, tripKit.ts, dealsHome.ts. Sample rows (who's going, price checks, scam reports, locals online) show ONLY on
  * the test site, marked "Sample", until m295 is applied; production hides those three tools until then.
  */
+import { tx as tx8 } from './tx';
 import { useRv7 } from './revamp7';
 import { rv7Tx } from './rv7Strings';
 import { IconRail } from './IconRail';
@@ -199,12 +200,12 @@ export function DealsHome(props: DealsHomeProps) {
     const next = on ? [...mine, id] : mine.filter((x) => x !== id);
     setMine(next); lsSet('kr8_ev_going', JSON.stringify(next));
     if (props.signedIn && !test) void v5EventGoingSet(id, on);
-    flash(on ? (th ? 'บันทึกแล้ว เจอกันที่งาน' : 'Saved. See you there') : (th ? 'ยกเลิกแล้ว' : 'Removed'));
+    flash(on ? (th ? 'บันทึกแล้ว เจอกันที่งาน' : tx8('Saved. See you there')) : (th ? 'ยกเลิกแล้ว' : tx8('Removed')));
   };
   const whoTxt = (id: string) => {
     const g = goingOf(id); const n = (g?.n || 0) + (mine.includes(id) && !g?.me ? 1 : 0);
     if (!n) return '';
-    return th ? `จากกริ๊ง! ไป ${n} คน` : `${n} from Kring going`;
+    return th ? `จากกริ๊ง! ไป ${n} คน` : tx8("{0} from Kring going", n);
   };
   const Faces = ({ names, ring }: { names: string[]; ring?: boolean }) => (
     <span className={`dh-faces${ring ? ' ring' : ''}`} aria-hidden="true">{names.slice(0, 3).map((n, i) => <i key={i}>{n}</i>)}</span>
@@ -283,7 +284,7 @@ export function DealsHome(props: DealsHomeProps) {
     );
   };
 
-  const src = (href: string, label: string) => <a className="dh-src" href={href} target="_blank" rel="noopener noreferrer">{th ? `ที่มา: ${label}` : `Source: ${label}`}</a>;
+  const src = (href: string, label: string) => <a className="dh-src" href={href} target="_blank" rel="noopener noreferrer">{th ? `ที่มา: ${label}` : tx8("Source: {0}", label)}</a>;
 
   const airSheet = () => {
     const band = air ? airBand(air.pm) : null;
@@ -299,12 +300,12 @@ export function DealsHome(props: DealsHomeProps) {
         {air ? <>
           <p className="dh-big"><i className={`dh-dot ${band}`} />PM2.5 {air.pm}<small> µg/m³</small></p>
           <p className="dh-l">{tx(bandTxt[band!])}</p>
-          <p className="dh-l dh-l2">{th ? 'ค่ามาตรฐานของไทยคือ 37.5 µg/m³ เฉลี่ย 24 ชั่วโมง' : 'Thailand’s limit is 37.5 µg/m³ over 24 hours.'}</p>
-          <p className="dh-l dh-l2">{air.src === 'air4thai' ? (th ? 'จากสถานีตรวจวัด Air4Thai' : 'From an Air4Thai station.') : (th ? 'ค่าประมาณจากแบบจำลองสำหรับใจกลางกรุงเทพฯ (Open-Meteo, CAMS)' : 'A model estimate for central Bangkok (Open-Meteo, CAMS).')}</p>
+          <p className="dh-l dh-l2">{th ? 'ค่ามาตรฐานของไทยคือ 37.5 µg/m³ เฉลี่ย 24 ชั่วโมง' : tx8('Thailand’s limit is 37.5 µg/m³ over 24 hours.')}</p>
+          <p className="dh-l dh-l2">{air.src === 'air4thai' ? (th ? 'จากสถานีตรวจวัด Air4Thai' : tx8('From an Air4Thai station.')) : (th ? 'ค่าประมาณจากแบบจำลองสำหรับใจกลางกรุงเทพฯ (Open-Meteo, CAMS)' : tx8('A model estimate for central Bangkok (Open-Meteo, CAMS).'))}</p>
         </> : <>
-          <p className="dh-big">{th ? 'เช็กก่อนออกไป' : 'Check before you go'}</p>
-          <p className="dh-l">{th ? 'ธันวาคมถึงมกราคมเป็นช่วงฝุ่น PM2.5 ในกรุงเทพฯ บางวันเกินค่ามาตรฐาน ดูค่าล่าสุดใน Air4Thai ก่อนเดินไกล' : 'December to January is haze season in Bangkok, and some days go over the safe limit. Check Air4Thai before a long walk.'}</p>
-          <a className="dh-go ghost" href="https://air4thai.pcd.go.th/webV3/" target="_blank" rel="noopener noreferrer">{th ? 'เปิด Air4Thai' : 'Open Air4Thai'}</a>
+          <p className="dh-big">{th ? 'เช็กก่อนออกไป' : tx8('Check before you go')}</p>
+          <p className="dh-l">{th ? 'ธันวาคมถึงมกราคมเป็นช่วงฝุ่น PM2.5 ในกรุงเทพฯ บางวันเกินค่ามาตรฐาน ดูค่าล่าสุดใน Air4Thai ก่อนเดินไกล' : tx8('December to January is haze season in Bangkok, and some days go over the safe limit. Check Air4Thai before a long walk.')}</p>
+          <a className="dh-go ghost" href="https://air4thai.pcd.go.th/webV3/" target="_blank" rel="noopener noreferrer">{th ? 'เปิด Air4Thai' : tx8('Open Air4Thai')}</a>
         </>}
         {air?.src === 'model' ? src('https://open-meteo.com/en/docs/air-quality-api', 'Open-Meteo (CAMS)') : src('https://air4thai.pcd.go.th/webV3/', 'Air4Thai')}
       </div>
@@ -314,12 +315,12 @@ export function DealsHome(props: DealsHomeProps) {
   const staySheet = () => (
     <div className="dh-spb pad" lang={L}>
       <p className="dh-when">{tx(U.stayL)}</p>
-      {stay.kind === 'in' ? <p className="dh-big">{th ? `วันที่ ${stay.day} จาก ${STAY_DAYS}` : `Day ${stay.day} of ${STAY_DAYS}`}</p>
-        : stay.kind === 'before' ? <p className="dh-big">{th ? `อีก ${stay.days} วันถึงกรุงเทพฯ` : `Bangkok in ${stay.days} days`}</p>
-        : <p className="dh-big">{th ? 'ใส่วันเดินทาง' : 'Add your dates'}</p>}
-      <p className="dh-l">{th ? 'ตั้งแต่ 15 ก.ย. 2026 ผู้มาเยือนส่วนใหญ่อยู่ไทยได้ 30 วันโดยไม่ต้องใช้วีซ่า' : 'Since 15 Sep 2026 most visitors get 30 days in Thailand without a visa.'}</p>
+      {stay.kind === 'in' ? <p className="dh-big">{th ? `วันที่ ${stay.day} จาก ${STAY_DAYS}` : tx8("Day {0} of {1}", stay.day, STAY_DAYS)}</p>
+        : stay.kind === 'before' ? <p className="dh-big">{th ? `อีก ${stay.days} วันถึงกรุงเทพฯ` : tx8("Bangkok in {0} days", stay.days)}</p>
+        : <p className="dh-big">{th ? 'ใส่วันเดินทาง' : tx8('Add your dates')}</p>}
+      <p className="dh-l">{th ? 'ตั้งแต่ 15 ก.ย. 2026 ผู้มาเยือนส่วนใหญ่อยู่ไทยได้ 30 วันโดยไม่ต้องใช้วีซ่า' : tx8('Since 15 Sep 2026 most visitors get 30 days in Thailand without a visa.')}</p>
       <p className="dh-l dh-l2">{th ? 'อยากอยู่ต่อ? ขอขยายได้อีก 30 วันหนึ่งครั้งที่ตรวจคนเข้าเมือง ค่าธรรมเนียม ฿1,900 ใช้แบบฟอร์ม ตม.7 พาสปอร์ต และรูปถ่าย 1 ใบ เช็กกฎของพาสปอร์ตคุณก่อน' : 'Want more time? One 30-day extension at immigration: ฿1,900, form TM.7, your passport and 1 photo. Check the rules for your passport first.'}</p>
-      <button type="button" className="dh-go ghost" onClick={() => setSel('kit')}>{stay.kind === 'none' ? (th ? 'ใส่วันเดินทาง' : 'Add trip dates') : (th ? 'เปลี่ยนวันเดินทาง' : 'Change trip dates')}</button>
+      <button type="button" className="dh-go ghost" onClick={() => setSel('kit')}>{stay.kind === 'none' ? (th ? 'ใส่วันเดินทาง' : tx8('Add trip dates')) : (th ? 'เปลี่ยนวันเดินทาง' : tx8('Change trip dates'))}</button>
       {src('https://www.khaosodenglish.com/politics/2026/09/01/thailand-reduces-visa-free-stay-from-60-to-30-days/', 'Khaosod English')}
       {src('https://visasnews.com/en/thailand-30-day-visa-free-stay-can-be-extended-by-another-30-days/', 'Visas News')}
     </div>
@@ -332,7 +333,7 @@ export function DealsHome(props: DealsHomeProps) {
       if (!ok) return;
       setChecks((c) => [{ id: 'm' + Date.now(), kind: qKind, what: { en: qWhat.trim(), th: qWhat.trim() }, thb, fair: 0, high: 0, at: Date.now() }, ...c]);
       setQWhat(''); setQThb(''); setQPhoto(''); setSel('');
-      flash(th ? 'ส่งให้คนไทยดูแล้ว' : 'Sent to locals');
+      flash(th ? 'ส่งให้คนไทยดูแล้ว' : tx8('Sent to locals'));
     };
     return (
       <div className="dh-spb pad" lang={L}>
@@ -343,19 +344,19 @@ export function DealsHome(props: DealsHomeProps) {
         </div>
         <label className="dh-photo">
           {qPhoto ? <img src={qPhoto} alt="" /> : <span className="dh-ic"><Ico d={I.cam} /></span>}
-          <span>{qPhoto ? (th ? 'เปลี่ยนรูป' : 'Change photo') : (th ? 'ถ่ายรูปป้ายราคาหรือใบเสนอราคา' : 'Snap the price or the quote')}</span>
+          <span>{qPhoto ? (th ? 'เปลี่ยนรูป' : tx8('Change photo')) : (th ? 'ถ่ายรูปป้ายราคาหรือใบเสนอราคา' : tx8('Snap the price or the quote'))}</span>
           <input type="file" accept="image/*" capture="environment" onChange={(e) => { const f = e.target.files?.[0]; if (f) { try { setQPhoto(URL.createObjectURL(f)); } catch { /* no preview */ } } }} />
         </label>
-        <input className="dh-in" value={qWhat} maxLength={120} onChange={(e) => setQWhat(e.target.value)} placeholder={th ? 'เช่น ตุ๊กตุ๊ก ข้าวสาร ไป ไอคอนสยาม' : 'e.g. Tuk-tuk, Khao San to Iconsiam'} aria-label={th ? 'ราคานี้สำหรับอะไร' : 'What is the quote for'} />
-        <div className="dh-thb"><span>฿</span><input className="dh-in" inputMode="numeric" value={qThb} maxLength={7} onChange={(e) => setQThb(e.target.value)} placeholder={th ? 'ราคาที่เขาบอก' : 'Price they asked'} aria-label={th ? 'ราคา' : 'Price in baht'} /></div>
-        <button type="button" className="dh-go" disabled={!ok} onClick={send}>{th ? 'ถามคนไทย' : 'Ask locals'}</button>
-        <p className="dh-fine">{th ? 'อย่าใส่เบอร์โทรหรือชื่อร้านในรูป' : 'Leave phone numbers and faces out of the photo.'}</p>
+        <input className="dh-in" value={qWhat} maxLength={120} onChange={(e) => setQWhat(e.target.value)} placeholder={th ? 'เช่น ตุ๊กตุ๊ก ข้าวสาร ไป ไอคอนสยาม' : tx8('e.g. Tuk-tuk, Khao San to Iconsiam')} aria-label={th ? 'ราคานี้สำหรับอะไร' : tx8('What is the quote for')} />
+        <div className="dh-thb"><span>฿</span><input className="dh-in" inputMode="numeric" value={qThb} maxLength={7} onChange={(e) => setQThb(e.target.value)} placeholder={th ? 'ราคาที่เขาบอก' : tx8('Price they asked')} aria-label={th ? 'ราคา' : tx8('Price in baht')} /></div>
+        <button type="button" className="dh-go" disabled={!ok} onClick={send}>{th ? 'ถามคนไทย' : tx8('Ask locals')}</button>
+        <p className="dh-fine">{th ? 'อย่าใส่เบอร์โทรหรือชื่อร้านในรูป' : tx8('Leave phone numbers and faces out of the photo.')}</p>
         {checks.length ? <div className="dh-list"><p className="dh-when">{tx(U.recent)} <Sample /></p>{checks.slice(0, 4).map((c) => {
           const v = verdict(c); const n = v === 'fair' ? c.fair : c.high;
           return (
             <div key={c.id} className="dh-crow">
               <span className="dh-crw"><b>{tx(c.what)}</b><span>{baht(c.thb)} · {agoTxt(c.at, th, now.getTime())}</span></span>
-              <span className={`dh-v ${v}`}>{v === 'wait' ? (th ? 'รอคนตอบ' : 'Waiting') : v === 'fair' ? (th ? `แฟร์ · ${n} คน` : `Fair · ${n} locals`) : (th ? `แพงไป · ${n} คน` : `Too high · ${n} locals`)}</span>
+              <span className={`dh-v ${v}`}>{v === 'wait' ? (th ? 'รอคนตอบ' : tx8('Waiting')) : v === 'fair' ? (th ? `แฟร์ · ${n} คน` : tx8("Fair · {0} locals", n)) : (th ? `แพงไป · ${n} คน` : tx8("Too high · {0} locals", n))}</span>
             </div>
           );
         })}</div> : null}
@@ -369,7 +370,7 @@ export function DealsHome(props: DealsHomeProps) {
       if (!ok) return;
       setScams((r) => [{ id: 'm' + Date.now(), what: { en: sWhat.trim(), th: sWhat.trim() }, where: { en: sWhere.trim(), th: sWhere.trim() }, at: Date.now(), confirms: 0 }, ...r]);
       setSWhat(''); setSWhere(''); setSel('');
-      flash(th ? 'ขึ้นเรดาร์แล้ว รอคนท้องถิ่นยืนยัน' : 'On the radar. Locals will confirm it');
+      flash(th ? 'ขึ้นเรดาร์แล้ว รอคนท้องถิ่นยืนยัน' : tx8('On the radar. Locals will confirm it'));
     };
     return (
       <div className="dh-spb pad" lang={L}>
@@ -377,16 +378,16 @@ export function DealsHome(props: DealsHomeProps) {
         <p className="dh-l dh-l2">{tx(U.scamSub)}</p>
         <div className="dh-list">{live.length ? live.slice(0, 5).map((r) => (
           <div key={r.id} className="dh-crow scam" style={{ opacity: 0.45 + 0.55 * scamFade(r.at, now.getTime()) }}>
-            <span className="dh-crw"><b>{tx(r.what)}</b><span>{tx(r.where)} · {agoTxt(r.at, th, now.getTime())}{r.confirms ? ` · ${th ? `คนท้องถิ่นยืนยัน ${r.confirms + (seen.includes(r.id) ? 1 : 0)} คน` : `${r.confirms + (seen.includes(r.id) ? 1 : 0)} locals confirm`}` : ''}</span></span>
+            <span className="dh-crw"><b>{tx(r.what)}</b><span>{tx(r.where)} · {agoTxt(r.at, th, now.getTime())}{r.confirms ? ` · ${th ? `คนท้องถิ่นยืนยัน ${r.confirms + (seen.includes(r.id) ? 1 : 0)} คน` : tx8("{0} locals confirm", r.confirms + (seen.includes(r.id) ? 1 : 0))}` : ''}</span></span>
             {(props.isLocal || demo === 'local') && !seen.includes(r.id) ? <button type="button" className="dh-saw" onClick={() => setSeen((x) => [...x, r.id])}>{tx(U.sawToo)}</button> : null}
           </div>
         )) : <p className="dh-l dh-l2">{tx(U.none48)}</p>}</div>
         <p className="dh-when dh-gap">{tx(U.report)}</p>
-        <p className="dh-l dh-l2">{th ? 'บอกสั้น ๆ ว่าเกิดอะไรขึ้นและที่ไหน รายงานจะหายไปเองใน 48 ชั่วโมง' : 'Say what happened and where. Reports disappear after 48 hours.'}</p>
-        <textarea className="dh-in" rows={3} maxLength={160} value={sWhat} onChange={(e) => setSWhat(e.target.value)} placeholder={th ? 'เช่น มีคนบอกว่าวังปิดวันนี้ แล้วชวนขึ้นตุ๊กตุ๊ก' : 'e.g. A man said the palace is closed and waved over a tuk-tuk'} aria-label={th ? 'เกิดอะไรขึ้น' : 'What happened'} />
-        <input className="dh-in" maxLength={80} value={sWhere} onChange={(e) => setSWhere(e.target.value)} placeholder={th ? 'ที่ไหน เช่น ท่าช้าง' : 'Where? e.g. Tha Chang pier'} aria-label={th ? 'ที่ไหน' : 'Where'} />
-        <button type="button" className="dh-go" disabled={!ok} onClick={send}>{th ? 'ขึ้นเรดาร์' : 'Post to the radar'}</button>
-        <p className="dh-fine">{th ? 'ห้ามใส่ชื่อ เบอร์โทร หรือรูปหน้าคน' : 'No names, phone numbers or faces.'}</p>
+        <p className="dh-l dh-l2">{th ? 'บอกสั้น ๆ ว่าเกิดอะไรขึ้นและที่ไหน รายงานจะหายไปเองใน 48 ชั่วโมง' : tx8('Say what happened and where. Reports disappear after 48 hours.')}</p>
+        <textarea className="dh-in" rows={3} maxLength={160} value={sWhat} onChange={(e) => setSWhat(e.target.value)} placeholder={th ? 'เช่น มีคนบอกว่าวังปิดวันนี้ แล้วชวนขึ้นตุ๊กตุ๊ก' : tx8('e.g. A man said the palace is closed and waved over a tuk-tuk')} aria-label={th ? 'เกิดอะไรขึ้น' : tx8('What happened')} />
+        <input className="dh-in" maxLength={80} value={sWhere} onChange={(e) => setSWhere(e.target.value)} placeholder={th ? 'ที่ไหน เช่น ท่าช้าง' : tx8('Where? e.g. Tha Chang pier')} aria-label={th ? 'ที่ไหน' : tx8('Where')} />
+        <button type="button" className="dh-go" disabled={!ok} onClick={send}>{th ? 'ขึ้นเรดาร์' : tx8('Post to the radar')}</button>
+        <p className="dh-fine">{th ? 'ห้ามใส่ชื่อ เบอร์โทร หรือรูปหน้าคน' : tx8('No names, phone numbers or faces.')}</p>
       </div>
     );
   };
@@ -394,11 +395,11 @@ export function DealsHome(props: DealsHomeProps) {
   const localSheet = () => (
     <div className="dh-spb pad" lang={L}>
       <h3>{arriving ? tx(U.arrT) : tx(U.askLocal)}</h3>
-      {test ? <p className="dh-who"><Faces names={SAMPLE_ONLINE} ring /><span>{th ? `ออนไลน์ ${SAMPLE_ONLINE.length} คน` : `${SAMPLE_ONLINE.length} online`}</span><Sample /></p> : null}
-      <p className="dh-l dh-l2">{th ? 'ถามคำถามสั้น ๆ สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้วจะตอบในแชต' : 'Ask a quick question. A verified Bangkok member answers in chat.'}</p>
+      {test ? <p className="dh-who"><Faces names={SAMPLE_ONLINE} ring /><span>{th ? `ออนไลน์ ${SAMPLE_ONLINE.length} คน` : tx8("{0} online", SAMPLE_ONLINE.length)}</span><Sample /></p> : null}
+      <p className="dh-l dh-l2">{th ? 'ถามคำถามสั้น ๆ สมาชิกกรุงเทพฯ ที่ยืนยันตัวตนแล้วจะตอบในแชต' : tx8('Ask a quick question. A verified Bangkok member answers in chat.')}</p>
       <div className="dh-qs">{ARRIVAL_QS.map((q, i) => <button key={i} type="button" className="dh-kind" onClick={() => setAsk(tx(q))}>{tx(q)}</button>)}</div>
-      <textarea className="dh-in" rows={2} maxLength={200} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={th ? 'พิมพ์คำถามของคุณ' : 'Type your question'} aria-label={th ? 'คำถาม' : 'Your question'} />
-      <button type="button" className="dh-go" disabled={ask.trim().length < 3} onClick={() => { const q = ask.trim(); setSel(''); setAsk(''); props.onAsk(q); }}>{th ? 'ส่งถึงคนท้องถิ่น' : 'Send to a local'}</button>
+      <textarea className="dh-in" rows={2} maxLength={200} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={th ? 'พิมพ์คำถามของคุณ' : tx8('Type your question')} aria-label={th ? 'คำถาม' : tx8('Your question')} />
+      <button type="button" className="dh-go" disabled={ask.trim().length < 3} onClick={() => { const q = ask.trim(); setSel(''); setAsk(''); props.onAsk(q); }}>{th ? 'ส่งถึงคนท้องถิ่น' : tx8('Send to a local')}</button>
     </div>
   );
 
@@ -460,7 +461,7 @@ export function DealsHome(props: DealsHomeProps) {
           items={[{ id: 'life', label: r7('trLife'), icon: TR7_LIFE }, { id: 'visit', label: r7('trVisit'), icon: TR7_VISIT }]} />
         </div>
         {/* round 7 (founder): once the big icons scroll away, a compact pill switch sticks at the top (small icon + label); tap still switches */}
-        <div className={`tr7-pill${trMini ? ' on' : ''}`} id="trPill" role="tablist" aria-hidden={!trMini}>
+        <div className={tx8("tr7-pill{0}", trMini ? ' on' : '')} id="trPill" role="tablist" aria-hidden={!trMini}>
           {([['life', r7('trLife'), TR7_LIFE], ['visit', r7('trVisit'), TR7_VISIT]] as const).map(([k, lb, ic]) => (
             <button key={k} type="button" role="tab" tabIndex={trMini ? 0 : -1} aria-selected={mode === k} className={mode === k ? 'on' : ''} data-s={k}
               onClick={() => { trTap.current = true; setMode(k as TreasureMode); }}><i>{ic}</i>{lb}</button>
@@ -468,7 +469,7 @@ export function DealsHome(props: DealsHomeProps) {
         </div>
         </>
       ) : (
-      <div className="tr-seg" role="group" aria-label={th ? 'เลือกชุด' : 'Choose a set'}>
+      <div className="tr-seg" role="group" aria-label={th ? 'เลือกชุด' : tx8('Choose a set')}>
         <button type="button" aria-pressed={life} onClick={() => setMode('life')} lang={L}>{tx(U.life)}</button>
         <button type="button" aria-pressed={!life} onClick={() => setMode('visit')} lang={L}>{tx(U.visit)}</button>
       </div>
@@ -483,7 +484,7 @@ export function DealsHome(props: DealsHomeProps) {
         {air ? chip('air', <i className={`dh-dot ${band || 'moderate'}`} />, `PM2.5 ${air.pm}`) : null /* 5 Dec iPhone QA #36: no chip without a number */}
         {/* 4 Dec: without dates, "Add dates" opened the same Trip kit sheet as the Trip kit chip next to it: one chip now, so the row fits on a phone */}
         {!life && (stay.kind === 'in' || stay.kind === 'before') ? chip('stay', null,
-          stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : `Day ${stay.day}/${STAY_DAYS}`) : (th ? `อีก ${stay.days} วัน` : `In ${stay.days} days`),
+          stay.kind === 'in' ? (th ? `วันที่ ${stay.day}/${STAY_DAYS}` : tx8("Day {0}/{1}", stay.day, STAY_DAYS)) : (th ? `อีก ${stay.days} วัน` : tx8("In {0} days", stay.days)),
           stay.kind === 'in' && stay.day >= NUDGE_FROM ? 'hot' : '', 'dates') : null}
         {!life ? chip('kit', null, r7('tripKit', nDone, actionable.length)) : null}
         {/* round 5 (Thai user test): under the switch each tool chip says what it does in a short second line */}
@@ -557,10 +558,10 @@ export function DealsHome(props: DealsHomeProps) {
       </section>
 
       <p className="dh-foot" lang={L}>
-        <span className="dh-sos"><a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : 'Tourist police 1155'}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : 'Ambulance 1669'}</a></span>
+        <span className="dh-sos"><a href="tel:1155">{th ? 'ตำรวจท่องเที่ยว 1155' : tx8('Tourist police 1155')}</a> · <a href="tel:1669">{th ? 'รถพยาบาล 1669' : tx8('Ambulance 1669')}</a></span>
         <span id="tripDisclosure">{tx(U.disc)}</span>
       </p>
-      <details className="dh-credits"><summary>{th ? 'เครดิตภาพ' : 'Photo credits'}</summary>
+      <details className="dh-credits"><summary>{th ? 'เครดิตภาพ' : tx8('Photo credits')}</summary>
         {PHOTO_CREDITS.map((c) => <a key={c.id} href={c.url} target="_blank" rel="noopener noreferrer">{c.who} · {c.lic}</a>)}
       </details>
 

@@ -7,6 +7,7 @@
  * Racers other than the inviter are last week's real winners already approved for the tour (WINNERS, promo_ok). No made-up Rings numbers: bars only.
  * Motion: CSS only, one entrance per beat; prefers-reduced-motion shows the end state. Colours: black, blue, pink.
  */
+import { tx } from './tx';
 import { WINNERS } from './tourScript';
 import './slide2.css';
 
@@ -29,7 +30,7 @@ export function Slide2Scene(p: Slide2Props) {
   const T = th
     ? { you: 'คุณ', race: 'การแข่งขันวันนี้', week: 'ต่อสัปดาห์', seat: 'ที่นั่งของคุณ', top5: 'ท็อป 5 · เพื่อนใหม่ 1 คนวันนี้', invited: 'ชวนคุณมา' }
     : { you: 'You', race: 'Today’s race', week: 'a week', seat: 'Your seat', top5: 'Top 5 · 1 new friend today', invited: 'invited you' };
-  const all = WINNERS.map((w) => ({ name: th ? w.th : w.en, photo: w.photo ? p.asset(w.photo) : null }));
+  const all = WINNERS.map((w) => ({ name: th ? w.th : tx(w.en), photo: w.photo ? p.asset(w.photo) : null }));
   const others = invited ? all.filter((r) => r.name.toLowerCase() !== p.name.toLowerCase()) : all;
   const racers = (invited ? [{ name: p.name, photo: p.photo }] : []).concat(others).slice(0, 5);
   const showInvite = invited && p.bi === 0;
@@ -66,7 +67,7 @@ export function Slide2Scene(p: Slide2Props) {
               </div>
               <div className="s2-ln mango" key="mg">
                 <b className="s2-n">10</b>
-                <div className="s2-tr"><span className="s2-lab"><img src={p.asset('big/m_roll.webp')} alt="" draggable={false} className="mg" /><span>{th ? 'มะม่วง' : 'Mango'}</span></span><span className="s2-rg">0</span></div>
+                <div className="s2-tr"><span className="s2-lab"><img src={p.asset('big/m_roll.webp')} alt="" draggable={false} className="mg" /><span>{th ? 'มะม่วง' : tx('Mango')}</span></span><span className="s2-rg">0</span></div>
                 <b className="s2-pz">฿7</b>
               </div>
             </div>

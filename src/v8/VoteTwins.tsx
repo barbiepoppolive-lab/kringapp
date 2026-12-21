@@ -7,6 +7,7 @@
  *  - AuraCard: Me tab, under the Opening question line. 0-5, server-side (kr8_my_aura). Never shown on other people's cards.
  * One language at a time: Thai mode = Thai only, English mode = English only.
  */
+import { tx as tx8 } from './tx';
 import { rv7On } from './revamp7';
 import { useCallback, useEffect, useState } from 'react';
 import { v8sfx } from './v8sfx';
@@ -60,7 +61,7 @@ const TX = {
   },
 };
 export type TwinTx = typeof TX.en;
-export const twinTx = (lang: string): TwinTx => (lang === 'th' ? TX.th : TX.en);
+export const twinTx = (lang: string): TwinTx => (lang === 'th' ? TX.th : tx8(TX.en));
 export const twinChoice = (lang: string, t: { choice_en?: string | null; choice_th?: string | null }) => (lang === 'th' ? t.choice_th || t.choice_en : t.choice_en || t.choice_th) || '';
 
 const GSYM: Record<string, string> = { female: '♀', male: '♂' };

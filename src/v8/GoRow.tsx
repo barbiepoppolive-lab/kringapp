@@ -3,6 +3,7 @@
  * (tap = the public event page /go/<slug>, where the member says "I'm going too"). GoJoinRunner: when the event page sent a visitor here
  * (?gojoin=<slug>), finish the join after sign-up and the face check, then go back to the event page. One language at a time; no counts.
  */
+import { tx } from './tx';
 import { useEffect, useState } from 'react';
 import './goRow.css';
 import { v5Client } from './v5Live';
@@ -25,12 +26,12 @@ export function GoRow({ lang }: { lang: string }) {
   }, []);
   if (!ev.length) return null;
   return (
-    <nav className="gorow" id="goRow" aria-label={th ? 'ไปด้วยกัน' : 'Going together'} lang={th ? 'th' : 'en'}>
-      <span className="gorow-l">{th ? 'ไปด้วยกัน' : 'Going together'}</span>
+    <nav className="gorow" id="goRow" aria-label={th ? 'ไปด้วยกัน' : tx('Going together')} lang={th ? 'th' : 'en'}>
+      <span className="gorow-l">{th ? 'ไปด้วยกัน' : tx('Going together')}</span>
       <div className="gorow-s">
         {ev.map((e) => (
           <a key={e.slug} className="gorow-c" href={`${th ? '' : '/en'}/go/${e.slug}`}>
-            <b>{short(th ? e.title_th : e.title_en)}</b><i>{day(e.next_at, th)}</i>
+            <b>{short(th ? e.title_th : tx(e.title_en))}</b><i>{day(e.next_at, th)}</i>
           </a>
         ))}
       </div>
@@ -114,8 +115,8 @@ function GoGroup(p: { g: Grp; th: boolean; lang: string; onPerson: (id: string) 
       const c = await v5Client();
       const r = await c.rpc('kr8_go_wave', { p_slug: g.slug });
       if (r.error) throw new Error(r.error.message);
-      p.toast(th ? 'ส่งคำทักทายถึงกลุ่มแล้ว 👋' : 'Hello sent to the group 👋');
-    } catch { setWaved(false); p.toast(th ? 'ลองใหม่อีกครั้งนะ' : 'Couldn’t send. Try again.'); }
+      p.toast(th ? 'ส่งคำทักทายถึงกลุ่มแล้ว 👋' : tx('Hello sent to the group 👋'));
+    } catch { setWaved(false); p.toast(th ? 'ลองใหม่อีกครั้งนะ' : tx('Couldn’t send. Try again.')); }
   };
   const follow = async (id: string) => {
     if (fol[id]) return;
@@ -126,12 +127,12 @@ function GoGroup(p: { g: Grp; th: boolean; lang: string; onPerson: (id: string) 
   // 16 Dec (founder): a group with 0-1 other people is not shown (near-empty row)
   if (!loaded) return null;
   // 17 Dec (m458): with 0-1 others there is no row, but a slim chip still opens the group screen (first-joiner state)
-  if (rows.length < 2) return p.onOpenGroup ? <button type="button" className="gog-chip" id={`gog-${g.slug}`} lang={th ? 'th' : 'en'} onClick={() => p.onOpenGroup?.(g.slug)}>{g.emoji} {th ? g.sect_th : g.sect_en} <span aria-hidden="true">›</span></button> : null;
+  if (rows.length < 2) return p.onOpenGroup ? <button type="button" className="gog-chip" id={`gog-${g.slug}`} lang={th ? 'th' : 'en'} onClick={() => p.onOpenGroup?.(g.slug)}>{g.emoji} {th ? g.sect_th : tx(g.sect_en)} <span aria-hidden="true">›</span></button> : null;
   return (
-    <section className="al al-people gog" id={`gog-${g.slug}`} aria-label={th ? g.sect_th : g.sect_en} lang={th ? 'th' : 'en'}>
+    <section className="al al-people gog" id={`gog-${g.slug}`} aria-label={th ? g.sect_th : tx(g.sect_en)} lang={th ? 'th' : 'en'}>
       <div className="gog-h">
-        {p.onOpenGroup ? <h4 className="al-h"><button type="button" className="gog-t" onClick={() => p.onOpenGroup?.(g.slug)}>{g.emoji} {th ? g.sect_th : g.sect_en} <span aria-hidden="true">›</span></button></h4> : <h4 className="al-h">{g.emoji} {th ? g.sect_th : g.sect_en}</h4>}
-        <button type="button" className="gog-wave" disabled={waved} onClick={() => void wave()}>{waved ? (th ? '👋 ทักแล้ว' : '👋 Waved') : (th ? '👋 ทัก' : '👋 Wave')}</button>
+        {p.onOpenGroup ? <h4 className="al-h"><button type="button" className="gog-t" onClick={() => p.onOpenGroup?.(g.slug)}>{g.emoji} {th ? g.sect_th : tx(g.sect_en)} <span aria-hidden="true">›</span></button></h4> : <h4 className="al-h">{g.emoji} {th ? g.sect_th : tx(g.sect_en)}</h4>}
+        <button type="button" className="gog-wave" disabled={waved} onClick={() => void wave()}>{waved ? (th ? '👋 ทักแล้ว' : tx('👋 Waved')) : (th ? '👋 ทัก' : tx('👋 Wave'))}</button>
       </div>
       {rows.length ? (
         <div className="al-row">
@@ -145,13 +146,13 @@ function GoGroup(p: { g: Grp; th: boolean; lang: string; onPerson: (id: string) 
                   <span className="al-nm"><b>{r.first_name}</b>{r.verified ? <i className="al-ok" aria-label="verified">✓</i> : null}</span>
                 </button>
                 <button type="button" className={`al-fol${st === 'on' ? ' on' : ''}`} disabled={!!st} aria-pressed={st === 'on'} onClick={() => void follow(r.user_id)}>
-                  {st === 'on' ? (th ? 'ติดตามแล้ว' : 'Following') : (th ? 'ติดตาม' : 'Follow')}
+                  {st === 'on' ? (th ? 'ติดตามแล้ว' : tx('Following')) : (th ? 'ติดตาม' : tx('Follow'))}
                 </button>
               </div>
             );
           })}
         </div>
-      ) : <p className="gog-e">{th ? 'คุณเป็นคนแรกในกลุ่ม คนอื่นจะมาทีหลัง' : 'You’re first in. Others will show up here.'}</p>}
+      ) : <p className="gog-e">{th ? 'คุณเป็นคนแรกในกลุ่ม คนอื่นจะมาทีหลัง' : tx('You’re first in. Others will show up here.')}</p>}
     </section>
   );
 }
@@ -167,6 +168,6 @@ export function useGoTags(ids: string[], lang: string, on: boolean): Record<stri
     return () => { off = true; };
   }, [key]);
   const out: Record<string, string> = {};
-  for (const k of Object.keys(m)) out[k] = `${m[k].e} ${lang === 'th' ? m[k].th : m[k].en}`;
+  for (const k of Object.keys(m)) out[k] = `${m[k].e} ${lang === 'th' ? m[k].th : tx(m[k].en)}`;
   return out;
 }

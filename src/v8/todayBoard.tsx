@@ -9,6 +9,7 @@
  * Tapping On today / Slang / Wish opens the usual Today list at that card; the Mask card is the answer itself.
  * One language at a time. Slang and wish content lives here (no database) until the wording is checked by a Thai speaker.
  */
+import { tx } from './tx';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { airBand, fetchAir, type Air } from './dealsLocals';
 import { photoSrc, type TodayPick } from './planTodayLogic';
@@ -102,17 +103,17 @@ export function wishCountdown(th: boolean, day: string, dow?: number): string {
   const t = new Date(`${day}T00:00:00Z`).getUTCDay();
   if (Number.isNaN(t)) return '';
   const d = (dow - t + 7) % 7;
-  if (d === 0) return th ? 'คืนนี้' : 'tonight';
-  if (d === 1) return th ? 'พรุ่งนี้' : 'tomorrow';
-  return th ? `อีก ${d} วัน` : `in ${d} days`;
+  if (d === 0) return th ? 'คืนนี้' : tx('tonight');
+  if (d === 1) return th ? 'พรุ่งนี้' : tx('tomorrow');
+  return th ? `อีก ${d} วัน` : tx("in {0} days", d);
 }
 
 /** "No mask needed" / "Sensitive? Mask up" / "Wear a mask today" from the Thai PM2.5 bands. */
 export function maskLine(th: boolean, pm: number): string {
   const b = airBand(pm);
-  if (b === 'good') return th ? 'ไม่ต้องใส่แมสก์' : 'No mask needed';
-  if (b === 'moderate') return th ? 'แพ้ฝุ่นง่าย พกแมสก์ไว้' : 'Sensitive? Mask up';
-  return th ? 'วันนี้ใส่แมสก์ด้วยนะ' : 'Wear a mask today';
+  if (b === 'good') return th ? 'ไม่ต้องใส่แมสก์' : tx('No mask needed');
+  if (b === 'moderate') return th ? 'แพ้ฝุ่นง่าย พกแมสก์ไว้' : tx('Sensitive? Mask up');
+  return th ? 'วันนี้ใส่แมสก์ด้วยนะ' : tx('Wear a mask today');
 }
 
 /** The live PM2.5 reading the Treasure tab already uses (Open-Meteo, cached on the phone). null until it arrives or if it is refused. */
@@ -227,16 +228,16 @@ function Deck(p: { th: boolean; day: string; picks: TodayPick[]; onOpen: () => v
       onPointerUp={end} onPointerCancel={end} onPointerLeave={end}>
       {picks.map((k, i) => {
         const pos = (i - at + n) % n;
-        const price = th ? k.price_th : k.price_en;
-        const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en].filter(Boolean).join(' · ');
+        const price = th ? k.price_th : tx(k.price_en);
+        const meta = [th ? k.time_th : tx(k.time_en), th ? k.venue_th : tx(k.venue_en)].filter(Boolean).join(' · ');
         return (
           <div key={k.id} ref={pos === 0 ? front : undefined} className={`dk-c ${fly && pos === 0 ? 'fly' : `p${Math.min(pos, 3)}`}`} aria-hidden={pos !== 0}>
             <span className="dk-ph" aria-hidden="true" style={{ ...bgUrl(pickPhoto(k)), backgroundPosition: photoPos(pickPhoto(k)) }} />
             <span className="dk-scrim" aria-hidden="true" />
-            <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
+            <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : tx('On today')}</span>
             {n > 1 ? <span className="tb-cap dk-n">{i + 1}/{n}</span> : null}
             <div className="dk-txt">
-              <h3>{th ? k.title_th : k.title_en}</h3>
+              <h3>{th ? k.title_th : tx(k.title_en)}</h3>
               <p>{meta}{price ? <em>{price}</em> : null}</p>
               {n > 1 && pos === 0 && !fly ? <span className="dk-bar" aria-hidden="true" key={`bar-${at}`}><i /></span> : null}
             </div>
@@ -263,13 +264,13 @@ function MaskFace(p: { th: boolean; air: Air | null }) {
       <span className="mk-plane" aria-hidden="true" />
       <span className="mk-haze" aria-hidden="true" /><span className="mk-fog" aria-hidden="true" />
       <span className="mk-scrim" aria-hidden="true" />
-      <span className="tb-cap">{th ? 'ต้องใส่แมสก์ไหม' : 'Mask today?'}</span>
+      <span className="tb-cap">{th ? 'ต้องใส่แมสก์ไหม' : tx('Mask today?')}</span>
       {air ? (
         <div className="mk-txt" key={clear ? 'c' : 'h'}>
           <h3>{maskLine(th, air.pm)}</h3>
-          <p><i className={`tb-live${clear ? '' : ' pink'}`} aria-hidden="true" />PM2.5 <b>{Math.round(air.pm)}</b><span>{th ? `เกณฑ์ ${PM_LIMIT}` : `limit ${PM_LIMIT}`}</span></p>
+          <p><i className={`tb-live${clear ? '' : ' pink'}`} aria-hidden="true" />PM2.5 <b>{Math.round(air.pm)}</b><span>{th ? `เกณฑ์ ${PM_LIMIT}` : tx("limit {0}", PM_LIMIT)}</span></p>
         </div>
-      ) : <div className="mk-txt"><h3>{th ? 'เช็กค่าฝุ่นก่อนออกไป' : 'Check the air before you go'}</h3></div>}
+      ) : <div className="mk-txt"><h3>{th ? 'เช็กค่าฝุ่นก่อนออกไป' : tx('Check the air before you go')}</h3></div>}
     </>
   );
 }
@@ -303,22 +304,22 @@ function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
     <>
       <span className="ne-wall" aria-hidden="true" style={bgUrl(SCENE.wall())} />
       <span className="ne-halo" aria-hidden="true" key={`h${said}`} />
-      <span className="tb-cap">{th ? 'ศัพท์วันนี้' : 'Slang of the day'}</span>
-      <div className="ne-sign" {...(p.tall ? { onClick: again, role: 'button', 'aria-label': th ? 'ฟังเสียง' : 'Hear it' } : {})}>
+      <span className="tb-cap">{th ? 'ศัพท์วันนี้' : tx('Slang of the day')}</span>
+      <div className="ne-sign" {...(p.tall ? { onClick: again, role: 'button', 'aria-label': th ? 'ฟังเสียง' : tx('Hear it') } : {})}>
         <Neon word={word} lang={lang} size={wordSize(word, !!p.tall)} k={said} />
         {th ? null : <p className="ne-say" key={`s${said}`}>{sEn.say}</p>}
-        {p.tall ? <span className="ne-tap" aria-hidden="true">{th ? 'แตะป้าย' : 'Tap the sign'}</span> : null}
+        {p.tall ? <span className="ne-tap" aria-hidden="true">{th ? 'แตะป้าย' : tx('Tap the sign')}</span> : null}
       </div>
       {p.tall ? null : <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>}
       {p.tall && voice ? (
-        <button type="button" className="tb-hear" aria-label={th ? 'ฟังเสียง' : 'Hear it'} onClick={again}>
+        <button type="button" className="tb-hear" aria-label={th ? 'ฟังเสียง' : tx('Hear it')} onClick={again}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" /><path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>
       ) : null}
       {p.tall ? (
         <div className="pg-foot">
           <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>
-          <PageSay by="mango" name={th ? 'มะม่วง' : 'Mango'} line={th ? null : sEn.tip} poses={['m_look', 'm_roll', 'm_side']} nudge={said} lit />
+          <PageSay by="mango" name={th ? 'มะม่วง' : tx('Mango')} line={th ? null : sEn.tip} poses={['m_look', 'm_roll', 'm_side']} nudge={said} lit />
         </div>
       ) : (
         <>
@@ -386,11 +387,11 @@ const FLAMES: [number, number][] = [[56.9, 57.2], [58.9, 60.9], [63.2, 59.2]];
 function Kinds(p: { th: boolean; kind: WishKind; onKind: (k: WishKind) => void }) {
   const i = WISH_KINDS.indexOf(p.kind);
   return (
-    <span className="tb-seg" role="radiogroup" aria-label={p.th ? 'ขอพรเรื่อง' : 'Wish for'} style={{ ['--i' as string]: i }}>
+    <span className="tb-seg" role="radiogroup" aria-label={p.th ? 'ขอพรเรื่อง' : tx('Wish for')} style={{ ['--i' as string]: i }}>
       <i className="tb-thumb" aria-hidden="true" />
       {WISH_KINDS.map((k) => (
         <button type="button" role="radio" aria-checked={p.kind === k} key={k} data-kind={k} className={p.kind === k ? 'on' : ''}
-          onClick={(e) => { e.stopPropagation(); buzz(); p.onKind(k); }}>{p.th ? KIND_LABEL[k].th : KIND_LABEL[k].en}</button>
+          onClick={(e) => { e.stopPropagation(); buzz(); p.onKind(k); }}>{p.th ? KIND_LABEL[k].th : tx(KIND_LABEL[k].en)}</button>
       ))}
     </span>
   );
@@ -419,17 +420,17 @@ function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: Wis
         <canvas className="wi-smoke" ref={cv} />
       </span>
       <span className="wi-scrim" aria-hidden="true" />
-      <span className="tb-cap">{th ? 'ขอพรวันนี้' : 'Wish of the day'}</span>
+      <span className="tb-cap">{th ? 'ขอพรวันนี้' : tx('Wish of the day')}</span>
       <Kinds th={th} kind={p.kind} onKind={p.onKind} />
       <div className="wi-txt" key={p.kind}>
-        <h3>{th ? w.name.th : w.name.en}</h3>
-        <p className="wi-where">{th ? w.where.th : w.where.en}</p>
-        <p className="wi-when"><b>{th ? w.when.th : w.when.en}</b>{clock ? <em className="wi-clock" aria-label={soon}>{clock}</em> : null}</p>
-        <p className="wi-bring">{w.count ? <span className="wi-roses" aria-hidden="true">{Array.from({ length: w.count }, (_, i) => <Rose key={i} n={i} />)}</span> : null}<span>{th ? w.bring.th : w.bring.en}</span></p>
+        <h3>{th ? w.name.th : tx(w.name.en)}</h3>
+        <p className="wi-where">{th ? w.where.th : tx(w.where.en)}</p>
+        <p className="wi-when"><b>{th ? w.when.th : tx(w.when.en)}</b>{clock ? <em className="wi-clock" aria-label={soon}>{clock}</em> : null}</p>
+        <p className="wi-bring">{w.count ? <span className="wi-roses" aria-hidden="true">{Array.from({ length: w.count }, (_, i) => <Rose key={i} n={i} />)}</span> : null}<span>{th ? w.bring.th : tx(w.bring.en)}</span></p>
       </div>
       {p.tall ? (
         <div className="pg-foot">
-          <PageSay key={w.by} by={w.by} name={w.by === 'mango' ? (th ? 'มะม่วง' : 'Mango') : (th ? 'แก้ว' : 'Kaew')} line={th ? w.tip.th : w.tip.en} poses={w.by === 'mango' ? ['m_cam', 'm_side'] : ['k_hope', 'k_joy']} nudge={WISH_KINDS.indexOf(p.kind)} />
+          <PageSay key={w.by} by={w.by} name={w.by === 'mango' ? (th ? 'มะม่วง' : tx('Mango')) : (th ? 'แก้ว' : tx('Kaew'))} line={th ? w.tip.th : tx(w.tip.en)} poses={w.by === 'mango' ? ['m_cam', 'm_side'] : ['k_hope', 'k_joy']} nudge={WISH_KINDS.indexOf(p.kind)} />
           {p.actions}
         </div>
       ) : <Bird a="k_hope" b="k_joy" every={8600} nudge={WISH_KINDS.indexOf(p.kind)} />}
@@ -474,8 +475,8 @@ export function WishSection(p: { th: boolean; day: string; kind: WishKind; onKin
       <div className={`tb-t tb-wish tb-tall k-${p.kind}`} style={named(!!p.morph)}>
         <WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} tall actions={(
           <div className="td-btns">
-            <a className="td-go" href={wishMaps(p.kind)} target="_blank" rel="noopener noreferrer" data-act="go">{th ? 'ไป' : 'Go'}</a>
-            <button type="button" className="td-plan" data-act="make" onClick={p.onMakePlan}>{th ? 'ชวนคนไปด้วย' : 'Make it a plan'}</button>
+            <a className="td-go" href={wishMaps(p.kind)} target="_blank" rel="noopener noreferrer" data-act="go">{th ? 'ไป' : tx('Go')}</a>
+            <button type="button" className="td-plan" data-act="make" onClick={p.onMakePlan}>{th ? 'ชวนคนไปด้วย' : tx('Make it a plan')}</button>
           </div>
         )} />
       </div>

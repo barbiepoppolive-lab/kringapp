@@ -1,3 +1,4 @@
+import { tx } from './tx';
 import React, { useEffect, useState } from 'react';
 import { apiIsDown } from '../lib/apiWatch';
 import './notices.css';
@@ -9,7 +10,7 @@ const TX = {
 
 /** One language at a time: Thai mode = Thai only, every other mode = English. */
 export const KringNotices: React.FC<{ lang: string }> = ({ lang }) => {
-  const t = lang === 'th' ? TX.th : TX.en;
+  const t = lang === 'th' ? TX.th : tx(TX.en);
   const [down, setDown] = useState(() => apiIsDown());
   useEffect(() => {
     const h = (e: Event) => setDown(!!(e as CustomEvent).detail);

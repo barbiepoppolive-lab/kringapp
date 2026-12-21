@@ -4,6 +4,7 @@
  * The confirm is inside the page (never window.confirm). One language at a time: Thai mode Thai only, every other mode English.
  * Server: kr8_delete_my_post (m258) = soft delete. Hidden everywhere, the row and the file stay, earned Rings stay.
  */
+import { tx as tx8 } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { v5Client } from './v5Live';
@@ -19,7 +20,7 @@ const TX = {
   th: { more: 'ตัวเลือกเพิ่มเติม', del: 'ลบโพสต์', cancel: 'ยกเลิก', q: 'ลบโพสต์นี้ไหม?', sub: 'ลบแล้วกู้คืนไม่ได้', yes: 'ลบโพสต์', keep: 'เก็บไว้', done: 'ลบโพสต์แล้ว', fail: 'ลบไม่สำเร็จ ลองอีกครั้งนะ' },
   en: { more: 'More', del: 'Delete post', cancel: 'Cancel', q: 'Delete this post?', sub: 'This can’t be undone.', yes: 'Delete post', keep: 'Keep it', done: 'Post deleted', fail: 'Couldn’t delete. Try again.' },
 };
-export const delTx = (lang: string) => (lang === 'th' ? TX.th : TX.en);
+export const delTx = (lang: string) => (lang === 'th' ? TX.th : tx8(TX.en));
 
 export function openDelPost(r: DelReq) { try { window.dispatchEvent(new CustomEvent<DelReq>(DEL_OPEN, { detail: r })); } catch { /* old browser */ } }
 

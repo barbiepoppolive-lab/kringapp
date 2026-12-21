@@ -1,6 +1,7 @@
 /** Daily tasks, Design A "Ring + Next" (founder approved 8 Dec 2026). A progress ring with a small chest at its end, ONE big pink
  *  button for the next task (tap = straight into it), then three groups (Quick · Share · Friends) collapsed by default.
  *  Finished tasks shrink to a small tick line. Same data as before (kr8_tasks_today); the server still decides every Ring. */
+import { tx } from '../tx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { v8sfx } from '../v8sfx';
 import { taskClaim, type TaskId, type TaskRow } from '../v5Tasks';
@@ -206,7 +207,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
         <div className="dt-grab" />
         {noPay ? <p className="dt-msg err" role="alert">{wtt(lang, 'noPay')}</p> : null}
         {burst > 0 ? <span key={burst} className="ta-burst" aria-hidden="true"><Rings s={22} /><Rings s={16} /><Rings s={12} /><Rings s={18} /><Rings s={13} /></span> : null}
-        <button type="button" className="ta-x" id="taClose" aria-label={L === 'th' ? 'ปิด' : 'Close'} onClick={props.onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        <button type="button" className="ta-x" id="taClose" aria-label={L === 'th' ? 'ปิด' : tx('Close')} onClick={props.onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         <div className="ta-sum" id="taSum">
           <span className="ta-st"><RingsMark /><span><RI s={sumLine} /></span></span>
           <button type="button" className="ta-share" id="taShare" onClick={() => go(shareMyLink)}>{wtt(lang, 'share')}</button>
@@ -225,7 +226,7 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
           <button type="button" className="ta-next" id="taNext" disabled={busy} onClick={onNext}><RI s={nextText()} /></button>
         ) : <div className="ta-next done" id="taNext" aria-live="polite">{wtt(lang, 'seeTomorrow')}</div>}
         {/* patch13 (tester fix 06): a visible way out, like the check-in sheet; closing never claims anything */}
-        <button type="button" className="ta-later" id="taLater" onClick={props.onClose}>{L === 'th' ? 'ไว้ทีหลัง' : 'Later'}</button>
+        <button type="button" className="ta-later" id="taLater" onClick={props.onClose}>{L === 'th' ? 'ไว้ทีหลัง' : tx('Later')}</button>
         <p className="ta-bh" id="taSetH">{wtt(lang, 'setH')}</p>
         <div className="ta-set" id="taSet">{setSteps(set).map((x) => stepRow(x.key, x.done, x.prog))}</div>
         {/* 9 Dec balanced: the top 4 ways to earn are shown straight away (Saturday had every task on one screen); the rest stay under the button */}

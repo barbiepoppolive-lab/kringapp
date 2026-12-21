@@ -5,6 +5,7 @@
  * Proof of real people = a face and "posted 12 min ago" from the newest real Reel; never a member count. One language at a time.
  * Logged as kr8_log_client 'join_prompt' (the one kind visitors may log): visitor_view, peek, signin_start (+ the old line / google codes).
  */
+import { tx as tx8 } from './tx';
 import { GoogleG } from './GoogleG';
 import { useEffect, useRef, useState } from 'react';
 import './visitorLanding.css';
@@ -70,7 +71,7 @@ export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poste
   const lineBtn = out ? (
     <a className="vl-line" id="vlOpenBrowser" href={out} onClick={() => visitorLog(v5LogClient, 'signin_start', 'browser', true)}>{it.open}</a>
   ) : via ? (
-    <button type="button" className="vl-line vl-mail" id="vlGoogleMain" disabled={busy} aria-busy={tapped === 'google'} onClick={() => start('google')}><GIcon />{p.lang === 'th' ? 'สมัครด้วย Google · ฟรี' : 'Join with Google · free'}</button>
+    <button type="button" className="vl-line vl-mail" id="vlGoogleMain" disabled={busy} aria-busy={tapped === 'google'} onClick={() => start('google')}><GIcon />{p.lang === 'th' ? 'สมัครด้วย Google · ฟรี' : tx8('Join with Google · free')}</button>
   ) : !lineOn && (safari !== null) ? (
     <button type="button" className="vl-line vl-mail" id="vlEmailMain" onClick={mail}><MailIcon />{it.email}</button>
   ) : (

@@ -3,6 +3,7 @@
  * Ported from the approved wardrobe5 prototype; changes from the founder's audit: no colour roulette (only the true colour is
  * poured from the collar, smooth gradient bloom), the tag shows the goal the moment it is tapped, no blotchy displacement filters.
  */
+import { tx as tx8 } from './tx';
 export const GOALS = ['money', 'love', 'work', 'luck', 'charm'] as const;
 export type Goal = (typeof GOALS)[number];
 
@@ -166,7 +167,7 @@ export class LuckStage {
     E('circle', { cx: 0, cy: 5, r: 2.2, fill: '#0b0b14', opacity: .55 }, this.tagBody);
     const tx = (y: number, s: number, wt: number, op: number) => { const t = E('text', { x: 0, y, 'text-anchor': 'middle', fill: '#14122b', 'fill-opacity': op, 'font-family': "Inter,'Noto Sans Thai',sans-serif", 'font-size': s, 'font-weight': wt }, this.tagBody) as SVGTextElement; return t; };
     this.tagT = [tx(22, 13, 800, 1), tx(35, 11, 700, .75)];
-    this.tagT[0].textContent = '?'; this.tagT[1].textContent = this.o.th ? 'เลือกเป้าหมาย' : 'Pick a goal';
+    this.tagT[0].textContent = '?'; this.tagT[1].textContent = this.o.th ? 'เลือกเป้าหมาย' : tx8('Pick a goal');
     const star = (s: number) => `M0 ${-9 * s} C1 ${-2 * s} 2 ${-1 * s} ${9 * s} 0 C2 ${1 * s} 1 ${2 * s} 0 ${9 * s} C-1 ${2 * s} -2 ${1 * s} ${-9 * s} 0 C-2 ${-1 * s} -1 ${-2 * s} 0 ${-9 * s}Z`;
     [[44, 70, 1], [160, 64, .8], [120, 150, 1.1], [70, 170, .7], [148, 110, .9], [96, 60, .8]].forEach((p) => { const s = E('path', { d: star(p[2]), fill: '#fff6dc', opacity: 0 }, fx.s); (s as unknown as { _p: number[] })._p = p; this.sparks.push(s); });
     this.wrap.appendChild(fx.s);
@@ -224,7 +225,7 @@ export class LuckStage {
   }
   private mkBubs() { this.bubEls.forEach((b) => b.remove()); this.bubEls = this.bubs.map((b) => { const d = document.createElement('div'); d.className = 'lw-bub'; d.innerHTML = '<span></span><i></i>'; (d.firstChild as HTMLElement).textContent = b.text; this.el.appendChild(d); return d; }); }
   reset() {
-    this.resetAt = this.now(); this.bubs = []; this.mkBubs(); this.doneSent = false; this.tagT[0].textContent = '?'; this.tagT[1].textContent = this.o.th ? 'เลือกเป้าหมาย' : 'Pick a goal'; this.kick();
+    this.resetAt = this.now(); this.bubs = []; this.mkBubs(); this.doneSent = false; this.tagT[0].textContent = '?'; this.tagT[1].textContent = this.o.th ? 'เลือกเป้าหมาย' : tx8('Pick a goal'); this.kick();
   }
   destroy() { this.warmed.clear(); cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.io?.disconnect(); document.removeEventListener('visibilitychange', this.onVis); }
 

@@ -5,6 +5,7 @@
  * Calm luxe #0B0A12, hairlines, Bricolage light numbers, spaced caps. No yellow anywhere (monarchy rule).
  * One language per screen: every visible string goes through L().
  */
+import { tx } from './tx';
 import { rvArea, rvLangs } from './rvLabels';
 import { OPEN_TO_LABEL, cleanOpenTo } from './V5OpenTo';
 import React, { useEffect, useRef, useState } from 'react';
@@ -527,7 +528,7 @@ export function FriendsTrips(props: { lang: string }) {
   if (!(n > 0)) return null;   // hidden until the member has earned trip Rings (safe default, 4 Dec)
   return (
     <p className="me-ft" id="meFriendsTrips" lang={th ? 'th' : undefined}>
-      {th ? 'Rings จากทริปของเพื่อน' : 'Rings from friends’ trips'}: {Math.round(n).toLocaleString('en-US')}
+      {th ? 'Rings จากทริปของเพื่อน' : tx('Rings from friends’ trips')}: {Math.round(n).toLocaleString('en-US')}
     </p>
   );
 }

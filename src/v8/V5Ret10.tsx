@@ -1,3 +1,4 @@
+import { tx as tx8 } from './tx';
 import { ConnMathCard, useConn } from './V5Conn';
 import { RISING_NAME } from './risingName';
 import { connRuleV2 } from './connRule';
@@ -937,9 +938,9 @@ export function LeaderOrb(props: { lang: string; rank: number | null; connRank?:
       </span>
       {/* rules v3 (29 Nov, screen 01 D): both boards under the orb */}
       <small id="meOrbLine">{join ? tx.orbJoin : props.rank || props.connRank ? (
-        <>{props.rank ? <span className="ow">{props.lang === 'th' ? 'รายสัปดาห์' : 'Weekly'} #{props.rank}</span> : null}
+        <>{props.rank ? <span className="ow">{props.lang === 'th' ? 'รายสัปดาห์' : tx8('Weekly')} #{props.rank}</span> : null}
           {props.rank && props.connRank ? ' · ' : null}
-          {props.connRank ? <span className="oc">{props.lang === 'th' ? 'คอนเนคเตอร์' : 'Conn.'} #{props.connRank}</span> : null}</>
+          {props.connRank ? <span className="oc">{props.lang === 'th' ? 'คอนเนคเตอร์' : tx8('Conn.')} #{props.connRank}</span> : null}</>
       ) : tx.orbNone}</small>
     </button>
   );
@@ -1217,8 +1218,8 @@ export function HowToWinSheet(props: { lang: string; uid: string | null; latestR
 export function MyPrizesBtn(props: { lang: string; dot: boolean; onOpen: () => void; id: string; cls?: string }) {
   return (
     <button type="button" className={`r10-myp ${props.cls || ''}`} id={props.id} data-dot={props.dot ? '1' : '0'} onClick={props.onOpen} lang={props.lang === 'th' ? 'th' : 'en'}
-      aria-label={props.lang === 'th' ? 'รางวัลของฉัน' : 'My prizes'}>
-      {props.cls === 'ico' ? null : <>{props.lang === 'th' ? 'รางวัลของฉัน' : 'My prizes'} </>}<span aria-hidden="true">🎁</span>{props.dot ? <i className="dot" aria-label={props.lang === 'th' ? 'มีรางวัลรอรับ' : 'Prize to claim'} /> : null}
+      aria-label={props.lang === 'th' ? 'รางวัลของฉัน' : tx8('My prizes')}>
+      {props.cls === 'ico' ? null : <>{props.lang === 'th' ? 'รางวัลของฉัน' : tx8('My prizes')} </>}<span aria-hidden="true">🎁</span>{props.dot ? <i className="dot" aria-label={props.lang === 'th' ? 'มีรางวัลรอรับ' : tx8('Prize to claim')} /> : null}
     </button>
   );
 }

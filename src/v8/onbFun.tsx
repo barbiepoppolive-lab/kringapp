@@ -5,6 +5,7 @@
  *  · "You're in" with two rings that lock together when the first hello goes out
  * One language at a time (en / th; other languages read English). Nothing here changes what a step does.
  */
+import { tx } from './tx';
 import './onbFun.css';
 import { d2JoinOn, d2Map } from './d2Switch';
 
@@ -20,7 +21,7 @@ const W = {
     face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉', photoFirst: 'เพิ่มรูปของคุณก่อน' },
 };
 export type FunTx = typeof W.en;
-export const funTx = (lang: string): FunTx => d2Map(lang === 'th' ? W.th : W.en, d2JoinOn());
+export const funTx = (lang: string): FunTx => d2Map(lang === 'th' ? W.th : tx(W.en), d2JoinOn());
 /** Sheets that only get the app's L(): Thai when L() turns a known English line into Thai. */
 export const funLangOf = (L: Tx): string => (L('Verify in 10 seconds') !== 'Verify in 10 seconds' && /[฀-๿]/.test(L('Verify in 10 seconds')) ? 'th' : 'en');
 
@@ -49,7 +50,7 @@ export function RulesPolicyText(p: { lang: string }) {
     <a href={href} id={id} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{text}</a>);
   return p.lang === 'th'
     ? <span lang="th" className="jf-rp">ฉันยอมรับ{a(RULES_URL, 'กติกา', 'rpRules')}และ{a(POLICIES_URL, 'นโยบาย', 'rpPolicies')}ของกริ๊ง!</span>
-    : <span lang="en" className="jf-rp">I agree to Kring’s {a(RULES_URL, 'rules', 'rpRules')} and {a(POLICIES_URL, 'policies', 'rpPolicies')}</span>;
+    : <span lang="en" className="jf-rp">{tx("I agree to Kring’s")}{" "}{a(RULES_URL, 'rules', 'rpRules')} {tx("and")}{" "}{a(POLICIES_URL, 'policies', 'rpPolicies')}</span>;
 }
 
 /** One playful line (sign-in, code, card, face, say hi). */
@@ -72,7 +73,7 @@ const IN = {
 };
 export function JoinedMoment(p: { lang: string; sent: string; prize: string; onTot?: () => void; onFeed?: () => void }) {
   const t = funTx(p.lang);
-  const x = p.lang === 'th' ? IN.th : IN.en;
+  const x = p.lang === 'th' ? IN.th : tx(IN.en);
   const actions = !!(p.onTot || p.onFeed);
   return (
     <div className={actions ? 'jf-in-wrap' : undefined} id={actions ? 'joinedIn' : undefined} lang={p.lang}>

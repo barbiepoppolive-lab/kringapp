@@ -6,6 +6,7 @@
  *  · GoCompose      ONE compose screen after the clip is picked: caption + hashtags, Add place, Tag people, Post
  *  · GoCoach        one-time coach marks (kept on the account, see goCoach.ts)
  */
+import { tx } from './tx';
 import { BestPostLine } from './bestLine';
 import { ConnProfileCard } from './V5Conn';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -659,7 +660,7 @@ export function GoCompose(props: {
   const busy = ['preparing', 'uploading', 'saving'].includes(props.stage);
   const place = props.places[0];
   const pickName = props.plan?.on && props.plan.pick ? (props.lang === 'th' ? props.plan.pick.venue_th || props.plan.pick.venue_en : props.plan.pick.venue_en) : '';
-  const placeLabel = props.places.map((p) => (props.lang === 'th' && p.name_th ? p.name_th : p.name_en)).join(' · ') || pickName;
+  const placeLabel = props.places.map((p) => (props.lang === 'th' && p.name_th ? p.name_th : tx(p.name_en))).join(' · ') || pickName;
   useEffect(() => { if (place) setNeed(false); }, [place]);
   // m259 (founder 29 Nov): the place pin is optional; a Reel just needs you in it
   const post = () => {
@@ -703,7 +704,7 @@ export function GoCompose(props: {
         {GO_TAGS.map((h) => <button type="button" key={h} data-tag={h} disabled={busy} onClick={() => props.onCaption(addTag(props.caption, h))}>{h}</button>)}
       </div>
       <button type="button" className={`go-crow${need ? ' need' : ''}`} id="goPlaceRow" disabled={busy} onClick={props.onAddPlace}>
-        <IcPin /><span className="ct"><b>{L('Add place')}</b><small id="goPlaceHint">{need ? L('Add a place first. It puts your Reel on the ranking.') : props.plan?.on && !place && !pickName ? (props.lang === 'th' ? 'แผนต้องมีสถานที่ · ที่สาธารณะเท่านั้น' : 'Your plan needs a place · public spots only') : L('Optional · helps friends find the spot')}</small></span>
+        <IcPin /><span className="ct"><b>{L('Add place')}</b><small id="goPlaceHint">{need ? L('Add a place first. It puts your Reel on the ranking.') : props.plan?.on && !place && !pickName ? (props.lang === 'th' ? 'แผนต้องมีสถานที่ · ที่สาธารณะเท่านั้น' : tx('Your plan needs a place · public spots only')) : L('Optional · helps friends find the spot')}</small></span>
         {place || pickName ? <span className="go-cchip" id="goPlaceChip">{placeLabel}</span> : <span className="go-cgo">›</span>}
       </button>
       <button type="button" className="go-crow" id="goPeopleRow" disabled={busy} onClick={() => setPicker(true)}>

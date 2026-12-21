@@ -5,6 +5,7 @@
  * Empty paid ranks show "Your spot? · ฿250". Pinned own row = progress to the prize floor + the next step. Tap any score → the math.
  * Every number comes from the server (kr8_weekly_ranking / kr8_score_breakdown); nothing is computed here.
  */
+import { tx } from './tx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './kx.css';
 import { countdown, fmtN, mathLines, weekEnd } from './kxLogic';
@@ -197,7 +198,7 @@ function MathSheetOld(props: { L: Tx; Lf: Txf; lang: string; user: string; onClo
               );
             })}
             {d.reels.length ? (
-              <div className="kx-mtot" id="kxMathTotal"><span>{[...d.reels.map((r) => fmtN(r.score)), ...(d.invites ? [`${fmtN(d.invites)} (${props.lang === 'th' ? 'เพื่อน' : 'friends'})`] : [])].join(' + ')}</span><b>{fmtN(d.rings)} <RingGlyph /></b></div>
+              <div className="kx-mtot" id="kxMathTotal"><span>{[...d.reels.map((r) => fmtN(r.score)), ...(d.invites ? [`${fmtN(d.invites)} (${props.lang === 'th' ? 'เพื่อน' : tx('friends')})`] : [])].join(' + ')}</span><b>{fmtN(d.rings)} <RingGlyph /></b></div>
             ) : null}
             {d.more > 0 ? <p className="kx-mnote">{d.more === 1 ? L('1 more Reel this week, not counted (only your best Reel counts)') : Lf('{0} more Reels this week, not counted (only your best Reel counts)', String(d.more))}</p> : null}
             <p className="kx-mfoot">{L('Same math for everyone. Tap any score on the board to see it.')}<br />{L('Same score? The Reel posted first is ahead.')}</p>
@@ -304,26 +305,26 @@ export function liveClock(now: number, end: number, lang: string): { text: strin
   const d = Math.floor(left / 86_400_000), h = Math.floor(left / 3_600_000) % 24, m = Math.floor(left / 60_000) % 60, sec = Math.floor(left / 1000) % 60;
   if (left < 3_600_000) return { text: `${p2(m)}:${p2(sec)}`, mode: 'hour' };
   if (left < 86_400_000) return { text: `${p2(h)}:${p2(m)}:${p2(sec)}`, mode: 'day' };
-  return { text: lang === 'th' ? `${d} วัน ${p2(h)}:${p2(m)}:${p2(sec)}` : `${d}d ${p2(h)}:${p2(m)}:${p2(sec)}`, mode: 'week' };
+  return { text: lang === 'th' ? `${d} วัน ${p2(h)}:${p2(m)}:${p2(sec)}` : tx("{0}d {1}:{2}:{3}", d, p2(h), p2(m), p2(sec)), mode: 'week' };
 }
 /** board-1 v3 copy, one language (Thai mode = Thai, every other mode = English). */
 export function boardCopy(lang: string) {
   const th = lang === 'th';
   return {
-    prizeLine: (n: number) => (th ? `เส้นรางวัล · ${n}` : `Prize line · ${n}`),
+    prizeLine: (n: number) => (th ? `เส้นรางวัล · ${n}` : tx("Prize line · {0}", n)),
     top: (d: number | null) => (th ? (d ? `คุณอันดับ 1 · นำ ${fmtN(d)} ริง` : 'คุณอันดับ 1') : (d ? `You’re #1 · ${fmtN(d)} ${d === 1 ? 'Ring' : 'Rings'} ahead` : 'You’re #1')),
-    chase: (rank: number, need: number, to: number) => (th ? `อันดับ ${rank} · อีก ${fmtN(need)} ริงถึงอันดับ ${to}` : `#${rank} · ${fmtN(need)} ${need === 1 ? 'Ring' : 'Rings'} to #${to}`),
+    chase: (rank: number, need: number, to: number) => (th ? `อันดับ ${rank} · อีก ${fmtN(need)} ริงถึงอันดับ ${to}` : tx("#{0} · {1} {2} to #{3}", rank, fmtN(need), need === 1 ? 'Ring' : 'Rings', to)),
     rankOnly: (rank: number) => (th ? `อันดับ ${rank}` : `#${rank}`),
     // 30 Nov (sheet 02): "You’re #2 · 247 Rings · 134 to #1", one line at 360–412 px
-    chase2: (rank: number, rings: number, need: number, to: number) => (th ? `คุณอยู่อันดับ ${rank} · ${fmtN(rings)} ริง · อีก ${fmtN(need)} ถึงอันดับ ${to}` : `You’re #${rank} · ${fmtN(rings)} Rings · ${fmtN(need)} to #${to}`),
-    floor: (rank: number, rings: number, need: number) => (th ? `คุณอยู่อันดับ ${rank} · ${fmtN(rings)} ริง · ขาดอีก ${fmtN(need)} ริง` : `You’re #${rank} · ${fmtN(rings)} Rings · ${fmtN(need)} to qualify`),
-    unranked: (seat: number | null, prize: number) => (seat ? (th ? `ที่ ${seat} ยังว่าง · ${baht(prize)} · โพสต์คลิปเลย` : `Seat #${seat} is open · ${baht(prize)} · post a Reel`) : (th ? 'ยังไม่ติดบอร์ด · โพสต์คลิปเลย' : 'Not on the board yet · post a Reel')),
-    share: th ? 'แชร์' : 'Share',
-    myReel: th ? 'คลิปของฉัน' : 'My Reel',
-    myRank: th ? 'อันดับของฉัน' : 'My rank',
-    shareTitle: th ? 'แชร์อะไรดี?' : 'Share what?',
+    chase2: (rank: number, rings: number, need: number, to: number) => (th ? `คุณอยู่อันดับ ${rank} · ${fmtN(rings)} ริง · อีก ${fmtN(need)} ถึงอันดับ ${to}` : tx("You’re #{0} · {1} Rings · {2} to #{3}", rank, fmtN(rings), fmtN(need), to)),
+    floor: (rank: number, rings: number, need: number) => (th ? `คุณอยู่อันดับ ${rank} · ${fmtN(rings)} ริง · ขาดอีก ${fmtN(need)} ริง` : tx("You’re #{0} · {1} Rings · {2} to qualify", rank, fmtN(rings), fmtN(need))),
+    unranked: (seat: number | null, prize: number) => (seat ? (th ? `ที่ ${seat} ยังว่าง · ${baht(prize)} · โพสต์คลิปเลย` : tx("Seat #{0} is open · {1} · post a Reel", seat, baht(prize))) : (th ? 'ยังไม่ติดบอร์ด · โพสต์คลิปเลย' : tx('Not on the board yet · post a Reel'))),
+    share: th ? 'แชร์' : tx('Share'),
+    myReel: th ? 'คลิปของฉัน' : tx('My Reel'),
+    myRank: th ? 'อันดับของฉัน' : tx('My rank'),
+    shareTitle: th ? 'แชร์อะไรดี?' : tx('Share what?'),
     up: (n: number) => (n > 0 ? `↑${n}` : `↓${-n}`),
-    cdLabel: th ? 'เวลาที่เหลือของสัปดาห์นี้' : 'Time left this week',
+    cdLabel: th ? 'เวลาที่เหลือของสัปดาห์นี้' : tx('Time left this week'),
   };
 }
 /** 30 Nov: build 1 ships with two boards; build 2 turns on the third (Rising 50) once the founder says go. */
@@ -472,7 +473,7 @@ function RankingPageV5(props: RankingProps) {
   const share = latest !== null;
   // board-1 (Kring Light): "X more Rings to be eligible" only on MY row; other rows under the floor show a dimmed prize (the prize line says why)
   const elig = (r: KxRankRow, short = false) => (r.needs && r.is_me ? <em className="rka-elig">{short   // r13: the podium card is narrow → short line ("+17 to qualify"), clamped to 2 lines
-    ? (lang === 'th' ? `อีก ${fmtN(Math.max(1, r.needs - r.rings))} ริงมีสิทธิ์` : `+${fmtN(Math.max(1, r.needs - r.rings))} to qualify`)
+    ? (lang === 'th' ? `อีก ${fmtN(Math.max(1, r.needs - r.rings))} ริงมีสิทธิ์` : tx("+{0} to qualify", fmtN(Math.max(1, r.needs - r.rings))))
     : Lf('{0} more Rings to be eligible', fmtN(Math.max(1, r.needs - r.rings)))}</em> : null);
   // 30 Nov (sheet 02): prize amounts stay clean; the prize line explains the 25-Ring minimum
   // 20 Nov: one thin blue→pink line per row = my Rings against the rank just above me
@@ -571,7 +572,7 @@ function RankingPageV5(props: RankingProps) {
           {/* 22 Nov founder: after the close, anyone can replay last week's top 10 (opens the week-close celebration, everyone view) */}
 <div className="bx-hrow">
           <button type="button" className="bx-lw" id="kxLastWeek" onClick={() => window.dispatchEvent(new Event('kr8:lastweek'))}>
-            🏆 {lang === 'th' ? 'ผู้ชนะสัปดาห์ที่แล้ว' : 'Last week’s winners'} <b aria-hidden="true">›</b>
+            🏆 {lang === 'th' ? 'ผู้ชนะสัปดาห์ที่แล้ว' : tx('Last week’s winners')} <b aria-hidden="true">›</b>
           </button>
           {props.prizesSlot || null}</div>
           <div className={`cn-tabs${RISING_TAB ? ' three' : ''}`} id="kxBoardTabs" role="tablist">
@@ -668,9 +669,9 @@ function RankingPageV5(props: RankingProps) {
               <RankCoin line={meLine} low={!!(props.needsVerify && props.onVerify)} />
               {props.needsVerify && props.onVerify ? (
                 <button type="button" className="rka-vfy" id="kxVerifyNudge" onClick={(e) => { e.stopPropagation(); props.onVerify?.(); }}
-                  aria-label={lang === 'th' ? 'ยืนยันใบหน้าสั้น ๆ ให้พร้อมรับรางวัล' : 'Quick face check, so you’re ready to claim prizes'}
-                  title={lang === 'th' ? 'ยืนยันใบหน้าสั้น ๆ ให้พร้อมรับรางวัล' : 'Quick face check, so you’re ready to claim prizes'}>
-                  {lang === 'th' ? <span lang="th">ยืนยันหน้า</span> : <small lang="en">verify</small>}
+                  aria-label={lang === 'th' ? 'ยืนยันใบหน้าสั้น ๆ ให้พร้อมรับรางวัล' : tx('Quick face check, so you’re ready to claim prizes')}
+                  title={lang === 'th' ? 'ยืนยันใบหน้าสั้น ๆ ให้พร้อมรับรางวัล' : tx('Quick face check, so you’re ready to claim prizes')}>
+                  {lang === 'th' ? <span lang="th">ยืนยันหน้า</span> : <small lang="en">{tx("verify")}</small>}
                 </button>
               ) : null}
             </span>
@@ -682,7 +683,7 @@ function RankingPageV5(props: RankingProps) {
         ) : null}
         {props.onShareWin && props.myId && data && !props.ghost ? (
           <button type="button" className="bx-swin" id="kxShareWinOpen" lang={lang === 'th' ? 'th' : 'en'} onClick={props.onShareWin}>
-            <ShareIcon />{lang === 'th' ? 'แชร์รับริง' : 'Share & win Rings'} ›
+            <ShareIcon />{lang === 'th' ? 'แชร์รับริง' : tx('Share & win Rings')} ›
           </button>
         ) : null}
         {props.ghost ? null : <button type="button" className={`bx-cta${share ? ' share' : ' post'}`} id="kxBoardCta" data-act={share ? 'share' : 'post'} aria-busy={latest === undefined}

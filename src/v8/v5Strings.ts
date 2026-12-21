@@ -944,6 +944,12 @@ const V5_LOADERS: Record<string, () => Promise<{ default: Record<string, string>
   ja: () => import('./strings/v5.ja'),
   ko: () => import('./strings/v5.ko'),
 };
+const X_LOADERS: Record<string, () => Promise<{ default: Record<string, string> }>> = {
+  zh: () => import('./strings/x.zh'),
+  hi: () => import('./strings/x.hi'),
+  ja: () => import('./strings/x.ja'),
+  ko: () => import('./strings/x.ko'),
+};
 const v5Loading: Record<string, Promise<void>> = {};
 export function v5LangReady(lang: string): boolean {
   return !V5_LOADERS[lang] || !!V5_L[lang];
@@ -951,8 +957,9 @@ export function v5LangReady(lang: string): boolean {
 export function loadV5Lang(lang: string): Promise<void> {
   if (v5LangReady(lang)) return Promise.resolve();
   if (!v5Loading[lang]) {
-    v5Loading[lang] = V5_LOADERS[lang]()
-      .then((m) => { V5_L[lang] = m.default; })
+    // 22 Dec: + strings/x.<lang>.ts (the words that used to be Thai-or-English only; read by tx() and L()); v5 lines win on a clash
+    v5Loading[lang] = Promise.all([V5_LOADERS[lang](), (X_LOADERS[lang] ? X_LOADERS[lang]() : Promise.resolve({ default: {} })).catch(() => ({ default: {} as Record<string, string> }))])
+      .then(([m, x]) => { V5_L[lang] = { ...x.default, ...m.default }; })
       .catch(() => { delete v5Loading[lang]; });
   }
   return v5Loading[lang];

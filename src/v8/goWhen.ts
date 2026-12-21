@@ -2,6 +2,7 @@
  * Go-together countdown (17 Dec 2026 fix): compares BANGKOK calendar dates, never hours rounded up.
  * Same Bangkok day -> "Today · 18:00", next day -> "Tomorrow · 18:00", later -> "In 3 days · Sat 20 Dec". One language at a time.
  */
+import { tx } from './tx';
 const BKK = 'Asia/Bangkok';
 const ymd = (d: Date) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: BKK, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch { return d.toISOString().slice(0, 10); } };
 const dayNo = (s: string) => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, (m || 1) - 1, d || 1) / 86400_000); };
@@ -17,7 +18,7 @@ export const goDayStr = (iso: string, th: boolean) => { try { return new Intl.Da
 export function goWhen(th: boolean, iso: string, dateOnly = false, now: Date = new Date()): string {
   const d = bkkDaysUntil(iso, now);
   const tm = dateOnly ? '' : timeStr(iso);
-  if (d <= 0) return tm ? `${th ? 'วันนี้' : 'Today'} · ${th ? `${tm} น.` : tm}` : (th ? 'วันนี้' : 'Today');
-  if (d === 1) return `${th ? 'พรุ่งนี้' : 'Tomorrow'} · ${tm ? (th ? `${tm} น.` : tm) : goDayStr(iso, th)}`;
-  return `${th ? `อีก ${d} วัน` : `In ${d} days`} · ${goDayStr(iso, th)}`;
+  if (d <= 0) return tm ? `${th ? 'วันนี้' : tx('Today')} · ${th ? `${tm} น.` : tm}` : (th ? 'วันนี้' : tx('Today'));
+  if (d === 1) return `${th ? 'พรุ่งนี้' : tx('Tomorrow')} · ${tm ? (th ? `${tm} น.` : tm) : goDayStr(iso, th)}`;
+  return `${th ? `อีก ${d} วัน` : tx("In {0} days", d)} · ${goDayStr(iso, th)}`;
 }

@@ -4,6 +4,7 @@
  * One language at a time (Thai / English; other app languages read English here).
  * ONE pick per Bangkok day (founder 8 Dec): once a goal is picked (or the server already holds today's draw) the card is locked to today's result; no re-pick, no second dye.
  */
+import { tx as tx8 } from './tx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ringsNode, RingsN } from './IconRail';
 import { avoidColour, goalColour, GOALS, LuckStage, preloadLuck, type Goal } from './luckWardrobe';
@@ -60,7 +61,7 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
   useEffect(() => { if (goal || !(p.flipped || p.serverGoal)) return; const g = todayGoal(day, p.flipped, p.serverGoal); if (g) { setGoal(g); setPhase('done'); eng.current?.setDyed(infoFor(g)); } }, [p.flipped, p.serverGoal]);   // eslint-disable-line react-hooks/exhaustive-deps
   const stageEl = useRef<HTMLDivElement>(null); const sealEl = useRef<HTMLDivElement>(null); const eng = useRef<LuckStage | null>(null);
   const goalRef = useRef(goal); goalRef.current = goal;
-  const infoFor = (g: Goal) => { const c = goalColour(day, g); const nm = th ? c.th : c.en;
+  const infoFor = (g: Goal) => { const c = goalColour(day, g); const nm = th ? c.th : tx8(c.en);
     return { goalLabel: tx.goals[g][0], colourName: nm, hex: c.hex, bubbles: { m1: tx.m1, k: tx.k[g], m2: tx.m2 } }; };
   useEffect(() => {
     if (!stageEl.current) return;
@@ -79,7 +80,7 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
   };
   const boostN = (() => { try { if (p.boost != null) { localStorage.setItem('kr8_luck_boost', `${day}|${p.boost}`); return p.boost; } const [d, n] = (localStorage.getItem('kr8_luck_boost') || '').split('|'); return d === day && Number(n) > 0 ? Number(n) : null; } catch { return p.boost; } })();
   const c = goal ? goalColour(day, goal) : null; const av = avoidColour(day);
-  const cn = c ? (th ? c.th : c.en) : ''; const gl = goal ? tx.goals[goal][0] : '';
+  const cn = c ? (th ? c.th : tx8(c.en)) : ''; const gl = goal ? tx.goals[goal][0] : '';
   const when = useMemo(() => dayLong(day, p.lang), [day, p.lang]);
   return (
     <section className={`lw lw-${phase}${p.hold ? ' lw-hold' : ''}`} aria-label={tx.q} id="luckWardrobe">
@@ -100,7 +101,7 @@ export function LuckWardrobe(p: LuckWardrobeProps) {
         <div className="lw-busy" aria-live="polite"><p>{tx.busy(gl)}</p><i className="lw-shim" /></div>
         <div className="lw-res">
           {goal && c ? <p className="lw-fort">{tx.fort[goal]('')}</p> : null}
-          <p className="lw-av"><i style={{ background: av.hex }} />{tx.avoid(th ? av.th : av.en)}</p>
+          <p className="lw-av"><i style={{ background: av.hex }} />{tx.avoid(th ? av.th : tx8(av.en))}</p>
           {p.status ? <p className="lw-sl">{tx.bonusL}: {ringsNode(p.status)}{p.collected ? '' : <> · {tx.lands}</>}</p> : null}
           {p.collected
             ? <p className="lw-posted" id="luckPosted">{tx.done}</p>

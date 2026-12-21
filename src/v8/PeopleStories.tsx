@@ -6,6 +6,7 @@
  *   4. recently joined verified members ("New on Kring"), their card photo -> viewer + "Say hi"
  * One bubble per member. Hidden only when fewer than 3 bubbles in total. Data: m457 RPCs. No counts shown.
  */
+import { tx } from './tx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { initialAvatar } from './v8Data';
@@ -79,12 +80,12 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
       <div className="pst" id="pplStories" role="group" aria-label={p.L('Stories')}>
         {hasToday ? <TodayBubble th={th} seen={seen['today'] === p.today!.day} onOpen={() => { markSeen('today', p.today!.day); setSeen(readSeen()); setTodayOpen(true); }} /> : null}
         {bubbles.map((s) => s.t === 'g' ? (
-          <button type="button" key={gKey(s.g)} className={`pst-b grp${seen[gKey(s.g)] === s.g.next_at ? ' seen' : ''}`} data-slug={s.g.slug} aria-label={th ? s.g.tag_th : s.g.tag_en} onClick={() => tap(s)}>
+          <button type="button" key={gKey(s.g)} className={`pst-b grp${seen[gKey(s.g)] === s.g.next_at ? ' seen' : ''}`} data-slug={s.g.slug} aria-label={th ? s.g.tag_th : tx(s.g.tag_en)} onClick={() => tap(s)}>
             <span className="pst-ring"><span className="pst-img" style={{ backgroundImage: `url("${sceneOf(s.g)}")` }} /><span className="pst-gi" aria-hidden="true">{s.g.emoji || '👥'}</span></span>
-            <span className="pst-n">{s.g.joined ? (th ? 'ไปด้วย ✓' : 'Joined ✓') : (th ? s.g.tag_th : s.g.tag_en)}</span>
+            <span className="pst-n">{s.g.joined ? (th ? 'ไปด้วย ✓' : tx('Joined ✓')) : (th ? s.g.tag_th : tx(s.g.tag_en))}</span>
           </button>
         ) : (
-          <button type="button" key={mKey(s.m)} className={`pst-b${isSeenM(s.m) ? ' seen' : ''}`} data-id={s.m.author_id} data-k={s.m.k} aria-label={s.m.mine ? p.L('You') : s.m.name} onClick={() => tap(s)}>
+          <button type="button" key={mKey(s.m)} className={tx("pst-b{0}", isSeenM(s.m) ? ' seen' : '')} data-id={s.m.author_id} data-k={s.m.k} aria-label={s.m.mine ? p.L('You') : s.m.name} onClick={() => tap(s)}>
             <span className="pst-ring"><span className="pst-img" style={{ backgroundImage: `url("${(s.m.k === 'reel' && posters[s.m.poster_path || '']) || s.m.photo || initialAvatar(s.m.name)}")` }} /></span>
             <span className="pst-n">{s.m.mine ? p.L('You') : s.m.name}</span>
           </button>
@@ -130,16 +131,16 @@ export function FeedStoryLead(p: { L: LFn; lang: string; groups: StoryGroup[]; o
     <>
       {hasToday ? (
         <button type="button" role="listitem" className={`nf-t fst-today${seen['today'] === p.today!.day ? ' seen' : ''}`} id="feedTodayBubble"
-          aria-label={th ? 'วันนี้ใกล้คุณ' : 'Today near you'} onClick={() => { markSeen('today', p.today!.day); setSeen(readSeen()); setTodayOpen(true); }}>
+          aria-label={th ? 'วันนี้ใกล้คุณ' : tx('Today near you')} onClick={() => { markSeen('today', p.today!.day); setSeen(readSeen()); setTodayOpen(true); }}>
           <span className="nf-ring fst-ring"><span className="nf-img" style={{ backgroundImage: `url("${TODAY_BUBBLE_IMG()}")` }} /><span className="pst-gi" aria-hidden="true">☀️</span></span>
-          <span className="nf-n">{th ? 'วันนี้' : 'Today'}</span>
+          <span className="nf-n">{th ? 'วันนี้' : tx('Today')}</span>
         </button>
       ) : null}
       {groups.map((g, i) => (
         <button type="button" role="listitem" key={gKey(g)} className={`nf-t fst-grp${seen[gKey(g)] === g.next_at ? ' seen' : ''}`} data-slug={g.slug}
-          aria-label={th ? g.tag_th : g.tag_en} onClick={() => tapG(g, i)}>
+          aria-label={th ? g.tag_th : tx(g.tag_en)} onClick={() => tapG(g, i)}>
           <span className="nf-ring fst-ring"><span className="nf-img" style={{ backgroundImage: `url("${sceneOf(g)}")` }} /><span className="pst-gi" aria-hidden="true">{g.emoji || '👥'}</span></span>
-          <span className="nf-n">{g.joined ? (th ? 'ไปด้วย ✓' : 'Joined ✓') : (th ? g.tag_th : g.tag_en)}</span>
+          <span className="nf-n">{g.joined ? (th ? 'ไปด้วย ✓' : tx('Joined ✓')) : (th ? g.tag_th : tx(g.tag_en))}</span>
         </button>
       ))}
       {todayOpen && hasToday ? port(
@@ -195,7 +196,7 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; o
     } catch (e) { if (/KR8_NEED_FACE/.test(String((e as { message?: string })?.message || ''))) { p.onClose(); p.openVerify(); } } finally { setBusy(false); }
   };
   const total = s.t === 'm' ? Math.max(list.length, 1) : 1;
-  const name = s.t === 'g' ? (p.th ? s.g.tag_th : s.g.tag_en) : s.m.mine ? p.L('You') : s.m.name;
+  const name = s.t === 'g' ? (p.th ? s.g.tag_th : tx(s.g.tag_en)) : s.m.mine ? p.L('You') : s.m.name;
   const cur = s.t === 'm' ? list[pi] : undefined;
   return (
     <div className="pst-v" id="pplStoryViewer" role="dialog" aria-modal="true" aria-label={name}
@@ -206,7 +207,7 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; o
       <div className="pst-top">
         {s.t === 'g' ? <span className="pst-av gi" aria-hidden="true">{s.g.emoji || '👥'}</span>
           : <span className="pst-av" style={{ backgroundImage: `url("${s.m.photo || initialAvatar(s.m.name)}")` }} />}
-        <b>{name}{s.t === 'm' && s.m.k === 'new' ? <small>{p.th ? 'มาใหม่ที่ กริ๊ง!' : 'New on Kring'}</small> : null}</b>
+        <b>{name}{s.t === 'm' && s.m.k === 'new' ? <small>{p.th ? 'มาใหม่ที่ กริ๊ง!' : tx('New on Kring')}</small> : null}</b>
         <button type="button" className="pst-x" aria-label={p.L('Close')} onClick={p.onClose}>✕</button>
       </div>
       {s.t === 'g' ? (() => {
@@ -214,11 +215,11 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; o
         return (
           <div className="pst-g" id="pplGroupCard" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.15) 0%, rgba(8,7,14,.85) 100%), url("${sceneOf(g)}")` }}>
             <div className="pst-gem" aria-hidden="true">{g.emoji || '👥'}</div>
-            <h2>{p.th ? g.title_th : g.title_en}</h2>
-            <p className="pst-gm">{goWhen(p.th, g.next_at, !!g.date_only)}{(p.th ? g.venue_th : g.venue_en) ? ` · ${p.th ? g.venue_th : g.venue_en}` : ''}</p>
-            {(p.th ? g.note_th : g.note_en) ? <p className="pst-gn">{p.th ? g.note_th : g.note_en}</p> : null}
+            <h2>{p.th ? g.title_th : tx(g.title_en)}</h2>
+            <p className="pst-gm">{goWhen(p.th, g.next_at, !!g.date_only)}{(p.th ? g.venue_th : tx(g.venue_en)) ? ` · ${p.th ? g.venue_th : tx(g.venue_en)}` : ''}</p>
+            {(p.th ? g.note_th : tx(g.note_en)) ? <p className="pst-gn">{p.th ? g.note_th : tx(g.note_en)}</p> : null}
             {isIn && g.faces.length ? (
-              <div className="pst-gf" aria-label={p.th ? 'คนที่ไปด้วยกัน' : 'Going together'}>
+              <div className="pst-gf" aria-label={p.th ? 'คนที่ไปด้วยกัน' : tx('Going together')}>
                 {g.faces.map((f) => <span key={f.user_id} className="pst-gfa" title={f.first_name} style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}
               </div>
             ) : !isIn && g.peek && g.peek.length ? (
@@ -227,9 +228,9 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; o
                   {g.peek.map((f) => <span key={f.user_id} className="pst-gfa" style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}
                 </div>
                 <p className="pst-gn">{g.peek.map((f) => f.first_name).join(' · ')}</p>
-                <p className="pst-gn dim">{p.th ? 'เข้ากลุ่มเพื่อเห็นหน้า' : 'Join the group to see their faces'}</p>
+                <p className="pst-gn dim">{p.th ? 'เข้ากลุ่มเพื่อเห็นหน้า' : tx('Join the group to see their faces')}</p>
               </>
-            ) : !isIn ? <p className="pst-gn">{p.th ? 'เข้ากลุ่มเพื่อดูว่าใครไปด้วย' : 'Join the group to see who is going'}</p> : null}
+            ) : !isIn ? <p className="pst-gn">{p.th ? 'เข้ากลุ่มเพื่อดูว่าใครไปด้วย' : tx('Join the group to see who is going')}</p> : null}
           </div>
         );
       })() : <div className="pst-stage">{cur ? <img src={cur.photo} alt="" draggable={false} /> : <span className="pst-load" aria-hidden="true" />}</div>}
@@ -239,7 +240,7 @@ function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; o
       {s.t === 'm' && !s.m.mine ? <button type="button" className="pst-hi" id="pplStoryHi" onClick={() => p.onSayHi(s.m)}>{p.L('Say hi')}</button> : null}
       {s.t === 'g' ? (() => { const isIn = s.g.joined || joined[s.g.slug]; return (
         <button type="button" className={`pst-hi${isIn ? ' in' : ''}`} id="pplGroupJoin" disabled={(isIn && !p.onOpenGroup) || busy} aria-live="polite" onClick={() => { if (isIn) p.onOpenGroup?.(s.g.slug, false); else void join(s.g); }}>
-          {isIn ? (p.th ? 'เข้ากลุ่มแล้ว ✓ ›' : 'Joined ✓ ›') : (p.th ? 'เข้ากลุ่ม' : 'Join the group')}</button>); })() : null}
+          {isIn ? (p.th ? 'เข้ากลุ่มแล้ว ✓ ›' : tx('Joined ✓ ›')) : (p.th ? 'เข้ากลุ่ม' : tx('Join the group'))}</button>); })() : null}
     </div>
   );
 }

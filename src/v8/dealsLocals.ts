@@ -12,6 +12,7 @@
  *    river countdown at ICONSIAM: https://www.nationthailand.com/thailand/bangkok/40073564
  * Who's going / price checks / scam reports need m295 (FILE ONLY, not applied). Until then the test site shows SAMPLE rows (clearly marked) and production shows none.
  */
+import { tx } from './tx';
 import type { Lt, TripDates } from './tripKit';
 
 const DAY = 864e5;
@@ -140,8 +141,8 @@ export const SAMPLE_SCAMS = (now = Date.now()): ScamReport[] => [
 ];
 export const agoTxt = (at: number, th: boolean, now = Date.now()) => {
   const m = Math.max(1, Math.round((now - at) / 60e3));
-  if (m < 60) return th ? `${m} นาทีที่แล้ว` : `${m} min ago`;
-  const h = Math.round(m / 60); return th ? `${h} ชม. ที่แล้ว` : `${h} h ago`;
+  if (m < 60) return th ? `${m} นาทีที่แล้ว` : tx("{0} min ago", m);
+  const h = Math.round(m / 60); return th ? `${h} ชม. ที่แล้ว` : tx("{0} h ago", h);
 };
 
 /* ---------- 8. arrival-day local ---------- */

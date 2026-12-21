@@ -9,6 +9,7 @@
  * Both sit UNDER the pair (passed to TotHero as `after`, outside `.toth-hero`), so they stay on screen when the hero
  * folds into its slim strip 2 s after the vote. One language at a time: every line reads `th` or `en`, never both.
  */
+import { tx as tx8 } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import { PenIcon } from './totSides';
 import { fmt, REASON_MAX, type ReasonPreset, type TaskTx, type VoteReason, type VoteStreak } from './v5Tasks';
@@ -51,11 +52,11 @@ export function TotReasons(p: {
           {/* 4 Dec (founder): one swipeable line, not three stacked pills. Small muted "Why?" first, then the reasons as small
               chips (long ones end in "…", the picked one shows in full), then a compact ✏️ chip that opens the own-words box. */}
           <div className="tor-row">
-            <span className="tor-lab">{p.th ? 'ทำไม?' : 'Why?'}</span>
+            <span className="tor-lab">{p.th ? 'ทำไม?' : tx8('Why?')}</span>
             <div className="tor-chips" role="group" aria-label={tx.whyQ}>
               {p.presets.map((r) => {
                 const on = p.mineKey === r.k;
-                const label = p.th ? r.th : r.en;
+                const label = p.th ? r.th : tx8(r.en);
                 return (
                   <button type="button" key={r.k} className={`tor-chip${on ? ' on' : ''}`} aria-pressed={on} title={label}
                     disabled={!!p.busy} onClick={(e) => { (e.currentTarget as HTMLElement).scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); p.onPick(r.k); }}>
@@ -91,7 +92,7 @@ export function TotReasons(p: {
           </span>
           <span className="tor-tx">
             <small>{r.mine ? tx.myReason : (r.name || tx.topReason)}</small>
-            <b>{p.th ? r.th : r.en}</b>
+            <b>{p.th ? r.th : tx8(r.en)}</b>
           </span>
           {r.mine ? (
             // you cannot agree with yourself (the server refuses it) — the count still shows

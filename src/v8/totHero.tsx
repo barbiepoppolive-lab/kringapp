@@ -11,6 +11,7 @@
  * (and photos) of up to 3 other voters plus a count. (3) Guess first: before the vote each side carries a big "?" and the
  * question line asks which side everyone else picked.
  */
+import { tx } from './tx';
 import React, { useEffect, useState } from 'react';
 import './totHero.css';
 
@@ -111,7 +112,7 @@ export function TotHero(p: TotHeroProps) {
             <h3 className="toth-q">{p.q}</h3>
             {mine ? null : <p className="toth-sub">{p.guessQ}</p>}
           </div>
-          <span className="toth-or" aria-hidden="true">{p.th ? 'หรือ' : 'or'}</span>
+          <span className="toth-or" aria-hidden="true">{p.th ? 'หรือ' : tx('or')}</span>
           {extra ? (
             <div className="toth-under">
               {p.nums ? null : <span className="toth-cnt">{p.countLine}</span>}

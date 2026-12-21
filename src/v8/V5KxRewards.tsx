@@ -3,6 +3,7 @@
  * TrueMoney full value on live), the gold ticket with the code + Copy + Open, history with NEW / USED, the live claims line, and the week-close result.
  * Rings are a score, never money: prizes are baht. Every prize and every code is decided by the server (kr8_close_week / kr8_claim_prize).
  */
+import { tx } from './tx';
 import { rv7On } from './revamp7';
 import { alertsMoment } from './V7Alerts';
 import { BackIcon } from './BoardArt';
@@ -88,8 +89,8 @@ function LiveRow(props: { L: Tx; Lf: Txf; r: KxRecent; chip?: boolean }) {
 /** "#4 this week" / "Founding Local #14" for a prize or a claim. */
 export function prizeTitle(L: Tx, Lf: Txf, lang: string, p: { kind: 'weekly' | 'founding' | 'connectors' | 'weekly50' | 'saved' | null; rank: number | null; founding_no: number | null; week: string | null }, short = false): string {
   // rules v3 (29 Nov): Kring Connectors top 4 and Weekly 50 prizes
-  if (p.kind === 'connectors') return `${lang === 'th' ? `คอนเนคเตอร์ อันดับ ${p.rank ?? ''}` : `Kring Connectors #${p.rank ?? ''}`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
-  if (p.kind === 'weekly50') return `${lang === 'th' ? `${RISING_NAME.th} · โค้ดรางวัล` : `${RISING_NAME.en} · prize code`}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
+  if (p.kind === 'connectors') return `${lang === 'th' ? `คอนเนคเตอร์ อันดับ ${p.rank ?? ''}` : tx("Kring Connectors #{0}", p.rank ?? '')}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
+  if (p.kind === 'weekly50') return `${lang === 'th' ? `${RISING_NAME.th} · โค้ดรางวัล` : tx("{0} · prize code", RISING_NAME.en)}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
   if (p.kind === 'saved') return rv7Tx(lang)('raceWinnings');
   if (p.kind === 'founding') return `${L('Founding Local')} #${String(p.founding_no ?? '').padStart(2, '0')}`;
   if (p.kind === 'weekly') return `${Lf('#{0} of the week', String(p.rank ?? ''))}${p.week && !short ? ` · ${weekLabel(lang, p.week)}` : ''}`;
@@ -147,7 +148,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   const rowsNode = (<>
         {inSeat ? (
           <p className="kx-pz-seat" id="kxSeatNow">
-            {props.lang === 'th' ? `ตอนนี้คุณอยู่อันดับ ${data!.rank}${rv7 ? '' : ' 🏆'} รางวัลจะขึ้นที่นี่หลังปิดสัปดาห์คืนวันอาทิตย์` : `You’re #${data!.rank} this week${rv7 ? '.' : ' 🏆'} Your prize appears here after the week closes Sunday night`}
+            {props.lang === 'th' ? `ตอนนี้คุณอยู่อันดับ ${data!.rank}${rv7 ? '' : ' 🏆'} รางวัลจะขึ้นที่นี่หลังปิดสัปดาห์คืนวันอาทิตย์` : tx("You’re #{0} this week{1} Your prize appears here after the week closes Sunday night", data!.rank, rv7 ? '.' : ' 🏆')}
           </p>
         ) : null}
                 {prizes.map((p) => {
@@ -157,7 +158,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
               <span className="ic" aria-hidden="true">{rv7 ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 13h16" /></svg> : p.kind === 'founding' ? '★' : p.kind === 'connectors' ? '🤝' : p.kind === 'weekly50' ? '⚡' : '🏆'}</span>
               <span className="t">{prizeTitle(L, Lf, props.lang, p, true)}<small>{p.status === 'won' ? <b className="amt">{baht(p.amount)}</b> : c?.status === 'pending' ? L('Your prize is saved 🎉 Coupons arrive at weekly rewards time') : c ? brandAmt(L, c.brand, c.amount) : L('Claimed')}
                 {p.kind !== 'founding' && p.week ? ` · ${weekLabel(props.lang, p.week)}` : ''}
-                {c?.used_at ? <> · <span className="kx-used">{props.lang === 'th' ? `ใช้แล้ว ${usedOn(c)}` : `Used ${usedOn(c)}`}</span></> : null}</small></span>
+                {c?.used_at ? <> · <span className="kx-used">{props.lang === 'th' ? `ใช้แล้ว ${usedOn(c)}` : tx("Used {0}", usedOn(c))}</span></> : null}</small></span>
               {p.status === 'won' && p.opens_at && Date.parse(p.opens_at) > Date.now()
                 ? <span className="kx-wait" data-opens-at={p.opens_at}><TE th={`ตรวจผลอยู่ · เปิดรับ ${openTime('th', p.opens_at)}`} en={`Checking results · opens ${openTime('en', p.opens_at)}`} /></span>
                 : p.status === 'won'
@@ -401,7 +402,7 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
                      the site name and their own Redeem button; PIN rows stay amount · PIN · Copy. */
                   isLink(x.pin) ? (
                     <div className="kx-mrow lk" key={i} data-link-row={i}><span className="a">{baht(x.amt)}</span>
-                      <a className="op" href={x.pin} target="_blank" rel="noopener noreferrer">{props.lang === 'th' ? 'กดรับเงิน' : 'Redeem'}</a>
+                      <a className="op" href={x.pin} target="_blank" rel="noopener noreferrer">{props.lang === 'th' ? 'กดรับเงิน' : tx('Redeem')}</a>
                       <button type="button" className="cp" aria-label={L('Copy link')} onClick={() => void copy(x.pin)}>{L('Copy')}</button></div>
                   ) : (
                   <div className="kx-mrow" key={i}><span className="a">{baht(x.amt)}</span><span className="code">{x.pin}</span>
@@ -411,7 +412,7 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
                 {/* 14 Dec: links come in ฿100 steps; the rest of the prize sits in the Kring wallet. Say so on the ticket. */}
                 {(() => { const rest = (c.value ?? c.amount ?? 0) - splitCodes(c.code).reduce((t, x) => t + x.amt, 0);
                   return rest > 0 ? <div className="kx-mrow wal" data-wallet-rest={rest}><span className="a">{baht(rest)}</span>
-                    <span className="code">{props.lang === 'th' ? 'อยู่ในกระเป๋า Kring' : 'In your Kring wallet'}</span>
+                    <span className="code">{props.lang === 'th' ? 'อยู่ในกระเป๋า Kring' : tx('In your Kring wallet')}</span>
                     {/* 15 Dec: when the wallet pays out */}
                     <small className="wpay" data-wallet-payout="1">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿100+, every Sunday'}</small></div> : null; })()}
               </div>

@@ -7,6 +7,7 @@
  *   · anything else (no share sheet: computer, Instagram/Facebook in-app on Android, or the sheet refused) → copy the link + "Link copied"
  * When the friend joins with the link and their first Reel is approved, both get +X Rings on the week's board (0109, rule changed in 0111_kr8_face_later.sql).
  */
+import { tx } from './tx';
 import { inAppBrowser } from './A2HS';
 import { appBase, liffUrl } from './lineEnv';
 
@@ -86,26 +87,26 @@ export function shareText(lang: string, kind: ShareKind, name = ''): string {
 /** invite-face (21 Nov, founder): since 21 Nov an invite earns the inviter Rings (25 since 8 Dec) only once the friend passes the face check, so every
  *  message a member sends about their OWN card / Reel (it carries their ?ref= code) ends with one short line asking for it. */
 export const OWN_SHARES: readonly ShareKind[] = ['invite', 'my_profile', 'my_reel', 'my_reel_soon'];
-export const faceAsk = (lang: string): string => (isTh(lang) ? `สมัครแล้วยืนยันใบหน้า 10 วิ ฉันจะได้ ${INVITE_RINGS_DEFAULT} ริง` : `Sign up and do the 5-sec face check so I get ${INVITE_RINGS_DEFAULT} Rings`);
+export const faceAsk = (lang: string): string => (isTh(lang) ? `สมัครแล้วยืนยันใบหน้า 10 วิ ฉันจะได้ ${INVITE_RINGS_DEFAULT} ริง` : tx("Sign up and do the 5-sec face check so I get {0} Rings", INVITE_RINGS_DEFAULT));
 function shareLine(lang: string, kind: ShareKind, name = ''): string {
   const th = isTh(lang);
   const n = (name || '').trim();
   switch (kind) {
     case 'my_reel':
-      return th ? 'ช่วยกดไลก์คลิปนี้หน่อย! ยิ่งไลก์ยิ่งได้ขึ้นอันดับบนกริ๊ง! 🔥' : 'Help me climb! Every like and save on Kring pushes me up the board 🔥';
+      return th ? 'ช่วยกดไลก์คลิปนี้หน่อย! ยิ่งไลก์ยิ่งได้ขึ้นอันดับบนกริ๊ง! 🔥' : tx('Help me climb! Every like and save on Kring pushes me up the board 🔥');
     case 'my_profile':   // audit 18 Nov: a profile link is not "this clip" (Thai said "like this clip" on a profile)
-      return th ? 'ช่วยกดไลก์คลิปของฉันหน่อย! ยิ่งไลก์ยิ่งได้ขึ้นอันดับบนกริ๊ง! 🔥' : 'Help me climb! Every like and save on Kring pushes me up the board 🔥';
+      return th ? 'ช่วยกดไลก์คลิปของฉันหน่อย! ยิ่งไลก์ยิ่งได้ขึ้นอันดับบนกริ๊ง! 🔥' : tx('Help me climb! Every like and save on Kring pushes me up the board 🔥');
     case 'my_reel_soon': // founder 18 Nov: share right after posting a Reel that is still in review. The link is my profile (+ref),
                          // which shows the Reel once it is approved, so a friend never lands on a hidden Reel.
-      return th ? 'รีลใหม่ของฉันกำลังจะขึ้นบนกริ๊ง! กดติดตามไว้ก่อนเลย 🔥' : 'My new Reel is coming up on Kring · follow me so you don’t miss it 🔥';
+      return th ? 'รีลใหม่ของฉันกำลังจะขึ้นบนกริ๊ง! กดติดตามไว้ก่อนเลย 🔥' : tx('My new Reel is coming up on Kring · follow me so you don’t miss it 🔥');
     case 'invite':       // audit 18 Nov: right after making a card there is no Reel yet, so no "like this clip"
-      return th ? 'มาเล่นกริ๊งด้วยกัน! มาเที่ยว ได้เพื่อนใหม่ 🔥' : 'Join me on Kring! Explore Bangkok, make new friends 🔥';
+      return th ? 'มาเล่นกริ๊งด้วยกัน! มาเที่ยว ได้เพื่อนใหม่ 🔥' : tx('Join me on Kring! Explore Bangkok, make new friends 🔥');
     case 'reel':
-      return th ? `${n ? `${n} กำลังไต่อันดับบนกริ๊ง` : 'คลิปนี้กำลังไต่อันดับบนกริ๊ง'} กดไลก์ช่วยดันหน่อย! 🔥` : `${n ? `${n} is climbing the Kring board` : 'This Reel is climbing the Kring board'} · one like pushes it up 🔥`;
+      return th ? `${n ? `${n} กำลังไต่อันดับบนกริ๊ง` : 'คลิปนี้กำลังไต่อันดับบนกริ๊ง'} กดไลก์ช่วยดันหน่อย! 🔥` : tx("{0} · one like pushes it up 🔥", n ? `${n} is climbing the Kring board` : 'This Reel is climbing the Kring board');
     case 'profile':
-      return th ? `${n || 'เพื่อน'} อยู่บนกริ๊งแล้ว มาดูกัน!` : `${n || 'A friend'} is on Kring · come say hi!`;
+      return th ? `${n || 'เพื่อน'} อยู่บนกริ๊งแล้ว มาดูกัน!` : tx("{0} is on Kring · come say hi!", n || 'A friend');
     case 'place':
-      return th ? `${n} บนกริ๊ง 📍` : `${n} on Kring 📍`;
+      return th ? `${n} บนกริ๊ง 📍` : tx("{0} on Kring 📍", n);
   }
   return '';
 }
@@ -128,7 +129,7 @@ export function friendsParts(lang: string, friends: number, rings: number): { le
   return isTh(lang) ? { lead: `เพื่อนที่ชวนมา: ${friends} ·`, amt: `+${rings}` } : { lead: `Friends joined: ${friends} ·`, amt: `+${rings}` };
 }
 export function friendsLine(lang: string, friends: number, rings: number): string {
-  return isTh(lang) ? `เพื่อนที่ชวนมา: ${friends} · +${rings} ริง` : `Friends joined: ${friends} · +${rings} Rings`;
+  return isTh(lang) ? `เพื่อนที่ชวนมา: ${friends} · +${rings} ริง` : tx("Friends joined: {0} · +{1} Rings", friends, rings);
 }
 
 export type ShareChannel = 'native' | 'line' | 'copy';
@@ -159,7 +160,7 @@ export async function oneTapShare(p0: SharePayload, d: ShareDeps): Promise<Share
   const ch = pickChannel(d.ua, typeof d.share === 'function');
   // inside LINE the share goes to LINE's own picker: a Thai invite there becomes the liff.line.me link (lineInviteUrl)
   const p = { ...p0, url: lineOut(ch === 'line' ? lineInviteUrl(p0.url, d.lang) : p0.url, d.ua) };
-  const copied = d.copied || (isTh(d.lang) ? 'คัดลอกลิงก์แล้ว' : 'Link copied');
+  const copied = d.copied || (isTh(d.lang) ? 'คัดลอกลิงก์แล้ว' : tx('Link copied'));
   if (ch === 'line') { d.open(lineShareUrl(p.text, p.url)); return 'line'; }
   if (ch === 'native' && d.share) {
     try { await d.share({ title: p.title, text: p.text, url: p.url }); return 'native'; } catch (e) {

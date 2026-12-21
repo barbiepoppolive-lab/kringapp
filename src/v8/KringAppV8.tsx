@@ -1,3 +1,5 @@
+import { tx as tx8 } from './tx';
+import { setTxLang } from './tx';
 import { ConnActivityRow, ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
 import { shareCard } from './rankStory';
 import { winStory } from './luckCard';
@@ -171,7 +173,7 @@ function FeedWait({ lang, poster }: { lang: V8Lang; poster: string }) {
   return (
     <div className="slide kr-slide-wait" aria-busy="true">
       {poster ? <div className="bg" style={{ backgroundImage: `url('${poster}')` }} /> : <div className="kr-skel" aria-hidden="true" />}
-      {slow ? <div className="kr-slow-note" role="status">{lang === 'th' ? 'สัญญาณช้า กำลังโหลด…' : 'Slow connection, loading…'}</div> : null}
+      {slow ? <div className="kr-slow-note" role="status">{lang === 'th' ? 'สัญญาณช้า กำลังโหลด…' : tx8('Slow connection, loading…')}</div> : null}
     </div>
   );
 }
@@ -1312,6 +1314,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   });
   useEffect(() => installZoomGuard(), []);   // F: pinching a Reel never leaves the app zoomed in
   setAskLang(lang);   // 5 Dec: Ask BKK / captions follow the app language the moment it changes
+  setTxLang(lang);   // 22 Dec: tx() words follow the app language too
   useEffect(() => installInputFont(), []);   // 5 Dec iPhone QA #2/#3/#6: every typing box ≥ 16 px on phones, so Safari never zooms in
   useEffect(() => installKeyboardFocus(), []);   // P: the keyboard never covers the box being typed in
   const busyRef = useRef(false);
@@ -2386,7 +2389,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           if (toast) showToast(askSentText(r.sent, lang === 'th'));
         } else if (r.status === 'limit') {
           setAskedDeals((x) => ({ ...x, [deal]: { s: 'limit' } }));
-          if (toast) showToast(lang === 'th' ? ASK_TX.limit.th : ASK_TX.limit.en);
+          if (toast) showToast(lang === 'th' ? ASK_TX.limit.th : tx8(ASK_TX.limit.en));
         } else { undo(); askViaPeople(text); }
       } catch (e) { undo(); showToast(v5Msg(e)); }
     });
@@ -3089,7 +3092,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const shareNow = (url: string, text: string): Promise<ShareResult> => {
     const u = withRef(url, getMyRef());
     funnel(v5LogClient, 'share_tap', 'native');   // 8 Dec waves
-    return oneTapShare({ title: shareLang === 'th' ? 'กริ๊ง!' : 'Kring', text, url: u }, {
+    return oneTapShare({ title: shareLang === 'th' ? 'กริ๊ง!' : tx8('Kring'), text, url: u }, {
       ua: navigator.userAgent, lang: shareLang, copied: L('Link copied'), toast: showToast, copy: copyText,
       share: typeof navigator.share === 'function' ? (d) => navigator.share(d) : null,
       open: (x) => { if (inAppBrowser(navigator.userAgent) === 'line') location.href = x; else window.open(x, '_blank', 'noopener'); },
@@ -4601,7 +4604,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       goDeepRef.current = false;
       pendingActionRef.current = null;
       setIvMode(null);
-      setV5SignInNotice(lang === 'th' ? 'เข้าสู่ระบบเพื่อเข้ากลุ่ม' : 'Sign in to join the group');
+      setV5SignInNotice(lang === 'th' ? 'เข้าสู่ระบบเพื่อเข้ากลุ่ม' : tx8('Sign in to join the group'));
       setSheet('signin');
     }, 300);
     return () => window.clearTimeout(t);
@@ -4857,7 +4860,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     // m259 (founder 29 Nov): the pin is optional; with no place and no area the Reel is filed under Bangkok
     const reelArea = postArea || postPlaces[0]?.kr_area || 'Bangkok';
     // m461: a plan needs a public place (Add place or the Today pick) and a time in the next 7 days, checked before any upload
-    if (planDraft.on && !postPlaces.length && !planDraft.pick) { setReelProblem(lang === 'th' ? 'แผนต้องมีสถานที่ กด "เพิ่มสถานที่" ก่อนนะ' : 'Your plan needs a place. Tap Add place first.'); return; }
+    if (planDraft.on && !postPlaces.length && !planDraft.pick) { setReelProblem(lang === 'th' ? 'แผนต้องมีสถานที่ กด "เพิ่มสถานที่" ก่อนนะ' : tx8('Your plan needs a place. Tap Add place first.')); return; }
     if (planDraft.on && !planTimeOk(planDraft.at)) { setReelProblem(planErr(lang === 'th', 'KR8_PLAN_TIME')); return; }
     const ac = reelWorkRef.current.ready ? null : makeAudio();   // inside the tap: lets the phone capture the sound
     try {
@@ -4878,7 +4881,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       // m461: the plan goes on the Reel just posted (the Reel stays posted even when the plan is refused)
       let planMsg = '';
       if (planDraft.on && r.id) {
-        try { const pr = await planCreate(r.id, planDraft, postPlaces[0]?.id || null); planMsg = lang === 'th' ? 'ลงแผนแล้ว · ใครกดไปด้วยจะเข้ากลุ่มเดียวกัน' : 'Plan is up · people who join land in one group'; loadStoryGroups(); setFeedPlans((m) => { const n = { ...m }; delete n[r.id]; return n; }); void pr; }
+        try { const pr = await planCreate(r.id, planDraft, postPlaces[0]?.id || null); planMsg = lang === 'th' ? 'ลงแผนแล้ว · ใครกดไปด้วยจะเข้ากลุ่มเดียวกัน' : tx8('Plan is up · people who join land in one group'); loadStoryGroups(); setFeedPlans((m) => { const n = { ...m }; delete n[r.id]; return n; }); void pr; }
         catch (e) { planMsg = planErr(lang === 'th', e); }
       }
       setPlanDraft(newPlanDraft());
@@ -5227,7 +5230,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       triggerRingBurst();
       showToast(
         postKind === 'story'
-          ? `Story added to ${areaName} · expires at midnight`
+          ? tx8("Story added to {0} · expires at midnight", areaName)
           : 'Posted to Bangkok Feed · กริ๊ง!'
       );
     });
@@ -5634,7 +5637,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (th.lastMine || !th.lastPreview) return th.lastPreview;
     if (inboxTr[th.id]) return inboxTr[th.id];
     const src = detectLang(th.lastPreview);
-    return src && src !== readerLang(lang) ? (lang === 'th' ? 'ข้อความใหม่ · แตะเพื่ออ่าน' : 'New message · tap to read') : th.lastPreview;
+    return src && src !== readerLang(lang) ? (lang === 'th' ? 'ข้อความใหม่ · แตะเพื่ออ่าน' : tx8('New message · tap to read')) : th.lastPreview;
   };
   const [trOrig, setTrOrig] = useState<Record<string, boolean>>({});      // messages the member tapped to see the original
 
@@ -6078,7 +6081,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {ivMode === 'bar' && v5Uid && !signedIn && tab === 'feed' && !sheet ? (
             /* 5 Dec (Thai onboarding test): signed in but the card isn't finished → finish it, never "Join free" again */
             <div className="iwb" id="finishBar" lang={lang === 'th' ? 'th' : 'en'} onClick={(e) => e.stopPropagation()}>
-              <button type="button" className="iw-line" id="finishBarGo" onClick={() => setSheet('v5card')}>{lang === 'th' ? 'ทำการ์ดต่อ · อีกขั้นเดียว' : 'Finish your card · one step left'}</button>
+              <button type="button" className="iw-line" id="finishBarGo" onClick={() => setSheet('v5card')}>{lang === 'th' ? 'ทำการ์ดต่อ · อีกขั้นเดียว' : tx8('Finish your card · one step left')}</button>
             </div>
           ) : null}
           {jpWhy && ivMode !== 'card' && !signedIn && tab === 'feed' && !sheet && (
@@ -6322,11 +6325,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                           <>
                           <button type="button" className="reel-pin" data-act="place" data-place-chip={kp.id} onClick={(e) => { e.stopPropagation(); kxOpenPlace(kp.id, { name_en: kp.name_en, name_th: kp.name_th, area: kp.area }, true); }}>
                             {/* polish #12: one language per pin (Thai UI: Thai name · Thai area; a place with no Thai name stays all English) */}
-                            <RvPin /><b>{lang === 'th' && kp.name_th ? kp.name_th : kp.name_en}</b>{kp.area && kxArea(lang, kp.area, L) !== (lang === 'th' && kp.name_th ? kp.name_th : kp.name_en) && kp.area !== kp.name_en ? <span> · {kxArea(lang, kp.area, L) /* 5 Dec (iPhone QA #15): the area is always in the app language; Android #36: never "Bangkok · Bangkok" */}</span> : null}
+                            <RvPin /><b>{lang === 'th' && kp.name_th ? kp.name_th : tx8(kp.name_en)}</b>{kp.area && kxArea(lang, kp.area, L) !== (lang === 'th' && kp.name_th ? kp.name_th : tx8(kp.name_en)) && kp.area !== kp.name_en ? <span> · {kxArea(lang, kp.area, L) /* 5 Dec (iPhone QA #15): the area is always in the app language; Android #36: never "Bangkok · Bangkok" */}</span> : null}
                           </button>
                           {kp2 ? (
                             <button type="button" className="reel-pin more" data-act="place" data-place-chip={kp2.id}
-                              aria-label={lang === 'th' && kp2.name_th ? kp2.name_th : kp2.name_en}
+                              aria-label={lang === 'th' && kp2.name_th ? kp2.name_th : tx8(kp2.name_en)}
                               onClick={(e) => { e.stopPropagation(); kxOpenPlace(kp2.id, { name_en: kp2.name_en, name_th: kp2.name_th, area: kp2.area }, true); }}>
                               <b>+1</b>
                             </button>
@@ -6940,7 +6943,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {DEALS_TRIP_ONLY || !live || goDealF !== 'perks' || deals.length === 0 ? <DealsHome lang={lang} memberNo={kxMe?.member_no ?? (v5Card as { member_no?: number | null } | null)?.member_no ?? myMemberNo ?? null} signedIn={signedIn}
             isLocal={!!live && v5Card?.who === 'local'} isTraveller={!!live && v5Card?.who === 'traveller'}
             onAsk={askViaPeople} onAskDeal={askDeal} asked={askedDeals}
-            onShare={() => void shareNow(kxInviteLink(kxMe?.member_no), lang === 'th' ? 'ชุดทริปกรุงเทพฯ บนกริ๊ง!' : 'My Bangkok trip kit on Kring')}
+            onShare={() => void shareNow(kxInviteLink(kxMe?.member_no), lang === 'th' ? 'ชุดทริปกรุงเทพฯ บนกริ๊ง!' : tx8('My Bangkok trip kit on Kring'))}
             onOpenPost={(id) => { try { window.location.assign(`${appBasePath()}?tab=feed&post=${encodeURIComponent(id)}`); } catch { setTab('feed'); } }} /> : null}
         </section>
 
@@ -8469,7 +8472,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     <div className="m">
                       <div className="nm">
                         {(th as V5Thread).twin && !(th as V5Thread).twin?.revealed ? `${twinTx(lang).twin} · ${twinChoice(lang, (th as V5Thread).twin as TwinThread)}` : th.name}{' '}
-                        {th.official && <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : 'Official'}</span>}
+                        {th.official && <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : tx8('Official')}</span>}
                         {th.verified && !th.official && (
                           <span style={{ color: '#6EE7A8', fontSize: 11 }}>✓</span>
                         )}
@@ -8508,10 +8511,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               const rf = rq.reel!;
               const sb = stickerBody(lang, rf.sticker, rq.msg);
               const when = (() => { try { return new Date(rf.postAt).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; } })();
-              const meta = [rvArea(rq.area || ''), (rq.langCodes || []).length ? `${lang === 'th' ? 'พูด' : 'Speaks'} ${rvLangs(rq.langCodes, 3)}` : ''].filter(Boolean).join(' · ');
+              const meta = [rvArea(rq.area || ''), (rq.langCodes || []).length ? `${lang === 'th' ? 'พูด' : tx8('Speaks')} ${rvLangs(rq.langCodes, 3)}` : ''].filter(Boolean).join(' · ');
               return (
                 <div className="rr-rev" id="rrReview" data-sticker={rf.sticker || ''}>
-                  <RrReelCard poster={rf.posterPath ? rrPosters[rf.posterPath] || null : null} title={rf.caption || (lang === 'th' ? 'รีล' : 'Reel')} sub={rrT.yourReel(when)} />
+                  <RrReelCard poster={rf.posterPath ? rrPosters[rf.posterPath] || null : null} title={rf.caption || (lang === 'th' ? 'รีล' : tx8('Reel'))} sub={rrT.yourReel(when)} />
                   <div className="rr-who">
                     <span className="av" style={{ backgroundImage: `url('${rq.img}')` }} />
                     <span className="nm"><b>{rq.name}</b>
@@ -8553,7 +8556,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     </button>
                     )}
                     <div className="sub">{(lang === 'en' || lang === 'th') && requests[reviewIdx].langCodes
-                      ? [rvArea(requests[reviewIdx].area || ''), (requests[reviewIdx].langCodes || []).length ? `${lang === 'th' ? 'พูด' : 'Speaks'} ${rvLangs(requests[reviewIdx].langCodes, 3)}` : ''].filter(Boolean).join(' · ')
+                      ? [rvArea(requests[reviewIdx].area || ''), (requests[reviewIdx].langCodes || []).length ? `${lang === 'th' ? 'พูด' : tx8('Speaks')} ${rvLangs(requests[reviewIdx].langCodes, 3)}` : ''].filter(Boolean).join(' · ')
                       : requests[reviewIdx].meta}</div>
                   </div>
                 </div>
@@ -8644,7 +8647,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <div className="who">
                 <div className="nm">
                   <button type="button" className="th-nm" onClick={() => (activeThread.official ? setSheet('official') : void openProfile(activeThread.personId))}>{activeThread.name}</button>{' '}
-                  {activeThread.official && <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : 'Official'}</span>}
+                  {activeThread.official && <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : tx8('Official')}</span>}
                   {activeThread.verified === true && !activeThread.official && (
                   <button
                     type="button"
@@ -9191,7 +9194,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </div>
               {/* 3 Dec (founder): "Kring may feature my posts in promotion" switch removed; promotion use is in the Terms (§4), a member asks in Help to keep posts out */}
               <div className="srow" role="switch" tabIndex={0} id="setAnalytics" aria-checked={analyticsOn} onClick={toggleAnalytics}>
-                <span>{lang === 'th' ? 'การวิเคราะห์และรายงานข้อผิดพลาด' : 'Analytics & error reports'}</span>
+                <span>{lang === 'th' ? 'การวิเคราะห์และรายงานข้อผิดพลาด' : tx8('Analytics & error reports')}</span>
                 <span className={`sw-ctrl ${analyticsOn ? 'on' : ''}`} />
               </div>
             </div>
@@ -9393,7 +9396,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 </div>
               ) : null}
               <div className="srow" role="switch" tabIndex={0} id="setAnalytics" aria-checked={analyticsOn} onClick={toggleAnalytics}>
-                <span>{lang === 'th' ? 'การวิเคราะห์และรายงานข้อผิดพลาด' : 'Analytics & error reports'}</span>
+                <span>{lang === 'th' ? 'การวิเคราะห์และรายงานข้อผิดพลาด' : tx8('Analytics & error reports')}</span>
                 <span className={`sw-ctrl ${analyticsOn ? 'on' : ''}`} />
               </div>
               <div className="srow" role="button" tabIndex={0} id="setContact" onClick={() => setSheet('help')}
@@ -9913,10 +9916,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <div className="kt-card">
               <img src={kringTeamLogo()} alt="" className="kt-logo big" />
               <div>
-                <b>Kring Team</b> <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : 'Official'}</span>
+                <b>Kring Team</b> <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : tx8('Official')}</span>
                 {/* round 14 (phone audit): one language per mode */}
                 {lang === 'th' ? <p lang="th">บัญชีทางการของ กริ๊ง! สำหรับส่งข่าวและตอบแชท</p>
-                  : <p lang="en" className="en">Kring’s official account for news and chat replies.</p>}
+                  : <p lang="en" className="en">{tx8("Kring’s official account for news and chat replies.")}</p>}
               </div>
             </div>
           </div>

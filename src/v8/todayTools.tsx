@@ -8,6 +8,7 @@
  *   wai    — the front camera as a mirror that reads your wai (todayWai.tsx)
  * Thai lines here are drafts until a Thai speaker has checked them.
  */
+import { tx } from './tx';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { PageSay, calm, lean, media, say, tap, useVoice } from './todayBoard';
 import { PRICES, PriceTool, priceText } from './todayPrices';
@@ -252,33 +253,33 @@ function SignTool({ th }: { th: boolean }) {
   return (
     <>
       <div className="tl-body sg">
-        <button type="button" className="sg-prev" id="tlSignPrev" onClick={() => { setFull(true); buzz(8); }} aria-label={th ? 'เปิดป้ายเต็มจอ' : 'Open the sign full screen'}>
+        <button type="button" className="sg-prev" id="tlSignPrev" onClick={() => { setFull(true); buzz(8); }} aria-label={th ? 'เปิดป้ายเต็มจอ' : tx('Open the sign full screen')}>
           <span className="sg-led" key={text} lang={hasThai(text) ? 'th' : undefined} style={{ ['--n' as string]: cols(text) } as CSSProperties}>{text}</span><i className="sg-dots" aria-hidden="true" />
         </button>
         {turned ? (
-          <p className="sg-mean"><b>{mine}</b><span>{th ? 'แปลด้วยเครื่อง ใช้ประโยคสั้น ๆ จะแม่นกว่า' : 'Machine translation. Short, simple lines come out best.'}</span>
-            <button type="button" className="sg-hear" onClick={() => setTr(null)}>{th ? 'ใช้ตามที่พิมพ์' : 'Show as typed'}</button></p>
-        ) : mine ? <p className="sg-mean">{miss ? (th ? 'ตอนนี้แปลไม่ได้ ป้ายจะขึ้นตามที่พิมพ์' : 'Could not translate just now. The sign shows it as typed.') : th ? 'ข้อความของคุณ ขึ้นป้ายตามที่พิมพ์' : 'Your own words, shown as typed.'}</p> : (
-          <p className="sg-mean"><b>{th ? ph.th : ph.en}</b>{th ? null : <span>say “{ph.rom}”</span>}
+          <p className="sg-mean"><b>{mine}</b><span>{th ? 'แปลด้วยเครื่อง ใช้ประโยคสั้น ๆ จะแม่นกว่า' : tx('Machine translation. Short, simple lines come out best.')}</span>
+            <button type="button" className="sg-hear" onClick={() => setTr(null)}>{th ? 'ใช้ตามที่พิมพ์' : tx('Show as typed')}</button></p>
+        ) : mine ? <p className="sg-mean">{miss ? (th ? 'ตอนนี้แปลไม่ได้ ป้ายจะขึ้นตามที่พิมพ์' : tx('Could not translate just now. The sign shows it as typed.')) : th ? 'ข้อความของคุณ ขึ้นป้ายตามที่พิมพ์' : tx('Your own words, shown as typed.')}</p> : (
+          <p className="sg-mean"><b>{th ? ph.th : tx(ph.en)}</b>{th ? null : <span>say “{ph.rom}”</span>}
             {!th && voice ? <button type="button" className="sg-hear" onClick={() => say(ph.th, 'th-TH')} aria-label="Hear it in Thai">Hear it</button> : null}</p>
         )}
         <div className="tl-chips sg-groups" role="tablist">
-          {GROUPS.map((x, n) => <button key={x.id} type="button" role="tab" aria-selected={n === g && !mine} onClick={() => { setG(n); setI(0); setOwn(''); setTr(null); }}>{th ? x.th : x.en}</button>)}
+          {GROUPS.map((x, n) => <button key={x.id} type="button" role="tab" aria-selected={n === g && !mine} onClick={() => { setG(n); setI(0); setOwn(''); setTr(null); }}>{th ? x.th : tx(x.en)}</button>)}
         </div>
         <ul className="sg-list" id="tlSignList">
           {GROUPS[g].list.map((x, n) => (
-            <li key={x.th}><button type="button" aria-pressed={n === i && !mine} onClick={() => { setI(n); setOwn(''); buzz(6); }}>{th ? x.th : x.en}</button></li>
+            <li key={x.th}><button type="button" aria-pressed={n === i && !mine} onClick={() => { setI(n); setOwn(''); buzz(6); }}>{th ? x.th : tx(x.en)}</button></li>
           ))}
         </ul>
         <form className="tl-find sg-write" onSubmit={(e) => { e.preventDefault(); if (canTurn) void turn(); }}>
           <input className="sg-own" id="tlSignOwn" value={own} onChange={(e) => { setOwn(e.target.value.slice(0, 80)); setMiss(false); }} enterKeyHint="done"
-            placeholder={th ? 'หรือพิมพ์เอง ภาษาไหนก็ได้' : 'Or type it in your language'} aria-label={th ? 'พิมพ์ข้อความเอง' : 'Write your own sign, in any language'} />
-          {canTurn ? <button type="submit" id="tlSignTurn" disabled={busy}>{busy ? '…' : th ? 'แปลเป็นอังกฤษ' : 'In Thai'}</button> : null}
+            placeholder={th ? 'หรือพิมพ์เอง ภาษาไหนก็ได้' : tx('Or type it in your language')} aria-label={th ? 'พิมพ์ข้อความเอง' : tx('Write your own sign, in any language')} />
+          {canTurn ? <button type="submit" id="tlSignTurn" disabled={busy}>{busy ? '…' : th ? 'แปลเป็นอังกฤษ' : tx('In Thai')}</button> : null}
         </form>
       </div>
       <div className="tl-foot">
-        <PageSay by="kaew" name={th ? 'แก้ว' : 'Kaew'} lit line={th ? 'หมุนมือถือเป็นแนวนอน แล้วชูเลย' : 'Turn the phone sideways and hold it up. Pointing works too, but this is classier.'} />
-        <div className="tl-btns one"><button type="button" className="td-plan" id="tlSignGo" onClick={() => { setFull(true); buzz(8); }}>{th ? 'ขึ้นป้ายเต็มจอ' : 'Light it up'}</button></div>
+        <PageSay by="kaew" name={th ? 'แก้ว' : tx('Kaew')} lit line={th ? 'หมุนมือถือเป็นแนวนอน แล้วชูเลย' : tx('Turn the phone sideways and hold it up. Pointing works too, but this is classier.')} />
+        <div className="tl-btns one"><button type="button" className="td-plan" id="tlSignGo" onClick={() => { setFull(true); buzz(8); }}>{th ? 'ขึ้นป้ายเต็มจอ' : tx('Light it up')}</button></div>
       </div>
       {full ? <BigSign text={text} onClose={() => setFull(false)} /> : null}
     </>
@@ -381,7 +382,7 @@ function CallTool({ th }: { th: boolean }) {
   if (stage === 'wait') {
     return (
       <div className="cl-dark" id="tlCallWait" role="dialog" aria-modal="true" onClick={() => leave('idle')}>
-        <p><b>{mmss(left)}</b>{th ? 'ล็อกจอหรือเก็บมือถือได้เลย แตะเพื่อยกเลิก' : 'Lock the phone or put it away. Tap here to cancel.'}</p>
+        <p><b>{mmss(left)}</b>{th ? 'ล็อกจอหรือเก็บมือถือได้เลย แตะเพื่อยกเลิก' : tx('Lock the phone or put it away. Tap here to cancel.')}</p>
       </div>
     );
   }
@@ -392,21 +393,21 @@ function CallTool({ th }: { th: boolean }) {
         <div className="cl-who">
           <span className="cl-av" style={mangoFace()} aria-hidden="true" />
           <h3>Mango</h3>
-          <p>{talk ? mmss(sec) : th ? 'สายเรียกเข้า' : 'Incoming call'}</p>
+          <p>{talk ? mmss(sec) : th ? 'สายเรียกเข้า' : tx('Incoming call')}</p>
         </div>
         {talk ? (
           <div className="cl-say" aria-live="polite">
-            <small>{th ? 'พูดตามนี้' : 'Say this out loud'}</small>
+            <small>{th ? 'พูดตามนี้' : tx('Say this out loud')}</small>
             {lines.slice(0, shown).map((s, n) => <p key={s} className={n === shown - 1 ? 'now' : ''}>“{s}”</p>)}
           </div>
         ) : null}
         <div className="cl-keys">
           {talk ? (
-            <button type="button" className="cl-k cl-end" id="tlCallEnd" onClick={() => setStage('done')} aria-label={th ? 'วางสาย' : 'End call'}><i />{th ? 'วางสาย' : 'End'}</button>
+            <button type="button" className="cl-k cl-end" id="tlCallEnd" onClick={() => setStage('done')} aria-label={th ? 'วางสาย' : tx('End call')}><i />{th ? 'วางสาย' : tx('End')}</button>
           ) : (
             <>
-              <button type="button" className="cl-k cl-end" onClick={() => leave('idle')} aria-label={th ? 'ปฏิเสธ' : 'Decline'}><i />{th ? 'ปฏิเสธ' : 'Decline'}</button>
-              <button type="button" className="cl-k cl-ans" id="tlCallYes" onClick={() => leave('talk')} aria-label={th ? 'รับสาย' : 'Answer'}><i />{th ? 'รับสาย' : 'Answer'}</button>
+              <button type="button" className="cl-k cl-end" onClick={() => leave('idle')} aria-label={th ? 'ปฏิเสธ' : tx('Decline')}><i />{th ? 'ปฏิเสธ' : tx('Decline')}</button>
+              <button type="button" className="cl-k cl-ans" id="tlCallYes" onClick={() => leave('talk')} aria-label={th ? 'รับสาย' : tx('Answer')}><i />{th ? 'รับสาย' : tx('Answer')}</button>
             </>
           )}
         </div>
@@ -416,21 +417,21 @@ function CallTool({ th }: { th: boolean }) {
   return (
     <>
       <div className="tl-body cl">
-        <h3>{stage === 'done' ? (th ? 'รอดแล้ว' : 'You are out.') : th ? 'อยากหนีจากตรงนี้ไหม' : 'Need a way out?'}</h3>
-        <p className="tl-lead">{stage === 'done' ? (th ? 'เดินออกมาได้เลย ไม่ต้องหันกลับไป' : 'Keep walking. Do not look back.') : th ? 'มะม่วงโทรหาคุณ คุณขอโทษแล้วเดินออกมา' : 'Mango rings your phone. You say sorry and walk away.'}</p>
-        <small className="cl-lab">{th ? 'หนีจากอะไร' : 'What from?'}</small>
+        <h3>{stage === 'done' ? (th ? 'รอดแล้ว' : tx('You are out.')) : th ? 'อยากหนีจากตรงนี้ไหม' : tx('Need a way out?')}</h3>
+        <p className="tl-lead">{stage === 'done' ? (th ? 'เดินออกมาได้เลย ไม่ต้องหันกลับไป' : tx('Keep walking. Do not look back.')) : th ? 'มะม่วงโทรหาคุณ คุณขอโทษแล้วเดินออกมา' : tx('Mango rings your phone. You say sorry and walk away.')}</p>
+        <small className="cl-lab">{th ? 'หนีจากอะไร' : tx('What from?')}</small>
         <div className="tl-chips" role="radiogroup">
-          {WHY.map((x, n) => <button key={x.id} type="button" role="radio" aria-checked={n === why} onClick={() => { setWhy(n); setStage('idle'); }}>{th ? x.th : x.en}</button>)}
+          {WHY.map((x, n) => <button key={x.id} type="button" role="radio" aria-checked={n === why} onClick={() => { setWhy(n); setStage('idle'); }}>{th ? x.th : tx(x.en)}</button>)}
         </div>
-        <small className="cl-lab">{th ? 'ให้ดังเมื่อไหร่' : 'Ring me in'}</small>
+        <small className="cl-lab">{th ? 'ให้ดังเมื่อไหร่' : tx('Ring me in')}</small>
         <div className="tl-chips" role="radiogroup">
           {DELAYS.map((d, n) => <button key={d[0]} type="button" role="radio" aria-checked={n === delayIx} onClick={() => setDelay(n)}>{th ? d[2] : d[1]}</button>)}
         </div>
-        <p className="pr-src">{th ? 'ดังผ่านเสียงมีเดีย อย่าลืมเปิดเสียงไว้นะ' : 'It rings on your media volume, so turn that up.'}</p>
+        <p className="pr-src">{th ? 'ดังผ่านเสียงมีเดีย อย่าลืมเปิดเสียงไว้นะ' : tx('It rings on your media volume, so turn that up.')}</p>
       </div>
       <div className="tl-foot">
-        <PageSay by="mango" name={th ? 'มะม่วง' : 'Mango'} poses={['m_look', 'm_roll', 'm_shrug']} nudge={stage === 'done' ? 1 : 0}
-          line={stage === 'done' ? w.after[L] : th ? 'ล็อกจอแล้วเก็บใส่กระเป๋าได้เลย ถึงเวลาเดี๋ยวผมโทรเอง' : 'Lock it and pocket it. I ring out loud when it is time.'} />
+        <PageSay by="mango" name={th ? 'มะม่วง' : tx('Mango')} poses={['m_look', 'm_roll', 'm_shrug']} nudge={stage === 'done' ? 1 : 0}
+          line={stage === 'done' ? w.after[L] : th ? 'ล็อกจอแล้วเก็บใส่กระเป๋าได้เลย ถึงเวลาเดี๋ยวผมโทรเอง' : tx('Lock it and pocket it. I ring out loud when it is time.')} />
         <div className="tl-btns one"><button type="button" className="td-plan" id="tlCallGo" onClick={arm}>{th ? 'ให้มะม่วงโทรมา' : stage === 'done' ? 'Ring me again' : 'Ring me'}</button></div>
       </div>
     </>
@@ -476,12 +477,12 @@ function Face({ t, th }: { t: ToolId; th: boolean }) {
     const s = SIGN_DEMO[k];
     return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
       <div className="sg-strip" aria-hidden="true"><span className="sg-led" key={k} lang={th ? undefined : 'th'}>{th ? s.en : s.th}</span><i className="sg-dots" /></div>
-      <div className="tl-txt"><h3>{th ? 'ชูป้ายแทนคำพูด' : 'Hold up a Thai sign'}</h3><p key={k} className="tl-swap">{th ? s.th : s.en}</p></div></>);
+      <div className="tl-txt"><h3>{th ? 'ชูป้ายแทนคำพูด' : tx('Hold up a Thai sign')}</h3><p key={k} className="tl-swap">{th ? s.th : tx(s.en)}</p></div></>);
   }
   if (t === 'call') {
     return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
       <div className="cl-mini" aria-hidden="true"><i /><i /><span style={mangoFace()} /></div>
-      <div className="tl-txt"><h3>{th ? 'มะม่วงโทรมาช่วย' : 'Mango is calling'}</h3><p>{th ? 'แตะเดียว หนีได้เลย' : 'A way out in one tap.'}</p></div></>);
+      <div className="tl-txt"><h3>{th ? 'มะม่วงโทรมาช่วย' : tx('Mango is calling')}</h3><p>{th ? 'แตะเดียว หนีได้เลย' : tx('A way out in one tap.')}</p></div></>);
   }
   if (t === 'price') {
     const it = PRICE_DEMO[k];

@@ -3,6 +3,7 @@
  * everyone · only people with ✓ · only women with ✓. The server is the only judge (kr8_send_hello refuses with KR8_MSG_FROM).
  * One language at a time.
  */
+import { tx } from './tx';
 import { useEffect, useState } from 'react';
 import { v5MsgFromMe, v5SetMsgFrom, type MsgFrom } from './v5Live';
 
@@ -12,7 +13,7 @@ export const MSG_FROM_TX = {
   th: { row: 'ใครทักฉันได้', opts: { everyone: 'ทุกคน', verified: 'เฉพาะคนที่มี ✓ ตัวจริง', women_verified: 'เฉพาะผู้หญิงที่มี ✓' } as Record<MsgFrom, string>,
     note: 'คนที่คุณชวนมา ทักคุณได้เสมอ', fail: 'บันทึกไม่สำเร็จ ลองอีกครั้งนะ' },
 };
-export const msgFromTx = (lang: string) => (lang === 'th' ? MSG_FROM_TX.th : MSG_FROM_TX.en);
+export const msgFromTx = (lang: string) => (lang === 'th' ? MSG_FROM_TX.th : tx(MSG_FROM_TX.en));
 
 export function MsgFromRow(p: { lang: string; toast: (m: string) => void }) {
   const x = msgFromTx(p.lang);

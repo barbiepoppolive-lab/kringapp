@@ -3,6 +3,7 @@
  * 7 days, one per member, likes plus recency), each with the member's face and how long ago it was posted. Tap = the Reels viewer.
  * No counts or totals anywhere. One language at a time.
  */
+import { tx } from './tx';
 import './bestReels.css';
 import { agoLine, realFace, type BestReelSrc } from './visitorFlow';
 
@@ -10,8 +11,8 @@ export function BestReelsStrip<T extends BestReelSrc>(p: { lang: string; items: 
   if (p.items.length < 4) return null;
   const th = p.lang === 'th';
   return (
-    <section className="br" id="bestReels" aria-label={th ? 'รีลเด็ดสัปดาห์นี้' : 'Best Reels this week'}>
-      <h2 className="br-h">{th ? 'รีลเด็ดสัปดาห์นี้' : 'Best Reels this week'}</h2>
+    <section className="br" id="bestReels" aria-label={th ? 'รีลเด็ดสัปดาห์นี้' : tx('Best Reels this week')}>
+      <h2 className="br-h">{th ? 'รีลเด็ดสัปดาห์นี้' : tx('Best Reels this week')}</h2>
       <div className="br-row">
         {p.items.map((f, i) => {
           const ago = agoLine(p.lang, f.at) || '';

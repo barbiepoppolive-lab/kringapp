@@ -6,6 +6,7 @@
  * Hidden when the database has no kr8_my_year yet (m432 not applied), outside the window, or when all three numbers are 0.
  * One language at a time: Thai mode = Thai only, every other language = English only.
  */
+import { tx as tx8 } from './tx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { RingMark } from './V5ShareCard';
@@ -17,7 +18,7 @@ const TX = {
   th: { row: 'กริ๊ง! ปี {0} ของฉัน', title: 'กริ๊ง! ปี {0} ของฉัน', reels: 'รีลที่โพสต์', rings: 'ริงที่ได้', friends: 'เพื่อนที่ชวนมา', save: 'บันทึกรูป', share: 'แชร์', close: 'ปิด', shareText: 'ปี {0} ของฉันบนกริ๊ง! มาเจอเพื่อนใหม่ในกรุงเทพฯ ด้วยกัน', saved: 'บันทึกรูปแล้ว', fail: 'บันทึกรูปไม่ได้', rowS: 'บันทึกหรือแชร์ปีของคุณ', emptyS: 'ลงรีลแรกเพื่อเริ่มการ์ดปีของคุณ' },
   en: { row: 'My Kring {0}', title: 'My Kring {0}', reels: 'Reels posted', rings: 'Rings earned', friends: 'Friends invited', save: 'Save image', share: 'Share', close: 'Close', shareText: 'My {0} on Kring. Come make friends in Bangkok with me', saved: 'Image saved', fail: 'Couldn’t save the image', rowS: 'Save or share your year', emptyS: 'Post your first Reel to start your year card' },
 };
-export const yearTx = (lang?: string) => (lang === 'th' ? TX.th : TX.en);
+export const yearTx = (lang?: string) => (lang === 'th' ? TX.th : tx8(TX.en));
 const f = (s: string, a: string | number) => s.replace('{0}', String(a));
 
 /** The card shows from 15 Dec to 15 Jan (Bangkok dates), for the year that is ending. */

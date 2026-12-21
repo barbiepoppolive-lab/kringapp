@@ -3,6 +3,7 @@
    Merit ranking only. The prize line reads the live rules (kr8_rings_rules): "Top 8 share ฿4,400"
    (audit P1-3, 16 Nov: was a hard-coded "Top 5 · up to ฿4,000 … when the app opens on 1 Dec").
    Thai phones see Thai with English under; every other language sees one language (audit P3-15). */
+import { tx } from './tx';
 import { useEffect, useState } from 'react';
 import './reelNudge.css';
 import { PerksStrip } from './V5Perks';
@@ -68,7 +69,7 @@ export function ReelNudgeSheet(props: { poster: string; video?: string; onPost: 
         <div className="rn-saved"><span className="rn-tick" aria-hidden="true">✓</span><span>{bi('บันทึกบัตรแล้ว', 'Your card is saved')}</span></div>
         <div className="rn-clip" style={{ backgroundImage: `url('${props.poster}')` }}>
           {props.video && <video src={props.video} poster={props.poster} muted autoPlay loop playsInline aria-hidden="true" />}
-          <span className="rn-tag">{thai ? 'บางปู' : 'Bang Pu'}</span>
+          <span className="rn-tag">{thai ? 'บางปู' : tx('Bang Pu')}</span>
         </div>
         <h3 className="rn-title">{bi('โพสต์รีลแรกไว้ก่อนเลย', 'Post your first Reel now')}</h3>
         <p className="rn-copy" id="rnPrize">{daily ? d2PrizeLine(thai ? 'th' : props.lang || 'en') : thai ? line.th : lineL}</p>

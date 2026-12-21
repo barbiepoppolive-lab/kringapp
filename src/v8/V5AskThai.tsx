@@ -3,6 +3,7 @@
  * the full thread (best answer first) and the Ask sheet. Look copied from ask2/final.html screens 02–04.
  * No explainer text anywhere. Every visible word goes through L().
  */
+import { tx } from './tx';
 import { popHandled, useBackLayer } from './backStack';
 import { askDraftClear, askDraftRead } from './waves/askDraft';
 import { funnel } from './waves/funnel';
@@ -37,14 +38,14 @@ export function askTaskHint(th: boolean, n: number, min: number): string {
   // 8 Dec one-build (server list): an answer of 15+ characters pays +3 (the daily Ask task); a member back pays +2 on a 30+ character answer
   if (rv7On()) {
     const back = 30;
-    if (n >= back) return th ? '✓ นับภารกิจ +3 ริง · สมาชิกโหวตคำตอบนี้ได้ โหวตละ +2 ริง' : '✓ Counts for +3 Rings · members can back it: +2 Rings each';
-    if (n >= min) return th ? `✓ นับภารกิจ +3 ริง · เขียนถึง ${back} ตัวอักษร ให้สมาชิกโหวตได้ (โหวตละ +2 ริง)` : `✓ Counts for +3 Rings · write ${back}+ so members can back it (+2 Rings each)`;
-    return th ? `+3 ริง เมื่อตอบอย่างน้อย ${min} ตัวอักษร (${n}/${min})` : `+3 Rings for an answer of ${min}+ characters (${n}/${min})`;
+    if (n >= back) return th ? '✓ นับภารกิจ +3 ริง · สมาชิกโหวตคำตอบนี้ได้ โหวตละ +2 ริง' : tx('✓ Counts for +3 Rings · members can back it: +2 Rings each');
+    if (n >= min) return th ? `✓ นับภารกิจ +3 ริง · เขียนถึง ${back} ตัวอักษร ให้สมาชิกโหวตได้ (โหวตละ +2 ริง)` : tx("✓ Counts for +3 Rings · write {0}+ so members can back it (+2 Rings each)", back);
+    return th ? `+3 ริง เมื่อตอบอย่างน้อย ${min} ตัวอักษร (${n}/${min})` : tx("+3 Rings for an answer of {0}+ characters ({1}/{2})", min, n, min);
   }
   // m227: 15+ counts for the task; 40+ is in the running for today's Ask BKK award
-  if (n >= AWARD_MIN) return th ? `✓ นับภารกิจ +3 ริง · ${r10Tx('th').awOk}` : `✓ Counts for +3 Rings · ${r10Tx('en').awOk}`;
-  if (n >= min) return th ? `✓ นับภารกิจ +3 ริง · ${r10Tx('th').awNudge}` : `✓ Counts for +3 Rings · ${r10Tx('en').awNudge}`;
-  return th ? `ตอบอย่างน้อย ${min} ตัวอักษร + บอกว่าทำไม เพื่อรับ +3 ริง (${n}/${min})` : `Write at least ${min} characters + say why to get +3 Rings (${n}/${min})`;
+  if (n >= AWARD_MIN) return th ? `✓ นับภารกิจ +3 ริง · ${r10Tx('th').awOk}` : tx("✓ Counts for +3 Rings · {0}", r10Tx('en').awOk);
+  if (n >= min) return th ? `✓ นับภารกิจ +3 ริง · ${r10Tx('th').awNudge}` : tx("✓ Counts for +3 Rings · {0}", r10Tx('en').awNudge);
+  return th ? `ตอบอย่างน้อย ${min} ตัวอักษร + บอกว่าทำไม เพื่อรับ +3 ริง (${n}/${min})` : tx("Write at least {0} characters + say why to get +3 Rings ({1}/{2})", min, n, min);
 }
 
 import { askRude, awardStore, AWARD_MIN, r10Tx } from './ret10';
@@ -355,7 +356,7 @@ const Thread: React.FC<{
         void tasksToday().then((d) => {
           const t = d?.tasks?.find((x) => x.id === 'ask');
           if (t?.min_chars) askMinChars = t.min_chars;
-          if (t && !t.done && !t.claimed) toast(askTh ? 'คำตอบสั้นไปนิด ยังไม่นับภารกิจ เขียนเพิ่มอีกนิดนะ' : 'A bit short, so it doesn’t count for the task yet. Add a little more!');
+          if (t && !t.done && !t.claimed) toast(askTh ? 'คำตอบสั้นไปนิด ยังไม่นับภารกิจ เขียนเพิ่มอีกนิดนะ' : tx('A bit short, so it doesn’t count for the task yet. Add a little more!'));
         }).catch(() => undefined);
       }
       // 0185: the photo / GIF stays hidden from others until the automatic check passes (the author sees "Checking photo…")
@@ -485,8 +486,8 @@ const Thread: React.FC<{
         )}
         {fromWeb && text.trim() && (
           <div className="wv-draft" id="askDraftBar">
-            <span className="wv-draft-t">{askTh ? 'คำตอบที่คุณพิมพ์ไว้พร้อมแล้ว' : 'Your answer is ready'}</span>
-            <button type="button" className="wv-draft-go" id="askDraftPost" disabled={busy} onClick={() => send()}>{askTh ? 'โพสต์คำตอบ' : 'Post my answer'}</button>
+            <span className="wv-draft-t">{askTh ? 'คำตอบที่คุณพิมพ์ไว้พร้อมแล้ว' : tx('Your answer is ready')}</span>
+            <button type="button" className="wv-draft-go" id="askDraftPost" disabled={busy} onClick={() => send()}>{askTh ? 'โพสต์คำตอบ' : tx('Post my answer')}</button>
           </div>
         )}
         <div className="at-composer">
@@ -722,7 +723,7 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
         {lay === 3 && ts ? (
           <div className="ask9-sub" role="tablist">
             <button type="button" role="tab" aria-selected={sub === 'ask'} className={sub === 'ask' ? 'on' : ''} onClick={() => setSub('ask')}>{L('Ask BKK')}</button>
-            <button type="button" role="tab" aria-selected={sub === 'tot'} className={sub === 'tot' ? 'on' : ''} onClick={() => setSub('tot')}>{/[\u0E00-\u0E7F]/.test(L('Add an answer')) ? 'เลือกข้าง' : 'This or That'}</button>
+            <button type="button" role="tab" aria-selected={sub === 'tot'} className={sub === 'tot' ? 'on' : ''} onClick={() => setSub('tot')}>{/[\u0E00-\u0E7F]/.test(L('Add an answer')) ? 'เลือกข้าง' : tx('This or That')}</button>
           </div>
         ) : null}
         {topSlot || null}

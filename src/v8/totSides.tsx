@@ -13,6 +13,7 @@
  * on kr8_task_reasons_today); until it does, the lines below are used, picked by the day so every member sees the same pair.
  * Nothing before the vote, nothing for a 'c'/no pick. One language at a time. Same data as the reason chips under it (no new call).
  */
+import { tx } from './tx';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { VoteReason } from './v5Tasks';
 import './totSides.css';
@@ -88,7 +89,7 @@ export function TotSides(p: { th: boolean; day: string; lab: (k: K) => string; i
   const birdNote = (
     <div className={`tos-n tos-bird ${bird}`} data-parrot={bird} key="bird">
       <img className="tos-av" src={`${base}${PARROT_ART[bird]}`} alt="" draggable={false} />
-      <span className="tos-tx"><span className="tos-nm"><small>{p.th ? NAME[bird].th : NAME[bird].en}</small></span><q>{p.th ? par[bird].th : par[bird].en}</q></span>
+      <span className="tos-tx"><span className="tos-nm"><small>{p.th ? NAME[bird].th : tx(NAME[bird].en)}</small></span><q>{p.th ? par[bird].th : tx(par[bird].en)}</q></span>
     </div>
   );
   const notes = rs.map((r) => (
@@ -107,7 +108,7 @@ export function TotSides(p: { th: boolean; day: string; lab: (k: K) => string; i
               disabled={r.upvoted || p.upBusy} onClick={() => p.onUp?.(r.id)}>▲ {r.ups}</button>
           )}
         </span>
-        <q>{p.th ? r.th : r.en}</q>
+        <q>{p.th ? r.th : tx(r.en)}</q>
       </span>
     </div>
   ));

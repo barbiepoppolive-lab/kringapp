@@ -12,6 +12,7 @@
  *    → the main button becomes "Say hi to <name>". "Faces show after 5 messages" stays inside chat only. Never fake people:
  *    without m303 rows the sheet is the plain one.
  */
+import { tx } from './tx';
 import { v8sfx } from './v8sfx';
 import { Tip } from './V9Info';
 import { useEffect, useRef, useState } from 'react';
@@ -41,7 +42,7 @@ const T = {
     line: { major: 'คุณเลือกเหมือนคนไทยส่วนใหญ่ 🙌', minor: 'เลือกไม่ซ้ำใคร มีไม่กี่คนที่เลือกแบบนี้ 👀', split: 'คนไทยเสียงแตกกันเลยข้อนี้ 🤝' } as Record<TotLine, string>,
     waitP: (c: string) => `ดูว่าใครในกรุงเทพฯ เลือก${c}เหมือนคุณ สมัครเพื่อเจอแฝดกริ๊งของคุณ`, same: 'เลือกเหมือนคุณ', next: 'โหวตเพื่อดูว่าใครเลือกเหมือนคุณ', change: 'เปลี่ยน', hiTo: (n: string) => `ทักทาย ${n}` },
 };
-export const totTx = (lang: string) => (lang === 'th' ? T.th : T.en);
+export const totTx = (lang: string) => (lang === 'th' ? T.th : tx(T.en));
 const base = () => ((import.meta as unknown as { env?: Record<string, string> }).env?.BASE_URL) || '/';
 export const placeImg = (f: string | null) => (f ? `${base()}media/places/${f}` : '');
 export const totLab = (lang: string, d: TotPublic, k: K) => (lang === 'th' ? (k === 'a' ? d.a_th : d.b_th) : k === 'a' ? d.a_en : d.b_en);
@@ -79,7 +80,7 @@ export function takeTotHi(): TotHi | null {
 /** the friendly first hello, pre-filled and editable; the member sends it themselves */
 export const totHiBody = (lang: string, name: string, choice: string) => (lang === 'th'
   ? `สวัสดี ${name}! 👋 เราก็เลือก "${choice}" เหมือนกันเลย 🙌`
-  : `Hi ${name}! 👋 I picked "${choice}" too 🙌`);
+  : tx("Hi {0}! 👋 I picked \"{1}\" too 🙌", name, choice));
 
 const LockIc = () => <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#fff" /><path d="M8 11V8a4 4 0 018 0v3" stroke="#fff" strokeWidth="2.4" fill="none" /></svg>;
 /** 3 locked blurred faces (server blurs) or soft locked placeholders */
@@ -100,7 +101,7 @@ export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; on
   return (
     <section className={`t2${p.compact ? ' compact' : ''}`} id={p.id || (p.compact ? 'totLand' : 'totTease')} lang={p.lang}>
       <p className="t2-cap">{t.cap}</p>
-      <h3 className="t2-q">{p.lang === 'th' ? p.d.q_th : p.d.q_en}</h3>
+      <h3 className="t2-q">{p.lang === 'th' ? p.d.q_th : tx(p.d.q_en)}</h3>
       <div className="t2-pair">
         {(['a', 'b'] as K[]).map((k) => (
           <button type="button" key={k} data-side={k} className={`t2-side${pk === k ? ' mine' : ''}`} onClick={() => { setPk(k); p.onPick(k); }}>
@@ -303,7 +304,7 @@ export const TOT_V2 = {
   th: { major: 'คนไทยส่วนใหญ่เลือกเหมือนคุณ 🙌', inv: (n: string) => `${n} ชวนคุณมา`, hiInv: (n: string) => `ทักทาย ${n}`,
     bankH: (c: string) => `คุณเลือก ${c} 🙌`, bankP: 'สมัครแล้วมาเล่นคำถามของวันนี้ เจอคนที่คิดเหมือนคุณ', open: 'สมัครแล้วดูว่าใครเลือกเหมือนคุณ' },
 };
-export const totV2Tx = (lang: string) => (lang === 'th' ? TOT_V2.th : TOT_V2.en);
+export const totV2Tx = (lang: string) => (lang === 'th' ? TOT_V2.th : tx(TOT_V2.en));
 const HI_INV = 'kr8_onb2_hi_inv';
 /** the invited visitor tapped "Say hi to <inviter>" on the landing: after sign-up the hello sheet to the inviter opens by itself */
 export function stashHiInviter(): void { try { localStorage.setItem(HI_INV, String(Date.now())); } catch { /* private */ } }
@@ -327,7 +328,7 @@ function TwinJoinV2(p: Parameters<typeof TwinJoinSheet>[0] & { v2: { invite: { n
   const inv = p.v2.invite;
   const who = inv ? firstName(inv.name) || inv.name : '';
   const main: 'line' | 'google' | 'email' = p.lineOn ? 'line' : p.googleOn ? 'google' : 'email';
-  const joinLabel = main === 'line' ? p.line : main === 'google' ? (p.lang === 'th' ? 'สมัครด้วย Google' : 'Join with Google') : (p.lang === 'th' ? 'สมัครด้วยอีเมล' : 'Join with email');
+  const joinLabel = main === 'line' ? p.line : main === 'google' ? (p.lang === 'th' ? 'สมัครด้วย Google' : tx('Join with Google')) : (p.lang === 'th' ? 'สมัครด้วยอีเมล' : tx('Join with email'));
   const mainLabel = inv && !p.out ? x.hiInv(who) : p.out ? (p.outLabel || joinLabel) : joinLabel;
   const join = (via: 'line' | 'google' | 'email') => { if (inv) stashHiInviter(); p.onJoin(via); };
   const other: K = p.k === 'a' ? 'b' : 'a';

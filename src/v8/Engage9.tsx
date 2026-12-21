@@ -3,6 +3,7 @@
  * Look: the calm pass (black, blue, pink; no glow; no borders). Picture first: the Bangkok photo stays visible behind every pop-up.
  * Read-only apart from A2 (kr8_daily_claim, engage9/claim.sql, off until approved). In demo builds ?e9=a2|c1|d1|e1|f1|g1 shows one with sample data.
  */
+import { tx as tx8 } from './tx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { v8sfx } from './v8sfx';
 import './engage9.css';
@@ -279,7 +280,7 @@ export function E9Banner(p: { lang: string; kind: 'C1' | 'D1b'; passed: PassedSt
     return (
       <div className="e9-bn" data-e9="C1" role="status" lang={eLang(p.lang)}>
         <span className="e9-pair"><Avatar src={p.me} name="" /><Avatar src={p.passed.photo} name={p.passed.name} /></span>
-        <span className="e9-bt"><b>{efmt(tx.c1T, p.passed.name || (eLang(p.lang) === 'th' ? 'มีคน' : 'Someone'))}</b><span><Rings size={20} />{g === 1 ? tx.c1S1 : efmt(tx.c1S, g)}</span></span>
+        <span className="e9-bt"><b>{efmt(tx.c1T, p.passed.name || (eLang(p.lang) === 'th' ? 'มีคน' : tx8('Someone')))}</b><span><Rings size={20} />{g === 1 ? tx.c1S1 : efmt(tx.c1S, g)}</span></span>
         <button type="button" className="e9-btn" onClick={p.onPost}>{tx.c1Go}</button>
         <button type="button" className="e9-bx" aria-label={tx.g1Close} onClick={p.onHide}><IcX /></button>
       </div>
