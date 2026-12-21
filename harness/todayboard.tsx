@@ -1,5 +1,6 @@
-/** Today board harness (21 Dec): the real TodayCard with 21 Dec's real Siam picks (read from kr8_today_picks). ?lang=th for Thai. Never deployed. */
+/** Today board harness (21 Dec): the real TodayCard with 21 Dec's real Siam picks (read from kr8_today_picks). ?lang=th for Thai. Test preview only, never part of the production build. */
 import { createRoot } from 'react-dom/client';
+import { useState } from 'react';
 import '../src/design/fonts.css';
 import '../src/v8/fonts-v8.css';
 import '../src/v8/v8.css';
@@ -28,8 +29,18 @@ const data: TodayList = { day: '2026-12-21', area: 'siam', plans: null, picks: [
     'Christmas market in the park. Go in the cool evening.', 'ตลาดคริสต์มาสในสวน ไปตอนเย็นอากาศดีกว่าค่ะ'),
 ] };
 const noop = () => undefined;
-createRoot(document.getElementById('root')!).render(
-  <div className="v8-app-root" style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden', background: '#0B0A12' }}>
-    <TodayCard th={th} data={data} onClose={noop} onMakePlan={noop} onOpenGroup={noop} needFace={() => false} openVerify={noop} onChanged={noop} toast={noop} />
-  </div>,
-);
+/** Preview page: the close button and the plan buttons have no app behind them, so they reset the screen / show one line. */
+function App() {
+  const [k, setK] = useState(0);
+  const [note, setNote] = useState('');
+  const say = (t: string) => { setNote(t); window.setTimeout(() => setNote(''), 2200); };
+  return (
+    <div className="v8-app-root" style={{ position: 'relative', width: '100vw', height: '100dvh', overflow: 'hidden', background: '#0B0A12' }}>
+      <TodayCard key={k} th={th} data={data} onClose={() => setK(k + 1)} onMakePlan={() => say(th ? 'ในแอปจะเปิดหน้าลงแผน' : 'In the app this opens the plan screen')}
+        onOpenGroup={noop} needFace={() => false} openVerify={noop} onChanged={noop} toast={say} />
+      {note ? <div style={{ position: 'fixed', left: 16, right: 16, bottom: 28, zIndex: 3000, padding: '12px 16px', borderRadius: 16, background: 'rgba(10,8,22,.86)', color: '#fff',
+        font: '600 14px/1.3 var(--rv-f, system-ui, sans-serif)', textAlign: 'center' }}>{note}</div> : null}
+    </div>
+  );
+}
+createRoot(document.getElementById('root')!).render(<App />);
