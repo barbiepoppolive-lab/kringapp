@@ -157,7 +157,7 @@ export function V7Soi(p: SoiProps) {
   };
   // a soft reveal the first time the card is opened each day (still under reduced motion)
   const tapFlipped = useRef(false);   // a tap flip has its own turn; the reveal is only for a card already flipped earlier today
-  const pinPrompt = th ? (luck?.prompt_th || t('showColour', colourWord)) : other ? t('showColour', colourWord) : (luck?.prompt_en || t('showColour', colourWord));
+  const pinPrompt = th ? (luck?.prompt_th || t('showColour', colourWord)) : other ? t('showColour', colourWord) : (tx(luck?.prompt_en || '') || t('showColour', colourWord));
 
   const flip = (quiet?: boolean) => {
     if (!member || flipped || flipping) return;

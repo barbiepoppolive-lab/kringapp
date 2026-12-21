@@ -62,7 +62,7 @@ const TX = {
 };
 export type TwinTx = typeof TX.en;
 export const twinTx = (lang: string): TwinTx => (lang === 'th' ? TX.th : tx8(TX.en));
-export const twinChoice = (lang: string, t: { choice_en?: string | null; choice_th?: string | null }) => (lang === 'th' ? t.choice_th || t.choice_en : t.choice_en || t.choice_th) || '';
+export const twinChoice = (lang: string, t: { choice_en?: string | null; choice_th?: string | null }) => (lang === 'th' ? t.choice_th || t.choice_en : tx8(t.choice_en || t.choice_th || '')) || '';
 
 const GSYM: Record<string, string> = { female: '♀', male: '♂' };
 /** "♀ Woman" / "♂ Man" / "Kathoey" — always the member's own answer */

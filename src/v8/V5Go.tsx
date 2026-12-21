@@ -659,7 +659,7 @@ export function GoCompose(props: {
   const hl = useRef<HTMLDivElement>(null);
   const busy = ['preparing', 'uploading', 'saving'].includes(props.stage);
   const place = props.places[0];
-  const pickName = props.plan?.on && props.plan.pick ? (props.lang === 'th' ? props.plan.pick.venue_th || props.plan.pick.venue_en : props.plan.pick.venue_en) : '';
+  const pickName = props.plan?.on && props.plan.pick ? (props.lang === 'th' ? props.plan.pick.venue_th || props.plan.pick.venue_en : tx(props.plan.pick.venue_en)) : '';
   const placeLabel = props.places.map((p) => (props.lang === 'th' && p.name_th ? p.name_th : tx(p.name_en))).join(' · ') || pickName;
   useEffect(() => { if (place) setNeed(false); }, [place]);
   // m259 (founder 29 Nov): the place pin is optional; a Reel just needs you in it

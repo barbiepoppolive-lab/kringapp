@@ -45,7 +45,7 @@ const T = {
 export const totTx = (lang: string) => (lang === 'th' ? T.th : tx(T.en));
 const base = () => ((import.meta as unknown as { env?: Record<string, string> }).env?.BASE_URL) || '/';
 export const placeImg = (f: string | null) => (f ? `${base()}media/places/${f}` : '');
-export const totLab = (lang: string, d: TotPublic, k: K) => (lang === 'th' ? (k === 'a' ? d.a_th : d.b_th) : k === 'a' ? d.a_en : d.b_en);
+export const totLab = (lang: string, d: TotPublic, k: K) => (lang === 'th' ? (k === 'a' ? d.a_th : d.b_th) : tx(k === 'a' ? d.a_en : d.b_en));
 
 /** Test site only (m297 is not applied): a clearly fake question with no member data at all. */
 export const TOT_DEMO: TotPublic = { day: 'demo', q_en: 'Friday night: rooftop bar or soi party?', q_th: 'คืนวันศุกร์: รูฟท็อปบาร์ หรือ ปาร์ตี้ในซอย?',

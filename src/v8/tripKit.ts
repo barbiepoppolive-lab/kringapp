@@ -124,7 +124,7 @@ export const LOCAL_TILES: LocalTile[] = [
 export function couponLine(r: { service_key: string; provider: string; code: string | null; deal_en: string; deal_th: string; saving_text_en: string }, th: boolean): string {
   const t = LOCAL_TILES.find((x) => x.provider === r.provider && x.service_key === r.service_key && (!x.code || x.code === r.code));
   if (t) return `${th ? t.chip.th : tx(t.chip.en)} · ${th ? t.line.th : tx(t.line.en)}`;
-  const raw = th ? r.deal_th : r.saving_text_en || r.deal_en;
+  const raw = th ? r.deal_th : tx(r.saving_text_en || r.deal_en);
   return /%/.test(raw) ? (th ? 'โค้ดสมาชิก' : tx('Member code')) : raw;
 }
 

@@ -118,7 +118,7 @@ export function V5TicketSheet(props: { L: Tx; lang: string; slug: string; src: s
   };
 
   const venueName = info ? (lang === 'th' && info.name_th ? info.name_th : info.name) : '';
-  const treat = info ? ((lang === 'th' ? info.deal_th || info.deal_en : info.deal_en || info.deal_th) || '') : '';
+  const treat = info ? ((lang === 'th' ? info.deal_th || info.deal_en : tx(info.deal_en || info.deal_th || '')) || '') : '';
   const usedAt = tk?.used_at ? bkkClock(new Date(tk.used_at)) : '';
 
   return (

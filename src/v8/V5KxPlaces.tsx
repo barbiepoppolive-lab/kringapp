@@ -348,7 +348,7 @@ export function PlacePage(props: { L: Tx; Lf: Txf; lang: string; id: string; onB
   const dist = pos && p.lat != null && p.lng != null ? distM(pos.lat, pos.lng, p.lat, p.lng) : null;
   const ven = d.venue || null;
   const treat = ven?.treat || null;
-  const treatWords = treat ? (props.lang === 'th' ? (treat.deal_th || treat.deal_en) : (treat.deal_en || treat.deal_th)) : '';
+  const treatWords = treat ? (props.lang === 'th' ? (treat.deal_th || treat.deal_en) : tx(treat.deal_en || treat.deal_th || '')) : '';
   const placeUuid = isPlaceUuid(p.id) ? p.id : null;   // a venue not linked to a Kring place yet: no "Post a Reel here"
   const mapsHref = ven?.maps_url || (p.lat != null && p.lng != null ? mapsUrl(p.lat, p.lng) : '');
   const cols: KxPlaceReel[][] = [[], []];
