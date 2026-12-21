@@ -310,7 +310,7 @@ function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
         {th ? null : <p className="ne-say" key={`s${said}`}>{tx(sEn.say)}</p>}
         {p.tall ? <span className="ne-tap" aria-hidden="true">{th ? 'แตะป้าย' : tx('Tap the sign')}</span> : null}
       </div>
-      {p.tall ? null : <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>}
+      {p.tall ? null : <p className="ne-mean">{th ? sTh.mean : tx(sEn.mean)}</p>}
       {p.tall && voice ? (
         <button type="button" className="tb-hear" aria-label={th ? 'ฟังเสียง' : tx('Hear it')} onClick={again}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" /><path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
@@ -318,7 +318,7 @@ function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
       ) : null}
       {p.tall ? (
         <div className="pg-foot">
-          <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>
+          <p className="ne-mean">{th ? sTh.mean : tx(sEn.mean)}</p>
           <PageSay by="mango" name={th ? 'มะม่วง' : tx('Mango')} line={th ? null : sEn.tip} poses={['m_look', 'm_roll', 'm_side']} nudge={said} lit />
         </div>
       ) : (

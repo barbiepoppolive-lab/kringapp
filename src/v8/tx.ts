@@ -60,7 +60,7 @@ function txo(o: Record<string, unknown>): unknown {
   const out: Record<string, unknown> = {};
   for (const k of Object.keys(o)) {
     const v = o[k];
-    out[k] = typeof v === 'string' ? tx(v) : typeof v === 'function' ? (...a: unknown[]) => { const r = (v as (...x: unknown[]) => unknown)(...a); return typeof r === 'string' ? tx(r) : r; } : v;
+    out[k] = typeof v === 'string' ? tx(v) : v && typeof v === 'object' && (Array.isArray(v) || Object.getPrototypeOf(v) === Object.prototype) && !('$$typeof' in (v as object)) ? txo(v as Record<string, unknown>) : typeof v === 'function' ? (...a: unknown[]) => { const r = (v as (...x: unknown[]) => unknown)(...a); return typeof r === 'string' ? tx(r) : r; } : v;
   }
   if (V5_L[cur]) txoMemo.set(o, { l: cur, v: out });
   return out;
