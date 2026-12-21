@@ -15,6 +15,7 @@ import {
   planWhenLabel, spotsLeft, toLocalInput, todaySub, whenAt, type PlanCard, type PlanDraft, type PlanWhen, type TodayList, type TodayPick,
 } from './planTodayLogic';
 import { PageSay, SlangSection, TB_BG, TodayBoard, WishSection, ownPlanPhoto, photoPos, pickPhoto, useAir, type WishKind } from './todayBoard';
+import { ToolView, ToolsBoard, toolName, toolsSub, type ToolId } from './todayTools';
 import './planToday.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
@@ -117,6 +118,8 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
   const n = picks.length + 3;   // picks + slang + wish + own plan
   const [act, setAct] = useState(0);
   const [view, setView] = useState<'board' | 'list'>('board');
+  const [tab, setTab] = useState<'today' | 'tools'>('today');
+  const [tool, setTool] = useState<ToolId | null>(null);
   const [kind, setKind] = useState<WishKind>('love');
   const jump = useRef<'pick' | 'slang' | 'wish' | null>(null);
   const air = useAir();
@@ -163,12 +166,22 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
       style={{ ['--tb-bg' as string]: `url("${picks[0] ? pickPhoto(picks[0]) : TB_BG()}")` }}>
       {view === 'board' ? <div className="tb-bg" aria-hidden="true" /> : <div className="pst-bars td-bars" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < act ? 'done' : i === act ? 'on' : ''} />)}</div>}
       <div className="td-top">
-        {view === 'list' ? <button type="button" className="td-back" id="pplTodayBack" aria-label={th ? 'กลับ' : 'Back'} onClick={() => morph('board', null)}>‹</button> : null}
-        <span className="pst-av" style={{ backgroundImage: `url("${kaewSrc()}")` }} />
-        <b>{th ? `วันนี้ใกล้${area}` : `Today near ${area}`}<small>{todaySub(th, data.day, picks.length)}</small></b>
+        {view === 'list' || tool ? <button type="button" className="td-back" id="pplTodayBack" aria-label={th ? 'กลับ' : 'Back'} onClick={() => (tool ? setTool(null) : morph('board', null))}>‹</button> : null}
+        <span className="pst-av" style={{ backgroundImage: `url("${view === 'board' && tab === 'tools' ? mangoSrc() : kaewSrc()}")` }} />
+        {tool ? <b>{toolName(th, tool)}<small>{th ? 'เครื่องมือ' : 'Tools'}</small></b> : view === 'board' ? (
+          <b className="td-tabs">
+            <span role="tablist">
+              <button type="button" role="tab" id="pplTabToday" aria-selected={tab === 'today'} onClick={() => setTab('today')}>{th ? 'วันนี้' : 'Today'}</button>
+              <button type="button" role="tab" id="pplTabTools" aria-selected={tab === 'tools'} onClick={() => setTab('tools')}>{th ? 'ตัวช่วย' : 'Tools'}</button>
+            </span>
+            <small>{tab === 'tools' ? toolsSub(th) : `${th ? `ใกล้${area}` : `Near ${area}`} · ${todaySub(th, data.day, picks.length)}`}</small>
+          </b>
+        ) : <b>{th ? `วันนี้ใกล้${area}` : `Today near ${area}`}<small>{todaySub(th, data.day, picks.length)}</small></b>}
         <button type="button" className="pst-x" id="pplTodayClose" aria-label={th ? 'ปิด' : 'Close'} onClick={p.onClose}>✕</button>
       </div>
-      {view === 'board' ? (
+      {view === 'board' && tab === 'tools' ? (
+        tool ? <ToolView th={th} tool={tool} /> : <ToolsBoard th={th} onOpen={setTool} />
+      ) : view === 'board' ? (
         <TodayBoard th={th} day={data.day} picks={picks} air={air} kind={kind} onKind={setKind} onOpen={(sec) => { jump.current = sec; morph('list', sec); }} vt={vt} />
       ) : (
       <div className="td-scroll td-pages" ref={sc}>

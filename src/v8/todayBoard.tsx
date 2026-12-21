@@ -17,7 +17,7 @@ import './todayBoard.css';
 const base = () => (import.meta.env.BASE_URL || '/app/');
 const big = (f: string) => `${base()}media/parrots/big/${f}.webp`;
 export const TB_BG = () => `${base()}media/trip/bkk-night.webp`;
-const media = (f: string) => `${base()}media/${f}`;
+export const media = (f: string) => `${base()}media/${f}`;
 /** The pictures behind the cards: all made for Kring with Gemini (21 Dec 2026), night scenes in one look. They are mood pictures, not photos of the actual venue. */
 const SCENE = { sky: () => media('trip/td-sky.webp'), wish: (k: string) => media(`trip/td-wish-${k}.webp`), wall: () => media('trip/td-wall.webp') };
 /** An event picture by what kind of thing the pick is: [what the title or venue says, picture, how far down the picture the subject sits (%)]. First match wins. */
@@ -123,12 +123,12 @@ export function useAir(): Air | null {
 }
 
 // ───────────── small craft pieces ─────────────
-const calm = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calm = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = () => { try { if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8); } catch { /* no haptics on this phone */ } };
-const tap = (fn: () => void) => ({ role: 'button' as const, tabIndex: 0, onClick: () => { buzz(); fn(); },
+export const tap = (fn: () => void) => ({ role: 'button' as const, tabIndex: 0, onClick: () => { buzz(); fn(); },
   onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } } });
 /** The card leans toward the finger while it is held, like a physical card. */
-const lean = {
+export const lean = {
   onPointerDown: (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget, r = el.getBoundingClientRect();
     el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) - 0.5) * 8}deg`); el.style.setProperty('--rx', `${(0.5 - ((e.clientY - r.top) / r.height)) * 8}deg`); el.style.setProperty('--ps', '.975'); },
   onPointerUp: (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ps', '1'); },
@@ -186,7 +186,7 @@ export function PageSay(p: { by: 'kaew' | 'mango'; name: string; line?: string |
 }
 
 /** True only when this phone really has a voice for the language, so the listen button never shows up dead. */
-function useVoice(lang: string): boolean {
+export function useVoice(lang: string): boolean {
   const [ok, setOk] = useState(false);
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -196,7 +196,7 @@ function useVoice(lang: string): boolean {
   }, [lang]);
   return ok;
 }
-function say(text: string, lang: string) {
+export function say(text: string, lang: string) {
   try { const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.85; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { /* silent */ }
 }
 
