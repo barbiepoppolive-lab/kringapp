@@ -21,7 +21,7 @@ const W = {
     face: 'ยิ้มหน่อย กำลังจะได้ติ๊กถูกแล้ว 📸', hi: (n: string) => `อีกแตะเดียวก็ทัก ${n} ได้แล้ว 👋`, inH: 'เข้ามาแล้ว! 🎉', photoFirst: 'เพิ่มรูปของคุณก่อน' },
 };
 export type FunTx = typeof W.en;
-export const funTx = (lang: string): FunTx => d2Map(lang === 'th' ? W.th : tx(W.en), d2JoinOn());
+export const funTx = (lang: string): FunTx => (lang === 'th' ? d2Map(W.th, d2JoinOn()) : tx(d2Map(W.en, d2JoinOn())));   // 22 Dec QA: daily wording first, then the language
 /** Sheets that only get the app's L(): Thai when L() turns a known English line into Thai. */
 export const funLangOf = (L: Tx): string => (L('Verify in 10 seconds') !== 'Verify in 10 seconds' && /[฀-๿]/.test(L('Verify in 10 seconds')) ? 'th' : 'en');
 

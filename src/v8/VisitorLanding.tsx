@@ -32,7 +32,9 @@ export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poste
   const lk = p.lang === 'th' ? 'th' : 'en';
   const d2 = useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
   // 15 Dec (Thai tester): a first visit (no saved answer yet) gets the daily wording at once; the server's answer still wins
-  const tx = d2Map(lk === 'th' ? TX.th : txx(TX.en), d2 || d2JoinOn());
+  // 22 Dec QA: the daily wording is swapped in English FIRST, then translated (zh/hi/ja/ko said "every week" and kept an English prize line)
+  const d2x = d2 || d2JoinOn();
+  const tx = lk === 'th' ? d2Map(TX.th, d2x) : txx(d2Map(TX.en, d2x));
   const it = inAppTx(p.lang);
   const { busy, go, lineOn, goog, out, safari, via } = useJoinGo('join_prompt', 'card', p.onFallback);
   const [leaving, setLeaving] = useState(false);
