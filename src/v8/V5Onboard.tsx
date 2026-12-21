@@ -1,3 +1,4 @@
+import { tx as tx8 } from './tx';
 /**
  * m214 (25 Nov 2026) retention push, first-visit + friends.
  *  · OnbStrip: Feed, first 3 days. One slim glass line in the prize ticker's place: the next step + a 4-part bar (m216)
@@ -39,7 +40,7 @@ const TX = {
     same1: '1개 같은 선택', sameN: '{0}개 같은 선택', follow: '팔로우', following: '팔로잉' },
 };
 type Tx = typeof TX.en;
-export const onbTx = (lang: string): Tx => (TX as Record<string, Tx>)[lang] || TX.en;
+export const onbTx = (lang: string): Tx => (TX as Record<string, Tx>)[lang] || tx8(TX.en);
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), s);
 
 const label = (tx: Tx, k: OnbStep) => (k === 'vote' ? tx.vote : k === 'ask' ? tx.ask : k === 'like' ? tx.like : tx.clip);

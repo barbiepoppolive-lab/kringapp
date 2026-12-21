@@ -414,7 +414,7 @@ function OpenQEditor(props: { lang: string; cur: OpenQ | null; onClose: () => vo
       </div>
       <textarea className="r10-ta" id="r10OqText" rows={2} maxLength={80} placeholder={tx.oqPh} value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="r10-chips">
-        {OQ_PRESETS[props.lang === 'th' ? 'th' : 'en'].map((p) => <button type="button" key={p} className="r10-chip" onClick={() => setQ(p)}>{p}</button>)}
+        {(props.lang === 'th' ? OQ_PRESETS.th : tx8(OQ_PRESETS.en)).map((p) => <button type="button" key={p} className="r10-chip" onClick={() => setQ(p)}>{p}</button>)}
       </div>
       {err ? <p className="r10-err" role="alert">{err}</p> : null}
       <button type="button" className="r10-main" id="r10OqSave" disabled={busy} onClick={() => void save()}>{tx.save}</button>

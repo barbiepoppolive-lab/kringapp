@@ -96,7 +96,7 @@ export function parrotQuip(lang: string, answeredBy: Parrot, seed: number, f: { 
   if (f.cat === 'safe' || f.cat === 'acct' || /face|ban|dupe|dispute|cancel|held|refund|report|lost|stolen/i.test(f.id)) return null;
   if (((seed * 7919) % 10) >= 3) return null;
   const other: Parrot = answeredBy === 'mango' ? 'kaew' : 'mango';
-  const list = (QUIP[lang] || QUIP.en)[other];
+  const list = (QUIP[lang] || tx(QUIP.en))[other];
   return { p: other, text: list[seed % list.length] };
 }
 

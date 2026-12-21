@@ -1,3 +1,4 @@
+import { tx as txx } from './tx';
 /**
  * Visitor landing (8 Dec 2026, conversion revamp). A signed-out first-time visitor lands ON the real Reels feed; this one panel sits at the
  * bottom, above the dock (the dock and the Reel stay usable): one promise, the prize amounts, ONE primary button (LINE; Google and email
@@ -31,7 +32,7 @@ export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poste
   const lk = p.lang === 'th' ? 'th' : 'en';
   const d2 = useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
   // 15 Dec (Thai tester): a first visit (no saved answer yet) gets the daily wording at once; the server's answer still wins
-  const tx = d2Map(TX[lk], d2 || d2JoinOn());
+  const tx = d2Map(lk === 'th' ? TX.th : txx(TX.en), d2 || d2JoinOn());
   const it = inAppTx(p.lang);
   const { busy, go, lineOn, goog, out, safari, via } = useJoinGo('join_prompt', 'card', p.onFallback);
   const [leaving, setLeaving] = useState(false);

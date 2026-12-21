@@ -50,7 +50,7 @@ const TX: Record<string, Tx> = {
     ok: '모든 멤버가 얼굴 인증을 마쳤어요', line: 'LINE으로 초대 수락하기', google: 'Google로 계속하기', look: '릴스 먼저 보기', fine: '무료 · 18+ · 1분이면 끝',
     bar: 'LINE으로 가입 · 무료', close: '닫기', pill: (n) => `${n}님이 초대했어요` },
 };
-export const inviteTx = (lang: string): Tx => d2Map(TX[lang] || TX.en, d2JoinOn());   // 15 Dec: daily wording on a first visit
+export const inviteTx = (lang: string): Tx => d2Map(TX[lang] || tx8(TX.en), d2JoinOn());   // 15 Dec: daily wording on a first visit
 /** "Pichy Review💗" → "Pichy": first word, no emoji, at most 18 characters. */
 export function inviterShort(name: string): string {
   const t = String(name || '').replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '';

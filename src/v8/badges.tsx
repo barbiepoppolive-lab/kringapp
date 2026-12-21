@@ -1,3 +1,4 @@
+import { tx as tx8 } from './tx';
 /**
  * m211 (25 Nov 2026) profile badges. Founder: "I want previous week winner to have a tag in their profile,
  * alongwith founding local badge on Otop and Pich."
@@ -36,7 +37,7 @@ export function isoWeek(day: string): number | null {
 export interface BadgePill { key: string; icon: string; text: string; kind: 'gold' | 'win' | 'star' | 'local' | 'fire' | 'rise' }
 
 export function badgePills(lang: string, badges: string[] | null | undefined, lastWeek: V5LastWeek | null | undefined, streak?: number | null): BadgePill[] {
-  const tx = TX[lang] || TX.en;
+  const tx = TX[lang] || tx8(TX.en);
   const out: BadgePill[] = [];
   const r = lastWeek && Number.isInteger(lastWeek.rank) ? lastWeek.rank : 0;
   if (r >= 1 && r <= 8) {

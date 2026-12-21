@@ -4,6 +4,7 @@
  */
 import { detectReply, hasThai, questionTopic } from './detect';
 import { LINES, PARROT_CARD, REVEAL_HI, type ParrotLang, type ParrotWho, type ReplyKind } from './lines';
+import { tx } from '../tx';
 
 export const PARROT_WHO: ParrotWho[] = ['kaew', 'mango'];
 export const isParrotId = (id: string | null | undefined): boolean => !!id && id.startsWith('parrot:');
@@ -15,6 +16,8 @@ export const newParrot = (who: ParrotWho): ParrotState => ({ who, sent: 0, repli
 export interface ParrotTurn { text: string; kind: ReplyKind; beat: 1 | 2 | 3 | 4 | 5; reveal: boolean; state: ParrotState }
 
 const pick = <T,>(a: T[], rng: () => number): T => a[Math.min(a.length - 1, Math.floor(rng() * a.length))];
+/** 22 Dec: English lines read in the app language (zh / hi / ja / ko) through tx(); Thai stays Thai */
+const tl = (lang: ParrotLang, s: string) => (lang === 'en' ? tx(s) : s);
 const fill = (s: string, c: string) => s.split('{c}').join(c || '');
 
 /**
@@ -27,12 +30,12 @@ export function parrotTurn(st: ParrotState, userText: string, appLang: string, c
   const kind = detectReply(userText);
   const beat = Math.min(5, st.sent + 1) as 1 | 2 | 3 | 4 | 5;
   const parts: string[] = [];
-  if (kind === 'question') parts.push(pick(P.ans[questionTopic(userText)], rng));
-  else if (kind === 'normal') { if (rng() < 0.45) parts.push(pick(P.react.normal, rng)); }
-  else if (kind !== 'rude') parts.push(pick(P.react[kind], rng));
+  if (kind === 'question') parts.push(tl(lang, pick(P.ans[questionTopic(userText)], rng)));
+  else if (kind === 'normal') { if (rng() < 0.45) parts.push(tl(lang, pick(P.react.normal, rng))); }
+  else if (kind !== 'rude') parts.push(tl(lang, pick(P.react[kind], rng)));
   let reveal = beat >= 5;
-  if (kind === 'rude') { parts.push(pick(P.react.rude, rng), pick(P.rudeTail, rng)); reveal = true; }
-  else parts.push(fill(pick(P.beats[beat - 1], rng), choice));
+  if (kind === 'rude') { parts.push(tl(lang, pick(P.react.rude, rng)), tl(lang, pick(P.rudeTail, rng))); reveal = true; }
+  else parts.push(fill(tl(lang, pick(P.beats[beat - 1], rng)), choice));
   const state: ParrotState = { who: st.who, sent: st.sent + 1, replies: st.replies + 1, done: reveal };
   return { text: parts.join(' ').replace(/\s+/g, ' ').trim(), kind, beat: reveal ? 5 : beat, reveal, state };
 }
@@ -41,7 +44,7 @@ export function parrotTurn(st: ParrotState, userText: string, appLang: string, c
 export function parrotReveal(who: ParrotWho, lang: string, hiLeft: number, rng: () => number = Math.random): { joke: string; hi: string; name: string; photo: string } {
   const l: ParrotLang = lang === 'th' ? 'th' : 'en';
   const h = REVEAL_HI[l][who];
-  return { joke: pick(LINES[l][who].reveal, rng), hi: hiLeft <= 0 ? h.none : hiLeft === 1 ? h.one : h.many.split('{n}').join(String(hiLeft)), name: PARROT_CARD[who].name[l], photo: PARROT_CARD[who].photo };
+  return { joke: tl(l, pick(LINES[l][who].reveal, rng)), hi: hiLeft <= 0 ? tl(l, h.none) : hiLeft === 1 ? tl(l, h.one) : tl(l, h.many).split('{n}').join(String(hiLeft)), name: tl(l, PARROT_CARD[who].name[l]), photo: PARROT_CARD[who].photo };
 }
 
 // ───────── met once per member (localStorage in try/catch) ─────────

@@ -121,7 +121,7 @@ function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a:
         <div className="tw-info" data-parrot-line="1">
           {props.choice ? <em className="tw-pick">{props.choice}</em> : null}
           {/* no name (the reveal is the joke), no "online", no area, no gender sign: just the line in its own voice */}
-          <b className="tw-pl">{PARROT_CARD_LINE[pl][pw]}</b>
+          <b className="tw-pl">{pl === 'th' ? PARROT_CARD_LINE.th[pw] : tx8(PARROT_CARD_LINE.en[pw])}</b>
         </div>
       ) : (
       <div className="tw-info">
@@ -275,7 +275,7 @@ export function TwinChatHead(props: { lang: string; tw: TwinThread; area: (a: st
       <TwinAvatar thumb={tw.thumb} />
       <div className="who tw-who">
         <div className="nm">{fmt(tx.head, twinChoice(props.lang, tw))}</div>
-        {parrotOf(tw.thread_id) ? <div className="sub" data-parrot-line="1">{PARROT_CARD_LINE[props.lang === 'th' ? 'th' : 'en'][parrotOf(tw.thread_id) as ParrotWho]}</div>
+        {parrotOf(tw.thread_id) ? <div className="sub" data-parrot-line="1">{props.lang === 'th' ? PARROT_CARD_LINE.th[parrotOf(tw.thread_id) as ParrotWho] : tx8(PARROT_CARD_LINE.en[parrotOf(tw.thread_id) as ParrotWho])}</div>
           : <div className="sub"><TwinGenderText lang={props.lang} g={tw.gender} />{` · ${tw.who === 'traveller' ? tx.traveller : tx.local}`}{tw.area ? ` · ${props.area(tw.area)}` : ''}</div>}
       </div>
     </>

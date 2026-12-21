@@ -89,7 +89,7 @@ const CODE_HELP: Record<string, { q: string; spam: string; resend: string; googl
   ja: { q: 'コードが届かない？', spam: '迷惑メールを確認', resend: '再送信', google: 'Google を使う', line: 'LINE を使う', spamTip: '迷惑メールやプロモーションに Kring からのメールがないか確認してください。1分ほどかかることがあります。' },
   ko: { q: '코드를 못 받았나요?', spam: '스팸함 확인', resend: '다시 보내기', google: 'Google로 하기', line: 'LINE으로 하기', spamTip: '스팸함이나 프로모션함에서 Kring 메일을 찾아보세요. 1분 정도 걸릴 수 있어요.' },
 };
-const codeHelpTx = (lang: string) => CODE_HELP[lang] || CODE_HELP.en;
+const codeHelpTx = (lang: string) => CODE_HELP[lang] || tx(CODE_HELP.en);
 
 export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; initialNotice?: string; invitedBy?: string;
   /** 30 Nov: where they came from — 'sticker' shows the sticker line; anything else that is not a member's name shows nothing */ refKind?: 'sticker' | null;

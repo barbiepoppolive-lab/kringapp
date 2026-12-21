@@ -15,7 +15,7 @@ const LABEL: Record<'en' | 'th', Record<StickerCode, string>> = {
 const th = (lang: string) => lang === 'th';
 export const isSticker = (s: unknown): s is StickerCode => typeof s === 'string' && STICKERS.some((x) => x.code === s);
 export const stickerEmoji = (code: string | null | undefined) => STICKERS.find((x) => x.code === code)?.emoji || '';
-export const stickerLabel = (lang: string, code: string | null | undefined) => (isSticker(code) ? LABEL[th(lang) ? 'th' : 'en'][code] : '');
+export const stickerLabel = (lang: string, code: string | null | undefined) => (isSticker(code) ? (th(lang) ? LABEL.th[code] : tx(LABEL.en[code])) : '');
 /**
  * The first message of a Reel reply is stored as "<emoji>" or "<emoji> <line>" (language-neutral). Shown to a reader: the sticker in
  * their own language + the line. Returns null when the body is not a sticker message.

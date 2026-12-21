@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * 15 Dec Me "less clutter" (founder: "one tap collapsible button so the me tab is less cluttered and looks premium"; he picked V2).
  * One quiet row of icons: Wallet · Today · Year · Saved · More; one panel opens under the row (200 ms, reduced motion respected).
@@ -17,7 +18,7 @@ const TX: Record<string, { wallet: string; today: string; year: string; moreS: s
   ja: { wallet: 'ウォレット', today: '今日', year: '今年', moreS: 'プロフィール・コード・アクティビティ' },
   ko: { wallet: '지갑', today: '오늘', year: '올해', moreS: '프로필, 코드, 활동' },
 };
-export const meLayTx = (lang: string) => TX[lang] || TX.en;
+export const meLayTx = (lang: string) => TX[lang] || tx(TX.en);
 
 /** the height animator: 0fr → 1fr rows, closed content is inert (no focus, no taps) */
 function Pan({ open, id, children }: { open: boolean; id: string; children: ReactNode }) {

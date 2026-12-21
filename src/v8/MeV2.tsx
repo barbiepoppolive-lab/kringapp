@@ -142,8 +142,8 @@ export function MeV2(p: MeV2Props) {
   const d2 = useD2();
   const [race, setRace] = useState<RaceV2 | null>(null);
   useEffect(() => { if (!d2) return; let dead = false; void raceV2().then((r) => { if (!dead && r && r.v === 2) setRace(r); }).catch(() => undefined); return () => { dead = true; }; }, [d2]);
-  const t0 = (T as Record<string, typeof T.en>)[p.lang] || T.en;
-  const t = d2 ? { ...t0, ...(D2ME[p.lang] || D2ME.en), prize: d2PrizeLine(p.lang) } : t0;
+  const t0 = (T as Record<string, typeof T.en>)[p.lang] || tx(T.en);
+  const t = d2 ? { ...t0, ...(D2ME[p.lang] || tx(D2ME.en)), prize: d2PrizeLine(p.lang) } : t0;
   const dPos = d2PosOf(race?.me);   // patch13: the shared rule (Rewards + Daily set read the same)
   // 5 Dec (iPhone QA #4): unknown numbers show as grey shapes (no "0", no "Post your first Reel") until they arrive
   const reels: number | null = p.reelCount ?? (p.pReady === false ? null : p.p.reels.length);

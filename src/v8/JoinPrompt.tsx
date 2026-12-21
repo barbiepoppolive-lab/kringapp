@@ -1,3 +1,4 @@
+import { tx as tx8 } from './tx';
 /**
  * Join prompt for visitors from a shared Reel (25 Nov 2026, test build). A signed-out visitor who opened a shared Reel link
  * (?reel= / ?post=) gets one compact sheet after ~3 s of watching, or on their first like / follow / swipe: one-tap
@@ -23,7 +24,7 @@ const TX: Record<string, Tx> = {
   ja: { h: 'バンコクで新しい友だちをつくろう', s: '無料で参加して、いいね・フォローで、もっと多くの人と場所に出会おう。', line: 'LINE で続ける', google: 'Google で続ける', close: '閉じる', more: 'ほかの方法で参加' },
   ko: { h: '방콕에서 새 친구를 만나보세요', s: '무료로 가입하고 좋아요·팔로우로 더 많은 사람과 장소를 만나보세요.', line: 'LINE으로 계속하기', google: 'Google로 계속하기', close: '닫기', more: '다른 방법으로 가입' },
 };
-export const joinTx = (lang: string): Tx => TX[lang] || TX.en;
+export const joinTx = (lang: string): Tx => TX[lang] || tx8(TX.en);
 
 const SEEN = 'kr8_jp_shown';   // sessionStorage: at most once per visit
 const CAME = 'kr8_jp_came';    // sessionStorage: set when a LINE / Google tap leaves the page (logged as signed_in on return)

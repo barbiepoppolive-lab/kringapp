@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Revamp 7 Dec 2026 (founder approved 5 Dec 23:16 IST, kr8_decide #194–197; SPEC revamp_7dec/SPEC.md, API m314).
  * One switch: kr8_rings_config 'revamp_7dec' = 1 (read through kr8_rings_rules, like the onboarding v2 switches). Flipped by
@@ -216,13 +217,13 @@ export function dayShort(day: string, lang: string): string {
   const t = Date.parse(day + 'T12:00:00+07:00');
   if (!Number.isFinite(t)) return '';
   const i = new Date(t).getUTCDay();
-  return (DSHORT[lang] || DSHORT.en)[i];
+  return (DSHORT[lang] || tx(DSHORT.en))[i];
 }
 export function dayLong(day: string, lang: string): string {
   const t = Date.parse(day + 'T12:00:00+07:00');
   if (!Number.isFinite(t)) return '';
   const i = new Date(t).getUTCDay();
-  return (DLONG[lang] || DLONG.en)[i];
+  return (DLONG[lang] || tx(DLONG.en))[i];
 }
 /** today's Bangkok day YYYY-MM-DD */
 export const bkkDay = (t = Date.now()) => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
@@ -250,7 +251,7 @@ export function streakRun(dots: { on: boolean }[]): number {
 export function ago(iso: string, t = Date.now(), lang = 'en'): string {
   const s = Math.max(0, Math.round((t - Date.parse(iso)) / 1000));
   if (!Number.isFinite(s)) return '';
-  const a = AGO[lang] || AGO.en;
+  const a = AGO[lang] || tx(AGO.en);
   if (s < 60) return a[0];
   if (s < 3600) return `${Math.floor(s / 60)}${a[1]}`;
   if (s < 86400) return `${Math.floor(s / 3600)}${a[2]}`;

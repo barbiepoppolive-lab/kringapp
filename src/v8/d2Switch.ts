@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Daily rules v2 switch for the screens OUTSIDE the race board (13 Dec audit fix 12): kr8_rings_config.daily_rules_v2 = 1, read through
  * kr8_rings_rules (granted to anon, so signed-out screens see it too). Until the switch is on every old weekly line stays exactly as it is.
@@ -65,10 +66,10 @@ const PRIZE: Record<string, string> = {
   en: 'Win up to ฿150 every day · 14 prizes daily', th: 'รับสูงสุด ฿150 ทุกวัน · 14 รางวัลทุกวัน',
   zh: '每天最高赢 ฿150 · 每天 14 个奖', ja: '毎日最大 ฿150 · 毎日14人に賞金', ko: '매일 최대 ฿150 · 매일 14명 상금', hi: 'रोज़ ฿150 तक जीतें · रोज़ 14 इनाम',
 };
-export const d2PrizeLine = (lang: string): string => PRIZE[lang] || PRIZE.en;
+export const d2PrizeLine = (lang: string): string => PRIZE[lang] || tx(PRIZE.en);
 /** same line with " · free" (sign-up screens) */
 const FREE: Record<string, string> = { en: 'free', th: 'ฟรี', zh: '免费', ja: '無料', ko: '무료', hi: 'मुफ़्त' };
-export const d2PrizeFree = (lang: string): string => `${(PRIZE[lang] || PRIZE.en).split(' · ')[0]} · ${FREE[lang] || FREE.en}`;
+export const d2PrizeFree = (lang: string): string => `${(PRIZE[lang] || tx(PRIZE.en)).split(' · ')[0]} · ${FREE[lang] || tx(FREE.en)}`;
 
 /** the weekly prize phrases in every language → the daily race wording (only while the switch is on) */
 const SWAP: [RegExp, string][] = [
