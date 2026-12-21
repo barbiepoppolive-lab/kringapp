@@ -1423,7 +1423,18 @@ export async function v5LocalsPicks(): Promise<V5Pick[]> {
 
 /** m310 (Treasure Locals' picks, 5 Dec): for the curated Ask BKK answer ids, which are still public, and the answerer's card photo
  *  (only for face-checked, promo-ok members; otherwise null → the initial shows). Works signed out. null = m310 not applied yet. */
-export async function v5TreasurePicks(ids: string[]): Promise<Record<string, string | null> | null> {
+/** 21 Dec (speed fix 5): Treasure asked twice on every open (two identical 114 KB answers). One answer per list of ids is kept for
+ *  5 minutes on this phone; a failed call is not kept. */
+const picksMemo = new Map<string, { at: number; p: Promise<Record<string, string | null> | null> }>();
+export function v5TreasurePicks(ids: string[]): Promise<Record<string, string | null> | null> {
+  const key = ids.slice(0, 8).join(',');
+  const hit = picksMemo.get(key);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.p;
+  const p = treasurePicksOnce(ids).then((r) => { if (r === null && picksMemo.get(key)?.p === p) picksMemo.delete(key); return r; });
+  picksMemo.set(key, { at: Date.now(), p });
+  return p;
+}
+async function treasurePicksOnce(ids: string[]): Promise<Record<string, string | null> | null> {
   try {
     const r = await rpcRaw<{ id: string; photo: string | null }[] | null>('kr8_treasure_picks', { p_ids: ids.slice(0, 8) });
     if (!Array.isArray(r)) return null;
