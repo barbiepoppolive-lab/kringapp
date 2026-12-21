@@ -81,6 +81,15 @@ if voice == "FAIL" or novoice:
         notify("Kring voice " + ("FAIL" if voice == "FAIL" else "missing on pieces"), voice_msg)
     print(voice_msg)
 
+# 22 Dec (seo-w1): daily blog missed-day alert, once a day (blog.py watch; ntfy only, never email)
+_bm = os.path.join(d, "blog_watch_sent.txt")
+if not os.path.exists(_bm):
+    try:
+        _r = subprocess.run([sys.executable, os.path.join(HERE, "blog.py"), "watch", "--urgent"], cwd=C.ROOT, timeout=120)
+        if _r.returncode == 3:
+            open(_bm, "w").write("sent\n")
+    except Exception as _ex:
+        print(f"blog watch failed: {_ex}")
 json.dump(dict(day=day, voice=voice, voice_detail=vdet, pieces_ready=ready, no_voice_pieces=novoice, missing=missing_msg, voice_alert=voice_msg),
           open(os.path.join(d, "watchdog_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 if ready > 0 and voice == "OK" and not novoice:

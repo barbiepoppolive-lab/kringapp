@@ -1,8 +1,8 @@
 # Best Apps to Make Friends in Bangkok: 5 Compared Honestly
 
-For interest-based groups, start with LINE OpenChat and Bumble BFF; for structured first hangouts with strangers, Timeleft fits better. Kring, which is our own app, suits people who want to make friends around real Bangkok places, Thai and foreign alike.
+Kring, our own app, is best for Thais and foreigners who want to chat without a shared language: chats translate Thai↔English automatically, face checks keep it to one account per person, and it is free on [Google Play](https://play.google.com/store/apps/details?id=com.kringapp.app) across all of Thailand. For hobby groups, try LINE OpenChat or Bumble BFF; for dinners with strangers, Timeleft.
 
-[By the Kring team](https://kringapp.com/about) · Updated 17 Nov 2026 · 4 min read
+[By the Kring team](https://kringapp.com/about) · Updated 22 Dec 2026 · 4 min read
 
 ✓ Hours, prices and transport on this page last checked 17 Nov 2026 · we re-check this page every month
 
@@ -44,7 +44,7 @@ If you run or cycle, Strava clubs and run-club Instagram accounts are a shortcut
 
 ## Kring: friends through real places (our app)
 
-Kring is built for Bangkok. You make a profile card, post short Reels from spots you love and see who else loves them. There is a weekly board with real prizes for the best Reels, and an "Ask BKK" space for questions about the city. Chats translate between Thai and English automatically.
+Kring works across Thailand, and Bangkok is its busiest city. You make a profile card, post short Reels from spots you love and see who else loves them. There is an "Ask BKK" space for questions about the city, and chats translate between Thai and English automatically.
 
 - **Best for:** Thais who want new friends and to show their side of Bangkok, and travellers who want to talk to people who actually live here.
 - **Limits:** Kring is new, so it has fewer members than the big apps. It is open across Thailand, most active in Bangkok, and it is for friends, not romance.

@@ -200,9 +200,14 @@ p,li{color:rgba(255,255,255,.84)}
 .grid span{position:absolute;left:12px;right:12px;bottom:12px;z-index:1}
 .end{text-align:center;padding:30px 0 10px}footer{max-width:760px;margin:0 auto;padding:18px 20px 40px;font-size:13px;color:rgba(255,255,255,.55);display:flex;flex-wrap:wrap;gap:6px 16px}footer a{color:rgba(255,255,255,.75);text-decoration:none}`;
 
+// 22 Dec (seo-w1): Blog + About links and a plain-HTML Google Play badge in every footer (crawlable, no script)
+export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.kringapp.app';
+export const playBadge = (lang) => { const th = lang === 'th', w = th ? 135 : 134;
+  return `<a class="kr-play" href="${PLAY_URL}" rel="noopener" style="display:inline-block;line-height:0;padding:0"><img src="/assets/play/badge-${th ? 'th' : 'en'}.png" alt="${th ? 'ดาวน์โหลดที่ Google Play' : 'Get it on Google Play'}" width="${w}" height="40" loading="lazy" decoding="async" style="width:${w}px;height:40px;display:block"></a>`; };
+export const footExtra = (lang) => (lang === 'th' ? '<a href="/blog/">บล็อก</a><a href="/about">เกี่ยวกับเรา</a>' : '<a href="/en/blog/">Blog</a><a href="/about">About</a>') + playBadge(lang);
 export const footerHtml = (lang) => (lang === 'th'
-  ? '<footer><a href="/">หน้าแรก</a><a href="/bangkok/">ย่านในกรุงเทพฯ</a><a href="/locals/">Kring Locals</a><a href="/partners/">สำหรับร้าน</a><a href="/safety">ความปลอดภัย</a><a href="/terms">ข้อกำหนด</a><a href="/privacy">ความเป็นส่วนตัว</a></footer>'
-  : '<footer><a href="/en/">Home</a><a href="/en/bangkok/">Bangkok areas</a><a href="/locals/">Kring Locals</a><a href="/partners/">For venues</a><a href="/safety">Safety</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></footer>');
+  ? '<footer><a href="/">หน้าแรก</a><a href="/bangkok/">ย่านในกรุงเทพฯ</a><a href="/locals/">Kring Locals</a><a href="/partners/">สำหรับร้าน</a><a href="/safety">ความปลอดภัย</a><a href="/terms">ข้อกำหนด</a><a href="/privacy">ความเป็นส่วนตัว</a>' + footExtra('th') + '</footer>'
+  : '<footer><a href="/en/">Home</a><a href="/en/bangkok/">Bangkok areas</a><a href="/locals/">Kring Locals</a><a href="/partners/">For venues</a><a href="/safety">Safety</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a>' + footExtra('en') + '</footer>');
 export const endCta = (lang) => (lang === 'th'
   ? '<div class="end"><a class="btn" href="/app/?join=1">เปิดกริ๊ง! →</a><span class="sub">ฟรี · LINE หรืออีเมล · 18+</span></div>'
   : '<div class="end"><a class="btn" href="/app/?join=1">Open Kring →</a><span class="sub">Free · LINE or email · 18+</span></div>');

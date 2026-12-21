@@ -3,7 +3,7 @@
 // Who is going = first names + blurred faces for visitors (clear after sign-in). Never a member count, never artist photos or logos, never made-up people.
 // The button opens the app sign-up / face check (/app/?gojoin=<slug>) and the app joins afterwards; a signed-in face-verified member joins right here.
 // Funnel events go to web_events with the event names its RLS policy already allows: page_view, engaged, scroll_50, cta_tap, signin_start, share_tap, join_complete.
-import { SUPA_LIVE, ANON_LIVE, ORIGIN, esc, ldJson, SEC_HEADERS } from './webreels.js';
+import { SUPA_LIVE, ANON_LIVE, ORIGIN, esc, ldJson, SEC_HEADERS, footExtra } from './webreels.js';
 
 const DOW = { th: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 
@@ -256,7 +256,7 @@ ${cd ? `<div class="cd" id="cd" role="timer" aria-label="${esc(t.starts)}"><span
 <section class="sec"><h2>${t.going}</h2><div id="ppl">${pplHtml(Array.isArray(rows) ? rows : [], lang, false)}</div></section>
 <section class="sec"><div class="tr"><button type="button" class="chip" id="wm" aria-pressed="${trip ? 'true' : 'false'}">${IC.woman}${t.trust2}</button></div><p class="note">${t.safety}</p></section>
 
-<p class="ft">${credit}<br>kringapp.com</p></div></main>
+<p class="ft">${credit}<br>kringapp.com</p><footer style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:8px 0 24px;font-size:14px">${(lang === 'th' ? '<a href="/">หน้าแรก</a>' : '<a href="/en/">Home</a>') + footExtra(lang)}</footer></div></main>
 <div class="stk" id="stk" aria-hidden="true"><a class="cta" id="go3" data-w="sticky" href="${joinHref}" tabindex="-1">${ctaInner(c.cta)}</a><button class="ico" type="button" id="shr2" aria-label="${esc(t.share)}" tabindex="-1">${IC.share}</button></div><div class="tst" id="tst" role="status" aria-live="polite"></div>
 <script>window.__GO=${ldJson(cfg)};${CLIENT}</script></body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=60', ...SEC_HEADERS } });

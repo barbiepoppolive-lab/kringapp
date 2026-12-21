@@ -10,6 +10,7 @@
   python tools/content_machine/blog.py undo     <day>          # roll the site back to the deployment before that post
   python tools/content_machine/blog.py roundup  <day>          # Sunday: one post from the week's roundup days
   python tools/content_machine/blog.py mirror   [--seed]       # sync the laptop copy of the live site with _deploy/blog/live_state.json
+  python tools/content_machine/blog.py watch                   # missed-day alert by ntfy (night.py, after publish-approved)
 
 <day> = the content day (night.py's day = tomorrow in Bangkok). The question used is the Ask BKK that closed at 20:00 the
 evening before <day>. Nothing goes live before BLOG_START, and nothing goes live without the founder's approve tap.
@@ -30,7 +31,7 @@ DEPLOY = os.path.join(ROOT, "_deploy", "blog")
 STATE = os.path.join(DEPLOY, "live_state.json")
 MIRROR_IDX = os.path.join(DEPLOY, "mirror_hashes.json")                # verified-file index of MIRROR (never inside MIRROR)                     # {"deployment_id", "manifest": {"/path": blake3-32}}
 LEDGER = os.path.join(DEPLOY, "blog_ledger.json")
-INDEXNOW_KEY = "abeca4cb255833214cbf4cc3a093824a"                   # key file is live at /abeca4cb255833214cbf4cc3a093824a.txt
+INDEXNOW_KEY = "b665cb68ee249ca811f757963d04d5b6"                   # 22 Dec (seo-w1): the abeca4cb key file was empty (0 bytes), so pings failed the key check; /b665cb68ee249ca811f757963d04d5b6.txt holds its key
 QUEUE_SLOT = 12                                                   # roundup posts use slot 11
 SUB = ["blog"]                                                    # "blog_roundup" for the Sunday roundup (--roundup)
 MIN_USABLE, MIN_MEMBERS, MIN_IDEAS = 8, 5, 4
@@ -49,6 +50,89 @@ TH_INIT_EN = dict(zip("กขคฆงจฉชซฌญฎฏฐฑฒณดต
 DATING = re.compile(r"เดท|หาคู่|หาแฟน|คนโสด|จีบ|dating|\bdate\b|romance|romantic|hook ?up", re.I)
 E = html.escape
 LAZY = ' loading="lazy"'
+
+
+# ── 22 Dec (seo-w1): public Ask page address, same rules as functions/_lib/askpage.js askPath2 (old link /ask/<full id> was a 404) ──
+_TH_L = re.compile(r"[\u0E01-\u0E3A\u0E40-\u0E5B]")
+
+
+def _is_th(s):
+    t = str(s or "")
+    return len(_TH_L.findall(t)) > len(re.findall(r"[A-Za-z]", t))
+
+
+def _slug_en(s):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(s or ""))
+    t = re.sub(r"[\u0300-\u036f]", "", t).lower()
+    t = re.sub(r"['\u2019]", "", t)
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    out, full = "", False
+    for w in t.split("-"):
+        if full or len(out) + len(w) + 1 > 70:
+            full = True; continue
+        out = f"{out}-{w}" if out else w
+    return out or "question"
+
+
+def _slug_th(s):
+    t = re.sub(r"[^\u0E01-\u0E5B0-9A-Za-z]+", "-", str(s or "")).strip("-").lower()
+    if len(t) <= 32:
+        return t or "คำถาม"
+    c = t[:32]; k = c.rfind("-")
+    return (c[:k] if k >= 14 else c).rstrip("-") or "คำถาม"
+
+
+def ask_url(qid, q_text, tr=None, lang="en"):
+    """https://kringapp.com/ask/<words>-<id8> (lang en) or /ask/th/<words>-<id8> (lang th). tr = {"en": ..., "th": ...} translations.
+    If the words ever differ from the live page, the site 301s to the right address (the 8-character id finds the question)."""
+    q = str(q_text or "").strip(); tr = tr or {}
+    t = q if _is_th(q) == (lang == "th") else (str(tr.get(lang) or "").strip() or q)
+    id8 = str(qid or "").lower()[:8]
+    w = (_slug_th(t) if _is_th(t) else _slug_en(t)) if lang == "th" else ("question" if _is_th(t) else _slug_en(t))
+    path = (f"/ask/th/{w}-{id8}" if lang == "th" else f"/ask/{w}-{id8}")
+    return "https://kringapp.com" + "/".join(urllib.parse.quote(p, safe="-_.!~*'()") for p in path.split("/"))
+
+
+def _q_url(question, lang):
+    """the source-question link for a post in <lang>; roundups keep their /ask/ hub link"""
+    u = str(question.get("url") or "")
+    if not question.get("id") or u.rstrip("/").endswith("/ask"):
+        return u or "https://kringapp.com/ask/"
+    th, en = question.get("th") or "", question.get("en") or ""
+    return ask_url(question["id"], th, {"en": en, "th": th}, lang)
+
+
+def watch(day=None, urgent=False):
+    """22 Dec (seo-w1): missed-day alert (ntfy, the existing alert route; never email). Run once a day after publish-approved.
+    Alerts when no blog post went live yesterday or today (Bangkok), with the reason found in today's pack/gate."""
+    today = bkk_now().date()
+    if today.isoformat() < BLOG_START:
+        print("watch: before BLOG_START"); return True
+    led = jload(LEDGER, {}) or {}
+    lives = sorted((str(v.get("at") or "")[:10]) for v in led.values() if v.get("at"))
+    last = lives[-1] if lives else None
+    gap = (today - datetime.date.fromisoformat(last)).days if last else 99
+    if gap <= 1:
+        print(f"watch: ok, last post live {last}"); return True
+    why = []
+    for dd in sorted({today.isoformat(), (today + datetime.timedelta(days=1)).isoformat()}):
+        base = os.path.join(C.WORK, dd, "blog")
+        pk = jload(os.path.join(base, "pack.json"), None)
+        if pk is None:
+            why.append(f"{dd}: no pack (night run did not reach the blog step)"); continue
+        if pk.get("mode") != "post":
+            why.append(f"{dd}: no question passed the picker ({pk.get('why') or pk.get('mode')})"); continue
+        if not os.path.exists(os.path.join(base, "post_th.json")):
+            why.append(f"{dd}: question packed, article not written yet"); continue
+        g = jload(os.path.join(base, "gate.json"), {}) or {}
+        why.append(f"{dd}: " + ("waiting for your approve tap in admin -> Content" if g.get("ok") else "article failed the quality gate"))
+    st = jload(STATE, {}) or {}
+    msg = (f"Kring blog missed {gap - 1} day(s): last post went live {last or 'never'}. " + " · ".join(why) +
+           f" · mirror deployment {str(st.get('deployment_id', ''))[:8]}")
+    print("watch: " + msg)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "notify.py"), "Kring blog missed a day", msg] + (["--urgent"] if urgent else []), check=False)
+    return False
 
 
 def bkk_now():
@@ -280,7 +364,8 @@ def pack(day, force=False):
     posts = past_posts()
     sib = [p for p in posts if any(n.lower() in (p.get("th", "") + p.get("en", "") + p.get("slug", "")).lower() for n in named)][:2] or posts[:2]
     out = dict(day=day, ask_day=ask_day, mode=mode, start=BLOG_START,
-               question=dict(id=q["id"], th=q["q"], en=q.get("q_en") or "", url=f"https://kringapp.com/ask/{q['id']}"),
+               question=dict(id=q["id"], th=q["q"], en=q.get("q_en") or "", url=ask_url(q["id"], q["q"], {"en": q.get("q_en") or ""}, "th"),
+                               url_en=ask_url(q["id"], q["q"], {"en": q.get("q_en") or ""}, "en")),
                counts_for_gate_only=dict(usable=len(good), members=members, ideas=ideas, unusable=len(bad)),
                answers=good, places=named, photos=photos, vote=vote_words,
                next_question=dict(th=nxt[0]["q"], en=nxt[0].get("q_en") or "") if nxt else None,
@@ -747,12 +832,14 @@ UI = {"th": dict(home="/", blog="/blog/", bc_home="หน้าแรก", bc_bl
                  read="อ่าน {n} นาที", fresh="✓ ตรวจราคา เวลา และการเดินทางในบทความนี้เมื่อ {d}", rel_h2="อ่านต่อ", src_h2="แหล่งข้อมูล",
                  src_note="เวลาเปิดและราคาอาจเปลี่ยน ตรวจสอบกับช่องทางทางการก่อนไปทุกครั้ง", about_h2="บทความนี้ทำอย่างไร",
                  raw="ดูคำถามและคำตอบทั้งหมดใน Ask BKK", other="Read this in English", kh_alt="รีลจากสมาชิกกริ๊ง!", close="ปิด", app="แอปกริ๊ง!",
-                 footer='<a href="/">หน้าแรก</a><a href="/blog/">บล็อก</a><a href="/safety">ความปลอดภัย</a><a href="/terms">ข้อกำหนด</a><a href="/privacy">ความเป็นส่วนตัว</a>'),
+                 footer='<a href="/">หน้าแรก</a><a href="/blog/">บล็อก</a><a href="/about">เกี่ยวกับเรา</a><a href="/safety">ความปลอดภัย</a><a href="/terms">ข้อกำหนด</a><a href="/privacy">ความเป็นส่วนตัว</a>'
+                        '<a class="kr-play" href="https://play.google.com/store/apps/details?id=com.kringapp.app" rel="noopener" style="display:inline-block;line-height:0;padding:0"><img src="/assets/play/badge-th.png" alt="ดาวน์โหลดที่ Google Play" width="135" height="40" loading="lazy" decoding="async" style="width:135px;height:40px;display:block"></a>'),
       "en": dict(home="/en/", blog="/en/blog/", bc_home="Home", bc_blog="Blog", other_label="ไทย", by="By the Kring team", from_="From Ask BKK answers",
                  read="{n} min read", fresh="✓ Prices, times and directions on this page checked {d}", rel_h2="Read next", src_h2="Sources",
                  src_note="Opening hours and prices can change. Check the official channels before you go.", about_h2="How we made this",
                  raw="See the full question and every answer on Ask BKK", other="อ่านฉบับภาษาไทย", kh_alt="A Kring Reel", close="Close", app="Kring app",
-                 footer='<a href="/en/">Home</a><a href="/en/blog/">Blog</a><a href="/safety">Safety</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a>')}
+                 footer='<a href="/en/">Home</a><a href="/en/blog/">Blog</a><a href="/about">About</a><a href="/safety">Safety</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a>'
+                        '<a class="kr-play" href="https://play.google.com/store/apps/details?id=com.kringapp.app" rel="noopener" style="display:inline-block;line-height:0;padding:0"><img src="/assets/play/badge-en.png" alt="Get it on Google Play" width="134" height="40" loading="lazy" decoding="async" style="width:134px;height:40px;display:block"></a>')}
 
 
 def kh_card(line, btn, ref, alt):
@@ -786,7 +873,7 @@ def build_html(day, p, other, pk, imgmap, slug, ill_files):
          "image": [f"https://kringapp.com/assets/blog/{slug}/og.jpg"] + ([f"https://kringapp.com/assets/blog/{slug}/{himg[0]}"] if himg else []),
          "author": {"@type": "Organization", "name": "Kring", "url": "https://kringapp.com/about"},
          "publisher": {"@type": "Organization", "name": "Kring", "url": "https://kringapp.com/", "logo": {"@type": "ImageObject", "url": "https://kringapp.com/icon-512.png"}},
-         "about": {"@type": "Question", "name": pk["question"]["th" if L == "th" else "en"] or pk["question"]["th"], "url": pk["question"]["url"]},
+         "about": {"@type": "Question", "name": pk["question"]["th" if L == "th" else "en"] or pk["question"]["th"], "url": _q_url(pk["question"], L)},
          "mainEntityOfPage": f"https://kringapp.com/{path}"},
         {"@type": "FAQPage", "inLanguage": L, "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}}
                                                              for q, a in p.get("faq") or []]}]}
@@ -849,7 +936,7 @@ def build_html(day, p, other, pk, imgmap, slug, ill_files):
 <section><h2>{E(p.get("faq_h2", ""))}</h2>{"".join(f"<details><summary>{E(q)}</summary><p>{a}</p></details>" for q, a in p.get("faq") or [])}</section>
 </article>
 <div class="kr"><h2>{p.get("cta_h2", "")}</h2><p>{p.get("cta_p", "")}</p><a class="btn" href="https://kringapp.com/app/?ref=seo_{ref}">{E(p.get("cta_btn", ""))}</a><small>{E(p.get("cta_small", ""))}</small></div>
-<p class="note"><a href="{pk["question"]["url"]}">{U["raw"]}</a> · <a href="/{other_path}" hreflang="{other["lang"]}">{U["other"]}</a></p>
+<p class="note"><a href="{_q_url(pk["question"], L)}">{U["raw"]}</a> · <a href="/{other_path}" hreflang="{other["lang"]}">{U["other"]}</a></p>
 <section><h2>{U["rel_h2"]}</h2><ul class="rel">{"".join(f'<li><a href="{h}">{E(t)}<small>{U["bc_blog"]}</small></a></li>' for h, t in p.get("rel") or [])}</ul></section>
 <section class="src"><h2>{U["src_h2"]}</h2><ol>{"".join(f'<li><a href="{E(h)}" rel="noopener nofollow">{E(t)}</a></li>' for h, t in src)}</ol><p class="note">{U["src_note"]}</p></section>
 <aside class="about"><h2 style="font-size:16px">{U["about_h2"]}</h2><p>{p.get("about", "")}</p></aside>
@@ -1118,6 +1205,12 @@ def patch_index(html_s, lang, slug, title, desc):
         html_s.replace("<main>", "<main>" + marker + li + "</ul></section>", 1)
 
 
+def _golive_date(s, day, live):
+    """swap the content day for the go-live day in the post (JSON-LD dates + the visible date line)"""
+    s = re.sub(r'("date(?:Published|Modified)":\s*")' + re.escape(day) + '"', lambda m: m.group(1) + live + '"', s)
+    return s.replace(f" · {thai_date(day)} · ", f" · {thai_date(live)} · ").replace(f" · {en_date(day)} · ", f" · {en_date(live)} · ")
+
+
 def patch_sitemap(xml, slug, day):
     if f"/blog/{slug}/" in xml or "</urlset>" not in xml:
         return xml
@@ -1185,12 +1278,15 @@ def publish(day, go=False, skip_approval=False):
             p = en if lang == "en" else th
             s = patch_index(s, lang, slug, p["h1"], re.sub(r"<[^>]+>", "", p["desc"]))
         else:
-            s = patch_sitemap(s, slug, day)
+            s = patch_sitemap(s, slug, today if go else day)
         changed[rel] = s.replace("\n", nl).encode("utf-8")
     for dpath, _, fs in os.walk(site):
         for f in fs:
             full = os.path.join(dpath, f)
-            changed["/" + os.path.relpath(full, site).replace(os.sep, "/")] = open(full, "rb").read()
+            b = open(full, "rb").read()
+            if f.endswith((".html", ".md")) and today != day:      # 22 Dec (seo-w1): published date = the real go-live day
+                b = _golive_date(b.decode("utf-8"), day, today).encode("utf-8")
+            changed["/" + os.path.relpath(full, site).replace(os.sep, "/")] = b
     clash = [k for k in changed if k.startswith(("/blog/" + slug, "/en/blog/" + slug)) and k in st["manifest"]]
     if clash:
         say(f"STOP: slug already live ({clash[0]})"); return False
@@ -1386,6 +1482,8 @@ if __name__ == "__main__":
         undo(day)
     elif cmd == "roundup":
         roundup(day, "--force" in a)
+    elif cmd == "watch":
+        sys.exit(0 if watch(day, "--urgent" in a) else 3)
     elif cmd == "mirror":
         ok, bad = mirror("--seed" in a)
         print("missing:", bad[:20]) if bad else None

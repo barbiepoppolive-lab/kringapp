@@ -16,15 +16,16 @@ Chats translate between Thai and English automatically, so you do not need a sha
 ## Every member can pass a face check
 One face = one account, so profiles are real. Hang out in public places only.
 
-## Win every week
-Post Reels, answer, vote and bring friends to earn Rings. The weekly top 8, the top 4 Kring Connectors and the first 10 new members to reach 50 Rings win weekly prizes, claimed in the app. Rules: https://kringapp.com/rules/
+## Win every day
+Post Reels, answer, vote and bring friends to earn Rings. The daily race closes every day at 8 pm Bangkok time: 14 prizes a day, ฿400 in total, #1 gets ฿150. Wins land in your Kring wallet. Rules: https://kringapp.com/rules/
 
 ## Make friends before you land
 Visiting Thailand? Ask people who live here anything before your trip, and arrive already knowing people.
 
 ## More
 - [Rules](https://kringapp.com/rules/) · [Safety](https://kringapp.com/safety) · [About](https://kringapp.com/about) · [Kring Locals](https://kringapp.com/locals/) · [For places](https://kringapp.com/partners/) · [Blog](https://kringapp.com/en/blog/) · [Ask BKK](https://kringapp.com/ask/)
-- Instagram @kring.bkk · TikTok @kring.bkk · YouTube @kringops · LINE @194hsqbc
+- Instagram @kring.bkk · TikTok @kring.bkk · YouTube @kringapp · LINE @194hsqbc
+- Android: [Google Play (Kringapp: Meet Thailand)](https://play.google.com/store/apps/details?id=com.kringapp.app) · Updated 22 December 2026
 - © 2026 Kring · For ages 18 and over
 
 ---

@@ -5,8 +5,8 @@
 //   hub   : /ask/ and /ask/th/ newest + most answered list, same banner
 //   data  : answers are ordered by member likes (real likes from other members), then newest; acceptedAnswer only when the top answer has >= 2 likes.
 // Colours black / blue / pink, no borders, 390 px first. No member counts. Prize line (founder, 8 Dec): never ลุ้น.
-// 10 Dec: visual REDESIGN below (renderQuestion2 / renderHub2 replaced); ฿1,200 prize line everywhere, old ฿3,000 banner gone.
-import { ORIGIN, esc, ldJson, AREA_TH } from './webreels.js';
+// 10 Dec: visual REDESIGN below (renderQuestion2 / renderHub2 replaced); prize line everywhere, old ฿3,000 banner gone. 22 Dec (seo-w1): weekly board ended 13 Dec, line is now the daily race (14 prizes, #1 ฿150, see /rules/).
+import { ORIGIN, esc, ldJson, AREA_TH, footExtra } from './webreels.js';
 import { trackScript, clarityOn } from './asktrack.js';
 import { introFor } from './askintro.js';   // 10 Dec: Kring intro above the answers (seo_ask_10dec)
 
@@ -20,6 +20,9 @@ const slugEn = (s) => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').
 const slugTh = (s) => { const t = String(s || '').replace(/[^ก-๛0-9A-Za-z]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase(); const ch = [...t];
   if (ch.length <= 32) return t || 'คำถาม'; const c = ch.slice(0, 32).join(''); const k = c.lastIndexOf('-'); return (k >= 14 ? c.slice(0, k) : c).replace(/-+$/g, '') || 'คำถาม'; };
 // same address rule as askpage.js (the 8-character id at the end is what finds the question)
+// 22 Dec (seo-w1): questions kept off search (noindex + out of the sitemap), by id8. f198c3f5 = royal question with a wrong year.
+export const NOINDEX_ID8 = new Set(['f198c3f5']);
+export const askNoindex = (d) => NOINDEX_ID8.has(String((d && d.id) || '').toLowerCase().slice(0, 8));
 export const askPath2 = (d, lang) => { const id8 = String(d.id || '').toLowerCase().slice(0, 8); const t = textIn(d, lang).text;
   return lang === 'th' ? `/ask/th/${isTh(t) ? slugTh(t) : slugEn(t)}-${id8}` : `/ask/${isTh(t) ? 'question' : slugEn(t)}-${id8}`; };
 const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
@@ -42,7 +45,7 @@ const titleOf = (text, n, lang) => {
 const W = {
   th: { ask: 'ถาม BKK', other: 'EN', locale: 'th_TH', brandHref: '/', join: 'เล่นกริ๊ง! ฟรี', member: 'สมาชิกกริ๊ง!', local: 'คนกรุงเทพฯ', ver: 'ยืนยันใบหน้าแล้ว',
     n: (n) => `${n} คำตอบ`, top: 'คำตอบเด่น', faces: 'ดูหน้าคนตอบจริง', trn: 'บางคำตอบแปลจากภาษาอังกฤษโดยอัตโนมัติ',
-    prize: 'ชิงรางวัลรายวัน + รายสัปดาห์ สูงสุด ฿1,200', prizeShort: 'ชิงรางวัลรายวัน + รายสัปดาห์ สูงสุด ฿1,200', boxT: 'คุณล่ะ ตอบว่าอะไร?', boxPh: 'ตอบสั้นๆ ก็ได้ เช่น ย่านที่ชอบ + เหตุผล', boxBtn: 'ส่งคำตอบ',
+    prize: 'รางวัลทุกวัน 14 รางวัล อันดับ 1 รับ ฿150', prizeShort: 'รางวัลทุกวัน 14 รางวัล อันดับ 1 รับ ฿150', boxT: 'คุณล่ะ ตอบว่าอะไร?', boxPh: 'ตอบสั้นๆ ก็ได้ เช่น ย่านที่ชอบ + เหตุผล', boxBtn: 'ส่งคำตอบ',
     boxVia: 'ต่อด้วย LINE หรือ Google · คำตอบของคุณจะไม่หาย', boxErr: 'พิมพ์คำตอบสั้นๆ ก่อนนะ', boxBack: 'คำตอบที่คุณพิมพ์ไว้ยังอยู่', fine: 'กดส่ง = ยอมรับ ข้อกำหนด และ นโยบายความเป็นส่วนตัว · อายุ 18+',
     fold: (n) => `ดูอีก ${n} คำตอบ`, foldHint: 'อ่านต่อและตอบกลับได้ฟรี', rel: 'คำถามต่อไป', relAll: 'ดูคำถามทั้งหมด', share: 'ส่งให้เพื่อนใน LINE', shareTxt: 'ถามคนกรุงเทพฯ ดู',
     foot: 'เปิดกริ๊ง! ฟรี', footLine: 'ตอบคำถามจริงๆ จากคนกรุงเทพฯ แล้วได้เพื่อนใหม่', barBtn: 'ตอบเลย', close: 'ปิด', tag: 'คำถามเรื่องกรุงเทพฯ ตอบโดยคนที่อยู่ที่นี่',
@@ -51,7 +54,7 @@ const W = {
     hubCta: 'ถามคำถามของคุณบนกริ๊ง!', lastBy: 'คำตอบเด่น', mo: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'] },
   en: { ask: 'Ask BKK', other: 'ไทย', locale: 'en_US', brandHref: '/en/', join: 'Join Kring free', member: 'Kring member', local: 'BKK Local', ver: 'Face-verified',
     n: (n) => `${n} ${n === 1 ? 'answer' : 'answers'}`, top: 'Top answer', faces: 'See the real people who answered', trn: 'Some answers were translated automatically from Thai.',
-    prize: 'Daily + weekly prizes, up to ฿1,200', prizeShort: 'Daily + weekly prizes, up to ฿1,200', boxT: 'And you? What would you say?', boxPh: 'A short answer is fine, like your area and why', boxBtn: 'Post answer',
+    prize: '14 prizes every day · #1 wins ฿150', prizeShort: '14 prizes every day · #1 wins ฿150', boxT: 'And you? What would you say?', boxPh: 'A short answer is fine, like your area and why', boxBtn: 'Post answer',
     boxVia: 'Continue with LINE or Google · your answer is kept', boxErr: 'Type a short answer first', boxBack: 'Your typed answer is still here', fine: 'Tapping Post = you accept the Terms and Privacy Policy · 18+',
     fold: (n) => `See ${n} more ${n === 1 ? 'answer' : 'answers'}`, foldHint: 'Keep reading and reply, free', rel: 'Next question', relAll: 'See all questions', share: 'Send to a friend on LINE', shareTxt: 'Ask Bangkok locals',
     foot: 'Open Kring free', footLine: 'Real answers from people in Bangkok, and new friends', barBtn: 'Answer', close: 'Close', tag: 'Bangkok questions, answered by people who live here.',
@@ -96,13 +99,13 @@ export function relatedFor(d, list, lang, n = 5) {
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // 10 Dec 2026 REDESIGN (ask_redesign_10dec, founder approved the 354e06f3 mock): full-bleed topic hero with the H1 on the photo,
-// short Kring lede + link row, ONE pitch band (TikTok line | ฿1,200 prize line, equal weight) with the one main CTA,
+// short Kring lede + link row, ONE pitch band (TikTok line | daily-race prize line, equal weight) with the one main CTA,
 // "where locals would take you" tally (only when answers name places), answers as chat bubbles (top answer larger),
 // the in-app answer box between answers, related questions as photo tiles, sticky join bar on phones. Black / blue / pink.
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 const PITCH2 = {
-  th: ['TikTok ให้ยอดวิว กริ๊ง! ให้เพื่อน + รางวัล', 'ชิงรางวัลรายวัน + รายสัปดาห์ สูงสุด ฿1,200'],
-  en: ['TikTok gives you views. Kring gives you friends + prizes.', 'Daily + weekly prizes, up to ฿1,200'],
+  th: ['TikTok ให้ยอดวิว กริ๊ง! ให้เพื่อน + รางวัล', 'รางวัลทุกวัน 14 รางวัล อันดับ 1 รับ ฿150'],
+  en: ['TikTok gives you views. Kring gives you friends + prizes.', '14 prizes every day · #1 wins ฿150'],
 };
 const X = {
   th: { local: 'คนกรุงเทพฯ', meta: (n) => `${n} คำตอบจากคนกรุงเทพฯ`, tallyH: (n) => `คนกรุงเทพฯ ${n} คน เลือกที่ไหน`, ansH: 'คนกรุงเทพฯ ตอบว่า', of: (k, n) => `${k} / ${n} คำตอบ`,
@@ -191,7 +194,7 @@ export function tallyFor(d, lang) {
 }
 
 // Thai line breaking: keep common compounds and number+unit pairs on one line (spans, no hidden characters, text stays crawlable)
-const TH_UNITS = 'ยังไง|ไม่ให้|ความรู้สึก|ไม่ต้อง|พูดว่า|ที่มา|ชื่อเล่น|คนไทย|น่ารัก|เสียมารยาท|จริงๆ|ครั้งแรก|อยู่ด้วย|ไม่ควร|คำตอบยอดนิยม|คำตอบ|คำถาม|อีกแล้ว|ยอดวิว|รายวัน|รายสัปดาห์|สูงสุด ฿1,200|สะพานพระราม 8|สะพานพุทธ|สะพานตากสิน|เจ้าพระยา|แม่น้ำ|คนกรุงเทพฯ|กรุงเทพฯ|เยาวราช|ทรงวาด|เดินเล่น|คนพิเศษ|ที่สุด|ที่นี่|ไชน่าทาวน์|ยามค่ำคืน|กลางคืน|สมาชิก|กริ๊ง!|กติการางวัล|ลงคลิป|เพื่อน|รางวัล|โรแมนติก|บรรยากาศ|สวนลุมพินี|วัดโพธิ์|สุขุมวิท|ทั้งหมด|อัตโนมัติ|ภาษาอังกฤษ|ทั้งวัน|ครอบครัว|วันหยุด|เงินเดือน|อยู่คนเดียว|ที่เดท|ชิงรางวัล|ที่ไหน|ทำไม|เหตุผล|ด้านล่าง|เหมือน|ตำรวจท่องเที่ยว|ความปลอดภัย|แอปหาคู่|แอป|ต่างชาติ|นักท่องเที่ยว|ค่าห้อง|ไม่เขิน|ส่งคำตอบ|ตอบสั้นๆ'.split('|').sort((a, b) => b.length - a.length);
+const TH_UNITS = 'ยังไง|ไม่ให้|ความรู้สึก|ไม่ต้อง|พูดว่า|ที่มา|ชื่อเล่น|คนไทย|น่ารัก|เสียมารยาท|จริงๆ|ครั้งแรก|อยู่ด้วย|ไม่ควร|คำตอบยอดนิยม|คำตอบ|คำถาม|อีกแล้ว|ยอดวิว|รายวัน|ทุกวัน|14 รางวัล|อันดับ 1 รับ ฿150|สะพานพระราม 8|สะพานพุทธ|สะพานตากสิน|เจ้าพระยา|แม่น้ำ|คนกรุงเทพฯ|กรุงเทพฯ|เยาวราช|ทรงวาด|เดินเล่น|คนพิเศษ|ที่สุด|ที่นี่|ไชน่าทาวน์|ยามค่ำคืน|กลางคืน|สมาชิก|กริ๊ง!|กติการางวัล|ลงคลิป|เพื่อน|รางวัล|โรแมนติก|บรรยากาศ|สวนลุมพินี|วัดโพธิ์|สุขุมวิท|ทั้งหมด|อัตโนมัติ|ภาษาอังกฤษ|ทั้งวัน|ครอบครัว|วันหยุด|เงินเดือน|อยู่คนเดียว|ที่เดท|ชิงรางวัล|ที่ไหน|ทำไม|เหตุผล|ด้านล่าง|เหมือน|ตำรวจท่องเที่ยว|ความปลอดภัย|แอปหาคู่|แอป|ต่างชาติ|นักท่องเที่ยว|ค่าห้อง|ไม่เขิน|ส่งคำตอบ|ตอบสั้นๆ'.split('|').sort((a, b) => b.length - a.length);
 const TH_RE = new RegExp(TH_UNITS.map((u) => u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
 const nb = (lang, h) => (lang !== 'th' ? h : String(h).replace(/(\d+) (ธ\.ค\.|พ\.ย\.|ม\.ค\.|คำตอบ|คน|คำถาม)/g, '$1 $2').replace(TH_RE, (m) => `<span class="nb">${m}</span>`));
 const T = (lang, s) => nb(lang, esc(s));
@@ -338,7 +341,7 @@ const heroPic = (k, lang) => `<picture><source media="(min-width: 760px)" srcset
 const promo2 = (lang, w, href, wtag) => `<div class="promo"><img src="${placeImg('rv4-me-sky')}" alt="" loading="lazy" decoding="async"><div class="promo-in"><div class="pair"><p>${T(lang, PITCH2[lang][0])}</p><p>${T(lang, PITCH2[lang][1])}</p></div><a class="btn j" data-w="${wtag}" href="${esc(href)}">${w.join}</a></div></div>`;
 const bar2 = (w, href) => `<div id="ka-bar" role="complementary" aria-label="Kring"><a class="btn j" data-w="banner" href="${esc(href)}">${w.join}</a><button class="x" type="button" aria-label="${w.close}">×</button></div>`;
 const priv2 = (w, on) => (on ? `<p class="priv">${esc(w.privacy)} <button type="button" id="ka-noc">${w.privNo}</button> · <a href="/privacy">${w.privLink}</a></p>` : '');
-const foot2 = (lang, w) => `<footer class="foot2 wrap">${KR_ICON.replace('width="30" height="30"', 'width="22" height="22"')}<span>${T(lang, w.tag)}</span></footer>`;
+const foot2 = (lang, w) => `<footer class="foot2 wrap" style="flex-wrap:wrap">${KR_ICON.replace('width="30" height="30"', 'width="22" height="22"')}<span>${T(lang, w.tag)}</span><nav class="foot2n" style="flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px">${footExtra(lang).replace(/<a href=/g, '<a style="color:inherit" href=')}</nav></footer>`;   // 22 Dec (seo-w1): Blog, About, Google Play
 
 // related / hub tile picture: the question's topic hero (phone crop), unless that topic is already on the page -> a place photo
 const HERO_KEYS = ['night', 'river', 'friends', 'outing', 'culture', 'money', 'fireworks', 'lights', 'transport'];
@@ -374,7 +377,7 @@ export function renderQuestion2(d, lang, list, env) {
       ...(top ? { acceptedAnswer: A(top) } : {}), suggestedAnswer: ans.filter((a) => a !== top).map(A) } };
   const og = `${ORIGIN}/og/qq/${id8}${lang === 'th' ? '-th' : ''}.jpg?v=1`;
   const xdef = askUrl2(d, 'th');
-  const meta = `<meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="${esc(canon)}"><link rel="alternate" type="text/markdown" href="${esc(canon)}.md">
+  const meta = `<meta name="description" content="${esc(desc)}"><meta name="robots" content="${askNoindex(d) ? 'noindex,follow' : 'index,follow,max-snippet:-1'}"><link rel="canonical" href="${esc(canon)}"><link rel="alternate" type="text/markdown" href="${esc(canon)}.md">
 <link rel="alternate" hreflang="${lang}" href="${esc(canon)}"><link rel="alternate" hreflang="${alt}" href="${esc(askUrl2(d, alt))}"><link rel="alternate" hreflang="x-default" href="${esc(xdef)}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Kring"><meta property="og:locale" content="${w.locale}"><meta property="og:title" content="${esc(cut(q.text, 110))}"><meta property="og:description" content="${esc(`${w.n(ans.length)} · ${x.prize}`)}">
 <meta property="og:url" content="${esc(canon)}"><meta property="og:image" content="${esc(og)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(cut(q.text, 100))}"><meta name="twitter:card" content="summary_large_image">
@@ -481,6 +484,7 @@ export function sitemapXml(list) {
   const today = new Date().toISOString().slice(0, 10);
   rows.push(`  <url><loc>${ORIGIN}/ask/th/</loc><lastmod>${today}</lastmod>${hl}</url>`, `  <url><loc>${ORIGIN}/ask/</loc><lastmod>${today}</lastmod>${hl}</url>`);
   for (const d of list) {
+    if (askNoindex(d)) continue;   // 22 Dec (seo-w1)
     const en = askUrl2(d, 'en'), th = askUrl2(d, 'th'), mod = esc(String(d.updated || d.at || '').slice(0, 10));
     const links = `<xhtml:link rel="alternate" hreflang="th" href="${esc(th)}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(en)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${esc(th)}"/>`;
     for (const loc of [th, en]) rows.push(`  <url><loc>${esc(loc)}</loc><lastmod>${mod}</lastmod>${links}</url>`);

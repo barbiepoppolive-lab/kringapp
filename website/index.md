@@ -16,15 +16,16 @@
 ## หนึ่งหน้า หนึ่งบัญชี
 สมาชิกยืนยันใบหน้าได้ในไม่กี่วินาที หนึ่งคนมีได้บัญชีเดียว จึงไม่มีโปรไฟล์ปลอม และนัดกันในที่สาธารณะเท่านั้น
 
-## มีผู้ชนะทุกสัปดาห์
-โพสต์รีล ตอบคำถาม โหวต และชวนเพื่อน เพื่อเก็บริง ท็อป 8 รายสัปดาห์ ท็อป 4 คอนเนคเตอร์ และสมาชิกใหม่ 10 คนแรกที่ถึง 50 ริง (ล่า 50 ริง) ได้รางวัลประจำสัปดาห์ กดรับในแอป กติกา: https://kringapp.com/rules/
+## มีผู้ชนะทุกวัน
+โพสต์รีล ตอบคำถาม โหวต และชวนเพื่อน เพื่อเก็บริง แข่งรายวันปิดทุกวัน 2 ทุ่ม มี 14 รางวัลทุกวัน รวม ฿400 อันดับ 1 รับ ฿150 เงินรางวัลเข้ากระเป๋ากริ๊ง! กติกา: https://kringapp.com/rules/
 
 ## มีเพื่อนก่อนมาถึง
 ชาวต่างชาติที่จะมาไทยถามคนที่อยู่ที่นี่ได้ก่อนเดินทาง มาถึงก็มีเพื่อนแล้ว
 
 ## ลิงก์อื่น
 - [กติกา](https://kringapp.com/rules/) · [ความปลอดภัย](https://kringapp.com/safety) · [เกี่ยวกับเรา](https://kringapp.com/about) · [โลคอลกริ๊ง!](https://kringapp.com/locals/) · [สำหรับร้าน](https://kringapp.com/partners/) · [บล็อก](https://kringapp.com/blog/) · [ถาม BKK](https://kringapp.com/ask/th/)
-- Instagram @kring.bkk · TikTok @kring.bkk · YouTube @kringops · LINE @194hsqbc
+- Instagram @kring.bkk · TikTok @kring.bkk · YouTube @kringapp · LINE @194hsqbc
+- Android: [Google Play (Kringapp: Meet Thailand)](https://play.google.com/store/apps/details?id=com.kringapp.app) · อัปเดต 22 ธันวาคม 2569
 - © 2026 กริ๊ง! (Kring) · สำหรับอายุ 18 ปีขึ้นไป
 
 ---

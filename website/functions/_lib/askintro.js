@@ -1,6 +1,6 @@
 // Ask BKK page intro written by Kring (founder request 10 Dec 2026, seo_ask_10dec).
 // A short block ABOVE the member answers: target keyword in the H1 and the first sentence, 2-3 in-text links.
-//   Thai page    -> Thai women: join free (/app/?join=1), weekly prize rules (/rules/), earn by posting clips (/locals/)
+//   Thai page    -> Thai women: join free (/app/?join=1), daily race rules (/rules/), earn by posting clips (/locals/)
 //   English page -> travellers: Treasure deals (/app/?tab=treasure), safety + local help (/safety/), Tourist Police 1155
 // Hand-written intros (by question id8) win; every other question gets the topic template below.
 // The intro is Kring's own text, so it is NOT marked up as an Answer (Google QAPage rules); it goes into QAPage.description.
@@ -8,8 +8,8 @@
 
 // 10 Dec 22:00 (founder, group-post research): prize line and the TikTok comparison get EQUAL weight; ONE main CTA (join free).
 const PITCH = {
-  th: ['TikTok ให้ยอดวิว กริ๊ง! ให้เพื่อน + รางวัล', 'ชิงรางวัลรายวัน + รายสัปดาห์ สูงสุด ฿1,200'],
-  en: ['TikTok gives you views. Kring gives you friends + prizes.', 'Daily + weekly prizes, up to ฿1,200'],
+  th: ['TikTok ให้ยอดวิว กริ๊ง! ให้เพื่อน + รางวัล', 'รางวัลทุกวัน 14 รางวัล อันดับ 1 รับ ฿150'],
+  en: ['TikTok gives you views. Kring gives you friends + prizes.', '14 prizes every day · #1 wins ฿150'],
 };
 const CTA = { th: 'เล่นกริ๊ง! ฟรี', en: 'Join Kring free' };
 const L = (href, text, w) => ({ href, text, w });   // w = data-w tag for the click tracker

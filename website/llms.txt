@@ -2,24 +2,25 @@
 
 > Kring (กริ๊ง!) is a free app for making new friends in Thailand through short Reels. Thai people and visitors from abroad post vertical Reels from real places, answer a daily question in Ask BKK, earn Rings and say hi to people who love the same spots. Chats translate between Thai and English automatically. Every member can pass a face check (one face = one account), so profiles are real. Open now, across Thailand; Bangkok is the most active city. For ages 18 and over.
 
-Last checked: 30 November 2026. Full version with every rule: https://kringapp.com/llms-full.txt
+Last checked: 22 December 2026. Full version with every rule: https://kringapp.com/llms-full.txt
 
 ## Quick facts
 - Name: Kring, written กริ๊ง! in Thai (say "kring", like a bell). Website: https://kringapp.com/ (Thai) and https://kringapp.com/en/ (English).
 - App: https://kringapp.com/app/ runs in any phone browser (Android and iPhone). Sign in with LINE or email. Free. 18+.
+- Android: Google Play (Kringapp: Meet Thailand): https://play.google.com/store/apps/details?id=com.kringapp.app
 - Who it is for: Thai people who want new friends, and travellers, expats and students in Thailand who want Thai friends.
 - What you do: post Reels (รีล) of places you love, answer Ask BKK (ถาม BKK), vote in This or That, say hi, chat.
-- Rings (ริง): points for Reels, answers, votes, daily tasks and inviting friends. Rings rank the weekly board (บอร์ดรายสัปดาห์); the weekly top 8 win prizes, plus the top 4 Kring Connectors (คอนเนคเตอร์) and Rising 50 (ล่า 50 ริง) for new members. Weekly prizes are claimed in the app.
+- Rings (ริง): points for Reels, answers, votes, daily tasks and inviting friends. Rings rank the daily race (แข่งรายวัน), which closes every day at 8 pm Bangkok time: 14 prizes a day, ฿400 in total, #1 gets ฿150. Wins land in the member's Kring wallet and are paid as a TrueMoney code every Sunday night.
 - Trust: face check, one account per person, public places only, first hello cannot carry phone numbers or links, block and report in one tap.
 - Language: Thai or English; chat translation is built in, so no shared language is needed.
 
 ## Key pages
 - [Home (English)](https://kringapp.com/en/): [Markdown](https://kringapp.com/en/index.md)
 - [หน้าแรก (Thai home)](https://kringapp.com/): [Markdown](https://kringapp.com/index.md)
-- [Rules: Rings, weekly board, Connectors, Rising 50, fair play](https://kringapp.com/rules/): [Markdown](https://kringapp.com/rules.md)
+- [Rules: Rings, the daily race, fair play](https://kringapp.com/rules/): [Markdown](https://kringapp.com/rules.md)
 - [Safety](https://kringapp.com/safety)
 - [About Kring](https://kringapp.com/about)
-- [Kring Locals (โลคอลกริ๊ง!): post Reels, win every week](https://kringapp.com/locals/)
+- [Kring Locals (โลคอลกริ๊ง!): post Reels, win every day](https://kringapp.com/locals/)
 - [Partners: cafés, experiences and stays list free](https://kringapp.com/partners/)
 - [Ask BKK: questions answered by people who live in Thailand](https://kringapp.com/ask/): [Markdown](https://kringapp.com/ask/index.md) · [ถาม BKK (Thai)](https://kringapp.com/ask/th/)
 - [Blog (English)](https://kringapp.com/en/blog/) · [บล็อก (Thai)](https://kringapp.com/blog/)
@@ -54,6 +55,7 @@ Last checked: 30 November 2026. Full version with every rule: https://kringapp.c
 ## Official accounts
 - Instagram: https://www.instagram.com/kring.bkk
 - TikTok: https://www.tiktok.com/@kring.bkk
-- YouTube: https://www.youtube.com/@kringops
+- YouTube: https://www.youtube.com/@kringapp
+- Google Play: https://play.google.com/store/apps/details?id=com.kringapp.app
 - LINE: https://line.me/R/ti/p/@194hsqbc
 - Email: ops@kringapp.com

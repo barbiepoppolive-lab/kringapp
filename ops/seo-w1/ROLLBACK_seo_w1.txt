@@ -1,0 +1,13 @@
+SEO week 1 rollback (22 Dec 2026)
+
+Site (one step, about 30 seconds): put production back on the deployment from before go-live
+(4aa87b89-141c-4bb1-a691-0f696ca986a9 unless rollback_deployment_id.txt says otherwise):
+  cd ~/mnt/explore && export KRING_SECRETS=$HOME/mnt/Kring-secrets && python3 -c "import sys;sys.path.insert(0,'tools/content_machine');sys.argv=['x'];import blog as B;print(B.cf_api('POST','/deployments/'+open('work/_audit21dec/seo_w1/rollback_deployment_id.txt').read().strip()+'/rollback',B.cf())['success'])"
+  (or Cloudflare dashboard > Pages > kringapp > Deployments > 4aa87b89 > Rollback)
+
+Tools: cp tools/content_machine/blog.py.bak_seow1 tools/content_machine/blog.py
+       cp tools/content_machine/watchdog.py.bak_seow1 tools/content_machine/watchdog.py
+Blog record: _deploy/blog/live_state_before_sync_<time>.json and mirror_hashes_before_sync_<time>.json are the copies from before;
+copy them back over live_state.json / mirror_hashes.json.
+No database change was made, so there is nothing to undo in the database.
+IndexNow pings cannot be recalled (harmless: they only ask Bing to re-read pages).

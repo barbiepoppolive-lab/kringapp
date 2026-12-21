@@ -5,7 +5,7 @@
 // least one visible answer, display first names only (old template), no photos, no member ids.
 import { SUPA_LIVE, ANON_LIVE, ORIGIN, esc, ldJson, AREA_TH } from './webreels.js';
 import { HOOK_CSS, hookCard, hookBar } from './seohook.js';
-import { renderQuestion2, renderHub2, askPath2, sitemapXml, relatedFor } from './askpage2.js';   // 8 Dec: new Thai-first template (needs m331b RPCs; falls back to the page below when they are missing)   // 30 Nov: app hook for Google visitors (inline card + phone bar)
+import { renderQuestion2, renderHub2, askPath2, sitemapXml, relatedFor, askNoindex } from './askpage2.js';   // 8 Dec: new Thai-first template (needs m331b RPCs; falls back to the page below when they are missing)   // 30 Nov: app hook for Google visitors (inline card + phone bar)
 
 const TTL = 600;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -122,6 +122,14 @@ export async function askRoute(env, url) {
   const v2 = Array.isArray(list2) && list2.length ? list2.filter((x) => x && isQuestionId(x.id)) : null;
   if (parts.length === 0) return md ? renderHubMd(env, lang) : v2 ? renderHub2(v2, lang, env) : renderHub(env, lang);
   if (parts.length !== 1) return Response.redirect(`${url.origin}/app/?feed=ask`, 302);
+  // 22 Dec (seo-w1): /ask/<full question id> (old blog links) -> 301 to the keyword page in the asked language
+  if (!md && isQuestionId(parts[0])) {
+    const f2 = await rpc(env, 'kr8_ask_public_page2', { p_post: parts[0].toLowerCase() });
+    if (f2 && f2.q) return redirect(`${url.origin}${enc(askPath2(f2, lang))}${url.search}`);
+    const f1 = await rpc(env, 'kr8_ask_public_page', { p_post: parts[0].toLowerCase() });
+    if (f1 && f1.q) return redirect(askUrl(f1, lang, url.origin) + url.search);
+    return notFound();
+  }
   const id8 = (/-([0-9a-f]{8})$/i.exec(parts[0]) || [])[1];
   if (!id8 || !ID8.test(id8.toLowerCase())) return notFound();
   if (v2) {
@@ -218,7 +226,7 @@ function renderQuestion(d, lang) {
   const ld = { '@context': 'https://schema.org', '@type': 'QAPage', url: canon, inLanguage: lang,
     mainEntity: { '@type': 'Question', name: cut(q.text, 300), text: q.text, inLanguage: lang, answerCount: d.n || ans.length, dateCreated: d.at,
       author: { '@type': 'Person', name: w.member }, ...(top ? { acceptedAnswer: A(top) } : {}), suggestedAnswer: ans.slice(1).map(A) } };
-  const meta = `<meta name="description" content="${esc(desc)}"><meta name="robots" content="index,follow,max-snippet:-1"><link rel="canonical" href="${esc(canon)}"><link rel="alternate" type="text/markdown" href="${esc(canon)}.md">
+  const meta = `<meta name="description" content="${esc(desc)}"><meta name="robots" content="${askNoindex(d) ? 'noindex,follow' : 'index,follow,max-snippet:-1'}"><link rel="canonical" href="${esc(canon)}"><link rel="alternate" type="text/markdown" href="${esc(canon)}.md">
 <link rel="alternate" hreflang="${lang}" href="${esc(canon)}"><link rel="alternate" hreflang="${alt}" href="${esc(askUrl(d, alt))}"><link rel="alternate" hreflang="x-default" href="${esc(askUrl(d, homeLang(d)))}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Kring"><meta property="og:locale" content="${w.locale}"><meta property="og:title" content="${esc(cut(q.text, 120))}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canon)}"><meta property="og:image" content="${ORIGIN}/assets/home/og.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
@@ -286,12 +294,12 @@ ${visitJs(lang === 'th' ? '/ask/th/' : '/ask/')}</body></html>`;
 const SITEMAP_MAX = 45;
 export async function askSitemap(env) {
   const l2 = await rpc(env, 'kr8_ask_public_list2', {});
-  if (Array.isArray(l2) && l2.length) return sitemapXml(l2.filter((x) => x && isQuestionId(x.id)));   // 8 Dec: one call, no 45-question cap
+  if (Array.isArray(l2) && l2.length) return sitemapXml(l2.filter((x) => x && isQuestionId(x.id)));   // sitemapXml skips askNoindex ids   // 8 Dec: one call, no 45-question cap
   const list = (await rpc(env, 'kr8_ask_public_list', {})) || [];
   const ids = (Array.isArray(list) ? list : []).filter((x) => isQuestionId(x.id)).slice(0, SITEMAP_MAX);
   const pages = await Promise.all(ids.map((x) => rpc(env, 'kr8_ask_public_page', { p_post: String(x.id) }).then((d) => (d && d.q ? { d, x } : null))));
   const rows = [];
-  for (const p of pages.filter(Boolean)) {
+  for (const p of pages.filter(Boolean).filter((p) => !askNoindex(p.d))) {
     const en = askUrl(p.d, 'en'), th = askUrl(p.d, 'th'), def = askUrl(p.d, homeLang(p.d)), mod = esc(String(p.x.updated || '').slice(0, 10));
     const links = `<xhtml:link rel="alternate" hreflang="th" href="${esc(th)}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(en)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${esc(def)}"/>`;
     for (const loc of [th, en]) rows.push(`  <url><loc>${esc(loc)}</loc><lastmod>${mod}</lastmod>${links}</url>`);
