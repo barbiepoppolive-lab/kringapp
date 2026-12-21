@@ -99,6 +99,8 @@ describe('member People tab · real photo first', () => {
     expect(isRealPhoto('data:image/jpeg;base64,AAAA')).toBe(false);
     expect(isRealPhoto('https://kringapp.com/app/media/demo1.jpg')).toBe(false);
     expect(isRealPhoto(null)).toBe(false);
+    expect(isRealPhoto('/mimg/a732e344-5cbf-42a6-bcbd-4a89d3430441-bfb1fe8a6cf58404e34a47a203dc66b4.jpg')).toBe(true);   // m468 address
+    expect(isRealPhoto('/mimg/../x.jpg')).toBe(false);
     expect(isRealPhoto(NEUTRAL_IMG)).toBe(false);   // the placeholder is an svg data URL longer than 200 chars
   });
   it('photos first, server order kept inside each group', () => {
