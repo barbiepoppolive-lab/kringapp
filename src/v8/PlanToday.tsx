@@ -7,7 +7,8 @@
  *                   21 Dec (founder lock): opens on the Today board (todayBoard.tsx): On today, Mask, Slang, Wish all at once; a tile opens this list
  * Joining a plan = the go-together group (kr8_go_join + group screen). One language at a time (th).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { initialAvatar } from './v8Data';
 import {
   SPOTS_MAX, SPOTS_MIN, areaLabel, clampSpots, dayChipLabel, draftFromPick, fromLocalInput, mapsDir, photoSrc, pickPlanText, planErr, planJoin, planLineText,
@@ -119,10 +120,19 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
   const [kind, setKind] = useState<WishKind>('love');
   const jump = useRef<'pick' | 'slang' | 'wish' | null>(null);
   const air = useAir();
+  // the tapped tile grows into its card (and the list folds back into the board) where the phone supports it; otherwise it simply switches
+  const [vt, setVt] = useState<'pick' | 'slang' | 'wish' | null>(null);
+  const morph = (to: 'board' | 'list', sec: 'pick' | 'slang' | 'wish' | null) => {
+    const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    const still = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!d.startViewTransition || still) { setVt(null); setView(to); return; }
+    flushSync(() => setVt(sec));
+    try { void d.startViewTransition(() => { flushSync(() => setView(to)); }).finished.finally(() => setVt(null)); } catch { setVt(null); setView(to); }
+  };
   const [joined, setJoined] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState('');
   const sc = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = sc.current; if (!el) return;
     const on = () => {
       const kids = [...el.querySelectorAll<HTMLElement>('[data-slide]')];
@@ -153,13 +163,13 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
       style={{ ['--tb-bg' as string]: `url("${picks[0]?.photo_path ? photoSrc(picks[0].photo_path) : TB_BG()}")` }}>
       {view === 'board' ? <div className="tb-bg" aria-hidden="true" /> : <div className="pst-bars td-bars" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < act ? 'done' : i === act ? 'on' : ''} />)}</div>}
       <div className="td-top">
-        {view === 'list' ? <button type="button" className="td-back" id="pplTodayBack" aria-label={th ? 'กลับ' : 'Back'} onClick={() => setView('board')}>‹</button> : null}
+        {view === 'list' ? <button type="button" className="td-back" id="pplTodayBack" aria-label={th ? 'กลับ' : 'Back'} onClick={() => morph('board', null)}>‹</button> : null}
         <span className="pst-av" style={{ backgroundImage: `url("${kaewSrc()}")` }} />
         <b>{th ? `วันนี้ใกล้${area}` : `Today near ${area}`}<small>{todaySub(th, data.day, picks.length)}</small></b>
         <button type="button" className="pst-x" id="pplTodayClose" aria-label={th ? 'ปิด' : 'Close'} onClick={p.onClose}>✕</button>
       </div>
       {view === 'board' ? (
-        <TodayBoard th={th} day={data.day} picks={picks} air={air} kind={kind} onKind={setKind} onOpen={(sec) => { jump.current = sec; setView('list'); }} />
+        <TodayBoard th={th} day={data.day} picks={picks} air={air} kind={kind} onKind={setKind} onOpen={(sec) => { jump.current = sec; morph('list', sec); }} vt={vt} />
       ) : (
       <div className="td-scroll" ref={sc}>
         {picks.map((k, i) => {
@@ -167,7 +177,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
           const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en, th ? k.price_th : k.price_en].filter(Boolean).join(' · ');
           return (
             <section className="td-pick" key={k.id} data-slide={i} data-pick={k.id}>
-              <div className="td-ph" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,0) 45%, rgba(8,7,14,.88) 100%), url("${photoSrc(k.photo_path)}")` }}>
+              <div className="td-ph" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,0) 45%, rgba(8,7,14,.88) 100%), url("${photoSrc(k.photo_path)}")`, ...(i === 0 && vt === 'pick' ? { viewTransitionName: 'tb-morph' } : {}) }}>
                 <h3>{th ? k.title_th : k.title_en}</h3>
                 <p>{meta}</p>
               </div>
@@ -188,8 +198,8 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
             </section>
           );
         })}
-        <SlangSection th={th} day={data.day} slide={picks.length} />
-        <WishSection th={th} day={data.day} kind={kind} onKind={setKind} slide={picks.length + 1} onMakePlan={() => p.onMakePlan(null)} />
+        <SlangSection th={th} day={data.day} slide={picks.length} morph={vt === 'slang'} />
+        <WishSection th={th} day={data.day} kind={kind} onKind={setKind} slide={picks.length + 1} onMakePlan={() => p.onMakePlan(null)} morph={vt === 'wish'} />
         <section className="td-pick td-own" data-slide={picks.length + 2} id="pplTodayOwn">
           <div className="td-ph tall" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.05) 40%, rgba(8,7,14,.9) 100%), url("${photoSrc(picks[0]?.photo_path || null)}")` }}>
             <span className="td-badge">{th ? 'แผนของคุณ' : 'Your plan'}</span>

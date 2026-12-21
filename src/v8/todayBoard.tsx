@@ -5,10 +5,13 @@
  *   one idea per tile · one visual language (ink tiles, same radius/padding/type scale) · only the hero carries a photo ·
  *   data is drawn as a graphic (ring), words are the art (slang) · the parrots stand on the tile floor and breathe ·
  *   motion, sound and haptics give back what a flat screen takes away. Dark black, blue and pink only; no borders.
+ * Animation pass (same day, founder: "why are these static"): the parrots pop up, breathe and act (second pose + hop, and they react to taps);
+ *   the slang word comes in letter by letter and ripples; the ring carries a moving light and the tile has drifting air; the wish counts its
+ *   nine roses in light; the hero runs a story-style timer; tiles tilt under the finger and morph into their card (View Transitions).
  * Tapping On today / Slang / Wish opens the usual Today list at that card; the Mask tile is the answer itself.
  * One language at a time. Slang and wish content lives here (no database) until the wording is checked by a Thai speaker.
  */
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { airBand, fetchAir, type Air } from './dealsLocals';
 import { photoSrc, type TodayPick } from './planTodayLogic';
 import './todayBoard.css';
@@ -100,6 +103,58 @@ const buzz = () => { try { if (typeof navigator !== 'undefined' && 'vibrate' in 
 const tap = (fn: () => void) => ({ role: 'button' as const, tabIndex: 0, onClick: () => { buzz(); fn(); },
   onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } } });
 
+/** The tile leans toward the finger while it is held, like a physical card. */
+const lean = {
+  onPointerDown: (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget, r = el.getBoundingClientRect();
+    el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) - 0.5) * 9}deg`); el.style.setProperty('--rx', `${(0.5 - ((e.clientY - r.top) / r.height)) * 9}deg`); el.style.setProperty('--ps', '.972'); },
+  onPointerUp: (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ps', '1'); },
+  onPointerLeave: (e: PointerEvent<HTMLElement>) => { const el = e.currentTarget; el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ps', '1'); },
+};
+const named = (on: boolean): CSSProperties => (on ? ({ viewTransitionName: 'tb-morph' } as CSSProperties) : {});
+
+/**
+ * A parrot that lives on the tile: it pops up onto the floor, breathes, and every few seconds does its bit (its second pose, with a hop).
+ * `nudge` changing makes it react at once (a tap on listen, a new wish).
+ */
+function Bird(p: { a: string; b: string; every: number; nudge?: number }) {
+  const [act, setAct] = useState(0);
+  const [showB, setShowB] = useState(false);
+  const run = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    let back = 0;
+    run.current = () => { setShowB(true); setAct((x) => x + 1); window.clearTimeout(back); back = window.setTimeout(() => { setShowB(false); setAct((x) => x + 1); }, 1500); };
+    const first = window.setTimeout(() => run.current(), 2400);
+    const loop = window.setInterval(() => { if (!document.hidden) run.current(); }, p.every);
+    return () => { window.clearTimeout(first); window.clearInterval(loop); window.clearTimeout(back); };
+  }, [p.every]);
+  const seen = useRef(p.nudge);
+  useEffect(() => { if (p.nudge !== seen.current) { seen.current = p.nudge; run.current(); } }, [p.nudge]);
+  return (
+    <span className="tb-bird" aria-hidden="true">
+      <span className={`tb-hop${act ? ' go' : ''}`} key={act}>
+        <img src={big(p.a)} alt="" className={showB ? '' : 'on'} />
+        <img src={big(p.b)} alt="" className={showB ? 'on' : ''} />
+      </span>
+    </span>
+  );
+}
+
+/** The slang word, one written unit at a time (Thai vowels and tone marks stay attached to their consonant), so each can rise in and ripple. */
+function Word(p: { word: string; lang: string; size: string }) {
+  const parts = useMemo(() => {
+    try {
+      const S = (Intl as unknown as { Segmenter?: new (l: string, o: { granularity: string }) => { segment: (t: string) => Iterable<{ segment: string }> } }).Segmenter;
+      if (S) return Array.from(new S(p.lang, { granularity: 'grapheme' }).segment(p.word), (x) => x.segment);
+    } catch { /* older phone: the word animates as one piece */ }
+    return [p.word];
+  }, [p.word, p.lang]);
+  return (
+    <div className="tb-word" lang={p.lang} style={{ fontSize: p.size }} aria-label={p.word}>
+      {parts.map((c, i) => (c.trim() === '' ? <span key={i} className="sp"> </span> : <span key={i} aria-hidden="true" style={{ ['--n' as string]: i }}><b>{c}</b></span>))}
+    </div>
+  );
+}
+
 /** The number rolls up to its value once, so the reading feels live. Reduced motion: it is simply there. */
 function useCountUp(to: number, ms = 700): number {
   const [v, setV] = useState(calm() ? to : 0);
@@ -143,8 +198,9 @@ function AirRing(p: { pm: number }) {
         <circle cx="52" cy="52" r={R} fill="none" stroke="rgba(255,255,255,.13)" strokeWidth="9" />
         <circle cx="52" cy="52" r={R} fill="none" stroke="url(#tbRingG)" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 52 52)"
           strokeDasharray={C} strokeDashoffset={on ? C * (1 - frac) : C} className="tb-arc" />
+        <circle cx="52" cy="52" r={R} fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${C * 0.05} ${C}`} className="tb-comet" />
       </svg>
-      <b>{n}</b>
+      <b key={n === Math.round(p.pm) ? 'done' : 'roll'} className={n === Math.round(p.pm) ? 'pop' : ''}>{n}</b>
     </div>
   );
 }
@@ -166,6 +222,7 @@ const wordSize = (w: string, tall: boolean) => (w.length <= 5 ? (tall ? 'min(84p
 
 /** Slang: the word is the picture. Mango stands on the tile floor, breathing; the listen button appears only if the phone can say it. */
 function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
+  const [said, setSaid] = useState(0);
   const { th } = p;
   const sEn = SLANG_EN[slangIndex(p.day, SLANG_EN.length)], sTh = SLANG_TH[slangIndex(p.day, SLANG_TH.length)];
   const word = th ? sTh.w : sEn.w, lang = th ? 'en' : 'th';
@@ -173,14 +230,15 @@ function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
   return (
     <>
       <span className="tb-cap">{th ? 'ศัพท์วันนี้' : 'Slang of the day'}</span>
-      <div className="tb-word" lang={lang} style={{ fontSize: wordSize(word, !!p.tall) }}>{word}</div>
+      <Word word={word} lang={lang} size={wordSize(word, !!p.tall)} />
       {th ? <p className="tb-mean">{sTh.mean}</p> : <><p className="tb-say">{sEn.say}</p><p className="tb-mean">{sEn.mean}</p></>}
       {voice ? (
-        <button type="button" className="tb-hear" aria-label={th ? 'ฟังเสียง' : 'Hear it'} onClick={(e) => { e.stopPropagation(); buzz(); say(word, lang === 'th' ? 'th-TH' : 'en-US'); }}>
+        <button type="button" className="tb-hear" aria-label={th ? 'ฟังเสียง' : 'Hear it'} onClick={(e) => { e.stopPropagation(); buzz(); setSaid((x) => x + 1); say(word, lang === 'th' ? 'th-TH' : 'en-US'); }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" /><path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          {said ? <i className="tb-wave" key={said} aria-hidden="true" /> : null}
         </button>
       ) : null}
-      <span className="tb-floor" aria-hidden="true" /><img className="tb-bird" src={big('m_look')} alt="" />
+      <span className="tb-floor" aria-hidden="true" /><Bird a="m_look" b={said ? 'm_talk' : 'm_roll'} every={6800} nudge={said} />
     </>
   );
 }
@@ -197,15 +255,17 @@ function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: Wis
         <h3>{th ? w.name.th : w.name.en}</h3>
         <p className="tb-where">{th ? w.where.th : w.where.en}</p>
         <p className="tb-when"><b>{th ? w.when.th : w.when.en}</b>{cd ? <em>{cd}</em> : null}</p>
-        <p className="tb-bring">{w.count ? <span className="tb-dots9" aria-hidden="true">{Array.from({ length: w.count }, (_, i) => <i key={i} />)}</span> : null}{th ? w.bring.th : w.bring.en}</p>
+        <p className="tb-bring">{w.count ? <span className="tb-dots9" aria-hidden="true">{Array.from({ length: w.count }, (_, i) => <i key={i} style={{ ['--n' as string]: i }} />)}</span> : null}{th ? w.bring.th : w.bring.en}</p>
       </div>
-      <span className="tb-floor" aria-hidden="true" /><img className="tb-bird" src={big('k_hope')} alt="" />
+      <span className="tb-glow" aria-hidden="true" />
+      <span className={`tb-rise k-${p.kind}`} aria-hidden="true" key={`r-${p.kind}`}>{[0, 1, 2].map((i) => <i key={i} style={{ ['--n' as string]: i }}>{p.kind === 'love' ? '♥' : '✦'}</i>)}</span>
+      <span className="tb-floor" aria-hidden="true" /><Bird a="k_hope" b="k_joy" every={8200} nudge={WISH_KINDS.indexOf(p.kind)} />
     </>
   );
 }
 
 // ───────────── the one screen ─────────────
-export function TodayBoard(p: { th: boolean; day: string; picks: TodayPick[]; air: Air | null; kind: WishKind; onKind: (k: WishKind) => void; onOpen: (sec: 'pick' | 'slang' | 'wish') => void }) {
+export function TodayBoard(p: { th: boolean; day: string; picks: TodayPick[]; air: Air | null; kind: WishKind; onKind: (k: WishKind) => void; onOpen: (sec: 'pick' | 'slang' | 'wish') => void; vt?: 'pick' | 'slang' | 'wish' | null }) {
   const { th, picks } = p;
   // the hero turns through today's picks by itself, so one tile still shows that there is more than one thing on
   const [at, setAt] = useState(0);
@@ -221,16 +281,19 @@ export function TodayBoard(p: { th: boolean; day: string; picks: TodayPick[]; ai
   const band = p.air ? airBand(p.air.pm) : 'good';
   return (
     <div className="td-scroll tb" id="pplTodayBoard">
-      <div className="tb-t tb-w tb-hero" id="tbPick" {...tap(() => p.onOpen('pick'))} onPointerDown={() => { hold.current = true; }} onPointerUp={() => { hold.current = false; }} onPointerLeave={() => { hold.current = false; }}>
-        <span className="tb-photo" aria-hidden="true" style={{ backgroundImage: `url("${photoSrc(k0?.photo_path)}")` }} />
-        <span className="tb-cap">{th ? 'วันนี้มีอะไร' : 'On today'}</span>
-        {picks.length > 1 ? <span className="tb-pager" aria-hidden="true">{picks.map((x, i) => <i key={x.id} className={i === at ? 'on' : ''} />)}</span> : null}
+      <div className="tb-t tb-w tb-hero" id="tbPick" {...tap(() => p.onOpen('pick'))} style={named(p.vt === 'pick')}
+        onPointerDown={(e) => { hold.current = true; lean.onPointerDown(e); }} onPointerUp={(e) => { hold.current = false; lean.onPointerUp(e); }} onPointerLeave={(e) => { hold.current = false; lean.onPointerLeave(e); }}>
+        <span className="tb-photo" aria-hidden="true" key={`ph-${at}`} style={{ backgroundImage: `url("${photoSrc(k0?.photo_path)}")` }} />
+        <span className="tb-sheen" aria-hidden="true" />
+        <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
+        {picks.length > 1 ? <span className="tb-pager" aria-hidden="true">{picks.map((x, i) => <i key={i === at ? `on-${at}` : x.id} className={i === at ? 'on' : i < at ? 'done' : ''} />)}</span> : null}
         <div className="tb-htxt" key={k0?.id ?? 'none'}>
           <h3>{k0 ? (th ? k0.title_th : k0.title_en) : ''}</h3>
           <p>{meta0}{price ? <em>{price}</em> : null}</p>
         </div>
       </div>
       <div className={`tb-t tb-mask b-${band}`} id="tbMask">
+        <span className="tb-air" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ ['--n' as string]: i }} />)}</span>
         <span className="tb-cap">{th ? 'ต้องใส่แมสก์ไหม' : 'Mask today?'}</span>
         {p.air ? <>
           <AirRing pm={p.air.pm} />
@@ -238,10 +301,10 @@ export function TodayBoard(p: { th: boolean; day: string; picks: TodayPick[]; ai
           <p className="tb-fine"><i className="tb-live" aria-hidden="true" />PM2.5 · {th ? `เกณฑ์ ${PM_LIMIT}` : `limit ${PM_LIMIT}`}</p>
         </> : <h3 className="tb-nodata">{th ? 'เช็กค่าฝุ่นก่อนออกไป' : 'Check the air before you go'}</h3>}
       </div>
-      <div className="tb-t tb-slang" id="tbSlang" {...tap(() => p.onOpen('slang'))}>
+      <div className="tb-t tb-slang" id="tbSlang" {...tap(() => p.onOpen('slang'))} {...lean} style={named(p.vt === 'slang')}>
         <SlangFace th={th} day={p.day} />
       </div>
-      <div className="tb-t tb-w tb-wish" id="tbWish" {...tap(() => p.onOpen('wish'))}>
+      <div className="tb-t tb-w tb-wish" id="tbWish" {...tap(() => p.onOpen('wish'))} {...lean} style={named(p.vt === 'wish')}>
         <WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} />
       </div>
     </div>
@@ -249,23 +312,23 @@ export function TodayBoard(p: { th: boolean; day: string; picks: TodayPick[]; ai
 }
 
 // ───────────── the two new cards inside the Today list (same faces, more room) ─────────────
-export function SlangSection(p: { th: boolean; day: string; slide: number }) {
+export function SlangSection(p: { th: boolean; day: string; slide: number; morph?: boolean }) {
   const { th } = p;
   const sEn = SLANG_EN[slangIndex(p.day, SLANG_EN.length)];
   return (
     <section className="td-pick tb-sec" data-slide={p.slide} data-sec="slang" id="pplTodaySlang">
-      <div className="tb-t tb-slang tb-tall"><SlangFace th={th} day={p.day} tall /></div>
+      <div className="tb-t tb-slang tb-tall" style={named(!!p.morph)}><SlangFace th={th} day={p.day} tall /></div>
       {th ? null : <div className="td-tip"><span className="td-av mango" aria-hidden="true" style={{ backgroundImage: `url("${twin('mango')}")` }} /><p><b>Mango</b>{sEn.tip}</p></div>}
     </section>
   );
 }
 
-export function WishSection(p: { th: boolean; day: string; kind: WishKind; onKind: (k: WishKind) => void; slide: number; onMakePlan: () => void }) {
+export function WishSection(p: { th: boolean; day: string; kind: WishKind; onKind: (k: WishKind) => void; slide: number; onMakePlan: () => void; morph?: boolean }) {
   const { th } = p; const w = WISH[p.kind];
   const nm = w.by === 'mango' ? (th ? 'มะม่วง' : 'Mango') : (th ? 'แก้ว' : 'Kaew');
   return (
     <section className="td-pick tb-sec" data-slide={p.slide} data-sec="wish" id="pplTodayWish">
-      <div className="tb-t tb-wish tb-tall"><WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} /></div>
+      <div className="tb-t tb-wish tb-tall" style={named(!!p.morph)}><WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} /></div>
       <div className="td-tip"><span className={`td-av ${w.by}`} aria-hidden="true" style={{ backgroundImage: `url("${twin(w.by)}")` }} /><p><b>{nm}</b>{th ? w.tip.th : w.tip.en}</p></div>
       <div className="td-btns">
         <a className="td-go" href={wishMaps(p.kind)} target="_blank" rel="noopener noreferrer" data-act="go">{th ? 'ไป' : 'Go'}</a>
