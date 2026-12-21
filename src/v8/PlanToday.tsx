@@ -150,7 +150,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
   const plans = data.plans && data.plans.n > 0 ? data.plans : null;
   return (
     <div className="pst-v td-v" id="pplTodayCard" data-view={view} role="dialog" aria-modal="true" aria-label={th ? `วันนี้ใกล้${area}` : `Today near ${area}`}
-      style={{ ['--tb-bg' as string]: `url("${TB_BG()}")` }}>
+      style={{ ['--tb-bg' as string]: `url("${picks[0]?.photo_path ? photoSrc(picks[0].photo_path) : TB_BG()}")` }}>
       {view === 'board' ? <div className="tb-bg" aria-hidden="true" /> : <div className="pst-bars td-bars" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < act ? 'done' : i === act ? 'on' : ''} />)}</div>}
       <div className="td-top">
         {view === 'list' ? <button type="button" className="td-back" id="pplTodayBack" aria-label={th ? 'กลับ' : 'Back'} onClick={() => setView('board')}>‹</button> : null}
@@ -189,7 +189,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
           );
         })}
         <SlangSection th={th} day={data.day} slide={picks.length} />
-        <WishSection th={th} kind={kind} onKind={setKind} slide={picks.length + 1} onMakePlan={() => p.onMakePlan(null)} />
+        <WishSection th={th} day={data.day} kind={kind} onKind={setKind} slide={picks.length + 1} onMakePlan={() => p.onMakePlan(null)} />
         <section className="td-pick td-own" data-slide={picks.length + 2} id="pplTodayOwn">
           <div className="td-ph tall" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.05) 40%, rgba(8,7,14,.9) 100%), url("${photoSrc(picks[0]?.photo_path || null)}")` }}>
             <span className="td-badge">{th ? 'แผนของคุณ' : 'Your plan'}</span>
