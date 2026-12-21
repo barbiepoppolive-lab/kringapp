@@ -4,6 +4,7 @@
  *  · PlanLine      ONE slim line above the name row on a Reel in the Feed: "📍 <place> · <day time>", joined faces, Join
  *  · TodayBubble   first bubble in the People stories row (Kaew, ☀️ badge)
  *  · TodayCard     story-card style: 3 picks near her area + the 4th "Got your own plan tonight?" slide
+ *                   21 Dec (founder lock): opens on the Today board (todayBoard.tsx): On today, Mask, Slang, Wish all at once; a tile opens this list
  * Joining a plan = the go-together group (kr8_go_join + group screen). One language at a time (th).
  */
 import { useEffect, useRef, useState } from 'react';
@@ -12,6 +13,7 @@ import {
   SPOTS_MAX, SPOTS_MIN, areaLabel, clampSpots, dayChipLabel, draftFromPick, fromLocalInput, mapsDir, photoSrc, pickPlanText, planErr, planJoin, planLineText,
   planWhenLabel, spotsLeft, toLocalInput, todaySub, whenAt, type PlanCard, type PlanDraft, type PlanWhen, type TodayList, type TodayPick,
 } from './planTodayLogic';
+import { SlangSection, TB_BG, TodayBoard, WishSection, useAir, type WishKind } from './todayBoard';
 import './planToday.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
@@ -111,8 +113,12 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
   onOpenGroup: (slug: string, fresh: boolean) => void; needFace: () => boolean; openVerify: () => void; onChanged: () => void; toast: (t: string) => void }) {
   const { th, data } = p;
   const picks = data.picks.slice(0, 3);
-  const n = picks.length + 1;
+  const n = picks.length + 3;   // picks + slang + wish + own plan
   const [act, setAct] = useState(0);
+  const [view, setView] = useState<'board' | 'list'>('board');
+  const [kind, setKind] = useState<WishKind>('love');
+  const jump = useRef<'pick' | 'slang' | 'wish' | null>(null);
+  const air = useAir();
   const [joined, setJoined] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState('');
   const sc = useRef<HTMLDivElement>(null);
@@ -125,8 +131,11 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 8) i = kids.length - 1;
       setAct(i);
     };
+    const to = jump.current; jump.current = null;
+    const target = to && to !== 'pick' ? el.querySelector<HTMLElement>(`[data-sec="${to}"]`) : null;
+    el.scrollTop = target ? Math.max(0, target.offsetTop - 4) : 0; on();
     el.addEventListener('scroll', on, { passive: true }); return () => el.removeEventListener('scroll', on);
-  }, []);
+  }, [view]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); });
   const join = async (c: PlanCard) => {
     if (busy) return;
@@ -140,13 +149,18 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
   const tipBy = (k: TodayPick['tip_by']) => (k === 'mango' ? { src: mangoSrc(), nm: th ? 'มะม่วง' : 'Mango' } : { src: kaewSrc(), nm: th ? 'แก้ว' : 'Kaew' });
   const plans = data.plans && data.plans.n > 0 ? data.plans : null;
   return (
-    <div className="pst-v td-v" id="pplTodayCard" role="dialog" aria-modal="true" aria-label={th ? `วันนี้ใกล้${area}` : `Today near ${area}`}>
-      <div className="pst-bars td-bars" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < act ? 'done' : i === act ? 'on' : ''} />)}</div>
+    <div className="pst-v td-v" id="pplTodayCard" data-view={view} role="dialog" aria-modal="true" aria-label={th ? `วันนี้ใกล้${area}` : `Today near ${area}`}
+      style={{ ['--tb-bg' as string]: `url("${TB_BG()}")` }}>
+      {view === 'board' ? <div className="tb-bg" aria-hidden="true" /> : <div className="pst-bars td-bars" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < act ? 'done' : i === act ? 'on' : ''} />)}</div>}
       <div className="td-top">
+        {view === 'list' ? <button type="button" className="td-back" id="pplTodayBack" aria-label={th ? 'กลับ' : 'Back'} onClick={() => setView('board')}>‹</button> : null}
         <span className="pst-av" style={{ backgroundImage: `url("${kaewSrc()}")` }} />
         <b>{th ? `วันนี้ใกล้${area}` : `Today near ${area}`}<small>{todaySub(th, data.day, picks.length)}</small></b>
         <button type="button" className="pst-x" id="pplTodayClose" aria-label={th ? 'ปิด' : 'Close'} onClick={p.onClose}>✕</button>
       </div>
+      {view === 'board' ? (
+        <TodayBoard th={th} day={data.day} picks={picks} air={air} kind={kind} onKind={setKind} onOpen={(sec) => { jump.current = sec; setView('list'); }} />
+      ) : (
       <div className="td-scroll" ref={sc}>
         {picks.map((k, i) => {
           const t = tipBy(k.tip_by); const c = k.plan; const isIn = !!c && (c.joined || c.mine || joined[c.slug]);
@@ -174,7 +188,9 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
             </section>
           );
         })}
-        <section className="td-pick td-own" data-slide={picks.length} id="pplTodayOwn">
+        <SlangSection th={th} day={data.day} slide={picks.length} />
+        <WishSection th={th} kind={kind} onKind={setKind} slide={picks.length + 1} onMakePlan={() => p.onMakePlan(null)} />
+        <section className="td-pick td-own" data-slide={picks.length + 2} id="pplTodayOwn">
           <div className="td-ph tall" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.05) 40%, rgba(8,7,14,.9) 100%), url("${photoSrc(picks[0]?.photo_path || null)}")` }}>
             <span className="td-badge">{th ? 'แผนของคุณ' : 'Your plan'}</span>
             <h3>{th ? 'คืนนี้มีแผนของตัวเองไหม?' : 'Got your own plan tonight?'}</h3>
@@ -186,6 +202,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
           <button type="button" className="td-make" id="pplTodayMake" onClick={() => p.onMakePlan(null)}><Pin />{th ? 'ลงแผน' : 'Make a plan'}</button>
         </section>
       </div>
+      )}
     </div>
   );
 }
