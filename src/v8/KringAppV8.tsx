@@ -1333,7 +1333,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [, setStringsTick] = useState(0);
   useEffect(() => { if (!v5LangReady(lang)) void loadV5Lang(lang).then(() => setStringsTick((n) => n + 1)); }, [lang]);
   const L = (en: string): string =>
-    ((V5_L[lang] && V5_L[lang][en]) || (KX_L[lang] && KX_L[lang][en]) || (V9_L[lang] && V9_L[lang][en]) || (QA_L[lang] && QA_L[lang][en]) || (KC_L[lang] && KC_L[lang][en]) || (PEEK_L[lang] && PEEK_L[lang][en]) || (QA5_L[lang] && QA5_L[lang][en]) || en).replace(/&amp;/g, '&').replace(/กริ๊ง!/g, lang === 'th' ? 'กริ๊ง!' : 'Kring!');   // 22 Dec: the Thai brand only in Thai mode
+    ((V5_L[lang] && V5_L[lang][en]) || (KX_L[lang] && KX_L[lang][en]) || (V9_L[lang] && V9_L[lang][en]) || (QA_L[lang] && QA_L[lang][en]) || (KC_L[lang] && KC_L[lang][en]) || (PEEK_L[lang] && PEEK_L[lang][en]) || (QA5_L[lang] && QA5_L[lang][en]) || en).replace(/&amp;/g, '&').replace(/กริ๊ง!/g, lang === 'th' || lang === 'en' ? 'กริ๊ง!' : 'Kring!');   // 22 Dec: zh / hi / ja / ko read the brand in Latin letters (Thai and English keep กริ๊ง! as locked on 6 Nov)
   const Lf = (en: string, a: string, b = ''): string => L(en).replace('{0}', a).replace('{1}', b);
   /** "TH · EN" → "ไทย · อังกฤษ" in the member's language (polish #11: no stray English codes in a Thai line) */
   const langWords = (codes: string) => codes.split(/\s*·\s*/).filter(Boolean).map((c) => L(LANG_NAME[c.toUpperCase()] || c)).join(' · ');

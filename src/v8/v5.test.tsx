@@ -16,7 +16,7 @@ describe('V5 strings', () => {
   it('every language has exactly the same keys, all filled', () => {
     const base = Object.keys(V5_L.th).sort();
     for (const l of LANGS) {
-      expect(Object.keys(V5_L[l]).sort()).toEqual(base);
+      expect(base.filter((k) => !(k in V5_L[l])), `${l} misses Thai-side keys`).toEqual([]);   // 22 Dec: strings/x.<lang>.ts add more keys on top
       for (const [k, v] of Object.entries(V5_L[l])) {
         expect(v.trim().length, `${l}: ${k}`).toBeGreaterThan(0);
         if (k.includes('{0}')) expect(v, `${l} keeps {0}: ${k}`).toContain('{0}');

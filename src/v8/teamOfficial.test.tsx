@@ -55,10 +55,10 @@ describe('Kring Team: database rules (0073)', () => {
 describe('Kring Team: app', () => {
   it('inbox marks team threads official (logo, "Official" or "ทางการ", one language at a time), and tapping it never opens a member profile', () => {
     expect(live).toMatch(/const official = team\.has\(r0\.other_id\)/);
-    expect(live).toContain("const offLabel = readingThai() ? 'ทางการ' : 'Official';");   // 20 Nov: one language only
+    expect(live).toMatch(/const offLabel = readingThai\(\) \? 'ทางการ' : (tx\('Official'\)|'Official');/);   // 22 Dec: zh / hi / ja / ko through tx()   // 20 Nov: one language only
     expect(app).toContain("(await v5TeamIds().catch(() => [] as string[])).includes(id)) { setSheet('official'); return; }");
     const sheet = app.slice(app.indexOf("{sheet === 'official' && ("), app.indexOf("{sheet === 'blocked' && ("));
-    expect(sheet).toContain("{lang === 'th' ? 'ทางการ' : 'Official'}");   // T-390 P2-01: one language at a time
+    expect(sheet).toMatch(/\{lang === 'th' \? 'ทางการ' : (tx8?\('Official'\)|'Official')\}/);   // 22 Dec: other languages through tx()   // T-390 P2-01: one language at a time
     expect(sheet.replace(/\/\/.*$/gm, '')).not.toMatch(/sayHi|openSayHi|Follow/);
   });
 });

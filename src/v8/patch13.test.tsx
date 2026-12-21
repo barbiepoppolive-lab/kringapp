@@ -50,7 +50,7 @@ describe('fault 1: My Kring 2026 on the Me layout members see (MeV2)', () => {
 describe('fault 2: Daily set sheet has a visible Later', () => {
   it('a text button under the pink Next, EN "Later" / TH "ไว้ทีหลัง", that only closes', () => {
     const s = src('waves/TasksA.tsx');
-    expect(s).toMatch(/className="ta-later" id="taLater" onClick=\{props\.onClose\}>\{L === 'th' \? 'ไว้ทีหลัง' : 'Later'\}/);
+    expect(s).toMatch(/className="ta-later" id="taLater" onClick=\{props\.onClose\}>\{L === 'th' \? 'ไว้ทีหลัง' : (?:tx\('Later'\)|'Later')\}/);   // 22 Dec: other languages read it through tx()
     expect(s.indexOf('id="taLater"')).toBeGreaterThan(s.indexOf('id="taNext"'));
     expect(src('waves/tasksA.css')).toMatch(/\.ta-later \{[^}]*min-height: 44px/);
   });
