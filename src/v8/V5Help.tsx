@@ -114,7 +114,7 @@ export function HelpMeRow({ lang, onOpen }: { lang: string; onOpen: () => void }
   const thai = lang === 'th';
   return (
     <button type="button" className="hp-row" id="meHelpRow" onClick={onOpen}
-      aria-label={thai ? HELP_UI.rowMain[0] : HELP_UI.rowMain[1]}>
+      aria-label={thai ? HELP_UI.rowMain[0] : tx(HELP_UI.rowMain[1])}>
       <span className="hp-av duo" aria-hidden="true"><ParrotAv p="mango" size={30} /><ParrotAv p="kaew" size={30} /></span>
       <Bi k="rowMain" thai={thai} cls="grow" />
       <span className="hp-live" aria-hidden="true"><i>●</i> {thai ? <span className="th">{HELP_UI.instant[0]}</span> : HELP_UI.instant[1]}</span>
@@ -229,15 +229,15 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
   );
 
   return (
-    <div className="v8-sheet full hp-sheet" id="sh-help" role="dialog" aria-label={thai ? HELP_UI.title[0] : HELP_UI.title[1]}>
+    <div className="v8-sheet full hp-sheet" id="sh-help" role="dialog" aria-label={thai ? HELP_UI.title[0] : tx(HELP_UI.title[1])}>
       <div className="hp-head">
-        <button type="button" className="hp-back" id="helpBack" aria-label={thai ? HELP_UI.back[0] : HELP_UI.back[1]} onClick={onClose}>
+        <button type="button" className="hp-back" id="helpBack" aria-label={thai ? HELP_UI.back[0] : tx(HELP_UI.back[1])} onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
         </button>
-        <span className="hp-who"><b><span className="hp-duo-in" aria-hidden="true"><ParrotAv p="mango" size={26} /><ParrotAv p="kaew" size={26} /></span>{thai ? HELP_UI.title[0] : HELP_UI.title[1]}</b><small><i>●</i> {thai ? <span className="th">{HELP_UI.sub[0]}</span> : HELP_UI.sub[1]}</small></span>
+        <span className="hp-who"><b><span className="hp-duo-in" aria-hidden="true"><ParrotAv p="mango" size={26} /><ParrotAv p="kaew" size={26} /></span>{thai ? HELP_UI.title[0] : tx(HELP_UI.title[1])}</b><small><i>●</i> {thai ? <span className="th">{HELP_UI.sub[0]}</span> : HELP_UI.sub[1]}</small></span>
       </div>
       <div className="hp-body" ref={body} id="helpBody" aria-live="polite">
-        <span className="hp-day">{thai ? HELP_UI.today[0] : HELP_UI.today[1]}</span>
+        <span className="hp-day">{thai ? HELP_UI.today[0] : tx(HELP_UI.today[1])}</span>
         {msgs.map((m) => {
           if (m.kind === 'greet') return (
             <React.Fragment key={m.id}>
@@ -266,7 +266,7 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
             <React.Fragment key={m.id}>
               <Said p={by} />
               <div className="hp-bub card" data-answer={f.id} data-parrot={by}>
-                <span className="hp-tag">{thai ? HELP_UI.fromFaq[0] : HELP_UI.fromFaq[1]}</span>
+                <span className="hp-tag">{thai ? HELP_UI.fromFaq[0] : tx(HELP_UI.fromFaq[1])}</span>
                 <b className="hp-aq"><Bi th={f.qTh} en={f.qEn} thai={thai} /></b>
                 <p className="hp-ans"><Bi th={faqAnswer(f, true, liveRules)} en={faqAnswer(f, false, liveRules)} thai={thai} /></p>
                 {onGo && FAQ_GO[f.id] ? (
@@ -291,12 +291,12 @@ export function HelpSheet({ lang, name, onClose, onTeam, onEvent, rules, loadRul
           );
         })}
         {!lastBot ? <TeamBtn /> : null}
-        <p className="hp-mail" id="helpEmail">{thai ? HELP_UI.email[0] : HELP_UI.email[1]} · <a href={`mailto:${HELP_EMAIL}?subject=Kring%20help`}>{HELP_EMAIL}</a></p>
+        <p className="hp-mail" id="helpEmail">{thai ? HELP_UI.email[0] : tx(HELP_UI.email[1])} · <a href={`mailto:${HELP_EMAIL}?subject=Kring%20help`}>{HELP_EMAIL}</a></p>
       </div>
       <form className="hp-in" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <input id="helpInput" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} enterKeyHint="send"
-          placeholder={thai ? HELP_UI.placeholder[0] : HELP_UI.placeholder[1]} aria-label={thai ? HELP_UI.placeholder[0] : HELP_UI.placeholder[1]} />
-        <button type="submit" className="hp-send" id="helpSend" aria-label={thai ? HELP_UI.send[0] : HELP_UI.send[1]} disabled={!text.trim()}>
+          placeholder={thai ? HELP_UI.placeholder[0] : tx(HELP_UI.placeholder[1])} aria-label={thai ? HELP_UI.placeholder[0] : tx(HELP_UI.placeholder[1])} />
+        <button type="submit" className="hp-send" id="helpSend" aria-label={thai ? HELP_UI.send[0] : tx(HELP_UI.send[1])} disabled={!text.trim()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" /></svg>
         </button>
       </form>

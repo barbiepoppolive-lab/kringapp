@@ -3,7 +3,7 @@
  * (tap = the public event page /go/<slug>, where the member says "I'm going too"). GoJoinRunner: when the event page sent a visitor here
  * (?gojoin=<slug>), finish the join after sign-up and the face check, then go back to the event page. One language at a time; no counts.
  */
-import { tx } from './tx';
+import { tx, dateLoc } from './tx';
 import { useEffect, useState } from 'react';
 import './goRow.css';
 import { v5Client } from './v5Live';
@@ -14,7 +14,7 @@ type Intent = { slug: string; lang: string; tags: string[]; women: boolean | nul
 const readIntent = (): Intent | null => { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); return j && /^[a-z0-9-]{3,61}$/.test(j.slug) && Date.now() - (j.ts || 0) < 30 * 60e3 ? j : null; } catch { return null; } };
 const clearIntent = () => { try { localStorage.removeItem(KEY); } catch { /* private mode */ } };
 const short = (t: string) => t.replace(/\s*\(.*\)\s*$/, '');
-const day = (iso: string, th: boolean) => { try { return new Intl.DateTimeFormat(th ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short' }).format(new Date(iso)); } catch { return ''; } };
+const day = (iso: string, th: boolean) => { try { return new Intl.DateTimeFormat((th ? 'th-TH' : dateLoc()), { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short' }).format(new Date(iso)); } catch { return ''; } };
 
 export function GoRow({ lang }: { lang: string }) {
   const th = lang === 'th';

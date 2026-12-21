@@ -308,7 +308,7 @@ const RV7_EN: Partial<Tx> = { piLine: 'Post one photo of you each day and get +3
 const RV7_TH: Partial<Tx> = { piLine: 'โพสต์รูปคุณวันละรูป รับ +3 ริง ไม่ต้องเห็นหน้าก็ได้', phPost: 'โพสต์ · +3 ริง',
   awNudge: 'เขียน 30 ตัวอักษรขึ้นไป ให้สมาชิกโหวตได้ (โหวตละ +2 ริง)', awOk: 'สมาชิกโหวตคำตอบนี้ได้แล้ว โหวตละ +2 ริง' };
 const EN_RV7 = { ...EN, ...RV7_EN } as Tx; const TH_RV7 = { ...TH, ...RV7_TH } as Tx;
-export const r10Tx = (lang: string): Tx => (rv7On() ? (lang === 'th' ? TH_RV7 : EN_RV7) : (lang === 'th' ? TH : EN));
+export const r10Tx = (lang: string): Tx => (rv7On() ? (lang === 'th' ? TH_RV7 : tx8(EN_RV7)) : (lang === 'th' ? TH : tx8(EN)));
 export const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.split(`{${i}}`).join(String(v)), s);
 
 /** profile-only reasons (m220 kr8_profile_only_reasons): title + one plain tip, in the member's language */

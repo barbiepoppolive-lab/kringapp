@@ -1,4 +1,4 @@
-import { tx as tx8 } from './tx';
+import { tx as tx8, dateLoc } from './tx';
 import { setTxLang } from './tx';
 import { ConnActivityRow, ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeekSheet, useConn } from './V5Conn';
 import { shareCard } from './rankStory';
@@ -8506,7 +8506,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               const rq = requests[reviewIdx];
               const rf = rq.reel!;
               const sb = stickerBody(lang, rf.sticker, rq.msg);
-              const when = (() => { try { return new Date(rf.postAt).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; } })();
+              const when = (() => { try { return new Date(rf.postAt).toLocaleDateString(dateLoc(lang), { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; } })();
               const meta = [rvArea(rq.area || ''), (rq.langCodes || []).length ? `${lang === 'th' ? 'พูด' : tx8('Speaks')} ${rvLangs(rq.langCodes, 3)}` : ''].filter(Boolean).join(' · ');
               return (
                 <div className="rr-rev" id="rrReview" data-sticker={rf.sticker || ''}>
@@ -8682,7 +8682,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               const rf = (activeThread as V5Thread).reel!;
               return (
                 <div className="rr-thr" id="threadReel" data-sticker={rf.sticker || ''}>
-                  <RrReelCard poster={rf.posterPath ? rrPosters[rf.posterPath] || null : null} title={rf.mine ? rrT.yourReel((() => { try { return new Date(rf.postAt).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; } })()) : rrT.theirReel(activeThread.name)}
+                  <RrReelCard poster={rf.posterPath ? rrPosters[rf.posterPath] || null : null} title={rf.mine ? rrT.yourReel((() => { try { return new Date(rf.postAt).toLocaleDateString(dateLoc(lang), { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; } })()) : rrT.theirReel(activeThread.name)}
                     sub={rf.caption} />
                 </div>
               );
@@ -8936,7 +8936,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <div className="timer">
                   {L('Show this QR to the staff · one use only')}
                   {activeRedeemDeal.expiresAt
-                    ? ` · ${Lf('Valid until {0}', new Date(activeRedeemDeal.expiresAt).toLocaleString(lang === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}`
+                    ? ` · ${Lf('Valid until {0}', new Date(activeRedeemDeal.expiresAt).toLocaleString(dateLoc(lang), { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}`
                     : ''}
                 </div>
               ) : (
@@ -9233,7 +9233,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               {/* 18 Nov (0097): Help opens Kring Helper (the email is a small line inside it) */}
               <div className="srow" role="button" tabIndex={0} id="setContact" onClick={() => setSheet('help')}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheet('help'); } }}>
-                <span>{L('Help and contact')}</span><em>{lang === 'th' ? HELP_UI.title[0] : HELP_UI.title[1]} ›</em>
+                <span>{L('Help and contact')}</span><em>{lang === 'th' ? HELP_UI.title[0] : tx8(HELP_UI.title[1])} ›</em>
               </div>
               <div className="srow" role="button" tabIndex={0} id="setLegal" onClick={() => setLegalOpen((v) => !v)}>
                 <span>{L('Legal & privacy')}</span><em>{legalOpen ? '⌄' : '›'}</em>

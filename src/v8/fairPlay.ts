@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Fair play rules page (8 Dec 2026, founder-approved anti Ring-farming). English and Thai, one language at a time (Thai mode shows Thai only).
  * The same text is on the public site (terms.html, section "Fair play") and is what the help bot answers (helpFaq.ts, id fairplay).
@@ -30,7 +31,7 @@ export const FP_TH: FairPlayText = {
   ask: { h: 'คิดว่าเราเข้าใจผิดไหม', p: 'ใช้มือถือร่วมกับคนในบ้านหรือเพื่อนร่วมห้องอยู่หรือเปล่า ไปที่ ฉัน > ช่วยเหลือ หรือทัก LINE @194hsqbc แล้วบอกทีมงานได้เลย จะมีคนตรวจให้ และถ้าเป็นความเข้าใจผิด เราจะเปิดรางวัลคืนให้', btn: 'ถามทีมงาน' },
   back: 'กลับ', short: 'หนึ่งคน หนึ่งบัญชี หนึ่งมือถือรับรางวัลได้หนึ่งบัญชีต่อสัปดาห์ (ท็อป 8 รายสัปดาห์ หรือท็อป 3 รายวัน) บัญชีที่ใช้มือถือเครื่องเดียวกันไม่ได้ริงจากกัน', read: 'อ่านกติกาทั้งหมด ›',
 };
-export const fairPlayText = (lang: string): FairPlayText => (lang === 'th' ? FP_TH : FP_EN);
+export const fairPlayText = (lang: string): FairPlayText => (lang === 'th' ? FP_TH : tx(FP_EN));
 
 /** the minimal open/close store behind the page and the ?page=fairplay deep link */
 type L = () => void;

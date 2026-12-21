@@ -5,7 +5,7 @@
  * Empty paid ranks show "Your spot? · ฿250". Pinned own row = progress to the prize floor + the next step. Tap any score → the math.
  * Every number comes from the server (kr8_weekly_ranking / kr8_score_breakdown); nothing is computed here.
  */
-import { tx } from './tx';
+import { tx, dateLoc } from './tx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './kx.css';
 import { countdown, fmtN, mathLines, weekEnd } from './kxLogic';
@@ -185,7 +185,7 @@ function MathSheetOld(props: { L: Tx; Lf: Txf; lang: string; user: string; onClo
                   <div className="kx-mr-h">
                     <i className="th" style={r.poster_path && posters[r.poster_path] ? { backgroundImage: `url('${posters[r.poster_path]}')` } : undefined} />
                     <span className="t">{place ? Lf('Reel at {0}', place) : Lf('Reel {0}', String(i + 1))}
-                      <small>{new Intl.DateTimeFormat(props.lang === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }).format(Date.parse(r.posted_at))}</small></span>
+                      <small>{new Intl.DateTimeFormat(dateLoc(props.lang), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }).format(Date.parse(r.posted_at))}</small></span>
                     <b data-reel-score={r.score}>{fmtN(r.score)}</b>
                   </div>
                   {lines.map((x) => (

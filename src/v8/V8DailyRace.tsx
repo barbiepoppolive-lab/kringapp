@@ -1,3 +1,4 @@
+import { dateLoc } from './tx';
 /**
  * Daily rules v2 board (founder-approved design 13 Dec, mockups lb3/w8.html + how5.html): "Today's race" with 12 seats, the friend icon
  * on seats 1–5, free seats, the prize line, one rival alert; the How to win sheet with Go buttons that open each real task; the Best post
@@ -41,7 +42,7 @@ function alertLine(a: D2Alert, t: D2T, cw: string): [React.ReactNode, React.Reac
 
 /** YYYY-MM-DD plus n days (UTC date maths, no time zone drift) */
 export const addDay = (d: string, n: number) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const dayLabel = (d: string, lang: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const dayLabel = (d: string, lang: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(dateLoc(lang), { day: 'numeric', month: 'short', timeZone: 'UTC' });
 /** Past days (founder 14 Dec): one small chip in the top bar ("Today ▾"); tapping opens Today / Yesterday / Pick a day.
  *  Collapsed by default so it never competes with the board. The server keeps 7 days. */
 function DayPick(props: { t: ReturnType<typeof d2Tx>; lang: string; today: string; day: string | null; onDay: (d: string | null) => void }) {

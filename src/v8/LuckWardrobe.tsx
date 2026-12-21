@@ -33,7 +33,7 @@ const TH = {
   k: { money: 'สีนี้ใส่แล้วกระเป๋าตังค์หนักขึ้นครับ 💸', love: 'ใส่แล้วใครก็ต้องหันมามองครับ 😍', work: 'สีระดับเจ้านายครับ ใส่แล้วคุมห้องได้เลย 💼', luck: 'โชคชอบสีนี้มากครับ 🍀', charm: 'สวัสดีครับคนมีเสน่ห์ 😎' } as Record<Goal, string>,
   prompt: 'โจทย์วันนี้', take: 'ถ่ายรูป', gallery: 'คลังรูป',
 };
-export const lwTx = (lang: string) => (lang === 'th' ? TH : EN);
+export const lwTx = (lang: string) => (lang === 'th' ? TH : tx8(EN));
 const KEY = 'kr8_luck_goal';
 const readGoal = (day: string): Goal | null => { try { const [d, g] = (localStorage.getItem(KEY) || '').split('|'); return d === day && (GOALS as readonly string[]).includes(g) ? (g as Goal) : null; } catch { return null; } };
 const saveGoal = (day: string, g: Goal) => { try { localStorage.setItem(KEY, `${day}|${g}`); } catch { /* private mode */ } };

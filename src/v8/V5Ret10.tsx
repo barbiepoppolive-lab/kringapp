@@ -1,4 +1,4 @@
-import { tx as tx8 } from './tx';
+import { tx as tx8, dateLoc } from './tx';
 import { ConnMathCard, useConn } from './V5Conn';
 import { RISING_NAME } from './risingName';
 import { connRuleV2 } from './connRule';
@@ -541,7 +541,7 @@ export function FairPlaySheet(props: { lang: string; user: string; onClose: () =
   const [who, setWho] = useState<'v' | 'n' | null>(null);
   const [days, setDays] = useState(false);
   useEffect(() => { let dead = false; setD(undefined); fairPlay(props.user).then((r) => { if (!dead) setD(r); }).catch(() => { if (!dead) setD(null); }); return () => { dead = true; }; }, [props.user]);
-  const df = new Intl.DateTimeFormat(props.lang === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+  const df = new Intl.DateTimeFormat(dateLoc(props.lang), { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const parts = d ? fpParts(d) : [];
   const conn = useConn(d && d.is_me ? props.user : null);   // rules v3: my friends card under the math
   const total = parts.reduce((s, p) => s + p.rings, 0) || 1;

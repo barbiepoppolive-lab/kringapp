@@ -1,3 +1,4 @@
+import { tx as tx8 } from './tx';
 /**
  * "Photo with music" (10 Dec 2026, founder approved 4 screens) — data, effects maths and words. No React here (tested on its own).
  *
@@ -238,4 +239,4 @@ const TH: PmTx = {
   fx: { none: 'ไม่มี', zoom: 'ซูมช้าๆ', pulse: 'เต้นตามบีท', pan: 'เลื่อนภาพ', shake: 'สั่นตอนดรอป', fade: 'จางเข้า-ออก' },
   moods: { upbeat: 'สนุกๆ', lofi: 'โลไฟคาเฟ่', citynight: 'ไนท์ซิตี้', rnb: 'อาร์แอนด์บีชิลๆ', edm: 'อีดีเอ็มมันส์ๆ', acoustic: 'อะคูสติกยามเย็น' },
 };
-export const pmTx = (lang: string): PmTx => (lang === 'th' ? TH : EN);
+export const pmTx = (lang: string): PmTx => (lang === 'th' ? TH : tx8(EN));

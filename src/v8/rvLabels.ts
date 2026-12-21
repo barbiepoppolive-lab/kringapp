@@ -1,6 +1,7 @@
 /** 20 Nov revamp (display only): one language at a time for place + language labels.
  *  Areas come from the database in English; in Thai mode we show the Thai name for known Bangkok areas, else the original. */
 import { KX_AREA_TH } from './v5Strings';
+import { tx } from './tx';
 
 const AREA_TH: Record<string, string> = {
   bangkok: 'กรุงเทพฯ', 'bang kapi': 'บางกะปิ', 'pathum wan': 'ปทุมวัน', pathumwan: 'ปทุมวัน', siam: 'สยาม', sukhumvit: 'สุขุมวิท', silom: 'สีลม', sathorn: 'สาทร', sathon: 'สาทร',
@@ -17,12 +18,13 @@ const isThai = () => { try { return document.documentElement.lang === 'th'; } ca
 
 export function rvArea(area: string | null | undefined): string {
   const a = (area || '').trim();
-  if (!a || !isThai()) return a;
+  if (!a) return a;
+  if (!isThai()) return tx(a);   // 22 Dec: zh / hi / ja / ko read the area's name in their script when the list has it
   // 4 Dec (audit): areas the short list missed (Ratchada, Riverside, Phrom Phong…) use the Thai names the rest of the app uses
   return AREA_TH[a.toLowerCase()] || KX_AREA_TH[a] || a;
 }
 
 export function rvLangs(codes: string[] | null | undefined, max = 2): string {
   const th = isThai();
-  return (codes || []).slice(0, max).map((c) => { const k = c.toUpperCase(); return (th ? LANG_TH[k] : LANG_EN[k]) || c; }).join(' · ');
+  return (codes || []).slice(0, max).map((c) => { const k = c.toUpperCase(); return (th ? LANG_TH[k] : tx(LANG_EN[k] || c)) || c; }).join(' · ');
 }

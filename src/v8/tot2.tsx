@@ -278,6 +278,7 @@ export function TwinInBar(p: { lang: string; thumb: string | null; onOpen: () =>
 /** 4 Dec (founder audit): never a small member count on screen ("13 voted today" downsells Kring). Words only, and only true ones:
  *  "Kring is voting" once anyone has voted today, "Be the first to vote" before that. */
 export function totVoteWord(lang: string, n: number): string {
+  if (lang !== 'th' && lang !== 'en') return tx(n > 0 ? 'Kring is voting' : 'Be the first to vote');
   if (lang === 'th') return n > 0 ? 'คนไทยกำลังโหวต' : 'โหวตเป็นคนแรกวันนี้';
   return n > 0 ? 'Kring is voting' : 'Be the first to vote';
 }

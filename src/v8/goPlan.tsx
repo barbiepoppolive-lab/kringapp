@@ -5,7 +5,7 @@
  *  4. "Say hi in one tap": 3 event-specific ready questions with one-tap answers; answers show as chips under her name for the group.
  * What can be picked comes from the server (kr8_go_choices); the server only accepts those values. One language at a time.
  */
-import { tx } from './tx';
+import { tx, dateLoc } from './tx';
 import { useState } from 'react';
 
 export type Plan = { tr?: string; day?: string; tm?: string; seat?: string; arr?: string; taxi?: boolean };
@@ -29,14 +29,14 @@ export function dayLabel(code: string, th: boolean, eventIso?: string): string {
   if (b) { y = +b[1]; m = +b[2]; d = +b[3]; } else if (a && eventIso) {
     try { const p = new Intl.DateTimeFormat('en-CA', { timeZone: BKK, year: 'numeric', month: '2-digit' }).format(new Date(eventIso)).split('-'); y = +p[0]; m = +p[1]; d = +a[1]; } catch { return code; }
   } else return a ? a[1] : code;
-  try { const wd = new Intl.DateTimeFormat(th ? 'th-TH' : 'en-GB', { timeZone: 'UTC', weekday: 'short' }).format(new Date(Date.UTC(y, m - 1, d, 5))); return `${wd} ${d}`; } catch { return String(d); }
+  try { const wd = new Intl.DateTimeFormat((th ? 'th-TH' : dateLoc()), { timeZone: 'UTC', weekday: 'short' }).format(new Date(Date.UTC(y, m - 1, d, 5))); return `${wd} ${d}`; } catch { return String(d); }
 }
 
 const TR: Record<string, [string, string, string]> = {   // emoji, en, th
   bus: ['🚌', 'Bus', 'รถทัวร์'], train: ['🚆', 'Train', 'รถไฟ'], van: ['🚐', 'Van', 'รถตู้'], car: ['🚗', 'Car', 'รถยนต์'],
   bts: ['🚇', 'BTS/MRT', 'รถไฟฟ้า'], taxi: ['🚕', 'Taxi', 'แท็กซี่'], walk: ['🚶', 'Walk', 'เดินไป'],
 };
-const trLabel = (k: string, th: boolean, kind?: string) => { const x = TR[k]; if (!x) return k; if (k === 'car' && kind === 'trip_home') return `${x[0]} ${th ? 'รถยนต์/แท็กซี่' : tx('Car or taxi')}`; return `${x[0]} ${th ? x[2] : x[1]}`; };
+const trLabel = (k: string, th: boolean, kind?: string) => { const x = TR[k]; if (!x) return k; if (k === 'car' && kind === 'trip_home') return `${x[0]} ${th ? 'รถยนต์/แท็กซี่' : tx('Car or taxi')}`; return `${x[0]} ${th ? x[2] : tx(x[1])}`; };
 const SEAT: Record<string, [string, string]> = { front: ['Front seats', 'นั่งหน้า'], middle: ['Middle seats', 'นั่งกลาง'], back: ['Back seats', 'นั่งหลัง'] };
 const ARR: Record<string, [string, string]> = { early: ['Arrive early', 'ไปถึงก่อนเวลา'], ontime: ['On time', 'ไปตรงเวลา'] };
 const TIMES: string[] = Array.from({ length: 38 }, (_, i) => { const mins = 5 * 60 + i * 30; return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${mins % 60 ? '30' : '00'}`; });

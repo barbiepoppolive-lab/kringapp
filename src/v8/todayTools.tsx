@@ -425,7 +425,7 @@ function CallTool({ th }: { th: boolean }) {
         </div>
         <small className="cl-lab">{th ? 'ให้ดังเมื่อไหร่' : tx('Ring me in')}</small>
         <div className="tl-chips" role="radiogroup">
-          {DELAYS.map((d, n) => <button key={d[0]} type="button" role="radio" aria-checked={n === delayIx} onClick={() => setDelay(n)}>{th ? d[2] : d[1]}</button>)}
+          {DELAYS.map((d, n) => <button key={d[0]} type="button" role="radio" aria-checked={n === delayIx} onClick={() => setDelay(n)}>{th ? d[2] : tx(d[1])}</button>)}
         </div>
         <p className="pr-src">{th ? 'ดังผ่านเสียงมีเดีย อย่าลืมเปิดเสียงไว้นะ' : tx('It rings on your media volume, so turn that up.')}</p>
       </div>
@@ -488,7 +488,7 @@ function Face({ t, th }: { t: ToolId; th: boolean }) {
     const it = PRICE_DEMO[k];
     return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
       <div className="pr-tag" aria-hidden="true"><span key={k}>{priceText(it)}</span></div>
-      <div className="tl-txt"><h3>{tx("Is that a fair price?")}</h3><p key={k} className="tl-swap">{it.name.split(',')[0]}</p></div></>);
+      <div className="tl-txt"><h3>{tx("Is that a fair price?")}</h3><p key={k} className="tl-swap">{tx(it.name).split(/[,，、]/)[0]}</p></div></>);
   }
   return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
     <div className="wa-mark" aria-hidden="true"><i /><i /><i /><b /></div>

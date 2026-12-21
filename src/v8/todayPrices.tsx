@@ -78,23 +78,23 @@ export function PriceTool() {
     <>
       <div className="tl-body pr">
         <div className={`pr-big${v ? ` is-${v}` : ''}`} id="tlPriceBig" key={p.name}>
-          <small>{p.name}</small>
+          <small>{tx(p.name)}</small>
           <b>{priceText(p)}</b>
-          {p.note ? <p>{p.note}</p> : null}
+          {p.note ? <p>{tx(p.note)}</p> : null}
         </div>
         <label className="pr-ask"><span>{tx("They asked")}</span><i>฿</i>
           <input id="tlPriceAsk" inputMode="numeric" pattern="[0-9]*" value={ask} onChange={(e) => setAsk(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="0" aria-label={tx("The price you were quoted, in baht")} />
           {v ? <em className={`is-${v}`} id="tlPriceVerdict">{v === 'fair' ? tx("Fair") : v === 'high' ? tx("High") : tx("Too much")}</em> : null}
         </label>
         <div className="tl-chips" role="tablist">
-          {GROUPS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={id === g} onClick={() => { setG(id); setSel(0); }}>{label}</button>)}
+          {GROUPS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={id === g} onClick={() => { setG(id); setSel(0); }}>{tx(label)}</button>)}
         </div>
         <ul className="pr-list" id="tlPriceList">
           {list.map((x, k) => (
-            <li key={x.name}><button type="button" aria-pressed={k === sel} onClick={() => setSel(k)}><span>{x.name}</span><b>{priceText(x)}</b></button></li>
+            <li key={x.name}><button type="button" aria-pressed={k === sel} onClick={() => setSel(k)}><span>{tx(x.name)}</span><b>{priceText(x)}</b></button></li>
           ))}
         </ul>
-        <p className="pr-src">{tx("Usual Bangkok prices, checked")}{" "}{PRICES_AS_OF}{tx(". Tourist streets run higher.")}</p>
+        <p className="pr-src">{tx("Usual Bangkok prices, checked")}{" "}{tx(PRICES_AS_OF)}{tx(". Tourist streets run higher.")}</p>
       </div>
       <div className="tl-foot">
         <PageSay by="mango" name={tx("Mango")} poses={['m_look', 'm_roll', v === 'fair' ? 'm_cam' : 'm_shrug']} nudge={v ? (v === 'fair' ? 1 : v === 'high' ? 2 : 3) : 0}

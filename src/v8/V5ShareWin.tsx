@@ -33,7 +33,7 @@ export function closesWhen(end: number, lang: string, now = Date.now()): string 
   const b = new Date(end - 60_000 + 7 * 3600_000);
   const hm = `${String(b.getUTCHours()).padStart(2, '0')}:${String(b.getUTCMinutes()).padStart(2, '0')}`;
   if (end > now && bkk(end - 60_000) === bkk(now)) return lang === 'th' ? `คืนนี้ ${hm}` : tx("tonight {0}", hm);
-  return `${(lang === 'th' ? TH_D : EN_D)[b.getUTCDay()]} ${hm}`;
+  return `${(lang === 'th' ? TH_D : tx(EN_D))[b.getUTCDay()]} ${hm}`;
 }
 
 const LineIc = () => (<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-6C21.4 14.2 22 12.7 22 11c0-4.4-4.5-8-10-8Z" /></svg>);

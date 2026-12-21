@@ -3,7 +3,7 @@
  * TrueMoney full value on live), the gold ticket with the code + Copy + Open, history with NEW / USED, the live claims line, and the week-close result.
  * Rings are a score, never money: prizes are baht. Every prize and every code is decided by the server (kr8_close_week / kr8_claim_prize).
  */
-import { tx } from './tx';
+import { tx, dateLoc } from './tx';
 import { rv7On } from './revamp7';
 import { alertsMoment } from './V7Alerts';
 import { BackIcon } from './BoardArt';
@@ -58,7 +58,7 @@ function dayText(L: Tx, lang: string, at: string): string {
   const day = (t: number) => new Date(t + 7 * 3600_000).toISOString().slice(0, 10);
   if (day(Date.parse(at)) === day(Date.now())) return L('Today');
   if (day(Date.parse(at)) === day(Date.now() - 86400_000)) return L('Yesterday');
-  return new Intl.DateTimeFormat(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }).format(Date.parse(at));
+  return new Intl.DateTimeFormat(dateLoc(lang), { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }).format(Date.parse(at));
 }
 const brandAmt = (_L: Tx, b: Brand, amount: number, value?: number | null) => `${BRAND_NAME[b]} ฿${fmtN(value ?? valueFor(b, amount))}`;
 
@@ -98,11 +98,11 @@ export function prizeTitle(L: Tx, Lf: Txf, lang: string, p: { kind: 'weekly' | '
 }
 /** "Tue 25 Nov, 09:00" (Bangkok time) for when a checked weekly prize opens */
 export function openTime(lang: 'th' | 'en', at: string): string {
-  return new Intl.DateTimeFormat(lang === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(Date.parse(at));
+  return new Intl.DateTimeFormat(dateLoc(lang), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(Date.parse(at));
 }
 /** "9 Nov" for the Monday a week started on. */
 export function weekLabel(lang: string, week: string): string {
-  return new Intl.DateTimeFormat(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.parse(`${week}T00:00:00Z`));
+  return new Intl.DateTimeFormat(dateLoc(lang), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.parse(`${week}T00:00:00Z`));
 }
 
 /**
@@ -142,7 +142,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   const inSeat = !daily && !!data && !!data.rank && data.rank <= paid.length && (data.week ?? 0) >= (data.floor ?? R.min_rings_for_paid_seat);
   const usedOn = (c: { used_at?: string | null } | undefined) => {
     if (!c?.used_at) return '';
-    try { return new Date(c.used_at).toLocaleDateString(props.lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; }
+    try { return new Date(c.used_at).toLocaleDateString(dateLoc(props.lang), { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }); } catch { return ''; }
   };
   const conn = useConn(props.myId, !!props.myId);
   const rowsNode = (<>

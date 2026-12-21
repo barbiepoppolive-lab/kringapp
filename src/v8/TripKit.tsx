@@ -3,7 +3,7 @@
  * "Copy code" chips from kr8_coupons, tick-when-opened progress, "Ask a local" (one tap, 4 Dec: the question goes straight to 3 Thai locals, see askLocal.ts; People is only the fallback),
  * trip dates (optional), safety strip, share. One language at a time: every visible string is picked by `lang`.
  */
-import { tx as tx8 } from './tx';
+import { tx as tx8, dateLoc } from './tx';
 import { treasureTap } from './treasureTap';
 import { useEffect, useMemo, useState } from 'react';
 import './tripKit.css';
@@ -42,7 +42,7 @@ const IC: Record<string, JSX.Element> = {
   spa: <><path d="M12 20c-4 0-7-3-7-7 4 0 7 3 7 7Zm0 0c4 0 7-3 7-7-4 0-7 3-7 7Zm0-3c-2.5-1.5-3-5-0-10 3 5 2.5 8.5 0 10Z" /></>,
   bag: <><rect x="5" y="7.5" width="14" height="12" rx="2.500" /><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.500 4h3A1.5 1.5 0 0 1 15 5.5v2M9 11v5M15 11v5" /></>,
 };
-const fmtD = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z').toLocaleDateString(th ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch { return s; } };
+const fmtD = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z').toLocaleDateString((th ? 'th-TH' : dateLoc()), { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch { return s; } };
 const fmtY = (s: string, th: boolean) => { try { return new Date(s + 'T00:00:00Z').toLocaleDateString(th ? 'th-TH-u-ca-gregory' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch { return s; } };
 const lsGet = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };

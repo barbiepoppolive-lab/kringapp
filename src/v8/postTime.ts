@@ -3,7 +3,7 @@
  * Thai mode: "เมื่อกี้", "5 นาที", "3 ชม.", "2 วัน", "21 พ.ย.". Dates are Bangkok days. One language: the app's language
  * (<html lang> is set by the app; th = Thai, anything else = English).
  */
-import { tx } from './tx';
+import { tx, txLang, dateLoc } from './tx';
 const BKK = 7 * 3600_000;
 const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const EN_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -22,7 +22,15 @@ function bkkDate(t: number, lang: TimeLang, now: number): string {
   const d = new Date(t + BKK), n = new Date(now + BKK);
   const sameYear = d.getUTCFullYear() === n.getUTCFullYear();
   if (lang === 'th') return `${d.getUTCDate()} ${TH_MON[d.getUTCMonth()]}${sameYear ? '' : ` ${String(d.getUTCFullYear() + 543).slice(2)}`}`;
+  const ui = txLang();
+  if (ui !== 'en' && ui !== 'th') { try { return new Intl.DateTimeFormat(dateLoc(ui), { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }), timeZone: 'UTC' }).format(d); } catch { /* old browser: English below */ } }
   return `${d.getUTCDate()} ${EN_MON[d.getUTCMonth()]}${sameYear ? '' : ` ${d.getUTCFullYear()}`}`;
+}
+/** weekday short name in the app language (zh / hi / ja / ko through Intl) */
+function dowName(t: number, lang: TimeLang): string {
+  const dow = new Date(t + BKK).getUTCDay(); const ui = txLang();
+  if (lang !== 'th' && ui !== 'en' && ui !== 'th') { try { return new Intl.DateTimeFormat(dateLoc(ui), { weekday: 'short', timeZone: 'UTC' }).format(new Date(t + BKK)); } catch { /* English below */ } }
+  return (lang === 'th' ? TH_DOW : EN_DOW)[dow];
 }
 
 /** short relative time of a post: now · 5m · 3h · 2d · 21 Nov (Thai forms in Thai mode) */
@@ -47,8 +55,7 @@ export function dayLabel(iso: string | number, lang: TimeLang = appTimeLang(), n
   const th = lang === 'th';
   if (bkkDay(t) === bkkDay(now)) return th ? 'วันนี้' : tx('Today');
   if (bkkDay(t) === bkkDay(now - 86400_000)) return th ? 'เมื่อวาน' : tx('Yesterday');
-  const dow = new Date(t + BKK).getUTCDay();
-  return `${(th ? TH_DOW : EN_DOW)[dow]} ${bkkDate(t, lang, now)}`;
+  return `${dowName(t, lang)} ${bkkDate(t, lang, now)}`;
 }
 
 /** clock time in Bangkok, 24 h: 14:05 */

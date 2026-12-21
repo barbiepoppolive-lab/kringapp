@@ -3,7 +3,7 @@
  * so it can be tested. A plan = a member-created go-together event linked to her Reel (kind 'plan'); joining reuses kr8_go_join and the
  * group screen. One language at a time: every label takes `th`.
  */
-import { tx } from './tx';
+import { tx, dateLoc } from './tx';
 export interface PlanFace { user_id: string; first_name: string; photo: string | null; clear?: boolean }
 export interface PlanCard {
   slug: string; post_id: string | null; pick_id: string | null; at: string; spots: number; women_only: boolean; place_en: string; place_th: string;
@@ -63,11 +63,11 @@ export function planWhenLabel(th: boolean, iso: string, now: number = Date.now()
   const t = Date.parse(iso); if (!Number.isFinite(t)) return '';
   const d = bkkDate(t); const today = bkkDate(now);
   const day = d === today ? (bkkHour(t) >= 17 ? (th ? 'คืนนี้' : tx('Tonight')) : (th ? 'วันนี้' : tx('Today')))
-    : d === addDay(today, 1) ? (th ? 'พรุ่งนี้' : tx('Tomorrow')) : (th ? DOW_TH : DOW_EN)[bkkDow(t)];
+    : d === addDay(today, 1) ? (th ? 'พรุ่งนี้' : tx('Tomorrow')) : (th ? DOW_TH : tx(DOW_EN))[bkkDow(t)];
   return `${day} ${clock(iso, th)}`;
 }
 /** Chip label for the 3rd When chip ("Sat"). */
-export const dayChipLabel = (th: boolean, now: number = Date.now()) => (th ? DOW_TH : DOW_EN)[bkkDow(Date.parse(weekendDay(now) + 'T05:00:00Z'))];
+export const dayChipLabel = (th: boolean, now: number = Date.now()) => (th ? DOW_TH : tx(DOW_EN))[bkkDow(Date.parse(weekendDay(now) + 'T05:00:00Z'))];
 /** datetime-local value (Bangkok wall clock) <-> ISO */
 export const toLocalInput = (iso: string) => new Date(Date.parse(iso) + BKK).toISOString().slice(0, 16);
 export const fromLocalInput = (v: string) => { if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return ''; const t = Date.parse(`${v}:00Z`); return Number.isFinite(t) ? new Date(t - BKK).toISOString() : ''; };
@@ -112,7 +112,7 @@ export const areaLabel = (th: boolean, a: string) => (AREA_LABEL[a] ? (th ? AREA
 /** "Fri 18 Dec · 3 picks" */
 export function todaySub(th: boolean, day: string, n: number): string {
   const d = new Date(`${day}T05:00:00Z`);
-  const ds = new Intl.DateTimeFormat(th ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+  const ds = new Intl.DateTimeFormat((th ? 'th-TH' : dateLoc()), { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(d);
   return th ? `${ds} · ${n} ที่น่าไป` : tx("{0} · {1} pick{2}", ds, n, n === 1 ? '' : 's');
 }
 

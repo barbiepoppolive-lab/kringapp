@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /** Daily rules v2 (13 Dec): every line on the new board, How to win and Best post sheets. One language at a time:
  *  Thai mode = Thai only, every other language = English (the other four languages fall back to English on these screens). */
 export const D2_EN = {
@@ -50,7 +51,7 @@ export const D2_TH: Record<D2Key, string> = {
   bpVotes: '{0} โหวต', bpVote1: '1 โหวต', kAnswer: 'คำตอบ Ask BKK', kQuestion: 'คำถาม Ask BKK', kSoi: 'กระทู้ซอย', kReason: 'เหตุผล This or That',
 };
 export function d2Tx(lang: string) {
-  const T = lang === 'th' ? D2_TH : D2_EN;
+  const T = lang === 'th' ? D2_TH : tx(D2_EN);
   return (k: D2Key, ...a: (string | number)[]) => a.reduce<string>((s, v, i) => s.split(`{${i}}`).join(String(v)), T[k]);
 }
 export type D2T = ReturnType<typeof d2Tx>;

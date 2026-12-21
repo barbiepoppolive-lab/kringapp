@@ -30,7 +30,9 @@ export function stickerBody(lang: string, code: string | null | undefined, body:
 export const rrShortName = (name: string) => (name || '').trim().split(/\s+/).slice(0, 2).join(' ') || name;
 
 /** all copy, one language */
-export function rrTx(lang: string) {
+/** 22 Dec: zh / hi / ja / ko read the English table through tx() */
+export function rrTx(lang: string) { const r = rrTx0(lang); return th(lang) ? r : tx(r); }
+function rrTx0(lang: string) {
   const T = th(lang);
   return T ? {
     title: 'ตอบรีลนี้', replyingTo: (n: string) => `ตอบกลับรีลของ ${n}`, sub: 'แตะครั้งเดียวส่งเลย เขาจะเห็นเป็นภาษาของเขาเอง',
