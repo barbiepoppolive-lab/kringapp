@@ -18,16 +18,26 @@ const base = () => (import.meta.env.BASE_URL || '/app/');
 const big = (f: string) => `${base()}media/parrots/big/${f}.webp`;
 export const TB_BG = () => `${base()}media/trip/bkk-night.webp`;
 const media = (f: string) => `${base()}media/${f}`;
-/** The real places behind the cards: the skyline, the plaza in front of centralwOrld (both shrines stand there), Gaysorn (the Lakshmi shrine), a Yaowarat wall. */
-const SCENE = { sky: () => media('trip/bkk-night.webp'), plaza: () => media('places/tot-mall-night.jpg'), gaysorn: () => media('trip/ev-gaysorn.webp'), wall: () => '/assets/hoods/yaowarat.webp' };
-/** A photo of the actual venue where the app already has one (the December tree only in December); otherwise the pick's own photo. */
+/** The pictures behind the cards. The skyline and the Yaowarat wall are photos; the shrine offerings and the event moods were made for Kring with Gemini (21 Dec 2026). */
+const SCENE = { sky: () => media('trip/bkk-night.webp'), wish: (k: string) => media(`trip/td-wish-${k}.webp`), wall: () => '/assets/hoods/yaowarat.webp' };
+/** An event picture by what kind of thing the pick is: [what the title or venue says, picture, how far down the picture the subject sits (%)]. */
+const SHOT: [RegExp, string, number][] = [
+  [/countdown|concert|\bgigs?\b|live music|dj set/, 'trip/td-gig.webp', 46],
+  [/troop|parade|performers?/, 'trip/td-troop.webp', 56],
+  [/market|flea/, 'trip/td-market.webp', 66],
+];
+/** The picture for a pick: a mood picture for its kind of event where there is one, else a photo of the venue the app already has, else the pick's own photo. */
 export function pickPhoto(k: Pick<TodayPick, 'photo_path' | 'venue_en' | 'title_en'> | undefined, day: string): string {
-  const s = `${k?.venue_en ?? ''} ${k?.title_en ?? ''}`.toLowerCase();
+  const s = `${k?.title_en ?? ''} ${k?.venue_en ?? ''}`.toLowerCase();
+  const shot = SHOT.find(([re]) => re.test(s));
+  if (shot) return media(shot[1]);
   if (s.includes('centralworld')) return media(day.slice(5, 7) === '12' ? 'trip/ev-tree.webp' : 'places/centralworld.jpg');
   if (s.includes('paragon')) return media('places/siam-paragon.jpg');
   if (s.includes('one bangkok')) return media('trip/ev-onebkk.webp');
   return photoSrc(k?.photo_path);
 }
+/** Where the subject sits in a picture, so a wide card crops to it. */
+export const photoPos = (src: string): string => { const shot = SHOT.find(([, f]) => src.endsWith(f)); return shot ? `50% ${shot[2]}%` : '50% 38%'; };
 const PM_LIMIT = 37.5;   // Thailand's 24-hour PM2.5 standard, the same figure the Treasure tab's air sheet quotes
 
 // ───────────── content ─────────────
@@ -212,7 +222,7 @@ function Deck(p: { th: boolean; day: string; picks: TodayPick[]; onOpen: () => v
         const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en].filter(Boolean).join(' · ');
         return (
           <div key={k.id} ref={pos === 0 ? front : undefined} className={`dk-c ${fly && pos === 0 ? 'fly' : `p${Math.min(pos, 3)}`}`} aria-hidden={pos !== 0}>
-            <span className={`dk-ph${dayPhoto(pickPhoto(k, p.day)) ? ' day' : ''}`} aria-hidden="true" style={bgUrl(pickPhoto(k, p.day))} />
+            <span className={`dk-ph${dayPhoto(pickPhoto(k, p.day)) ? ' day' : ''}`} aria-hidden="true" style={{ ...bgUrl(pickPhoto(k, p.day)), backgroundPosition: photoPos(pickPhoto(k, p.day)) }} />
             <span className="dk-scrim" aria-hidden="true" />
             <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
             {n > 1 ? <span className="tb-cap dk-n">{i + 1}/{n}</span> : null}
@@ -362,6 +372,8 @@ function useCountdown(th: boolean, dow?: number, hm?: [number, number]): string 
   useEffect(() => { setV(calc()); const t = window.setInterval(() => setV(calc()), 1000); return () => window.clearInterval(t); }, [th, dow, hm?.[0], hm?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   return v;
 }
+/** Where the three candle flames sit in the shrine picture (% of its width and height); the same in all three pictures. */
+const FLAMES: [number, number][] = [[56.9, 57.2], [58.9, 60.9], [63.2, 59.2]];
 function Kinds(p: { th: boolean; kind: WishKind; onKind: (k: WishKind) => void }) {
   const i = WISH_KINDS.indexOf(p.kind);
   return (
@@ -387,16 +399,17 @@ const Rose = (p: { n: number }) => (
 function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: WishKind) => void; tall?: boolean; actions?: ReactNode }) {
   const { th } = p; const w = WISH[p.kind];
   const cv = useRef<HTMLCanvasElement | null>(null);
-  useSmoke(cv, 0.925, p.tall ? 0.54 : 0.66);
+  useSmoke(cv, 0.455, 0.492);
   const clock = useCountdown(th, w.dow, w.hm);
   const soon = wishCountdown(th, p.day, w.dow);
   return (
     <>
-      <span className="wi-ph plaza" aria-hidden="true" style={bgUrl(SCENE.plaza())} />
-      <span className="wi-ph mall" aria-hidden="true" style={bgUrl(SCENE.gaysorn())} />
+      <span className="wi-scene" aria-hidden="true">
+        {WISH_KINDS.map((k) => <span key={k} className={`wi-ph${k === p.kind ? ' on' : ''}`} style={bgUrl(SCENE.wish(k))} />)}
+        <span className="wi-flames">{FLAMES.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, ['--n' as string]: i }} />)}</span>
+        <canvas className="wi-smoke" ref={cv} />
+      </span>
       <span className="wi-scrim" aria-hidden="true" />
-      <span className="wi-sticks" aria-hidden="true"><i /><i /><i /></span>
-      <canvas className="wi-smoke" ref={cv} aria-hidden="true" />
       <span className="tb-cap">{th ? 'ขอพรวันนี้' : 'Wish of the day'}</span>
       <Kinds th={th} kind={p.kind} onKind={p.onKind} />
       <div className="wi-txt" key={p.kind}>

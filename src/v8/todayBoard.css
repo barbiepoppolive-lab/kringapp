@@ -121,32 +121,27 @@
 .tb-bird img.on { opacity: 1; }
 .tb-bird img + img { position: absolute; left: 0; top: 0; }
 .tb-slang .tb-bird { right: -11%; bottom: 13px; height: 41%; }
-.tb-wish .tb-bird { right: 2%; bottom: -6px; height: 84%; }
+.tb-wish .tb-bird { right: -3%; bottom: -5px; height: 66%; }
 .tb-wish .tb-bird img + img { transform: scale(.84); transform-origin: 74% 100%; }
 
 /* ── 4. Wish of the day: the place at night, incense, the offering, the clock ── */
 .tb-wish { padding: 14px 16px 15px; }
-.wi-ph { position: absolute; inset: 0; z-index: -4; background: center / cover no-repeat; }
-.wi-ph.plaza { background-position: 50% 46%; filter: saturate(1.15) brightness(1.02); transform: scale(1.22) translate(19%, 3%); transition: transform 1.5s cubic-bezier(.3,.1,.2,1); }
-.k-work .wi-ph.plaza { transform: scale(1.7) translate(2%, -9%); }
-.wi-ph.mall { background-position: 60% 40%; filter: brightness(.62) saturate(.7) contrast(1.1); opacity: 0; transform: scale(1.12); transition: opacity .7s ease, transform 1.5s ease; }
-.wi-ph.mall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(66,40,120,.55), rgba(255,79,154,.28)); mix-blend-mode: multiply; }
-.k-money .wi-ph.mall { opacity: 1; transform: scale(1); }
-.wi-scrim { position: absolute; inset: 0; z-index: -3; background: linear-gradient(90deg, rgba(8,6,16,.9) 0%, rgba(8,6,16,.68) 40%, rgba(8,6,16,.12) 72%, rgba(8,6,16,.05) 100%), linear-gradient(180deg, rgba(8,6,16,.35) 0%, rgba(8,6,16,0) 34%, rgba(8,6,16,.5) 100%); }
-.wi-smoke { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
-.wi-sticks { position: absolute; z-index: 2; left: 92.5%; top: 66%; bottom: 0; width: 0; pointer-events: none; }
-.tb-tall .wi-sticks { top: 70%; }
-.wi-sticks i { position: absolute; top: 0; bottom: -4px; width: 1.6px; margin-left: -.8px; border-radius: 1px; background: linear-gradient(180deg, #5B3B46, #1C1218); transform-origin: 50% 100%; }
-.wi-sticks i:nth-child(1) { transform: rotate(-7deg); } .wi-sticks i:nth-child(3) { transform: rotate(7deg); }
-.wi-sticks i::before { content: ''; position: absolute; left: 50%; top: -2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #FFD1E2; box-shadow: 0 0 6px 2px rgba(255,95,162,.95); animation: wiEmber 1.9s ease-in-out infinite; }
-.wi-sticks i:nth-child(2)::before { animation-delay: .6s; } .wi-sticks i:nth-child(3)::before { animation-delay: 1.1s; }
-@keyframes wiEmber { 0%, 100% { opacity: .55; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
+.tb-wish { container-type: size; }
+/* the shrine picture, kept at its own shape so the flames and the smoke sit exactly on the candles and the incense. Mirrored: offerings to the right of the words */
+.wi-scene { position: absolute; left: 0; right: 0; bottom: 0; z-index: -4; aspect-ratio: 786 / 1397; transform: translateY(20%) scaleX(-1); }
+.wi-ph { position: absolute; inset: 0; background: center / 100% 100% no-repeat; opacity: 0; transition: opacity .8s ease; }
+.wi-ph.on { opacity: 1; }
+.wi-flames i { position: absolute; width: 7%; aspect-ratio: 1; margin: -3.5% 0 0 -3.5%; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255,226,170,.9), rgba(255,170,96,.4) 42%, rgba(255,170,96,0) 72%); animation: wiFlick 1.9s ease-in-out infinite; animation-delay: calc(var(--n) * -.63s); }
+@keyframes wiFlick { 0%, 100% { opacity: .5; transform: scale(.82) translateY(0); } 18% { opacity: 1; transform: scale(1.18) translateY(-3%); } 34% { opacity: .62; transform: scale(.9) translateX(2%); } 52% { opacity: .95; transform: scale(1.1) translateY(-2%); } 71% { opacity: .55; transform: scale(.86) translateX(-2%); } 86% { opacity: .9; transform: scale(1.06); } }
+.wi-smoke { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wi-scrim { position: absolute; inset: 0; z-index: -3; background: linear-gradient(90deg, rgba(8,6,16,.92) 0%, rgba(8,6,16,.74) 34%, rgba(8,6,16,.16) 62%, rgba(8,6,16,0) 100%), linear-gradient(180deg, rgba(8,6,16,.45) 0%, rgba(8,6,16,0) 34%); }
 .tb-seg { position: absolute; z-index: 4; top: 9px; right: 10px; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 999px; background: rgba(9,7,18,.5);
   -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5); }
 .tb-seg button { position: relative; z-index: 1; border: 0; background: none; padding: 8px 13px; border-radius: 999px; font: 700 .75rem/1 var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); color: rgba(255,255,255,.7); cursor: pointer; transition: color .25s; -webkit-tap-highlight-color: transparent; }
 .tb-seg button.on { color: #14101F; }
 .tb-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px; background: #fff; transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .42s cubic-bezier(.3,1.35,.4,1); }
-.wi-txt { position: relative; z-index: 3; max-width: 62%; }
+.wi-txt { position: relative; z-index: 3; max-width: 56%; }
 .wi-txt > * { animation: tbSwap .5s cubic-bezier(.2,.9,.2,1) backwards; }
 .wi-txt > :nth-child(2) { animation-delay: .06s; } .wi-txt > :nth-child(3) { animation-delay: .12s; } .wi-txt > :nth-child(4) { animation-delay: .18s; }
 .wi-txt h3 { font-size: 1.5rem; line-height: 1.05; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
@@ -205,21 +200,19 @@
 .pg .tb-slang.tb-tall .ne-mean { max-width: none; margin: 0 !important; font: 800 2.125rem/1.04 'Bricolage Grotesque', var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); letter-spacing: -.025em; animation-delay: 1.5s; }
 .pg .tb-slang.tb-tall .ne-on, .pg .tb-slang.tb-tall .ne-halo { animation-delay: .3s; }
 .pg .tb-slang.tb-tall .ne-say { animation-delay: 1s; }
-.pg .tb-wish.tb-tall .wi-ph.plaza { background-position: 50% 30%; transform: scale(1.5) translate(13%, -6%); }
-.pg .tb-wish.tb-tall.k-work .wi-ph.plaza { transform: scale(2) translate(2%, -9%); }
-.pg .tb-wish.tb-tall .wi-ph.mall { background-position: 55% 30%; }
-.pg .tb-wish.tb-tall .wi-scrim { background: linear-gradient(180deg, rgba(8,6,16,.5) 0%, rgba(8,6,16,0) 20%, rgba(8,6,16,.2) 40%, rgba(8,6,16,.82) 64%, rgba(8,6,16,.96) 100%); }
+.pg .tb-wish.tb-tall .wi-scene { left: 50%; right: auto; top: 0; bottom: auto; width: max(100%, calc(100cqh * .66)); transform: translate(-50%, -20%) scaleX(-1); }
+.pg .tb-wish.tb-tall .wi-scrim { background: linear-gradient(180deg, rgba(8,6,16,.86) 0%, rgba(8,6,16,.6) 22%, rgba(8,6,16,0) 40%, rgba(8,6,16,0) 56%, rgba(8,6,16,.9) 71%, rgba(8,6,16,.97) 100%); }
+.pg .tb-wish.tb-tall .wi-txt { position: absolute; left: 16px; right: 16px; top: 62px; }
 .pg .tb-wish.tb-tall .tb-cap { top: 14px; left: 14px; }
 .pg .tb-wish.tb-tall .tb-seg { top: 11px; right: 12px; }
 .pg .tb-wish.tb-tall .wi-txt { max-width: none; }
-.pg .tb-wish.tb-tall .wi-txt h3 { font-size: 2.125rem; line-height: 1.02; }
+.pg .tb-wish.tb-tall .wi-txt h3 { font-size: 2rem; line-height: 1.02; }
 .pg .tb-wish.tb-tall .wi-where { font-size: 1rem; margin-top: 6px !important; }
-.pg .tb-wish.tb-tall .wi-when { margin-top: 14px !important; gap: 8px 12px; }
+.pg .tb-wish.tb-tall .wi-when { margin-top: 10px !important; gap: 8px 12px; }
 .pg .tb-wish.tb-tall .wi-when b { font-size: .8125rem; padding: 7px 12px; }
 .pg .tb-wish.tb-tall .wi-clock { font-size: 1.5rem; }
-.pg .tb-wish.tb-tall .wi-bring { margin-top: 14px !important; font-size: .9375rem; gap: 6px 12px; }
+.pg .tb-wish.tb-tall .wi-bring { margin-top: 10px !important; font-size: .9375rem; gap: 6px 12px; }
 .pg .tb-wish.tb-tall .wi-roses svg { width: 14px; height: 28px; }
-.pg .tb-wish.tb-tall .wi-sticks { top: 54%; bottom: 24%; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%); mask-image: linear-gradient(180deg, #000 30%, transparent 100%); }
 .pg .tb-wish.tb-tall .pg-say { margin-top: 12px; }
 .pg .tb-bird { animation-delay: .35s, 1.2s; }
 @media (max-height: 760px) {
@@ -263,15 +256,15 @@
   .wi-clock { font-size: .9375rem; }
 }
 /* slower phones (the app marks them): keep the scenes, drop the extras */
-.kr-lowend .mk-fog, .kr-lowend .mk-plane, .kr-lowend .wi-smoke { display: none; }
+.kr-lowend .mk-fog, .kr-lowend .mk-plane, .kr-lowend .wi-smoke, .kr-lowend .wi-flames { display: none; }
 .kr-lowend .mk-sky { animation: none; }
 /* "remove animations" on the phone: nothing travels, flickers or zooms; the scenes stand still and things fade in */
 @media (prefers-reduced-motion: reduce) {
-  .mk-sky, .mk-fog, .mk-plane, .mk-tw i, .ne-on, .ne-on b.bz, .ne-halo, .ne-say, .tb-bird, .tb-hop.go, .wi-roses svg, .wi-sticks i::before, .tb-live::after, .dk-bar i { animation: none; }
+  .mk-sky, .mk-fog, .mk-plane, .mk-tw i, .ne-on, .ne-on b.bz, .ne-halo, .ne-say, .tb-bird, .tb-hop.go, .wi-roses svg, .wi-flames i, .tb-live::after, .dk-bar i { animation: none; }
   .mk-tw i { opacity: .8; }
   .td-scroll.tb > *, .mk-txt, .ne-mean, .wi-txt > *, .dk-c.p0 .dk-txt h3, .dk-c.p0 .dk-txt p { animation-name: tbFade; }
   .tb-t[role="button"] { transform: none; transition: none; }
   .pg-ph { animation: none; }
   .pg-body h3, .pg-meta, .pg-say p, .ne-tap { animation-name: tbFade; }
-  .dk-c, .dk-ph, .dk-c.p0 .dk-ph, .tb-thumb, .wi-ph.plaza, .wi-ph.mall, .mk-sky, .mk-haze, .mk-fog, .mk-tw { transition: none; }
+  .dk-c, .dk-ph, .dk-c.p0 .dk-ph, .tb-thumb, .wi-ph, .mk-sky, .mk-haze, .mk-fog, .mk-tw { transition: none; }
 }

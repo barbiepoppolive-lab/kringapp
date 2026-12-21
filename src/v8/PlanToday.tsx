@@ -14,7 +14,7 @@ import {
   SPOTS_MAX, SPOTS_MIN, areaLabel, clampSpots, dayChipLabel, draftFromPick, fromLocalInput, mapsDir, pickPlanText, planErr, planJoin, planLineText,
   planWhenLabel, spotsLeft, toLocalInput, todaySub, whenAt, type PlanCard, type PlanDraft, type PlanWhen, type TodayList, type TodayPick,
 } from './planTodayLogic';
-import { PageSay, SlangSection, TB_BG, TodayBoard, WishSection, dayPhoto, ownPlanPhoto, pickPhoto, useAir, type WishKind } from './todayBoard';
+import { PageSay, SlangSection, TB_BG, TodayBoard, WishSection, dayPhoto, ownPlanPhoto, photoPos, pickPhoto, useAir, type WishKind } from './todayBoard';
 import './planToday.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
@@ -179,7 +179,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
           const ph = pickPhoto(k, data.day);
           return (
             <section className="td-pick pg" key={k.id} data-slide={i} data-pick={k.id} style={i === 0 && vt === 'pick' ? { viewTransitionName: 'tb-morph' } : undefined}>
-              <span className={`pg-ph${dayPhoto(ph) ? ' day' : ''}`} aria-hidden="true" style={{ backgroundImage: `url("${ph}")` }} />
+              <span className={`pg-ph${dayPhoto(ph) ? ' day' : ''}`} aria-hidden="true" style={{ backgroundImage: `url("${ph}")`, backgroundPosition: photoPos(ph) }} />
               <span className="pg-scrim" aria-hidden="true" />
               <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
               {picks.length > 1 ? <span className="tb-cap dk-n">{i + 1}/{picks.length}</span> : null}
