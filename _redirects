@@ -1,2 +1,3 @@
 / /app/ 302
+/fonts/* /app/fonts/:splat 302
 /assets/* https://kringapp.com/assets/:splat 302
