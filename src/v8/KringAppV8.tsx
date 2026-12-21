@@ -8025,8 +8025,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               // 0072 (17 Nov): places outside Bangkok are fine to tag, but only Bangkok Reels count on the weekly prize board.
               // Thai line with English under it on every language (founder rule).
               <p className={`kx-bkk-note${postPlaces.length > 0 && postPlaces.every((p) => p.area === 'Outside Bangkok') ? ' warn' : ''}`} id="postBkkNote">
-                <span lang="th">เฉพาะ Reel ในกรุงเทพฯ ที่นับรางวัลประจำสัปดาห์</span>
-                <small lang="en">{tx8("Only Bangkok Reels count toward the weekly prize.")}</small>
+                {lang === 'th' ? <span lang="th">เฉพาะ Reel ในกรุงเทพฯ ที่นับรางวัลประจำสัปดาห์</span>   /* 22 Dec: one language at a time */
+                  : <span lang={lang}>{tx8("Only Bangkok Reels count toward the weekly prize.")}</span>}
               </p>
             )}
             {live && reelInfo && tagPlaces.length > 0 && (

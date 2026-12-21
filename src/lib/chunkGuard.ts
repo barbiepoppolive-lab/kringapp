@@ -76,10 +76,14 @@ export function showChunkRetry(): void {
       + 'font:500 14px/1.4 RvInter,"Noto Sans Thai",system-ui,sans-serif;display:flex;align-items:center;gap:12px';
     const msg = document.createElement('div');
     msg.style.cssText = 'flex:1';
-    msg.textContent = th ? 'โหลดไม่ครบ ลองเช็กอินเทอร์เน็ตแล้วกดลองใหม่' : 'Kring didn’t load fully. Check your connection and try again.';
+    // 22 Dec: plain DOM (React may be down), so the 4 other languages are written here
+    const MSG: Record<string, [string, string]> = { zh: ['Kring 没有完全加载。请检查网络后再试一次。', '再试一次'], hi: ['Kring पूरा लोड नहीं हुआ। कनेक्शन जाँचें और फिर कोशिश करें।', 'फिर कोशिश करें'],
+      ja: ['Kringを読み込めませんでした。接続を確認してもう一度お試しください。', 'もう一度'], ko: ['Kring을 다 불러오지 못했어요. 연결을 확인하고 다시 해 보세요.', '다시 시도'] };
+    const other = MSG[lang];
+    msg.textContent = th ? 'โหลดไม่ครบ ลองเช็กอินเทอร์เน็ตแล้วกดลองใหม่' : other ? other[0] : 'Kring didn’t load fully. Check your connection and try again.';
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = th ? 'ลองใหม่' : 'Try again';
+    btn.textContent = th ? 'ลองใหม่' : other ? other[1] : 'Try again';
     btn.style.cssText = 'flex:none;border:0;border-radius:999px;padding:10px 18px;background:linear-gradient(135deg,#7381FF,#5B6BFF);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer';
     btn.onclick = () => { try { sessionStorage.removeItem(CHUNK_RELOAD_KEY); } catch { /* blocked */ } location.reload(); };
     box.appendChild(msg); box.appendChild(btn);
