@@ -13,7 +13,7 @@ type Entry = { text: string | null; done: boolean };
 const cache = new Map<string, Entry>();
 const subs = new Set<() => void>();
 const retries = new Map<string, number>();
-let queue: { kind: TrKind; id: string; target: 'en' | 'th'; src?: string }[] = [];
+let queue: { kind: TrKind; id: string; target: AskTarget; src?: string }[] = [];
 /** 5 Dec (iPhone QA #8 / #14): translations are kept on this phone (keyed by the text itself, so an edited text asks again), so the
  *  next open shows them at once instead of grey bars while the translation is asked for again. At most 600, newest kept. */
 const PKEY = 'kr8_ask_tr_v1';
@@ -37,14 +37,30 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let appLang: string | null = null;
 /** 5 Dec (iPhone QA #8): the app tells this file its language while it draws, so a language switch is never read late from storage */
 export function setAskLang(l: string): void { appLang = l; }
-export function askTarget(): 'en' | 'th' {
-  if (appLang) return appLang === 'th' ? 'th' : 'en';
-  try { return (localStorage.getItem('kr8_lang') || 'en') === 'th' ? 'th' : 'en'; } catch { return 'en'; }
+/** 22 Dec (6 languages): members' texts can also come in zh / hi / ja / ko once the server side is live (kr8-ask-translate
+ *  accepting those targets + _m/m469_ask_tr_more_langs.sql). Until then ASK_TR_MORE stays false and those readers get English,
+ *  as before. localStorage 'kr8_asktr_more' = '1' turns it on for one phone (testing after the server side is live). */
+export const ASK_TR_MORE = false;
+const MORE = ['zh', 'hi', 'ja', 'ko'];
+let moreOff = false;   // the server said no to a new language this session: back to English, quietly
+const moreOn = () => { if (moreOff) return false; if (ASK_TR_MORE) return true; try { return localStorage.getItem('kr8_asktr_more') === '1'; } catch { return false; } };
+export type AskTarget = 'en' | 'th' | 'zh' | 'hi' | 'ja' | 'ko';
+export function askTarget(): AskTarget {
+  let l = appLang;
+  if (!l) { try { l = localStorage.getItem('kr8_lang') || 'en'; } catch { l = 'en'; } }
+  if (l === 'th') return 'th';
+  return MORE.includes(l) && moreOn() ? (l as AskTarget) : 'en';
 }
 /** already in the reader's language? (an English answer may quote one Thai word, so count letters) */
-export function inTarget(text: string, target: 'en' | 'th'): boolean {
+const SCRIPT: Record<string, RegExp> = { zh: /[\u4e00-\u9fff]/g, ja: /[\u3040-\u30ff]/g, ko: /[\uac00-\ud7af]/g, hi: /[\u0900-\u097f]/g };
+export function inTarget(text: string, target: AskTarget): boolean {
   if (!text.trim()) return true;
-  return target === 'en' ? !hasThai(text) || mostlyEnglish(text) : hasThai(text) && !mostlyEnglish(text);
+  if (target === 'en') return !hasThai(text) || mostlyEnglish(text);
+  if (target === 'th') return hasThai(text) && !mostlyEnglish(text);
+  // zh / hi / ja / ko: mostly in that script (Japanese often has kanji too, so kana is enough for ja)
+  const n = (text.match(SCRIPT[target]) || []).length; const letters = (text.match(/[\p{L}]/gu) || []).length || 1;
+  if (target === 'zh' && (text.match(SCRIPT.ja) || []).length) return false;
+  return n / letters >= (target === 'ja' ? 0.15 : 0.5);
 }
 const key = (kind: TrKind, id: string, target: string) => `${kind}:${id}:${target}`;
 
@@ -59,7 +75,14 @@ async function flush() {
   try {
     const { v5Client } = await import('./v5Live');
     const c = await v5Client();
-    const { data } = await c.functions.invoke('kr8-ask-translate', { body: { items, target } });
+    const { data, error } = await c.functions.invoke('kr8-ask-translate', { body: { items, target } });
+    if (error && target !== 'en' && target !== 'th') {   // the server does not take this language yet: English this session
+      moreOff = true;
+      for (const it of items) cache.delete(key(it.kind, it.id, target));
+      subs.forEach((f) => f());
+      if (queue.length && !timer) timer = setTimeout(() => void flush(), 30);
+      return;
+    }
     const got = ((data as { items?: { kind: TrKind; id: string; status: string; text?: string }[] } | null)?.items) || [];
     for (const it of items) {
       const r = got.find((g) => g.kind === it.kind && g.id === it.id);

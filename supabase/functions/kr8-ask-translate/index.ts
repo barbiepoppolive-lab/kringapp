@@ -12,7 +12,7 @@
 // Texts are never logged. Hidden answers are never translated. A daily cap (kr8_translate_config.ask_daily_total) bounds the bill.
 import { detectLang, mask, unmask, nothingToTranslate, tidy, type Lang } from "../kr8-translate/core.ts";
 
-const NAME: Record<string, string> = { th: "Thai", en: "English" };
+const NAME: Record<string, string> = { th: "Thai", en: "English", zh: "Simplified Chinese", hi: "Hindi", ja: "Japanese", ko: "Korean" };
 /** Ask BKK is about Thai language and manners: a Thai phrase given as an example keeps its Thai words, with the meaning added.
  *  0183: member bios (one short line under the name on a profile) use their own opening line. */
 const askPrompt = (source: Lang, target: Lang, markers: boolean, bio: boolean | "reel" = false) =>
@@ -223,7 +223,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ status: "method" }, 405, origin);
   const input = await req.json().catch(() => ({})) as { items?: unknown; target?: unknown; backfill?: unknown; limit?: unknown };
-  const target = input?.target === "th" ? "th" : input?.target === "en" ? "en" : null;
+  // 22 Dec (6 languages): zh / hi / ja / ko too (needs _m/m469_ask_tr_more_langs.sql first: the table only took en / th)
+  const target = (["th", "en", "zh", "hi", "ja", "ko"] as const).find((t) => t === input?.target) ?? null;
   if (!target) return json({ status: "bad_target" }, 400, origin);
   const auth = req.headers.get("authorization") || "";
   try {
