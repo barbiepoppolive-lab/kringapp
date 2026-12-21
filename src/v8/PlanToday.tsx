@@ -11,10 +11,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { initialAvatar } from './v8Data';
 import {
-  SPOTS_MAX, SPOTS_MIN, areaLabel, clampSpots, dayChipLabel, draftFromPick, fromLocalInput, mapsDir, photoSrc, pickPlanText, planErr, planJoin, planLineText,
+  SPOTS_MAX, SPOTS_MIN, areaLabel, clampSpots, dayChipLabel, draftFromPick, fromLocalInput, mapsDir, pickPlanText, planErr, planJoin, planLineText,
   planWhenLabel, spotsLeft, toLocalInput, todaySub, whenAt, type PlanCard, type PlanDraft, type PlanWhen, type TodayList, type TodayPick,
 } from './planTodayLogic';
-import { SlangSection, TB_BG, TodayBoard, WishSection, pickPhoto, useAir, type WishKind } from './todayBoard';
+import { PageSay, SlangSection, TB_BG, TodayBoard, WishSection, dayPhoto, ownPlanPhoto, pickPhoto, useAir, type WishKind } from './todayBoard';
 import './planToday.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
@@ -143,7 +143,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
     };
     const to = jump.current; jump.current = null;
     const target = to && to !== 'pick' ? el.querySelector<HTMLElement>(`[data-sec="${to}"]`) : null;
-    el.scrollTop = target ? Math.max(0, target.offsetTop - 4) : 0; on();
+    el.scrollTop = target ? Math.max(0, target.offsetTop) : 0; on();
     el.addEventListener('scroll', on, { passive: true }); return () => el.removeEventListener('scroll', on);
   }, [view]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); });
@@ -171,17 +171,23 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
       {view === 'board' ? (
         <TodayBoard th={th} day={data.day} picks={picks} air={air} kind={kind} onKind={setKind} onOpen={(sec) => { jump.current = sec; morph('list', sec); }} vt={vt} />
       ) : (
-      <div className="td-scroll" ref={sc}>
+      <div className="td-scroll td-pages" ref={sc}>
         {picks.map((k, i) => {
           const t = tipBy(k.tip_by); const c = k.plan; const isIn = !!c && (c.joined || c.mine || joined[c.slug]);
-          const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en, th ? k.price_th : k.price_en].filter(Boolean).join(' · ');
+          const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en].filter(Boolean).join(' · ');
+          const price = th ? k.price_th : k.price_en;
+          const ph = pickPhoto(k, data.day);
           return (
-            <section className="td-pick" key={k.id} data-slide={i} data-pick={k.id}>
-              <div className="td-ph" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,0) 45%, rgba(8,7,14,.88) 100%), url("${pickPhoto(k, data.day)}")`, ...(i === 0 && vt === 'pick' ? { viewTransitionName: 'tb-morph' } : {}) }}>
+            <section className="td-pick pg" key={k.id} data-slide={i} data-pick={k.id} style={i === 0 && vt === 'pick' ? { viewTransitionName: 'tb-morph' } : undefined}>
+              <span className={`pg-ph${dayPhoto(ph) ? ' day' : ''}`} aria-hidden="true" style={{ backgroundImage: `url("${ph}")` }} />
+              <span className="pg-scrim" aria-hidden="true" />
+              <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
+              {picks.length > 1 ? <span className="tb-cap dk-n">{i + 1}/{picks.length}</span> : null}
+              <div className="pg-body">
                 <h3>{th ? k.title_th : k.title_en}</h3>
-                <p>{meta}</p>
+                <p className="pg-meta">{meta}{price ? <em>{price}</em> : null}</p>
               </div>
-              <div className="td-tip"><span className={`td-av ${k.tip_by}`} aria-hidden="true" style={{ backgroundImage: `url("${t.src}")` }} /><p><b>{t.nm}</b>{th ? k.tip_th : k.tip_en}</p></div>
+              <PageSay by={k.tip_by} name={t.nm} line={th ? k.tip_th : k.tip_en} />
               {c ? <p className="td-going" data-plan={c.slug}>
                 <span className="pl-faces">{[c.host, ...c.faces].filter(Boolean).slice(0, 3).map((f, j) => <i key={f!.user_id} className={j > 0 && !isIn && !f!.clear ? 'blur' : ''} style={{ backgroundImage: `url("${f!.photo || initialAvatar(f!.first_name)}")` }} />)}</span>
                 {pickPlanText(th, c)}</p> : null}
@@ -200,13 +206,15 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
         })}
         <SlangSection th={th} day={data.day} slide={picks.length} morph={vt === 'slang'} />
         <WishSection th={th} day={data.day} kind={kind} onKind={setKind} slide={picks.length + 1} onMakePlan={() => p.onMakePlan(null)} morph={vt === 'wish'} />
-        <section className="td-pick td-own" data-slide={picks.length + 2} id="pplTodayOwn">
-          <div className="td-ph tall" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,7,14,.05) 40%, rgba(8,7,14,.9) 100%), url("${photoSrc(picks[0]?.photo_path || null)}")` }}>
-            <span className="td-badge">{th ? 'แผนของคุณ' : 'Your plan'}</span>
+        <section className="td-pick td-own pg" data-slide={picks.length + 2} id="pplTodayOwn">
+          <span className="pg-ph" aria-hidden="true" style={{ backgroundImage: `url("${ownPlanPhoto()}")` }} />
+          <span className="pg-scrim" aria-hidden="true" />
+          <span className="tb-cap td-badge">{th ? 'แผนของคุณ' : 'Your plan'}</span>
+          <div className="pg-body">
             <h3>{th ? 'คืนนี้มีแผนของตัวเองไหม?' : 'Got your own plan tonight?'}</h3>
-            <p className="big">{th ? 'ลงไว้เลย ให้คนอื่นมาด้วยได้' : 'List it. Others can join.'}</p>
+            <p className="pg-meta">{th ? 'ลงไว้เลย ให้คนอื่นมาด้วยได้' : 'List it. Others can join.'}</p>
           </div>
-          <div className="td-tip"><span className="td-av mango" aria-hidden="true" style={{ backgroundImage: `url("${mangoSrc()}")` }} /><p><b>{th ? 'มะม่วง' : 'Mango'}</b>{th ? 'วิ่ง คาเฟ่ฮอปปิ้ง คอนเสิร์ต… ลงไว้ แล้วดูว่าใครมาบ้างครับ' : 'Running, café hopping, a concert... post it, see who’s in.'}</p></div>
+          <PageSay by="mango" name={th ? 'มะม่วง' : 'Mango'} line={th ? 'วิ่ง คาเฟ่ฮอปปิ้ง คอนเสิร์ต… ลงไว้ แล้วดูว่าใครมาบ้างครับ' : 'Running, café hopping, a concert... post it, see who’s in.'} />
           {plans ? <p className="td-going" id="pplTodayPlansN"><span className="pl-faces">{plans.faces.map((f, j) => <i key={j} style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}</span>
             {th ? <><b>{plans.n} แผน</b> ลงไว้แถว{area}วันนี้</> : <><b>{plans.n} plan{plans.n === 1 ? '' : 's'}</b> posted near {area} today</>}</p> : null}
           <button type="button" className="td-make" id="pplTodayMake" onClick={() => p.onMakePlan(null)}><Pin />{th ? 'ลงแผน' : 'Make a plan'}</button>

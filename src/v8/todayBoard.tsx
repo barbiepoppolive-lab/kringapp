@@ -9,14 +9,13 @@
  * Tapping On today / Slang / Wish opens the usual Today list at that card; the Mask card is the answer itself.
  * One language at a time. Slang and wish content lives here (no database) until the wording is checked by a Thai speaker.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { airBand, fetchAir, type Air } from './dealsLocals';
 import { photoSrc, type TodayPick } from './planTodayLogic';
 import './todayBoard.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
 const big = (f: string) => `${base()}media/parrots/big/${f}.webp`;
-const twin = (k: 'kaew' | 'mango') => `${base()}media/parrots/twins/${k}.webp`;
 export const TB_BG = () => `${base()}media/trip/bkk-night.webp`;
 const media = (f: string) => `${base()}media/${f}`;
 /** The real places behind the cards: the skyline, the plaza in front of centralwOrld (both shrines stand there), Gaysorn (the Lakshmi shrine), a Yaowarat wall. */
@@ -120,6 +119,9 @@ const lean = {
 };
 const named = (on: boolean): CSSProperties => (on ? ({ viewTransitionName: 'tb-morph' } as CSSProperties) : {});
 const bgUrl = (u: string): CSSProperties => ({ backgroundImage: `url("${u}")` });
+/** Daytime venue photos get an evening grade, so every picture on this screen reads as Bangkok at night. */
+export const dayPhoto = (src: string) => /siam-paragon|ev-onebkk|places\/centralworld\.jpg/.test(src);
+export const ownPlanPhoto = () => media('trip/bkk-sukhumvit-night.webp');
 const two = (n: number) => String(n).padStart(2, '0');
 
 /**
@@ -147,6 +149,20 @@ function Bird(p: { a: string; b: string; n?: string; every: number; nudge?: numb
         {srcs.map((s, i) => <img key={s} src={big(s)} alt="" className={i === pose ? 'on' : ''} />)}
       </span>
     </span>
+  );
+}
+
+/**
+ * A full-screen page's voice: the parrot stands big on the button row and says its line as plain text on the picture (no chat box).
+ * Mango and Kaew each have their own resting pose and their own bit.
+ */
+export function PageSay(p: { by: 'kaew' | 'mango'; name: string; line?: string | null; poses?: [string, string, string?]; nudge?: number; lit?: boolean }) {
+  const [a, b, n] = p.poses ?? (p.by === 'mango' ? ['m_cam', 'm_roll'] : ['k_talk', 'k_curious']);
+  return (
+    <div className={`pg-say by-${p.by}`}>
+      <Bird a={a} b={b} n={n} every={p.by === 'mango' ? 7200 : 8400} nudge={p.nudge} cls={p.lit ? 'lit' : undefined} />
+      {p.line ? <p><b>{p.name}</b>{p.line}</p> : null}
+    </div>
   );
 }
 
@@ -196,7 +212,7 @@ function Deck(p: { th: boolean; day: string; picks: TodayPick[]; onOpen: () => v
         const meta = [th ? k.time_th : k.time_en, th ? k.venue_th : k.venue_en].filter(Boolean).join(' · ');
         return (
           <div key={k.id} ref={pos === 0 ? front : undefined} className={`dk-c ${fly && pos === 0 ? 'fly' : `p${Math.min(pos, 3)}`}`} aria-hidden={pos !== 0}>
-            <span className="dk-ph" aria-hidden="true" style={bgUrl(pickPhoto(k, p.day))} />
+            <span className={`dk-ph${dayPhoto(pickPhoto(k, p.day)) ? ' day' : ''}`} aria-hidden="true" style={bgUrl(pickPhoto(k, p.day))} />
             <span className="dk-scrim" aria-hidden="true" />
             <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : 'On today'}</span>
             {n > 1 ? <span className="tb-cap dk-n">{i + 1}/{n}</span> : null}
@@ -256,7 +272,7 @@ function Neon(p: { word: string; lang: string; size: string; k: number }) {
     </div>
   );
 }
-const wordSize = (w: string, tall: boolean) => (w.length <= 5 ? (tall ? 'min(92px, 23vw)' : 'min(58px, 14.6vw, 8.4vh)') : w.length <= 8 ? (tall ? 'min(60px, 15vw)' : 'min(36px, 9.4vw, 5.6vh)') : (tall ? 'min(46px, 11.5vw)' : 'min(28px, 7.4vw, 4.4vh)'));
+const wordSize = (w: string, tall: boolean) => (w.length <= 5 ? (tall ? 'min(116px, 28vw)' : 'min(58px, 14.6vw, 8.4vh)') : w.length <= 8 ? (tall ? 'min(74px, 18vw)' : 'min(36px, 9.4vw, 5.6vh)') : (tall ? 'min(54px, 13.5vw)' : 'min(28px, 7.4vw, 4.4vh)'));
 function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
   const [said, setSaid] = useState(0);
   const { th } = p;
@@ -272,15 +288,25 @@ function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
       <div className="ne-sign" {...(p.tall ? { onClick: again, role: 'button', 'aria-label': th ? 'ฟังเสียง' : 'Hear it' } : {})}>
         <Neon word={word} lang={lang} size={wordSize(word, !!p.tall)} k={said} />
         {th ? null : <p className="ne-say" key={`s${said}`}>{sEn.say}</p>}
+        {p.tall ? <span className="ne-tap" aria-hidden="true">{th ? 'แตะป้าย' : 'Tap the sign'}</span> : null}
       </div>
-      <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>
+      {p.tall ? null : <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>}
       {p.tall && voice ? (
         <button type="button" className="tb-hear" aria-label={th ? 'ฟังเสียง' : 'Hear it'} onClick={again}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" /><path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>
       ) : null}
-      <svg className="ne-wire" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 5 Q 52 21 102 9" fill="none" stroke="#05040A" strokeWidth="1.7" vectorEffect="non-scaling-stroke" /></svg>
-      <Bird a="m_look" b="m_roll" n="m_side" every={7400} nudge={said} cls="lit" />
+      {p.tall ? (
+        <div className="pg-foot">
+          <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>
+          <PageSay by="mango" name={th ? 'มะม่วง' : 'Mango'} line={th ? null : sEn.tip} poses={['m_look', 'm_roll', 'm_side']} nudge={said} lit />
+        </div>
+      ) : (
+        <>
+          <svg className="ne-wire" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 5 Q 52 21 102 9" fill="none" stroke="#05040A" strokeWidth="1.7" vectorEffect="non-scaling-stroke" /></svg>
+          <Bird a="m_look" b="m_roll" n="m_side" every={7400} nudge={said} cls="lit" />
+        </>
+      )}
     </>
   );
 }
@@ -358,10 +384,10 @@ const Rose = (p: { n: number }) => (
     <path d="M3.200 4.600c.4 1.200 1.500 2 2.800 2 1.200 0 2.200-.6 2.700-1.700" stroke="#FF7C9E" strokeWidth=".8" strokeLinecap="round" fill="none" />
   </svg>
 );
-function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: WishKind) => void; tall?: boolean }) {
+function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: WishKind) => void; tall?: boolean; actions?: ReactNode }) {
   const { th } = p; const w = WISH[p.kind];
   const cv = useRef<HTMLCanvasElement | null>(null);
-  useSmoke(cv, 0.925, p.tall ? 0.7 : 0.66);
+  useSmoke(cv, 0.925, p.tall ? 0.54 : 0.66);
   const clock = useCountdown(th, w.dow, w.hm);
   const soon = wishCountdown(th, p.day, w.dow);
   return (
@@ -379,7 +405,12 @@ function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: Wis
         <p className="wi-when"><b>{th ? w.when.th : w.when.en}</b>{clock ? <em className="wi-clock" aria-label={soon}>{clock}</em> : null}</p>
         <p className="wi-bring">{w.count ? <span className="wi-roses" aria-hidden="true">{Array.from({ length: w.count }, (_, i) => <Rose key={i} n={i} />)}</span> : null}<span>{th ? w.bring.th : w.bring.en}</span></p>
       </div>
-      <Bird a="k_hope" b="k_joy" every={8600} nudge={WISH_KINDS.indexOf(p.kind)} />
+      {p.tall ? (
+        <div className="pg-foot">
+          <PageSay key={w.by} by={w.by} name={w.by === 'mango' ? (th ? 'มะม่วง' : 'Mango') : (th ? 'แก้ว' : 'Kaew')} line={th ? w.tip.th : w.tip.en} poses={w.by === 'mango' ? ['m_cam', 'm_side'] : ['k_hope', 'k_joy']} nudge={WISH_KINDS.indexOf(p.kind)} />
+          {p.actions}
+        </div>
+      ) : <Bird a="k_hope" b="k_joy" every={8600} nudge={WISH_KINDS.indexOf(p.kind)} />}
     </>
   );
 }
@@ -405,28 +436,26 @@ export function TodayBoard(p: { th: boolean; day: string; picks: TodayPick[]; ai
   );
 }
 
-// ───────────── the two new cards inside the Today list (same scenes, more room) ─────────────
+// ───────────── the same two scenes as full-screen pages (the second screen is pages you swipe up through, like Reels) ─────────────
 export function SlangSection(p: { th: boolean; day: string; slide: number; morph?: boolean }) {
-  const { th } = p;
-  const sEn = SLANG_EN[slangIndex(p.day, SLANG_EN.length)];
   return (
-    <section className="td-pick tb-sec" data-slide={p.slide} data-sec="slang" id="pplTodaySlang">
-      <div className="tb-t tb-slang tb-tall" style={named(!!p.morph)}><SlangFace th={th} day={p.day} tall /></div>
-      {th ? null : <div className="td-tip"><span className="td-av mango" aria-hidden="true" style={{ backgroundImage: `url("${twin('mango')}")` }} /><p><b>Mango</b>{sEn.tip}</p></div>}
+    <section className="td-pick tb-sec pg" data-slide={p.slide} data-sec="slang" id="pplTodaySlang">
+      <div className="tb-t tb-slang tb-tall" style={named(!!p.morph)}><SlangFace th={p.th} day={p.day} tall /></div>
     </section>
   );
 }
 
 export function WishSection(p: { th: boolean; day: string; kind: WishKind; onKind: (k: WishKind) => void; slide: number; onMakePlan: () => void; morph?: boolean }) {
-  const { th } = p; const w = WISH[p.kind];
-  const nm = w.by === 'mango' ? (th ? 'มะม่วง' : 'Mango') : (th ? 'แก้ว' : 'Kaew');
+  const { th } = p;
   return (
-    <section className="td-pick tb-sec" data-slide={p.slide} data-sec="wish" id="pplTodayWish">
-      <div className={`tb-t tb-wish tb-tall k-${p.kind}`} style={named(!!p.morph)}><WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} tall /></div>
-      <div className="td-tip"><span className={`td-av ${w.by}`} aria-hidden="true" style={{ backgroundImage: `url("${twin(w.by)}")` }} /><p><b>{nm}</b>{th ? w.tip.th : w.tip.en}</p></div>
-      <div className="td-btns">
-        <a className="td-go" href={wishMaps(p.kind)} target="_blank" rel="noopener noreferrer" data-act="go">{th ? 'ไป' : 'Go'}</a>
-        <button type="button" className="td-plan" data-act="make" onClick={p.onMakePlan}>{th ? 'ชวนคนไปด้วย' : 'Make it a plan'}</button>
+    <section className="td-pick tb-sec pg" data-slide={p.slide} data-sec="wish" id="pplTodayWish">
+      <div className={`tb-t tb-wish tb-tall k-${p.kind}`} style={named(!!p.morph)}>
+        <WishFace th={th} day={p.day} kind={p.kind} onKind={p.onKind} tall actions={(
+          <div className="td-btns">
+            <a className="td-go" href={wishMaps(p.kind)} target="_blank" rel="noopener noreferrer" data-act="go">{th ? 'ไป' : 'Go'}</a>
+            <button type="button" className="td-plan" data-act="make" onClick={p.onMakePlan}>{th ? 'ชวนคนไปด้วย' : 'Make it a plan'}</button>
+          </div>
+        )} />
       </div>
     </section>
   );
