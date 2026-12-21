@@ -1251,8 +1251,7 @@ class V8ErrorBoundary extends React.Component<
           }}
         >
           <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 8 }}>
-            Something went wrong
-          </div>
+            {tx8("Something went wrong")}</div>
           <div
             style={{
               fontSize: 13,
@@ -1262,8 +1261,7 @@ class V8ErrorBoundary extends React.Component<
               lineHeight: 1.5,
             }}
           >
-            Your saved places, deals, and queued messages are safe on your phone.
-          </div>
+            {tx8("Your saved places, deals, and queued messages are safe on your phone.")}</div>
           <button
             type="button"
             onClick={() => {
@@ -1281,8 +1279,7 @@ class V8ErrorBoundary extends React.Component<
               cursor: 'pointer',
             }}
           >
-            Reload Kring
-          </button>
+            {tx8("Reload Kring")}</button>
         </div>
       );
     }
@@ -5965,8 +5962,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               }}
             >
               <span className="dot" />
-              {newRowsCount} new since you left · tap to jump
-            </button>
+              {newRowsCount} {tx8("new since you left · tap to jump")}</button>
           )}
 
           {/* Top Bar: Area Chips (never show · 0; mint live dot only when area has posts).
@@ -6133,7 +6129,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                               </div>
                               <span className="sub">
                                 {formatTravellerCurrency(p.now || 140, dispCur)} ·{' '}
-                                {isDemo ? L('Example') : `${p.claimed} claimed today`}
+                                {isDemo ? L('Example') : tx8("{0} claimed today", p.claimed)}
                               </span>
                             </div>
                             <button
@@ -6163,7 +6159,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 return (
                   <div className={`slide${rl ? ' has-reel' : ''}`} key={p.id || idx} data-post-id={p.id} onClick={rl ? (e) => handleReelTap(e, p) : undefined}>
                     {p.video ? (
-                      <V5ReelVideo src={p.video} poster={p.poster} first={idx === 0} label={`Reel · ${p.name || ''} · ${p.area || ''}`} soundHint={L('Tap for sound 🔊')}
+                      <V5ReelVideo src={p.video} poster={p.poster} first={idx === 0} label={tx8("Reel · {0} · {1}", p.name || '', p.area || '')} soundHint={L('Tap for sound 🔊')}
                         postId={live && p.id && !p.reelPending && !(p as V5FeedItem).mine ? (p.id as string) : undefined}
                         pending={undefined /* 20 Nov founder: no 'waiting for a quick check' label on the Feed; the status lives in Me/Activity */}
                         onViewed={live && !adminView && !adminWantedRef.current && p.id && !p.reelPending && !(p as V5FeedItem).mine ? () => void v5LogView(p.id as string) : undefined} />
@@ -7179,7 +7175,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <div className="kp-nm">{signedIn ? user.name : L('Your Kring card')}</div>
             <div className="kp-sub">
               {signedIn
-                ? `KR ${String(1000 + (Array.from(String(user.id || user.name)).reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 9000, 7))).padStart(4, '0')} · ${L('since Nov 2026')}`
+                ? tx8("KR {0} · {1}", String(1000 + (Array.from(String(user.id || user.name)).reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 9000, 7))).padStart(4, '0'), L('since Nov 2026'))
                 : L('Sign in to say hi, claim treats and post')}
             </div>
           </div>
@@ -7372,7 +7368,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     cursor: 'pointer',
                   }}
                 >
-                  {isDemo ? 'See today’s coffee treat →' : L('See Treasure →')}
+                  {isDemo ? tx8("See today’s coffee treat →") : L('See Treasure →')}
                 </button>
               </div>
               <div className="wx-tip">☂ {wxText.tip}</div>
@@ -7849,8 +7845,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 lineHeight: 1.5,
               }}
             >
-              {L("“I’m here now” shows only the neighbourhood name (like")} <b>Ari</b> or{' '}
-              <b>Siam</b>{L(") — never your exact street or distance — and turns off automatically after 2 hours.")}
+              {L("“I’m here now” shows only the neighbourhood name (like")} <b>{tx8("Ari")}</b> {tx8("or")}{' '}
+              <b>{tx8("Siam")}</b>{L(") — never your exact street or distance — and turns off automatically after 2 hours.")}
             </p>
             <button
               type="button"
@@ -8030,7 +8026,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               // Thai line with English under it on every language (founder rule).
               <p className={`kx-bkk-note${postPlaces.length > 0 && postPlaces.every((p) => p.area === 'Outside Bangkok') ? ' warn' : ''}`} id="postBkkNote">
                 <span lang="th">เฉพาะ Reel ในกรุงเทพฯ ที่นับรางวัลประจำสัปดาห์</span>
-                <small lang="en">Only Bangkok Reels count toward the weekly prize.</small>
+                <small lang="en">{tx8("Only Bangkok Reels count toward the weekly prize.")}</small>
               </p>
             )}
             {live && reelInfo && tagPlaces.length > 0 && (
@@ -8248,7 +8244,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         handleBlockTarget(selectedPerson.id);
                       }}
                     >
-                      Block {selectedPerson.name}
+                      {tx8("Block")}{" "}{selectedPerson.name}
                     </button>
                   </div>
                 )}
@@ -8345,7 +8341,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   cursor: 'pointer',
                 }}
               >
-                Block {selectedPerson.name}
+                {tx8("Block")}{" "}{selectedPerson.name}
               </button>
             </div>
           </div>
@@ -8767,7 +8763,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         if (dealObj) handleClaimDeal(dealObj);
                       }}
                     >
-                      {activeThread.dealInvite.joined ? 'Joined ✓' : 'Join'}
+                      {activeThread.dealInvite.joined ? tx8("Joined ✓") : tx8("Join")}
                     </button>
                   </div>
                 </div>
@@ -9496,7 +9492,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <div className="v8-sheet" id="sh-mycode">
             <div className="grab" />
             <div className="sh-head">
-              <h3>{live ? L('Share card') : `${t.myCode} · Connect in person`}</h3>
+              <h3>{live ? L('Share card') : tx8("{0} · Connect in person", t.myCode)}</h3>
               <button
                 type="button"
                 className="xbtn"
@@ -9910,13 +9906,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <div className="v8-sheet" id="sh-official">
             <div className="grab" />
             <div className="sh-head">
-              <h3>Kring Team</h3>
+              <h3>{tx8("Kring Team")}</h3>
               <button type="button" className="xbtn" aria-label={L('Close')} onClick={() => setSheet(activeThreadId ? 'thread' : null)}>✕</button>
             </div>
             <div className="kt-card">
               <img src={kringTeamLogo()} alt="" className="kt-logo big" />
               <div>
-                <b>Kring Team</b> <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : tx8('Official')}</span>
+                <b>{tx8("Kring Team")}</b> <span className="kt-official" data-official="1">{lang === 'th' ? 'ทางการ' : tx8('Official')}</span>
                 {/* round 14 (phone audit): one language per mode */}
                 {lang === 'th' ? <p lang="th">บัญชีทางการของ กริ๊ง! สำหรับส่งข่าวและตอบแชท</p>
                   : <p lang="en" className="en">{tx8("Kring’s official account for news and chat replies.")}</p>}
@@ -9986,7 +9982,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   <div className="srow" key={item.id}>
                     <div>
                       <div style={{ fontWeight: 800 }}>
-                        {item.name} · {item.area || 'Bangkok'}
+                        {item.name} · {item.area || tx8("Bangkok")}
                       </div>
                       <div
                         style={{
@@ -10051,7 +10047,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <div className="wx-card">
                 <div className="wx-top">
                   <div style={{ fontSize: 18, fontWeight: 800 }}>
-                    {user.tripTotalDays > 0 ? `Day ${user.tripDay} of ${user.tripTotalDays} in Bangkok` : L('Your Bangkok trip')}
+                    {user.tripTotalDays > 0 ? tx8("Day {0} of {1} in Bangkok", user.tripDay, user.tripTotalDays) : L('Your Bangkok trip')}
                   </div>
                   <span className="wx-day">{L("Trip Collection")}</span>
                 </div>
@@ -10070,18 +10066,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <div className="wx-card">
                 <div className="wx-top">
                   <div style={{ fontSize: 18, fontWeight: 800 }}>
-                    🔥 {user.streakDays}-day Bangkok Streak
-                  </div>
+                    🔥 {user.streakDays}{tx8("-day Bangkok Streak")}</div>
                   <span className="wx-day">
-                    {user.freeSkipsLeft} free skips left
-                  </span>
+                    {user.freeSkipsLeft} {tx8("free skips left")}</span>
                 </div>
                 <div className="wx-pick">
                   <div className="k">{L("Daily helper reward")}</div>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>
-                    Answer 3 traveller questions a day ({user.questionsAnsweredToday}
-                    /3 today)
-                    {isDemo ? ' to unlock a coffee treat at partner cafés.' : '.'}
+                    {tx8("Answer 3 traveller questions a day (")}{user.questionsAnsweredToday}
+                    {tx8("/3 today)")}{isDemo ? tx8(" to unlock a coffee treat at partner cafés.") : '.'}
                   </div>
                 </div>
               </div>

@@ -24,7 +24,7 @@ export const toolList = (th: boolean): ToolId[] => (th ? ['sign', 'call'] : ['dr
 const NAME: Record<ToolId, [string, string]> = {
   driver: ['Show the driver', 'โชว์คนขับ'], sign: ['Kring Sign', 'ป้ายไฟ'], call: ['Fake call', 'สายหลอก'], price: ['Price check', 'เช็กราคา'], wai: ['Wai mirror', 'กระจกไหว้'],
 };
-export const toolName = (th: boolean, t: ToolId) => NAME[t][th ? 1 : 0];
+export const toolName = (th: boolean, t: ToolId) => (th ? NAME[t][1] : tx(NAME[t][0]));
 
 const store = {
   get<T>(k: string): T | null { try { return JSON.parse(localStorage.getItem(k) || 'null') as T | null; } catch { return null; } },
@@ -98,26 +98,26 @@ function DriverTool() {
     return (
       <>
         <div className="tl-body">
-          <h3>Where are you staying?</h3>
-          <p className="tl-lead">Type the hotel or place once. It comes back in Thai, big enough for a driver to read.</p>
+          <h3>{tx("Where are you staying?")}</h3>
+          <p className="tl-lead">{tx("Type the hotel or place once. It comes back in Thai, big enough for a driver to read.")}</p>
           <form className="tl-find" onSubmit={find}>
-            <input id="tlPlaceQ" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hotel or place name" autoComplete="off" enterKeyHint="search" aria-label="Hotel or place name" />
-            <button type="submit" disabled={busy || q.trim().length < 3}>{busy ? 'Looking…' : 'Find'}</button>
+            <input id="tlPlaceQ" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx("Hotel or place name")} autoComplete="off" enterKeyHint="search" aria-label={tx("Hotel or place name")} />
+            <button type="submit" disabled={busy || q.trim().length < 3}>{busy ? tx("Looking…") : tx("Find")}</button>
           </form>
-          {err ? <p className="tl-note">The search didn't answer. Check your connection and try again.</p> : null}
-          {rows && !rows.length ? <p className="tl-note">No match. Try only the hotel's name, or the street it is on.</p> : null}
+          {err ? <p className="tl-note">{tx("The search didn't answer. Check your connection and try again.")}</p> : null}
+          {rows && !rows.length ? <p className="tl-note">{tx("No match. Try only the hotel's name, or the street it is on.")}</p> : null}
           {rows?.length ? (
             <ul className="tl-rows" id="tlPlaceRows">
               {rows.map((p) => (
-                <li key={`${p.lat},${p.lon}`}><button type="button" onClick={() => pick(p)}><b>{p.name || p.th}</b><span lang="th">{p.addr}</span></button></li>
+                <li key={`${p.lat},${p.lon}`}><button type="button" onClick={() => pick(p)}><b>{p.name || p.th}</b><span lang="th">{tx(p.addr)}</span></button></li>
               ))}
             </ul>
           ) : null}
-          {rows ? <p className="pr-src">Place search © OpenStreetMap contributors</p> : null}
+          {rows ? <p className="pr-src">{tx("Place search © OpenStreetMap contributors")}</p> : null}
         </div>
         <div className="tl-foot">
-          <PageSay by="mango" name="Mango" line={rows?.length ? 'Pick yours. I keep it on this phone, nowhere else.' : 'Taxi drivers read Thai, not your booking email.'} />
-          {place ? <div className="tl-btns one"><button type="button" className="td-go" onClick={() => setEdit(false)}>Keep {place.name || place.th}</button></div> : null}
+          <PageSay by="mango" name={tx("Mango")} line={rows?.length ? tx("Pick yours. I keep it on this phone, nowhere else.") : tx("Taxi drivers read Thai, not your booking email.")} />
+          {place ? <div className="tl-btns one"><button type="button" className="td-go" onClick={() => setEdit(false)}>{tx("Keep")}{" "}{place.name || place.th}</button></div> : null}
         </div>
       </>
     );
@@ -126,21 +126,21 @@ function DriverTool() {
   return (
     <>
       <div className="tl-body dv-sign" id="tlDriverSign">
-        <small>Hold this up to the driver</small>
-        <p className="dv-ask" lang="th">{ASK_TH}</p>
-        <h3 lang={place.th ? 'th' : undefined} className={title.length > 26 ? 's' : title.length > 14 ? 'm' : ''}>{title}</h3>
-        {place.th && place.name && place.name !== place.th ? <p className="dv-en">{place.name}</p> : null}
-        <p className="dv-addr" lang="th">{place.addr}</p>
-        {meter ? <p className="dv-meter" lang="th">{METER_TH}</p> : null}
+        <small>{tx("Hold this up to the driver")}</small>
+        <p className="dv-ask" lang="th">{tx(ASK_TH)}</p>
+        <h3 lang={place.th ? 'th' : undefined} className={title.length > 26 ? 's' : title.length > 14 ? 'm' : ''}>{tx(title)}</h3>
+        {place.th && place.name && place.name !== place.th ? <p className="dv-en">{tx(place.name)}</p> : null}
+        <p className="dv-addr" lang="th">{tx(place.addr)}</p>
+        {meter ? <p className="dv-meter" lang="th">{tx(METER_TH)}</p> : null}
       </div>
       <div className="tl-foot">
-        <PageSay by="mango" name="Mango" line={meter ? 'If he says no to the meter, smile and wave down the next one.' : 'Show it before you get in, not after.'} nudge={meter ? 1 : 0} />
+        <PageSay by="mango" name={tx("Mango")} line={meter ? tx("If he says no to the meter, smile and wave down the next one.") : tx("Show it before you get in, not after.")} nudge={meter ? 1 : 0} />
         <div className="tl-chips">
-          <button type="button" aria-pressed={meter} onClick={() => { setMeter(!meter); buzz(8); }}>Meter, please</button>
-          <a href={mapsAt(place)} target="_blank" rel="noopener noreferrer">Map</a>
-          <button type="button" id="tlPlaceChange" onClick={() => setEdit(true)}>Change</button>
+          <button type="button" aria-pressed={meter} onClick={() => { setMeter(!meter); buzz(8); }}>{tx("Meter, please")}</button>
+          <a href={mapsAt(place)} target="_blank" rel="noopener noreferrer">{tx("Map")}</a>
+          <button type="button" id="tlPlaceChange" onClick={() => setEdit(true)}>{tx("Change")}</button>
         </div>
-        {place.phone ? <div className="tl-btns one"><a className="td-plan" href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>Call my hotel</a></div> : null}
+        {place.phone ? <div className="tl-btns one"><a className="td-plan" href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>{tx("Call my hotel")}</a></div> : null}
       </div>
     </>
   );
@@ -201,9 +201,9 @@ function BigSign(p: { text: string; onClose: () => void }) {
     <div className="sg-full" id="tlBigSign" role="dialog" aria-modal="true" aria-label={p.text} onClick={p.onClose}>
       <div className="sg-rot">
         <div ref={box} className={`sg-led${fit?.run ? ' run' : ''}`} lang={hasThai(p.text) ? 'th' : undefined}
-          style={fit ? ({ fontSize: `${fit.fs}px`, ['--run' as string]: `${fit.run}s`, opacity: 1 } as CSSProperties) : { opacity: 0 }}>{p.text}</div>
+          style={fit ? ({ fontSize: `${fit.fs}px`, ['--run' as string]: `${fit.run}s`, opacity: 1 } as CSSProperties) : { opacity: 0 }}>{tx(p.text)}</div>
         <i className="sg-dots" aria-hidden="true" />
-        <span className="sg-hint">Tap to close</span>
+        <span className="sg-hint">{tx("Tap to close")}</span>
       </div>
     </div>
   );
@@ -254,14 +254,14 @@ function SignTool({ th }: { th: boolean }) {
     <>
       <div className="tl-body sg">
         <button type="button" className="sg-prev" id="tlSignPrev" onClick={() => { setFull(true); buzz(8); }} aria-label={th ? 'เปิดป้ายเต็มจอ' : tx('Open the sign full screen')}>
-          <span className="sg-led" key={text} lang={hasThai(text) ? 'th' : undefined} style={{ ['--n' as string]: cols(text) } as CSSProperties}>{text}</span><i className="sg-dots" aria-hidden="true" />
+          <span className="sg-led" key={text} lang={hasThai(text) ? 'th' : undefined} style={{ ['--n' as string]: cols(text) } as CSSProperties}>{tx(text)}</span><i className="sg-dots" aria-hidden="true" />
         </button>
         {turned ? (
-          <p className="sg-mean"><b>{mine}</b><span>{th ? 'แปลด้วยเครื่อง ใช้ประโยคสั้น ๆ จะแม่นกว่า' : tx('Machine translation. Short, simple lines come out best.')}</span>
+          <p className="sg-mean"><b>{tx(mine)}</b><span>{th ? 'แปลด้วยเครื่อง ใช้ประโยคสั้น ๆ จะแม่นกว่า' : tx('Machine translation. Short, simple lines come out best.')}</span>
             <button type="button" className="sg-hear" onClick={() => setTr(null)}>{th ? 'ใช้ตามที่พิมพ์' : tx('Show as typed')}</button></p>
         ) : mine ? <p className="sg-mean">{miss ? (th ? 'ตอนนี้แปลไม่ได้ ป้ายจะขึ้นตามที่พิมพ์' : tx('Could not translate just now. The sign shows it as typed.')) : th ? 'ข้อความของคุณ ขึ้นป้ายตามที่พิมพ์' : tx('Your own words, shown as typed.')}</p> : (
-          <p className="sg-mean"><b>{th ? ph.th : tx(ph.en)}</b>{th ? null : <span>say “{ph.rom}”</span>}
-            {!th && voice ? <button type="button" className="sg-hear" onClick={() => say(ph.th, 'th-TH')} aria-label="Hear it in Thai">Hear it</button> : null}</p>
+          <p className="sg-mean"><b>{th ? ph.th : tx(ph.en)}</b>{th ? null : <span>{tx("say “")}{tx(ph.rom)}”</span>}
+            {!th && voice ? <button type="button" className="sg-hear" onClick={() => say(ph.th, 'th-TH')} aria-label={tx("Hear it in Thai")}>{tx("Hear it")}</button> : null}</p>
         )}
         <div className="tl-chips sg-groups" role="tablist">
           {GROUPS.map((x, n) => <button key={x.id} type="button" role="tab" aria-selected={n === g && !mine} onClick={() => { setG(n); setI(0); setOwn(''); setTr(null); }}>{th ? x.th : tx(x.en)}</button>)}
@@ -392,13 +392,13 @@ function CallTool({ th }: { th: boolean }) {
       <div className={`cl-call${talk ? ' talk' : ''}`} id="tlCallScreen" role="dialog" aria-modal="true" style={{ ['--cl-bg' as string]: `url("${pic('call')}")` }}>
         <div className="cl-who">
           <span className="cl-av" style={mangoFace()} aria-hidden="true" />
-          <h3>Mango</h3>
+          <h3>{tx("Mango")}</h3>
           <p>{talk ? mmss(sec) : th ? 'สายเรียกเข้า' : tx('Incoming call')}</p>
         </div>
         {talk ? (
           <div className="cl-say" aria-live="polite">
             <small>{th ? 'พูดตามนี้' : tx('Say this out loud')}</small>
-            {lines.slice(0, shown).map((s, n) => <p key={s} className={n === shown - 1 ? 'now' : ''}>“{s}”</p>)}
+            {lines.slice(0, shown).map((s, n) => <p key={s} className={n === shown - 1 ? 'now' : ''}>“{tx(s)}”</p>)}
           </div>
         ) : null}
         <div className="cl-keys">
@@ -432,7 +432,7 @@ function CallTool({ th }: { th: boolean }) {
       <div className="tl-foot">
         <PageSay by="mango" name={th ? 'มะม่วง' : tx('Mango')} poses={['m_look', 'm_roll', 'm_shrug']} nudge={stage === 'done' ? 1 : 0}
           line={stage === 'done' ? w.after[L] : th ? 'ล็อกจอแล้วเก็บใส่กระเป๋าได้เลย ถึงเวลาเดี๋ยวผมโทรเอง' : tx('Lock it and pocket it. I ring out loud when it is time.')} />
-        <div className="tl-btns one"><button type="button" className="td-plan" id="tlCallGo" onClick={arm}>{th ? 'ให้มะม่วงโทรมา' : stage === 'done' ? 'Ring me again' : 'Ring me'}</button></div>
+        <div className="tl-btns one"><button type="button" className="td-plan" id="tlCallGo" onClick={arm}>{th ? 'ให้มะม่วงโทรมา' : stage === 'done' ? tx("Ring me again") : tx("Ring me")}</button></div>
       </div>
     </>
   );
@@ -471,7 +471,7 @@ function Face({ t, th }: { t: ToolId; th: boolean }) {
   if (t === 'driver') {
     return (<>{ph}<i className="tl-sweep" aria-hidden="true" /><i className="tl-shade" aria-hidden="true" />{cap}
       <div className="tl-txt"><b className="dv-mini" lang="th"><span>{place ? `${ASK_TH} ${place.th || place.name}` : `${ASK_TH}โรงแรม…`}</span></b>
-        <h3>{place ? 'Ready to show' : 'Your hotel, in Thai'}</h3><p>Big enough to read from the driver's seat.</p></div></>);
+        <h3>{place ? tx("Ready to show") : tx("Your hotel, in Thai")}</h3><p>{tx("Big enough to read from the driver's seat.")}</p></div></>);
   }
   if (t === 'sign') {
     const s = SIGN_DEMO[k];
@@ -488,11 +488,11 @@ function Face({ t, th }: { t: ToolId; th: boolean }) {
     const it = PRICE_DEMO[k];
     return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
       <div className="pr-tag" aria-hidden="true"><span key={k}>{priceText(it)}</span></div>
-      <div className="tl-txt"><h3>Is that a fair price?</h3><p key={k} className="tl-swap">{it.name.split(',')[0]}</p></div></>);
+      <div className="tl-txt"><h3>{tx("Is that a fair price?")}</h3><p key={k} className="tl-swap">{it.name.split(',')[0]}</p></div></>);
   }
   return (<>{ph}<i className="tl-shade" aria-hidden="true" />{cap}
     <div className="wa-mark" aria-hidden="true"><i /><i /><i /><b /></div>
-    <div className="tl-txt"><h3>Get the wai right</h3><p>How high, how deep, for whom.</p></div></>);
+    <div className="tl-txt"><h3>{tx("Get the wai right")}</h3><p>{tx("How high, how deep, for whom.")}</p></div></>);
 }
 
 export function ToolsBoard(p: { th: boolean; onOpen: (t: ToolId) => void }) {

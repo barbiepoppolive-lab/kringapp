@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Feature 1 · "Live mint" (approved variant 1A): the N2 neon card builds live while the member types,
  * Instagram / TikTok link sheet, "Card minted!" end screen. N2 = full photo in a glowing neon frame, small name.
@@ -445,7 +446,7 @@ export function V5MintSheet(props: {
             const h = k === 'ig' ? ig : tt;
             return (
               <button type="button" key={k} className={`kx-ef kx-ef-row${h ? ' on' : ''}`} id={k === 'ig' ? 'kxIgRow' : 'kxTtRow'} onClick={() => setLink(k)}>
-                <small>{k === 'ig' ? 'Instagram' : 'TikTok'}</small>
+                <small>{k === 'ig' ? tx("Instagram") : tx("TikTok")}</small>
                 <span className="v"><SocialIcon kind={k} size={20} />{h ? <em>@{h}</em> : <em className="ph">{L('Link')}</em>}</span><b aria-hidden="true">›</b>
               </button>
             );
@@ -554,7 +555,7 @@ export function V5MintSheet(props: {
           return (
             <button type="button" key={k} className={`kx-lr${h ? ' on' : ''}`} id={k === 'ig' ? 'kxIgRow' : 'kxTtRow'} onClick={() => setLink(k)}>
               <SocialIcon kind={k} size={30} />
-              <span>{k === 'ig' ? 'Instagram' : 'TikTok'}{h ? <em>@{h}</em> : null}</span>
+              <span>{k === 'ig' ? tx("Instagram") : tx("TikTok")}{h ? <em>@{h}</em> : null}</span>
               {h ? <b className="kx-ok">✓ {L('Linked')}</b> : <b className="kx-go">{L('Link')}</b>}
             </button>
           );

@@ -594,7 +594,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         <rect className="tr-dimr" x="0" y="0" width={vw} height={vh} fill="#06060e" style={{ opacity: dim }} mask="url(#trHoleMask)" />
         {frame ? <rect ref={frameEl} key={nudge} className={`tr-frame${nudge && !reduced ? ' nd' : ''}${dimHole ? '' : ' cl'}`} x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={Math.min(20, frame.h / 2)} fill="none" stroke="#FF6FB5" strokeWidth="2" vectorEffect="non-scaling-stroke" /> : null}
       </svg>
-      {blockers}
+      {tx(blockers)}
       {wg && wall ? (
         <>
           <div className={`tr-wall${reduced ? ' still' : ''}`} id="tourWall" data-count={wall.n} aria-hidden="true" style={{ ['--y0' as string]: `${wg.y0}px`, ['--y1' as string]: `${wg.y1}px`, ['--wu' as string]: `url('${wall.url}')`, ['--ws' as string]: `${wg.bgW}px ${wg.bgH}px`, width: vw, height: wg.H }}>
@@ -623,16 +623,16 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       {daily && n >= 1 ? <Slide2Scene lang={p.lang} bi={bi} name={p.inviteName || ''} photo={p.invitePhoto || null} asset={asset} reduced={reduced} h={rewardsRect.h - 8} top={rewardsRect.y + 12} w={Math.min(330, vw - 40)} /> : null}
       {board && !daily && n >= 1 ? (
         <div className="tr-board" id="tourBoard" style={{ top: rewardsRect.y + 12, width: Math.min(330, vw - 40), ['--rh' as string]: `${rowH}px` }} lang={p.lang}>
-          {daily ? <p className="tr-wk">{t.today} <small style={{ opacity: 0.6, fontWeight: 600 }}>· {t.fr}</small></p> : <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : tx(WINNERS_WEEK.en)}</p>}
+          {daily ? <p className="tr-wk">{tx(t.today)} <small style={{ opacity: 0.6, fontWeight: 600 }}>· {tx(t.fr)}</small></p> : <p className="tr-wk">{p.lang === 'th' ? WINNERS_WEEK.th : tx(WINNERS_WEEK.en)}</p>}
           {daily ? DAILY_SEATS.map((w) => (
             <div className="tr-wr" key={w.rank} data-rank={w.rank}>
               <b className="tr-wn" style={w.rank.length > 1 ? { fontSize: 10.5, whiteSpace: 'nowrap', letterSpacing: -0.3 } : undefined}>{w.rank.replace('-', '–')}</b>
               <span className="tr-wm">{p.lang === 'th' ? w.th : tx(w.en)}{w.fr ? <small style={{ marginLeft: 6, opacity: 0.75 }}>👥</small> : null}</span>
-              <b className="tr-wb">{w.baht}</b>
+              <b className="tr-wb">{tx(w.baht)}</b>
             </div>
           )) : WINNERS.map((w) => (
             <div className="tr-wr" key={w.rank} data-rank={w.rank}>
-              <b className="tr-wn">{w.rank}</b>
+              <b className="tr-wn">{tx(w.rank)}</b>
               {w.photo ? <img src={asset(w.photo)} alt="" draggable={false} /> : <i className="tr-wi" aria-hidden="true">{(p.lang === 'th' ? w.th : tx(w.en)).slice(0, 1).toUpperCase()}</i>}
               <span className="tr-wm">{p.lang === 'th' ? w.th : tx(w.en)}</span>
               <b className="tr-wb">{fmt(w.baht)}</b>
@@ -653,18 +653,18 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
           </g>
         </svg>
       ) : null}
-      <button type="button" className="tr-skip" id="tourSkip" onClick={p.onSkip}>{t.skip}</button>
-      <p className="tr-ctr" id="tourCtr" aria-label={`${t.step} ${p.beat.step} / ${TOUR_STEPS}`}>{p.beat.step} / {TOUR_STEPS}</p>
+      <button type="button" className="tr-skip" id="tourSkip" onClick={p.onSkip}>{tx(t.skip)}</button>
+      <p className="tr-ctr" id="tourCtr" aria-label={`${t.step} ${p.beat.step} / ${TOUR_STEPS}`}>{tx(p.beat.step)} / {tx(TOUR_STEPS)}</p>
       {tgt ? (
         <>
           <i className={`tr-ring${reduced ? ' still' : ''}`} aria-hidden="true" style={{ left: tgt.x - 3, top: tgt.y - 3, width: tgt.w + 6, height: tgt.h + 6, borderRadius: Math.min(22, tgt.h / 2 + 3) }} />
-          {pill ? <div key={`pl-${id}`} className="tr-pill tr-pill-wait" id="tourHint" style={{ left: pillL, width: pillW, ...pill }}><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <Fragment key={i}><b className={w.pink ? 'pk' : ''}>{w.s}</b>{i < hintWords.length - 1 ? ' ' : ''}</Fragment>)}</span></div> : null}
+          {pill ? <div key={`pl-${id}`} className="tr-pill tr-pill-wait" id="tourHint" style={{ left: pillL, width: pillW, ...pill }}><span key={sh} className={sh ? 'sh' : ''}>{hintWords.map((w, i) => <Fragment key={i}><b className={w.pink ? 'pk' : ''}>{tx(w.s)}</b>{i < hintWords.length - 1 ? ' ' : ''}</Fragment>)}</span></div> : null}
           <Hand x={fx0} y={fy0} reduced={reduced} />
         </>
       ) : null}
       {showNx ? (
         <div className="tr-nx" id="tourNx">
-          {!tgt || id === 'vote' ? <div key={`pn-${id}`} className="tr-pill tr-pill-nx tr-pill-wait" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <Fragment key={i}><b className={w.pink ? 'pk' : ''}>{w.s}</b>{i < hintWords.length - 1 ? ' ' : ''}</Fragment>)}</span></div> : null}
+          {!tgt || id === 'vote' ? <div key={`pn-${id}`} className="tr-pill tr-pill-nx tr-pill-wait" id="tourHint"><span key={`${id}.${sh}`} className={sh ? 'sh' : 'fi'}>{hintWords.map((w, i) => <Fragment key={i}><b className={w.pink ? 'pk' : ''}>{tx(w.s)}</b>{i < hintWords.length - 1 ? ' ' : ''}</Fragment>)}</span></div> : null}
           <div className="tr-nb">
             <button type="button" className="tr-next" id="tourNext" onClick={joinFall ? p.onJoinFallback : tapNext}>{joinFall ? t.join : t.next}</button>
             {!tgt ? <><i className={`tr-ring tr-ring-nx${reduced ? ' still' : ''}`} aria-hidden="true" /><Hand nx reduced={reduced} /></> : null}
@@ -673,12 +673,12 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
       ) : null}
       {st ? (
         <div className="tr-meas" ref={measRef} aria-hidden="true" style={{ width: lay.wordsW }}>
-          {p.utts.map((x, k) => <div key={k} className="tr-words tr-m">{wordsOf(x.t).map((w, i) => <span key={i} className="tr-ww">{w.s}{' '}</span>)}</div>)}
+          {p.utts.map((x, k) => <div key={k} className="tr-words tr-m">{wordsOf(x.t).map((w, i) => <span key={i} className="tr-ww">{tx(w.s)}{' '}</span>)}</div>)}
         </div>
       ) : null}
       {u ? (
         <div className={`tr-words${n >= 2 ? ' on' : ''}${out ? ' out' : ''}${reduced ? ' still' : ''}`} id="tourWords" data-who={who} data-beat={bi} data-place={lay.place} style={{ top: lay.wordsTop, left: wLeft, width: lay.wordsW, height: wh, justifyContent: lay.place === 'up' ? 'flex-end' : 'flex-start', visibility: ready ? 'visible' : 'hidden' }}>
-          <div>{ws.map((w, i) => <span key={`${id}.${bi}.${i}`} className={`tr-ww${w.pink ? ' pk' : ''}`} style={{ animationDelay: reduced ? undefined : `${i * 70}ms` }}>{w.s}{' '}</span>)}</div>
+          <div>{ws.map((w, i) => <span key={`${id}.${bi}.${i}`} className={`tr-ww${w.pink ? ' pk' : ''}`} style={{ animationDelay: reduced ? undefined : `${i * 70}ms` }}>{tx(w.s)}{' '}</span>)}</div>
         </div>
       ) : null}
       {meme && n >= 3 ? (() => {
@@ -687,7 +687,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         return (
           <div className={`tr-meme${out ? ' gone' : ''}${reduced ? ' still' : ''}`} id="tourMeme" data-meme={meme.id} key={`${id}.${bi}`} style={{ left: Math.round(cx - mw / 2), top: Math.round(cy - mh / 2), width: mw, ['--rot' as string]: `${tilt}deg` }}>
             <img src={asset(`memes/${meme.id}.webp`)} alt="" draggable={false} width={mw} height={mh} />
-            {meme.cap ? <span className="tr-mc">{meme.cap}</span> : null}
+            {meme.cap ? <span className="tr-mc">{tx(meme.cap)}</span> : null}
           </div>
         );
       })() : null}

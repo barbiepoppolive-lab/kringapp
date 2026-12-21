@@ -93,7 +93,7 @@ export function TripKit(props: TripKitProps) {
   const rowsFor = (k: { service_key: string; provider: string }) => coupons.filter((c) => c.service_key === k.service_key && c.provider === k.provider);
   const chip = (r: V5Coupon) => r.code ? (
     <button key={r.id} type="button" className="tk-chip" onClick={() => copy(r.code!)} aria-label={`${tx(U.copy)} ${r.code}`}>
-      <b>{r.code}</b><span lang={th ? 'th' : undefined}>{copied === r.code ? tx(U.copied) : couponLine(r, th)}</span>
+      <b>{tx8(r.code)}</b><span lang={th ? 'th' : undefined}>{copied === r.code ? tx(U.copied) : couponLine(r, th)}</span>
     </button>
   ) : null;
 
@@ -155,7 +155,7 @@ export function TripKit(props: TripKitProps) {
     <section className="tk" id="tripKit" aria-label={tx(U.title)}>
       <div className="tk-strip">
         <h3 className="tk-title" lang={th ? 'th' : undefined}>{tx(U.title)}</h3>
-        <span className="tk-prog" lang={th ? 'th' : undefined}><b>{nDone}/{actionable.length}</b> {tx(U.ready)}</span>
+        <span className="tk-prog" lang={th ? 'th' : undefined}><b>{tx8(nDone)}/{tx8(actionable.length)}</b> {tx(U.ready)}</span>
       </div>
       <div className="tk-bar" aria-hidden="true"><i style={{ width: `${Math.round((nDone / actionable.length) * 100)}%` }} /></div>
 
@@ -207,7 +207,7 @@ export function TripKit(props: TripKitProps) {
             <div key={s.id} className={`tk-stage${cur === s.id ? ' now' : ''}`}>
               <button type="button" className="tk-sh" aria-expanded={o} onClick={() => setOpen((x) => ({ ...x, [s.id]: !o }))}>
                 <i className="tk-dot" /><span className="tk-sn" lang={th ? 'th' : undefined}>{tx(s.title)}</span>
-                <span className="tk-sc2" lang={th ? 'th' : undefined}>{d.n} {tx(U.of)} {d.of} {tx(U.ready)}</span><span className="tk-sc">{o ? '⌃' : '⌄'}</span>
+                <span className="tk-sc2" lang={th ? 'th' : undefined}>{tx8(d.n)} {tx(U.of)} {tx8(d.of)} {tx(U.ready)}</span><span className="tk-sc">{o ? '⌃' : '⌄'}</span>
               </button>
               {o ? KIT.filter((c) => c.stage === s.id).map(row) : null}
             </div>

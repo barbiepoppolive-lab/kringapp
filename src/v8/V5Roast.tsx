@@ -52,8 +52,8 @@ function GhostIntro(props: { lang: string; onDone: () => void }) {
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const tx = props.lang === 'th' ? T.th : tx8(T.en);
   return (
-    <div className="rk-intro" role="dialog" aria-label="Kring">
-      <iframe title="Kring" src={`${BASE}media/ghost/story.html?lang=${props.lang === 'th' ? 'th' : 'en'}`} />
+    <div className="rk-intro" role="dialog" aria-label={tx8("Kring")}>
+      <iframe title={tx8("Kring")} src={`${BASE}media/ghost/story.html?lang=${props.lang === 'th' ? 'th' : 'en'}`} />
       <button type="button" className="rk-skip" onClick={props.onDone}>{tx.skip} ›</button>
     </div>
   );

@@ -67,8 +67,8 @@ export function ShareWinSheet(props: { lang: string; title: string; sub: string;
           </button>
         </div>
         <div className="sw-row">
-          <button type="button" className="sw-b line" id="kxShareWinLine" onClick={props.onLine}><span className="ic"><LineIc /></span><span className="tx">LINE</span></button>
-          <button type="button" className="sw-b fb" id="kxShareWinFb" onClick={props.onFacebook}><span className="ic"><FbIc /></span><span className="tx">Facebook</span></button>
+          <button type="button" className="sw-b line" id="kxShareWinLine" onClick={props.onLine}><span className="ic"><LineIc /></span><span className="tx">{tx("LINE")}</span></button>
+          <button type="button" className="sw-b fb" id="kxShareWinFb" onClick={props.onFacebook}><span className="ic"><FbIc /></span><span className="tx">{tx("Facebook")}</span></button>
           <button type="button" className="sw-b ig" id="kxShareWinIg" onClick={props.onShare}><span className="ic"><IgIc /></span><span className="tx">{t.story}</span></button>
           <button type="button" className="sw-b" id="kxShareWinReel" onPointerDown={props.onReelDown} onClick={reelTap}><span className="ic"><ReelIc /></span><span className="tx">{t.myReel}</span></button>
           <button type="button" className="sw-b" id="kxShareWinCopy" onClick={props.onCopy}><span className="ic"><LinkIc /></span><span className="tx">{t.copy}</span></button>

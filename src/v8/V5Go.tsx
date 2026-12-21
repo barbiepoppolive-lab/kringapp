@@ -269,7 +269,7 @@ export function GoReelPlayer(props: {
           const pending = r.status === 'pending' || r.status === 'hidden';
           return (
             <section className="go-reel" key={r.id} data-reel-id={r.id} data-active={i === idx ? '1' : undefined}>
-              <GoVideo src={Math.abs(i - idx) <= 1 ? urls[r.video_path] : undefined} poster={urls[r.poster_path]} active={i === idx} label={a?.name || 'Reel'} hint={L('Tap for sound 🔊')} />
+              <GoVideo src={Math.abs(i - idx) <= 1 ? urls[r.video_path] : undefined} poster={urls[r.poster_path]} active={i === idx} label={a?.name || tx("Reel")} hint={L('Tap for sound 🔊')} />
               <div className="go-grad" />
               <div className="go-rail">
                 <button type="button" className={`go-rb like${r.liked ? ' act' : ''}${pop === `l${r.id}` ? ' pop' : ''}`} data-go="like" aria-label={L('Like')} aria-pressed={!!r.liked} disabled={pending} onClick={() => void like(r)}>
@@ -618,7 +618,7 @@ export function PeoplePicker(props: { L: Tx; picked: KxTagPerson[]; onDone: (lis
             return (
               <button type="button" key={p.user_id} className={`go-prow${on ? ' on' : ''}`} data-person={p.first_name} aria-pressed={on} onClick={() => flip(p)}>
                 <span className="go-av m" style={p.photo ? { backgroundImage: `url('${p.photo}')` } : undefined} />
-                <span className="t"><b>{p.first_name}</b><small>{p.who === 'traveller' ? L('Traveller') : 'Kring Local'}{p.ig_handle ? ` · @${p.ig_handle}` : ''}</small></span>
+                <span className="t"><b>{p.first_name}</b><small>{p.who === 'traveller' ? L('Traveller') : tx("Kring Local")}{p.ig_handle ? ` · @${p.ig_handle}` : ''}</small></span>
                 <span className="go-rd" />
               </button>
             );
@@ -715,7 +715,7 @@ export function GoCompose(props: {
       {busy ? (
         <div className="go-progress" id="reelProgress"><span>{props.stage === 'preparing' ? L('Preparing your Reel') : props.stage === 'uploading' ? L('Uploading') : L('Saving')} · {Math.round(props.progress * 100)}%</span><i style={{ width: `${Math.round(props.progress * 100)}%` }} /></div>
       ) : null}
-      {busy ? <p className="go-keep" id="reelKeepOpen">{L('Keep this screen open until done')}{props.lang === 'th' ? <small>Keep this screen open until done</small> : null}</p> : null}
+      {busy ? <p className="go-keep" id="reelKeepOpen">{L('Keep this screen open until done')}{props.lang === 'th' ? <small>{tx("Keep this screen open until done")}</small> : null}</p> : null}
       <div className="go-foot"><button type="button" className="go-btn" id="shareNowBtn" disabled={busy} onClick={post}>{props.stage === 'failed' ? L('Retry') : L('Post')}</button></div>
       {picker ? <PeoplePicker L={L} picked={props.people} load={props.loadPeople} onClose={() => setPicker(false)} onDone={(l) => { props.onPeople(l); setPicker(false); }} /> : null}
     </div>

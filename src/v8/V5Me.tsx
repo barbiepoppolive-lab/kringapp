@@ -749,7 +749,7 @@ export function FollowSheet(props: { L: Tx; Lf: Txf; who: string; counts: [numbe
   return (
     <div className="v8-sheet kme-sheet" id="sh-follow">
       <div className="grab" />
-      <div className="kme-ttl"><b>{props.who}</b><button type="button" className="xbtn" aria-label="Close" onClick={props.onClose}>✕</button></div>
+      <div className="kme-ttl"><b>{props.who}</b><button type="button" className="xbtn" aria-label={tx("Close")} onClick={props.onClose}>✕</button></div>
       <div className="kme-tabs2">
         <button type="button" id="followTabFollowers" className={kind === 'followers' ? 'on' : ''} onClick={() => setKind('followers')}>{props.counts[0] === 1 ? L('1 follower') : Lf('{0} followers', fmtCount(props.counts[0]))}</button>
         <button type="button" id="followTabFollowing" className={kind === 'following' ? 'on' : ''} onClick={() => setKind('following')}>{Lf('{0} following', fmtCount(props.counts[1]))}</button>
@@ -867,7 +867,7 @@ export function InterestsSheet(props: { L: Tx; Lf: Txf; value: string[]; all: re
   return (
     <div className="v8-sheet kme-sheet" id="sh-interests">
       <div className="grab" />
-      <div className="kme-ttl"><b>{L('Interests')}</b><span>{Lf('{0} of 8', String(v.length))}</span><button type="button" className="xbtn" aria-label="Close" onClick={props.onClose}>✕</button></div>
+      <div className="kme-ttl"><b>{L('Interests')}</b><span>{Lf('{0} of 8', String(v.length))}</span><button type="button" className="xbtn" aria-label={tx("Close")} onClick={props.onClose}>✕</button></div>
       <div className="kme-chips">
         {props.all.map((k) => (
           <button type="button" key={k} data-interest={k} aria-pressed={v.includes(k)} className={v.includes(k) ? 'on' : ''} onClick={() => flip(k)}>

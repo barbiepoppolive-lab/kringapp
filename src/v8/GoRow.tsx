@@ -143,7 +143,7 @@ function GoGroup(p: { g: Grp; th: boolean; lang: string; onPerson: (id: string) 
               <div className="al-p" key={r.user_id}>
                 <button type="button" className="al-who" onClick={() => p.onPerson(r.user_id)}>
                   {r.photo ? <img className="al-av" src={r.photo} alt="" loading="lazy" decoding="async" /> : <span className="al-av al-ini" aria-hidden="true">{ch}</span>}
-                  <span className="al-nm"><b>{r.first_name}</b>{r.verified ? <i className="al-ok" aria-label="verified">✓</i> : null}</span>
+                  <span className="al-nm"><b>{r.first_name}</b>{r.verified ? <i className="al-ok" aria-label={tx("verified")}>✓</i> : null}</span>
                 </button>
                 <button type="button" className={`al-fol${st === 'on' ? ' on' : ''}`} disabled={!!st} aria-pressed={st === 'on'} onClick={() => void follow(r.user_id)}>
                   {st === 'on' ? (th ? 'ติดตามแล้ว' : tx('Following')) : (th ? 'ติดตาม' : tx('Follow'))}

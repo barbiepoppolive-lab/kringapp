@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Me v2 (4 Dec 2026, founder: the old Me "Shitty design. No one will like it."). Test site first.
  * Borrowed patterns: Instagram (photo-first header + 3-number stat row + Reel grid), BeReal (your own photo IS the page),
@@ -298,7 +299,7 @@ export function MeV2(p: MeV2Props) {
         {/* round 3 (founder): an Instagram-style grid of my own Reels and photos; empty → one "Post your first Reel" tile */}
         <div className="m7-grid" id="meGrid">
           {reels === null && photos7 === null ? <><i className="m7-gsk" /><i className="m7-gsk" /><i className="m7-gsk" /></> : tiles.length ? tiles.map((x) => (
-            <button type="button" key={x.key} className="m7-tile" style={x.img ? { backgroundImage: `url('${x.img}')` } : undefined} onClick={x.open} aria-label={x.reel ? 'Reel' : 'Photo'}>
+            <button type="button" key={x.key} className="m7-tile" style={x.img ? { backgroundImage: `url('${x.img}')` } : undefined} onClick={x.open} aria-label={x.reel ? tx("Reel") : tx("Photo")}>
               {x.reel ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg> : null}
             </button>
           )) : (

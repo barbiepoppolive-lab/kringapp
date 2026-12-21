@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Face-check guide screens the founder picked on 19 Nov (design file face-guides/index.html, picks 1A · 2B · 3C).
  * Used by BOTH face checks (on-phone V5Verify and server V5VerifyAws). One language at a time: every word goes through L(),
@@ -61,7 +62,7 @@ function PicDots({ app }: { app: string }) {
     <svg viewBox="0 0 300 130" aria-hidden="true"><GradDef />
       <rect x="18" y="26" width="264" height="44" rx="12" fill="#fff" />
       <text x="38" y="54" fontSize="18" fill="#111">✕</text>
-      <text x="150" y="47" fontSize="13" fontWeight="700" textAnchor="middle" fill="#111" style={LF}>kringapp.com</text>
+      <text x="150" y="47" fontSize="13" fontWeight="700" textAnchor="middle" fill="#111" style={LF}>{tx("kringapp.com")}</text>
       <text x="150" y="61" fontSize="10" textAnchor="middle" fill="#888" style={LF}>{app}</text>
       <text x="256" y="54" fontSize="22" fontWeight="800" textAnchor="middle" fill="#111">⋯</text>
       <Tap x={256} y={48} r={15} /><Finger x={262} y={66} s={1.25} bob /><Lines x={30} y={84} w={140} />
@@ -84,8 +85,8 @@ function PicMenu({ L }: { L: Tx }) {
 function PicCam({ os, n, L }: { os: 'ios' | 'android'; n: 0 | 1 | 2; L: Tx }) {
   if (os === 'ios' && n === 0) return <Mini><Lines x={16} y={24} w={110} /><rect x="16" y="64" width="128" height="44" rx="10" fill="#fff" opacity=".06" />
     <rect x="8" y="128" width="144" height="36" rx="18" fill="#2c2840" />
-    <text x="28" y="151" fontSize="14" fontWeight="700" fill="#fff" style={LF}>aA</text>
-    <text x="92" y="150" fontSize="11" fill="#ddd" textAnchor="middle" style={LF}>kringapp.com</text><Tap x={36} y={146} r={15} /><Finger x={44} y={162} s={1.1} /></Mini>;
+    <text x="28" y="151" fontSize="14" fontWeight="700" fill="#fff" style={LF}>{tx("aA")}</text>
+    <text x="92" y="150" fontSize="11" fill="#ddd" textAnchor="middle" style={LF}>{tx("kringapp.com")}</text><Tap x={36} y={146} r={15} /><Finger x={44} y={162} s={1.1} /></Mini>;
   if (os === 'ios' && n === 1) return <Mini><Lines x={16} y={18} w={110} />
     <rect x="8" y="58" width="132" height="122" rx="14" fill="#2c2840" />
     <text x="20" y="84" fontSize="11" fill="#ccc" style={TF}>{L('Hide Toolbar')}</text>
@@ -95,7 +96,7 @@ function PicCam({ os, n, L }: { os: 'ios' | 'android'; n: 0 | 1 | 2; L: Tx }) {
     <circle cx="26" cy="147" r="6" fill="none" stroke="#fff" strokeWidth="2" /><circle cx="26" cy="147" r="2" fill="#fff" />
     <text x="38" y="151" fontSize="11" fontWeight="700" fill="#fff" style={TF}>{L('Website Settings')}</text><Finger x={122} y={152} s={1.05} /></Mini>;
   if (os === 'ios') return <Mini><rect x="0" y="0" width="160" height="200" fill="#1d1934" />
-    <text x="80" y="26" fontSize="11" fontWeight="700" textAnchor="middle" fill="#fff" style={LF}>kringapp.com</text>
+    <text x="80" y="26" fontSize="11" fontWeight="700" textAnchor="middle" fill="#fff" style={LF}>{tx("kringapp.com")}</text>
     <rect x="10" y="40" width="140" height="34" rx="10" fill="#2c2840" />
     <text x="22" y="62" fontSize="12" fontWeight="600" fill="#fff" style={TF}>{L('Camera')}</text>
     <text x="138" y="62" fontSize="11" fill="#9fb0ff" textAnchor="end" style={TF}>{L('Allow')} ›</text>
@@ -108,7 +109,7 @@ function PicCam({ os, n, L }: { os: 'ios' | 'android'; n: 0 | 1 | 2; L: Tx }) {
   if (n === 0) return <Mini><rect x="0" y="0" width="160" height="38" fill="#262238" />
     <rect x="8" y="7" width="144" height="24" rx="12" fill="#3a3550" />
     <rect x="21" y="18" width="11" height="9" rx="2" fill="#fff" /><path d="M23.5 18 v-3 a3 3 0 0 1 6 0 v3" fill="none" stroke="#fff" strokeWidth="1.8" />
-    <text x="40" y="24" fontSize="10.5" fill="#ddd" style={LF}>kringapp.com</text><Tap x={26} y={19} r={13} /><Finger x={30} y={34} s={1.1} />
+    <text x="40" y="24" fontSize="10.5" fill="#ddd" style={LF}>{tx("kringapp.com")}</text><Tap x={26} y={19} r={13} /><Finger x={30} y={34} s={1.1} />
     <Lines x={16} y={96} w={110} /><rect x="16" y="140" width="128" height="44" rx="10" fill="#fff" opacity=".06" /></Mini>;
   if (n === 1) return <Mini><rect x="0" y="0" width="160" height="38" fill="#262238" /><rect x="8" y="7" width="144" height="24" rx="12" fill="#3a3550" />
     <rect x="6" y="40" width="148" height="140" rx="14" fill="#2c2840" />
@@ -221,7 +222,7 @@ export function CamFixCarousel(props: { L: Tx; ua: string; onRetry: () => void; 
       <Close L={L} onClose={props.onClose} />
       <div className="kfg-head kfg-c">
         <h2 className="kfg-h1">{L('Turn on the camera in 3 steps')}</h2>
-        <p className="kfg-tiny">{os === 'ios' ? 'iPhone' : 'Android'} · <button type="button" className="kfg-switch" id="verifyCamFixSwitch" onClick={() => setOs(os === 'ios' ? 'android' : 'ios')}>
+        <p className="kfg-tiny">{os === 'ios' ? tx("iPhone") : tx("Android")} · <button type="button" className="kfg-switch" id="verifyCamFixSwitch" onClick={() => setOs(os === 'ios' ? 'android' : 'ios')}>
           {os === 'ios' ? L('Switch to Android') : L('Switch to iPhone')}</button></p>
       </div>
       <div className="kfg-car" ref={car} onScroll={onScroll}>

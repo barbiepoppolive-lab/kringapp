@@ -38,18 +38,18 @@ export function Slide2Scene(p: Slide2Props) {
     <div className={`s2${p.reduced ? ' still' : ''}${p.h < 300 ? ' sm' : ''}`} id="tourS2" data-bi={p.bi} style={{ height: p.h, top: p.top, width: p.w }} lang={p.lang}>
       {showInvite ? (
         <div className="s2-inv" key="inv">
-          <div className="s2-card">{p.photo ? <img src={p.photo} alt="" draggable={false} /> : <i>{p.name.slice(0, 1)}</i>}<b>{p.name}</b><small>{T.invited}</small></div>
+          <div className="s2-card">{p.photo ? <img src={p.photo} alt="" draggable={false} /> : <i>{p.name.slice(0, 1)}</i>}<b>{tx(p.name)}</b><small>{tx(T.invited)}</small></div>
           <div className="s2-path" aria-hidden="true"><i className="s2-dots" /><span className="s2-heart">♥</span></div>
-          <div className="s2-card you"><i>?</i><b>{T.you}</b></div>
+          <div className="s2-card you"><i>?</i><b>{tx(T.you)}</b></div>
         </div>
       ) : (
         <div className="s2-race" key="race">
-          <p className="s2-h"><RingsIc />{T.race}</p>
+          <p className="s2-h"><RingsIc />{tx(T.race)}</p>
           {racers.slice(0, p.bi >= 2 ? 3 : 5).map((r, i) => (
             <div className={`s2-ln${i === 0 && invited ? ' inv' : ''}${i < 3 ? ' top' : ''}`} key={i} style={{ ['--d' as string]: `${i * 90}ms` }}>
               <b className="s2-n">{i + 1}</b>
               <div className="s2-tr"><i className="s2-bar" style={{ width: `${W[i]}%` }} />
-                <span className="s2-lab">{r.photo ? <img src={r.photo} alt="" draggable={false} /> : <em>{r.name.slice(0, 1)}</em>}<span>{r.name}</span>
+                <span className="s2-lab">{r.photo ? <img src={r.photo} alt="" draggable={false} /> : <em>{r.name.slice(0, 1)}</em>}<span>{tx(r.name)}</span>
                   {/* the new-friend mark: lit = brought a new friend today, faded = not yet (the inviter's lights up when you join) */}
                   <FriendIc s={(i === 0 && invited ? (p.bi >= 2 ? 2 : p.bi >= 1 ? 1 : 0) : i === 1 ? 2 : i === 2 ? 1 : 0) as 0 | 1 | 2} />
                 </span>
@@ -57,12 +57,12 @@ export function Slide2Scene(p: Slide2Props) {
               <b className={`s2-pz${i === 0 && p.bi >= 1 ? ' hot' : ''}`}>{PZ[i]}</b>
             </div>
           ))}
-          {p.bi < 2 ? <p className="s2-cut">{T.top5}</p> : <p className="s2-gap" aria-hidden="true">⋮</p>}
+          {p.bi < 2 ? <p className="s2-cut">{tx(T.top5)}</p> : <p className="s2-gap" aria-hidden="true">⋮</p>}
           {p.bi >= 2 ? (
             <div className="s2-duel" key="duel">
               <div className="s2-ln me pass" key="me">
                 <b className="s2-n">9</b>
-                <div className="s2-tr"><i className="s2-bar" style={{ width: '16%' }} /><span className="s2-lab"><em className="you">{T.you.slice(0, 1)}</em><span>{T.you}</span></span><span className="s2-rg">1</span></div>
+                <div className="s2-tr"><i className="s2-bar" style={{ width: '16%' }} /><span className="s2-lab"><em className="you">{T.you.slice(0, 1)}</em><span>{tx(T.you)}</span></span><span className="s2-rg">1</span></div>
                 <b className="s2-pz">฿9</b>
               </div>
               <div className="s2-ln mango" key="mg">

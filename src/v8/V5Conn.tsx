@@ -417,7 +417,7 @@ export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClo
   const pending = fr.find((f) => !f.active);
   return (
     <Sheet id="cnInvite" label={T.invTitle} onClose={props.onClose} cls="cn-inv">
-      <button type="button" className="cn-x" aria-label="Close" onClick={props.onClose}>✕</button>
+      <button type="button" className="cn-x" aria-label={tx("Close")} onClick={props.onClose}>✕</button>
       <h2>{T.invTitle}</h2>
       {/* 8 Dec one-build: ONE panel for every Share entry: the +25 line, one pink button, the apps. No friend counts, no empty "+" slot, no Facebook-group tip */}
       {fr.length ? (
@@ -433,8 +433,8 @@ export function ConnInviteSheet(props: { lang: string; d: KxConnMe | null; onClo
       <p className="cn-rings">{T.invRings()}</p>
       <button type="button" className="cn-btn big" id="cnInviteGo" onClick={props.onShare}>{T.invite}</button>
       <div className="cn-share">
-        <button type="button" id="cnShareLine" onClick={props.onLine}><i className="ln"><LineLogo /></i><span>LINE</span></button>
-        <button type="button" id="cnShareFb" onClick={props.onFacebook}><i className="fb">f</i><span>Facebook</span></button>
+        <button type="button" id="cnShareLine" onClick={props.onLine}><i className="ln"><LineLogo /></i><span>{tx("LINE")}</span></button>
+        <button type="button" id="cnShareFb" onClick={props.onFacebook}><i className="fb">f</i><span>{tx("Facebook")}</span></button>
         <button type="button" id="cnShareStory" onClick={props.onStory}><i className="ig"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" /></svg></i><span>{T.igStory}</span></button>
         <button type="button" id="cnShareReel" onClick={props.onReel}><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 8.8v6.4l5-3.2z" fill="currentColor" /></svg></i><span>{T.myReel}</span></button>
         <button type="button" id="cnShareCopy" onClick={props.onCopy}><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></i><span>{T.copy}</span></button>

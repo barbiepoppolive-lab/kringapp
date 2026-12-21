@@ -42,7 +42,7 @@ const BRAND_BG: Record<Brand, string> = { grab: '#00b14f', shopeepay: '#ee4d2d',
 const BRAND_SITE: Record<Brand, string> = { grab: 'https://www.grab.com/th/', shopeepay: 'https://shopee.co.th/m/shopeepay', truemoney: 'https://www.truemoney.com/' };
 export const BrandLogo = ({ b, size }: { b: Brand; size?: number }) => (
   <span className={`kx-brand b-${b}`} style={{ background: BRAND_BG[b], ...(size ? { width: size, height: size } : {}) }} aria-hidden="true">
-    {b === 'grab' ? 'Grab' : b === 'shopeepay' ? <>Shopee<br />Pay</> : <>True<br />Money</>}
+    {b === 'grab' ? tx("Grab") : b === 'shopeepay' ? <>{tx("Shopee")}<br />{tx("Pay")}</> : <>{tx("True")}<br />{tx("Money")}</>}
   </span>
 );
 const Av = ({ photo, name, size }: { photo: string | null; name: string; size: number }) => (
@@ -191,7 +191,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         {rv7 ? null : <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>}
       </div>
       {/* 15 Dec (Thai tester): when the wallet pays out, on the main screen for every member (not only inside an opened prize) */}
-      <p className="kx-payline" id="kxPayLine" data-wallet-payout="main">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿100+, every Sunday'}</p>
+      <p className="kx-payline" id="kxPayLine" data-wallet-payout="main">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : tx("Pays out at ฿100+, every Sunday")}</p>
       {rwv ? (
         <Rewards9 v={rwv} P={{ lang: props.lang, ladder: paid, daily: daily ? { full: daily.full } : null, floor: data?.floor ?? R.min_rings_for_paid_seat, myRank: tableRank, week: data?.week ?? props.fallbackWeek ?? 0,
           conn, saved: saved9, prizeN: prizes.length, rows: rowsNode, hasRows: prizes.length > 0 || inSeat, onPrizes: undefined, onRanking: props.onRanking }} />
@@ -313,7 +313,7 @@ export function ClaimPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewards
       ) : null}
       {step === 'line' ? (
         <div className="kx-step" id="kxClaimLine">
-          <span className="ln" aria-hidden="true">LINE</span>
+          <span className="ln" aria-hidden="true">{tx("LINE")}</span>
           <TE th="เชื่อม LINE เพื่อรับรางวัล" en="Link LINE to get your prize" />
           <TE th="ใช้ LINE ของคุณเอง หนึ่งคน หนึ่งบัญชี" en="Use your own LINE. One person, one account." />
           <button type="button" className="kx-btn line" id="kxClaimLinkLine" onClick={() => void linkLine()}><TE th="เชื่อม LINE" en="Link LINE" /></button>
@@ -414,7 +414,7 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
                   return rest > 0 ? <div className="kx-mrow wal" data-wallet-rest={rest}><span className="a">{baht(rest)}</span>
                     <span className="code">{props.lang === 'th' ? 'อยู่ในกระเป๋า Kring' : tx('In your Kring wallet')}</span>
                     {/* 15 Dec: when the wallet pays out */}
-                    <small className="wpay" data-wallet-payout="1">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : 'Pays out at ฿100+, every Sunday'}</small></div> : null; })()}
+                    <small className="wpay" data-wallet-payout="1">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : tx("Pays out at ฿100+, every Sunday")}</small></div> : null; })()}
               </div>
             ) : <>{isLink(c.code) ? <div className="code link" id="kxCode" data-link="1">{L('Your redeem link')}<small>{linkHost(c.code)}</small></div> : <div className="code" id="kxCode">{c.code}</div>}
             <button type="button" className="cp" id="kxCopy" onClick={() => void copy(c.code || '')}>{isLink(c.code) ? L('Copy link') : L('Copy')}</button></>}

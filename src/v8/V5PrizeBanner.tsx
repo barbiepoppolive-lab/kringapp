@@ -51,7 +51,7 @@ export function RingsMeter({ progress, small }: { progress: number; small?: bool
 }
 
 const Delta = ({ d }: { d: number | null }) => (d ? (
-  <span className={`kpz-dl ${d > 0 ? 'up' : 'dn'}`} aria-label={d > 0 ? `Up ${d} since you last looked` : `Down ${-d} since you last looked`}>
+  <span className={`kpz-dl ${d > 0 ? 'up' : 'dn'}`} aria-label={d > 0 ? tx("Up {0} since you last looked", d) : tx("Down {0} since you last looked", -d)}>
     <svg viewBox="0 0 10 10" aria-hidden="true"><path d={d > 0 ? 'M5 2.2 8.6 7.6H1.4Z' : 'M5 7.8 8.6 2.4H1.4Z'} /></svg>{Math.abs(d)}
   </span>
 ) : null);
@@ -229,7 +229,7 @@ export function PrizeBanner(props: PrizeBannerProps) {
             {pick.stake ? (
               <span className="kpz-stake" data-prize={pick.stake.prize}>
                 <b className="kpz-baht">{baht(pick.stake.prize)}</b>
-                <span className="kpz-stk"><span className="kpz-th">รางวัลที่ {pick.stake.rank}</span><span className="kpz-en">#{pick.stake.rank} prize</span></span>
+                <span className="kpz-stk"><span className="kpz-th">รางวัลที่ {pick.stake.rank}</span><span className="kpz-en">#{pick.stake.rank} {tx("prize")}</span></span>
               </span>
             ) : null}
           </span>

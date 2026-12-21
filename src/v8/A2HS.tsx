@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /** "Add Kring to your home screen" (T-206, reworked 15 Nov · J).
  *  A bottom sheet at the moments members care most: right after a reward claim succeeds, when their first Reel is approved,
  *  and on their second visit on a different Bangkok day (signed-in members only). The older first-value triggers
@@ -311,7 +312,7 @@ export function A2HSBanner(props: { L: Tx; blocked?: boolean; force?: A2hsVarian
         <button type="button" className="a2s-later" id="a2hsLater" onClick={later}>{L('Later')}</button>
         {debug ? (
           <p className="a2s-debug" id="a2hsDebug">
-            {`ua=${family} · offer=${hasPrompt ? `yes@${W().__kr8BipAt ?? '?'}ms` : 'no'} · state=${state} · standalone=${isStandalone() ? 'yes' : 'no'} · installed=${installed ? 'yes' : 'no'} · waited=${Math.round((now - openedAt) / 100) / 10}s`}
+            {tx("ua={0} · offer={1} · state={2} · standalone={3} · installed={4} · waited={5}s", family, hasPrompt ? `yes@${W().__kr8BipAt ?? '?'}ms` : 'no', state, isStandalone() ? 'yes' : 'no', installed ? 'yes' : 'no', Math.round((now - openedAt) / 100) / 10)}
             <br />{ua.slice(0, 140)}
           </p>
         ) : null}

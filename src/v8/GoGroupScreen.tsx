@@ -240,7 +240,7 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
                       <li key={x.user_id}>
                         <button type="button" className="gg-who" onClick={() => p.onPerson(x.user_id)}>
                           {x.photo ? <img src={x.photo} alt="" loading="lazy" decoding="async" /> : <span className="gg-ini" aria-hidden="true">{ch}</span>}
-                          <span className="gg-nm"><b>{x.first_name}{x.verified ? <i aria-label="verified"> ✓</i> : null}</b>
+                          <span className="gg-nm"><b>{x.first_name}{x.verified ? <i aria-label={tx("verified")}> ✓</i> : null}</b>
                             <MemberChips x={x} mine={plan} myAns={ans} th={th} kind={v.kind} ev={v.next_at} /></span>
                         </button>
                         <button type="button" className={`gg-hi${x.hi === 'none' ? '' : ' done'}`} data-hi={x.hi} onClick={() => p.onSayHi(x, { tag, text: hiText(x.first_name), openers: openers(x.first_name) })}>

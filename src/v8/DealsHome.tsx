@@ -77,7 +77,7 @@ const lsGet = (k: string): string | null => { try { return localStorage.getItem(
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 const baht = (n: number) => `฿${n.toLocaleString('en-US')}`;
 
-const Ico = ({ d }: { d: JSX.Element }) => <svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>;
+const Ico = ({ d }: { d: JSX.Element }) => <svg viewBox="0 0 24 24" aria-hidden="true">{tx8(d)}</svg>;
 const I = {
   cam: <><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z" /><circle cx="12" cy="13" r="3.5" /></>,
   radar: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><path d="M12 12l5-5" /></>,
@@ -208,7 +208,7 @@ export function DealsHome(props: DealsHomeProps) {
     return th ? `จากกริ๊ง! ไป ${n} คน` : tx8("{0} from Kring going", n);
   };
   const Faces = ({ names, ring }: { names: string[]; ring?: boolean }) => (
-    <span className={`dh-faces${ring ? ' ring' : ''}`} aria-hidden="true">{names.slice(0, 3).map((n, i) => <i key={i}>{n}</i>)}</span>
+    <span className={`dh-faces${ring ? ' ring' : ''}`} aria-hidden="true">{names.slice(0, 3).map((n, i) => <i key={i}>{tx8(n)}</i>)}</span>
   );
   const Sample = () => (test ? <span className="dh-sample">{tx(U.sample)}</span> : null);
 
@@ -232,12 +232,12 @@ export function DealsHome(props: DealsHomeProps) {
           <p className="dh-l">{tx(cur.what)}</p>
           {(cur.id === 'spa' ? cur.note : cur.price) ? <p className="dh-l dh-l2">{tx((cur.id === 'spa' ? cur.note : cur.price)!)}</p> : null}
           {cur.id === 'mrt' && cur.note ? <p className="dh-l dh-l2">{tx(cur.note)}</p> : null}
-          {code ? <button type="button" className="dh-code" onClick={() => copy(code)}><b>{code}</b><span>{tx(U.copy)}</span></button> : null}
+          {code ? <button type="button" className="dh-code" onClick={() => copy(code)}><b>{tx8(code)}</b><span>{tx(U.copy)}</span></button> : null}
           {cur.id === 'esim' ? (
             <div className="dh-opts">
               {ESIM_OPTS.map((o) => (
                 <div key={o.name} className="dh-opt">
-                  <span><b>{o.name}</b><small>{tx(o.sub)}</small></span>
+                  <span><b>{tx8(o.name)}</b><small>{tx(o.sub)}</small></span>
                   <a className="dh-go sm" href={withSubId(o.url, sub)} target="_blank" rel="noopener noreferrer sponsored" onClick={() => treasureTap(`esim:${o.name}`, o.name, 'deal')}>{tx(o.label)}</a>
                 </div>
               ))}
@@ -298,7 +298,7 @@ export function DealsHome(props: DealsHomeProps) {
       <div className="dh-spb pad" lang={L}>
         <p className="dh-when">{tx(U.airL)}</p>
         {air ? <>
-          <p className="dh-big"><i className={`dh-dot ${band}`} />PM2.5 {air.pm}<small> µg/m³</small></p>
+          <p className="dh-big"><i className={`dh-dot ${band}`} />{tx8("PM2.5")}{" "}{tx8(air.pm)}<small> µg/m³</small></p>
           <p className="dh-l">{tx(bandTxt[band!])}</p>
           <p className="dh-l dh-l2">{th ? 'ค่ามาตรฐานของไทยคือ 37.5 µg/m³ เฉลี่ย 24 ชั่วโมง' : tx8('Thailand’s limit is 37.5 µg/m³ over 24 hours.')}</p>
           <p className="dh-l dh-l2">{air.src === 'air4thai' ? (th ? 'จากสถานีตรวจวัด Air4Thai' : tx8('From an Air4Thai station.')) : (th ? 'ค่าประมาณจากแบบจำลองสำหรับใจกลางกรุงเทพฯ (Open-Meteo, CAMS)' : tx8('A model estimate for central Bangkok (Open-Meteo, CAMS).'))}</p>
@@ -319,7 +319,7 @@ export function DealsHome(props: DealsHomeProps) {
         : stay.kind === 'before' ? <p className="dh-big">{th ? `อีก ${stay.days} วันถึงกรุงเทพฯ` : tx8("Bangkok in {0} days", stay.days)}</p>
         : <p className="dh-big">{th ? 'ใส่วันเดินทาง' : tx8('Add your dates')}</p>}
       <p className="dh-l">{th ? 'ตั้งแต่ 15 ก.ย. 2026 ผู้มาเยือนส่วนใหญ่อยู่ไทยได้ 30 วันโดยไม่ต้องใช้วีซ่า' : tx8('Since 15 Sep 2026 most visitors get 30 days in Thailand without a visa.')}</p>
-      <p className="dh-l dh-l2">{th ? 'อยากอยู่ต่อ? ขอขยายได้อีก 30 วันหนึ่งครั้งที่ตรวจคนเข้าเมือง ค่าธรรมเนียม ฿1,900 ใช้แบบฟอร์ม ตม.7 พาสปอร์ต และรูปถ่าย 1 ใบ เช็กกฎของพาสปอร์ตคุณก่อน' : 'Want more time? One 30-day extension at immigration: ฿1,900, form TM.7, your passport and 1 photo. Check the rules for your passport first.'}</p>
+      <p className="dh-l dh-l2">{th ? 'อยากอยู่ต่อ? ขอขยายได้อีก 30 วันหนึ่งครั้งที่ตรวจคนเข้าเมือง ค่าธรรมเนียม ฿1,900 ใช้แบบฟอร์ม ตม.7 พาสปอร์ต และรูปถ่าย 1 ใบ เช็กกฎของพาสปอร์ตคุณก่อน' : tx8("Want more time? One 30-day extension at immigration: ฿1,900, form TM.7, your passport and 1 photo. Check the rules for your passport first.")}</p>
       <button type="button" className="dh-go ghost" onClick={() => setSel('kit')}>{stay.kind === 'none' ? (th ? 'ใส่วันเดินทาง' : tx8('Add trip dates')) : (th ? 'เปลี่ยนวันเดินทาง' : tx8('Change trip dates'))}</button>
       {src('https://www.khaosodenglish.com/politics/2026/09/01/thailand-reduces-visa-free-stay-from-60-to-30-days/', 'Khaosod English')}
       {src('https://visasnews.com/en/thailand-30-day-visa-free-stay-can-be-extended-by-another-30-days/', 'Visas News')}
@@ -429,13 +429,13 @@ export function DealsHome(props: DealsHomeProps) {
     : dealSheet();
 
   const chip = (key: string, icon: JSX.Element | null, label: ReactNode, cls = '', rk = key) => (
-    <button key={rk} type="button" data-k={key} className={`dh-chip ${cls}`} onClick={() => setSel(key)} lang={L}>{icon}{label}</button>
+    <button key={rk} type="button" data-k={key} className={`dh-chip ${cls}`} onClick={() => setSel(key)} lang={L}>{icon}{tx8(label)}</button>
   );
 
   /** one bookable row: title + exact price (+ tangible line) + Book; the link keeps the member's sub_id */
   const buyRow = (pr: Product, lead?: string) => (
     <div className="tp-buy" lang={L}>
-      <span>{lead ? <small className="tp-lead">{lead}</small> : null}{pr.tag ? <small className="tp-partner">{pr.tag}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}{pr.badges[0] && /below the|ถูกกว่า/.test(pr.badges[0].en + pr.badges[0].th) ? <small className="tp-save">{tx(pr.badges[0])}</small> : null}</em></span>
+      <span>{lead ? <small className="tp-lead">{tx8(lead)}</small> : null}{pr.tag ? <small className="tp-partner">{tx8(pr.tag)}</small> : null}<b>{tx(pr.title)}</b><em>{priceTxt(pr.price, th)}{pr.badges[0] && /below the|ถูกกว่า/.test(pr.badges[0].en + pr.badges[0].th) ? <small className="tp-save">{tx(pr.badges[0])}</small> : null}</em></span>
       <a className="tp-go" href={withSubId(pr.url, sub)} target="_blank" rel={pr.noCommission ? 'noopener noreferrer' : 'noopener noreferrer sponsored'} onClick={() => treasureTap(pr.id, pr.partner, 'buy')}>{tx(pr.book)}</a>
     </div>
   );
@@ -464,7 +464,7 @@ export function DealsHome(props: DealsHomeProps) {
         <div className={tx8("tr7-pill{0}", trMini ? ' on' : '')} id="trPill" role="tablist" aria-hidden={!trMini}>
           {([['life', r7('trLife'), TR7_LIFE], ['visit', r7('trVisit'), TR7_VISIT]] as const).map(([k, lb, ic]) => (
             <button key={k} type="button" role="tab" tabIndex={trMini ? 0 : -1} aria-selected={mode === k} className={mode === k ? 'on' : ''} data-s={k}
-              onClick={() => { trTap.current = true; setMode(k as TreasureMode); }}><i>{ic}</i>{lb}</button>
+              onClick={() => { trTap.current = true; setMode(k as TreasureMode); }}><i>{tx8(ic)}</i>{tx8(lb)}</button>
           ))}
         </div>
         </>
@@ -553,7 +553,7 @@ export function DealsHome(props: DealsHomeProps) {
       {hazy ? indoorRow() : null}
 
       {/* round 13c (founder): the TAGTHAi Bangkok Pass (look a, full-width cinematic) right under the last curated rail, above the footer */}
-      <section className="dh-sec dh-tag" id="trTagthai" aria-label="TAGTHAi">
+      <section className="dh-sec dh-tag" id="trTagthai" aria-label={tx8("TAGTHAi")}>
         <TripFeature L={(en: string) => (V5_L[props.lang]?.[en] || KX_L[props.lang]?.[en] || en)} base={img('')} />
       </section>
 
@@ -562,7 +562,7 @@ export function DealsHome(props: DealsHomeProps) {
         <span id="tripDisclosure">{tx(U.disc)}</span>
       </p>
       <details className="dh-credits"><summary>{th ? 'เครดิตภาพ' : tx8('Photo credits')}</summary>
-        {PHOTO_CREDITS.map((c) => <a key={c.id} href={c.url} target="_blank" rel="noopener noreferrer">{c.who} · {c.lic}</a>)}
+        {PHOTO_CREDITS.map((c) => <a key={c.id} href={c.url} target="_blank" rel="noopener noreferrer">{tx8(c.who)} · {tx8(c.lic)}</a>)}
       </details>
 
       {sel ? (
@@ -570,11 +570,11 @@ export function DealsHome(props: DealsHomeProps) {
           <div className={`dh-sheet${sel === 'kit' ? ' dh-kitsheet' : ''}`} role="dialog" aria-modal="true" aria-label={sel === 'kit' ? tx(U.kit) : cur ? tx(cur.title) : tx(U.week)} onClick={(e) => e.stopPropagation()}>
             <span className="dh-grab" aria-hidden="true" />
             <button type="button" className="dh-x" aria-label={tx(U.close)} onClick={closeSheet}>×</button>
-            {sheetBody}
+            {tx8(sheetBody)}
           </div>
         </div>
       ) : null}
-      {toast ? <div className="dh-toast" role="status">{toast}</div> : null}
+      {toast ? <div className="dh-toast" role="status">{tx8(toast)}</div> : null}
     </div>
   );
 }

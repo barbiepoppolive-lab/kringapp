@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * 17 Nov: "Share card" = a clean member pass. Dark Kring card, the ring mark, name + member no., a white QR tile,
  * then two actions: Save image (a PNG of exactly this card) and Share (the phone's own share sheet).
@@ -54,7 +55,7 @@ export function V5ShareCard(props: { L: Tx; p: ShareCardPerson; onShare: () => v
           <span className="sc-nm"><b data-sc="name">{p.name}</b><small>{p.who === 'local' ? L('Bangkok local') : L('Traveller')}</small></span>
         </div>
         <div className="sc-qr">
-          <svg role="img" aria-label="QR code" data-qr={p.link} viewBox={`0 0 ${qr.n} ${qr.n}`} shapeRendering="crispEdges"><path d={qr.d} fill="#0B0A12" /></svg>
+          <svg role="img" aria-label={tx("QR code")} data-qr={p.link} viewBox={`0 0 ${qr.n} ${qr.n}`} shapeRendering="crispEdges"><path d={qr.d} fill="#0B0A12" /></svg>
         </div>
         <p className="sc-cap">{L('Scan to see my Kring card and follow me')}</p>
       </div>

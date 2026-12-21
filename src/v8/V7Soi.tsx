@@ -374,7 +374,7 @@ export function V7Soi(p: SoiProps) {
       ) : sheet ? (
         <div className="soi-sheet" id="soiCompose" role="dialog" aria-label={sheet === 'ask' ? t('askQ') : t('postThread')}>
           <h3>{sheet === 'ask' ? t('askQ') : t('postThread')}</h3>
-          <p>{sheet === 'ask' ? (member ? t('qPublic') : t('qVisitor')) : flipped && !posted ? t('luckArrive', boost ?? 1) : (p.lang === 'th' ? 'โพสต์ของคุณทุกคนเห็นได้' : p.lang === 'en' ? 'Your post is public.' : t('qPublic'))}</p>
+          <p>{sheet === 'ask' ? (member ? t('qPublic') : t('qVisitor')) : flipped && !posted ? t('luckArrive', boost ?? 1) : (p.lang === 'th' ? 'โพสต์ของคุณทุกคนเห็นได้' : p.lang === 'en' ? tx("Your post is public.") : t('qPublic'))}</p>
           {sheet === 'post' ? <BestPostLine lang={p.lang} id="soiPostBestLine" cls="in" /> : null}
           {sheet === 'post' ? <div className="soi-lwprompt"><small>{lwTx(p.lang).prompt}</small><b>{lwCol ? t('showColour', lwCol) : pinPrompt}</b></div> : null}
           <textarea id="soiText" value={text} maxLength={sheet === 'ask' ? 200 : 280} placeholder={sheet === 'ask' ? t('askAnything') : t('whatColour', lwCol || colourWord)} onChange={(e) => setText(e.target.value)} />

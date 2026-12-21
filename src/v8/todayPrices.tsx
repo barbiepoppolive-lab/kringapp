@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Price check: the usual Bangkok price of everyday things, and a verdict on the price you were just quoted.
  * Every figure below comes from a published 2026 source (named per group); none is from memory. Tourist streets run higher.
@@ -81,9 +82,9 @@ export function PriceTool() {
           <b>{priceText(p)}</b>
           {p.note ? <p>{p.note}</p> : null}
         </div>
-        <label className="pr-ask"><span>They asked</span><i>฿</i>
-          <input id="tlPriceAsk" inputMode="numeric" pattern="[0-9]*" value={ask} onChange={(e) => setAsk(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="0" aria-label="The price you were quoted, in baht" />
-          {v ? <em className={`is-${v}`} id="tlPriceVerdict">{v === 'fair' ? 'Fair' : v === 'high' ? 'High' : 'Too much'}</em> : null}
+        <label className="pr-ask"><span>{tx("They asked")}</span><i>฿</i>
+          <input id="tlPriceAsk" inputMode="numeric" pattern="[0-9]*" value={ask} onChange={(e) => setAsk(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="0" aria-label={tx("The price you were quoted, in baht")} />
+          {v ? <em className={`is-${v}`} id="tlPriceVerdict">{v === 'fair' ? tx("Fair") : v === 'high' ? tx("High") : tx("Too much")}</em> : null}
         </label>
         <div className="tl-chips" role="tablist">
           {GROUPS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={id === g} onClick={() => { setG(id); setSel(0); }}>{label}</button>)}
@@ -93,11 +94,11 @@ export function PriceTool() {
             <li key={x.name}><button type="button" aria-pressed={k === sel} onClick={() => setSel(k)}><span>{x.name}</span><b>{priceText(x)}</b></button></li>
           ))}
         </ul>
-        <p className="pr-src">Usual Bangkok prices, checked {PRICES_AS_OF}. Tourist streets run higher.</p>
+        <p className="pr-src">{tx("Usual Bangkok prices, checked")}{" "}{PRICES_AS_OF}{tx(". Tourist streets run higher.")}</p>
       </div>
       <div className="tl-foot">
-        <PageSay by="mango" name="Mango" poses={['m_look', 'm_roll', v === 'fair' ? 'm_cam' : 'm_shrug']} nudge={v ? (v === 'fair' ? 1 : v === 'high' ? 2 : 3) : 0}
-          line={v ? line(p, v) : 'Type what they asked for. I will tell you if you are being a tourist.'} />
+        <PageSay by="mango" name={tx("Mango")} poses={['m_look', 'm_roll', v === 'fair' ? 'm_cam' : 'm_shrug']} nudge={v ? (v === 'fair' ? 1 : v === 'high' ? 2 : 3) : 0}
+          line={v ? line(p, v) : tx("Type what they asked for. I will tell you if you are being a tourist.")} />
       </div>
     </>
   );

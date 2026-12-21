@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /** V5 sheets: real sign-in (Google + email code), member card create/edit, scannable QR pass. Only used when VITE_AUTH_LIVE=1. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
@@ -67,7 +68,7 @@ export function LineLogo() {
   return (
     <svg viewBox="0 0 40 40" width="26" height="26" focusable="false">
       <path fill="#fff" d="M20 5.5C10.9 5.5 3.5 11.5 3.5 18.9c0 6.6 5.9 12.2 13.8 13.2.5.1 1.3.4 1.5.9.2.4.1 1.1.1 1.6l-.2 1.4c-.1.4-.3 1.6 1.4.9 1.7-.7 9.2-5.4 12.6-9.3 2.3-2.5 3.4-5.2 3.4-8.2C36.5 11.5 29.1 5.5 20 5.5z" />
-      <text x="20" y="22.6" textAnchor="middle" fill="#06C755" fontFamily="Arial, Helvetica, sans-serif" fontWeight="900" fontSize="8.6" letterSpacing="-0.2">LINE</text>
+      <text x="20" y="22.6" textAnchor="middle" fill="#06C755" fontFamily="Arial, Helvetica, sans-serif" fontWeight="900" fontSize="8.6" letterSpacing="-0.2">{tx("LINE")}</text>
     </svg>
   );
 }
@@ -212,7 +213,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       <div className="grab" />
       <div className="sh-head">
         <h3>{ob.signinH}</h3>
-        <button type="button" className="xbtn" aria-label="Close" onClick={props.onClose}>✕</button>
+        <button type="button" className="xbtn" aria-label={tx("Close")} onClick={props.onClose}>✕</button>
       </div>
       {/* 30 Nov (funnel test): "X invited you" only with a real member's name; a sticker gets its own line; any other code shows nothing */}
       {props.invitedBy && step === 'email' ? (
@@ -374,7 +375,7 @@ export function V5CardSheet(props: { L: Tx; Lf: Txf; card: V5Card | null; uiLang
       <div className="grab" />
       <div className="sh-head">
         <h3>{L('Your Kring card')}</h3>
-        <button type="button" className="xbtn" aria-label="Close" onClick={props.onClose}>✕</button>
+        <button type="button" className="xbtn" aria-label={tx("Close")} onClick={props.onClose}>✕</button>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
         <div style={{ width: 64, height: 64, borderRadius: 20, background: shownPhoto ? `center/cover url('${shownPhoto}')` : 'rgba(255,247,236,0.12)', flex: '0 0 auto' }} aria-hidden />
@@ -404,7 +405,7 @@ export function V5CardSheet(props: { L: Tx; Lf: Txf; card: V5Card | null; uiLang
       <input id="v5Bio" className="hi-box" style={{ marginBottom: 0 }} maxLength={80} value={bio} onChange={(e) => setBio(e.target.value)} placeholder={L('e.g. Coffee walks, street food, sunset spots')} />
       <label style={labelStyle} htmlFor="v5Ig">{L('Instagram (optional)')}</label>
       <input id="v5Ig" className="hi-box" style={{ marginBottom: 0 }} maxLength={60} autoCapitalize="none" autoCorrect="off" spellCheck={false}
-        value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@yourname" />
+        value={ig} onChange={(e) => setIg(e.target.value)} placeholder={tx("@yourname")} />
       <p style={{ ...smallStyle, marginTop: 4 }}>{L('Shown on your Reels as @name.')}</p>
       <label style={labelStyle} htmlFor="v5Area">{L('Your area')}</label>
       <select id="v5Area" className="hi-box" style={{ marginBottom: 4 }} value={area} onChange={(e) => setArea(e.target.value)}>
@@ -438,7 +439,7 @@ export function V5Qr(props: { value: string; size?: number }) {
   }, [props.value]);
   const size = props.size || 200;
   return (
-    <svg role="img" aria-label="QR code" data-qr={props.value} width={size} height={size} viewBox={`0 0 ${svg.n} ${svg.n}`} shapeRendering="crispEdges" style={{ background: '#fff', borderRadius: 12, display: 'block', margin: '10px auto' }}>
+    <svg role="img" aria-label={tx("QR code")} data-qr={props.value} width={size} height={size} viewBox={`0 0 ${svg.n} ${svg.n}`} shapeRendering="crispEdges" style={{ background: '#fff', borderRadius: 12, display: 'block', margin: '10px auto' }}>
       <path d={svg.d} fill="#0B0A12" />
     </svg>
   );

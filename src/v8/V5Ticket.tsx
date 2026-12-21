@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Live pass. OPTION A (D-10NOV-E, 0034): src 'here' from Deals → "I'm here" (opening = the use, staff just look). Old stand links (D-10NOV-C, 0032) still work. Opened by the venue's counter stand QR: kringapp.com/app/?v=<slug>&src=stand
  *  signed out → venue + treat + "Sign in to get your treat" (the ticket opens again right after sign-in)
@@ -124,7 +125,7 @@ export function V5TicketSheet(props: { L: Tx; lang: string; slug: string; src: s
     <div className={`ktk ktk-${phase}`} role="dialog" aria-modal="true" aria-label={L('Kring ticket')} data-phase={phase}>
       <button type="button" className="ktk-x" aria-label={L('Close')} onClick={props.onClose}>×</button>
       <div className="ktk-head">
-        <span className="ktk-brand">Kring</span>
+        <span className="ktk-brand">{tx("Kring")}</span>
         {info?.practice ? <span className="ktk-practice" id="tkPractice">{L('Practice')}</span> : null}
       </div>
       <div className="ktk-venue">
@@ -272,7 +273,7 @@ export function StandHowSheet(props: { L: Tx; venue: string; area: string; treat
   return (
     <div className="ktk ktk-how" role="dialog" aria-modal="true" aria-label={L('How to use')} data-phase="how" id="standHow">
       <button type="button" className="ktk-x" aria-label={L('Close')} onClick={props.onClose}>×</button>
-      <div className="ktk-head"><span className="ktk-brand">Kring</span></div>
+      <div className="ktk-head"><span className="ktk-brand">{tx("Kring")}</span></div>
       <div className="ktk-venue"><b>{props.venue}</b><small>{L(props.area)}</small></div>
       <div className="ktk-body">
         {props.treat ? <p className="ktk-treat">{props.treat}</p> : null}

@@ -101,10 +101,10 @@ export function TotSides(p: { th: boolean; day: string; lab: (k: K) => string; i
       <span className="tos-tx">
         <span className="tos-nm"><small>{r.mine ? p.you : (r.name || '')}</small>
           {r.mine && p.prompt ? (
-            <button type="button" className="tos-ed" aria-label={p.editLabel || 'Edit'} aria-expanded={edit} onClick={() => setEdit((e) => !e)}><PenIcon /></button>
+            <button type="button" className="tos-ed" aria-label={p.editLabel || tx("Edit")} aria-expanded={edit} onClick={() => setEdit((e) => !e)}><PenIcon /></button>
           ) : null}
           {r.mine || !p.onUp ? (r.ups > 0 ? <em className="tos-ups">▲ {r.ups}</em> : null) : (
-            <button type="button" className={`tos-up${r.upvoted ? ' on' : ''}`} aria-label={`${p.agree || 'Agree'} · ${r.ups}`} aria-pressed={r.upvoted}
+            <button type="button" className={`tos-up${r.upvoted ? ' on' : ''}`} aria-label={`${p.agree || tx("Agree")} · ${r.ups}`} aria-pressed={r.upvoted}
               disabled={r.upvoted || p.upBusy} onClick={() => p.onUp?.(r.id)}>▲ {r.ups}</button>
           )}
         </span>

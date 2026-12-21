@@ -606,8 +606,8 @@ function RankingPageV5(props: RankingProps) {
                     <Medal n={n} />
                   </div>
                   <span className="bx-nm">{r ? (r.is_me ? L('You') : r.first_name) : L('Your spot?')}</span>
-                  {r ? Score({ r, cls: 'bx-r' }) : <span className="bx-r none">&nbsp;</span>}
-                  {pz > 0 ? <b className="bx-pz" data-prize={pz}>{baht(pz)}</b> : <b className="bx-pz none">&nbsp;</b>}
+                  {r ? Score({ r, cls: 'bx-r' }) : <span className="bx-r none">{tx("&nbsp;")}</span>}
+                  {pz > 0 ? <b className="bx-pz" data-prize={pz}>{baht(pz)}</b> : <b className="bx-pz none">{tx("&nbsp;")}</b>}
                   <i className={`bx-pool p${rank}`} aria-hidden="true" />
                 </div>
               );

@@ -251,7 +251,7 @@ export function Follow3Sheet(props: { lang: string; onClose: () => void; onFollo
             <div className="r10-prow" key={p.user_id} data-f3={p.user_id}>
               <button type="button" className="r10-who" onClick={() => openProfileOf(p.user_id)}>
                 <Av photo={p.photo} name={p.first_name} />
-                <span><b>{p.first_name}<i className="r10-vf" aria-label="verified">✓</i></b><small>{p.reels === 1 ? tx.nReel1 : fmt(tx.nReels, p.reels)}</small></span>
+                <span><b>{p.first_name}<i className="r10-vf" aria-label={tx8("verified")}>✓</i></b><small>{p.reels === 1 ? tx.nReel1 : fmt(tx.nReels, p.reels)}</small></span>
               </button>
               <button type="button" className={`r10-fol${st === 'on' ? ' on' : ''}`} disabled={!!st} aria-pressed={st === 'on'} onClick={() => void follow(p.user_id)}>
                 {st === 'on' ? tx.following : tx.follow}</button>

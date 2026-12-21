@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Bottom tab bar (Feed · People · Treasure · Me). Treasure keeps the id 'deals' in code, routes and storage.
  * Inactive: grey rounded line icons. Active: the icon fills with the Kring pink→violet gradient,
@@ -73,7 +74,7 @@ export const DockIcon: React.FC<{ id: DockTab; on: boolean }> = ({ id, on }) => 
 
 /** 8 Dec waves: badges = a number (Feed: unread chats) or true (a plain dot) per tab */
 export const KDock: React.FC<{ tab: string; labels: Record<DockTab, string>; onTap: (t: DockTab) => void; badges?: Partial<Record<DockTab, number | boolean>> }> = ({ tab, labels, onTap, badges }) => (
-  <nav className="dock" aria-label="Primary navigation">
+  <nav className="dock" aria-label={tx("Primary navigation")}>
     {DOCK_TABS.map((id) => {
       const on = tab === id;
       return (

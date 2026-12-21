@@ -55,7 +55,7 @@ export function YearCard(props: { lang?: string; y: MyYear; name: string }) {
         <div className="yr-n pk"><b>{n(props.y.rings)}</b><small>{tx.rings}</small></div>
         <div className="yr-n bl"><b>{n(props.y.friends)}</b><small>{tx.friends}</small></div>
       </div>
-      <p className="yr-site">kringapp.com</p>
+      <p className="yr-site">{tx8("kringapp.com")}</p>
     </div>
   );
 }

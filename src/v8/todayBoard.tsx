@@ -181,7 +181,7 @@ export function PageSay(p: { by: 'kaew' | 'mango'; name: string; line?: string |
   return (
     <div className={`pg-say by-${p.by}`}>
       <Bird a={a} b={b} n={n} every={p.by === 'mango' ? 7200 : 8400} nudge={p.nudge} cls={p.lit ? 'lit' : undefined} />
-      {p.line ? <p><b>{p.name}</b>{p.line}</p> : null}
+      {p.line ? <p><b>{tx(p.name)}</b>{tx(p.line)}</p> : null}
     </div>
   );
 }
@@ -235,10 +235,10 @@ function Deck(p: { th: boolean; day: string; picks: TodayPick[]; onOpen: () => v
             <span className="dk-ph" aria-hidden="true" style={{ ...bgUrl(pickPhoto(k)), backgroundPosition: photoPos(pickPhoto(k)) }} />
             <span className="dk-scrim" aria-hidden="true" />
             <span className="tb-cap"><i className="tb-live pink" aria-hidden="true" />{th ? 'วันนี้มีอะไร' : tx('On today')}</span>
-            {n > 1 ? <span className="tb-cap dk-n">{i + 1}/{n}</span> : null}
+            {n > 1 ? <span className="tb-cap dk-n">{i + 1}/{tx(n)}</span> : null}
             <div className="dk-txt">
               <h3>{th ? k.title_th : tx(k.title_en)}</h3>
-              <p>{meta}{price ? <em>{price}</em> : null}</p>
+              <p>{tx(meta)}{price ? <em>{tx(price)}</em> : null}</p>
               {n > 1 && pos === 0 && !fly ? <span className="dk-bar" aria-hidden="true" key={`bar-${at}`}><i /></span> : null}
             </div>
           </div>
@@ -268,7 +268,7 @@ function MaskFace(p: { th: boolean; air: Air | null }) {
       {air ? (
         <div className="mk-txt" key={clear ? 'c' : 'h'}>
           <h3>{maskLine(th, air.pm)}</h3>
-          <p><i className={`tb-live${clear ? '' : ' pink'}`} aria-hidden="true" />PM2.5 <b>{Math.round(air.pm)}</b><span>{th ? `เกณฑ์ ${PM_LIMIT}` : tx("limit {0}", PM_LIMIT)}</span></p>
+          <p><i className={`tb-live${clear ? '' : ' pink'}`} aria-hidden="true" />{tx("PM2.5")}{" "}<b>{Math.round(air.pm)}</b><span>{th ? `เกณฑ์ ${PM_LIMIT}` : tx("limit {0}", PM_LIMIT)}</span></p>
         </div>
       ) : <div className="mk-txt"><h3>{th ? 'เช็กค่าฝุ่นก่อนออกไป' : tx('Check the air before you go')}</h3></div>}
     </>
@@ -287,8 +287,8 @@ function Neon(p: { word: string; lang: string; size: string; k: number }) {
   const buzzAt = Math.max(0, parts.length - 2);
   return (
     <div className={`ne-word l-${p.lang}`} lang={p.lang} style={{ fontSize: p.size }} aria-label={p.word}>
-      <span className="ne-off" aria-hidden="true">{p.word}</span>
-      <span className="ne-on" aria-hidden="true" key={p.k}>{parts.map((c, i) => <b key={i} className={i === buzzAt ? 'bz' : ''}>{c}</b>)}</span>
+      <span className="ne-off" aria-hidden="true">{tx(p.word)}</span>
+      <span className="ne-on" aria-hidden="true" key={p.k}>{parts.map((c, i) => <b key={i} className={i === buzzAt ? 'bz' : ''}>{tx(c)}</b>)}</span>
     </div>
   );
 }
@@ -307,7 +307,7 @@ function SlangFace(p: { th: boolean; day: string; tall?: boolean }) {
       <span className="tb-cap">{th ? 'ศัพท์วันนี้' : tx('Slang of the day')}</span>
       <div className="ne-sign" {...(p.tall ? { onClick: again, role: 'button', 'aria-label': th ? 'ฟังเสียง' : tx('Hear it') } : {})}>
         <Neon word={word} lang={lang} size={wordSize(word, !!p.tall)} k={said} />
-        {th ? null : <p className="ne-say" key={`s${said}`}>{sEn.say}</p>}
+        {th ? null : <p className="ne-say" key={`s${said}`}>{tx(sEn.say)}</p>}
         {p.tall ? <span className="ne-tap" aria-hidden="true">{th ? 'แตะป้าย' : tx('Tap the sign')}</span> : null}
       </div>
       {p.tall ? null : <p className="ne-mean">{th ? sTh.mean : sEn.mean}</p>}
@@ -425,13 +425,13 @@ function WishFace(p: { th: boolean; day: string; kind: WishKind; onKind: (k: Wis
       <div className="wi-txt" key={p.kind}>
         <h3>{th ? w.name.th : tx(w.name.en)}</h3>
         <p className="wi-where">{th ? w.where.th : tx(w.where.en)}</p>
-        <p className="wi-when"><b>{th ? w.when.th : tx(w.when.en)}</b>{clock ? <em className="wi-clock" aria-label={soon}>{clock}</em> : null}</p>
+        <p className="wi-when"><b>{th ? w.when.th : tx(w.when.en)}</b>{clock ? <em className="wi-clock" aria-label={soon}>{tx(clock)}</em> : null}</p>
         <p className="wi-bring">{w.count ? <span className="wi-roses" aria-hidden="true">{Array.from({ length: w.count }, (_, i) => <Rose key={i} n={i} />)}</span> : null}<span>{th ? w.bring.th : tx(w.bring.en)}</span></p>
       </div>
       {p.tall ? (
         <div className="pg-foot">
           <PageSay key={w.by} by={w.by} name={w.by === 'mango' ? (th ? 'มะม่วง' : tx('Mango')) : (th ? 'แก้ว' : tx('Kaew'))} line={th ? w.tip.th : tx(w.tip.en)} poses={w.by === 'mango' ? ['m_cam', 'm_side'] : ['k_hope', 'k_joy']} nudge={WISH_KINDS.indexOf(p.kind)} />
-          {p.actions}
+          {tx(p.actions)}
         </div>
       ) : <Bird a="k_hope" b="k_joy" every={8600} nudge={WISH_KINDS.indexOf(p.kind)} />}
     </>

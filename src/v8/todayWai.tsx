@@ -98,23 +98,23 @@ export default function WaiTool() {
   if (cam === 'on' || cam === 'load') {
     const ok = [!!read?.palms, read?.height === 'ok', !!read?.palms && !!read?.elbows, !!read?.bow];
     return (
-      <div className={`wa-cam${done ? ' is-done' : ''}${back ? ' is-back' : ''}`} id="tlWaiCam" role="dialog" aria-modal="true" aria-label="Wai mirror">
+      <div className={`wa-cam${done ? ' is-done' : ''}${back ? ' is-back' : ''}`} id="tlWaiCam" role="dialog" aria-modal="true" aria-label={tx("Wai mirror")}>
         <video ref={video} playsInline muted aria-hidden="true" /><canvas ref={canvas} aria-hidden="true" />
         <i className="wa-veil" aria-hidden="true" />
-        <button type="button" className="wa-x" onClick={close} aria-label="Close the mirror">✕</button>
+        <button type="button" className="wa-x" onClick={close} aria-label={tx("Close the mirror")}>✕</button>
         <div className="wa-top">
           <div className="tl-chips" role="radiogroup">
             {LEVELS.map((x, k) => <button key={x.id} type="button" role="radio" aria-checked={k === lv} onClick={() => { setLv(k); again(); }}>{x.name}</button>)}
           </div>
           <div className="tl-chips wa-opts">
-            <button type="button" id="tlWaiFlip" aria-pressed={back} onClick={() => { const r = !back; setBack(r); void start(r); }}>A friend is holding it</button>
-            {voice ? <button type="button" aria-pressed={loud} onClick={() => { setLoud(!loud); try { window.speechSynthesis?.cancel(); } catch { /* no voice */ } }}>Say it out loud</button> : null}
+            <button type="button" id="tlWaiFlip" aria-pressed={back} onClick={() => { const r = !back; setBack(r); void start(r); }}>{tx("A friend is holding it")}</button>
+            {voice ? <button type="button" aria-pressed={loud} onClick={() => { setLoud(!loud); try { window.speechSynthesis?.cancel(); } catch { /* no voice */ } }}>{tx("Say it out loud")}</button> : null}
           </div>
         </div>
         <div className="wa-bot">
           {cam === 'load' ? <p className="wa-hint" id="tlWaiHint">{tx("Opening the mirror…")}</p> : done ? (
-            <><p className="wa-win" id="tlWaiWin">สวย<span>Suay. Beautiful.</span></p><p className="wa-hint">{level.done}</p>
-              <button type="button" className="td-plan" onClick={again}>Do it again</button></>
+            <><p className="wa-win" id="tlWaiWin">สวย<span>{tx("Suay. Beautiful.")}</span></p><p className="wa-hint">{level.done}</p>
+              <button type="button" className="td-plan" onClick={again}>{tx("Do it again")}</button></>
           ) : <p className="wa-hint" id="tlWaiHint" key={hint(read, level)} aria-live="polite">{hint(read, level)}</p>}
           <ul className="wa-steps" aria-hidden="true">
             {['Palms', 'Height', 'Elbows', 'Bow'].map((s, k) => <li key={s} className={done || ok[k] ? 'on' : ''}>{s}</li>)}
@@ -126,20 +126,20 @@ export default function WaiTool() {
   return (
     <>
       <div className="tl-body wa">
-        <h3>Get the wai right</h3>
-        <p className="tl-lead">How high your hands go says how much respect you mean. Pick who it is for.</p>
+        <h3>{tx("Get the wai right")}</h3>
+        <p className="tl-lead">{tx("How high your hands go says how much respect you mean. Pick who it is for.")}</p>
         <div className="tl-chips" role="radiogroup">
           {LEVELS.map((x, k) => <button key={x.id} type="button" role="radio" aria-checked={k === lv} onClick={() => setLv(k)}>{x.name}</button>)}
         </div>
         <div className="wa-how" key={level.id}><small>{level.who}</small><p>{level.how}</p></div>
-        <p className="wa-prop">Your hands will be busy, so lean the phone against a glass or a wall and step back two steps. The mirror talks you through it.</p>
-        {cam === 'denied' ? <p className="tl-note">The camera is blocked for Kring. Allow it in your phone’s settings and the mirror will open.</p> : null}
-        {cam === 'failed' ? <p className="tl-note">The mirror could not start on this phone. The steps above still hold.</p> : null}
+        <p className="wa-prop">{tx("Your hands will be busy, so lean the phone against a glass or a wall and step back two steps. The mirror talks you through it.")}</p>
+        {cam === 'denied' ? <p className="tl-note">{tx("The camera is blocked for Kring. Allow it in your phone’s settings and the mirror will open.")}</p> : null}
+        {cam === 'failed' ? <p className="tl-note">{tx("The mirror could not start on this phone. The steps above still hold.")}</p> : null}
       </div>
       <div className="tl-foot">
-        <PageSay by="kaew" name="Kaew" line="You never wai first to someone younger, or to staff serving you. Smile and nod instead." />
-        <div className="tl-btns one"><button type="button" className="td-plan" id="tlWaiGo" onClick={() => { void start(); }}>Stand it up and start</button></div>
-        <p className="wa-priv">Stays on your phone. Nothing is recorded or sent.</p>
+        <PageSay by="kaew" name={tx("Kaew")} line={tx("You never wai first to someone younger, or to staff serving you. Smile and nod instead.")} />
+        <div className="tl-btns one"><button type="button" className="td-plan" id="tlWaiGo" onClick={() => { void start(); }}>{tx("Stand it up and start")}</button></div>
+        <p className="wa-priv">{tx("Stays on your phone. Nothing is recorded or sent.")}</p>
       </div>
     </>
   );

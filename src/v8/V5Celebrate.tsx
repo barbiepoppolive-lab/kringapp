@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Week-close celebration (founder 22 Nov, v2 "premium"): Bangkok night skyline, real firework physics (rockets rise from
  * the skyline, gold/champagne bursts with trails + glitter), a gold Kring-rings seal to tap (unlocks sound), then the reveal:
@@ -338,7 +339,7 @@ export function Celebrate(p: CelebProps) {
       <div className="cb-shade" />
       <div className="cb-glow" />
       <canvas ref={cvRef} className="cb-fx" />
-      <button type="button" className="cb-mute" aria-label={mute ? 'sound on' : 'mute'} onClick={toggleMute}>{mute ? '🔇' : '🔊'}</button>
+      <button type="button" className="cb-mute" aria-label={mute ? tx("sound on") : 'mute'} onClick={toggleMute}>{mute ? '🔇' : '🔊'}</button>
       {stage === 'reveal' ? <button type="button" className="cb-x" aria-label={T(lang, 'ปิด', 'Close')} onClick={p.onClose}>✕</button> : null}
 
       <OpRings play={play} onLock={onLock} />

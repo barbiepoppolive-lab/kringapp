@@ -252,7 +252,7 @@ export function ClaimSheet(p: { lang: string; claim: ClaimState; onClaim: () => 
         <i className="e9-grab" aria-hidden="true" />
         <h2 id="e9a2t" className="e9-h">{efmt(tx.a2Day, pos)}</h2>
         <p className="e9-s">{tx.a2Sub}</p>
-        <ol className="e9-strip" aria-label="7 days">
+        <ol className="e9-strip" aria-label={tx8("7 days")}>
           {[1, 2, 3, 4, 5, 6, 7].map((d) => {
             const cls = d < pos ? 'done' : d === pos ? 'now' : 'next';
             return (
@@ -447,10 +447,10 @@ export function WeekRecap(p: { lang: string; recap: Recap; name: string; link: s
       <button type="button" className="e9-rcx" aria-label={tx.g1Close} onClick={p.onClose}><IcX /></button>
       <div className="e9-rcp">{url ? <img src={url} alt="" draggable={false} /> : <p className="e9-s c">{bad ? tx.g1Fail : tx.g1Make}</p>}</div>
       <div className="e9-share" role="group" aria-label={tx.g1Share}>
-        <button type="button" disabled={!blob} onClick={() => void story('Instagram')}><span className="ic"><IcIG /></span>Instagram</button>
-        <button type="button" disabled={!blob} onClick={() => void story('TikTok')}><span className="ic"><IcTT /></span>TikTok</button>
-        <button type="button" disabled={!blob} onClick={pantip}><span className="ic"><IcPT /></span>Pantip</button>
-        <button type="button" disabled={!blob} onClick={facebook}><span className="ic"><IcFB /></span>Facebook</button>
+        <button type="button" disabled={!blob} onClick={() => void story('Instagram')}><span className="ic"><IcIG /></span>{tx8("Instagram")}</button>
+        <button type="button" disabled={!blob} onClick={() => void story('TikTok')}><span className="ic"><IcTT /></span>{tx8("TikTok")}</button>
+        <button type="button" disabled={!blob} onClick={pantip}><span className="ic"><IcPT /></span>{tx8("Pantip")}</button>
+        <button type="button" disabled={!blob} onClick={facebook}><span className="ic"><IcFB /></span>{tx8("Facebook")}</button>
       </div>
     </div>
   );

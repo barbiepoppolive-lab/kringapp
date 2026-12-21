@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /**
  * Feature 4 · Place tagging: A's post row + full-screen search (A1/A2), B's feed chips (B3) and B's place page (B4).
  * Search = kr8_places first (EN / TH / other spellings + distance if the phone shares it), then the free Photon geocoder
@@ -184,7 +185,7 @@ export function PlaceSearchPage(props: { L: Tx; Lf: Txf; lang: string; picked: P
         {canAdd ? (
           <button type="button" className="kx-addnew" id="kxAddNew" onClick={startAdd}>
             <span className="pl" aria-hidden="true">＋</span>
-            <span className="t"><b>{Lf('Add ‘{0}’ as a new place', typed)}</b>{props.lang === 'th' ? <small>Add as new place</small> : <small>{L('Not on Kring yet? Add it.')}</small>}</span>
+            <span className="t"><b>{Lf('Add ‘{0}’ as a new place', typed)}</b>{props.lang === 'th' ? <small>{tx("Add as new place")}</small> : <small>{L('Not on Kring yet? Add it.')}</small>}</span>
           </button>
         ) : null}
         {extra.length ? <><div className="kx-sec2">{L('More places in Bangkok')}</div>{extra.map(row)}</> : null}
@@ -209,7 +210,7 @@ export function PlaceSearchPage(props: { L: Tx; Lf: Txf; lang: string; picked: P
                   onClick={() => setAdding({ ...adding, area: a.name })}>{kxArea(props.lang, a.name, L)}</button>
               ))}</div></div>
             <label className="kx-nf"><span>{L('Google Maps link (optional)')}</span>
-              <input id="kxNewLink" value={adding.link} inputMode="url" placeholder="https://maps.app.goo.gl/…" autoComplete="off" onChange={(e) => setAdding({ ...adding, link: e.target.value, err: '' })} /></label>
+              <input id="kxNewLink" value={adding.link} inputMode="url" placeholder={tx("https://maps.app.goo.gl/…")} autoComplete="off" onChange={(e) => setAdding({ ...adding, link: e.target.value, err: '' })} /></label>
             <p className="kx-newp-note">{L('Kring checks new places. Your Reel can use it right away.')}</p>
             {adding.err ? <p className="kx-newp-err" role="alert">{adding.err}</p> : null}
             <button type="button" className="kx-btn" id="kxNewSave" disabled={adding.busy} onClick={() => void saveNew()}>{adding.busy ? '…' : L('Add place')}</button>

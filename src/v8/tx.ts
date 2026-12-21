@@ -17,8 +17,9 @@ const fill = (s: string, a: unknown[]): string => (a.length ? s.replace(/\{(\d)\
 export function tx(en: string, ...args: unknown[]): string;
 export function tx<T extends string | null | undefined>(en: T): T;
 export function tx<T extends object>(table: T): T;
+export function tx<T>(x: T): T;
 export function tx(en: unknown, ...args: unknown[]): unknown {
-  if (en && typeof en === 'object') return txo(en as Record<string, unknown>);
+  if (en && typeof en === 'object') return '$$typeof' in (en as object) || (Object.getPrototypeOf(en) !== Object.prototype && !Array.isArray(en)) ? en : txo(en as Record<string, unknown>);
   if (en === null || en === undefined || typeof en !== 'string') return en;
   if (cur === 'en' || cur === 'th') return fill(en, args);
   const d = V5_L[cur];

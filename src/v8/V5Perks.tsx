@@ -29,7 +29,7 @@ const Ic = ({ k }: { k: keyof typeof I }) => <i className="pk-ic" aria-hidden="t
 export function PerksCard() {
   return (
     <section className="pk-card" id="mePerks" aria-label="ทำไมต้องโพสต์บนกริ๊ง! · Why post on Kring">
-      <h3 className="pk-h">ทำไมต้องโพสต์บนกริ๊ง!<small>Why post on Kring</small></h3>
+      <h3 className="pk-h">ทำไมต้องโพสต์บนกริ๊ง!<small>{tx("Why post on Kring")}</small></h3>
       <ul className="pk-grid">
         {PERKS.map(([k, th, en, thl, enl]) => (
           <li key={k} data-perk={k}><Ic k={k} /><b>{th}<small>{en}</small></b><span className="ln">{thl}<small>{enl}</small></span></li>
