@@ -1,3 +1,4 @@
+import { tx } from '../tx';
 /**
  * Waves (8 Dec 2026): copy for every new screen. One language at a time: Thai mode Thai only, otherwise English.
  * Rules: ริง never แต้ม, never ลุ้น, no dating words, friends first.
@@ -58,7 +59,7 @@ const S = {
 } as const;
 export type WKey = keyof typeof S;
 export const wt = (lang: string, k: WKey, vars: Record<string, string | number> = {}): string => {
-  let t: string = S[k][wl(lang)];
+  let t: string = wl(lang) === 'th' ? S[k].th : tx(S[k].en);
   for (const [a, b] of Object.entries(vars)) t = t.split('{' + a + '}').join(String(b));
   return t;
 };
@@ -111,7 +112,7 @@ const T = {
 } as const;
 export const TT = T;
 export const wtt = (lang: string, k: keyof typeof T, vars: Record<string, string | number> = {}): string => {
-  let t: string = T[k][wl(lang)];
+  let t: string = wl(lang) === 'th' ? T[k].th : tx(T[k].en);
   for (const [a, b] of Object.entries(vars)) t = t.split('{' + a + '}').join(String(b));
   return t;
 };

@@ -1,3 +1,4 @@
+import { tx } from './tx';
 /** 9 Dec balanced v2: the short lines. Thai mode Thai only, every other language English. Longer text moved behind (i) or into How to win / Help. */
 const S = {
   alH: { en: 'Prize alerts', th: 'แจ้งเตือนรางวัล' },
@@ -10,4 +11,4 @@ const S = {
   raceRow: { en: 'Daily race #{0}: +฿{1} won', th: 'แข่งรายวันอันดับ {0}: +฿{1}' },
 } as const;
 export const b9 = (lang: string) => (k: keyof typeof S, ...a: (string | number)[]): string =>
-  a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), S[k][lang === 'th' ? 'th' : 'en']);
+  a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), lang === 'th' ? S[k].th : tx(S[k].en));
