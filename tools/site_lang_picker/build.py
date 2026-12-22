@@ -201,7 +201,7 @@ CSS_ADD = """
 .lgp>summary::-webkit-details-marker{display:none}
 .lgp>summary svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .lgl{position:absolute;right:0;top:calc(100% + 6px);display:grid;grid-template-columns:repeat(2,minmax(92px,auto));gap:6px}
-.lgl a{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:rgba(5,6,13,.86);color:#fff;font-weight:600;font-size:14px;line-height:1.5;text-decoration:none;white-space:nowrap}
+.lgl a{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:rgba(5,6,13,.92);color:#fff;font-weight:600;font-size:14px;line-height:1.5;text-decoration:none;white-space:nowrap}
 .lgl a.on{background:var(--b)}
 .lgp>summary:focus-visible,.lgl a:focus-visible{outline:2px solid var(--pl);outline-offset:2px}
 /* open: the choices sit above the sound button and the top pill */
@@ -211,7 +211,7 @@ CSS_ADD = """
 .stk-on .lgp>summary span{display:none}
 /* the four new languages: words never break in the middle (Korean), Japanese headlines break by phrase, Hindi marks are not cut off */
 html:lang(ko){word-break:keep-all}
-html:lang(ja) .say p{word-break:auto-phrase}
+html:lang(ja) .say p,html:lang(zh) .say p{word-break:auto-phrase}
 /* Chinese and Japanese headlines break only where the translation allows (<wbr>), never one character alone on a line */
 html:lang(ja) :is(h1,h2,.big,.plus),html:lang(zh) :is(h1,h2,.big,.plus){word-break:keep-all;overflow-wrap:anywhere}
 """
