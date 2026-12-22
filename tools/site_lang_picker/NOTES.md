@@ -3,7 +3,7 @@
 Status: built and tested on a TEST link only. Production is untouched (still deployment bf28a189, app bundle main-CBRQa6I4.js; kringapp.com/zh/ is still "not found").
 
 ## Preview links
-- Whole build (site + app): https://7519a44b.kringapp.pages.dev  (this link never changes; it has the second round of fixes below)
+- Whole build (site + app): https://259707c0.kringapp.pages.dev  (this link never changes; it has the second and third round of fixes below)
 - Same build by name: https://lang-picker.kringapp.pages.dev  (this name is taken over for a minute or two by an automatic upload whenever someone pushes to the branch; if it looks wrong, use the link above)
 - New home pages: /zh/  /hi/  /ja/  /ko/   ·  App first screen: /app/
 
@@ -29,9 +29,13 @@ B. Website (generator in tools/site_lang_picker; nothing in the app build)
 3. Guest "Me" prize peek in the app. Where the old text came from: the title "This week's top 3" was fixed text in src/v8/VisitorMe.tsx that the daily-race switch never replaced, and the three faces, Rings and prizes were live data from the database function kr8_board_peek, which reads THIS WEEK's weekly board and the weekly prize table (฿1,200 / ฿550 / ฿400). So it was an old code path, not stale data. Now, while the daily race is on, the sheet does not call the weekly board at all: the three seats and their prizes come from kr8_rings_rules (daily2_thb_1..3 = ฿150 / ฿80 / ฿50 today), the same settings the race pays from, so a change of the prize table shows here by itself. Limit: the seats show no faces or names. Today's racers are readable by signed-in members only (kr8_race_v2 is closed to visitors), and no database change was allowed in this task. Showing today's real top three to visitors needs one small read-only database function; say if you want it.
 4. Last slide / footer: at the very end of the page the first speech bubble of the last slide ("Joining takes 10 seconds") slid under the language button. The button is now the globe alone there, and the bubble steps aside by the globe's width while the footer is on screen. Checked in all six languages at 360 and 390 wide.
 
+## Third round (22 Dec, last fix)
+- The app's own welcome-tour chat line in Chinese / Hindi / Japanese / Korean now matches the website: "You type in <your language>, they read it in Thai." English and Thai are exactly as they were. Changed in src/v8/strings/x.<lang>.ts and in the laptop word list (~/i18n_tools/tr/20_lang_picker.tsv, which overrides the older line when the lists are merged).
+- This line belongs to a tour step ("people") that today's 4-step tour does not show, so it cannot be seen on a screen right now; it was confirmed in the word files the app loads on the preview in each of the four languages (new line there, old line gone; English and Thai untouched) and by a new unit test (src/v8/tourChatLine.test.ts).
+
 ## Go live (one line, on the laptop shell)
     bash ~/lp_tree.sh && bash ~/tq_deploy.sh /tmp/lp_site main
-- The tree is /tmp/lp_site = today's production tree (/tmp/i18n_site) + the new /app/ build (main-BB0WomVI.js) + the files in tools/site_lang_picker/out. lp_tree.sh rebuilds it from scratch each time; if the laptop's /tmp was wiped it re-fetches the branch and rebuilds the app first (a call is limited to about 170 s, so run the line again if it is cut short; finished steps are skipped).
+- The tree is /tmp/lp_site = today's production tree (/tmp/i18n_site) + the new /app/ build (main-BVcchP7n.js) + the files in tools/site_lang_picker/out. lp_tree.sh rebuilds it from scratch each time; if the laptop's /tmp was wiped it re-fetches the branch and rebuilds the app first (a call is limited to about 170 s, so run the line again if it is cut short; finished steps are skipped).
 - If production changes before go-live (another deploy), rebuild the base tree first so this does not undo that change.
 - After go-live: open /, /en/, /ja/ and /app/ once and check the Feed loads.
 
@@ -45,7 +49,7 @@ B. Website (generator in tools/site_lang_picker; nothing in the app build)
 - A link from /ja/ opens the app in Japanese on an English phone; choosing Korean in the app then wins and survives a reload.
 - Website: all six home pages at 4 sizes, slide by slide: picker (6 choices, right one marked, closes on a tap outside), no text outside the screen or cut off, app links carry lang on the four new pages, no console errors (with the real security headers). 0 problems.
 - Second round, on https://7519a44b.kringapp.pages.dev: chat line, winner card and page foot on all six home pages at 360 and 390 wide; the guest prize peek in all six languages at 360 and 390 (title, ฿150 / ฿80 / ฿50, no weekly word or amount, fits the screen); the language button, join card, sign-in sheet and website-to-app link again; all six home pages slide by slide at 390 plus desktop and 360 for three of them. 0 problems. (One "404" console line on the very first load right after the upload; not seen again in 11 further runs or a repeat of the same run.)
-- npx tsc --noEmit: clean. Test suite: 2,988 pass (one new test for the daily prize peek), 8 fail; the same 8 fail on the untouched live commit (d9c3ae7a) in this test machine (one is the known wallet test, the other 7 are old Local / Deals tests), so none comes from this change.
+- npx tsc --noEmit: clean. Test suite: 2,990 pass (new tests for the daily prize peek and the tour chat line), 8 fail; the same 8 fail on the untouched live commit (d9c3ae7a) in this test machine (one is the known wallet test, the other 7 are old Local / Deals tests), so none comes from this change.
 
 ## Could not do
 - A real invite link's first step (the inviter's card in the race): not opened, to avoid counting a fake visit on a real member's link. By measurement the button ends 46 px from the top and the race area starts at 56 px, so they do not meet; while the six choices are open they sit over the top of the race for that moment.
@@ -56,7 +60,7 @@ B. Website (generator in tools/site_lang_picker; nothing in the app build)
 
 ## Wording I am not sure of (no native speaker has read these pages)
 1. New Thai lines (Thai, then English): "ผู้ชนะการแข่งประจำวัน" = "Daily race winner" (website winner card); "ท็อป 3 วันนี้" = "Today's top 3" and "ที่ 1 / ที่ 2 / ที่ 3" = "1st / 2nd / 3rd place" (app, guest prize peek).
-2. Chat slide line on the new pages: 你用中文打字，对方看到的是泰语。 / आप हिंदी में लिखते हैं, वो थाई में पढ़ते हैं। / あなたが日本語で打つと、相手はタイ語で読める。 / 한국어로 쓰면 상대는 태국어로 읽어요. (all: "You type in <your language>, they read it in Thai.") The app's own welcome tour still has the older line ("…they read it in English") in these four languages; not touched here.
+2. Chat slide line on the new pages: 你用中文打字，对方看到的是泰语。 / आप हिंदी में लिखते हैं, वो थाई में पढ़ते हैं। / あなたが日本語で打つと、相手はタイ語で読める。 / 한국어로 쓰면 상대는 태국어로 읽어요. (all: "You type in <your language>, they read it in Thai.") The app's welcome tour now uses the same line (third round).
 3. The small "or" badge between the two This or That pictures: Japanese and Korean show "or" (the app's それとも / 아니면 does not fit the round badge); Chinese 还是, Hindi या.
 4. Luk thung: 泰国乡村歌 / लूक थुंग / ルークトゥン / 룩퉁.
 5. Page description: "chat with built-in translation" (the English one says "in Thai or English").
