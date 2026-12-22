@@ -2342,7 +2342,7 @@ const T: Record<string, string> = {
   "You posted today’s photo · see you tomorrow": "你已发布今日照片 · 明天见",
   "You reached {0} Rings": "你达到了 {0} 个 Ring",
   "You scanned a Kring sticker 👋": "你扫描了一张 Kring 贴纸 👋",
-  "You type in Thai, they read it in English.": "你用泰语打字，他们看到的是英语。",
+  "You type in Thai, they read it in English.": "你用中文打字，对方看到的是泰语。",
   "You won a prize! Share the news on LINE": "你中奖了！在 LINE 上分享好消息",
   "You won’t see the people here or get this group’s updates any more.": "你将不再看到这里的人，也不会再收到这个群组的动态。",
   "You · {0}": "你 · {0}",
