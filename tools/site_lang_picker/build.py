@@ -182,6 +182,8 @@ def page_script(js):
               "var LG=D.getElementById('lgp');if(LG){D.addEventListener('click',function(e){if(LG.open&&!LG.contains(e.target))LG.open=false});addEventListener('keydown',function(e){if(e.key==='Escape')LG.open=false});LG.addEventListener('toggle',function(){D.documentElement.classList.toggle('lg-open',LG.open)})}", 'js: picker')
     js = sub1(js, "var r=u.searchParams.get('ref');if(r)q.set('ref',r);", "var r=u.searchParams.get('ref');if(r)q.set('ref',r);var lg=u.searchParams.get('lang');if(lg)q.set('lang',lg);", 'js: LINE join keeps the language')
     js = sub1(js, "lang:TH?'th':'en'", 'lang:PL', 'js: event language')
+    # at the very end of the page the last slide's first speech bubble slides up under the top bar: it steps aside for the globe
+    js = sub1(js, "var fin=D.getElementById('s7');if(fin)fo.observe(fin);", "var fin=D.getElementById('s7');if(fin)fo.observe(fin);\n var ftE=$('footer.ft');if(ftE)new IntersectionObserver(function(es){HTML.classList.toggle('ft-in',es[0].isIntersecting)},{threshold:.2}).observe(ftE);", 'js: footer in view')
     js = sub1(js, "if(kpPill)kpPill.classList.toggle('on',on);", "if(kpPill)kpPill.classList.toggle('on',on);HTML.classList.toggle('stk-on',sOn);if(on&&LG)LG.open=false;", 'js: globe only beside the top pill')
     js = sub1(js, "var l=on?(TH?'ปิดเสียงนกแก้ว':'Turn parrot sounds off'):(TH?'เปิดเสียงนกแก้ว':'Turn parrot sounds on');",
               "var l=on?(X&&X.sndOff||(TH?'ปิดเสียงนกแก้ว':'Turn parrot sounds off')):(X&&X.sndOn||(TH?'เปิดเสียงนกแก้ว':'Turn parrot sounds on'));", 'js: sound label')
@@ -212,6 +214,9 @@ CSS_ADD = """
 /* once the visitor has scrolled past the first slide the button is the globe alone: the Join / Get the app pill was placed for the short TH / EN pill, and the last slide's speech bubbles pass under the bar */
 .stk-on .lgp>summary{padding:0 14px}
 .stk-on .lgp>summary span{display:none}
+/* at the foot of the page the last slide's first speech bubble would slide under the globe: it steps aside by the globe's width */
+#s7 .fin-talk .says{transition:padding .2s ease}
+.ft-in #s7 .fin-talk .says{padding-right:50px}
 /* the four new languages: words never break in the middle (Korean), Japanese headlines break by phrase, Hindi marks are not cut off */
 html:lang(ko){word-break:keep-all}
 html:lang(zh) .kp-ih a,html:lang(ja) .kp-ih a{white-space:nowrap}

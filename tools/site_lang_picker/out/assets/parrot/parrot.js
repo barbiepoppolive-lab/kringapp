@@ -163,6 +163,7 @@ if('IntersectionObserver' in W){
  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){stopIn(e.target);so.unobserve(e.target)}})},{rootMargin:'0px 0px -22% 0px'});
  stops.forEach(function(s){so.observe(s)});
  var fo=new IntersectionObserver(function(es){finIn=es[0].isIntersecting;stickUpdate()},{threshold:.3});var fin=D.getElementById('s7');if(fin)fo.observe(fin);
+ var ftE=$('footer.ft');if(ftE)new IntersectionObserver(function(es){HTML.classList.toggle('ft-in',es[0].isIntersecting)},{threshold:.2}).observe(ftE);
 
 }else{stops.forEach(function(s){stopIn(s);openApp(s,+s.getAttribute('data-stop'))});$$('.talk').forEach(function(t){runTalk(t)})}
 /* hero: starts as soon as the page has loaded */

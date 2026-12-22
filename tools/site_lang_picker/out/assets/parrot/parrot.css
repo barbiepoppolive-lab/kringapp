@@ -749,6 +749,9 @@ html{overflow-y:scroll}
 /* once the visitor has scrolled past the first slide the button is the globe alone: the Join / Get the app pill was placed for the short TH / EN pill, and the last slide's speech bubbles pass under the bar */
 .stk-on .lgp>summary{padding:0 14px}
 .stk-on .lgp>summary span{display:none}
+/* at the foot of the page the last slide's first speech bubble would slide under the globe: it steps aside by the globe's width */
+#s7 .fin-talk .says{transition:padding .2s ease}
+.ft-in #s7 .fin-talk .says{padding-right:50px}
 /* the four new languages: words never break in the middle (Korean), Japanese headlines break by phrase, Hindi marks are not cut off */
 html:lang(ko){word-break:keep-all}
 html:lang(zh) .kp-ih a,html:lang(ja) .kp-ih a{white-space:nowrap}
