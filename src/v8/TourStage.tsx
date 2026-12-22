@@ -7,6 +7,7 @@
  * Tap anywhere = next beat (the Join step lights the real Join buttons instead). Skip is always there. Colours: black, blue, pink (plus the green birds). No member counts anywhere.
  */
 import { tx } from './tx';
+import { LangPick } from './LangPick';   // 22 Dec: a guest picks the app language on the first screen
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Fx, PALETTES } from './V5Celebrate';
 import { TOUR_STEPS, type Beat, type BeatId, type TourFlowId } from './tourLogic';
@@ -654,6 +655,7 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         </svg>
       ) : null}
       <button type="button" className="tr-skip" id="tourSkip" onClick={p.onSkip}>{tx(t.skip)}</button>
+      {p.beat.step === 1 ? <LangPick lang={p.lang} kind="tour" id="tourLang" /> : null}
       <p className="tr-ctr" id="tourCtr" aria-label={`${t.step} ${p.beat.step} / ${TOUR_STEPS}`}>{tx(p.beat.step)} / {tx(TOUR_STEPS)}</p>
       {tgt ? (
         <>

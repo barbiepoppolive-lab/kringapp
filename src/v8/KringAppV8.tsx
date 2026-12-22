@@ -141,6 +141,7 @@ import { winEmit, ringsGained, rankImproved } from './waves/winShare';
 import { GenderAskSheet, genderSkipped, onbSignupTab } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { inviterShort, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
+import { bindLangSetter, dropLangParam } from './LangPick';
 import { TourLayer, TourVoted, tourPageIn, useTourFlow } from './Tour';   // 8 Dec: first-visit tour (tourLogic.ts, Tour.tsx)
 import { loadHostLanding } from './hostLanding';
 import { shellUp, shellDone, takeShellTap, takeShellRefCard } from './landingShell';
@@ -2024,7 +2025,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     } catch {
       // ignore
     }
+    dropLangParam(lang);   // 22 Dec: a ?lang= from a website link no longer undoes a language chosen in the app on the next reload
   }, [lang]);
+  useEffect(() => bindLangSetter(setLang), []);   // 22 Dec: the language button on a guest's first screen (LangPick) uses this same setLang
 
   // Fetch live Bangkok weather from Open-Meteo
   // 4 Dec (visual audit bug 34): asked 6 s after start (never competing with the first screen on a slow phone), and cached (v8Data)

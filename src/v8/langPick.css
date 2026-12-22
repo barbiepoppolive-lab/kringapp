@@ -1,0 +1,27 @@
+/* Language button on a guest's first screen (22 Dec 2026). Dark, blue, pink only; no glow, no frame, no box around the choices.
+   'tour' copies the Skip pill (tour.css .tr-skip) on the other side of the step counter; 'inline' copies the quiet text buttons of the join card. */
+.lgp { font-family: var(--rv-f, system-ui); }
+.lgp-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+.lgp-g { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lgp-n { line-height: 1.5; }
+.lgp-o { border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap; text-align: center; }
+.lgp-btn:focus-visible, .lgp-o:focus-visible { outline: 2px solid #FF8AC4; outline-offset: 2px; }
+
+/* the welcome tour, step 1: top left, the mirror of Skip */
+.lgp-tour { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 8px; pointer-events: auto; }
+.lgp-tour .lgp-veil { position: fixed; inset: 0; z-index: 0; }
+.lgp-tour .lgp-btn { position: relative; z-index: 1; min-height: 40px; padding: 0 14px 0 11px; border-radius: 20px; background: rgba(8,8,16,.62); color: rgba(255,255,255,.95); font: 700 .875rem var(--rv-f, system-ui); }
+.lgp-tour .lgp-list { position: absolute; z-index: 1; left: 0; top: 46px; display: grid; grid-template-columns: repeat(2, minmax(86px, auto)); gap: 6px; animation: lgp-in .16s ease both; }
+.lgp-tour .lgp-o { min-height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(8,8,16,.84); color: rgba(255,255,255,.95); font: 700 .875rem/1.5 var(--rv-f, system-ui); }
+.lgp-tour .lgp-o.on { background: #5B6CFF; color: #fff; }
+
+/* the join card and the sign-in sheet: one small line at the foot; the six chips open in place, as in Settings */
+.lgp-inline { display: flex; flex-direction: column; align-items: center; margin: 6px 0 0; }
+.lgp-inline .lgp-btn { min-height: 36px; padding: 4px 10px; background: none; color: rgba(255,255,255,.66); font: 600 .75rem/1.2 var(--rv-f, system-ui); }
+.lgp-inline .lgp-g { width: 14px; height: 14px; }
+.lgp-inline .lgp-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 4px 0 2px; }
+.lgp-inline .lgp-o { min-height: 36px; padding: 6px 8px; border-radius: 999px; background: #15131F; color: #FFF7EC; font: 700 .75rem/1.5 var(--rv-f, system-ui); }
+.lgp-inline .lgp-o.on { background: #5B6CFF; color: #fff; }
+
+@keyframes lgp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lgp-tour .lgp-list { animation: none; } }

@@ -1,6 +1,7 @@
 import { tx } from './tx';
 /** V5 sheets: real sign-in (Google + email code), member card create/edit, scannable QR pass. Only used when VITE_AUTH_LIVE=1. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { LangPick } from './LangPick';
 import qrcode from 'qrcode-generator';
 import './go.css';
 import { InAppTrouble } from './waves/InAppTrouble';
@@ -301,6 +302,7 @@ export function V5SignInSheet(props: { L: Tx; Lf: Txf; onClose: () => void; init
       )}
       {notice && step === 'email' && !emailBad && <p id="signinNotice" role="status" aria-live="polite" style={noteStyle}>{notice}</p>}
       <p className="ob-trust" id="v5Trust" style={{ marginBottom: 0 }}>{ob.trust}</p>
+      {step === 'email' ? <LangPick lang={props.lang || 'en'} kind="inline" id="siLang" /> : null}
     </div>
   );
 }

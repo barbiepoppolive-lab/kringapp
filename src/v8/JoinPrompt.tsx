@@ -14,6 +14,7 @@ import { v5LineOn, v5LogClient, v5SignInGoogle, v5SignInLine, v5StoredRef } from
 import { cameViaInApp, inAppJoin } from './onbJoin';
 import { InAppTrouble } from './waves/InAppTrouble';
 import { visitorLog } from './visitorFlow';
+import { LangPick } from './LangPick';
 
 type Tx = { h: string; s: string; line: string; google: string; close: string; more: string };
 const TX: Record<string, Tx> = {
@@ -116,6 +117,7 @@ export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; 
       {lineOn && !goog && (
         <button type="button" className="jp-more" id="jpMore2" disabled={busy} onClick={() => { v5LogClient('join_prompt', 'more', p.why); p.onFallback(); }}>{tx.more}</button>
       )}
+      <LangPick lang={p.lang} kind="inline" id="jpLang" />
     </div>
   );
 }
