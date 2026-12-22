@@ -23,9 +23,9 @@ import sys, os
 p, add = sys.argv[1], open(sys.argv[2], encoding='utf8').read()
 s = open(p, encoding='utf8').read()
 if '\n/zh/\n' not in s:
-    mark = '/assets/*\n'
+    mark = '\n/assets/*\n'
     assert s.count(mark) == 1, 'the /assets/* rule was not found once in _headers'
-    s = s.replace(mark, add + mark)
+    s = s.replace(mark, '\n' + add + mark[1:])
     os.remove(p)
     open(p, 'w', encoding='utf8', newline='').write(s)
 PY
