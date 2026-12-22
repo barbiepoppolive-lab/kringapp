@@ -4,6 +4,7 @@
  * (Bangkok sky hero, Kring blue + gold, no boxes) with:
  *  · the same glowing LeaderOrb, top-right: the weekly prize inside ("up to ฿1,200") and the live week countdown under it;
  *    a tap opens a read-only peek of the real weekly board (top 3 podium from m306 kr8_board_peek: face-checked public members only,
+ *    [22 Dec: under the daily race the peek shows today's three top seats and prizes instead, see dailyPeek]
  *    first name + card photo + Rings + the seat's prize) and a blurred "Your spot?" row with the sign-up button;
  *  · "Your Kring card": the sign-up card (NeonCard) that fills in live as the visitor types a first name; the name waits on this phone
  *    and pre-fills the card step after sign-up;
@@ -20,6 +21,8 @@ import { NeonCard } from './V5KxCard';
 import { TotTeaser, type TotPublic } from './tot2';
 import { v5BoardPeek, type BoardPeek, type BoardPeekRow } from './v5Live';
 import { d2CloseAt, d2On, useD2 } from './d2Switch';
+import { D2_PRIZES } from './daily2';
+import { kxRules } from './v5Kx';
 
 type Tx = (en: string) => string;
 type K = 'a' | 'b';
@@ -31,19 +34,22 @@ const T = {
     card: 'Your Kring card', name: 'Type your first name', nameLbl: 'First name', line0: 'What do your friends call you?', line1: (n: string) => `Looking good, ${n} ✨ Join to make it yours`,
     cardSub: 'Win up to ฿1,200 a week + ฿60 a day', join: 'Join free · get my card', joinN: (n: string) => `Join free · get ${n}’s card`, how: 'LINE · Google · Email · 1 minute',
     tot: 'Play today’s This or That', board: 'This week’s top 3', rings: (n: number) => `${n} Rings`, member: 'Kring member', you: 'Your spot?', youS: 'Post Reels, collect Rings, climb',
-    youBtn: 'Join free', top8: 'The top 8 win prizes every week', close: 'Close' },
+    youBtn: 'Join free', top8: 'The top 8 win prizes every week', close: 'Close', s1: '', s2: '', s3: '' },
   th: { hi: 'เข้ามาดูได้ฟรี ✨', hiN: (n: string) => `หวัดดี ${n} เข้ามาดูได้ฟรีนะ ✨`, race: 'ศึกชิงรางวัลประจำสัปดาห์เริ่มแล้ว', prize: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน',
     upto: 'สูงสุด', amt: '฿1,200', orbLabel: 'บอร์ดรางวัลสัปดาห์นี้', left: (d: number, h: number, m: number) => (d > 0 ? `เหลือ ${d} วัน ${h} ชม.` : h > 0 ? `เหลือ ${h} ชม. ${m} นาที` : `เหลือ ${Math.max(1, m)} นาที`),
     ends: (d: number, h: number, m: number) => (d > 0 ? `ปิดบอร์ดอีก ${d} วัน ${h} ชม.` : h > 0 ? `ปิดบอร์ดอีก ${h} ชม. ${m} นาที` : `ปิดบอร์ดอีก ${Math.max(1, m)} นาที`),
     card: 'การ์ดกริ๊งของคุณ', name: 'พิมพ์ชื่อเล่นของคุณ', nameLbl: 'ชื่อเล่น', line0: 'เพื่อน ๆ เรียกคุณว่าอะไร?', line1: (n: string) => `ดูดีมาก ${n} ✨ สมัครแล้วการ์ดนี้เป็นของคุณ`,
     cardSub: 'รับสูงสุด ฿1,200 ต่อสัปดาห์ + ฿60 ต่อวัน', join: 'สมัครฟรี · รับการ์ดของฉัน', joinN: (n: string) => `สมัครฟรี · รับการ์ดของ ${n}`, how: 'LINE · Google · อีเมล · 1 นาที',
     tot: 'เล่น อันนี้หรืออันนั้น ของวันนี้', board: 'ท็อป 3 สัปดาห์นี้', rings: (n: number) => `${n} ริง`, member: 'สมาชิกกริ๊ง', you: 'ที่ของคุณล่ะ?', youS: 'ลงรีล เก็บริง ไต่อันดับ',
-    youBtn: 'สมัครฟรี', top8: 'ท็อป 8 ได้รางวัลทุกสัปดาห์', close: 'ปิด' },
+    youBtn: 'สมัครฟรี', top8: 'ท็อป 8 ได้รางวัลทุกสัปดาห์', close: 'ปิด', s1: '', s2: '', s3: '' },
 };
-/** 13 Dec (daily rules v2, fix 12): the daily race wording, only while kr8_rings_config.daily_rules_v2 = 1 */
+/** 13 Dec (daily rules v2, fix 12): the daily race wording, only while kr8_rings_config.daily_rules_v2 = 1.
+ *  22 Dec: the peek sheet too ("This week’s top 3" with the weekly ฿1,200 / ฿550 / ฿400 was still showing): its title and the three seats. */
 const D2 = {
-  en: { race: 'Today’s prize race is on', prize: 'Win up to ฿150 every day', amt: '฿150', orbLabel: 'Today’s prize race', cardSub: 'Win up to ฿150 every day', top8: '14 prizes every day · up to ฿150' },
-  th: { race: 'แข่งชิงรางวัลวันนี้เริ่มแล้ว', prize: 'รับสูงสุด ฿150 ทุกวัน', amt: '฿150', orbLabel: 'แข่งชิงรางวัลวันนี้', cardSub: 'รับสูงสุด ฿150 ทุกวัน', top8: '14 รางวัลทุกวัน สูงสุด ฿150' },
+  en: { race: 'Today’s prize race is on', prize: 'Win up to ฿150 every day', amt: '฿150', orbLabel: 'Today’s prize race', cardSub: 'Win up to ฿150 every day', top8: '14 prizes every day · up to ฿150',
+    board: 'Today’s race: top 3', s1: '1st place', s2: '2nd place', s3: '3rd place' },
+  th: { race: 'แข่งชิงรางวัลวันนี้เริ่มแล้ว', prize: 'รับสูงสุด ฿150 ทุกวัน', amt: '฿150', orbLabel: 'แข่งชิงรางวัลวันนี้', cardSub: 'รับสูงสุด ฿150 ทุกวัน', top8: '14 รางวัลทุกวัน สูงสุด ฿150',
+    board: 'ท็อป 3 วันนี้', s1: 'ที่ 1', s2: 'ที่ 2', s3: 'ที่ 3' },
 };
 export const vmTx = (lang: string) => { const b = lang === 'th' ? T.th : tx(T.en); return d2On() ? { ...b, ...(lang === 'th' ? D2.th : tx(D2.en)) } : b; };
 
@@ -65,6 +71,12 @@ export function peekName(n: string | null | undefined): string {
   return [...(String(n || '').replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '')].slice(0, 18).join('');
 }
 const thb = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`;
+/** 22 Dec: what the peek shows under the daily race: today's three top seats and their prizes, read from kr8_rings_rules
+ *  (daily2_thb_1..3, the same settings the race pays from; open to signed-out visitors). The weekly board's faces, Rings and prizes
+ *  (kr8_board_peek) are another race and are not shown. Today's racers themselves are members-only (kr8_race_v2), so the seats carry no faces. */
+export function dailyPeek(rules: Record<string, number> | null | undefined): BoardPeek {
+  return { ends_at: null, faces: false, top: [1, 2, 3].map((r) => ({ rank: r, rings: null, prize: Number(rules?.[`daily2_thb_${r}`]) > 0 ? Number(rules?.[`daily2_thb_${r}`]) : D2_PRIZES[r - 1], name: null, photo: null })) };
+}
 
 /** the visitor's typed name waits on this phone for the card step after sign-up (V5KxCard reads it once) */
 export const VM_NAME = 'kr8_vm_name';
@@ -96,7 +108,7 @@ function Seat(p: { lang: string; row: BoardPeekRow | null; rank: number }) {
         {face ? <img src={p.row!.photo!} alt="" draggable={false} /> : <i className="vm-avl" aria-hidden="true" />}
         <Medal r={p.rank} />
       </span>
-      <b className="vm-sn">{face ? name : p.row ? t.member : '…'}</b>
+      <b className="vm-sn">{face ? name : p.row ? ([t.s1, t.s2, t.s3][p.rank - 1] || t.member) : '…'}</b>
       {p.row && p.row.rings != null ? <small className="vm-sr">{t.rings(p.row.rings)}</small> : null}
       {p.row && p.row.prize > 0 ? <em className="vm-sp">{thb(p.row.prize)}</em> : null}
     </li>
@@ -157,12 +169,15 @@ export function VisitorMe(p: VisitorMeProps) {
   const [peekLoading, setPeekLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const asked = useRef(false);
+  const [rules, setRules] = useState<Record<string, number> | null>(null);
   const load = () => {
     if (asked.current) return;
+    if (d2On()) { setPeekLoading(false); return; }   // 22 Dec: the daily race does not show the weekly board; its seats come from the rules below
     asked.current = true;
     void v5BoardPeek().then((d) => { setPeek(d); setPeekLoading(false); }).catch(() => setPeekLoading(false));
   };
-  useEffect(() => { load(); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [d2]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (d2) void kxRules().then((r) => setRules(r || null)).catch(() => undefined); }, [d2]);
   const end = d2 ? d2CloseAt(now) : peek?.ends_at ? Date.parse(peek.ends_at) || weekEndAt(now) : weekEndAt(now);
   const [d, h, m] = leftParts(end, now);
   const first = name.trim().split(/\s+/)[0] || '';
@@ -213,7 +228,7 @@ export function VisitorMe(p: VisitorMeProps) {
         </section>
       ) : null}
 
-      {open ? <BoardPeekSheet lang={p.lang} d={peek} loading={peekLoading} now={now} onJoin={join} onClose={() => setOpen(false)} /> : null}
+      {open ? <BoardPeekSheet lang={p.lang} d={d2 ? dailyPeek(rules) : peek} loading={d2 ? false : peekLoading} now={now} onJoin={join} onClose={() => setOpen(false)} /> : null}
     </div>
   );
 }

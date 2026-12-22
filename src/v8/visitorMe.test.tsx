@@ -6,7 +6,8 @@ import { resolve } from 'node:path';
 
 const peekMock = vi.fn();
 vi.mock('./v5Live', async (orig) => ({ ...(await orig<typeof import('./v5Live')>()), v5BoardPeek: () => peekMock() }));
-import { BoardPeekSheet, VisitorMe, leftParts, peekName, vmTx, weekEndAt, VM_NAME } from './VisitorMe';
+import { BoardPeekSheet, VisitorMe, dailyPeek, leftParts, peekName, vmTx, weekEndAt, VM_NAME } from './VisitorMe';
+import { setD2ForTest } from './d2Switch';
 import { TOT_DEMO } from './tot2';
 
 const L = (s: string) => s;
@@ -102,5 +103,20 @@ describe('visitor Me', () => {
     expect(css).toMatch(/\.vm-card \.kx-lv \{[^}]*box-shadow: none/);
     expect(css).toMatch(/\.vm-tot \.t2-live \{ box-shadow: none/);
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
+  });
+  it('22 Dec: under the daily race the peek is today’s three top seats (฿150 / ฿80 / ฿50), never the weekly board', () => {
+    expect(dailyPeek(null).top.map((x) => x.prize)).toEqual([150, 80, 50]);   // the app's own copy of the prize table when the rules have not answered
+    expect(dailyPeek({ daily2_thb_1: 200, daily2_thb_2: 90, daily2_thb_3: 60 }).top.map((x) => x.prize)).toEqual([200, 90, 60]);   // the server's settings win
+    setD2ForTest(true);
+    try {
+      const { container } = render(<div className="v8-app-root"><BoardPeekSheet lang="en" now={Date.UTC(2026, 11, 22, 6)} loading={false} onJoin={() => {}} onClose={() => {}}
+        d={dailyPeek({ daily2_thb_1: 150, daily2_thb_2: 80, daily2_thb_3: 50 })} /></div>);
+      const txt = container.querySelector('#vmPeek')!.textContent || '';
+      expect(container.querySelector('#vmPeekH')!.textContent).toBe('Today’s race: top 3');
+      expect(txt).toContain('1st place'); expect(txt).toContain('฿150'); expect(txt).toContain('฿80'); expect(txt).toContain('฿50');
+      expect(txt).not.toMatch(/week|1,200|550|Kring member/i);
+      expect(container.querySelector('.vm-ph p')!.textContent).toBe('Ends in 7h 0m');   // 20:00 Bangkok = 13:00 UTC
+      expect(container.querySelectorAll('img').length).toBe(0);
+    } finally { setD2ForTest(null); }
   });
 });

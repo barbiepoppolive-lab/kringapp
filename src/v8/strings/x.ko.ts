@@ -2035,6 +2035,7 @@ const T: Record<string, string> = {
   "Today’s prompt": "오늘의 주제",
   "Today’s question +{0} · best answer +{1} at 8pm": "오늘의 질문 +{0} · 베스트 답변 오후 8시 +{1}",
   "Today’s race": "오늘의 레이스",
+  "Today’s race: top 3": "오늘의 레이스: 톱 3",
   "Today’s tasks": "오늘의 미션",
   "Today’s top 3": "오늘의 톱 3",
   "Today’s top 3 bonus": "오늘의 톱 3 보너스",

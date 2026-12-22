@@ -2035,6 +2035,7 @@ const T: Record<string, string> = {
   "Today’s prompt": "今日主题",
   "Today’s question +{0} · best answer +{1} at 8pm": "今日问题 +{0} · 最佳回答晚上 8 点 +{1}",
   "Today’s race": "今日比赛",
+  "Today’s race: top 3": "今日比赛：前 3 名",
   "Today’s tasks": "今日任务",
   "Today’s top 3": "今日前 3 名",
   "Today’s top 3 bonus": "今日前 3 名奖励",
