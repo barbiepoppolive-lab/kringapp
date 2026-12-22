@@ -67,7 +67,7 @@ const GREET: Record<string, [string, string, string]> = {
   zh: ['你好，我是小绿鹦鹉 Kaew 💗 今天的幸运色是{0}哦，有问题尽管问 Kaew 和 Mango！', 'Kaew 来啦~ 💗 我和 Mango 都在，想问什么都可以哦！', '嘎！🦜 我是 Mango。Ring、积分、奖品问我，其他的问 Kaew！'],
   hi: ['नमस्ते, मैं Kaew हूँ 💗 आज का लकी रंग {0} है। Kaew और Mango से कुछ भी पूछिए!', 'Kaew यहाँ है~ 💗 मैं और Mango यहीं हैं। कुछ भी पूछिए!', 'क्वाक! 🦜 मैं Mango हूँ। Rings, पॉइंट, इनाम मुझसे पूछिए, बाकी सब Kaew से!'],
   ja: ['こんにちは、Kaewです 💗 今日のラッキーカラーは{0}だよ。KaewとMangoになんでも聞いてね！', 'Kaewだよ~ 💗 Mangoと一緒にここにいるよ。なんでも聞いてね！', 'クワッ！🦜 Mangoだよ。Ring・ポイント・賞品はぼくに、それ以外はKaewに聞いてね！'],
-  ko: ['안녕하세요, Kaew예요 💗 오늘의 행운 색은 {0}이에요. Kaew랑 Mango에게 뭐든 물어보세요!', 'Kaew 왔어요~ 💗 Mango랑 같이 여기 있어요. 뭐든 물어보세요!', '꽉! 🦜 Mango예요. 링, 점수, 상품은 저한테, 나머지는 Kaew한테 물어보세요!'],
+  ko: ['안녕하세요, Kaew예요 💗 오늘의 행운 색은 {0}이에요. Kaew랑 Mango에게 뭐든 물어보세요!', 'Kaew 왔어요~ 💗 Mango랑 같이 여기 있어요. 뭐든 물어보세요!', '꽉! 🦜 Mango예요. Ring, 점수, 상품은 저한테, 나머지는 Kaew한테 물어보세요!'],
 };
 const COLOUR: Record<string, Record<string, string>> = {
   en: { red: 'red', yellow: 'yellow', pink: 'pink', green: 'green', orange: 'orange', blue: 'blue', purple: 'purple' },
@@ -90,7 +90,7 @@ const QUIP: Record<string, Record<Parrot, string[]>> = {
   zh: { kaew: ['Kaew~ Mango 算数从不出错 💗', '巷子里的咖啡馆也可以问我哦 💗'], mango: ['嘎！🦜 继续攒 Ring 吧！', '嘎！朋友一打开链接积分就到账 🦜'] },
   hi: { kaew: ['Kaew~ Mango कभी नंबर नहीं भूलता 💗', 'सोई के कैफ़े के बारे में भी पूछिए 💗'], mango: ['क्वाक! 🦜 Rings जुटाते रहिए!', 'क्वाक! दोस्त लिंक खोले, पॉइंट तुरंत 🦜'] },
   ja: { kaew: ['Kaew~ Mangoは数字に強いの 💗', 'ソイのカフェのことも聞いてね 💗'], mango: ['クワッ！🦜 Ringどんどん集めよう！', 'クワッ！友だちがリンクを開いたらすぐポイント 🦜'] },
-  ko: { kaew: ['Kaew~ Mango는 숫자를 절대 안 틀려요 💗', '골목 카페도 물어보세요 💗'], mango: ['꽉! 🦜 링 계속 모아요!', '꽉! 친구가 링크 열면 바로 점수 🦜'] },
+  ko: { kaew: ['Kaew~ Mango는 숫자를 절대 안 틀려요 💗', '골목 카페도 물어보세요 💗'], mango: ['꽉! 🦜 Ring 계속 모아요!', '꽉! 친구가 링크 열면 바로 점수 🦜'] },
 };
 export function parrotQuip(lang: string, answeredBy: Parrot, seed: number, f: { id: string; cat?: string }): { p: Parrot; text: string } | null {
   if (f.cat === 'safe' || f.cat === 'acct' || /face|ban|dupe|dispute|cancel|held|refund|report|lost|stolen/i.test(f.id)) return null;

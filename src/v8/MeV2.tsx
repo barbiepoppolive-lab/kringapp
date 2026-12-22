@@ -69,13 +69,13 @@ const T = {
     invite: '友だちを招待', inviteS: '友だちが認証するとRingがもらえる', post: 'Reelを投稿', postS: 'いいねと保存がRingになります',
     ghost: 'ゴーストモード · 誰にも見えません', ghostSee: '今週のランキングを見る',
     rankR: '今週{0}位', ringsN: '{0} Ring', ring1: '1 Ring' },
-  ko: { since: '{0}부터', board: '이번 주 {0}위', boardNo: 'Reel을 올리고 이번 주 순위에 들어가요', toPrize: '상품까지 {0}링', prize: '최대 주 ฿1,200 + 하루 ฿60',
-    rings: '이번 주 링', reels: '릴스', friends: '친구', tasks: '오늘의 미션', tasksN: '{1}개 중 {0}개 완료', tasksGo: '하러 가기',
-    first: '첫 Reel 올리기', firstP: '내 도시의 짧은 클립. 좋아요와 저장이 링이 돼요.', firstBtn: 'Reel 올리기', example: '이런 느낌',
+  ko: { since: '{0}부터', board: '이번 주 {0}위', boardNo: 'Reel을 올리고 이번 주 순위에 들어가요', toPrize: '상품까지 {0} Ring', prize: '최대 주 ฿1,200 + 하루 ฿60',
+    rings: '이번 주 Ring', reels: '릴스', friends: '친구', tasks: '오늘의 미션', tasksN: '{1}개 중 {0}개 완료', tasksGo: '하러 가기',
+    first: '첫 Reel 올리기', firstP: '내 도시의 짧은 클립. 좋아요와 저장이 Ring이 돼요.', firstBtn: 'Reel 올리기', example: '이런 느낌',
     edit: '프로필 수정', share: '카드 공유', code: '내 코드', more: '더보기', trav: '여행자 태그', qa: '오늘의 질문', act: '활동', help: '도움말', shareApp: 'Kring 공유', rate: 'Kring 평가하기', settings: '설정', verified: '인증됨', saved: '저장됨',
-    invite: '친구 초대', inviteS: '친구가 인증하면 링을 받아요', post: 'Reel 올리기', postS: '좋아요와 저장이 링이 돼요',
+    invite: '친구 초대', inviteS: '친구가 인증하면 Ring을 받아요', post: 'Reel 올리기', postS: '좋아요와 저장이 Ring이 돼요',
     ghost: '고스트 모드 · 아무도 나를 못 봐요', ghostSee: '이번 주 순위 보기',
-    rankR: '이번 주 {0}위', ringsN: '{0}링', ring1: '1링' },
+    rankR: '이번 주 {0}위', ringsN: '{0} Ring', ring1: '1 Ring' },
 };
 /** 13 Dec (daily rules v2, fix 12): the rank line from today's race, only while daily_rules_v2 = 1 */
 const D2ME: Record<string, { board: string; boardNo: string; rankR: string }> = {
@@ -84,7 +84,7 @@ const D2ME: Record<string, { board: string; boardNo: string; rankR: string }> = 
   zh: { board: '今天第 {0} 名', boardNo: '赚 Ring 加入今日比赛', rankR: '今天第 {0} 名' },
   hi: { board: 'आज आप #{0} हैं', boardNo: 'Rings कमाएँ और आज की रेस में आएँ', rankR: 'आज #{0}' },
   ja: { board: '今日{0}位', boardNo: 'Ringを集めて今日のレースへ', rankR: '今日{0}位' },
-  ko: { board: '오늘 {0}위', boardNo: '링을 모아 오늘의 레이스에 참가하세요', rankR: '오늘 {0}위' },
+  ko: { board: '오늘 {0}위', boardNo: 'Ring을 모아 오늘의 레이스에 참가하세요', rankR: '오늘 {0}위' },
 };
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.replace(`{${i}}`, String(v)), s);
 const Ic = {
