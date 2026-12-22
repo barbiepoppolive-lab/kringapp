@@ -594,10 +594,10 @@ export function ComingSoon(props: { lang: string }) {
   const rv7 = useRv7();
   return (
     <div className="cs-b" id="kxComingSoon">
-      <div className="cs-h">{T.soon}</div>
+      <div className="cs-h">{tx(T.soon)}</div>
       <div className="cs-grid">
-        <div className="cs-card"><div className="cs-ph cs-cafe" /><i className="cs-stk" aria-hidden="true" /><div className="cs-cap"><b>{T.cafeT}</b>{rv7 ? <Tip lang={props.lang} text={T.cafeS} /> : <small>{T.cafeS}</small>}</div></div>
-        <div className="cs-card"><div className="cs-ph cs-roof" /><div className="cs-cap"><b>{T.nightT}</b>{rv7 ? <Tip lang={props.lang} text={T.nightS} /> : <small>{T.nightS}</small>}</div></div>
+        <div className="cs-card"><div className="cs-ph cs-cafe" /><i className="cs-stk" aria-hidden="true" /><div className="cs-cap"><b>{T.cafeT}</b>{rv7 ? <Tip lang={props.lang} text={tx(T.cafeS)} /> : <small>{tx(T.cafeS)}</small>}</div></div>
+        <div className="cs-card"><div className="cs-ph cs-roof" /><div className="cs-cap"><b>{T.nightT}</b>{rv7 ? <Tip lang={props.lang} text={tx(T.nightS)} /> : <small>{tx(T.nightS)}</small>}</div></div>
       </div>
     </div>
   );

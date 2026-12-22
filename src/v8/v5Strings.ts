@@ -1537,7 +1537,7 @@ export const KX_L: Record<string, Record<string, string>> = {
       'One tap to claim': 'ワンタップで受け取り',
       'No prizes yet. Finish the week in the top 8 and yours shows up here.': 'まだ賞品はありません。今週トップ8に入ると、ここに表示されます。',
       'People': 'ピープル',
-      'Install app': 'アプリをインストール',
+      'Install app': 'インストール',
   },
   // round 6: the Rewards page, People title and Install app in ko (L() reads KX_L after V5_L)
   ko: {
