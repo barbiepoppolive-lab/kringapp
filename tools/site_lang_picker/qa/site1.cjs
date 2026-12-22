@@ -34,7 +34,7 @@ const SHOT = process.env.NOSHOT ? false : true;
       r.stops = stops.length;
       for (let i = 0; i < stops.length; i++) {
         await p.evaluate((id) => { const e = document.getElementById(id); e.scrollIntoView({ block: 'start', behavior: 'instant' }); }, stops[i]);
-        await p.waitForTimeout(i === 0 ? 900 : 2600);
+        await p.waitForTimeout(i === 0 ? 900 : stops[i] === "s4" ? 7000 : 3000);
         const chk = await p.evaluate((id) => {
           const s = document.getElementById(id), R = (e) => e.getBoundingClientRect(), sr = R(s), out = [];
           const vis = (e) => { const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.05) return false; const q = R(e); return q.width > 1 && q.height > 1; };

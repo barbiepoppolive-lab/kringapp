@@ -744,6 +744,13 @@ html{overflow-y:scroll}
 .lgl a{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:rgba(5,6,13,.86);color:#fff;font-weight:600;font-size:14px;line-height:1.5;text-decoration:none;white-space:nowrap}
 .lgl a.on{background:var(--b)}
 .lgp>summary:focus-visible,.lgl a:focus-visible{outline:2px solid var(--pl);outline-offset:2px}
+/* open: the choices sit above the sound button and the top pill */
+.lg-open #top,#top:has(.lgp[open]){z-index:61}
+/* while the Join / Get the app pill is in the bar (it was placed for the short TH / EN pill), the button is the globe alone */
+.stk-on .lgp>summary{padding:0 14px}
+.stk-on .lgp>summary span{display:none}
 /* the four new languages: words never break in the middle (Korean), Japanese headlines break by phrase, Hindi marks are not cut off */
 html:lang(ko){word-break:keep-all}
-html:lang(ja) h1,html:lang(ja) h2,html:lang(ja) .say p{word-break:auto-phrase}
+html:lang(ja) .say p{word-break:auto-phrase}
+/* Chinese and Japanese headlines break only where the translation allows (<wbr>), never one character alone on a line */
+html:lang(ja) :is(h1,h2,.big,.plus),html:lang(zh) :is(h1,h2,.big,.plus){word-break:keep-all;overflow-wrap:anywhere}

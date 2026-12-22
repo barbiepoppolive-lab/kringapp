@@ -140,7 +140,7 @@ def translate(en, L):
     for k in sorted(tr.TEXT, key=len, reverse=True):
         rx = re.compile(r'>(\s*)' + re.escape(k) + r'(\s*)<')
         if not rx.search(body): raise SystemExit(f'build: text not found on the English page: {k[:60]}')
-        body = rx.sub(lambda m: '>' + m.group(1) + html.escape(tr.TEXT[k][L], quote=False) + m.group(2) + '<', body)
+        body = rx.sub(lambda m: '>' + m.group(1) + html.escape(tr.TEXT[k][L], quote=False).replace('|', '<wbr>') + m.group(2) + '<', body)   # '|' in a headline = it may break here
 
     # ---- body: links. Every link into the app carries the language; Google Play is told which page sent the visitor
     def app_link(m):
@@ -165,7 +165,7 @@ def leftovers(page, L):
     ok = set(tr.KEEP) | set(tr.OWN.values())
     for table in (tr.TEXT, tr.SAY, tr.UNITS):
         for v in table.values():
-            for piece in re.split(r'<[^>]+>|\{a\}|\{/a\}', v[L]): ok.add(html.unescape(piece).strip())
+            for piece in re.split(r'<[^>]+>|\{a\}|\{/a\}|\|', v[L]): ok.add(html.unescape(piece).strip())
     bad = [t for t in text_nodes(body) if re.search(r'[A-Za-z]{2,}', t) and html.unescape(t) not in ok]
     labels = {v[L] for v in tr.ATTR.values()}
     bad += [m for m in re.findall(r'(?:alt|aria-label|title)="([^"]*[A-Za-z]{3,}[^"]*)"', re.sub(r'<svg.*?</svg>', '', body, flags=re.S))
@@ -179,9 +179,10 @@ def page_script(js):
     js = sub1(js, "D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-setlang]');if(b){try{localStorage.setItem('kr8_lang',b.getAttribute('data-setlang'))}catch(x){}}},true);",
               "D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-setlang]');if(b){try{localStorage.setItem('kr8_lang',b.getAttribute('data-setlang'))}catch(x){}}},true);\n"
               "/* 22 Dec: the language picker (six languages). It is a <details>, so it opens without this script; here it closes on a tap outside or Esc. X = a translated page's own words (window.KR_T). */\n"
-              "var LG=D.getElementById('lgp');if(LG){D.addEventListener('click',function(e){if(LG.open&&!LG.contains(e.target))LG.open=false});addEventListener('keydown',function(e){if(e.key==='Escape')LG.open=false})}", 'js: picker')
+              "var LG=D.getElementById('lgp');if(LG){D.addEventListener('click',function(e){if(LG.open&&!LG.contains(e.target))LG.open=false});addEventListener('keydown',function(e){if(e.key==='Escape')LG.open=false});LG.addEventListener('toggle',function(){D.documentElement.classList.toggle('lg-open',LG.open)})}", 'js: picker')
     js = sub1(js, "var r=u.searchParams.get('ref');if(r)q.set('ref',r);", "var r=u.searchParams.get('ref');if(r)q.set('ref',r);var lg=u.searchParams.get('lang');if(lg)q.set('lang',lg);", 'js: LINE join keeps the language')
     js = sub1(js, "lang:TH?'th':'en'", 'lang:PL', 'js: event language')
+    js = sub1(js, "if(kpPill)kpPill.classList.toggle('on',on);", "if(kpPill)kpPill.classList.toggle('on',on);HTML.classList.toggle('stk-on',on);if(on&&LG)LG.open=false;", 'js: globe only beside the top pill')
     js = sub1(js, "var l=on?(TH?'ปิดเสียงนกแก้ว':'Turn parrot sounds off'):(TH?'เปิดเสียงนกแก้ว':'Turn parrot sounds on');",
               "var l=on?(X&&X.sndOff||(TH?'ปิดเสียงนกแก้ว':'Turn parrot sounds off')):(X&&X.sndOn||(TH?'เปิดเสียงนกแก้ว':'Turn parrot sounds on'));", 'js: sound label')
     old = "(coarse?'<em>Psst.</em> Swipe up.':'<em>Psst.</em> Scroll down.');"
@@ -203,9 +204,16 @@ CSS_ADD = """
 .lgl a{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:rgba(5,6,13,.86);color:#fff;font-weight:600;font-size:14px;line-height:1.5;text-decoration:none;white-space:nowrap}
 .lgl a.on{background:var(--b)}
 .lgp>summary:focus-visible,.lgl a:focus-visible{outline:2px solid var(--pl);outline-offset:2px}
+/* open: the choices sit above the sound button and the top pill */
+.lg-open #top,#top:has(.lgp[open]){z-index:61}
+/* while the Join / Get the app pill is in the bar (it was placed for the short TH / EN pill), the button is the globe alone */
+.stk-on .lgp>summary{padding:0 14px}
+.stk-on .lgp>summary span{display:none}
 /* the four new languages: words never break in the middle (Korean), Japanese headlines break by phrase, Hindi marks are not cut off */
 html:lang(ko){word-break:keep-all}
-html:lang(ja) h1,html:lang(ja) h2,html:lang(ja) .say p{word-break:auto-phrase}
+html:lang(ja) .say p{word-break:auto-phrase}
+/* Chinese and Japanese headlines break only where the translation allows (<wbr>), never one character alone on a line */
+html:lang(ja) :is(h1,h2,.big,.plus),html:lang(zh) :is(h1,h2,.big,.plus){word-break:keep-all;overflow-wrap:anywhere}
 """
 
 

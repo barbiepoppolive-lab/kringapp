@@ -13,7 +13,7 @@ function carry(a){try{var u=new URL(a.getAttribute('href'),location.href);for(va
 $$('a[data-join],a[data-open],a[data-setlang]').forEach(carry);
 D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-setlang]');if(b){try{localStorage.setItem('kr8_lang',b.getAttribute('data-setlang'))}catch(x){}}},true);
 /* 22 Dec: the language picker (six languages). It is a <details>, so it opens without this script; here it closes on a tap outside or Esc. X = a translated page's own words (window.KR_T). */
-var LG=D.getElementById('lgp');if(LG){D.addEventListener('click',function(e){if(LG.open&&!LG.contains(e.target))LG.open=false});addEventListener('keydown',function(e){if(e.key==='Escape')LG.open=false})}
+var LG=D.getElementById('lgp');if(LG){D.addEventListener('click',function(e){if(LG.open&&!LG.contains(e.target))LG.open=false});addEventListener('keydown',function(e){if(e.key==='Escape')LG.open=false});LG.addEventListener('toggle',function(){D.documentElement.classList.toggle('lg-open',LG.open)})}
 /* LINE in-app browser: join through LIFF (kept from the live home) */
 var L=/\bLine\//i.test(navigator.userAgent);
 function join(a){try{var u=new URL(a.href,location.href);u.searchParams.set('join','1');if(a.hasAttribute('data-g')){if(L)a.hidden=true;else a.href=u.href;return}if(L){var q=new URLSearchParams();q.set('join','1');var r=u.searchParams.get('ref');if(r)q.set('ref',r);var lg=u.searchParams.get('lang');if(lg)q.set('lang',lg);a.href='https://liff.line.me/2012552357-K6nCGLxI?'+q}else a.href=u.href}catch(e){}}
@@ -151,7 +151,7 @@ function startWall(){var wt=$$('.wall i');if(!('IntersectionObserver' in W)){wt.
  var wo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=wt.indexOf(e.target);e.target.style.animationDelay=((i%8)*55+(Math.random()*120|0))+'ms';e.target.classList.add('on');wo.unobserve(e.target)}})},{rootMargin:'0px 0px -4% 0px'});wt.forEach(function(t){wo.observe(t)})}
 /* ---------- stops revealed on scroll ---------- */
 var stick=D.getElementById('stick'),sOn=false,finIn=false;
-function stickUpdate(){if(!stick)return;var on=sOn&&!finIn;stick.classList.toggle('on',on);if(kpPill)kpPill.classList.toggle('on',on);HTML.classList.toggle('kp-finin',finIn);if(on)ev('banner_seen')}
+function stickUpdate(){if(!stick)return;var on=sOn&&!finIn;stick.classList.toggle('on',on);if(kpPill)kpPill.classList.toggle('on',on);HTML.classList.toggle('stk-on',on);if(on&&LG)LG.open=false;HTML.classList.toggle('kp-finin',finIn);if(on)ev('banner_seen')}
 var stops=$$('.stop'),hero=D.getElementById('hero');
 function stopIn(s){
  if(s.classList.contains('in'))return;s.classList.add('in');
