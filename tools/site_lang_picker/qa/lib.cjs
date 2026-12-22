@@ -25,5 +25,5 @@ async function ctx(b, w, h, o = {}) {
   });
   return c;
 }
-function watch(p, errs) { p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 240)); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + String(e).slice(0, 240))); }
+function watch(p, errs) { p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 240)); }); p.on('pageerror', (e) => errs.push('PAGEERR ' + String(e).slice(0, 240))); p.on('response', (r) => { if (r.status() >= 400) errs.push('HTTP ' + r.status() + ' ' + r.url().slice(0, 160)); }); }
 module.exports = { launch, ctx, watch, BASE };
