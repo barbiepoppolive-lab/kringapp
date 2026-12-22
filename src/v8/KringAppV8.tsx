@@ -9143,7 +9143,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <span>{L('Edit profile')}</span><em>{L('photo, name, bio')} ›</em>
               </div>
               <div className="srow" role="button" tabIndex={0} id="setLangs" onClick={() => setSheet('v5card')}>
-                <span>{L('Languages I speak')}</span><em>{rvLangs(v5Card.langs || [], 9)} ›</em>
+                <span>{L('Languages I speak')}</span><em>{(v5Card.langs || []).join(' · ')} ›</em>
               </div>
               <div className="srow" role="button" tabIndex={0} id="setWho" onClick={() => setSheet('v5card')}>
                 <span>{L('I live here / Visiting')}</span><em>{v5Card.who === 'local' ? L('🏠 I live here') : L('✈ Visiting Bangkok')} ›</em>
