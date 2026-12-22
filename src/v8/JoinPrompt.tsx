@@ -117,7 +117,8 @@ export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; 
       {lineOn && !goog && (
         <button type="button" className="jp-more" id="jpMore2" disabled={busy} onClick={() => { v5LogClient('join_prompt', 'more', p.why); p.onFallback(); }}>{tx.more}</button>
       )}
-      <LangPick lang={p.lang} kind="inline" id="jpLang" />
+      {/* 22 Dec: a guest who lands on this card first (a shared Reel) can pick the app language here; inside the welcome tour the button is on step 1 */}
+      {p.why !== 'tour' ? <LangPick lang={p.lang} kind="inline" id="jpLang" /> : null}
     </div>
   );
 }
