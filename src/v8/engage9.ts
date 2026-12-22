@@ -5,6 +5,7 @@
  * F1 opens the existing Luck card (kr8_luck_flip), everything else is read-only.
  * One language at a time: Thai for Thai, English for everyone else.
  */
+import { tx } from './tx';
 import { _resetOpenSlot, openSlotFree, takeOpenSlot } from './openGate';
 import type { KxRanking } from './v5Kx';
 import { bkkDate, bkkDow, pickPrize, weekIn } from './prizeRace';
@@ -129,7 +130,8 @@ export const TH: ETx = {
   g1Fail: 'ทำรูปไม่สำเร็จ ลองอีกครั้งนะ', g1Make: 'กำลังทำการ์ดให้…',
   pushT: 'มะม่วงกับแก้ว', pushB: '{0} แซงคุณแล้ว มะม่วงขำใหญ่ แก้วไม่ขำด้วย ไปโพสต์แก้หน่อยไหม',
 };
-export const ETX: Record<ELang, ETx> = { en: EN, th: TH };
+/** 22 Dec QA: every language except Thai reads the English list through tx() (English stays English; zh/hi/ja/ko get their words) */
+export const ETX: Record<ELang, ETx> = { get en() { return tx(EN); }, th: TH };
 export const efmt = (s: string, ...a: Array<string | number>): string => a.reduce<string>((x, v, i) => x.split(`{${i}}`).join(String(v)), s);
 
 /** "6h" / "45m" for the last-day clock */

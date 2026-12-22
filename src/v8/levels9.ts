@@ -21,11 +21,12 @@ export const levelOf = (lifetime: number | null | undefined): number => {
 };
 export const tierOf = (lv: number): Tier => (lv <= 10 ? 1 : (Math.min(5, Math.ceil(lv / 10)) as Tier));
 
+import { tx } from './tx';
 const EN = ['Soft', 'Fab', 'Aura', 'Main Character', 'The Icon'];
 const TH = ['ละมุน', 'เริ่ด', 'ออร่า', 'ตัวเอก'];
 /** One language at a time: Thai mode Thai, every other language English. Tier 5: ตัวแม่ for women, ตัวพ่อ for men, ตัวท็อป if unknown. */
 export function tierName(lang: string, tier: Tier, gender?: LvGender): string {
-  if (lang !== 'th') return EN[tier - 1];
+  if (lang !== 'th') return tx(EN[tier - 1]);
   if (tier < 5) return TH[tier - 1];
   return gender === 'female' ? 'ตัวแม่' : gender === 'male' ? 'ตัวพ่อ' : 'ตัวท็อป';
 }

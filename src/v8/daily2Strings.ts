@@ -59,5 +59,5 @@ export type D2T = ReturnType<typeof d2Tx>;
 export function closeWord(hour: number, lang: string): string {
   const h = ((Math.round(hour) % 24) + 24) % 24;
   if (lang === 'th') return h === 0 ? 'เที่ยงคืน' : h === 12 ? 'เที่ยงวัน' : h >= 19 ? `${h - 18} ทุ่ม` : h >= 13 ? `บ่าย ${h - 12} โมง` : `${h}:00 น.`;
-  return h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h} am` : `${h - 12} pm`;
+  return tx(h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h} am` : `${h - 12} pm`);   // 22 Dec QA: "8 pm" in the reader's language
 }
