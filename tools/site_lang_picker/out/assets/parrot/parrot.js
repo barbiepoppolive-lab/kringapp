@@ -151,7 +151,7 @@ function startWall(){var wt=$$('.wall i');if(!('IntersectionObserver' in W)){wt.
  var wo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=wt.indexOf(e.target);e.target.style.animationDelay=((i%8)*55+(Math.random()*120|0))+'ms';e.target.classList.add('on');wo.unobserve(e.target)}})},{rootMargin:'0px 0px -4% 0px'});wt.forEach(function(t){wo.observe(t)})}
 /* ---------- stops revealed on scroll ---------- */
 var stick=D.getElementById('stick'),sOn=false,finIn=false;
-function stickUpdate(){if(!stick)return;var on=sOn&&!finIn;stick.classList.toggle('on',on);if(kpPill)kpPill.classList.toggle('on',on);HTML.classList.toggle('stk-on',on);if(on&&LG)LG.open=false;HTML.classList.toggle('kp-finin',finIn);if(on)ev('banner_seen')}
+function stickUpdate(){if(!stick)return;var on=sOn&&!finIn;stick.classList.toggle('on',on);if(kpPill)kpPill.classList.toggle('on',on);HTML.classList.toggle('stk-on',sOn);if(on&&LG)LG.open=false;HTML.classList.toggle('kp-finin',finIn);if(on)ev('banner_seen')}
 var stops=$$('.stop'),hero=D.getElementById('hero');
 function stopIn(s){
  if(s.classList.contains('in'))return;s.classList.add('in');
@@ -288,7 +288,7 @@ warm(0);warm(1);setTimeout(settle,420);
 var T=TH?{
  joinTo:function(x){return 'เข้าร่วมเพื่อ'+x},sayhi:'ทักทาย',close:'ปิด',
  hiJoin:'เข้าร่วมเพื่อทักทาย',member:'สมาชิกที่ยืนยันตัวตนแล้ว',faceOk:'ผ่านการสแกนหน้าแล้ว · คนจริง',
- won:'ชนะบอร์ดสัปดาห์ที่แล้ว · จ่ายเป็นโค้ด TrueMoney',rankN:function(n){return 'อันดับ '+n},climb:'เข้าร่วมเพื่อไต่อันดับ',
+ won:'ผู้ชนะการแข่งประจำวัน',rankN:function(n){return 'อันดับ '+n},climb:'เข้าร่วมเพื่อไต่อันดับ',
  ans:['ตอบ','เข้าร่วมเพื่อตอบ'],sample:'คำตอบตัวอย่าง',
  a0:'ตลาดเช้าริมคลองใกล้บ้าน ตอนหกโมงเช้า คนน้อย ของอร่อย ราคาคนที่นี่',
  a1:'ข้าวมันไก่ ฿50 นั่งเรือธงส้ม ฿16 แล้วไปนั่งดูพระอาทิตย์ตกที่สวนลุมฯ ไม่เกิน ฿500',
@@ -302,7 +302,7 @@ var T=TH?{
 }:{
  joinTo:function(x){return 'Join to '+x},sayhi:'Say hi',close:'Close',
  hiJoin:'Join to say hi',member:'Verified member',faceOk:'Passed a face check · real person',
- won:'Won last week’s board · paid as TrueMoney',rankN:function(n){return 'Rank #'+n},climb:'Join to climb the board',
+ won:'Daily race winner',rankN:function(n){return 'Rank #'+n},climb:'Join to climb the board',
  ans:['Answer','Join to answer'],sample:'Sample answer',
  a0:'A morning market by a canal near my place, at 6 a.m. Few people, great food, local prices.',
  a1:'Khao man gai ฿50, the orange-flag boat ฿16, then sunset at Lumpini Park. Under ฿500.',

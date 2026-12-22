@@ -746,7 +746,7 @@ html{overflow-y:scroll}
 .lgp>summary:focus-visible,.lgl a:focus-visible{outline:2px solid var(--pl);outline-offset:2px}
 /* open: the choices sit above the sound button and the top pill */
 .lg-open #top,#top:has(.lgp[open]){z-index:61}
-/* while the Join / Get the app pill is in the bar (it was placed for the short TH / EN pill), the button is the globe alone */
+/* once the visitor has scrolled past the first slide the button is the globe alone: the Join / Get the app pill was placed for the short TH / EN pill, and the last slide's speech bubbles pass under the bar */
 .stk-on .lgp>summary{padding:0 14px}
 .stk-on .lgp>summary span{display:none}
 /* the four new languages: words never break in the middle (Korean), Japanese headlines break by phrase, Hindi marks are not cut off */

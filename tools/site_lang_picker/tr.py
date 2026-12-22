@@ -33,8 +33,9 @@ SAY = {
  'Rooftop bar or night market? Choose wisely. <em>People are watching.</em>': {
   'zh': '天台酒吧还是夜市？好好选。<em>大家都在看。</em>', 'hi': 'रूफ़टॉप बार या नाइट मार्केट? सोच-समझकर चुनें। <em>लोग देख रहे हैं।</em>',
   'ja': '屋上バーかナイトマーケットか？よく考えて。<em>みんな見てるよ。</em>', 'ko': '루프톱 바 아니면 야시장? 잘 골라요. <em>다들 보고 있어요.</em>'},
+ # each new page speaks to ITS reader: you write in your own language, your Thai friend reads it in Thai (the sample chat above shows the same)
  'You type in Thai, they read it in English.': {
-  'zh': '你用泰语打字，他们看到的是英语。', 'hi': 'आप थाई में लिखते हैं, वो अंग्रेज़ी में पढ़ते हैं।', 'ja': 'あなたがタイ語で打つと、相手は英語で読める。', 'ko': '태국어로 쓰면 상대는 영어로 읽어요.'},
+  'zh': '你用中文打字，对方看到的是泰语。', 'hi': 'आप हिंदी में लिखते हैं, वो थाई में पढ़ते हैं।', 'ja': 'あなたが日本語で打つと、相手はタイ語で読める。', 'ko': '한국어로 쓰면 상대는 태국어로 읽어요.'},
  'Finally, something that <em>understands Mango.</em>': {
   'zh': '终于有东西<em>能听懂芒果了。</em>', 'hi': 'आख़िरकार, कुछ ऐसा जो <em>मैंगो को समझता है।</em>', 'ja': 'ついに<em>マンゴーをわかってくれる</em>ものが。', 'ko': '드디어 <em>망고를 이해하는</em> 게 생겼어요.'},
  'Ask Bangkok anything. Like: best mango sticky rice?': {
@@ -247,7 +248,7 @@ HEAD = {
 
 # ---------------------------------------------------------------- words the page script (parrot.js) writes: window.KR_T on each translated page.
 # Same keys as the script's own English table, plus lbl/psst (swipe cue: [touch, mouse]), sndOn/sndOff, seeAll, backA, tabsA.
-# 'won' is the line on a winner's card: the daily race only (the English/Thai script still says "last week's board"; see NOTES).
+# 'won' is the line on a winner's card: the daily race only (the English and Thai lines were changed to match on 22 Dec).
 JS = {
  'zh': r"""{joinTo:function(x){return '加入后即可'+x},sayhi:'打招呼',close:'关闭',
  hiJoin:'加入后就能打招呼',member:'已验证成员',faceOk:'已通过人脸验证 · 真人',

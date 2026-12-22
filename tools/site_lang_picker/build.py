@@ -21,7 +21,7 @@ SRC, OUT = os.path.join(HERE, 'src'), os.path.join(HERE, 'out')
 ORIGIN = 'https://kringapp.com'
 ALL = ['th', 'en', 'zh', 'hi', 'ja', 'ko']
 PATH = {l: ('/' if l == 'th' else f'/{l}/') for l in ALL}
-VER = '22dec-lp1'   # new address for parrot.js / parrot.css, so no phone keeps yesterday's copy
+VER = '22dec-lp2'   # new address for parrot.js / parrot.css, so no phone keeps yesterday's copy
 GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.400 5.500 12 3z"/></svg>'.replace('9.400 5.500', '9.4 5.5')
 
 
@@ -182,12 +182,15 @@ def page_script(js):
               "var LG=D.getElementById('lgp');if(LG){D.addEventListener('click',function(e){if(LG.open&&!LG.contains(e.target))LG.open=false});addEventListener('keydown',function(e){if(e.key==='Escape')LG.open=false});LG.addEventListener('toggle',function(){D.documentElement.classList.toggle('lg-open',LG.open)})}", 'js: picker')
     js = sub1(js, "var r=u.searchParams.get('ref');if(r)q.set('ref',r);", "var r=u.searchParams.get('ref');if(r)q.set('ref',r);var lg=u.searchParams.get('lang');if(lg)q.set('lang',lg);", 'js: LINE join keeps the language')
     js = sub1(js, "lang:TH?'th':'en'", 'lang:PL', 'js: event language')
-    js = sub1(js, "if(kpPill)kpPill.classList.toggle('on',on);", "if(kpPill)kpPill.classList.toggle('on',on);HTML.classList.toggle('stk-on',on);if(on&&LG)LG.open=false;", 'js: globe only beside the top pill')
+    js = sub1(js, "if(kpPill)kpPill.classList.toggle('on',on);", "if(kpPill)kpPill.classList.toggle('on',on);HTML.classList.toggle('stk-on',sOn);if(on&&LG)LG.open=false;", 'js: globe only beside the top pill')
     js = sub1(js, "var l=on?(TH?'ปิดเสียงนกแก้ว':'Turn parrot sounds off'):(TH?'เปิดเสียงนกแก้ว':'Turn parrot sounds on');",
               "var l=on?(X&&X.sndOff||(TH?'ปิดเสียงนกแก้ว':'Turn parrot sounds off')):(X&&X.sndOn||(TH?'เปิดเสียงนกแก้ว':'Turn parrot sounds on'));", 'js: sound label')
     old = "(coarse?'<em>Psst.</em> Swipe up.':'<em>Psst.</em> Scroll down.');"
     js = sub1(js, old, old + "if(X&&X.lbl){LBL=X.lbl[coarse?0:1];PSST=X.psst[coarse?0:1]}", 'js: swipe cue')
     js = sub1(js, " demo:'Demo only · nothing is saved'\n};", " demo:'Demo only · nothing is saved'\n};\nif(X){for(var xk in X)T[xk]=X[xk]}", 'js: word table')
+    # 22 Dec (founder): the weekly board ended on 13 Dec; a winner's card speaks of the daily race on every page
+    js = sub1(js, "won:'ชนะบอร์ดสัปดาห์ที่แล้ว · จ่ายเป็นโค้ด TrueMoney'", "won:'ผู้ชนะการแข่งประจำวัน'", 'js: Thai winner line')
+    js = sub1(js, "won:'Won last week’s board · paid as TrueMoney'", "won:'Daily race winner'", 'js: English winner line')
     js = sub1(js, "openJoin(T.open(TH?'ดูทั้งหมด':'see all questions'))", "openJoin(T.open(X&&X.seeAll||(TH?'ดูทั้งหมด':'see all questions')))", 'js: see all')
     js = sub1(js, "x.setAttribute('aria-label',ENL?'Back':'ย้อนกลับ')", "x.setAttribute('aria-label',X&&X.backA||(ENL?'Back':'ย้อนกลับ'))", 'js: back label')
     js = sub1(js, "n.setAttribute('aria-label',(ENL?'App tabs ':'เมนูแอป ')+(i+1))", "n.setAttribute('aria-label',(X&&X.tabsA||(ENL?'App tabs ':'เมนูแอป '))+(i+1))", 'js: tab bar label')
@@ -206,7 +209,7 @@ CSS_ADD = """
 .lgp>summary:focus-visible,.lgl a:focus-visible{outline:2px solid var(--pl);outline-offset:2px}
 /* open: the choices sit above the sound button and the top pill */
 .lg-open #top,#top:has(.lgp[open]){z-index:61}
-/* while the Join / Get the app pill is in the bar (it was placed for the short TH / EN pill), the button is the globe alone */
+/* once the visitor has scrolled past the first slide the button is the globe alone: the Join / Get the app pill was placed for the short TH / EN pill, and the last slide's speech bubbles pass under the bar */
 .stk-on .lgp>summary{padding:0 14px}
 .stk-on .lgp>summary span{display:none}
 /* the four new languages: words never break in the middle (Korean), Japanese headlines break by phrase, Hindi marks are not cut off */
