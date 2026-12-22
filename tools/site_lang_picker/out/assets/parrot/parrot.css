@@ -751,6 +751,7 @@ html{overflow-y:scroll}
 .stk-on .lgp>summary span{display:none}
 /* the four new languages: words never break in the middle (Korean), Japanese headlines break by phrase, Hindi marks are not cut off */
 html:lang(ko){word-break:keep-all}
+html:lang(zh) .kp-ih a,html:lang(ja) .kp-ih a{white-space:nowrap}
 html:lang(ja) .say p,html:lang(zh) .say p{word-break:auto-phrase}
 /* Chinese and Japanese headlines break only where the translation allows (<wbr>), never one character alone on a line */
 html:lang(ja) :is(h1,h2,.big,.plus),html:lang(zh) :is(h1,h2,.big,.plus){word-break:keep-all;overflow-wrap:anywhere}
