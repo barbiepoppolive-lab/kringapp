@@ -1,9 +1,66 @@
 # Language picker: app button + six-language website (22 Dec 2026)
 
-Status (23 Dec): rounds 1 to 3 below are LIVE since 23 Dec about 17:40 IST: production 4f7f8a75, app kring-web@…1e5d3add, entry file main-l6TMqlpd.js.
-Round 4 (the globe on a guest's Feed, next section) is on a TEST link only and waits for a go-live word.
+Status (23 Dec, evening): rounds 1 to 4 below are LIVE: production d9726816, app 7f9a1b9b, entry file main-CG95kUG2.js (rounds 1 to 3 since about 17:40 IST, round 4 the globe on a guest's Feed after that).
+Round 5 (one language button on every guest screen, next section) is on a TEST link only and waits for a go-live word.
 
-## Round 4 (23 Dec): the globe on a returning guest's Feed. PREVIEW ONLY
+## Round 5 (23 Dec): one language button for guests, on every screen. PREVIEW ONLY
+- Preview: https://24948fdf.kringapp.pages.dev/app/  (fixed link) · by name: https://lang-picker.kringapp.pages.dev/app/ · source: branch lang-picker @ 3c72d190 (+ this notes commit), entry file main-CXUrzlDS.js.
+- Picture: app_guest_pill_everywhere.jpg.
+
+### A. Where the globe pill sits now (signed-out visitors only; members see none of it)
+Same pill, same six choices, same saved choice (kr8_lang) everywhere. It is at the top right wherever the top right is free:
+1. Feed → Reels: top right, under the chat icon (as in round 4).
+2. Feed → Soi: the same spot.
+3. Feed → Ask BKK: NOT top right. The chat icon, the small question card and the "This or That" card fill that corner. The pill is a small one on the "This or That" title line, at the right end of that line, inside the card. If that card is not on the screen it is not shown.
+4. People, Treasure, Me: in the top row, just left of the icons that already live at the top right (there is no free row under them). On Me the Settings chips are kept as they were.
+5. Tour steps 1 to 4: top LEFT, because "Skip" owns the top right. Step 1 shows the globe with the language name (as live); steps 2 to 4 show the globe only, so it stays clear of the dimmed tabs behind the tour.
+- On pages that scroll (People, Treasure, Me, Soi, Ask BKK) the pill steps away once the page is scrolled and comes back at the top, so it never rides over content.
+- Hidden while a sheet or the join card is up (those have their own language line) and for signed-in members. No other element, colour or layout was changed.
+- Files: src/v8/LangPick.tsx, src/v8/langPick.css, one block in KringAppV8.tsx, one line in TourStage.tsx.
+
+### B. One choice everywhere
+- Tested on the preview: a language chosen on any one guest screen switches Reels, Ask BKK, Soi, People, Treasure, Me, the tour, the join card and the sign-in sheet at once, and is still there after a reload. All six languages at three phone sizes.
+- What a guest still sees in another language after choosing Chinese, Hindi, Japanese or Korean (scan of the guest screens on the preview):
+  1. Members' own words, shown in English (or Thai): Reel captions, the Ask BKK questions and answers, Soi posts, names, song names. These exist in Thai and English only.
+  2. Place names on Reels and in Treasure (English or Thai spelling).
+  3. The title "This or That" (kept in English as a name).
+  4. The card shown when the app fails to load ("try again"): Thai / English only.
+  5. FIXED in this round (a one-line miss): the small "· translated from Thai" under a Treasure tip was always English; it now follows the chosen language (the words were already in the file).
+- Thai guests: nothing in the wrong language was found, apart from members' own English words. English is the base language and was not scanned.
+
+### C. Website to app
+- All six home pages (/, /en/, /zh/, /hi/, /ja/, /ko/): every link into /app/ now carries the language. Rule: the language the visitor last chose (on the site or in the app) wins; if they never chose, the page's own language. Invite and join codes on the links are kept. Done in assets/parrot/parrot.js (one place for all six pages).
+- NOT changed: blog, Ask BKK pages, rules, locals, partners, legal and the share pages (/r/, /q/, /nai/ and so on). They exist in Thai / English only, and forcing lang=th or lang=en on their links would overwrite a Chinese / Hindi / Japanese / Korean choice. Their links carry no language, so the app opens in the saved choice, and for a first-time visitor in the phone's language.
+- The plain loading screen now follows the chosen language (it was Thai / English only): "Loading…", the "Slow connection" line, and the plain join screen a slow phone shows first. File: index.html of the app. The rare "could not load, try again" card is still Thai / English.
+
+### D. App choice → website (not built; what it would take)
+- Already works today: the app and the website share the saved choice in the same browser, so kringapp.com/ sends a visitor to the page of the language chosen in the app, and the home pages' app links follow it (C above). An Android app installed from the browser should share this too (not tested on a phone).
+- Not covered: (1) a direct link to /en/ or /ja/ stays in its own language whatever was chosen; (2) blog, Ask, rules and legal pages have no Chinese / Hindi / Japanese / Korean version to go to; (3) an iPhone home-screen app keeps its own storage, apart from Safari.
+- To close it: make the app's own links out to the website carry ?lang=…, and let the six home pages honour that (about half a day, site script + a few app links). Translating the other site pages is a separate, larger job.
+
+### Checked (Chrome, on the preview 24948fdf unless said)
+- Every guest screen (Reels, Ask BKK, Soi, People, Treasure, Me): 6 languages x 360x640, 390x844, 412x915 = 18 runs: right name on the pill, touches no text or button, opens six choices, steps away on scroll and returns, one choice switches all six screens, survives a reload. 0 problems.
+- Tour steps 1 to 4: 6 languages x 3 sizes = 18 runs, pill present on every step and clear of the counter, Skip, the lit frame, the words and Next. 0 problems. (An earlier build touched the lit frame of step 3 by 1 px at 390 and 412 wide; fixed, then re-run.)
+- Website links: on all six home pages every app link carries the page's language with invite codes kept; a saved Japanese choice wins on /en/, /zh/, /ko/; loading line and plain join screen correct in six languages.
+- Member check, signed in as the test member Ploy with every write blocked (13 blocked, nothing tapped but the tabs): no pill on Reels, Ask BKK, Soi, People, Treasure, Me at 360 and 412 wide; Settings row still there.
+- Type check clean. Test suite: 2,995 pass, 9 fail. 8 are the same old failures (DealsTab, booking, ShareSheet x2, experiences, KringFix1F2, KringT3W4, items13). The 9th (googleOneTap, a Google sign-in timing test) failed once in the full run on the loaded test machine and passes when run alone; this round does not touch it. New tests: src/v8/langPick.test.tsx (6).
+- Seen, not from this change: a signed-out visitor's Soi asks the server for the Soi feed and gets "401 not allowed"; the live app does exactly the same. A "404" line can show on the very first load right after an upload (sound files); the files load on the next try.
+- Not done: no real phone or iPhone Safari run (Chrome only). Soi posts were not in the language scan.
+
+### Go live (laptop shell, one line)
+    bash ~/lp3_tree.sh && bash ~/tq_deploy.sh /tmp/lp3_site main
+- /tmp/lp3_site = the live tree (/tmp/lp2_site, production d9726816) + the new /app/ build (entry main-CXUrzlDS.js) + the changed site files (six home pages and assets/parrot/parrot.js). Every live app file is kept (main-CG95kUG2.js and its chunks, and the older ones): 0 files removed. lp3_tree.sh rebuilds the tree each time and rebuilds the app only when the app's source changed (if the laptop's /tmp was wiped the entry file gets a new name; same code).
+- If anything else went live after d9726816, rebuild from that tree first, or this would undo it.
+- The check that proves the live files are inside:
+      python3 ~/lp_grab.py /tmp/lp3_site --check
+  must print "live entry: main-CG95kUG2.js (in the tree) … missing: 0".
+- Rollback after this go-live: Cloudflare → Pages → kringapp → deployment d9726816 → "Rollback to this deployment", or  bash ~/tq_deploy.sh /tmp/lp2_site main  (while /tmp/lp2_site is still on the laptop). No database change, nothing to undo there.
+
+### Wording added in this round (no native speaker has read it)
+- Loading: 加载中… / लोड हो रहा है… / 読み込み中… / 불러오는 중… ("Loading…"); slow line: 网络较慢，加载中… / धीमा कनेक्शन, लोड हो रहा है… / 接続が遅いです。読み込み中… / 연결이 느려요, 불러오는 중… ("Slow connection, loading…").
+- Plain join screen headline: 在曼谷交朋友，每天赢奖品。 / बैंकॉक में दोस्त बनाएँ। हर दिन इनाम जीतें। / バンコクで友だちを作って、毎日賞品をゲット。 / 방콕에서 친구를 만들고 매일 상을 받아요. ("Make friends in Bangkok. Win prizes every day."); prize line "Win up to ฿150 every day · free"; button "Join and say hi · free"; "Look around Kring first"; the terms line; "<name> invited you".
+
+## Round 4 (23 Dec): the globe on a returning guest's Feed. LIVE (production d9726816)
 - Preview: https://9412a5df.kringapp.pages.dev/app/  (fixed link) · by name: https://lang-picker.kringapp.pages.dev/app/
 - What a guest sees once the tour has been seen and there is no share link is the Feed itself (Reels); there is no separate landing screen. The same globe pill as tour step 1 (globe + the language's own name, six choices, switches at once, saved through the same setLang / kr8_lang) now sits at the top right of a signed-out visitor's Feed, under the chat icon, where nothing else lives. Files: src/v8/LangPick.tsx (kind "feed"), langPick.css, one line in KringAppV8.tsx. Nothing else moved or restyled.
 - It also shows over the old "promise" landing panel (VisitorLanding), which opens on that same Feed. That panel is rare now: it only opens when the tour is not shown and the panel has not been seen before.

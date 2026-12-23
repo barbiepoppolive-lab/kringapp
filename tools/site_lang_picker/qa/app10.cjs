@@ -37,7 +37,7 @@ const check = (p) => p.evaluate(() => {
           await p.click('#tourLangBtn'); await p.waitForSelector('#tourLangList', { timeout: 4000 }); await p.waitForTimeout(300);
           const li = await p.evaluate(() => { const os = [...document.querySelectorAll('#tourLangList .lgp-o')]; return { n: os.length, bad: os.filter((o) => { const q = o.getBoundingClientRect(); return q.right > innerWidth || q.bottom > innerHeight || document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) !== o; }).map((o) => o.textContent) }; });
           if (li.n !== 6 || li.bad.length) r.issues.push('step ' + key + ': list ' + JSON.stringify(li));
-          if (key.startsWith('2')) { const to = langs.length > 1 ? langs[(langs.indexOf(l) + 1) % langs.length] : 'ko'; const before = (await p.textContent('#tourWords').catch(() => '')) + '|' + (await p.textContent('#tourSkip'));
+          if (key.startsWith('2') && !process.env.NOSWITCH) { const to = langs.length > 1 ? langs[(langs.indexOf(l) + 1) % langs.length] : 'ko'; const before = (await p.textContent('#tourWords').catch(() => '')) + '|' + (await p.textContent('#tourSkip'));
             await p.click(`#tourLangList [data-pick-lang="${to}"]`); await p.waitForTimeout(1200); cur = to;
             const after = (await p.textContent('#tourWords').catch(() => '')) + '|' + (await p.textContent('#tourSkip')); if (before === after) r.issues.push('step 2: tour words did not change'); r.switch = l + ' -> ' + to + ' on step 2';
             if ((await p.textContent('#tourLangBtn')).trim() !== NAME[to]) r.issues.push('step 2: pill did not switch'); }
