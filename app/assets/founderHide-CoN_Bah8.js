@@ -1,4 +1,4 @@
-import{S as k,av as w,v as f}from"./v5Live-B51g-93c.js";import"./vendor-D2WuDdGF.js";const p=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,g="[data-post-id],[data-reel-id],[data-answer-id],[data-post],[data-reel],.pcard[data-id]",E=`
+import{S as k,av as w,v as f}from"./v5Live-DlissGKh.js";import"./vendor-D2WuDdGF.js";const p=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,g="[data-post-id],[data-reel-id],[data-answer-id],[data-post],[data-reel],.pcard[data-id]",E=`
 .fh-btn{position:absolute;top:8px;right:8px;z-index:30;width:30px;height:30px;border-radius:50%;border:0;padding:0;background:rgba(255,79,163,.82);color:#fff;font:700 18px/30px system-ui,sans-serif;text-align:center;cursor:pointer}
 .slide>.fh-btn,[data-reel-id]>.fh-btn{top:92px;left:14px;right:auto}
 .fh-sheet{position:fixed;inset:0;z-index:2147483000;background:rgba(7,7,12,.6);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif}
