@@ -112,14 +112,18 @@ export function TodayBubble(p: { th: boolean; seen: boolean; onOpen: () => void 
   );
 }
 
+/** 23 Dec: the Soi street's Today and Tools signs open this card on the People tab, as soon as today's list is there */
+let want: 'today' | 'tools' | null = null; let wantAt = 0;
+export const askTodayCard = (w: 'today' | 'tools') => { want = w; wantAt = Date.now(); window.dispatchEvent(new Event('kr8:today')); };
+export const takeTodayCard = (): 'today' | 'tools' | null => { const w = Date.now() - wantAt < 8000 ? want : null; want = null; return w; };
 export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void; onMakePlan: (d: PlanDraft | null) => void;
-  onOpenGroup: (slug: string, fresh: boolean) => void; needFace: () => boolean; openVerify: () => void; onChanged: () => void; toast: (t: string) => void }) {
+  onOpenGroup: (slug: string, fresh: boolean) => void; needFace: () => boolean; openVerify: () => void; onChanged: () => void; toast: (t: string) => void; start?: 'today' | 'tools' }) {
   const { th, data } = p;
   const picks = data.picks.slice(0, 3);
   const n = picks.length + 3;   // picks + slang + wish + own plan
   const [act, setAct] = useState(0);
   const [view, setView] = useState<'board' | 'list'>('board');
-  const [tab, setTab] = useState<'today' | 'tools'>('today');
+  const [tab, setTab] = useState<'today' | 'tools'>(p.start || 'today');
   const [tool, setTool] = useState<ToolId | null>(null);
   const [kind, setKind] = useState<WishKind>('love');
   const jump = useRef<'pick' | 'slang' | 'wish' | null>(null);

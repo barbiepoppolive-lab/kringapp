@@ -13,7 +13,7 @@ import { initialAvatar } from './v8Data';
 import { usePosters } from './V5Go';
 import { goWhen } from './goWhen';
 import './peopleStories.css';
-import { TodayBubble, TodayCard } from './PlanToday';
+import { takeTodayCard, TodayBubble, TodayCard } from './PlanToday';
 import { photoSrc, type PlanDraft, type TodayList } from './planTodayLogic';
 import { TODAY_BUBBLE_IMG } from './PlanToday';
 
@@ -60,10 +60,20 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
   const th = p.lang === 'th';
   const [seen, setSeen] = useState<Record<string, string>>(readSeen);
   const [open, setOpen] = useState<number | null>(null);
-  const [todayOpen, setTodayOpen] = useState(false);
+  const [todayOpen, setTodayOpen] = useState(false); const [todayStart, setTodayStart] = useState<'today' | 'tools'>('today');
   const posters = usePosters(p.items.filter((x) => x.k === 'reel' && x.poster_path).map((x) => x.poster_path as string));
   const hasToday = !!(p.today && p.today.picks.length && p.onMakePlan);
-  if (p.items.length + p.groups.length + (hasToday ? 1 : 0) < MIN_STORY_BUBBLES) return null;
+  useEffect(() => {
+    if (!hasToday) return undefined;
+    const on = () => { const w = takeTodayCard(); if (w) { setTodayStart(w); setTodayOpen(true); } };
+    on(); window.addEventListener('kr8:today', on); return () => window.removeEventListener('kr8:today', on);
+  }, [hasToday]);
+  const todayCard = todayOpen && hasToday ? (
+        <TodayCard th={th} start={todayStart} data={p.today!} onClose={() => setTodayOpen(false)} onMakePlan={(d) => { setTodayOpen(false); p.onMakePlan?.(d); }}
+          onOpenGroup={(s, f) => { setTodayOpen(false); p.onOpenGroup?.(s, f); }} needFace={p.needFace} openVerify={p.openVerify} onChanged={p.onGroupChanged}
+          toast={(t) => p.toast?.(t)} />
+      ) : null;
+  if (p.items.length + p.groups.length + (hasToday ? 1 : 0) < MIN_STORY_BUBBLES) return todayCard;   // the Soi street's signs open it even while the row is hidden
   const isSeenM = (m: StoryMember) => seen[mKey(m)] === lastOf(m);
   const bubbles: Slide[] = [...p.groups.map((g) => ({ t: 'g', g }) as Slide),
     ...p.items.map((m) => ({ t: 'm', m }) as Slide)];
@@ -78,7 +88,7 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
   return (
     <>
       <div className="pst" id="pplStories" role="group" aria-label={p.L('Stories')}>
-        {hasToday ? <TodayBubble th={th} seen={seen['today'] === p.today!.day} onOpen={() => { markSeen('today', p.today!.day); setSeen(readSeen()); setTodayOpen(true); }} /> : null}
+        {hasToday ? <TodayBubble th={th} seen={seen['today'] === p.today!.day} onOpen={() => { markSeen('today', p.today!.day); setSeen(readSeen()); setTodayStart('today'); setTodayOpen(true); }} /> : null}
         {bubbles.map((s) => s.t === 'g' ? (
           <button type="button" key={gKey(s.g)} className={`pst-b grp${seen[gKey(s.g)] === s.g.next_at ? ' seen' : ''}`} data-slug={s.g.slug} aria-label={th ? s.g.tag_th : tx(s.g.tag_en)} onClick={() => tap(s)}>
             <span className="pst-ring"><span className="pst-img" style={{ backgroundImage: `url("${sceneOf(s.g)}")` }} /><span className="pst-gi" aria-hidden="true">{s.g.emoji || '👥'}</span></span>
@@ -91,11 +101,7 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
           </button>
         ))}
       </div>
-      {todayOpen && hasToday ? (
-        <TodayCard th={th} data={p.today!} onClose={() => setTodayOpen(false)} onMakePlan={(d) => { setTodayOpen(false); p.onMakePlan?.(d); }}
-          onOpenGroup={(s, f) => { setTodayOpen(false); p.onOpenGroup?.(s, f); }} needFace={p.needFace} openVerify={p.openVerify} onChanged={p.onGroupChanged}
-          toast={(t) => p.toast?.(t)} />
-      ) : null}
+      {todayCard}
       {open !== null && open >= 0 ? (
         <StoryViewer L={p.L} th={th} slides={viewable} start={open} onOpenGroup={p.onOpenGroup ? (s, f) => { setOpen(null); setSeen(readSeen()); p.onOpenGroup?.(s, f); } : undefined} needFace={p.needFace} openVerify={p.openVerify} onGroupChanged={p.onGroupChanged}
           onClose={() => { setOpen(null); setSeen(readSeen()); }}

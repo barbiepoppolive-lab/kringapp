@@ -68,6 +68,39 @@ export async function luckStory(o: { day: string; colour: string; hex: string; f
   } catch { return null; }
 }
 
+/** 23 Dec: the Luck shop card as a 9:16 picture (1080×1920): the card itself, the three lines, the Kring mark */
+export async function luckShopStory(o: { th: boolean; no: number; of: string; title: string; when: string; lines: string[]; dots: number; note: string; foot: string[]; link: string }): Promise<Blob | null> {
+  try {
+    const W = 1080, H = 1920; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); if (!g) return null;
+    const J = '"Bricolage Grotesque", "Anuphan", sans-serif', B = '"Anuphan", sans-serif', S = o.th ? B : '"Instrument Serif", "Anuphan", serif'; const it = o.th ? '600' : 'italic 400';
+    try { await Promise.all([`800 60px ${J}`, `600 60px ${B}`, `${it} 60px ${S}`].map((f) => document.fonts.load(f, o.title + o.lines.join('')))); } catch { /* the system font is fine */ }
+    g.fillStyle = '#08070f'; g.fillRect(0, 0, W, H);
+    for (const [x, y, col] of [[120, 300, 'rgba(255,79,163,.34)'], [980, 1500, 'rgba(91,108,255,.4)']] as [number, number, string][]) { const r = g.createRadialGradient(x, y, 0, x, y, 900); r.addColorStop(0, col); r.addColorStop(1, 'rgba(8,7,15,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H); }
+    const x = 110, y = 210, w = W - 220, h = 1330, L = x + 84, R = x + w - 84;
+    const cg = g.createLinearGradient(x, y, x + w, y + h); cg.addColorStop(0, '#221d52'); cg.addColorStop(.55, '#0d0b18'); cg.addColorStop(1, '#2a1238');
+    g.fillStyle = cg; g.beginPath(); g.roundRect(x, y, w, h, 54); g.fill();
+    const f = g.createLinearGradient(x, y, x + w, y + h); f.addColorStop(0, '#9aa6ff'); f.addColorStop(.33, '#ff8ac4'); f.addColorStop(.66, '#5b6cff'); f.addColorStop(1, '#ff4fa3');
+    g.strokeStyle = f; g.lineWidth = 5; g.beginPath(); g.roundRect(x + 28, y + 28, w - 56, h - 56, 36); g.stroke();
+    const ng = g.createLinearGradient(L, 0, L + 200, 0); ng.addColorStop(0, '#aab4ff'); ng.addColorStop(1, '#ff9ccb');
+    g.textBaseline = 'alphabetic'; g.fillStyle = ng; g.font = `800 150px ${J}`; g.fillText(String(o.no), L, y + 210); const nw = g.measureText(String(o.no)).width;
+    g.fillStyle = 'rgba(255,255,255,.72)'; g.font = `600 42px ${J}`; g.fillText(o.of, L + nw + 22, y + 210); g.textAlign = 'right'; g.font = `600 38px ${B}`; g.fillText(o.when, R, y + 210); g.textAlign = 'left';
+    const words = (t: string) => { try { return [...new (Intl as unknown as { Segmenter: new (l: string, o: object) => { segment: (s: string) => Iterable<{ segment: string }> } }).Segmenter(o.th ? 'th' : 'en', { granularity: 'word' }).segment(t)].map((q) => q.segment); } catch { return t.split(/(?<=\s)/); } };
+    const wrap = (t: string) => { const out: string[] = []; let l = ''; for (const wd of words(t)) { if (l && g.measureText(l + wd).width > R - L) { out.push(l.trim()); l = wd; } else l += wd; } if (l.trim()) out.push(l.trim()); return out; };
+    const draw = (t: string, font: string, size: number, col: string, yy: number, lh: number) => { g.font = `${font.replace('$', String(size))}`; g.fillStyle = col; for (const l of wrap(t)) { g.fillText(l, L, yy); yy += size * lh; } return yy; };
+    const body = (k: number, paint: boolean) => { if (!paint) g.globalAlpha = 0;
+      let yy = draw(o.title, `${it} $px ${S}`, 92 * k, '#fff', y + 340, 1.12) + 24; g.beginPath();
+      for (let i = 0; i < 5; i++) { g.fillStyle = i < o.dots ? '#ff7cbc' : 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(L + 14 + i * 42, yy - 14, 14, 0, 7); g.fill(); }
+      g.fillStyle = '#ff9ccb'; g.font = `${it} 48px ${S}`; g.fillText(o.note, L + 230, yy + 2); yy += 110;
+      yy = draw(o.lines[0], `700 $px ${J}`, 64 * k, '#fff', yy, 1.2) + 30; yy = draw(o.lines[1], `${it} $px ${S}`, 62 * k, '#ff9ccb', yy, 1.2) + 30; yy = draw(o.lines[2], `600 $px ${B}`, 50 * k, 'rgba(255,255,255,.94)', yy, 1.3);
+      g.globalAlpha = 1; return yy; };
+    let k = 1; while (k > .6 && body(k, false) > y + h - 190) k -= .04; body(k, true);
+    g.fillStyle = 'rgba(255,255,255,.85)'; const ft = o.foot.join('  ·  '); let fs = 44; do { g.font = `600 ${fs}px ${B}`; fs -= 2; } while (g.measureText(ft).width > R - L && fs > 26); g.fillText(ft, L, y + h - 92);
+    g.lineWidth = 10; g.strokeStyle = '#5b6cff'; g.beginPath(); g.arc(W / 2 - 22, 1626, 34, 0, 7); g.stroke(); g.strokeStyle = '#ff4fa3'; g.beginPath(); g.arc(W / 2 + 24, 1626, 34, 0, 7); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `800 66px ${J}`; g.fillText('Kring', W / 2, 1750); g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 42px ${B}`; g.fillText(o.link.replace(/^https?:\/\//, '').replace(/[/?#].*$/, ''), W / 2, 1816);
+    return await new Promise<Blob | null>((res) => c.toBlob((b) => res(b), 'image/png'));
+  } catch { return null; }
+}
+
 /** round 9: the 9:16 "I won ฿X on Kring" story (1080×1920), same look as the lucky card; never member counts */
 export async function winStory(o: { title: string; sub: string; amount: string; brand: string; link: string }): Promise<Blob | null> {
   try {
