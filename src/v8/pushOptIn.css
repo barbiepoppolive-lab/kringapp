@@ -13,6 +13,7 @@
 .kpo-ic i { top: 12px; }
 .kpo-ic b { box-shadow: 0 0 0 2px rgba(30,26,48,.9); }
 .kpo h2 { margin: 0; font-size: 1.0938rem; line-height: 1.35; font-weight: 800; letter-spacing: -.005em; }
+.kpo-mango { flex: none; width: 52px; height: 52px; border-radius: 50%; background: center / cover no-repeat; }
 .kpo-body { margin: 0 0 14px; color: rgba(255,255,255,.82); font-size: 0.875rem; line-height: 1.5; font-weight: 500; }
 .kpo-steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0 0 12px; }
 .kpo-step { position: relative; display: grid; justify-items: center; align-content: start; gap: 7px; padding: 12px 6px 10px; border-radius: 16px;

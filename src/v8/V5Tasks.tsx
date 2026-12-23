@@ -19,6 +19,7 @@ import { TasksSheetA } from './waves/TasksA';
 import { V7DailySet } from './V7DailySet';
 import { dailySet, type DailySet } from './soiApi';
 import { RoastCard } from './V5Roast';
+import { pushDailyAsk } from './V5PushOptIn';
 import { B5TaskRow, openPhotoSheet, PhotoTaskRow, WelcomeCard } from './V5Ret10';
 import { extraStore } from './ret10';
 import {
@@ -523,7 +524,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
     if (mine) return;
     setBusy(k);
     try { navigator.vibrate?.(20); } catch { /* no haptics */ }
-    try { const nd = await taskVote(k); tasksSet(nd); setFresh(true); await creditVote(nd); try { window.dispatchEvent(new CustomEvent('kr8:voted', { detail: { inline: !!props.inline } })); } catch { /* old browser */ } }   // 8 Dec: after a vote anywhere the app moves on to the twin row
+    try { const nd = await taskVote(k); tasksSet(nd); setFresh(true); await creditVote(nd); pushDailyAsk(); try { window.dispatchEvent(new CustomEvent('kr8:voted', { detail: { inline: !!props.inline } })); } catch { /* old browser */ } }   // 8 Dec: after a vote anywhere the app moves on to the twin row
     catch (e) { if ((e as { code?: string })?.code === 'ALREADY_VOTED') await tasksRefresh(); }
     finally { setBusy(null); }
   };

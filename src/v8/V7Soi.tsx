@@ -14,6 +14,7 @@ import { RV7_EN, rv7Tx, type Rv7Key, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, capWord, dayColour, dayLong, dayShort, streakRun, visitorTextOk } from './revamp7';
 import * as A from './soiApi';
 import { useJoinGo } from './JoinPrompt';
+import { pushDailyAsk } from './V5PushOptIn';
 import { v5CompressImage, v5DailyPhotoCheck } from './v5Live';
 import { r10Tx } from './ret10';
 import { AskText } from './askTr';
@@ -163,9 +164,9 @@ export function V7Soi(p: SoiProps) {
     if (!member || flipped || flipping) return;
     if (!p.verified) { if (!quiet) { p.toast(t('verifyFirst')); p.onVerify(); } return; }
     setFlipping(true); tapFlipped.current = true;
-    A.luckFlip().then((r) => setLuck((l) => (l ? { ...l, flipped: true, boost: r.boost, golden: r.golden, colour: r.colour || l.colour, colour_hex: r.colour_hex || l.colour_hex,
+    A.luckFlip().then((r) => { setLuck((l) => (l ? { ...l, flipped: true, boost: r.boost, golden: r.golden, colour: r.colour || l.colour, colour_hex: r.colour_hex || l.colour_hex,
       fortune_en: r.fortune_en || l.fortune_en, fortune_th: r.fortune_th || l.fortune_th, paid: r.paid, posted: r.posted,
-      week: (l.week || []).map((w) => (w.day === r.day ? { ...w, flipped: true, boost: r.boost, golden: r.golden, paid: r.paid } : w)) } : l)))
+      week: (l.week || []).map((w) => (w.day === r.day ? { ...w, flipped: true, boost: r.boost, golden: r.golden, paid: r.paid } : w)) } : l)); pushDailyAsk(); })
       .catch((e: A.SoiError) => { if (e.code === 'VERIFY_FIRST') { if (!quiet) p.onVerify(); } else if (!quiet) p.toast(t('tryAgain')); })
       .finally(() => setFlipping(false));
   };
