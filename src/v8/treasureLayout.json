@@ -621,10 +621,9 @@
       }
     ],
     "dead": {
-      "about": "links found dead in the 23 Dec audit: never a pick; shown last in See all until the link is repaired",
+      "about": "the partner took the page down (checked 23 Dec): not shown anywhere until it is back",
       "ids": [
-        "pass-tagthai-premium",
-        "esim-yesim-10gb"
+        "pass-tagthai-premium"
       ]
     },
     "life": [

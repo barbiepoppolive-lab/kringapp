@@ -51,7 +51,7 @@ export function TreasurePicks({ th, sub, img, cat, life, all, onAll }: { life: b
   const P = cat.products; const kp = life ? cat.kpicksLife : cat.kpicks;
   const needOf = (id: string) => kp.find((k) => k.id === id)?.need;
   const picks = kp.map((k) => P[k.id]).filter((p) => okProduct(p));
-  const groups = cat.moments.map((m) => ({ ...m, items: m.ids.map((id) => P[id]).filter(listable) })).filter((m) => m.items.length);
+  const groups = cat.moments.map((m) => ({ ...m, items: m.ids.filter((id) => !cat.dead.includes(id)).map((id) => P[id]).filter(listable) })).filter((m) => m.items.length);
   const total = groups.reduce((a, g) => a + g.items.length, 0);
 
   const proof = (p: Product) => (p.proof ? (
