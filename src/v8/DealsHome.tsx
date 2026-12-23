@@ -520,7 +520,7 @@ export function DealsHome(props: DealsHomeProps) {
                   <span className="tp-ph" style={{ backgroundImage: `url('${img(p.photo || pr.photo)}')`, backgroundPosition: pr.pos || 'center' }} aria-hidden="true" />
                   <div className="tp-q" lang={L}>
                     <span className="tp-av" style={face ? { backgroundImage: `url('${face}')` } : undefined} aria-hidden="true">{face ? null : tx(p.name).slice(0, 1).toUpperCase()}</span>
-                    <span><p>“{tx(p.quote)}”</p><small>{tx(p.name)}{!th && p.translated ? ` · ${U.translated.en}` : ''}</small></span>
+                    <span><p>“{tx(p.quote)}”</p><small>{tx(p.name)}{!th && p.translated ? ` · ${tx(U.translated)}` : ''}</small></span>
                   </div>
                   {buyRow(pr)}
                 </div>
