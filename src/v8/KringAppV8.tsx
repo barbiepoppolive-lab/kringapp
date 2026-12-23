@@ -5882,6 +5882,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {/* Chat Bubble Top-Right on Feed & People ONLY (HIDDEN on Deals & Me). T-301 (T301-004): hidden whenever ANY sheet or the
             Reel player is open (a member's card 'persondetail', a profile, …), so their ⋯ Report/Block and close buttons are never covered */}
         {live && !signedIn ? <TourLayer lang={lang} f={tour} /> : null}
+        {/* 23 Dec (founder): a signed-out visitor keeps the language choice in reach on the Feed too (a returning guest no longer gets the tour,
+            whose first step has this pill). Not while the tour, a sheet or the join card is up: the join card and the sign-in sheet carry their own line.
+            23 Dec (2): ONE control on every guest screen (Reels, Ask BKK, Soi, People, Treasure, Me); where it sits on each: LangPick.tsx / langPick.css. */}
+        {(() => { const at = guestAt(tab, feedMode); return at && guestPillOn({ live, signedIn, hasSession: !!v5Uid, sheet: !!sheet, tour: !!tour.phase, joinCard: !!jpWhy || !!twinJoin, admin: !!adminView }) ? <LangPick key={at} lang={lang} kind="feed" at={at} id="guestLang" /> : null; })()}
         {twinJoin && totPub && !signedIn ? (
           <TwinJoinSheet lang={lang} d={totPub} k={twinJoin} lineOn={travGo.lineOn} googleOn={travGo.goog} prize={onbV2(lang).prize} trust={onbV2(lang).trust}
             v2={onb2.reveal || totPub.day.startsWith('bank') ? { invite: ivInviter && !ivHost ? { name: ivInviter.name, photo: ivInviter.photo } : null } : null} out={travGo.out} outLabel={inAppTx(lang).open}
@@ -6083,10 +6087,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <button type="button" className="iw-line" id="finishBarGo" onClick={() => setSheet('v5card')}>{lang === 'th' ? 'ทำการ์ดต่อ · อีกขั้นเดียว' : tx8('Finish your card · one step left')}</button>
             </div>
           ) : null}
-          {/* 23 Dec (founder): a signed-out visitor keeps the language choice in reach on the Feed too (a returning guest no longer gets the tour,
-              whose first step has this pill). Not while the tour, a sheet or the join card is up: the join card and the sign-in sheet carry their own line.
-              23 Dec (2): ONE control on every guest screen (Reels, Ask BKK, Soi, People, Treasure, Me); where it sits on each: LangPick.tsx / langPick.css. */}
-          {(() => { const at = guestAt(tab, feedMode); return at && guestPillOn({ live, signedIn, hasSession: !!v5Uid, sheet: !!sheet, tour: !!tour.phase, joinCard: !!jpWhy, admin: !!adminView }) ? <LangPick key={at} lang={lang} kind="feed" at={at} id="guestLang" /> : null; })()}
           {jpWhy && ivMode !== 'card' && !signedIn && tab === 'feed' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}
