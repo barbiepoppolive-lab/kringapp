@@ -1,6 +1,30 @@
 # Language picker: app button + six-language website (22 Dec 2026)
 
-Status: built and tested on a TEST link only. Production is untouched (still deployment bf28a189, app bundle main-CBRQa6I4.js; kringapp.com/zh/ is still "not found").
+Status (23 Dec): rounds 1 to 3 below are LIVE since 23 Dec about 17:40 IST: production 4f7f8a75, app kring-web@…1e5d3add, entry file main-l6TMqlpd.js.
+Round 4 (the globe on a guest's Feed, next section) is on a TEST link only and waits for a go-live word.
+
+## Round 4 (23 Dec): the globe on a returning guest's Feed. PREVIEW ONLY
+- Preview: https://261f4715.kringapp.pages.dev/app/  (fixed link) · by name: https://lang-picker.kringapp.pages.dev/app/
+- What a guest sees once the tour has been seen and there is no share link is the Feed itself (Reels); there is no separate landing screen. The same globe pill as tour step 1 (globe + the language's own name, six choices, switches at once, saved through the same setLang / kr8_lang) now sits at the top right of a signed-out visitor's Feed, under the chat icon, where nothing else lives. Files: src/v8/LangPick.tsx (kind "feed"), langPick.css, one line in KringAppV8.tsx. Nothing else moved or restyled.
+- It also shows over the old "promise" landing panel (VisitorLanding), which opens on that same Feed. That panel is rare now: it only opens when the tour is not shown and the panel has not been seen before.
+- It is hidden while the tour, a sheet or the join card is up (the join card and the sign-in sheet have their own language line), on the Ask BKK and Soi parts of the Feed, and for signed-in members.
+- Where a guest still has no language control on the screen itself:
+  1. Feed → Ask BKK and Feed → Soi (the pill is on Reels only).
+  2. People tab and Treasure tab.
+  3. Tour steps 2 to 4 (the button is on step 1).
+  4. The join card inside the tour's last step (the tour covers the card there).
+  5. The plain loading screen a slow phone shows for a few seconds before the app starts (Thai / English only).
+  A guest's Me tab already has it: the gear at the top right opens Settings, and the six languages are the first thing in it.
+- Checked on the preview (Chrome): the pill on a returning guest's Feed in 6 languages x 360x640, 390x844, 412x915 (shows the right name, touches nothing else on the screen, opens six choices, a tap beside it closes it, a choice switches the app at once, is saved and survives a reload, not shown on the People tab); the same over the landing panel in 6 languages at 360x640; the tour step-1 button again in 6 languages; the join card; the Feed still has 65 slides; no page errors. 0 problems in 36 runs. Type check clean; unit tests: the same 8 old failures, nothing new, plus 4 new tests for the button (src/v8/langPick.test.tsx).
+- Go live (laptop shell, one line):
+      bash ~/lp2_tree.sh && bash ~/tq_deploy.sh /tmp/lp2_site main
+  /tmp/lp2_site = the live tree (/tmp/lp_site, production 4f7f8a75) + the new /app/ build (entry main-B2zn7aU_.js); website files are byte-for-byte the live ones; every live app file is kept (0 files removed, 19 added), so phones with the app open keep working. lp2_tree.sh rebuilds the tree each time; it rebuilds the app only when the app's source changed; if the laptop's /tmp was wiped it rebuilds the base with ~/lp_tree.sh and fetches the live app files the rebuild lacks.
+- The check that proves the live files are inside:
+      python3 ~/lp_grab.py /tmp/lp2_site --check
+  It reads the live entry pages, walks every chunk they name and must print "live entry: main-l6TMqlpd.js (in the tree) … missing: 0".
+- Rollback after this go-live: Cloudflare → Pages → kringapp → deployment 4f7f8a75 → "Rollback to this deployment", or  bash ~/tq_deploy.sh /tmp/lp_site main  (while /tmp/lp_site is still on the laptop).
+
+(Everything below is the record of rounds 1 to 3 as written on 22 Dec, before they went live.)
 
 ## Preview links
 - Whole build (site + app): https://259707c0.kringapp.pages.dev  (this link never changes; it has the second and third round of fixes below)
