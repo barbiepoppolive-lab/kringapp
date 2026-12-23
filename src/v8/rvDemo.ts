@@ -21,6 +21,7 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
 
 export function rvDemoInstall(): void {
   let who: Who = 'member';
+  try { localStorage.setItem('kr8_lvl10_max', '9'); } catch { /* */ }   // no level-up sheet over the first screen of a demo
   try { const w = localStorage.getItem(KEY); if (w === 'visitor' || w === 'out') who = w; } catch { /* */ }
   // 8 Dec QA: ?demo_state=unread|inapp|sendline|camdenied opens the screens testers could not reach (demo builds only)
   let dstate = ''; try { dstate = new URLSearchParams(location.search).get('demo_state') || ''; } catch { /* */ }

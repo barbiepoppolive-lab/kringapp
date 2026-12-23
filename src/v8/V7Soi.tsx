@@ -319,7 +319,7 @@ export function V7Soi(p: SoiProps) {
       {ids.filter((s) => BG[s]).map((s) => <div key={s} className={`soi-bgl${s === sec ? ' on' : ''}`} style={{ backgroundImage: `url(${BG[s]})` }} aria-hidden="true" />)}
       {member ? <div className={`soi-bgl soi-stl${sec === 'luck' ? ' on' : ''}`}><SoiStreet th={th} walk={walk} on={here && !shop} onSign={onSign} /></div> : null}
       {here && shop && canShop && deck ? (
-        <LuckShop data={{ deck, uid: p.uid as string, day, th, topic, verdict: askTrue, rec, midnight: luck?.resets === 'midnight', posted, boost, rules: [t('lkStreak3', th ? '3 ริง' : '3 Rings'), t('lkStreak7', th ? '10 ริง' : '10 Rings')] }}
+        <LuckShop data={{ deck, uid: p.uid as string, day, th, topic, verdict: askTrue, rec, midnight: luck?.resets === 'midnight', posted, boost, rules: th ? ['โบนัสโพสต์ต่อเนื่อง 3 วันติด +3 ริง', '7 วันติด +10 ริง'] : ['Post 3 days in a row: +3 Rings', '7 days: +10 Rings'] }}
           hooks={{ onPick: pickTopic, onClose: closeShop, onShare: () => { void saveCard(); }, onPost: () => { if (posted) { closeShop(); setSec('thread'); } else postCard(); },
             onEnd: (g) => { if (g === 'work') { void saveCard(); return; } closeShop(); if (g === 'love') p.onPeople?.(); else p.onDeals?.(); },
             onTrue: (y) => { const r = saveRec(yday, { ...rec[yday], y }); setRec((o) => ({ ...o, ...r })); void A.luckTrue(yday, y === 1); return { ...rec, ...r }; },
