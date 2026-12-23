@@ -31,7 +31,8 @@
 
 /* tour steps 2 to 4: the globe alone (the app's own top bar shows dimmed behind the tour there) */
 .lgp-tour.mini .lgp-n { display: none; }
-.lgp-tour.mini .lgp-btn { min-width: 40px; padding: 0; justify-content: center; }
+.lgp-tour.mini { top: calc(env(safe-area-inset-top, 0px) + 4px); }   /* a little smaller and higher: the lit frame of the This or That step starts 45 px from the top */
+.lgp-tour.mini .lgp-btn { min-width: 36px; min-height: 36px; padding: 0; justify-content: center; }
 
 /* the join card and the sign-in sheet: one small line at the foot; the six chips open in place, as in Settings */
 .lgp-inline { display: flex; flex-direction: column; align-items: center; margin: 6px 0 0; }
