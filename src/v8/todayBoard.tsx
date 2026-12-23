@@ -444,8 +444,8 @@ export function TodayBoard(p: { th: boolean; day: string; picks: TodayPick[]; ai
   // until the reading arrives the city sits behind a light veil; then the picture settles to the truth (it clears, or the haze thickens)
   const hz = p.air ? hazeOf(p.air.pm) : 0.45;
   return (
-    <div className="td-scroll tb" id="pplTodayBoard">
-      <Deck th={th} day={p.day} picks={p.picks} onOpen={() => p.onOpen('pick')} vt={p.vt === 'pick'} />
+    <div className={`td-scroll tb${p.picks.length ? '' : ' no-pick'}`} id="pplTodayBoard">
+      {p.picks.length ? <Deck th={th} day={p.day} picks={p.picks} onOpen={() => p.onOpen('pick')} vt={p.vt === 'pick'} /> : null}
       <div className={`tb-t tb-mask ${!p.air ? 'is-wait' : hz < 0.2 ? 'is-clear' : 'is-hazy'}`} id="tbMask" style={{ ['--hz' as string]: hz.toFixed(3) }}>
         <MaskFace th={th} air={p.air} />
       </div>

@@ -56,14 +56,15 @@ type Slide = { t: 'g'; g: StoryGroup } | { t: 'm'; m: StoryMember };
 export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]; groups: StoryGroup[]; onSayHi: (m: StoryMember) => void; onReel: (m: StoryMember) => void; onOpenGroup?: (slug: string, fresh: boolean) => void;
   onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void;
   /** m461 (17 Dec): "Today near you" first bubble (Kaew, ☀️) -> 3 picks + "Got your own plan tonight?" */
-  today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void }) {
+  today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void;
+  /** 23 Dec: a signed-out guest: Today shows on its own, even with no picks */ guest?: boolean }) {
   const th = p.lang === 'th';
   const [seen, setSeen] = useState<Record<string, string>>(readSeen);
   const [open, setOpen] = useState<number | null>(null);
   const [todayOpen, setTodayOpen] = useState(false);
   const posters = usePosters(p.items.filter((x) => x.k === 'reel' && x.poster_path).map((x) => x.poster_path as string));
-  const hasToday = !!(p.today && p.today.picks.length && p.onMakePlan);
-  if (p.items.length + p.groups.length + (hasToday ? 1 : 0) < MIN_STORY_BUBBLES) return null;
+  const hasToday = !!(p.today && (p.today.picks.length || p.guest) && p.onMakePlan);
+  if (!(p.guest && hasToday) && p.items.length + p.groups.length + (hasToday ? 1 : 0) < MIN_STORY_BUBBLES) return null;
   const isSeenM = (m: StoryMember) => seen[mKey(m)] === lastOf(m);
   const bubbles: Slide[] = [...p.groups.map((g) => ({ t: 'g', g }) as Slide),
     ...p.items.map((m) => ({ t: 'm', m }) as Slide)];
@@ -112,12 +113,13 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
  * (the Feed row is its own stacking layer).
  */
 export function FeedStoryLead(p: { L: LFn; lang: string; groups: StoryGroup[]; onOpenGroup?: (slug: string, fresh: boolean) => void;
-  onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void; today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void }) {
+  onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void; today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void;
+  /** 23 Dec: a signed-out guest: Today shows on its own, even with no picks */ guest?: boolean }) {
   const th = p.lang === 'th';
   const [seen, setSeen] = useState<Record<string, string>>(readSeen);
   const [open, setOpen] = useState<number | null>(null);
   const [todayOpen, setTodayOpen] = useState(false);
-  const hasToday = !!(p.today && p.today.picks.length && p.onMakePlan);
+  const hasToday = !!(p.today && (p.today.picks.length || p.guest) && p.onMakePlan);
   const groups = p.groups.slice(0, 3);
   if (!hasToday && !groups.length) return null;
   const slides: Slide[] = groups.map((g) => ({ t: 'g', g }) as Slide);

@@ -113,6 +113,7 @@ export const areaLabel = (th: boolean, a: string) => (AREA_LABEL[a] ? (th ? AREA
 export function todaySub(th: boolean, day: string, n: number): string {
   const d = new Date(`${day}T05:00:00Z`);
   const ds = new Intl.DateTimeFormat((th ? 'th-TH' : dateLoc()), { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+  if (!n) return ds;
   return th ? `${ds} · ${n} ที่น่าไป` : tx("{0} · {1} pick{2}", ds, n, n === 1 ? '' : 's');
 }
 
