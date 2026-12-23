@@ -2,7 +2,7 @@
   "about": "Treasure layout: which catalogue products go where. Product data (prices, links, words) come from the catalogue (public/treasure/catalog.json at run time, src/v8/treasureCatalog.json built in). A product that is missing, has no partner link or no photo here is simply not shown.",
   "photos": {
     "esim-saily-7d": "media/trip/airalo.webp",
-    "esim-airalo-unl": "media/trip/tl-call.webp",
+    "esim-airalo-unl": "media/trip/bkk-neon.webp",
     "transfer-bkk-city-klook": "media/trip/deal-ride.webp",
     "transfer-bkk-city-kiwi": "media/trip/welcomepickups.webp",
     "transfer-bkk-pattaya": "media/trip/deal-pattaya.webp",
@@ -40,6 +40,7 @@
   },
   "pos": {
     "esim-saily-7d": "50% 30%",
+    "esim-airalo-unl": "72% 45%",
     "transfer-bkk-city-klook": "50% 35%",
     "transfer-bkk-pattaya": "50% 55%",
     "day-ayutthaya": "50% 60%",
