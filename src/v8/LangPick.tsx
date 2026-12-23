@@ -4,6 +4,8 @@
  * choices as Settings → App language, behind one quiet button: a globe and the current language's own name.
  *   'tour'   = a pill at the top left of the welcome tour's first step (the same dark pill as Skip on the right)
  *   'inline' = a small text button at the foot of the join card / the sign-in sheet; its six chips open in place, as in Settings
+ *   'feed'   = 23 Dec (founder): the same pill at the top right of a signed-out visitor's Feed, under the chat icon, so a returning guest
+ *              (tour already seen) keeps the language choice in reach; the six choices drop under it
  * Choosing one switches the app at once and is remembered: it goes through the app's own setLang (which saves 'kr8_lang').
  */
 import { useEffect, useRef, useState } from 'react';
@@ -38,7 +40,7 @@ const Globe = () => (
   <svg className="lgp-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z" /></svg>
 );
 
-export function LangPick(p: { lang: string; kind: 'tour' | 'inline'; id?: string }) {
+export function LangPick(p: { lang: string; kind: 'tour' | 'inline' | 'feed'; id?: string }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -53,7 +55,7 @@ export function LangPick(p: { lang: string; kind: 'tour' | 'inline'; id?: string
   return (
     <div className={`lgp lgp-${p.kind}${open ? ' open' : ''}`} id={id} ref={root} lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-      {open && p.kind === 'tour' ? <i className="lgp-veil" aria-hidden="true" onClick={() => setOpen(false)} /> : null}
+      {open && p.kind !== 'inline' ? <i className="lgp-veil" aria-hidden="true" onClick={() => setOpen(false)} /> : null}
       <button type="button" className="lgp-btn" id={`${id}Btn`} aria-haspopup="true" aria-expanded={open} aria-label={`${A11Y[p.lang] || A11Y.en}: ${langOwnName(p.lang)}`}
         onClick={() => setOpen((v) => !v)}>
         <Globe /><span className="lgp-n">{langOwnName(p.lang)}</span>

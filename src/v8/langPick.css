@@ -9,11 +9,14 @@
 
 /* the welcome tour, step 1: top left, the mirror of Skip */
 .lgp-tour { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 8px; pointer-events: auto; }
-.lgp-tour .lgp-veil { position: fixed; inset: 0; z-index: 0; }
-.lgp-tour .lgp-btn { position: relative; z-index: 1; min-height: 40px; padding: 0 14px 0 11px; border-radius: 20px; background: rgba(8,8,16,.62); color: rgba(255,255,255,.95); font: 700 .875rem var(--rv-f, system-ui); }
-.lgp-tour .lgp-list { position: absolute; z-index: 1; left: 0; top: 46px; display: grid; grid-template-columns: repeat(2, minmax(86px, auto)); gap: 6px; animation: lgp-in .16s ease both; }
-.lgp-tour .lgp-o { min-height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(8,8,16,.84); color: rgba(255,255,255,.95); font: 700 .875rem/1.5 var(--rv-f, system-ui); }
-.lgp-tour .lgp-o.on { background: #5B6CFF; color: #fff; }
+/* 23 Dec: a signed-out visitor's Feed: the same pill at the top right, under the chat icon (nothing else lives there) */
+.lgp-feed { position: absolute; z-index: 44; top: calc(env(safe-area-inset-top, 0px) + 50px); right: 8px; pointer-events: auto; }
+.lgp-tour .lgp-veil, .lgp-feed .lgp-veil { position: fixed; inset: 0; z-index: 0; }
+.lgp-tour .lgp-btn, .lgp-feed .lgp-btn { position: relative; z-index: 1; min-height: 40px; padding: 0 14px 0 11px; border-radius: 20px; background: rgba(8,8,16,.62); color: rgba(255,255,255,.95); font: 700 .875rem var(--rv-f, system-ui); }
+.lgp-tour .lgp-list, .lgp-feed .lgp-list { position: absolute; z-index: 1; left: 0; top: 46px; display: grid; grid-template-columns: repeat(2, minmax(86px, auto)); gap: 6px; animation: lgp-in .16s ease both; }
+.lgp-feed .lgp-list { left: auto; right: 0; }
+.lgp-tour .lgp-o, .lgp-feed .lgp-o { min-height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(8,8,16,.84); color: rgba(255,255,255,.95); font: 700 .875rem/1.5 var(--rv-f, system-ui); }
+.lgp-tour .lgp-o.on, .lgp-feed .lgp-o.on { background: #5B6CFF; color: #fff; }
 
 /* the join card and the sign-in sheet: one small line at the foot; the six chips open in place, as in Settings */
 .lgp-inline { display: flex; flex-direction: column; align-items: center; margin: 6px 0 0; }
@@ -24,4 +27,4 @@
 .lgp-inline .lgp-o.on { background: #5B6CFF; color: #fff; }
 
 @keyframes lgp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .lgp-tour .lgp-list { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lgp-tour .lgp-list, .lgp-feed .lgp-list { animation: none; } }
