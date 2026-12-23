@@ -1,3 +1,8 @@
 / /app/ 302
 /fonts/* /app/fonts/:splat 302
 /assets/* https://kringapp.com/assets/:splat 302
+/mimg/* https://kringapp.com/mimg/:splat 302
+/pimg/* https://kringapp.com/pimg/:splat 302
+/feed0img/* https://kringapp.com/feed0img/:splat 302
+/media/pub/* https://kringapp.com/media/pub/:splat 302
+/media/kr8-reels/* https://kringapp.com/media/kr8-reels/:splat 302
