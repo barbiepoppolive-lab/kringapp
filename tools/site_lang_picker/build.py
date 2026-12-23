@@ -21,7 +21,7 @@ SRC, OUT = os.path.join(HERE, 'src'), os.path.join(HERE, 'out')
 ORIGIN = 'https://kringapp.com'
 ALL = ['th', 'en', 'zh', 'hi', 'ja', 'ko']
 PATH = {l: ('/' if l == 'th' else f'/{l}/') for l in ALL}
-VER = '22dec-lp2'   # new address for parrot.js / parrot.css, so no phone keeps yesterday's copy
+VER = '23dec-lp3'   # new address for parrot.js / parrot.css, so no phone keeps yesterday's copy
 GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.400 5.500 12 3z"/></svg>'.replace('9.400 5.500', '9.4 5.5')
 
 
@@ -180,6 +180,12 @@ def page_script(js):
               "D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-setlang]');if(b){try{localStorage.setItem('kr8_lang',b.getAttribute('data-setlang'))}catch(x){}}},true);\n"
               "/* 22 Dec: the language picker (six languages). It is a <details>, so it opens without this script; here it closes on a tap outside or Esc. X = a translated page's own words (window.KR_T). */\n"
               "var LG=D.getElementById('lgp');if(LG){D.addEventListener('click',function(e){if(LG.open&&!LG.contains(e.target))LG.open=false});addEventListener('keydown',function(e){if(e.key==='Escape')LG.open=false});LG.addEventListener('toggle',function(){D.documentElement.classList.toggle('lg-open',LG.open)})}", 'js: picker')
+    # 23 Dec: ONE language choice for site and app: every link into the app carries a language
+    js = sub1(js, "$$('a[data-join],a[data-open],a[data-setlang]').forEach(carry);",
+              "$$('a[data-join],a[data-open],a[data-setlang]').forEach(carry);\n"
+              "/* 23 Dec: ONE language choice for site and app. Every link into the app carries a language: the visitor's saved choice when there is one (picked here or in the app), else this page's language. So the app opens in the language the visitor is reading, and a link never overwrites a choice already made. */\n"
+              "var SL='';try{SL=(localStorage.getItem('kr8_lang')||'').toLowerCase()}catch(e){}if(['th','en','zh','hi','ja','ko'].indexOf(SL)<0)SL='';\n"
+              "$$('a[href]').forEach(function(a){try{var u=new URL(a.getAttribute('href'),location.href);if(u.origin===location.origin&&u.pathname.indexOf('/app/')===0&&!/\\.[a-z0-9]+$/i.test(u.pathname)){u.searchParams.set('lang',SL||PL);a.href=u.href}}catch(e){}});", 'js: app links carry the language')
     js = sub1(js, "var r=u.searchParams.get('ref');if(r)q.set('ref',r);", "var r=u.searchParams.get('ref');if(r)q.set('ref',r);var lg=u.searchParams.get('lang');if(lg)q.set('lang',lg);", 'js: LINE join keeps the language')
     js = sub1(js, "lang:TH?'th':'en'", 'lang:PL', 'js: event language')
     # at the very end of the page the last slide's first speech bubble slides up under the top bar: it steps aside for the globe

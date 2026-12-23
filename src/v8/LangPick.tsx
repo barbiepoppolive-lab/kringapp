@@ -83,8 +83,13 @@ export function LangPick(p: { lang: string; kind: 'tour' | 'inline' | 'feed'; id
       const h = host.getBoundingClientRect(), c = cap.getBoundingClientRect();
       const rg = document.createRange(); rg.selectNodeContents(cap); const tx = rg.getBoundingClientRect();
       const me = root.current ? root.current.getBoundingClientRect().width || 92 : 92;
-      const ok = c.width > 0 && c.top - h.top > 40 && c.top - h.top < 150 && tx.right + 10 <= c.right - me;
-      const next = ok ? { top: Math.round(c.top + c.height / 2 - 15 - h.top), right: Math.round(h.right - c.right) } : null;
+      // the question under the caption must stay clear too (Thai lines are taller): the pill ends above its first line
+      const q = cap.nextElementSibling as HTMLElement | null; let qTop = Infinity;
+      if (q) { const qr = document.createRange(); qr.selectNodeContents(q); const r0 = qr.getClientRects()[0]; if (r0) qTop = r0.top; }
+      const card = (cap.closest('.t2') as HTMLElement | null)?.getBoundingClientRect().top ?? c.top - 14;
+      const top = Math.min(c.top + c.height / 2 - 15, qTop - 31);
+      const ok = c.width > 0 && c.top - h.top > 40 && c.top - h.top < 150 && tx.right + 10 <= c.right - me && top >= card + 1;
+      const next = ok ? { top: Math.round(top - h.top), right: Math.round(h.right - c.right) } : null;
       setSpot((s) => (s && next && s.top === next.top && s.right === next.right ? s : !s && !next ? s : next));
     };
     measure();

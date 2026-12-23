@@ -11,6 +11,9 @@ var ref=QS.get('ref')||'';if(/^[A-Za-z0-9_-]{1,40}$/.test(ref))keep.ref=ref.toLo
 var src=QS.get('src')||'';if(/^[A-Za-z0-9_-]{2,40}$/.test(src))keep.src=src.toLowerCase();
 function carry(a){try{var u=new URL(a.getAttribute('href'),location.href);for(var k in keep)u.searchParams.set(k,keep[k]);a.href=u.href}catch(e){}}
 $$('a[data-join],a[data-open],a[data-setlang]').forEach(carry);
+/* 23 Dec: ONE language choice for site and app. Every link into the app carries a language: the visitor's saved choice when there is one (picked here or in the app), else this page's language. So the app opens in the language the visitor is reading, and a link never overwrites a choice already made. */
+var SL='';try{SL=(localStorage.getItem('kr8_lang')||'').toLowerCase()}catch(e){}if(['th','en','zh','hi','ja','ko'].indexOf(SL)<0)SL='';
+$$('a[href]').forEach(function(a){try{var u=new URL(a.getAttribute('href'),location.href);if(u.origin===location.origin&&u.pathname.indexOf('/app/')===0&&!/\.[a-z0-9]+$/i.test(u.pathname)){u.searchParams.set('lang',SL||PL);a.href=u.href}}catch(e){}});
 D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-setlang]');if(b){try{localStorage.setItem('kr8_lang',b.getAttribute('data-setlang'))}catch(x){}}},true);
 /* 22 Dec: the language picker (six languages). It is a <details>, so it opens without this script; here it closes on a tap outside or Esc. X = a translated page's own words (window.KR_T). */
 var LG=D.getElementById('lgp');if(LG){D.addEventListener('click',function(e){if(LG.open&&!LG.contains(e.target))LG.open=false});addEventListener('keydown',function(e){if(e.key==='Escape')LG.open=false});LG.addEventListener('toggle',function(){D.documentElement.classList.toggle('lg-open',LG.open)})}

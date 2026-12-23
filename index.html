@@ -220,9 +220,11 @@
           var b = document.getElementById('kr-boot'), warm = false, gone = false;
           try { warm = !!sessionStorage.getItem('kr_boot_t'); sessionStorage.setItem('kr_boot_t', String(Date.now())); } catch (e) {}
           var lang = ''; try { lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('kr8_lang') || navigator.language || '').slice(0, 2).toLowerCase(); } catch (e) {}
-          var ld = document.getElementById('kb-ld'); if (ld) ld.textContent = lang === 'th' ? 'กำลังโหลด…' : 'Loading…';   // one language, shown only if loading takes > 1.6 s
+          // 23 Dec: the loading line follows the chosen language in all six (a link's ?lang=, else the saved choice, else the phone)
+          var LD = { th: ['กำลังโหลด…', 'สัญญาณช้า กำลังโหลด…'], zh: ['加载中…', '网络较慢，加载中…'], hi: ['लोड हो रहा है…', 'धीमा कनेक्शन, लोड हो रहा है…'], ja: ['読み込み中…', '接続が遅いです。読み込み中…'], ko: ['불러오는 중…', '연결이 느려요, 불러오는 중…'] }[lang] || ['Loading…', 'Slow connection, loading…'];
+          var ld = document.getElementById('kb-ld'); if (ld) ld.textContent = LD[0];   // one language, shown only if loading takes > 1.6 s
           // 16 Dec (slow data): if the loading screen is still up after 6 s, say so, in the app's language only
-          setTimeout(function () { if (!gone && ld) ld.textContent = lang === 'th' ? 'สัญญาณช้า กำลังโหลด…' : 'Slow connection, loading…'; }, 6000);
+          setTimeout(function () { if (!gone && ld) ld.textContent = LD[1]; }, 6000);
           window.__kr8BootDone = function () { if (gone || !b) return; gone = true;
             var wait = warm ? 0 : Math.max(0, 900 - performance.now());   // cold start: at least ~0.9 s on screen, so it never flashes
             setTimeout(function () { b.classList.add('kr-boot-out'); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 360); }, wait); };
@@ -300,9 +302,17 @@
           var th = lang === 'th';
           var T = th ? { logo: 'กริ๊ง!', h: 'เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกวันค่ะ', s: '', prize: 'รับสูงสุด ฿150 ทุกวัน · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', or: 'หรือ', email: 'อีเมล', peek: 'ขอส่องก่อน', wait: 'กำลังเปิด…' }
             : { logo: 'กริ๊ง! Kring', h: 'Make friends in Bangkok. Win prizes every day.', s: '', prize: 'Win up to ฿150 every day · free', line: 'Join & say hi · free', or: 'or', email: 'Email', peek: 'Explore Kring first', wait: 'Opening…' };
+          // 23 Dec: the plain landing speaks the chosen language in all six (same words as the app's own landing panel)
+          var T4 = {
+            zh: { logo: 'กริ๊ง! Kring', h: '在曼谷交朋友，每天赢奖品。', s: '', prize: '每天最高赢 ฿150 · 免费', line: '加入并打招呼 · 免费', or: '还是', email: '邮箱', peek: '先逛逛 Kring', wait: '正在打开…', fine: '点“加入”即表示你接受条款和隐私政策 · 18+', inv: ' 邀请了你' },
+            hi: { logo: 'กริ๊ง! Kring', h: 'बैंकॉक में दोस्त बनाएँ। हर दिन इनाम जीतें।', s: '', prize: 'हर दिन ฿150 तक जीतें · मुफ़्त', line: 'जुड़ें और हाय कहें · मुफ़्त', or: 'या', email: 'ईमेल', peek: 'पहले Kring घूमें', wait: 'खुल रहा है…', fine: 'Join टैप करने का मतलब है आप शर्तें और गोपनीयता नीति स्वीकार करते हैं · 18+', inv: ' ने आपको बुलाया' },
+            ja: { logo: 'กริ๊ง! Kring', h: 'バンコクで友だちを作って、毎日賞品をゲット。', s: '', prize: '毎日最大฿150が当たる · 無料', line: '参加してあいさつ · 無料', or: 'それとも', email: 'メール', peek: 'まずKringを見て回る', wait: '開いています…', fine: '「参加」をタップすると、利用規約とプライバシーポリシーに同意したことになります · 18+', inv: ' があなたを招待' },
+            ko: { logo: 'กริ๊ง! Kring', h: '방콕에서 친구를 만들고 매일 상을 받아요.', s: '', prize: '매일 최대 ฿150 · 무료', line: '가입하고 인사하기 · 무료', or: '아니면', email: '이메일', peek: '먼저 Kring 둘러보기', wait: '여는 중…', fine: '가입을 누르면 이용약관 및 개인정보 처리방침에 동의하는 거예요 · 18+', inv: ' 님이 초대했어요' }
+          };
+          if (T4[lang]) T = T4[lang];
           var set = function (id, t) { var e = document.getElementById(id); if (e) e.textContent = t; };
-          set('ksLogo', T.logo); set('ksH', T.h); set('ksS', T.s); set('ksPrize', T.prize); set('ksLineT', T.line); set('ksOr', T.or); set('ksEmailT', T.email); set('ksPeek', T.peek); set('ksFine', th ? 'กด “เข้าร่วม” แปลว่ายอมรับเงื่อนไขและนโยบายความเป็นส่วนตัวค่ะ · อายุ 18+' : 'Tapping Join means you accept the Terms and Privacy Policy · 18+');
-          s.setAttribute('lang', th ? 'th' : 'en');
+          set('ksLogo', T.logo); set('ksH', T.h); set('ksS', T.s); set('ksPrize', T.prize); set('ksLineT', T.line); set('ksOr', T.or); set('ksEmailT', T.email); set('ksPeek', T.peek); set('ksFine', T.fine || (th ? 'กด “เข้าร่วม” แปลว่ายอมรับเงื่อนไขและนโยบายความเป็นส่วนตัวค่ะ · อายุ 18+' : 'Tapping Join means you accept the Terms and Privacy Policy · 18+'));
+          s.setAttribute('lang', th ? 'th' : T4[lang] ? lang : 'en');
           // 15 Dec (Thai tester): a friend's invite shows the friend's first name at once. The app reuses this same kr8_ref_card answer.
           var rc = (q.get('ref') || '').trim();
           if (/^[A-Za-z0-9_-]{1,40}$/.test(rc) && typeof fetch === 'function') { try { var RK = '%VITE_SUPABASE_ANON_KEY%';
@@ -310,7 +320,7 @@
               .then(function (r) { if (!r.ok) throw new Error('ref ' + r.status); return r.json(); });
             window.__kr8RefCard = { code: rc.toLowerCase(), p: rp };
             rp.then(function (c) { var n = c && typeof c.name === 'string' ? c.name : ''; try { n = n.replace(new RegExp('\\p{Extended_Pictographic}|\\uFE0F|\\u200D', 'gu'), ''); } catch (x) {}
-              n = Array.from((n.trim().split(/\s+/)[0]) || '').slice(0, 14).join(''); if (n) set('ksS', th ? n + ' ชวนคุณมาค่ะ' : n + ' invited you'); }, function () {});
+              n = Array.from((n.trim().split(/\s+/)[0]) || '').slice(0, 14).join(''); if (n) set('ksS', th ? n + ' ชวนคุณมาค่ะ' : T.inv ? n + T.inv : n + ' invited you'); }, function () {});
           } catch (x) {} }
           var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent);
           if ('%VITE_GOOGLE_ON%' !== '1' || inApp) { var g = document.getElementById('ksGoogle'); if (g) g.remove(); }
