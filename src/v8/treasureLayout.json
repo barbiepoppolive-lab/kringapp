@@ -1,501 +1,795 @@
 {
- "about": "Treasure layout: which catalogue products go where. Product data (prices, links, words) come from the catalogue (public/treasure/catalog.json at run time, src/v8/treasureCatalog.json built in). A product that is missing, has no partner link or no photo here is simply not shown.",
- "photos": {
-  "esim-saily-7d": "media/trip/airalo.webp",
-  "esim-airalo-unl": "media/trip/airalo.webp",
-  "transfer-bkk-city-klook": "media/trip/welcomepickups.webp",
-  "transfer-bkk-city-kiwi": "media/trip/welcomepickups.webp",
-  "transfer-bkk-pattaya": "media/trip/deal-pattaya.webp",
-  "transfer-bkk-huahin": "media/trip/day-huahin.webp",
-  "day-ayutthaya": "media/trip/day-ayutthaya.webp",
-  "day-floating": "media/trip/deal-kkday.webp",
-  "day-khaoyai": "media/trip/day-khaoyai.webp",
-  "day-kanchanaburi": "media/trip/day-kanchanaburi.webp",
-  "cruise-princess": "media/trip/klook.webp",
-  "river-hoho": "media/trip/deal-todo.webp",
-  "skywalk-day": "media/trip/tagthai-t-skywalk.webp",
-  "skywalk-sunset": "media/trip/tagthai-t-skywalk.webp",
-  "spa-letsrelax-t21": "media/trip/deal-spa.webp",
-  "pass-tagthai": "media/trip/tagthai-hero.webp",
-  "bags-radical": "media/trip/radicalstorage.webp",
-  "cruise-meridian": "media/trip/klook.webp",
-  "onsen-letsrelax": "media/trip/deal-spa.webp",
-  "pass-tagthai-friend": "media/trip/tagthai-hero.webp"
- },
- "pos": {
-  "esim-saily-7d": "50% 30%",
-  "transfer-bkk-city-klook": "50% 35%",
-  "transfer-bkk-pattaya": "50% 55%",
-  "day-ayutthaya": "50% 60%",
-  "day-khaoyai": "50% 45%",
-  "pass-tagthai": "50% 40%",
-  "spa-letsrelax-t21": "50% 40%"
- },
- "sets": {
-  "visit": {
-   "head": {
-    "en": "Trip essentials",
-    "th": "ของจำเป็นสำหรับทริป"
-   },
-   "wallet": [
-    "pass-tagthai",
-    "esim-saily-7d",
-    "transfer-bkk-city-klook",
-    "transfer-bkk-pattaya"
-   ],
-   "bundle": {
-    "id": "first24",
-    "photo": "media/trip/bkk-sukhumvit-night.webp",
-    "pos": "50% 50%",
-    "title": {
-     "en": "First 24 hours in Bangkok",
-     "th": "24 ชั่วโมงแรกในกรุงเทพฯ"
+  "about": "Treasure layout: which catalogue products go where. Product data (prices, links, words) come from the catalogue (public/treasure/catalog.json at run time, src/v8/treasureCatalog.json built in). A product that is missing, has no partner link or no photo here is simply not shown.",
+  "photos": {
+    "esim-saily-7d": "media/trip/airalo.webp",
+    "esim-airalo-unl": "media/trip/tl-call.webp",
+    "transfer-bkk-city-klook": "media/trip/deal-ride.webp",
+    "transfer-bkk-city-kiwi": "media/trip/welcomepickups.webp",
+    "transfer-bkk-pattaya": "media/trip/deal-pattaya.webp",
+    "transfer-bkk-huahin": "media/trip/day-huahin.webp",
+    "day-ayutthaya": "media/trip/day-ayutthaya.webp",
+    "day-floating": "media/trip/deal-kkday.webp",
+    "day-khaoyai": "media/trip/day-khaoyai.webp",
+    "day-kanchanaburi": "media/trip/day-kanchanaburi.webp",
+    "cruise-princess": "media/trip/klook.webp",
+    "river-hoho": "media/trip/deal-todo.webp",
+    "skywalk-day": "media/trip/td-sky.webp",
+    "skywalk-sunset": "media/trip/bkk-rooftop.webp",
+    "spa-letsrelax-t21": "media/places/terminal-21-asok.jpg",
+    "pass-tagthai": "media/trip/tagthai-hero.webp",
+    "bags-radical": "media/trip/radicalstorage.webp",
+    "cruise-meridian": "media/places/tot-river-walk.jpg",
+    "onsen-letsrelax": "media/trip/deal-spa.webp",
+    "pass-tagthai-friend": "media/trip/tagthai-hero.webp",
+    "muaythai-rajadamnern": "photos/experiences/muay-thai-lit.jpg",
+    "sealife": "media/places/siam-paragon.jpg",
+    "bus-kanchanaburi": "media/trip/day-kanchanaburi.webp",
+    "transfer-dmk-city-klook": "media/trip/bkk-sukhumvit-night.webp",
+    "transfer-bkk-city-welcome": "media/trip/deal-touts.webp",
+    "esim-yesim-10gb": "media/trip/deal-sim.webp",
+    "grab-hello": "media/trip/deal-grab.webp",
+    "pass-tagthai-premium": "media/trip/tagthai-t-skywalk.webp",
+    "pass-tagthai-pattaya": "photos/experiences/koh-larn-beach.jpg",
+    "bus-khaoyai": "media/trip/day-khaoyai.webp",
+    "van-huahin": "media/trip/day-huahin.webp",
+    "van-pattaya": "media/trip/deal-pattaya.webp",
+    "bus-bangsaen": "photos/experiences/koh-larn-beach.jpg",
+    "pool-horizon": "media/places/lumphini-park.jpg",
+    "puppy-yoga": "media/places/ekkamai.jpg",
+    "musical-aot": "media/trip/td-gig.webp"
+  },
+  "pos": {
+    "esim-saily-7d": "50% 30%",
+    "transfer-bkk-city-klook": "50% 35%",
+    "transfer-bkk-pattaya": "50% 55%",
+    "day-ayutthaya": "50% 60%",
+    "day-khaoyai": "50% 45%",
+    "pass-tagthai": "50% 40%",
+    "spa-letsrelax-t21": "50% 40%",
+    "skywalk-day": "50% 70%",
+    "sealife": "50% 35%",
+    "onsen-letsrelax": "50% 40%",
+    "muaythai-rajadamnern": "30% 50%",
+    "transfer-bkk-city-kiwi": "50% 35%"
+  },
+  "sets": {
+    "visit": {
+      "head": {
+        "en": "Trip essentials",
+        "th": "ของจำเป็นสำหรับทริป"
+      },
+      "wallet": [
+        "pass-tagthai",
+        "esim-saily-7d",
+        "transfer-bkk-city-klook",
+        "transfer-bkk-pattaya"
+      ],
+      "bundle": {
+        "id": "first24",
+        "photo": "media/trip/bkk-sukhumvit-night.webp",
+        "pos": "50% 50%",
+        "title": {
+          "en": "First 24 hours in Bangkok",
+          "th": "24 ชั่วโมงแรกในกรุงเทพฯ"
+        },
+        "unit": {
+          "en": "eSIM + airport ride + river day",
+          "th": "eSIM + รถจากสนามบิน + เรือทั้งวัน"
+        },
+        "badges": [
+          {
+            "en": "Book before you land",
+            "th": "จองก่อนบินถึง"
+          }
+        ],
+        "items": [
+          "esim-saily-7d",
+          "transfer-bkk-city-klook",
+          "river-hoho"
+        ]
+      },
+      "landing": [
+        "esim",
+        "airport"
+      ]
     },
-    "unit": {
-     "en": "eSIM + airport ride + river day",
-     "th": "eSIM + รถจากสนามบิน + เรือทั้งวัน"
+    "life": {
+      "head": {
+        "en": "Long weekend away",
+        "th": "วันหยุดยาวไปไหนดี"
+      },
+      "wallet": [
+        "day-khaoyai",
+        "day-kanchanaburi",
+        "day-ayutthaya",
+        "pass-tagthai-friend"
+      ],
+      "bundle": {
+        "id": "weekend",
+        "photo": "media/trip/day-khaoyai.webp",
+        "title": {
+          "en": "This long weekend",
+          "th": "วันหยุดยาวนี้"
+        },
+        "unit": {
+          "en": "bus or van + a stay",
+          "th": "รถตู้หรือรถบัส + ที่พัก"
+        },
+        "badges": [],
+        "items": [
+          "bus-khaoyai"
+        ],
+        "note": "shown once the catalogue has a bus/van (12Go) and a stay (Agoda) with partner links; neither link exists yet"
+      },
+      "landing": []
+    }
+  },
+  "special": {
+    "head": {
+      "en": "With someone special",
+      "th": "ไปกับคนพิเศษ"
     },
-    "badges": [
-     {
-      "en": "Book before you land",
-      "th": "จองก่อนบินถึง"
-     }
-    ],
-    "items": [
-     "esim-saily-7d",
-     "transfer-bkk-city-klook",
-     "river-hoho"
+    "ids": [
+      "cruise-meridian",
+      "skywalk-sunset",
+      "onsen-letsrelax"
     ]
-   },
-   "landing": [
+  },
+  "book": {
+    "esim": {
+      "en": "Get eSIM",
+      "th": "รับ eSIM"
+    },
+    "airport": {
+      "en": "Book pickup",
+      "th": "จองรถรับ"
+    },
+    "getaway-ride": {
+      "en": "Book ride",
+      "th": "จองรถ"
+    }
+  },
+  "picks": [
+    {
+      "answerId": "13ecd1dc-fecf-4bd3-b027-f356b091807b",
+      "postId": "354e06f3-f865-495e-a26c-d820bc68d9c7",
+      "name": {
+        "en": "Reaper",
+        "th": "Reaper"
+      },
+      "translated": true,
+      "quote": {
+        "en": "Memorial Bridge. I love the view of the Chao Phraya.",
+        "th": "สะพานพุทธครับ ผมชอบดูวิวแม่น้ำเจ้าพระยา"
+      },
+      "product": "cruise-meridian"
+    },
+    {
+      "answerId": "d6f3da59-4b8b-4b0e-a55b-8b0d696cb5aa",
+      "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
+      "name": {
+        "en": "Jasmines",
+        "th": "Jasmines"
+      },
+      "translated": true,
+      "quote": {
+        "en": "Morning to night: I started at the City Pillar Shrine and walked until I’d visited all 9 temples.",
+        "th": "เคยทำมาแล้วค่ะ อยู่ได้ตั้งแต่เช้ายันค่ำ ไปไหว้พระค่ะ เริ่มต้นศาลหลักเมืองกรุงเทพ แล้วเดินไปเรื่อยๆ จนครบ 9 วัด"
+      },
+      "product": "day-ayutthaya"
+    },
+    {
+      "answerId": "9a19b890-bc28-4eaf-a01f-7881e357fd4b",
+      "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
+      "name": {
+        "en": "Otop",
+        "th": "โอท็อป"
+      },
+      "translated": true,
+      "quote": {
+        "en": "Pak Khlong Talat → Memorial Bridge → orange-flag boat → Sathorn pier → sunset on Taksin Bridge.",
+        "th": "ปากคลองตลาด → สะพานพุทธ → นั่งเรือด่วนธงส้ม 16 บาท → ท่าสาทร (สะพานตากสิน) → ของกินย่านบางรัก → ปิดท้ายเดินชมวิวพระอาทิตย์ตกบนสะพานตากสินครับ"
+      },
+      "product": "river-hoho"
+    },
+    {
+      "answerId": "0da4dd99-084f-4047-a6f1-2f81b69a7d76",
+      "postId": "9423d303-291b-408a-a64c-e5ac87fa1af9",
+      "name": {
+        "en": "M.n",
+        "th": "M.n"
+      },
+      "translated": true,
+      "quote": {
+        "en": "The Artist’s House on Khlong Bang Luang: sit by the water, watch the long-tail boats, see the art.",
+        "th": "บ้านศิลปินคลองบางหลวง ได้นั่งริมน้ำดูเรือหางยาว ชมงานศิลปะ"
+      },
+      "product": "day-floating"
+    },
+    {
+      "answerId": "05743844-e688-4102-ab5d-87e8b4ee9be7",
+      "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
+      "name": {
+        "en": "Nut",
+        "th": "Nut"
+      },
+      "translated": true,
+      "quote": {
+        "en": "Phra Nakhon, Tha Tien, Wat Arun: a whole day of eating, exploring and taking photos.",
+        "th": "เที่ยวย่านพระนคร – ท่าเตียน – วัดอรุณ ครับเพราะเป็นโซนที่เที่ยวได้ทั้งวัน ใช้เงินไม่เยอะ ได้ทั้งกิน เที่ยว ถ่ายรูป"
+      },
+      "product": "pass-tagthai"
+    }
+  ],
+  "events": {
+    "pair": {
+      "danish-bazaar": {
+        "lead": {
+          "en": "Make a day of it",
+          "th": "เที่ยวต่อทั้งวัน"
+        },
+        "product": "pass-tagthai"
+      },
+      "onebkk-market": {
+        "lead": {
+          "en": "Up the road",
+          "th": "ใกล้ ๆ กัน"
+        },
+        "product": "skywalk-day"
+      },
+      "xmas-festival": {
+        "lead": {
+          "en": "Same weekend",
+          "th": "สุดสัปดาห์เดียวกัน"
+        },
+        "product": "muaythai-rajadamnern"
+      },
+      "river-countdown": {
+        "lead": {
+          "en": "Before the countdown",
+          "th": "ก่อนเคานต์ดาวน์"
+        },
+        "product": "river-hoho"
+      }
+    },
+    "skip": [
+      "12-pubs"
+    ]
+  },
+  "best": [
     "esim",
     "airport"
-   ]
-  },
-  "life": {
-   "head": {
-    "en": "Long weekend away",
-    "th": "วันหยุดยาวไปไหนดี"
-   },
-   "wallet": [
-    "day-khaoyai",
-    "day-kanchanaburi",
-    "day-ayutthaya",
-    "pass-tagthai-friend"
-   ],
-   "bundle": {
-    "id": "weekend",
-    "photo": "media/trip/day-khaoyai.webp",
-    "title": {
-     "en": "This long weekend",
-     "th": "วันหยุดยาวนี้"
+  ],
+  "titles": {
+    "esim-saily-7d": {
+      "en": "Thailand eSIM · 7 days",
+      "th": "eSIM ไทย 7 วัน"
     },
-    "unit": {
-     "en": "bus or van + a stay",
-     "th": "รถตู้หรือรถบัส + ที่พัก"
+    "transfer-bkk-city-klook": {
+      "en": "Airport → Sukhumvit",
+      "th": "สนามบิน → สุขุมวิท"
     },
-    "badges": [],
-    "items": [
-     "bus-khaoyai"
-    ],
-    "note": "shown once the catalogue has a bus/van (12Go) and a stay (Agoda) with partner links; neither link exists yet"
-   },
-   "landing": []
-  }
- },
- "special": {
-  "head": {
-   "en": "With someone special",
-   "th": "ไปกับคนพิเศษ"
-  },
-  "ids": [
-   "cruise-meridian",
-   "skywalk-sunset",
-   "onsen-letsrelax"
-  ]
- },
- "book": {
-  "esim": {
-   "en": "Get eSIM",
-   "th": "รับ eSIM"
-  },
-  "airport": {
-   "en": "Book pickup",
-   "th": "จองรถรับ"
-  },
-  "getaway-ride": {
-   "en": "Book ride",
-   "th": "จองรถ"
-  }
- },
- "picks": [
-  {
-   "answerId": "13ecd1dc-fecf-4bd3-b027-f356b091807b",
-   "postId": "354e06f3-f865-495e-a26c-d820bc68d9c7",
-   "name": {
-    "en": "Reaper",
-    "th": "Reaper"
-   },
-   "translated": true,
-   "quote": {
-    "en": "Memorial Bridge. I love the view of the Chao Phraya.",
-    "th": "สะพานพุทธครับ ผมชอบดูวิวแม่น้ำเจ้าพระยา"
-   },
-   "product": "cruise-meridian"
-  },
-  {
-   "answerId": "d6f3da59-4b8b-4b0e-a55b-8b0d696cb5aa",
-   "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
-   "name": {
-    "en": "Jasmines",
-    "th": "Jasmines"
-   },
-   "translated": true,
-   "quote": {
-    "en": "Morning to night: I started at the City Pillar Shrine and walked until I’d visited all 9 temples.",
-    "th": "เคยทำมาแล้วค่ะ อยู่ได้ตั้งแต่เช้ายันค่ำ ไปไหว้พระค่ะ เริ่มต้นศาลหลักเมืองกรุงเทพ แล้วเดินไปเรื่อยๆ จนครบ 9 วัด"
-   },
-   "product": "day-ayutthaya"
-  },
-  {
-   "answerId": "9a19b890-bc28-4eaf-a01f-7881e357fd4b",
-   "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
-   "name": {
-    "en": "Otop",
-    "th": "โอท็อป"
-   },
-   "translated": true,
-   "quote": {
-    "en": "Pak Khlong Talat → Memorial Bridge → orange-flag boat → Sathorn pier → sunset on Taksin Bridge.",
-    "th": "ปากคลองตลาด → สะพานพุทธ → นั่งเรือด่วนธงส้ม 16 บาท → ท่าสาทร (สะพานตากสิน) → ของกินย่านบางรัก → ปิดท้ายเดินชมวิวพระอาทิตย์ตกบนสะพานตากสินครับ"
-   },
-   "product": "river-hoho"
-  },
-  {
-   "answerId": "0da4dd99-084f-4047-a6f1-2f81b69a7d76",
-   "postId": "9423d303-291b-408a-a64c-e5ac87fa1af9",
-   "name": {
-    "en": "M.n",
-    "th": "M.n"
-   },
-   "translated": true,
-   "quote": {
-    "en": "The Artist’s House on Khlong Bang Luang: sit by the water, watch the long-tail boats, see the art.",
-    "th": "บ้านศิลปินคลองบางหลวง ได้นั่งริมน้ำดูเรือหางยาว ชมงานศิลปะ"
-   },
-   "product": "day-floating"
-  },
-  {
-   "answerId": "05743844-e688-4102-ab5d-87e8b4ee9be7",
-   "postId": "91b289d5-5be3-4ca8-be86-c479438a68a7",
-   "name": {
-    "en": "Nut",
-    "th": "Nut"
-   },
-   "translated": true,
-   "quote": {
-    "en": "Phra Nakhon, Tha Tien, Wat Arun: a whole day of eating, exploring and taking photos.",
-    "th": "เที่ยวย่านพระนคร – ท่าเตียน – วัดอรุณ ครับเพราะเป็นโซนที่เที่ยวได้ทั้งวัน ใช้เงินไม่เยอะ ได้ทั้งกิน เที่ยว ถ่ายรูป"
-   },
-   "product": "pass-tagthai"
-  }
- ],
- "events": {
-  "pair": {
-   "danish-bazaar": {
-    "lead": {
-     "en": "Make a day of it",
-     "th": "เที่ยวต่อทั้งวัน"
+    "transfer-bkk-pattaya": {
+      "en": "Airport → Pattaya",
+      "th": "สนามบิน → พัทยา"
     },
-    "product": "pass-tagthai"
-   },
-   "onebkk-market": {
-    "lead": {
-     "en": "Up the road",
-     "th": "ใกล้ ๆ กัน"
+    "transfer-bkk-huahin": {
+      "en": "Airport → Hua Hin",
+      "th": "สนามบิน → หัวหิน"
     },
-    "product": "skywalk-day"
-   },
-   "xmas-festival": {
-    "lead": {
-     "en": "Same weekend",
-     "th": "สุดสัปดาห์เดียวกัน"
+    "day-khaoyai": {
+      "en": "Khao Yai day trip",
+      "th": "เขาใหญ่ 1 วัน"
     },
-    "product": "muaythai-rajadamnern"
-   },
-   "river-countdown": {
-    "lead": {
-     "en": "Before the countdown",
-     "th": "ก่อนเคานต์ดาวน์"
+    "day-kanchanaburi": {
+      "en": "Erawan Falls + River Kwai",
+      "th": "เอราวัณ + สะพานแม่น้ำแคว"
     },
-    "product": "river-hoho"
-   }
-  },
-  "skip": [
-   "12-pubs"
-  ]
- },
- "best": [
-  "esim",
-  "airport"
- ],
- "titles": {
-  "esim-saily-7d": {
-   "en": "Thailand eSIM · 7 days",
-   "th": "eSIM ไทย 7 วัน"
-  },
-  "transfer-bkk-city-klook": {
-   "en": "Airport → Sukhumvit",
-   "th": "สนามบิน → สุขุมวิท"
-  },
-  "transfer-bkk-pattaya": {
-   "en": "Airport → Pattaya",
-   "th": "สนามบิน → พัทยา"
-  },
-  "transfer-bkk-huahin": {
-   "en": "Airport → Hua Hin",
-   "th": "สนามบิน → หัวหิน"
-  },
-  "day-khaoyai": {
-   "en": "Khao Yai day trip",
-   "th": "เขาใหญ่ 1 วัน"
-  },
-  "day-kanchanaburi": {
-   "en": "Erawan Falls + River Kwai",
-   "th": "เอราวัณ + สะพานแม่น้ำแคว"
-  },
-  "day-ayutthaya": {
-   "en": "Ayutthaya day trip",
-   "th": "อยุธยา 1 วัน"
-  },
-  "day-floating": {
-   "en": "Floating + train market",
-   "th": "ตลาดน้ำ + ตลาดร่มหุบ"
-  },
-  "cruise-meridian": {
-   "en": "River dinner cruise",
-   "th": "ล่องเรือดินเนอร์"
-  },
-  "cruise-princess": {
-   "en": "River dinner cruise",
-   "th": "ล่องเรือดินเนอร์"
-  },
-  "skywalk-sunset": {
-   "en": "SkyWalk at sunset",
-   "th": "สกายวอล์กยามเย็น"
-  },
-  "skywalk-day": {
-   "en": "Mahanakhon SkyWalk",
-   "th": "มหานคร สกายวอล์ก"
-  },
-  "onsen-letsrelax": {
-   "en": "Onsen in Thonglor",
-   "th": "ออนเซ็นทองหล่อ"
-  },
-  "river-hoho": {
-   "en": "River boat day pass",
-   "th": "เรือเจ้าพระยาทั้งวัน"
-  },
-  "pass-tagthai": {
-   "en": "5 Bangkok sights, 1 pass",
-   "th": "กรุงเทพฯ 5 ที่ พาสเดียว"
-  },
-  "muaythai-rajadamnern": {
-   "en": "Muay Thai at Rajadamnern",
-   "th": "มวยไทยราชดำเนิน"
-  },
-  "pass-tagthai-premium": {
-   "en": "Premium Pass · 24 hours",
-   "th": "พาสพรีเมียม 24 ชม."
-  },
-  "pass-tagthai-pattaya": {
-   "en": "Pattaya Pass · 5 places",
-   "th": "พาสพัทยา 5 ที่"
-  }
- },
- "compare": [
-  "esim-saily-7d",
-  "muaythai-rajadamnern"
- ],
- "incl_th": {
-  "esim-saily-7d": [
-   "เน็ต 1 GB ใช้ได้ 7 วัน",
-   "ติดตั้งก่อนบิน เปิดใช้เมื่อถึงไทย"
-  ],
-  "transfer-bkk-city-klook": [
-   "รถเก๋ง 3 คน + กระเป๋า 3 ใบ",
-   "มีป้าย Klook รอที่ขาเข้า ประตู 3/4"
-  ],
-  "transfer-bkk-pattaya": [
-   "รถเก๋งส่วนตัวจากสุวรรณภูมิ",
-   "มีป้าย Klook รอที่ขาเข้า"
-  ],
-  "transfer-bkk-huahin": [
-   "รถส่วนตัวจากสุวรรณภูมิ",
-   "ประมาณ 3 ชม. 45 นาที 255 กม."
-  ],
-  "day-khaoyai": [
-   "กรุ๊ปเล็ก รวมค่าเข้าอุทยาน",
-   "รับที่โรงแรม หรือเจอกันที่ MBK"
-  ],
-  "day-kanchanaburi": [
-   "มีไกด์ รถแอร์",
-   "สกายวอล์กกาญจนบุรี สุสานทหาร สะพานแม่น้ำแคว น้ำตกเอราวัณ"
-  ],
-  "day-ayutthaya": [
-   "มีไกด์",
-   "รถแอร์หรือรถบัสจากกรุงเทพฯ"
-  ],
-  "day-floating": [
-   "ไกด์มีใบอนุญาต",
-   "รถแอร์รับส่ง"
-  ],
-  "cruise-meridian": [
-   "ล่องเรือ 2 ชม. รอบค่ำ 19:45–21:45 หรือรอบเย็น 16:30–18:20",
-   "บุฟเฟต์นานาชาติ มีซีฟู้ด"
-  ],
-  "cruise-princess": [
-   "ล่องเรือพร้อมดนตรีสด",
-   "ขึ้นเรือที่ไอคอนสยาม"
-  ],
-  "skywalk-sunset": [
-   "รอบพระอาทิตย์ตก พื้นกระจก ดาดฟ้า",
-   "รวม Skyverse"
-  ],
-  "skywalk-day": [
-   "จุดชมวิว พื้นกระจก ดาดฟ้าชั้น 78",
-   "รวมนิทรรศการ Skyverse"
-  ],
-  "onsen-letsrelax": [
-   "บ่อแร่ ซาวน่า ห้องอบไอน้ำ เตียงหินร้อน",
-   "แพ็กเกจออนเซ็น หรือออนเซ็น + นวดอโรมา 60 นาที"
-  ],
-  "river-hoho": [
-   "ขึ้นลงได้ไม่จำกัด 08:30–19:00 เรือทุก ๆ 30 นาที",
-   "สาทร ท่ามหาราช ท่าช้าง วัดอรุณ ราชวงศ์ ไอคอนสยาม พรานนก เอเชียทีค"
-  ],
-  "pass-tagthai": [
-   "เลือก 5 จาก 30+ ที่ ใน 3 วัน เริ่มใช้เมื่อไหร่ก็ได้ภายใน 1 ปี",
-   "สกายวอล์ก วัดอรุณพร้อมชุดไทย เมืองโบราณ MuvMi นวดไทย"
-  ],
-  "muaythai-rajadamnern": [
-   "ตั๋วทางการ",
-   "ชกประมาณ 3 ชั่วโมง"
-  ],
-  "pass-tagthai-premium": [
-   "48 สิทธิ์ ที่ละ 1 ครั้ง ภายใน 24 ชม.",
-   "สกายวอล์ก วัดพระแก้ว มวยไทยราชดำเนิน ออนเซ็น Panpuri แท็กซี่ VIP สนามบิน"
-  ],
-  "pass-tagthai-pattaya": [
-   "เลือก 5 จาก 21+ ที่ ใน 3 วัน",
-   "ปราสาทสัจธรรม โลมา โคลอสเซียมโชว์ สปาหินร้อน"
-  ]
- },
- "saving": {
-  "muaythai-rajadamnern": {
-   "en": "≈ ฿100 below the stadium price",
-   "th": "ถูกกว่าซื้อที่เวที ≈ ฿100"
-  }
- },
- "alias": {
-  "pass-tagthai-friend": {
-   "of": "pass-tagthai",
-   "title": {
-    "en": "Friend visiting? 1 pass",
-    "th": "เพื่อนมาเที่ยว? พาสเดียวจบ"
-   },
-   "unit": {
-    "en": "5 Bangkok places in 3 days · per pass",
-    "th": "เที่ยวกรุงเทพฯ 5 ที่ใน 3 วัน · ต่อใบ"
-   }
-  }
- },
- "per": {
-  "pass-tagthai": {
-   "en": "≈ ฿523 a place",
-   "th": "ที่ละ ≈ ฿523"
-  },
-  "pass-tagthai-friend": {
-   "en": "≈ ฿523 a place",
-   "th": "ที่ละ ≈ ฿523"
-  },
-  "pass-tagthai-pattaya": {
-   "en": "≈ ฿528 a place",
-   "th": "ที่ละ ≈ ฿528"
-  }
- },
- "options": {
-  "pass-tagthai": {
-   "head": {
-    "en": "Choose your pass",
-    "th": "เลือกพาส"
-   },
-   "ids": [
-    "pass-tagthai",
-    "pass-tagthai-premium"
-   ],
-   "labels": {
+    "day-ayutthaya": {
+      "en": "Ayutthaya day trip",
+      "th": "อยุธยา 1 วัน"
+    },
+    "day-floating": {
+      "en": "Floating + train market",
+      "th": "ตลาดน้ำ + ตลาดร่มหุบ"
+    },
+    "cruise-meridian": {
+      "en": "River dinner cruise",
+      "th": "ล่องเรือดินเนอร์"
+    },
+    "cruise-princess": {
+      "en": "River dinner cruise",
+      "th": "ล่องเรือดินเนอร์"
+    },
+    "skywalk-sunset": {
+      "en": "SkyWalk at sunset",
+      "th": "สกายวอล์กยามเย็น"
+    },
+    "skywalk-day": {
+      "en": "Mahanakhon SkyWalk",
+      "th": "มหานคร สกายวอล์ก"
+    },
+    "onsen-letsrelax": {
+      "en": "Onsen in Thonglor",
+      "th": "ออนเซ็นทองหล่อ"
+    },
+    "river-hoho": {
+      "en": "River boat day pass",
+      "th": "เรือเจ้าพระยาทั้งวัน"
+    },
     "pass-tagthai": {
-     "en": "5 places · 3 days",
-     "th": "5 ที่ · 3 วัน"
+      "en": "5 Bangkok sights, 1 pass",
+      "th": "กรุงเทพฯ 5 ที่ พาสเดียว"
+    },
+    "muaythai-rajadamnern": {
+      "en": "Muay Thai at Rajadamnern",
+      "th": "มวยไทยราชดำเนิน"
     },
     "pass-tagthai-premium": {
-     "en": "48 places · 24 hours",
-     "th": "48 ที่ · 24 ชม."
-    }
-   }
-  },
-  "pass-tagthai-friend": {
-   "head": {
-    "en": "Choose a pass",
-    "th": "เลือกพาส"
-   },
-   "ids": [
-    "pass-tagthai",
-    "pass-tagthai-premium"
-   ],
-   "labels": {
-    "pass-tagthai": {
-     "en": "5 places · 3 days",
-     "th": "5 ที่ · 3 วัน"
+      "en": "Premium Pass · 24 hours",
+      "th": "พาสพรีเมียม 24 ชม."
     },
-    "pass-tagthai-premium": {
-     "en": "48 places · 24 hours",
-     "th": "48 ที่ · 24 ชม."
-    }
-   }
-  },
-  "transfer-bkk-pattaya": {
-   "head": {
-    "en": "In Pattaya",
-    "th": "ที่พัทยา"
-   },
-   "ids": [
-    "pass-tagthai-pattaya"
-   ],
-   "labels": {
     "pass-tagthai-pattaya": {
-     "en": "Pattaya Pass · 5 places",
-     "th": "พาสพัทยา 5 ที่"
+      "en": "Pattaya Pass · 5 places",
+      "th": "พาสพัทยา 5 ที่"
+    },
+    "sealife": {
+      "en": "SEA LIFE Bangkok",
+      "th": "ซีไลฟ์ แบงค็อก"
+    },
+    "bags-radical": {
+      "en": "Luggage storage, by the day",
+      "th": "ฝากกระเป๋ารายวัน"
     }
-   }
-  }
- },
- "tag": [
-  "TAGTHAi"
- ],
- "units": {
-  "pass-tagthai": {
-   "en": "per pass · 72 h once started",
-   "th": "ต่อใบ · ใช้ได้ 72 ชม. หลังเริ่ม"
   },
-  "pass-tagthai-pattaya": {
-   "en": "per pass · 72 h once started",
-   "th": "ต่อใบ · ใช้ได้ 72 ชม. หลังเริ่ม"
+  "compare": [
+    "esim-saily-7d",
+    "muaythai-rajadamnern"
+  ],
+  "incl_th": {
+    "esim-saily-7d": [
+      "เน็ต 1 GB ใช้ได้ 7 วัน",
+      "ติดตั้งก่อนบิน เปิดใช้เมื่อถึงไทย"
+    ],
+    "transfer-bkk-city-klook": [
+      "รถเก๋ง 3 คน + กระเป๋า 3 ใบ",
+      "มีป้าย Klook รอที่ขาเข้า ประตู 3/4"
+    ],
+    "transfer-bkk-pattaya": [
+      "รถเก๋งส่วนตัวจากสุวรรณภูมิ",
+      "มีป้าย Klook รอที่ขาเข้า"
+    ],
+    "transfer-bkk-huahin": [
+      "รถส่วนตัวจากสุวรรณภูมิ",
+      "ประมาณ 3 ชม. 45 นาที 255 กม."
+    ],
+    "day-khaoyai": [
+      "กรุ๊ปเล็ก รวมค่าเข้าอุทยาน",
+      "รับที่โรงแรม หรือเจอกันที่ MBK"
+    ],
+    "day-kanchanaburi": [
+      "มีไกด์ รถแอร์",
+      "สกายวอล์กกาญจนบุรี สุสานทหาร สะพานแม่น้ำแคว น้ำตกเอราวัณ"
+    ],
+    "day-ayutthaya": [
+      "มีไกด์",
+      "รถแอร์หรือรถบัสจากกรุงเทพฯ"
+    ],
+    "day-floating": [
+      "ไกด์มีใบอนุญาต",
+      "รถแอร์รับส่ง"
+    ],
+    "cruise-meridian": [
+      "ล่องเรือ 2 ชม. รอบค่ำ 19:45–21:45 หรือรอบเย็น 16:30–18:20",
+      "บุฟเฟต์นานาชาติ มีซีฟู้ด"
+    ],
+    "cruise-princess": [
+      "ล่องเรือพร้อมดนตรีสด",
+      "ขึ้นเรือที่ไอคอนสยาม"
+    ],
+    "skywalk-sunset": [
+      "รอบพระอาทิตย์ตก พื้นกระจก ดาดฟ้า",
+      "รวม Skyverse"
+    ],
+    "skywalk-day": [
+      "จุดชมวิว พื้นกระจก ดาดฟ้าชั้น 78",
+      "รวมนิทรรศการ Skyverse"
+    ],
+    "onsen-letsrelax": [
+      "บ่อแร่ ซาวน่า ห้องอบไอน้ำ เตียงหินร้อน",
+      "แพ็กเกจออนเซ็น หรือออนเซ็น + นวดอโรมา 60 นาที"
+    ],
+    "river-hoho": [
+      "ขึ้นลงได้ไม่จำกัด 08:30–19:00 เรือทุก ๆ 30 นาที",
+      "สาทร ท่ามหาราช ท่าช้าง วัดอรุณ ราชวงศ์ ไอคอนสยาม พรานนก เอเชียทีค"
+    ],
+    "pass-tagthai": [
+      "เลือก 5 จาก 30+ ที่ ใน 3 วัน เริ่มใช้เมื่อไหร่ก็ได้ภายใน 1 ปี",
+      "สกายวอล์ก วัดอรุณพร้อมชุดไทย เมืองโบราณ MuvMi นวดไทย"
+    ],
+    "muaythai-rajadamnern": [
+      "ตั๋วทางการ",
+      "ชกประมาณ 3 ชั่วโมง"
+    ],
+    "pass-tagthai-premium": [
+      "48 สิทธิ์ ที่ละ 1 ครั้ง ภายใน 24 ชม.",
+      "สกายวอล์ก วัดพระแก้ว มวยไทยราชดำเนิน ออนเซ็น Panpuri แท็กซี่ VIP สนามบิน"
+    ],
+    "pass-tagthai-pattaya": [
+      "เลือก 5 จาก 21+ ที่ ใน 3 วัน",
+      "ปราสาทสัจธรรม โลมา โคลอสเซียมโชว์ สปาหินร้อน"
+    ]
   },
-  "pass-tagthai-premium": {
-   "en": "per pass · 24 h once started",
-   "th": "ต่อใบ · ใช้ได้ 24 ชม. หลังเริ่ม"
-  }
- }
+  "saving": {
+    "muaythai-rajadamnern": {
+      "en": "≈ ฿100 below the stadium price",
+      "th": "ถูกกว่าซื้อที่เวที ≈ ฿100"
+    }
+  },
+  "alias": {
+    "pass-tagthai-friend": {
+      "of": "pass-tagthai",
+      "title": {
+        "en": "Friend visiting? 1 pass",
+        "th": "เพื่อนมาเที่ยว? พาสเดียวจบ"
+      },
+      "unit": {
+        "en": "5 Bangkok places in 3 days · per pass",
+        "th": "เที่ยวกรุงเทพฯ 5 ที่ใน 3 วัน · ต่อใบ"
+      }
+    }
+  },
+  "per": {
+    "pass-tagthai": {
+      "en": "≈ ฿518 a place",
+      "th": "ที่ละ ≈ ฿518"
+    },
+    "pass-tagthai-friend": {
+      "en": "≈ ฿518 a place",
+      "th": "ที่ละ ≈ ฿518"
+    },
+    "pass-tagthai-pattaya": {
+      "en": "≈ ฿518 a place",
+      "th": "ที่ละ ≈ ฿518"
+    }
+  },
+  "options": {
+    "pass-tagthai": {
+      "head": {
+        "en": "Choose your pass",
+        "th": "เลือกพาส"
+      },
+      "ids": [
+        "pass-tagthai",
+        "pass-tagthai-premium"
+      ],
+      "labels": {
+        "pass-tagthai": {
+          "en": "5 places · 3 days",
+          "th": "5 ที่ · 3 วัน"
+        },
+        "pass-tagthai-premium": {
+          "en": "48 places · 24 hours",
+          "th": "48 ที่ · 24 ชม."
+        }
+      }
+    },
+    "pass-tagthai-friend": {
+      "head": {
+        "en": "Choose a pass",
+        "th": "เลือกพาส"
+      },
+      "ids": [
+        "pass-tagthai",
+        "pass-tagthai-premium"
+      ],
+      "labels": {
+        "pass-tagthai": {
+          "en": "5 places · 3 days",
+          "th": "5 ที่ · 3 วัน"
+        },
+        "pass-tagthai-premium": {
+          "en": "48 places · 24 hours",
+          "th": "48 ที่ · 24 ชม."
+        }
+      }
+    },
+    "transfer-bkk-pattaya": {
+      "head": {
+        "en": "In Pattaya",
+        "th": "ที่พัทยา"
+      },
+      "ids": [
+        "pass-tagthai-pattaya"
+      ],
+      "labels": {
+        "pass-tagthai-pattaya": {
+          "en": "Pattaya Pass · 5 places",
+          "th": "พาสพัทยา 5 ที่"
+        }
+      }
+    }
+  },
+  "tag": [
+    "TAGTHAi"
+  ],
+  "units": {
+    "pass-tagthai": {
+      "en": "per pass · 72 h once started",
+      "th": "ต่อใบ · ใช้ได้ 72 ชม. หลังเริ่ม"
+    },
+    "pass-tagthai-pattaya": {
+      "en": "per pass · 72 h once started",
+      "th": "ต่อใบ · ใช้ได้ 72 ชม. หลังเริ่ม"
+    },
+    "pass-tagthai-premium": {
+      "en": "per pass · 24 h once started",
+      "th": "ต่อใบ · ใช้ได้ 24 ชม. หลังเริ่ม"
+    }
+  },
+  "kpicks": {
+    "about": "Kring's picks: one product per need, in screen order; wide cards span the row (wideLife for Bangkok life). Everything else is under See all.",
+    "wide": [
+      "pass-tagthai",
+      "day-floating"
+    ],
+    "items": [
+      {
+        "id": "pass-tagthai",
+        "need": {
+          "en": "City pass",
+          "th": "พาสเที่ยวเมือง"
+        }
+      },
+      {
+        "id": "transfer-bkk-city-kiwi",
+        "need": {
+          "en": "Airport ride",
+          "th": "รถจากสนามบิน"
+        }
+      },
+      {
+        "id": "esim-airalo-unl",
+        "need": {
+          "en": "Unlimited data",
+          "th": "เน็ตไม่จำกัด"
+        }
+      },
+      {
+        "id": "skywalk-sunset",
+        "need": {
+          "en": "The big view",
+          "th": "วิวสูงสุดของเมือง"
+        }
+      },
+      {
+        "id": "cruise-princess",
+        "need": {
+          "en": "River tonight",
+          "th": "ล่องแม่น้ำคืนนี้"
+        }
+      },
+      {
+        "id": "day-floating",
+        "need": {
+          "en": "Day trip to the markets",
+          "th": "ทริปตลาดวันเดียว"
+        }
+      },
+      {
+        "id": "transfer-bkk-huahin",
+        "need": {
+          "en": "Beach escape",
+          "th": "หนีไปทะเล"
+        }
+      },
+      {
+        "id": "day-khaoyai",
+        "need": {
+          "en": "Into nature",
+          "th": "เข้าหาธรรมชาติ"
+        }
+      },
+      {
+        "id": "sealife",
+        "need": {
+          "en": "Rainy day",
+          "th": "วันฝนตก"
+        }
+      },
+      {
+        "id": "muaythai-rajadamnern",
+        "need": {
+          "en": "Fight night",
+          "th": "คืนมวยไทย"
+        }
+      },
+      {
+        "id": "onsen-letsrelax",
+        "need": {
+          "en": "Unwind",
+          "th": "พักผ่อน"
+        }
+      },
+      {
+        "id": "esim-saily-7d",
+        "need": {
+          "en": "Cheapest data",
+          "th": "เน็ตราคาประหยัด"
+        }
+      }
+    ],
+    "dead": {
+      "about": "links found dead in the 23 Dec audit: never a pick; shown last in See all until the link is repaired",
+      "ids": [
+        "pass-tagthai-premium",
+        "esim-yesim-10gb"
+      ]
+    },
+    "life": [
+      {
+        "id": "day-khaoyai",
+        "need": {
+          "en": "Long weekend",
+          "th": "วันหยุดยาว"
+        }
+      },
+      {
+        "id": "transfer-bkk-huahin",
+        "need": {
+          "en": "Beach weekend",
+          "th": "ไปทะเล"
+        }
+      },
+      {
+        "id": "pass-tagthai-friend",
+        "need": {
+          "en": "Friend visiting",
+          "th": "เพื่อนมาเที่ยว"
+        }
+      },
+      {
+        "id": "skywalk-sunset",
+        "need": {
+          "en": "Sunset date",
+          "th": "ดูพระอาทิตย์ตก"
+        }
+      },
+      {
+        "id": "day-kanchanaburi",
+        "need": {
+          "en": "Waterfall day",
+          "th": "ไปน้ำตก"
+        }
+      },
+      {
+        "id": "onsen-letsrelax",
+        "need": {
+          "en": "Unwind",
+          "th": "พักผ่อน"
+        }
+      },
+      {
+        "id": "cruise-meridian",
+        "need": {
+          "en": "On the river",
+          "th": "ล่องแม่น้ำ"
+        }
+      }
+    ],
+    "wideLife": [
+      "day-khaoyai"
+    ]
+  },
+  "moments": [
+    {
+      "id": "landing",
+      "title": {
+        "en": "Landing today",
+        "th": "เพิ่งลงเครื่อง"
+      },
+      "ids": [
+        "transfer-bkk-city-kiwi",
+        "esim-airalo-unl",
+        "esim-saily-7d",
+        "transfer-bkk-city-klook",
+        "bags-radical",
+        "transfer-dmk-city-klook",
+        "transfer-bkk-city-welcome",
+        "esim-yesim-10gb"
+      ]
+    },
+    {
+      "id": "around",
+      "title": {
+        "en": "Getting around",
+        "th": "เดินทางในเมือง"
+      },
+      "ids": [
+        "river-hoho",
+        "grab-hello"
+      ]
+    },
+    {
+      "id": "city",
+      "title": {
+        "en": "See the city",
+        "th": "เที่ยวในเมือง"
+      },
+      "ids": [
+        "pass-tagthai",
+        "skywalk-day",
+        "safari-world",
+        "safari-thai",
+        "pass-tagthai-premium"
+      ]
+    },
+    {
+      "id": "rainy",
+      "title": {
+        "en": "Rainy day",
+        "th": "วันฝนตก"
+      },
+      "ids": [
+        "sealife",
+        "onsen-letsrelax",
+        "spa-letsrelax-t21"
+      ]
+    },
+    {
+      "id": "tonight",
+      "title": {
+        "en": "Tonight",
+        "th": "คืนนี้"
+      },
+      "ids": [
+        "skywalk-sunset",
+        "cruise-princess",
+        "muaythai-rajadamnern",
+        "cruise-meridian"
+      ]
+    },
+    {
+      "id": "daytrip",
+      "title": {
+        "en": "Day trip",
+        "th": "ไปเช้าเย็นกลับ"
+      },
+      "ids": [
+        "day-floating",
+        "day-khaoyai",
+        "day-ayutthaya",
+        "day-kanchanaburi"
+      ]
+    },
+    {
+      "id": "away",
+      "title": {
+        "en": "Long weekend away",
+        "th": "วันหยุดยาวนอกเมือง"
+      },
+      "ids": [
+        "transfer-bkk-huahin",
+        "transfer-bkk-pattaya",
+        "pass-tagthai-pattaya",
+        "bus-khaoyai",
+        "van-huahin",
+        "bus-kanchanaburi",
+        "van-pattaya",
+        "bus-bangsaen"
+      ]
+    },
+    {
+      "id": "weekend",
+      "title": {
+        "en": "Weekend in the city",
+        "th": "สุดสัปดาห์ในเมือง"
+      },
+      "ids": [
+        "pool-horizon",
+        "puppy-yoga",
+        "musical-aot"
+      ]
+    }
+  ]
 }

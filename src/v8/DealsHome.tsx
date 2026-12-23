@@ -10,7 +10,6 @@
 import { tx as tx8 } from './tx';
 import { useRv7 } from './revamp7';
 import { rv7Tx } from './rv7Strings';
-import { IconRail } from './IconRail';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import './dealsHome.css';
 import { TripKit, type TripKitProps } from './TripKit';
@@ -24,18 +23,15 @@ import { subIdFor, withSubId } from './affiliateSubId';
 import { v5Coupons, v5EventGoing, v5EventGoingSet, v5TreasurePicks, type V5Coupon } from './v5Live';
 import demoCoupons from './tripKitCoupons.json';
 import { ASK_TX, askDemo, askSentText } from './askLocal';
-import { TreasureWallet } from './TreasureWallet';
+import './treasure3d.css';   // the buy rows and rails below still use the wallet's stylesheet (the wallet itself is no longer mounted here)
+import { TreasurePicks } from './TreasurePicks';
 import { treasureTap } from './treasureTap';
 /** partner name for a deal link: its site (klook.com) */
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 import { TripFeature } from './V5Trip';
 import { KX_L, V5_L } from './v5Strings';
 import { useBackLayer } from './backStack';
-import { BUILT, defaultMode, loadCatalog, okProduct, priceTxt, walletOf, type Catalog, type Product, type TreasureMode } from './treasureData';
-/** revamp 7 Dec: Treasure set icons (line, white) for the round rail */
-const TR7_LIFE = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /></svg>;
-const TR7_VISIT = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l18-7-5 13-4-5-4 2z" /><path d="M12 15l4-5" /></svg>;
-
+import { BUILT, defaultMode, loadCatalog, okProduct, priceTxt, type Catalog, type Product, type TreasureMode } from './treasureData';
 /** round 6: the Treasure lines also in zh · hi · ja · ko (product and event titles come from the catalog in English and Thai) */
 type LtX = Lt & Partial<Record<'zh' | 'hi' | 'ja' | 'ko', string>>;
 const U = {
@@ -99,14 +95,6 @@ export function DealsHome(props: DealsHomeProps) {
   const th = props.lang === 'th';
   const tx = (x: LtX) => (th ? x.th : (x as Record<string, string | undefined>)[props.lang] ?? tx8(x.en));
   const r7 = rv7Tx(props.lang);   // round 6: the revamp lines here read in all six languages
-  // round 7: the big set icons collapse into a sticky pill once they leave the screen
-  const trRailBox = useRef<HTMLDivElement>(null);
-  const [trMini, setTrMini] = useState(false);
-  useEffect(() => {
-    const el = trRailBox.current; if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(([e]) => setTrMini(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
-    io.observe(el); return () => io.disconnect();
-  }, [props.lang]);   // eslint-disable-line react-hooks/exhaustive-deps
   const L = th ? 'th' : undefined;
   const demo = kitDemo();
   const test = testHost();
@@ -140,7 +128,8 @@ export function DealsHome(props: DealsHomeProps) {
   });
   const setMode = (m: TreasureMode) => { setModeS(m); lsSet('kr8_treasure_set', m); };
   const rv7 = useRv7();
-  const trTap = useRef(false);
+  /** 23 Dec preview: the set switch is two quiet words and the wallet opening is gone; Kring's picks lead, "See all" (every product, by moment) is one tap away */
+  const [all, setAll] = useState(false);
   /** the catalogue (5 Dec): built-in copy first, then public/treasure/catalog.json when it is valid, so cards change without a code change */
   const [cat, setCat] = useState<Catalog>(BUILT);
   const PRODUCTS = cat.products; const LOCAL_PICKS = cat.picks;
@@ -441,43 +430,22 @@ export function DealsHome(props: DealsHomeProps) {
   );
   const life = mode === 'life';
   const special = cat.special.ids.map((id) => PRODUCTS[id]).filter((p) => okProduct(p));
-  const wallet = walletOf(cat, mode);
-  /** m310 says which answers are still public; a pick whose item is already on screen above (wallet / special rail) goes last */
-  const above = [...wallet.flatMap((w) => (w.items ? w.items.map((x) => x.id) : [w.id])), ...(life ? special.map((p) => p.id) : [])];
+  /** m310 says which answers are still public; a pick whose item is already on screen above (Kring's picks / special rail) goes last */
+  const above = [...(life ? cat.kpicksLife : cat.kpicks).map((k) => k.id), ...(life ? special.map((p) => p.id) : [])];
   const picksOk = LOCAL_PICKS.filter((p) => (!pickLive || p.answerId in pickLive) && okProduct(PRODUCTS[p.product]))
     .map((p, i) => ({ p, k: (above.includes(p.product) ? 100 : 0) + i })).sort((a, b) => a.k - b.k).map((x) => x.p);
   return (
-    <div className="dh" id="dealsHome">
+    <div className={`dh${all ? ' all' : ''}`} id="dealsHome">
       <div className="dh-sky" aria-hidden="true" style={{ backgroundImage: `url('${img('media/trip/bkk-night.webp')}')` }} />
       <div className="dh-head">
         <h2 className="dh-top" lang={L}>{tx(U.top)}</h2>
         <button type="button" className="dh-sic" aria-label={tx(U.askLocal)} onClick={() => setSel('local')}><Ico d={I.chat} /></button>
       </div>
-      {rv7 ? (
-        /* revamp 7 Dec: the two sets as the round icon rail (the wallet grows from the tapped icon) */
-        <>
-        <div ref={trRailBox}>
-        <IconRail id="trRail" cls="tr7" cur={mode} onPick={(m) => { trTap.current = true; setMode(m as TreasureMode); }}
-          items={[{ id: 'life', label: r7('trLife'), icon: TR7_LIFE }, { id: 'visit', label: r7('trVisit'), icon: TR7_VISIT }]} />
-        </div>
-        {/* round 7 (founder): once the big icons scroll away, a compact pill switch sticks at the top (small icon + label); tap still switches */}
-        <div className={tx8("tr7-pill{0}", trMini ? ' on' : '')} id="trPill" role="tablist" aria-hidden={!trMini}>
-          {([['life', r7('trLife'), TR7_LIFE], ['visit', r7('trVisit'), TR7_VISIT]] as const).map(([k, lb, ic]) => (
-            <button key={k} type="button" role="tab" tabIndex={trMini ? 0 : -1} aria-selected={mode === k} className={mode === k ? 'on' : ''} data-s={k}
-              onClick={() => { trTap.current = true; setMode(k as TreasureMode); }}><i>{tx8(ic)}</i>{tx8(lb)}</button>
-          ))}
-        </div>
-        </>
-      ) : (
-      <div className="tr-seg" role="group" aria-label={th ? 'เลือกชุด' : tx8('Choose a set')}>
-        <button type="button" aria-pressed={life} onClick={() => setMode('life')} lang={L}>{tx(U.life)}</button>
-        <button type="button" aria-pressed={!life} onClick={() => setMode('visit')} lang={L}>{tx(U.visit)}</button>
+      <div className="tq-set" role="group" aria-label={th ? 'เลือกชุด' : tx8('Choose a set')}>
+        <button type="button" aria-pressed={!life} data-s="visit" onClick={() => setMode('visit')} lang={L}>{r7('trVisit')}</button>
+        <button type="button" aria-pressed={life} data-s="life" onClick={() => setMode('life')} lang={L}>{r7('trLife')}</button>
       </div>
-      )}
-
-      <div key={`g-${mode}`} className={rv7 && trTap.current ? 'rv7-grow' : ''} style={rv7 ? { ['--rv-o' as string]: mode === 'life' ? '50px' : '130px' } : undefined}>
-      <TreasureWallet lang={props.lang} key={`w-${mode}`} th={th} sub={sub} img={img} cards={wallet} head={cat.sets[mode].head} />
-      </div>
+      <TreasurePicks key={mode} life={life} th={th} sub={sub} img={img} cat={cat} all={all} onAll={setAll} />
 
       <div className="dh-chips" role="list">
         {arriving && !life ? chip('local', <Ico d={I.chat} />, tx(U.askLocal), 'hot') : null}

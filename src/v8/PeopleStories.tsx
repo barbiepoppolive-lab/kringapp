@@ -105,6 +105,10 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
   );
 }
 
+/** ?today=1 | ?today=tools, read once when the app loads (before anything rewrites the address) */
+let todayLink: 'today' | 'tools' | null = (() => { try { const v = new URLSearchParams(location.search).get('today'); return v === 'tools' ? 'tools' : v ? 'today' : null; } catch { return null; } })();
+const dropTodayParam = () => { try { const u = new URL(location.href); u.searchParams.delete('today'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* ignore */ } };
+
 /**
  * 18 Dec (founder: "I don't see that group feature"): the same Today (parrot) bubble + up to 3 Go-together group bubbles also lead the
  * Feed's "New in Bangkok" story row, so the feature shows where a member lands (Feed), not only on People. Same taps as on People:
@@ -118,6 +122,9 @@ export function FeedStoryLead(p: { L: LFn; lang: string; groups: StoryGroup[]; o
   const [open, setOpen] = useState<number | null>(null);
   const [todayOpen, setTodayOpen] = useState(false);
   const hasToday = !!(p.today && p.today.picks.length && p.onMakePlan);
+  // 23 Dec: kringapp.com/app/today and /app/tools land on /app/?today=1 | ?today=tools; the page opens once, as soon as today's list is here
+  const [start] = useState<'today' | 'tools' | null>(() => todayLink);
+  useEffect(() => { if (!hasToday || !todayLink) return; todayLink = null; dropTodayParam(); setTodayOpen(true); }, [hasToday]);
   const groups = p.groups.slice(0, 3);
   if (!hasToday && !groups.length) return null;
   const slides: Slide[] = groups.map((g) => ({ t: 'g', g }) as Slide);
@@ -144,7 +151,7 @@ export function FeedStoryLead(p: { L: LFn; lang: string; groups: StoryGroup[]; o
         </button>
       ))}
       {todayOpen && hasToday ? port(
-        <TodayCard th={th} data={p.today!} onClose={() => setTodayOpen(false)} onMakePlan={(d) => { setTodayOpen(false); p.onMakePlan?.(d); }}
+        <TodayCard th={th} start={start || undefined} data={p.today!} onClose={() => setTodayOpen(false)} onMakePlan={(d) => { setTodayOpen(false); p.onMakePlan?.(d); }}
           onOpenGroup={(s, f) => { setTodayOpen(false); p.onOpenGroup?.(s, f); }} needFace={p.needFace} openVerify={p.openVerify} onChanged={p.onGroupChanged}
           toast={(t) => p.toast?.(t)} />,
       ) : null}

@@ -1,0 +1,84 @@
+/* Treasure revamp preview (23 Dec 2026): Kring's picks + See all. Dark, blue and pink only; no borders, no card boxes: the photo is
+   the card and the words sit on the page under it. Sizes match the other Treasure rails (titles 15px, prices pink 15px/800). */
+.tq { display: flex; flex-direction: column; gap: 12px; }
+.tq :is(.tq-card, .tq-row, .tq-more, .tq-back, .tq-all-link, .tq-j) { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tq :is(.tq-card, .tq-row, .tq-more, .tq-back, .tq-all-link, .tq-j):focus-visible { outline: 2px solid var(--blue2, #A9AEFF); outline-offset: 3px; border-radius: 14px; }
+.tq-top { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; margin-top: 2px; }
+.tq-h { margin: 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; color: #fff; }
+.tq-top p { grid-column: 1 / -1; margin: 0; font-size: .8125rem; line-height: 1.4; color: rgba(233, 230, 242, .72); text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+.tq .tq-all-link { flex: none; min-height: 36px; display: inline-flex; align-items: center; font-size: .8125rem; font-weight: 700; color: var(--blue2, #A9AEFF); white-space: nowrap; }
+
+/* the grid: two columns, "wide" picks span the row */
+.tq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; }
+.tq .tq-card { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; text-align: left; }
+.tq .tq-card.wide { grid-column: 1 / -1; }
+.tq-ph { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #1A1B2C center / cover no-repeat; }
+.tq-ph::after { content: ''; position: absolute; inset: 0 0 45% 0; background: linear-gradient(rgba(11, 10, 18, .62), rgba(11, 10, 18, 0)); }
+.tq-card.wide .tq-ph { aspect-ratio: 2 / 1; }
+.tq-card:active .tq-ph { opacity: .86; }
+/* the one marker: the two Kring rings + the need this pick answers */
+.tq-needc { position: absolute; top: 10px; left: 12px; max-width: calc(100% - 24px); display: inline-flex; align-items: center; gap: 6px; color: #fff; font-size: .8125rem; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 0, 0, .75); }
+.dh .tq-rings { width: 21px; height: 13px; flex: none; fill: none; stroke-width: 2.4; }
+.dh .tq-rings circle:first-child { stroke: #737BFF; } .dh .tq-rings circle:last-child { stroke: #FF7FBF; }
+.tq-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 0 2px; }
+.tq-t > b { font-size: .9375rem; font-weight: 600; line-height: 1.25; letter-spacing: -.005em; color: #fff; text-wrap: balance; }
+.tq-card.wide .tq-t > b { font-size: 1.0625rem; }
+.tq-proof { font-size: .75rem; line-height: 1.4; color: rgba(233, 230, 242, .74); }
+.tq-proof b { font-weight: 700; color: #fff; }
+.tq-proof i { font-style: normal; white-space: nowrap; }
+.tq-proof i::before { content: ' · '; white-space: pre; }
+.tq-rp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; }
+.tq-price { font-size: .9375rem; font-weight: 800; color: #ff9fd0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tq-price small { font-size: .75rem; font-weight: 600; color: rgba(233, 230, 242, .74); }
+.tq-risk { font-size: .75rem; font-weight: 600; color: var(--blue2, #A9AEFF); }
+.tq-unit { font-size: .75rem; color: rgba(233, 230, 242, .74); }
+
+/* See all: one quiet row under the grid */
+.tq .tq-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; margin-top: 4px; padding: 0 16px; border-radius: 16px; background: rgba(115, 123, 255, .14); }
+.tq-more span { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: .9375rem; font-weight: 700; color: #fff; }
+.tq-more small { font-size: .75rem; font-weight: 500; line-height: 1.4; color: rgba(233, 230, 242, .72); }
+.dh .tq-more svg, .dh .tq-chev { width: 18px; height: 18px; stroke: rgba(255, 255, 255, .6); }
+
+/* See all, grouped by moment: only the head and this list show */
+.dh.all > :not(.dh-sky):not(.dh-head):not(.tq):not(.dh-toast) { display: none !important; }
+.tq .tq-back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: 0 0 -6px -4px; font-size: .8125rem; font-weight: 700; color: var(--blue2, #A9AEFF); align-self: flex-start; }
+.tq-jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.tq-jump::-webkit-scrollbar { display: none; }
+.tq .tq-j { flex: none; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(255, 255, 255, .08); color: #E9E6F2; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.tq-grp { display: flex; flex-direction: column; scroll-margin-top: 12px; }
+.tq-grp h4 { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 4px; font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; color: #fff; }
+.tq-grp h4 small { font-size: .75rem; font-weight: 600; color: rgba(233, 230, 242, .55); }
+.tq .tq-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; text-align: left; }
+.dh .tq-th svg { width: 22px; height: 22px; stroke: rgba(233, 230, 242, .4); stroke-width: 1.6; }
+.tq-th { width: 72px; height: 72px; flex: none; border-radius: 12px; background: #1A1B2C center / cover no-repeat; display: flex; align-items: center; justify-content: center; }
+.tq-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tq-rt > b { display: flex; align-items: center; gap: 6px; font-size: .9375rem; font-weight: 600; line-height: 1.25; color: #fff; }
+
+/* the open card (uses the tab's own sheet) */
+.dh .tq-sph { height: 210px; }
+.tq-need { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .75rem; font-weight: 600; color: rgba(233, 230, 242, .8); }
+.tq-line { margin: -3px 0 0; } .tq-line .tq-proof { font-size: .8125rem; }
+.tq-pay { margin: 2px 0 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.tq-pay .tq-price { font-size: 1.625rem; letter-spacing: -.02em; } .tq-pay .tq-price small { font-size: .8125rem; }
+.tq-pay > span:last-child { font-size: .8125rem; color: rgba(233, 230, 242, .78); }
+.tq-tags { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.tq-tags span { font-size: .8125rem; font-weight: 600; color: var(--blue2, #A9AEFF); }
+.tq-incl { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.tq-incl li { position: relative; padding-left: 16px; font-size: .875rem; line-height: 1.45; color: #E9E6F2; }
+.tq-incl li::before { content: ''; position: absolute; left: 2px; top: .58em; width: 5px; height: 5px; border-radius: 50%; background: #FF7FBF; }
+.tq-cmp { margin: 2px 0 0; font-size: .8125rem; line-height: 1.5; color: rgba(233, 230, 242, .78); }
+.tq-cmp b { display: block; font-weight: 600; color: #fff; }
+.tq-opts { display: flex; flex-direction: column; }
+.tq-opts p { margin: 2px 0; font-size: .8125rem; font-weight: 600; color: rgba(233, 230, 242, .7); }
+.dh .tq-opts button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: .875rem; color: #fff; }
+.tq-opts em { font-style: normal; font-weight: 800; color: #ff9fd0; }
+.tq-sheet .dh-go { margin-top: 6px; }
+/* the tab bar sits over the foot of a sheet: keep the price-check and commission line clear of it */
+.dh .tq-sheet .dh-spb { padding-bottom: calc(var(--dock-h, 72px) + 16px + env(safe-area-inset-bottom, 0px)); }
+.tq-foot { margin: 0; font-size: .6875rem; line-height: 1.5; color: rgba(233, 230, 242, .55); text-align: center; }
+
+/* Visiting / Bangkok life: two quiet words under the title */
+.tq-set { display: flex; gap: 20px; margin: -4px 0 0; }
+.dh .tq-set button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; font-size: .9375rem; font-weight: 600; color: rgba(233, 230, 242, .66); text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+.dh .tq-set button[aria-pressed="true"] { color: #fff; box-shadow: inset 0 -2px 0 #FF7FBF; }
+.dh .tq-set button:focus-visible { outline: 2px solid var(--blue2, #A9AEFF); outline-offset: 3px; border-radius: 6px; }

@@ -18,7 +18,9 @@ import BUILT_IN from './treasureCatalog.json';
 import LAYOUT_IN from './treasureLayout.json';
 
 export type TreasureMode = 'visit' | 'life';
-export const CHECKED: Lt = { en: 'checked 5 Dec', th: 'เช็กราคา 5 ธ.ค.' };
+export const CHECKED: Lt = { en: 'checked 23 Dec', th: 'เช็กราคา 23 ธ.ค.' };
+/** shown anywhere in See all: bookable with a partner link, or (no link yet) the plain page its price came from */
+export const listable = (p: Product | undefined): p is Product => !!p && (!!p.info && !!p.title?.en || okProduct(p, false));
 
 export interface Price { /** baht on the card; null = not confirmed → "See price" */ thb: number | null; /** converted → "≈" */ approx: boolean; /** partner's own figure */ orig: string; src: string; checked: string }
 export interface Product {
@@ -29,12 +31,20 @@ export interface Product {
   url: string; book: Lt; noCommission?: boolean;
   /** tangible line ("≈ ฿523 a place") */ per?: Lt; /** small partner tag on the card (TAGTHAi) */ tag?: string;
   /** "Non-refundable" etc., shown small in the detail */ fine?: Lt;
+  /** the partner's own rating, as the catalogue holds it: "4.7", "15.9K" reviews, "300K+" booked; note = "worldwide" / "operator" */ proof?: { rating: string; count?: string; booked?: string; note?: Lt };
+  /** the risk remover, only where the catalogue says so ("Free cancellation", "Instant confirmation") */ risk?: Lt;
+  /** the catalogue's price is a from-price */ from?: boolean;
+  /** no partner link yet (12Go, Megatix, Grab code): the plain page the catalogue price was read from; earns nothing */ info?: string;
   /** choices inside the detail sheet, each with its own price and Book (1-day / 3-day pass, Pattaya Pass on the Pattaya ride) */ opts?: { head: Lt; items: { label: Lt; p: Product }[] };
 }
 export interface LocalPick { answerId: string; postId: string; name: Lt; quote: Lt; translated: boolean; product: string; photo?: string }
 export interface Bundle { id: string; photo: string; pos?: string; title: Lt; unit: Lt; badges: Lt[]; items: string[]; note?: string }
+export interface KPick { id: string; need: Lt }
+export interface Moment { id: string; title: Lt; ids: string[] }
 export interface Catalog {
   version: string; checked: string;
+  /** Kring's picks: one product per need, in screen order */ kpicks: KPick[]; /** the same for Bangkok life */ kpicksLife: KPick[]; wide: string[]; wideLife: string[]; /** dead partner links */ dead: string[];
+  /** See all: every product once, grouped by moment */ moments: Moment[];
   products: Record<string, Product>;
   sets: Record<TreasureMode, { head: Lt; wallet: string[]; bundle?: Bundle }>;
   special: { head: Lt; ids: string[] };
@@ -50,6 +60,7 @@ interface RawProduct {
   title_en?: string; title_th?: string; pitch_en?: string; pitch_th?: string;
   price_thb?: number | null; price_approx?: boolean; price_original?: string; price_note_en?: string; price_note_th?: string;
   includes?: string[]; includes_th?: string[] | null; cancellation?: string | null; rating?: string | null;
+  /** the partner's own dated price changes (New Year week etc.): the last step that has started wins */ price_steps?: { from: string; thb: number; orig: string }[];
   checked_at?: string; source_url?: string; affiliate_url?: string | null; affiliate_short?: string | null;
   comparison?: { text_en?: string; text_th?: string; source_url?: string } | null; app_photo?: string | null;
 }
@@ -64,6 +75,7 @@ interface Layout {
   /** a real, sourced saving shown as a badge (only Muay Thai on 5 Dec: Klook vs the stadium box office) */ saving?: Record<string, Lt>;
   /** products whose sourced comparison is shown (only where it helps the traveller decide in our favour, honestly) */ compare?: string[];
   sets: Record<TreasureMode, { head: Lt; wallet: string[]; bundle?: Bundle; landing: string[] }>;
+  kpicks?: { wide?: string[]; wideLife?: string[]; items: KPick[]; life?: KPick[]; dead?: { ids: string[] } }; moments?: Moment[];
   special: { head: Lt; ids: string[] }; picks: LocalPick[];
   events: { pair: Record<string, { lead: Lt; product: string }>; skip: string[] };
 }
@@ -87,10 +99,33 @@ function ratingBadge(r: string | null | undefined): Lt | null {
   if (!m) return null;
   return m[3] ? { en: `${m[1]} ★ · ${m[3]} booked`, th: `${m[1]} ★ · จองแล้ว ${m[3]}` } : { en: `${m[1]} ★ · ${m[2]} reviews`, th: `${m[1]} ★ · รีวิว ${m[2]}` };
 }
+const kfmt = (s: string) => { const n = Number(s.replace(/,/g, '')); return /K$/.test(s) || !Number.isFinite(n) || n < 1000 ? s : `${Math.floor(n / 100) / 10}K`; };
+/** the same catalogue line, kept apart for the closed card: rating, how many rated it, how many booked. Nothing is worked out or rounded up. */
+export function proofOf(r: string | null | undefined): Product['proof'] {
+  const m = str(r).match(/^(\d(?:\.\d{1,2})?) \(([^)]+)\)(?: · ([\d.,]+K?\+?) booked)?$/);
+  if (!m) return undefined;
+  if (m[2] === 'operator') return { rating: m[1], note: { en: 'operator rating', th: 'คะแนนผู้ให้บริการ' } };
+  const c = m[2].match(/^([\d.,]+K?) reviews(, worldwide)?$/);   // "…, all BKK transfers" covers other products: not shown
+  if (!c) return undefined;
+  return { rating: m[1], count: kfmt(c[1]), booked: m[3], note: c[2] ? { en: 'worldwide', th: 'ทั่วโลก' } : undefined };
+}
+function riskOf(r: RawProduct): Lt | undefined {
+  const c = str(r.cancellation);
+  if (/^free cancellation/i.test(c)) return { en: 'Free cancellation', th: 'ยกเลิกฟรี' };
+  if (/^full refund/i.test(c)) return { en: 'Full refund before use', th: 'คืนเงินเต็มก่อนใช้' };
+  if (/^cancel or change up to 24 h/i.test(c)) return { en: 'Cancel up to 24 h before', th: 'ยกเลิกได้ก่อน 24 ชม.' };
+  if (/instant confirmation/i.test(str(r.price_note_en))) return { en: 'Instant confirmation', th: 'ยืนยันทันที' };
+  return undefined;
+}
+const INFO_HOST = /(^|\.)(12go\.asia|megatix\.in\.th|grab\.com)$/;
+const infoLink = (u: string): string => { try { const x = new URL(u); return x.protocol === 'https:' && INFO_HOST.test(x.hostname) ? u : ''; } catch { return ''; } };
 function toProduct(r: RawProduct, L: Layout): Product | null {
   if (!r || typeof r.id !== 'string') return null;
   const url = [str(r.affiliate_url), str(r.affiliate_short)].find(okLink) || '';
-  const thb = typeof r.price_thb === 'number' && r.price_thb > 0 ? Math.round(r.price_thb) : null;
+  const day = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);   // Bangkok date
+  const step = (Array.isArray(r.price_steps) ? r.price_steps : []).filter((s) => s && s.from <= day && s.thb > 0).pop();
+  const base = step ? step.thb : r.price_thb;
+  const thb = typeof base === 'number' && base > 0 ? Math.round(base) : null;
   const cat = str(r.category);
   const badges: Lt[] = [];
   if (L.saving?.[r.id]) badges.push(L.saving[r.id]);
@@ -104,11 +139,12 @@ function toProduct(r: RawProduct, L: Layout): Product | null {
   return {
     id: r.id, partner: str(r.partner), category: cat, photo: L.photos[r.id] || (/^media\/trip\/[\w-]+\.webp$/.test(str(r.app_photo)) ? str(r.app_photo) : ''), pos: L.pos[r.id],
     title: L.titles?.[r.id] || { en: str(r.title_en), th: str(r.title_th) }, unit: L.units?.[r.id] || { en: str(r.price_note_en), th: str(r.price_note_th) },
-    price: { thb, approx: thb != null && r.price_approx === true, orig: str(r.price_original), src: str(r.source_url), checked: str(r.checked_at) },
+    price: { thb, approx: thb != null && r.price_approx === true, orig: step ? str(step.orig) : str(r.price_original), src: str(r.source_url), checked: str(r.checked_at) },
     incl, badges, compare: cmp && NO_PCT(cmp.en) && NO_PCT(cmp.th) ? cmp : undefined,
     url, book: L.book[cat] || { en: 'Book', th: 'จอง' }, noCommission: /line\.me/.test(url),
     per: L.per?.[r.id], tag: (L.tag || []).includes(str(r.partner)) ? str(r.partner) : undefined,
     fine: /^non-refundable|^no cancellation/i.test(str(r.cancellation)) ? { en: 'Non-refundable', th: 'ไม่คืนเงิน' } : undefined,
+    proof: proofOf(r.rating), risk: riskOf(r), from: /^from\b/i.test(str(r.price_original)), info: url ? undefined : infoLink(str(r.source_url)) || undefined,
   };
 }
 /** "Best price we found": the lowest confirmed price in a category that has at least two products in the catalogue */
@@ -145,6 +181,9 @@ export function buildCatalog(raw: RawCatalog, L: Layout = LAYOUT): Catalog {
     version: String(raw.version ?? ''), checked: str(raw.generated_at).slice(0, 10),
     products, sets: { visit: { head: L.sets.visit.head, wallet: L.sets.visit.wallet, bundle: L.sets.visit.bundle }, life: { head: L.sets.life.head, wallet: L.sets.life.wallet, bundle: L.sets.life.bundle } },
     special: L.special, picks: L.picks, events: L.events,
+    kpicksLife: (L.kpicks?.life || []).filter((k) => !(L.kpicks?.dead?.ids || []).includes(k.id)),
+    kpicks: (L.kpicks?.items || []).filter((k) => !(L.kpicks?.dead?.ids || []).includes(k.id)), wide: L.kpicks?.wide || [], wideLife: L.kpicks?.wideLife || [], dead: L.kpicks?.dead?.ids || [],
+    moments: (L.moments || []).map((m) => ({ ...m, ids: [...m.ids].sort((a, b) => Number((L.kpicks?.dead?.ids || []).includes(a)) - Number((L.kpicks?.dead?.ids || []).includes(b))) })),
   };
 }
 /** a downloaded catalogue is used only when it builds into at least four showable wallet cards; otherwise the built-in one stays */

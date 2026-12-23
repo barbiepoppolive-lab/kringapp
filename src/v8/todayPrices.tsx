@@ -35,7 +35,7 @@ export const PRICES: Price[] = [
   { g: 'ride', name: 'Taxi, 5 km in clear traffic', lo: 61, hi: 61, note: 'On the meter. Traffic adds 3 a minute.' },
   { g: 'ride', name: 'Taxi, 10 km in clear traffic', lo: 95, hi: 95, note: 'On the meter. Tolls are extra.' },
   { g: 'ride', name: 'Airport taxi stand fee', lo: 50, hi: 50, kind: 'add', note: 'Added on top of the meter.' },
-  { g: 'ride', name: 'Tuk-tuk, 1 to 2 km', lo: 40, hi: 100, note: 'No meter. Agree the price before you get in.' },
+  { g: 'ride', name: 'Tuk-tuk, 1 to 2 km', lo: 40, hi: 150, note: 'No meter. Agree the price before you get in.' },
   { g: 'ride', name: 'Tuk-tuk, 3 to 5 km', lo: 100, hi: 200, note: 'No meter. Agree the price before you get in.' },
   { g: 'ride', name: 'Motorbike taxi, first 2 km', lo: 0, hi: 25, kind: 'cap', note: 'The legal maximum at a stand. Then 5 a km up to 5 km.' },
   { g: 'ride', name: 'BTS Skytrain, one ride', lo: 17, hi: 65, kind: 'fixed' },

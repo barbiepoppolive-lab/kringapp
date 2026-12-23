@@ -6770,8 +6770,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {live ? (
             <div className="go-tabh" id="goDealsHead">
               <h1>{L('Treasure')}</h1>
-              {/* audit P3-5: café perks are live, so the header only says "on the way" while there are none */}
-              <p>{L('Travel essentials from trusted partners for now. Café perks for members are on the way.')}</p>
               {/* founder 17 Nov: Deals shows only the trip partners for now; café treats stay hidden until real partners join */}
               {DEALS_TRIP_ONLY ? <div style={{ height: 14 }} /> : deals.length > 0 ? (
                 <div className="go-fch" id="goDealChips">

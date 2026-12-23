@@ -112,14 +112,14 @@ export function TodayBubble(p: { th: boolean; seen: boolean; onOpen: () => void 
   );
 }
 
-export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void; onMakePlan: (d: PlanDraft | null) => void;
+export function TodayCard(p: { th: boolean; start?: 'today' | 'tools'; data: TodayList; onClose: () => void; onMakePlan: (d: PlanDraft | null) => void;
   onOpenGroup: (slug: string, fresh: boolean) => void; needFace: () => boolean; openVerify: () => void; onChanged: () => void; toast: (t: string) => void }) {
   const { th, data } = p;
   const picks = data.picks.slice(0, 3);
   const n = picks.length + 3;   // picks + slang + wish + own plan
   const [act, setAct] = useState(0);
   const [view, setView] = useState<'board' | 'list'>('board');
-  const [tab, setTab] = useState<'today' | 'tools'>('today');
+  const [tab, setTab] = useState<'today' | 'tools'>(p.start || 'today');
   const [tool, setTool] = useState<ToolId | null>(null);
   const [kind, setKind] = useState<WishKind>('love');
   const jump = useRef<'pick' | 'slang' | 'wish' | null>(null);
