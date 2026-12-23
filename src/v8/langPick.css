@@ -16,6 +16,7 @@
 .lgp-tour .lgp-list, .lgp-feed .lgp-list { position: absolute; z-index: 1; left: 0; top: 46px; display: grid; grid-template-columns: repeat(2, minmax(86px, auto)); gap: 6px; animation: lgp-in .16s ease both; }
 .lgp-feed .lgp-list { left: auto; right: 0; }
 .lgp-tour .lgp-o, .lgp-feed .lgp-o { min-height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(8,8,16,.84); color: rgba(255,255,255,.95); font: 700 .875rem/1.5 var(--rv-f, system-ui); }
+.lgp-feed .lgp-o { background: rgba(8,8,16,.94); }   /* over a playing Reel and its heart / comment icons: nothing shows through */
 .lgp-tour .lgp-o.on, .lgp-feed .lgp-o.on { background: #5B6CFF; color: #fff; }
 
 /* the join card and the sign-in sheet: one small line at the foot; the six chips open in place, as in Settings */
