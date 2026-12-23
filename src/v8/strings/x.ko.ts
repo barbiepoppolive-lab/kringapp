@@ -2690,7 +2690,7 @@ const T: Record<string, string> = {
   "🤳 Reel with you +5": "🤳 내가 나오는 Reel +5",
   // 23 Dec (guest entry): DRAFT wording, not yet checked by a native speaker
   "Keep this. Join free.": "이대로 간직해요. 무료로 가입하세요.",
-  "Everyone who can message you has passed a face check.": "나에게 메시지를 보낼 수 있는 사람은 모두 얼굴 인증을 통과했어요.",
+  "No stranger can message you without a face check.": "얼굴 인증을 하지 않은 낯선 사람은 나에게 메시지를 보낼 수 없어요.",
   "Want tomorrow’s at the same time?": "내일 것도 같은 시간에 받을래요?",
 };
 export default T;

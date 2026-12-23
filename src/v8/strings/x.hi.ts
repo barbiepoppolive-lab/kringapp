@@ -2690,7 +2690,7 @@ const T: Record<string, string> = {
   "🤳 Reel with you +5": "🤳 आपके साथ Reel +5",
   // 23 Dec (guest entry): DRAFT wording, not yet checked by a native speaker
   "Keep this. Join free.": "इसे रखें। मुफ़्त जुड़ें।",
-  "Everyone who can message you has passed a face check.": "आपको मैसेज भेज सकने वाले हर व्यक्ति ने फ़ेस चेक पास किया है।",
+  "No stranger can message you without a face check.": "फ़ेस चेक के बिना कोई अजनबी आपको मैसेज नहीं भेज सकता।",
   "Want tomorrow’s at the same time?": "कल का भी इसी समय चाहिए?",
 };
 export default T;

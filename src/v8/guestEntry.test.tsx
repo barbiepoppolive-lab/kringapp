@@ -58,7 +58,7 @@ describe('guest entry', () => {
     const onPeek = vi.fn();
     const c = render(<VisitorLanding lang="en" keep proof={null} onPeek={onPeek} onFallback={noop} onEmail={noop} />).container;
     expect(c.querySelector('#vlH')?.textContent).toBe('Keep this. Join free.');
-    expect(c.querySelector('#vlTrust')?.textContent).toBe('Everyone who can message you has passed a face check.');
+    expect(c.querySelector('#vlTrust')?.textContent).toBe('No stranger can message you without a face check.');
     expect(c.querySelector('.vl-prize')).toBeNull();
     fireEvent.click(c.querySelector('#vlPeek') as Element); vi.runAllTimers();
     expect(onPeek).toHaveBeenCalledTimes(1); vi.useRealTimers();
@@ -81,6 +81,21 @@ describe('guest entry', () => {
   });
   it('every new line exists in zh, hi, ja and ko', () => {
     for (const d of [zh, hi, ja, ko] as Record<string, string>[])
-      for (const k of ['Keep this. Join free.', 'Everyone who can message you has passed a face check.', 'Want tomorrow’s at the same time?']) expect(d[k]).toBeTruthy();
+      for (const k of ['Keep this. Join free.', 'No stranger can message you without a face check.', 'Want tomorrow’s at the same time?']) expect(d[k]).toBeTruthy();
+  });
+});
+
+describe('guest Today list (m471)', () => {
+  it('asks only the guest function, keeps nothing on the phone, and a missing function leaves the board without events', async () => {
+    const rpc = vi.fn(async (fn: string) => (fn === 'kr8_today_list_guest' ? { data: { day: '2026-12-23', area: 'siam', picks: [{ id: 'p' }], plans: { n: 0, faces: [] } }, error: null } : { data: null, error: { message: 'no' } }));
+    const live = await import('./v5Live');
+    const spy = vi.spyOn(live, 'v5Client').mockResolvedValue({ rpc } as never);
+    const { todayListGuest } = await import('./planTodayLogic');
+    expect((await todayListGuest())?.picks).toHaveLength(1);
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['kr8_today_list_guest']);
+    expect(localStorage.getItem('kr8.today.last')).toBeNull();
+    spy.mockResolvedValue({ rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }) } as never);
+    expect(guestToday(await todayListGuest().catch(() => null)).picks).toEqual([]);
+    spy.mockRestore();
   });
 });

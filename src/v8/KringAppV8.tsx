@@ -333,7 +333,7 @@ import { FeedStoryLead, PeopleStoriesRow, peopleStories, peopleStoryGroups, type
 import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
 import { PlanLine } from './PlanToday';
-import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
+import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, todayListGuest, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
 import { featureOpen } from './featureLog';
 import { guestToday, keepAskSeen, markKeepAskSeen, openedWithoutInvite } from './guestEntry';
 import { TOUR_STEPS } from './tourLogic';
@@ -3951,7 +3951,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => {
     if (!guestCold || (tab !== 'people' && tab !== 'feed')) return undefined;
     let dead = false;
-    todayList(null).catch(() => null).then((x) => { if (!dead) setTodayData(guestToday(x)); });
+    todayListGuest().catch(() => null).then((x) => { if (!dead) setTodayData(guestToday(x)); });
     return () => { dead = true; };
   }, [guestCold, tab]);
   useEffect(() => { if (live && tab === 'deals' && !adminViewRef.current) featureOpen('treasure_tab'); }, [live, tab]);

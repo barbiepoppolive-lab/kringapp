@@ -27,8 +27,8 @@ const TX = {
 };
 /** 23 Dec 2026 (guest entry): the same panel, asked once right after a guest's first pick: people and trust first, the prize small. */
 const KEEP = {
-  th: { h: 'เก็บอันนี้ไว้ สมัครฟรี', s: 'ทุกคนที่ส่งข้อความหาคุณได้ ผ่านการสแกนใบหน้าแล้ว' },   // DRAFT Thai: a Thai speaker checks it before it goes live
-  en: { h: 'Keep this. Join free.', s: 'Everyone who can message you has passed a face check.' },
+  th: { h: 'เก็บอันนี้ไว้ สมัครฟรี', s: 'คนแปลกหน้าส่งข้อความหาคุณไม่ได้ ถ้ายังไม่สแกนใบหน้า' },   // DRAFT Thai: a Thai speaker checks it before it goes live
+  en: { h: 'Keep this. Join free.', s: 'No stranger can message you without a face check.' },
 };
 const GIcon = () => <GoogleG size={20} />;
 const MailIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>;

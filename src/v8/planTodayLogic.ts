@@ -157,6 +157,9 @@ export const todayList = (area?: string | null) => rpc<TodayList>('kr8_today_lis
     }
     throw e;
   });
+/** 23 Dec (guest entry, m471): the day's picks for a signed-out guest. The server sends no member plans, names or faces, and nothing is
+ *  kept on the phone. Throws while the function is not on the database; the board then opens without the events tile. */
+export const todayListGuest = () => rpc<TodayList>('kr8_today_list_guest', { p_area: null }).then((r) => (r && Array.isArray(r.picks) ? r : null));
 export const plansForPosts = (ids: string[]) => rpc<PlanCard[]>('kr8_plan_for_posts', { p_ids: ids.slice(0, 60) }).then((r) => (Array.isArray(r) ? r : []));
 export const planCreate = (post: string, d: PlanDraft, placeId: string | null) => rpc<{ slug: string }>('kr8_plan_create', {
   p_post: post, p_place: d.pick ? null : placeId, p_pick: d.pick ? d.pick.id : null, p_at: d.at, p_spots: clampSpots(d.spots), p_women_only: !!d.women,
