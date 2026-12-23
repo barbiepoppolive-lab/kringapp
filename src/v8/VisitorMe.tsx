@@ -143,7 +143,7 @@ export function BoardPeekSheet(p: { lang: string; d: BoardPeek | null; loading: 
 }
 
 export interface VisitorMeProps {
-  lang: string; L: Tx; installSlot?: React.ReactNode; tot: TotPublic | null;
+  lang: string; L: Tx; installSlot?: React.ReactNode; tot: TotPublic | null; /** 23 Dec: show the pick kept on this phone */ totKeep?: boolean;
   onSettings: () => void; onJoin: () => void; onTotPick: (k: K) => void;
   settingsLabel: string;
 }
@@ -209,7 +209,7 @@ export function VisitorMe(p: VisitorMeProps) {
 
       {p.tot ? (
         <section className="vm-tot" id="vmTot" aria-label={t.tot}>
-          <TotTeaser lang={p.lang} d={p.tot} compact id="vmTotCard" onPick={p.onTotPick} />
+          <TotTeaser lang={p.lang} d={p.tot} compact id="vmTotCard" onPick={p.onTotPick} keep={p.totKeep} />
         </section>
       ) : null}
 

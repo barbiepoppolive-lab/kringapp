@@ -295,7 +295,8 @@
           for (var i = 0; i < keys.length; i++) if (!ok.test(keys[i])) return;   // reels, places, people, join sheets, tabs: their own flow
           try { var o = JSON.parse(ls.getItem('kr8_otp_pending') || 'null'); if (o && o.at && Date.now() - o.at < 15 * 60000) return; } catch (e) {}
           var ref = (q.get('ref') || '').trim().toLowerCase();
-          if (ls.getItem('kr8_iw_seen:' + (ref || 'host')) === '1') return;   // saw the landing already: the quiet bar, as before
+          if (!ref) return;   // 23 Dec (guest entry): no invite code = straight to the app's content, no join page first
+          if (ls.getItem('kr8_iw_seen:' + ref) === '1') return;   // saw the landing already: the quiet bar, as before
           var lang = (q.get('lang') || ls.getItem('kr8_lang') || (navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
           var th = lang === 'th';
           var T = th ? { logo: 'กริ๊ง!', h: 'เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกวันค่ะ', s: '', prize: 'รับสูงสุด ฿150 ทุกวัน · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', or: 'หรือ', email: 'อีเมล', peek: 'ขอส่องก่อน', wait: 'กำลังเปิด…' }

@@ -12,6 +12,7 @@
 .v8-app-root .vl-h { margin: 0; font: 800 1.5rem/1.2 var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); letter-spacing: -.01em; text-wrap: balance; }
 .v8-app-root .vl-h:lang(th) { font-size: 1.375rem; line-height: 1.35; letter-spacing: 0; }
 .v8-app-root .vl-prize { margin: 10px 0 14px; font: 800 .9375rem/1.25 var(--rv-f, system-ui); color: #FF6FB5; }
+.v8-app-root .vl-trust { margin: 10px auto 14px; max-width: 330px; font: 600 .9375rem/1.35 var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); color: rgba(255,255,255,.88); text-wrap: balance; }
 .v8-app-root .vl-line { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px; padding: 0 16px; border: 0; border-radius: 28px; cursor: pointer;
   background: #06C755; color: #fff; font: 800 1.0625rem/1 var(--rv-f, system-ui); text-decoration: none; box-shadow: 0 10px 22px -14px rgba(0,0,0,.7); -webkit-tap-highlight-color: transparent;
   transition: transform .12s cubic-bezier(.2,.9,.25,1); }

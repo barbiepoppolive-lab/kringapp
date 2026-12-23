@@ -2688,5 +2688,9 @@ const T: Record<string, string> = {
   "🚕 Taxi buddy": "🚕 택시 동행",
   "🤝 Connectors board": "🤝 커넥터 보드",
   "🤳 Reel with you +5": "🤳 내가 나오는 Reel +5",
+  // 23 Dec (guest entry): DRAFT wording, not yet checked by a native speaker
+  "Keep this. Join free.": "이대로 간직해요. 무료로 가입하세요.",
+  "Everyone who can message you has passed a face check.": "나에게 메시지를 보낼 수 있는 사람은 모두 얼굴 인증을 통과했어요.",
+  "Want tomorrow’s at the same time?": "내일 것도 같은 시간에 받을래요?",
 };
 export default T;
