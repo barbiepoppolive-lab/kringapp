@@ -138,8 +138,8 @@
       // Reel's poster is shown on this loading screen as soon as it arrives, before the app code has even run.
       (function () { try { if (/[?&](demo|place|reel)=/.test(location.search)) return; var p = null;
         if (/(^|\.)kringapp\.com$|\.pages\.dev$/.test(location.hostname)) p = fetch('/feed0', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; });
-        else if (!localStorage.getItem('kr8-v5-auth')) { var K = 'sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';
-          p = fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/rpc/kr8_feed', { method: 'POST', credentials: 'omit', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' },
+        else if (!localStorage.getItem('kr8-v5-auth')) { var K = 'demo';
+          p = fetch('https://demo.supabase.co/rest/v1/rpc/kr8_feed', { method: 'POST', credentials: 'omit', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' },
             body: JSON.stringify({ p_area: null, p_limit: 60 }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) { return rows ? { rows: rows, signed: null } : null; }); }
         if (!p) return; p = p.catch(function () { return null; }); window.__kr8Feed0 = p;
         p.then(function (d) { if (!d || !d.signed || !d.rows) return; var first = null;
@@ -153,18 +153,18 @@
       // one-tap mini-infobar can still appear. The app is told the moment it arrives (it often comes a few seconds after load).
       window.addEventListener('beforeinstallprompt', function (e) { window.__kr8Install = e; window.__kr8BipAt = Math.round(performance.now()); try { window.dispatchEvent(new Event('kr8-bip')); } catch (x) {} });
       // J: count installs (one anonymous row in link_visits, ref "pwa-install", same anonymous phone id as the visit counter)
-      window.addEventListener('appinstalled', function () { try { window.__kr8Install = null; window.__kr8Installed = true; var s = null; try { s = localStorage.getItem('kr_vid'); } catch (e) {} if (s && !/^[a-z0-9]{1,40}$/.test(s)) s = null; var K = 'sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';
-        fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/link_visits', { method: 'POST', keepalive: true, credentials: 'omit', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      window.addEventListener('appinstalled', function () { try { window.__kr8Install = null; window.__kr8Installed = true; var s = null; try { s = localStorage.getItem('kr_vid'); } catch (e) {} if (s && !/^[a-z0-9]{1,40}$/.test(s)) s = null; var K = 'demo';
+        fetch('https://demo.supabase.co/rest/v1/link_visits', { method: 'POST', keepalive: true, credentials: 'omit', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
           body: JSON.stringify({ ref: 'pwa-install', path: '/app/', referrer: null, session_id: s }) }).catch(function () {}); } catch (e) {} });
     </script>
-    <script type="module" crossorigin src="/app/assets/main-Cql_di4f.js"></script>
+    <script type="module" crossorigin src="/app/assets/main-By-cHZG1.js"></script>
     <link rel="modulepreload" crossorigin href="/app/assets/vendor-D2WuDdGF.js">
-    <link rel="modulepreload" crossorigin href="/app/assets/v5Live-DlissGKh.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/v5Live-ShSsN3NO.js">
     <link rel="modulepreload" crossorigin href="/app/assets/chunkGuard-Cx49Gl2Z.js">
-    <link rel="modulepreload" crossorigin href="/app/assets/tot2-DmNc448i.js">
-    <link rel="modulepreload" crossorigin href="/app/assets/helpFaq-BuN5c2JD.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/tot2-DGzeJJ82.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/helpFaq-DuABHail.js">
     <link rel="modulepreload" crossorigin href="/app/assets/travellerLogic-DEOUrr1C.js">
-    <link rel="modulepreload" crossorigin href="/app/assets/v5Reel-D0OoEbzX.js">
+    <link rel="modulepreload" crossorigin href="/app/assets/v5Reel-M8fIqIO2.js">
   </head>
   <body class="antialiased" style="background:#0B0A12;margin:0">
     <div id="root"></div>
@@ -228,9 +228,11 @@
           var b = document.getElementById('kr-boot'), warm = false, gone = false;
           try { warm = !!sessionStorage.getItem('kr_boot_t'); sessionStorage.setItem('kr_boot_t', String(Date.now())); } catch (e) {}
           var lang = ''; try { lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('kr8_lang') || navigator.language || '').slice(0, 2).toLowerCase(); } catch (e) {}
-          var ld = document.getElementById('kb-ld'); if (ld) ld.textContent = lang === 'th' ? 'กำลังโหลด…' : 'Loading…';   // one language, shown only if loading takes > 1.6 s
+          // 23 Dec: the loading line follows the chosen language in all six (a link's ?lang=, else the saved choice, else the phone)
+          var LD = { th: ['กำลังโหลด…', 'สัญญาณช้า กำลังโหลด…'], zh: ['加载中…', '网络较慢，加载中…'], hi: ['लोड हो रहा है…', 'धीमा कनेक्शन, लोड हो रहा है…'], ja: ['読み込み中…', '接続が遅いです。読み込み中…'], ko: ['불러오는 중…', '연결이 느려요, 불러오는 중…'] }[lang] || ['Loading…', 'Slow connection, loading…'];
+          var ld = document.getElementById('kb-ld'); if (ld) ld.textContent = LD[0];   // one language, shown only if loading takes > 1.6 s
           // 16 Dec (slow data): if the loading screen is still up after 6 s, say so, in the app's language only
-          setTimeout(function () { if (!gone && ld) ld.textContent = lang === 'th' ? 'สัญญาณช้า กำลังโหลด…' : 'Slow connection, loading…'; }, 6000);
+          setTimeout(function () { if (!gone && ld) ld.textContent = LD[1]; }, 6000);
           window.__kr8BootDone = function () { if (gone || !b) return; gone = true;
             var wait = warm ? 0 : Math.max(0, 900 - performance.now());   // cold start: at least ~0.9 s on screen, so it never flashes
             setTimeout(function () { b.classList.add('kr-boot-out'); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 360); }, wait); };
@@ -303,23 +305,30 @@
           for (var i = 0; i < keys.length; i++) if (!ok.test(keys[i])) return;   // reels, places, people, join sheets, tabs: their own flow
           try { var o = JSON.parse(ls.getItem('kr8_otp_pending') || 'null'); if (o && o.at && Date.now() - o.at < 15 * 60000) return; } catch (e) {}
           var ref = (q.get('ref') || '').trim().toLowerCase();
-          if (!ref) return;   // 23 Dec (guest entry): no invite code = straight to the app's content, no join page first
-          if (ls.getItem('kr8_iw_seen:' + ref) === '1') return;   // saw the landing already: the quiet bar, as before
+          if (ls.getItem('kr8_iw_seen:' + (ref || 'host')) === '1') return;   // saw the landing already: the quiet bar, as before
           var lang = (q.get('lang') || ls.getItem('kr8_lang') || (navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
           var th = lang === 'th';
           var T = th ? { logo: 'กริ๊ง!', h: 'เจอเพื่อนใหม่ในกรุงเทพฯ รับรางวัลทุกวันค่ะ', s: '', prize: 'รับสูงสุด ฿150 ทุกวัน · ฟรี', line: 'เข้าร่วมแล้วทักทายเลย · ฟรี', or: 'หรือ', email: 'อีเมล', peek: 'ขอส่องก่อน', wait: 'กำลังเปิด…' }
             : { logo: 'กริ๊ง! Kring', h: 'Make friends in Bangkok. Win prizes every day.', s: '', prize: 'Win up to ฿150 every day · free', line: 'Join & say hi · free', or: 'or', email: 'Email', peek: 'Explore Kring first', wait: 'Opening…' };
+          // 23 Dec: the plain landing speaks the chosen language in all six (same words as the app's own landing panel)
+          var T4 = {
+            zh: { logo: 'กริ๊ง! Kring', h: '在曼谷交朋友，每天赢奖品。', s: '', prize: '每天最高赢 ฿150 · 免费', line: '加入并打招呼 · 免费', or: '还是', email: '邮箱', peek: '先逛逛 Kring', wait: '正在打开…', fine: '点“加入”即表示你接受条款和隐私政策 · 18+', inv: ' 邀请了你' },
+            hi: { logo: 'กริ๊ง! Kring', h: 'बैंकॉक में दोस्त बनाएँ। हर दिन इनाम जीतें।', s: '', prize: 'हर दिन ฿150 तक जीतें · मुफ़्त', line: 'जुड़ें और हाय कहें · मुफ़्त', or: 'या', email: 'ईमेल', peek: 'पहले Kring घूमें', wait: 'खुल रहा है…', fine: 'Join टैप करने का मतलब है आप शर्तें और गोपनीयता नीति स्वीकार करते हैं · 18+', inv: ' ने आपको बुलाया' },
+            ja: { logo: 'กริ๊ง! Kring', h: 'バンコクで友だちを作って、毎日賞品をゲット。', s: '', prize: '毎日最大฿150が当たる · 無料', line: '参加してあいさつ · 無料', or: 'それとも', email: 'メール', peek: 'まずKringを見て回る', wait: '開いています…', fine: '「参加」をタップすると、利用規約とプライバシーポリシーに同意したことになります · 18+', inv: ' があなたを招待' },
+            ko: { logo: 'กริ๊ง! Kring', h: '방콕에서 친구를 만들고 매일 상을 받아요.', s: '', prize: '매일 최대 ฿150 · 무료', line: '가입하고 인사하기 · 무료', or: '아니면', email: '이메일', peek: '먼저 Kring 둘러보기', wait: '여는 중…', fine: '가입을 누르면 이용약관 및 개인정보 처리방침에 동의하는 거예요 · 18+', inv: ' 님이 초대했어요' }
+          };
+          if (T4[lang]) T = T4[lang];
           var set = function (id, t) { var e = document.getElementById(id); if (e) e.textContent = t; };
-          set('ksLogo', T.logo); set('ksH', T.h); set('ksS', T.s); set('ksPrize', T.prize); set('ksLineT', T.line); set('ksOr', T.or); set('ksEmailT', T.email); set('ksPeek', T.peek); set('ksFine', th ? 'กด “เข้าร่วม” แปลว่ายอมรับเงื่อนไขและนโยบายความเป็นส่วนตัวค่ะ · อายุ 18+' : 'Tapping Join means you accept the Terms and Privacy Policy · 18+');
-          s.setAttribute('lang', th ? 'th' : 'en');
+          set('ksLogo', T.logo); set('ksH', T.h); set('ksS', T.s); set('ksPrize', T.prize); set('ksLineT', T.line); set('ksOr', T.or); set('ksEmailT', T.email); set('ksPeek', T.peek); set('ksFine', T.fine || (th ? 'กด “เข้าร่วม” แปลว่ายอมรับเงื่อนไขและนโยบายความเป็นส่วนตัวค่ะ · อายุ 18+' : 'Tapping Join means you accept the Terms and Privacy Policy · 18+'));
+          s.setAttribute('lang', th ? 'th' : T4[lang] ? lang : 'en');
           // 15 Dec (Thai tester): a friend's invite shows the friend's first name at once. The app reuses this same kr8_ref_card answer.
           var rc = (q.get('ref') || '').trim();
-          if (/^[A-Za-z0-9_-]{1,40}$/.test(rc) && typeof fetch === 'function') { try { var RK = 'sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';
-            var rp = fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/rpc/kr8_ref_card', { method: 'POST', credentials: 'omit', priority: 'high', headers: { apikey: RK, Authorization: 'Bearer ' + RK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: rc }) })
+          if (/^[A-Za-z0-9_-]{1,40}$/.test(rc) && typeof fetch === 'function') { try { var RK = 'demo';
+            var rp = fetch('https://demo.supabase.co/rest/v1/rpc/kr8_ref_card', { method: 'POST', credentials: 'omit', priority: 'high', headers: { apikey: RK, Authorization: 'Bearer ' + RK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: rc }) })
               .then(function (r) { if (!r.ok) throw new Error('ref ' + r.status); return r.json(); });
             window.__kr8RefCard = { code: rc.toLowerCase(), p: rp };
             rp.then(function (c) { var n = c && typeof c.name === 'string' ? c.name : ''; try { n = n.replace(new RegExp('\\p{Extended_Pictographic}|\\uFE0F|\\u200D', 'gu'), ''); } catch (x) {}
-              n = Array.from((n.trim().split(/\s+/)[0]) || '').slice(0, 14).join(''); if (n) set('ksS', th ? n + ' ชวนคุณมาค่ะ' : n + ' invited you'); }, function () {});
+              n = Array.from((n.trim().split(/\s+/)[0]) || '').slice(0, 14).join(''); if (n) set('ksS', th ? n + ' ชวนคุณมาค่ะ' : T.inv ? n + T.inv : n + ' invited you'); }, function () {});
           } catch (x) {} }
           var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance/i.test(navigator.userAgent);
           if ('1' !== '1' || inApp) { var g = document.getElementById('ksGoogle'); if (g) g.remove(); }
@@ -350,7 +359,7 @@
         c.lastChild.onclick=function(){location.reload()};(document.body||document.documentElement).appendChild(c)}
       window.addEventListener('online',function(){if(!window.__KR8_BOOTED__)setTimeout(function(){if(!window.__KR8_BOOTED__)location.reload()},800)});
       setTimeout(retryUI,25000);window.addEventListener('error',function(e){var t=e&&e.target;if(t&&(t.tagName==='SCRIPT'||(t.tagName==='LINK'&&t.rel==='stylesheet'))&&String(t.src||t.href).indexOf('/app/assets/')>=0)setTimeout(retryUI,3000)},true);
-      function log(code,d){if(sent)return;sent=1;try{var K='sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/rpc/kr8_log_boot_fail',{method:'POST',keepalive:true,credentials:'omit',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_page:'app',p_code:code,p_detail:String(d||'').slice(0,200),p_ua:navigator.userAgent.slice(0,140)})}).catch(function(){})}catch(e){}}
+      function log(code,d){if(sent)return;sent=1;try{var K='demo';fetch('https://demo.supabase.co/rest/v1/rpc/kr8_log_boot_fail',{method:'POST',keepalive:true,credentials:'omit',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_page:'app',p_code:code,p_detail:String(d||'').slice(0,200),p_ua:navigator.userAgent.slice(0,140)})}).catch(function(){})}catch(e){}}
       window.addEventListener('error',function(e){var t=e&&e.target;if(!t||window.__KR8_BOOTED__||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;var u=t.src||t.href||'';if(u.indexOf('/app/assets/')<0)return;log('asset_load_fail',u);try{if(!sessionStorage.getItem('kr_boot_retry')&&'caches' in window){sessionStorage.setItem('kr_boot_retry','1');caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('kring-')===0}).map(function(k){return caches.delete(k)}))}).then(function(){location.reload()},function(){location.reload()});return}}catch(x){}retryUI()},true);
       setTimeout(function(){if(!window.__KR8_BOOTED__)log('boot_slow_20s',location.pathname)},20000)})();</script>
     <script>
@@ -361,9 +370,9 @@
         });
       }
     </script>
-    <script>/* Kring link-visit counter (supabase 0043_link_visits): 1 row per phone per Bangkok day per ?ref= (anonymous random id kr_vid in localStorage), no cookies, no personal data */(function(){try{if(/[?&](admin|mirror)=1(&|$)/.test(location.search))return;try{if(localStorage.getItem('kr8_admin_view')==='1')return}catch(e){}var r=(new URLSearchParams(location.search).get('ref')||'').toLowerCase();if(!/^[a-z0-9_-]{1,40}$/.test(r))r=null;var s=null;try{s=localStorage.getItem('kr_vid')}catch(e){}if(!s||!/^[a-z0-9]{4,40}$/.test(s)){s=(Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8))||'x';try{localStorage.setItem('kr_vid',s)}catch(e){try{var s2=sessionStorage.getItem('kr_vid');if(s2)s=s2;else sessionStorage.setItem('kr_vid',s)}catch(e2){}}}if(navigator.webdriver&&s.indexOf('zztest')!==0)s=('zztest'+s).slice(0,40);var dy=new Date(Date.now()+252e5).toISOString().slice(0,10),k='kr_lv:'+dy+':'+(r||'');try{if(localStorage.getItem(k))return;for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(kk&&kk.indexOf('kr_lv:')===0&&kk.indexOf('kr_lv:'+dy)!==0)localStorage.removeItem(kk)}localStorage.setItem(k,'1')}catch(e){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e2){}}var h='';try{h=document.referrer?new URL(document.referrer).host:''}catch(e){}/* 0193: member = this phone is signed in or opened the installed app; via = a Reel share link / Ask BKK link / the install button */var mb=false;try{mb=!!localStorage.getItem('kr8-v5-auth')||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){}var qs=location.search||'',vi=/[?&](so|reel)=/.test(qs)?'reel':/[?&]ask=/.test(qs)?'ask':/[?&]install=1/.test(qs)?'install':null;var K='sb_publishable_SaAf7mILfPPpCeAEvj79bA_Vz8JnCBN';setTimeout(function(){try{fetch('https://pedxoxpammnyfnizljyj.supabase.co/rest/v1/link_visits',{method:'POST',keepalive:true,credentials:'omit',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ref:r,path:(location.pathname||'/').slice(0,200),referrer:h.slice(0,200)||null,session_id:s,member:mb,via:vi})}).catch(function(){})}catch(e){}},0)}catch(e){}})();</script>
-      <link rel="stylesheet" crossorigin href="/app/assets/tot2-CIdLL07_.css">
-    <link rel="stylesheet" crossorigin href="/app/assets/main-DaHPH86O.css">
+    <script>/* Kring link-visit counter (supabase 0043_link_visits): 1 row per phone per Bangkok day per ?ref= (anonymous random id kr_vid in localStorage), no cookies, no personal data */(function(){try{if(/[?&](admin|mirror)=1(&|$)/.test(location.search))return;try{if(localStorage.getItem('kr8_admin_view')==='1')return}catch(e){}var r=(new URLSearchParams(location.search).get('ref')||'').toLowerCase();if(!/^[a-z0-9_-]{1,40}$/.test(r))r=null;var s=null;try{s=localStorage.getItem('kr_vid')}catch(e){}if(!s||!/^[a-z0-9]{4,40}$/.test(s)){s=(Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8))||'x';try{localStorage.setItem('kr_vid',s)}catch(e){try{var s2=sessionStorage.getItem('kr_vid');if(s2)s=s2;else sessionStorage.setItem('kr_vid',s)}catch(e2){}}}if(navigator.webdriver&&s.indexOf('zztest')!==0)s=('zztest'+s).slice(0,40);var dy=new Date(Date.now()+252e5).toISOString().slice(0,10),k='kr_lv:'+dy+':'+(r||'');try{if(localStorage.getItem(k))return;for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(kk&&kk.indexOf('kr_lv:')===0&&kk.indexOf('kr_lv:'+dy)!==0)localStorage.removeItem(kk)}localStorage.setItem(k,'1')}catch(e){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e2){}}var h='';try{h=document.referrer?new URL(document.referrer).host:''}catch(e){}/* 0193: member = this phone is signed in or opened the installed app; via = a Reel share link / Ask BKK link / the install button */var mb=false;try{mb=!!localStorage.getItem('kr8-v5-auth')||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){}var qs=location.search||'',vi=/[?&](so|reel)=/.test(qs)?'reel':/[?&]ask=/.test(qs)?'ask':/[?&]install=1/.test(qs)?'install':null;var K='demo';setTimeout(function(){try{fetch('https://demo.supabase.co/rest/v1/link_visits',{method:'POST',keepalive:true,credentials:'omit',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ref:r,path:(location.pathname||'/').slice(0,200),referrer:h.slice(0,200)||null,session_id:s,member:mb,via:vi})}).catch(function(){})}catch(e){}},0)}catch(e){}})();</script>
+      <link rel="stylesheet" crossorigin href="/app/assets/tot2-CmyidCKt.css">
+    <link rel="stylesheet" crossorigin href="/app/assets/main-B77mfKu0.css">
     <link rel="stylesheet" crossorigin href="/app/assets/fonts-v8-CYouA3b9.css">
   </body>
 </html>
