@@ -5,25 +5,26 @@
  * Every read is null when its RPC is missing (before m314) → a quiet empty line, never an error.
  */
 import { tx } from './tx';
-import { luckStory, luckyNumber, luckySpot, mapsUrl, toNextCard, todaysFaces } from './luckCard';
+import { lockedGoal, luckShopStory } from './luckCard';
+import { LuckShop, loadDeck } from './LuckShop';
+import { SoiStreet, type Sign } from './SoiStreet';
+import { hourText, prevDay, readingOf, readRec, saveRec, topicOf, type Deck, type Rec, type Topic } from './luckPick';
 import { shareCard } from './rankStory';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconRail, RailStage, RI, ringsNode, useRail } from './IconRail';
 import { RV7_EN, rv7Tx, type Rv7Key, type Rv7T } from './rv7Strings';
-import { ago, bkkDay, capWord, dayColour, dayLong, dayShort, streakRun, visitorTextOk } from './revamp7';
+import { ago, bkkDay, capWord, dayColour, dayLong, visitorTextOk } from './revamp7';
 import * as A from './soiApi';
 import { useJoinGo } from './JoinPrompt';
-import { v5CompressImage, v5DailyPhotoCheck } from './v5Live';
+import { v5CompressImage, v5DailyPhotoCheck, v5LogClient } from './v5Live';
 import { r10Tx } from './ret10';
 import { AskText } from './askTr';
-import { LuckWardrobe, lwTx } from './LuckWardrobe';
 import { useBackLayer } from './backStack';
 import { BestPostLine } from './bestLine';
 
 /** round 22 (m323): member-written Soi texts show in the reader's language with a small "See original" switch */
 const trL = (t: Rv7T) => (en: string) => (en === 'Translated' ? t('trDone') : en === 'See original' ? t('trOrig') : en === 'See translation' ? t('trSee') : en);
-import bgLuck from './art/rv7/soi-luck.webp';
 import bgThread from './art/rv7/soi-thread.webp';
 import bgQs from './art/rv7/soi-qs.webp';
 
@@ -43,9 +44,11 @@ export interface SoiProps {
   luckLink?: () => string;
   /** false while another bottom tab is open (the Back layer below only counts while Soi is on screen) */
   active?: boolean;
+  /** 23 Dec: where the Luck reading and the street's signs lead */
+  onPeople?: () => void; onDeals?: () => void; onToday?: (tools: boolean) => void;
 }
 
-const BG: Record<string, string> = { luck: bgLuck, thread: bgThread, qs: bgQs };
+const BG: Record<string, string> = { thread: bgThread, qs: bgQs };   // the Luck section is the street itself (SoiStreet)
 
 const Av: React.FC<{ a: { name: string; photo: string | null }; s?: number }> = ({ a, s }) => (
   <span className={`soi-av${a.photo ? '' : ' ph'}`} style={{ ...(a.photo ? { backgroundImage: `url('${a.photo}')` } : {}), ...(s ? { width: s, height: s } : {}) }}>
@@ -112,7 +115,7 @@ export function V7Soi(p: SoiProps) {
   const [feed, setFeed] = useState<A.SoiItem[] | null | undefined>(undefined);
   const [qs, setQs] = useState<A.SoiQ[] | null | undefined>(undefined);
   const [flipping, setFlipping] = useState(false);
-  const [lwCol, setLwCol] = useState<string | null>(null);   // the colour the member picked on the lucky card (composer prompt)
+  const [cardPost, setCardPost] = useState(false);   // the composer was opened from the Luck reading (the card's words are filled in)
   const [sheet, setSheet] = useState<null | 'post' | 'ask' | 'signin' | 'more'>(null);
   // 8 Dec: Back from Thread / Questions goes to the first sub-tab (Luck) before Soi itself closes; one history step however many sub-tab taps
   const [armed, setArmed] = useState(false);
@@ -141,33 +144,58 @@ export function V7Soi(p: SoiProps) {
   const boost = luck?.boost ?? null;
   const flipped = !!luck?.flipped;
   const posted = !!luck?.posted;
-  // round 7: lucky-card extras (pure helpers in luckCard.ts)
-  const [moreOpen, setMoreOpen] = useState(() => { try { return localStorage.getItem('kr8_luck_more') === '1'; } catch { return false; } });
-  useEffect(() => { try { localStorage.setItem('kr8_luck_more', moreOpen ? '1' : '0'); } catch { /* private */ } }, [moreOpen]);
-  const [cd, setCd] = useState(() => toNextCard());
-  useEffect(() => { const id = window.setInterval(() => setCd(toNextCard()), 30000); return () => window.clearInterval(id); }, []);
-  const spot = luckySpot(day); const spotName = th ? spot.th : tx(spot.en);
-  const faces = todaysFaces(feed || [], day);
-  const shareLuck = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const link = p.luckLink ? p.luckLink() : `${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`;
-    const blob = await luckStory({ day: dayLong(day, p.lang), colour: th ? colourWord : capWord(colourWord), hex: colourHex, fortune: other ? t('showColour', colourWord) : String((th ? luck?.fortune_th : tx(luck?.fortune_en)) || ''),
-      label: t('luckyColour'), boost: `+${boost ?? 1}`, brand: 'Kring', link });
-    await shareCard(blob, { name: `kring-luck-${day}.png`, caption: t('shLuckT'), link, copy: async (x) => { try { await navigator.clipboard.writeText(x); return true; } catch { return false; } }, toast: p.toast, copied: t('linkCopied') });
-  };
-  // a soft reveal the first time the card is opened each day (still under reduced motion)
-  const tapFlipped = useRef(false);   // a tap flip has its own turn; the reveal is only for a card already flipped earlier today
   const pinPrompt = th ? (luck?.prompt_th || t('showColour', colourWord)) : other ? t('showColour', colourWord) : (tx(luck?.prompt_en || '') || t('showColour', colourWord));
 
-  const flip = (quiet?: boolean) => {
-    if (!member || flipped || flipping) return;
-    if (!p.verified) { if (!quiet) { p.toast(t('verifyFirst')); p.onVerify(); } return; }
-    setFlipping(true); tapFlipped.current = true;
-    A.luckFlip().then((r) => setLuck((l) => (l ? { ...l, flipped: true, boost: r.boost, golden: r.golden, colour: r.colour || l.colour, colour_hex: r.colour_hex || l.colour_hex,
-      fortune_en: r.fortune_en || l.fortune_en, fortune_th: r.fortune_th || l.fortune_th, paid: r.paid, posted: r.posted,
-      week: (l.week || []).map((w) => (w.day === r.day ? { ...w, flipped: true, boost: r.boost, golden: r.golden, paid: r.paid } : w)) } : l)))
-      .catch((e: A.SoiError) => { if (e.code === 'VERIFY_FIRST') { if (!quiet) p.onVerify(); } else if (!quiet) p.toast(t('tryAgain')); })
-      .finally(() => setFlipping(false));
+  // ── Luck shop (23 Dec, founder-approved flow): one card a day, one tap. The server's draw (kr8_luck_flip) keeps the once-a-day rule and the bonus Rings.
+  const [deck, setDeck] = useState<Deck | null>(null); const [shop, setShop] = useState(false); const [walk, setWalk] = useState(false); const walkT = useRef(0);
+  const [rec, setRec] = useState<Rec>(readRec);
+  const here = p.active !== false && sec === 'luck' && member;
+  useEffect(() => { if (member && !deck) void loadDeck().then(setDeck).catch(() => undefined); }, [member]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {   // the server's record (topic, came true) fills in what this phone does not know
+    const w = (luck?.week || []) as (A.LuckDay & { goal?: string | null; came_true?: boolean | null })[]; if (!w.length) return;
+    setRec((r) => { const o: Rec = { ...r }; w.forEach((x) => { const g = topicOf(x.goal); const y = x.came_true; const c = o[x.day] || {}; if ((g && !c.g) || (typeof y === 'boolean' && c.y === undefined)) o[x.day] = { ...c, g: c.g || g || undefined, y: c.y ?? (typeof y === 'boolean' ? (y ? 1 : 0) : undefined) }; }); return o; });
+  }, [luck]);
+  const topic: Topic | null = flipped ? (rec[day]?.g || topicOf(lockedGoal(null, luck?.goal, true))) : null;
+  const canShop = member && !!luck && !!deck && !!p.uid;
+  const openShop = useCallback((ms = 420) => { setWalk(true); window.clearTimeout(walkT.current); walkT.current = window.setTimeout(() => setShop(true), ms); }, []);
+  const closeShop = () => { window.clearTimeout(walkT.current); setShop(false); setWalk(false); };
+  useEffect(() => () => window.clearTimeout(walkT.current), []);
+  useEffect(() => { if (!here) closeShop(); }, [here]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // no card yet today: the street shows for a moment, then the walk in plays by itself (once per card on this phone; after that the sign is the door)
+  useEffect(() => {
+    if (!here || !canShop || shop || walk) return undefined;
+    let seen = ''; try { seen = sessionStorage.getItem('kr8_luck_walk') || ''; } catch { /* private */ }
+    if (flipped || seen === day) return undefined;
+    const id = window.setTimeout(() => { try { sessionStorage.setItem('kr8_luck_walk', day); } catch { /* private */ } openShop(); }, 1500);
+    return () => window.clearTimeout(id);
+  }, [here, canShop, flipped, day]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const pickTopic = async (g: Topic): Promise<boolean> => {
+    if (!member || flipping) return false;
+    if (!p.verified) { p.toast(t('verifyFirst')); p.onVerify(); return false; }
+    setFlipping(true);
+    try {
+      const r = await A.luckFlip();
+      setRec(saveRec(r.day || day, { g }));
+      setLuck((l) => (l ? { ...l, day: r.day || l.day, flipped: true, goal: g, boost: r.boost, golden: r.golden, paid: r.paid, posted: r.posted,
+        week: (l.week || []).map((w) => (w.day === r.day ? { ...w, flipped: true, boost: r.boost, golden: r.golden, paid: r.paid } : w)) } : l));
+      void A.luckGoal(g); return true;
+    } catch (e) { const code = (e as A.SoiError).code; if (code === 'VERIFY_FIRST') p.onVerify(); else p.toast(t('tryAgain')); return false; }
+    finally { setFlipping(false); }
+  };
+  const yday = prevDay(day); const askTrue = !flipped && rec[yday]?.y === undefined && (!!rec[yday]?.g || !!(luck?.week || []).find((w) => w.day === yday && w.flipped));
+  const cardWords = () => { const g = topic || rec[day]?.g; if (!deck || !p.uid || !g) return null; const { card, r } = readingOf(deck, p.uid, day, g); return { g, card, r, title: deck.cards[card].t[th ? 1 : 0], line: r.p[0][th ? 1 : 0] }; };
+  const postCard = () => { const c = cardWords(); if (!c) return; openComposer('post', th ? `ไพ่ใบที่ ${c.card + 1} “${c.title}” ${c.line}` : `Card ${c.card + 1}, “${c.title}”. ${c.line}`); };
+  const saveCard = async () => {
+    const c = cardWords(); if (!c) return; const i = th ? 1 : 0;
+    const link = p.luckLink ? p.luckLink() : `${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`;
+    const blob = await luckShopStory({ th, no: c.card + 1, of: th ? 'จาก 28' : 'of 28', title: c.title, when: dayLong(day, th ? 'th' : 'en'), lines: c.r.p.map((x) => x[i]), dots: c.r.s, note: c.r.tm[i],
+      foot: [`${th ? 'เลขนำโชค' : 'Number'} ${c.r.n}`, `${th ? 'เวลามงคล' : 'Hour'} ${hourText(c.r.h, th)}`], link });
+    await shareCard(blob, { name: `kring-luck-${day}.png`, caption: t('shLuckT'), link, copy: async (x) => { try { await navigator.clipboard.writeText(x); return true; } catch { return false; } }, toast: p.toast, copied: t('linkCopied') });
+  };
+  const onSign = (k: Sign) => {
+    if (k === 'thread') { setSec('thread'); return; }
+    if (k === 'today' || k === 'tools') { p.onToday?.(k === 'tools'); return; }
+    if (canShop) openShop(); else p.toast(t('tryAgain'));
   };
 
   const needSignIn = (then: () => void, w: 'ask' | 'heart' | 'report' | 'read' = 'heart') => { if (p.who === 'out') { after.current = then; setWhy(w); setSheet('signin'); return true; } return false; };
@@ -206,11 +234,11 @@ export function V7Soi(p: SoiProps) {
     if (needSignIn(() => undefined, 'report')) return;
     A.blockUser(m.author.id).then(() => { dropAuthor(m.author.id); p.toast(t('blocked')); }).catch(() => p.toast(t('tryAgain')));
   };
-  const openComposer = (k: 'post' | 'ask') => {
+  const openComposer = (k: 'post' | 'ask', words = '') => {
     if (k === 'ask' && p.who === 'out') { after.current = () => openComposer('ask'); setWhy('ask'); setSheet('signin'); return; }
     if (k === 'post' && !member) { p.toast(t('membersOnly')); return; }
     if (k === 'post' && !p.verified) { p.toast(t('verifyFirst')); p.onVerify(); return; }
-    setText(''); setPhoto(null); setSheet(k);
+    setText(words.slice(0, 280)); setCardPost(!!words); setPhoto(null); setSheet(k);
   };
   const send = () => {
     const v = text.trim();
@@ -240,11 +268,6 @@ export function V7Soi(p: SoiProps) {
   };
   const pickPhoto = (e: React.ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) void v5CompressImage(f, 1080, 520000).then(setPhoto).catch(() => p.toast(t('tryAgain'))); e.target.value = ''; };
 
-  const week = luck?.week || [];
-  const run = streakRun(week.map((w) => ({ on: w.flipped })));
-  const wk = week.length ? week : Array.from({ length: 7 }, (_, i) => ({ day: bkkDay(Date.now() - (6 - i) * 864e5), flipped: false } as A.LuckDay));
-  const [weekOpen, setWeekOpen] = useState(() => { try { return localStorage.getItem('kr8_week_open') === '1'; } catch { return false; } });
-  useEffect(() => { try { localStorage.setItem('kr8_week_open', weekOpen ? '1' : '0'); } catch { /* private */ } }, [weekOpen]);
   const items = [
     ...(member ? [{ id: 'luck', label: t('luck'), icon: RI.luck, done: flipped }] : []),
     { id: 'thread', label: t('thread'), icon: RI.thread, dot: member && flipped && !posted, done: member && posted },
@@ -257,62 +280,7 @@ export function V7Soi(p: SoiProps) {
     : <div className="soi-empty"><b>{t('quiet')}</b><span>{soon ? t('soon') : t('quietP')}</span></div>);
 
   const render = (s: string) => {
-    if (s === 'luck') return (
-      <div className="soi-pad">
-        {/* 8 Dec lucky card: shirt + parrots + goal chips; renders nothing while the luck switch is off (luckToday → null) or for visitors */}
-        {luck ? (
-          <LuckWardrobe lang={p.lang} day={day} boost={boost} hold={!!sheet} golden={!!luck.golden} collected={posted || !!luck.paid} flipped={flipped} serverGoal={luck.goal}
-            status={flipped && boost != null ? (posted || luck.paid ? t('collectedN', boost) : t('waiting', boost)) : null}
-            onPick={(g) => { flip(true); void A.luckGoal(g); }}
-            onPost={(en, thn) => { const w = th ? thn.replace(/^สี/, '') : en.toLowerCase(); setLwCol(w); openComposer('post'); }} />
-        ) : null}
-        {/* round 7 (founder): share as a 9:16 story, the next-card countdown, and a small "more luck" area under the card */}
-        {flipped ? (
-          <div className="soi-lkx" id="soiLuckMore">
-            <div className="soi-lkrow">
-              <button type="button" className="soi-lkshare" id="soiLuckShare" onClick={shareLuck}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" /></svg>{t('share')}</button>
-              <span className="soi-lkcd">{t('newCard', cd[0], cd[1])}</span>
-              <button type="button" className="soi-lkmore" aria-expanded={moreOpen} aria-controls="soiLuckBody" onClick={() => setMoreOpen(!moreOpen)}>{moreOpen ? t('luckLess') : t('luckMore')}
-                <svg className={moreOpen ? 'up' : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
-            </div>
-            {moreOpen ? (
-              <div className="soi-lkbody" id="soiLuckBody">
-                <div className="soi-lknum"><small>{t('luckNum')}</small><b>{luckyNumber(day, p.uid)}</b></div>
-                <a className="soi-lkspot" href={mapsUrl(spot.maps)} target="_blank" rel="noopener noreferrer" aria-label={`${t('luckSpot')} · ${spotName} · ${t('openMaps')}`}>
-                  <span className="soi-lkph" style={{ backgroundImage: `url('${(import.meta.env.BASE_URL || '/')}${spot.photo}')` }} />
-                  <span><small>{t('luckSpot')}</small><b>{spotName}</b></span>
-                </a>
-                <div className="soi-lkfaces">
-                  {faces.length ? <span className="soi-fc">{faces.map((f) => <i key={f.id} style={{ backgroundImage: `url('${f.photo}')` }} />)}</span> : null}
-                  <span>{faces.length ? t('luckFaces', colourWord) : t('luckFacesNone', colourWord)}</span>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-        <div className={`soi-week${weekOpen ? ' open' : ''}`}>
-          {/* 8 Dec: the whole week block is ONE collapsible glass row (closed by default, remembered per phone) */}
-          <button type="button" className="soi-wkrow" id="soiWeekToggle" aria-expanded={weekOpen} aria-controls="soiWeekBody" onClick={() => setWeekOpen(!weekOpen)}>
-            <b>{t('weekShort')}</b>
-            <span className="soi-mini" aria-hidden="true">{wk.map((w) => <i key={w.day} className={`${w.flipped ? 'done' : ''}${w.day === day && !w.flipped ? ' now' : ''}`} />)}</span>
-            {run > 0 ? <span className="soi-wkrun">{run === 1 ? t('inRow1') : t('inRow', run)}</span> : null}
-            <svg className={weekOpen ? 'up' : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-          </button>
-          {weekOpen ? <div className="soi-wkbody" id="soiWeekBody">
-          <div className="soi-dots">
-            {wk.map((w) => (
-              <span key={w.day} className={`d${w.flipped ? ' done' : ''}${w.day === day && !w.flipped ? ' now' : ''}`}><i />{dayShort(w.day, p.lang)}</span>
-            ))}
-          </div>
-          {/* round 5 (Thai user test): two small sections, one rule per line */}
-          <div className="soi-rules" id="soiLuckRules">
-            <div><h5>{t('lkStreakH')}</h5><p>{ringsNode(t('lkStreak3', 3))}</p><p>{ringsNode(t('lkStreak7', 10))}</p></div>
-            <div><h5>{t('lkCardsH')}</h5><p>{ringsNode(t('lkMost'))}</p><p>{ringsNode(t('lkSome'))}</p><p>{ringsNode(t('lkGold'))}</p></div>
-          </div>
-          </div> : null}
-        </div>
-      </div>
-    );
+    if (s === 'luck') return null;   // the street and the shop are drawn behind and over the stage
     if (s === 'thread') return (
       <div className="soi-pad">
         {/* 8 Dec polish: ONE calm composer line (the old gradient prompt banner + composer row are merged): today's colour dot, the prompt, Post */}
@@ -348,9 +316,17 @@ export function V7Soi(p: SoiProps) {
 
   return (
     <div className="soi" id="soiView" lang={p.lang}>
-      {ids.map((s) => <div key={s} className={`soi-bgl${s === sec ? ' on' : ''}`} style={{ backgroundImage: `url(${BG[s]})` }} aria-hidden="true" />)}
+      {ids.filter((s) => BG[s]).map((s) => <div key={s} className={`soi-bgl${s === sec ? ' on' : ''}`} style={{ backgroundImage: `url(${BG[s]})` }} aria-hidden="true" />)}
+      {member ? <div className={`soi-bgl soi-stl${sec === 'luck' ? ' on' : ''}`}><SoiStreet th={th} walk={walk} on={here && !shop} onSign={onSign} /></div> : null}
+      {here && shop && canShop && deck ? (
+        <LuckShop data={{ deck, uid: p.uid as string, day, th, topic, verdict: askTrue, rec, midnight: luck?.resets === 'midnight', posted, boost, rules: th ? ['โบนัสโพสต์ต่อเนื่อง 3 วันติด +3 ริง', '7 วันติด +10 ริง'] : ['Post 3 days in a row: +3 Rings', '7 days: +10 Rings'] }}
+          hooks={{ onPick: pickTopic, onClose: closeShop, onShare: () => { void saveCard(); }, onPost: () => { if (posted) { closeShop(); setSec('thread'); } else postCard(); },
+            onEnd: (g) => { if (g === 'work') { void saveCard(); return; } closeShop(); if (g === 'love') p.onPeople?.(); else p.onDeals?.(); },
+            onTrue: (y) => { const r = saveRec(yday, { ...rec[yday], y }); setRec((o) => ({ ...o, ...r })); void A.luckTrue(yday, y === 1); return { ...rec, ...r }; },
+            onFlag: (code) => { v5LogClient('luck_wording', code, `${day} ${p.lang}`); } }} />
+      ) : null}
       <IconRail items={items} cur={sec} onPick={setSec} cls="soi" id="soiRail" />
-      <RailStage cur={sec} render={render} railId="soiRail" cls="soi-stage" />
+      <RailStage cur={sec} render={render} railId="soiRail" cls={`soi-stage${sec === 'luck' ? ' at-street' : ''}`} />
       {sheet ? createPortal(<div className="soi-layer" lang={p.lang}><div className="soi-shade" onClick={() => setSheet(null)} />
       {sheet === 'signin' ? (
         <div className="soi-sheet" id="soiSignin" role="dialog" aria-label={why === 'ask' ? t('askNoJoinH') : why === 'report' ? t('repH') : why === 'read' ? t('readH') : t('heartNoJoinH')}>
@@ -376,12 +352,12 @@ export function V7Soi(p: SoiProps) {
           <h3>{sheet === 'ask' ? t('askQ') : t('postThread')}</h3>
           <p>{sheet === 'ask' ? (member ? t('qPublic') : t('qVisitor')) : flipped && !posted ? t('luckArrive', boost ?? 1) : (p.lang === 'th' ? 'โพสต์ของคุณทุกคนเห็นได้' : p.lang === 'en' ? tx("Your post is public.") : t('qPublic'))}</p>
           {sheet === 'post' ? <BestPostLine lang={p.lang} id="soiPostBestLine" cls="in" /> : null}
-          {sheet === 'post' ? <div className="soi-lwprompt"><small>{lwTx(p.lang).prompt}</small><b>{lwCol ? t('showColour', lwCol) : pinPrompt}</b></div> : null}
-          <textarea id="soiText" value={text} maxLength={sheet === 'ask' ? 200 : 280} placeholder={sheet === 'ask' ? t('askAnything') : t('whatColour', lwCol || colourWord)} onChange={(e) => setText(e.target.value)} />
+          {sheet === 'post' && !cardPost ? <div className="soi-lwprompt"><small>{th ? 'โจทย์วันนี้' : tx('Today’s prompt')}</small><b>{pinPrompt}</b></div> : null}
+          <textarea id="soiText" value={text} maxLength={sheet === 'ask' ? 200 : 280} placeholder={sheet === 'ask' ? t('askAnything') : t('whatColour', colourWord)} onChange={(e) => setText(e.target.value)} />
           {sheet === 'post' ? (
             <div className="soi-lwph">
-              <label>{RI.cam}<span>{lwTx(p.lang).take}</span><input type="file" accept="image/*" capture="environment" onChange={pickPhoto} hidden /></label>
-              <label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M4 18l5-5 4 4 3-3 4 4" /></svg><span>{lwTx(p.lang).gallery}</span><input type="file" accept="image/*" onChange={pickPhoto} hidden /></label>
+              <label>{RI.cam}<span>{th ? 'ถ่ายรูป' : tx('Take photo')}</span><input type="file" accept="image/*" capture="environment" onChange={pickPhoto} hidden /></label>
+              <label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M4 18l5-5 4 4 3-3 4 4" /></svg><span>{th ? 'คลังรูป' : tx('Gallery')}</span><input type="file" accept="image/*" onChange={pickPhoto} hidden /></label>
               {photo ? <span className="soi-thumb" style={{ backgroundImage: `url('${photo}')` }} /> : null}
             </div>
           ) : null}

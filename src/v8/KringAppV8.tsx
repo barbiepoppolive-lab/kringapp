@@ -333,7 +333,7 @@ import { VisitorLanding } from './VisitorLanding';
 import { FeedStoryLead, PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
 import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
-import { PlanLine } from './PlanToday';
+import { askTodayCard, PlanLine } from './PlanToday';
 import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
@@ -6044,6 +6044,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onComments={(id) => openComments(id)} onQuestion={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }}
               onShare={(text, q) => void shareNow(withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=${q ? 'ask&ask=' + q : 'soi'}`, getMyRef()), text)}
               luckLink={() => withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`, getMyRef())}
+              onPeople={() => setTab('people')} onDeals={() => setTab('deals')} onToday={(tools) => { setTab('people'); askTodayCard(tools ? 'tools' : 'today'); }}
               onVisitorGo={() => { try { localStorage.setItem('kr8_visitor_intent', String(Date.now())); localStorage.setItem('kr8_soi_return', '1'); } catch { /* private */ } }} />
           ) : null}
           {/* rv4 (founder pick Feed A): no floating "next step" pill over the Reel (e.g. "We're checking your Reel"); that status lives on Me */}
