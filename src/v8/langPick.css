@@ -9,8 +9,18 @@
 
 /* the welcome tour, step 1: top left, the mirror of Skip */
 .lgp-tour { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 8px; pointer-events: auto; }
-/* 23 Dec: a signed-out visitor's Feed: the same pill at the top right, under the chat icon (nothing else lives there) */
-.lgp-feed { position: absolute; z-index: 44; top: calc(env(safe-area-inset-top, 0px) + 50px); right: 8px; pointer-events: auto; }
+/* 23 Dec: a signed-out visitor's screens: the same pill, one per screen, where that screen has room at the top right.
+   Reels: under the chat icon. Soi: beside the Thread / Questions switch. People, Treasure, Me: in the top row, left of the icons.
+   Ask BKK: small, on the This or That card's caption line (top / right are measured in LangPick.tsx). */
+.lgp-feed { position: absolute; z-index: 44; top: calc(env(safe-area-inset-top, 0px) + 50px); right: 8px; pointer-events: auto; transition: opacity .15s ease; }
+.lgp-feed[data-at="soi"] { top: calc(env(safe-area-inset-top, 0px) + 60px); }
+.lgp-feed[data-at="people"] { top: calc(env(safe-area-inset-top, 0px) + 8px); right: 112px; }
+.lgp-feed[data-at="treasure"] { top: calc(env(safe-area-inset-top, 0px) + 12px); right: 62px; }
+.lgp-feed[data-at="me"] { top: calc(env(safe-area-inset-top, 0px) + 12px); right: 60px; }
+.lgp-feed[data-at="ask"] .lgp-btn { min-height: 30px; padding: 0 10px 0 8px; border-radius: 15px; font-size: .75rem; }
+.lgp-feed[data-at="ask"] .lgp-g { width: 14px; height: 14px; }
+.lgp-feed[data-at="ask"] .lgp-list { top: 36px; }
+.lgp-feed.away { opacity: 0; pointer-events: none; }
 .lgp-tour .lgp-veil, .lgp-feed .lgp-veil { position: fixed; inset: 0; z-index: 0; }
 .lgp-tour .lgp-btn, .lgp-feed .lgp-btn { position: relative; z-index: 1; min-height: 40px; padding: 0 14px 0 11px; border-radius: 20px; background: rgba(8,8,16,.62); color: rgba(255,255,255,.95); font: 700 .875rem var(--rv-f, system-ui); }
 .lgp-tour .lgp-list, .lgp-feed .lgp-list { position: absolute; z-index: 1; left: 0; top: 46px; display: grid; grid-template-columns: repeat(2, minmax(86px, auto)); gap: 6px; animation: lgp-in .16s ease both; }

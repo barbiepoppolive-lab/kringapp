@@ -15,13 +15,13 @@ const langs = (process.env.LANGS || 'en,th,zh,hi,ja,ko').split(','), PANEL = !!p
     const p = await c.newPage(); const errs = []; watch(p, errs); const r = { w, h, l, issues: [] };
     try {
       await p.goto(BASE + '/app/', { waitUntil: 'domcontentloaded' });
-      await p.waitForSelector('#feedLangBtn', { timeout: 40000 }); await p.waitForTimeout(PANEL ? 5000 : 4500);
+      await p.waitForSelector('#guestLangBtn', { timeout: 40000 }); await p.waitForTimeout(PANEL ? 5000 : 4500);
       r.state = await p.evaluate(() => ['visitorLanding', 'joinPrompt', 'tourStage', 'sh-signin'].filter((i) => document.getElementById(i)).join(','));
       if (PANEL && !/visitorLanding/.test(r.state)) r.note = 'landing panel did not open this time (no host of the week?)';
-      r.btn = (await p.textContent('#feedLangBtn')).trim(); if (r.btn !== NAME[l]) r.issues.push('pill shows ' + r.btn);
+      r.btn = (await p.textContent('#guestLangBtn')).trim(); if (r.btn !== NAME[l]) r.issues.push('pill shows ' + r.btn);
       r.over = await p.evaluate(() => { const R = (e) => e.getBoundingClientRect(), bt = R(document.getElementById('feedLangBtn')), hit = [];
         document.querySelectorAll('.v8-app-root button, .v8-app-root a, .v8-app-root b, .v8-app-root p, .v8-app-root h2, .v8-app-root span, .v8-app-root small, .v8-app-root svg, .v8-app-root img:not(.vl-poster)').forEach((e) => {
-          if (e.closest('#feedLang')) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.05) return;
+          if (e.closest('#guestLang')) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.05) return;
           const q = R(e); if (q.width < 3 || q.height < 3 || q.width > innerWidth * 0.9 && q.height > innerHeight * 0.4) return;
           if (e.tagName === 'IMG' && q.height > 200) return;   // the Reel's own picture
           let a = e.parentElement; while (a) { const s2 = getComputedStyle(a); if (s2.visibility === 'hidden' || s2.display === 'none' || +s2.opacity < 0.05) return; a = a.parentElement; }
@@ -31,24 +31,24 @@ const langs = (process.env.LANGS || 'en,th,zh,hi,ja,ko').split(','), PANEL = !!p
       if (r.over.btn[0] < 0 || r.over.btn[2] > w) r.issues.push('pill outside the screen');
       r.slides = await p.evaluate(() => document.querySelectorAll('.v8-screen.active .slide, #s-feed .slide').length);
       await p.screenshot({ path: `${OUTD}/${tag}_${w}_${l}_1closed.png` });
-      await p.click('#feedLangBtn'); await p.waitForSelector('#feedLangList'); await p.waitForTimeout(400);
-      r.list = await p.evaluate(() => { const os = [...document.querySelectorAll('#feedLangList .lgp-o')]; const bad = []; os.forEach((o) => { const q = o.getBoundingClientRect(); if (q.left < 0 || q.right > innerWidth || q.bottom > innerHeight || o.scrollWidth > o.clientWidth + 1) bad.push(o.textContent); const top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (top !== o) bad.push('covered ' + o.textContent); }); return { n: os.length, on: (document.querySelector('#feedLangList .lgp-o.on') || {}).textContent, bad }; });
+      await p.click('#guestLangBtn'); await p.waitForSelector('#guestLangList'); await p.waitForTimeout(400);
+      r.list = await p.evaluate(() => { const os = [...document.querySelectorAll('#guestLangList .lgp-o')]; const bad = []; os.forEach((o) => { const q = o.getBoundingClientRect(); if (q.left < 0 || q.right > innerWidth || q.bottom > innerHeight || o.scrollWidth > o.clientWidth + 1) bad.push(o.textContent); const top = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (top !== o) bad.push('covered ' + o.textContent); }); return { n: os.length, on: (document.querySelector('#guestLangList .lgp-o.on') || {}).textContent, bad }; });
       if (r.list.n !== 6 || r.list.on !== NAME[l] || r.list.bad.length) r.issues.push('list ' + JSON.stringify(r.list));
       await p.screenshot({ path: `${OUTD}/${tag}_${w}_${l}_2open.png` });
       await p.mouse.click(w * 0.3, h * 0.45); await p.waitForTimeout(400);
-      if (await p.$('#feedLangList')) r.issues.push('list did not close on a tap outside');
+      if (await p.$('#guestLangList')) r.issues.push('list did not close on a tap outside');
       const to = langs.length > 1 ? langs[(langs.indexOf(l) + 1) % langs.length] : (l === 'ja' ? 'ko' : 'ja');
       const dock = () => p.evaluate(() => [...document.querySelectorAll('.dock [data-tab]')].map((e) => e.textContent.trim()).join('|'));
       const before = await dock();
-      await p.click('#feedLangBtn'); await p.waitForSelector('#feedLangList'); await p.click(`#feedLangList [data-pick-lang="${to}"]`); await p.waitForTimeout(1200);
-      r.to = to; const b2 = (await p.textContent('#feedLangBtn')).trim(); if (b2 !== NAME[to]) r.issues.push('did not switch: ' + b2);
+      await p.click('#guestLangBtn'); await p.waitForSelector('#guestLangList'); await p.click(`#guestLangList [data-pick-lang="${to}"]`); await p.waitForTimeout(1200);
+      r.to = to; const b2 = (await p.textContent('#guestLangBtn')).trim(); if (b2 !== NAME[to]) r.issues.push('did not switch: ' + b2);
       r.dock = before + ' -> ' + (await dock()); if (before === (await dock())) r.issues.push('app words did not change');
       if ((await p.evaluate(() => localStorage.getItem('kr8_lang'))) !== to) r.issues.push('not saved');
-      await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#feedLangBtn', { timeout: 40000 }); await p.waitForTimeout(2500);
-      r.afterReload = (await p.textContent('#feedLangBtn')).trim() + ' ' + (await p.evaluate(() => localStorage.getItem('kr8_lang') + ' html=' + document.documentElement.lang));
+      await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForSelector('#guestLangBtn', { timeout: 40000 }); await p.waitForTimeout(2500);
+      r.afterReload = (await p.textContent('#guestLangBtn')).trim() + ' ' + (await p.evaluate(() => localStorage.getItem('kr8_lang') + ' html=' + document.documentElement.lang));
       if (!r.afterReload.startsWith(NAME[to] + ' ' + to + ' ')) r.issues.push('lost on reload: ' + r.afterReload);
       // other tabs: no pill (it belongs to the Feed)
-      await p.click('.dock [data-tab="people"]'); await p.waitForTimeout(900); r.onPeople = !!(await p.$('#feedLang'));
+      await p.click('.dock [data-tab="people"]'); await p.waitForTimeout(900); r.onPeople = !!(await p.$('#guestLang'));
       if (r.onPeople) r.issues.push('pill shows on the People tab');
     } catch (e) { r.issues.push('ERR ' + String(e).slice(0, 300)); await p.screenshot({ path: `${OUTD}/${tag}_${w}_${l}_ERR.png` }).catch(() => {}); }
     r.errs = errs.filter((e) => !/429/.test(e)); console.log(JSON.stringify(r)); await c.close();

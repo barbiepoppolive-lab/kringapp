@@ -4,8 +4,11 @@
  * choices as Settings → App language, behind one quiet button: a globe and the current language's own name.
  *   'tour'   = a pill at the top left of the welcome tour's first step (the same dark pill as Skip on the right)
  *   'inline' = a small text button at the foot of the join card / the sign-in sheet; its six chips open in place, as in Settings
- *   'feed'   = 23 Dec (founder): the same pill at the top right of a signed-out visitor's Feed, under the chat icon, so a returning guest
- *              (tour already seen) keeps the language choice in reach; the six choices drop under it
+ *   'feed'   = 23 Dec (founder): the same pill on a signed-out visitor's screens, so the ONE language choice is in reach everywhere:
+ *              `at` says which screen. Reels: top right under the chat icon. People / Treasure / Me: in the screen's own top row, left of
+ *              its icons. Soi: beside the Thread / Questions switch. Ask BKK: small, on the caption line of the This or That card (the only
+ *              free line up there; measured, and not shown when that line is not there). On the pages that scroll it steps away once the
+ *              page is scrolled, so it never floats over the content.
  * Choosing one switches the app at once and is remembered: it goes through the app's own setLang (which saves 'kr8_lang').
  */
 import { useEffect, useRef, useState } from 'react';
@@ -40,9 +43,56 @@ const Globe = () => (
   <svg className="lgp-g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z" /></svg>
 );
 
-export function LangPick(p: { lang: string; kind: 'tour' | 'inline' | 'feed'; id?: string }) {
+export type GuestAt = 'reels' | 'ask' | 'soi' | 'people' | 'treasure' | 'me';
+/** which guest screen the pill is on (null = a screen without it) */
+export function guestAt(tab: string, feedMode: string): GuestAt | null {
+  if (tab === 'feed') return feedMode === 'reels' ? 'reels' : feedMode === 'ask' ? 'ask' : feedMode === 'soi' ? 'soi' : null;
+  return tab === 'people' ? 'people' : tab === 'deals' ? 'treasure' : tab === 'me' ? 'me' : null;
+}
+/** signed-out visitors only, and never over the tour, a sheet or the join card (those carry their own language line) */
+export function guestPillOn(g: { live: boolean; signedIn: boolean; hasSession: boolean; sheet: boolean; tour: boolean; joinCard: boolean; admin: boolean }): boolean {
+  return g.live && !g.signedIn && !g.hasSession && !g.sheet && !g.tour && !g.joinCard && !g.admin;
+}
+
+export function LangPick(p: { lang: string; kind: 'tour' | 'inline' | 'feed'; id?: string; at?: GuestAt }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
+  const at: GuestAt | null = p.kind === 'feed' ? p.at || 'reels' : null;
+  // pages that scroll: the pill belongs to the top of the page and steps away once the page is scrolled (Reels snap, so the pill stays)
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    if (!at || at === 'reels') return undefined;
+    const onScroll = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      if (!t || typeof t.scrollTop !== 'number' || t.scrollHeight <= t.clientHeight + 20) return;
+      if (root.current && root.current.contains(t)) return;
+      setAway(t.scrollTop > 6);
+    };
+    document.addEventListener('scroll', onScroll, true);
+    return () => document.removeEventListener('scroll', onScroll, true);
+  }, [at]);
+  // Ask BKK: the caption line of the This or That card ("This or that" on the left, nothing on the right). Measured, because that card is
+  // the page's own content: no card at the top, or a caption too long to share its line = no pill on this page.
+  const [spot, setSpot] = useState<{ top: number; right: number } | null>(null);
+  useEffect(() => {
+    if (at !== 'ask') return undefined;
+    const measure = () => {
+      const host = root.current && (root.current.offsetParent as HTMLElement | null);
+      const cap = document.querySelector('#s-feed .t2-cap, .v8-screen.active .t2-cap') as HTMLElement | null;
+      if (!host || !cap) { setSpot(null); return; }
+      const h = host.getBoundingClientRect(), c = cap.getBoundingClientRect();
+      const rg = document.createRange(); rg.selectNodeContents(cap); const tx = rg.getBoundingClientRect();
+      const me = root.current ? root.current.getBoundingClientRect().width || 92 : 92;
+      const ok = c.width > 0 && c.top - h.top > 40 && c.top - h.top < 150 && tx.right + 10 <= c.right - me;
+      const next = ok ? { top: Math.round(c.top + c.height / 2 - 15 - h.top), right: Math.round(h.right - c.right) } : null;
+      setSpot((s) => (s && next && s.top === next.top && s.right === next.right ? s : !s && !next ? s : next));
+    };
+    measure();
+    const iv = window.setInterval(measure, 400);
+    return () => window.clearInterval(iv);
+  }, [at, p.lang]);
+  const hidden = away || (at === 'ask' && !spot);
+  useEffect(() => { if (hidden) setOpen(false); }, [hidden]);
   useEffect(() => {
     if (!open) return undefined;
     const out = (e: Event) => { if (root.current && e.target instanceof Node && !root.current.contains(e.target)) setOpen(false); };
@@ -53,10 +103,11 @@ export function LangPick(p: { lang: string; kind: 'tour' | 'inline' | 'feed'; id
   }, [open]);
   const id = p.id || 'langPick';
   return (
-    <div className={`lgp lgp-${p.kind}${open ? ' open' : ''}`} id={id} ref={root} lang={p.lang}
+    <div className={`lgp lgp-${p.kind}${open ? ' open' : ''}${hidden ? ' away' : ''}`} id={id} ref={root} lang={p.lang} data-at={at || undefined}
+      style={at === 'ask' && spot ? { top: spot.top, right: spot.right } : undefined} aria-hidden={hidden || undefined}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       {open && p.kind !== 'inline' ? <i className="lgp-veil" aria-hidden="true" onClick={() => setOpen(false)} /> : null}
-      <button type="button" className="lgp-btn" id={`${id}Btn`} aria-haspopup="true" aria-expanded={open} aria-label={`${A11Y[p.lang] || A11Y.en}: ${langOwnName(p.lang)}`}
+      <button type="button" className="lgp-btn" id={`${id}Btn`} aria-haspopup="true" aria-expanded={open} tabIndex={hidden ? -1 : undefined} aria-label={`${A11Y[p.lang] || A11Y.en}: ${langOwnName(p.lang)}`}
         onClick={() => setOpen((v) => !v)}>
         <Globe /><span className="lgp-n">{langOwnName(p.lang)}</span>
       </button>

@@ -141,7 +141,7 @@ import { winEmit, ringsGained, rankImproved } from './waves/winShare';
 import { GenderAskSheet, genderSkipped, onbSignupTab } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { inviterShort, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
-import { LangPick, bindLangSetter, dropLangParam } from './LangPick';
+import { LangPick, bindLangSetter, dropLangParam, guestAt, guestPillOn } from './LangPick';
 import { TourLayer, TourVoted, tourPageIn, useTourFlow } from './Tour';   // 8 Dec: first-visit tour (tourLogic.ts, Tour.tsx)
 import { loadHostLanding } from './hostLanding';
 import { shellUp, shellDone, takeShellTap, takeShellRefCard } from './landingShell';
@@ -6084,8 +6084,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             </div>
           ) : null}
           {/* 23 Dec (founder): a signed-out visitor keeps the language choice in reach on the Feed too (a returning guest no longer gets the tour,
-              whose first step has this pill). Not while the tour, a sheet or the join card is up: the join card and the sign-in sheet carry their own line. */}
-          {live && !signedIn && !v5Uid && tab === 'feed' && feedMode === 'reels' && !sheet && !tour.phase && !jpWhy && !adminView ? <LangPick lang={lang} kind="feed" id="feedLang" /> : null}
+              whose first step has this pill). Not while the tour, a sheet or the join card is up: the join card and the sign-in sheet carry their own line.
+              23 Dec (2): ONE control on every guest screen (Reels, Ask BKK, Soi, People, Treasure, Me); where it sits on each: LangPick.tsx / langPick.css. */}
+          {(() => { const at = guestAt(tab, feedMode); return at && guestPillOn({ live, signedIn, hasSession: !!v5Uid, sheet: !!sheet, tour: !!tour.phase, joinCard: !!jpWhy, admin: !!adminView }) ? <LangPick key={at} lang={lang} kind="feed" at={at} id="guestLang" /> : null; })()}
           {jpWhy && ivMode !== 'card' && !signedIn && tab === 'feed' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}

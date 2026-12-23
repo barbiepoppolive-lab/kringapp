@@ -655,7 +655,8 @@ export function TourStage(p: { lang: string; beat: Beat; script: TourFlowId; utt
         </svg>
       ) : null}
       <button type="button" className="tr-skip" id="tourSkip" onClick={p.onSkip}>{tx(t.skip)}</button>
-      {p.beat.step === 1 ? <LangPick lang={p.lang} kind="tour" id="tourLang" /> : null}
+      {/* 23 Dec (founder: one language control everywhere for guests): on every step, not only the first */}
+      <LangPick lang={p.lang} kind="tour" id="tourLang" />
       <p className="tr-ctr" id="tourCtr" aria-label={`${t.step} ${p.beat.step} / ${TOUR_STEPS}`}>{tx(p.beat.step)} / {tx(TOUR_STEPS)}</p>
       {tgt ? (
         <>
