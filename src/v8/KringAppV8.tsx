@@ -5964,7 +5964,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           </button>
         ) : null}
         {/* one-8dec tester: signed-out first screen gets one line with the reason to join (item 37). Waits 1.8 s so a member never sees it flash while the session loads */}
-        {live && !signedIn && joinStripOk && !keepAsk && !sheet && !goPlayer && !adminView && tab === 'feed' ? (
+        {live && !signedIn && joinStripOk && !keepAsk && !jpWhy && !twinJoin && !travJoin && ivMode !== 'card' && !sheet && !goPlayer && !adminView && tab === 'feed' ? (
           <button type="button" className="kr8-joinstrip" id="kr8JoinStrip" onClick={() => { gateWhyRef.current = 'tap'; guestJoin(); }}>
             <span>{vmTx(lang).prize.split(' + ')[0].split(' + ')[0]}</span><b>{vmTx(lang).youBtn}</b>
           </button>

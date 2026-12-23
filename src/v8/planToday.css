@@ -43,7 +43,7 @@
 
 /* People: Today bubble */
 .v8-app-root .pst-b.today .pst-ring { position: relative; }
-.v8-app-root .pst-img.kaew { background-color: #1D1A3A; background-size: 86%; background-position: center 60%; }
+.v8-app-root .pst-img.kaew { background-color: #1D1A3A; background-size: cover; background-position: center; }
 
 /* Today card */
 .td-v { overflow: hidden; }

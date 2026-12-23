@@ -68,6 +68,11 @@ describe('guest entry', () => {
     const c = render(<TotTeaser lang="en" d={TOT_DEMO} onPick={noop} keep />).container;
     expect(c.querySelector('[data-side="b"]')?.className).toContain('mine');
     expect(c.querySelector('[data-side="a"]')?.className).not.toContain('mine');
+    expect(c.querySelector('.t2-yours')?.textContent).toBe('Your pick');
+    expect(c.querySelector('#t2Tease')).toBeNull(); expect(c.querySelector('.t2-meta')).toBeNull();
+    cleanup();
+    const m = render(<TotTeaser lang="en" d={TOT_DEMO} onPick={noop} />).container;   // not kept for guests: both lines as before
+    expect(m.querySelector('#t2Tease')).toBeTruthy(); expect(m.querySelector('.t2-meta')).toBeTruthy();
   });
   it('the daily push moment respects "Later" and an answered prompt', () => {
     expect(optInDailyOk({}, 10)).toBe(true);

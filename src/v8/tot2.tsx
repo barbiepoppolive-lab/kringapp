@@ -117,8 +117,11 @@ export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; on
       </div>
       {/* 4 Dec (founder): no "faces show after 5 messages" line here and no "Best answers win +5" inside the card (the bar under
           the card already says it); "secret twin" reads "Kring twin"; the vote line is words, never a count */}
+      {/* 23 Dec: neither line is true for a guest whose pick only sits on this phone ("Your pick" on the side says enough) */}
+      {p.keep && pk ? null : <>
       <p className="t2-tease" id="t2Tease"><b>{t.tease}</b></p>
       <p className="t2-meta"><span className="t2-live" aria-hidden="true" />{totVoteWord(p.lang, p.d.n)}</p>
+      </>}
     </section>
   );
 }
