@@ -54,7 +54,7 @@ export function guestPillOn(g: { live: boolean; signedIn: boolean; hasSession: b
   return g.live && !g.signedIn && !g.hasSession && !g.sheet && !g.tour && !g.joinCard && !g.admin;
 }
 
-export function LangPick(p: { lang: string; kind: 'tour' | 'inline' | 'feed'; id?: string; at?: GuestAt }) {
+export function LangPick(p: { lang: string; kind: 'tour' | 'inline' | 'feed'; id?: string; at?: GuestAt; /** the globe alone (tour steps 2 to 4, where the app's own top bar shows dimmed behind the tour) */ mini?: boolean }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
   const at: GuestAt | null = p.kind === 'feed' ? p.at || 'reels' : null;
@@ -108,7 +108,7 @@ export function LangPick(p: { lang: string; kind: 'tour' | 'inline' | 'feed'; id
   }, [open]);
   const id = p.id || 'langPick';
   return (
-    <div className={`lgp lgp-${p.kind}${open ? ' open' : ''}${hidden ? ' away' : ''}`} id={id} ref={root} lang={p.lang} data-at={at || undefined}
+    <div className={`lgp lgp-${p.kind}${open ? ' open' : ''}${hidden ? ' away' : ''}${p.mini ? ' mini' : ''}`} id={id} ref={root} lang={p.lang} data-at={at || undefined}
       style={at === 'ask' && spot ? { top: spot.top, right: spot.right } : undefined} aria-hidden={hidden || undefined}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       {open && p.kind !== 'inline' ? <i className="lgp-veil" aria-hidden="true" onClick={() => setOpen(false)} /> : null}

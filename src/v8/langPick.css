@@ -29,6 +29,10 @@
 .lgp-feed .lgp-o { background: rgba(8,8,16,.94); }   /* over a playing Reel and its heart / comment icons: nothing shows through */
 .lgp-tour .lgp-o.on, .lgp-feed .lgp-o.on { background: #5B6CFF; color: #fff; }
 
+/* tour steps 2 to 4: the globe alone (the app's own top bar shows dimmed behind the tour there) */
+.lgp-tour.mini .lgp-n { display: none; }
+.lgp-tour.mini .lgp-btn { min-width: 40px; padding: 0; justify-content: center; }
+
 /* the join card and the sign-in sheet: one small line at the foot; the six chips open in place, as in Settings */
 .lgp-inline { display: flex; flex-direction: column; align-items: center; margin: 6px 0 0; }
 .lgp-inline .lgp-btn { min-height: 36px; padding: 4px 10px; background: none; color: rgba(255,255,255,.66); font: 600 .75rem/1.2 var(--rv-f, system-ui); }
