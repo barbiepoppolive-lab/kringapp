@@ -106,7 +106,7 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
 }
 
 /** ?today=1 | ?today=tools, read once when the app loads (before anything rewrites the address) */
-let todayLink: 'today' | 'tools' | null = (() => { try { const v = new URLSearchParams(location.search).get('today'); return v === 'tools' ? 'tools' : v ? 'today' : null; } catch { return null; } })();
+let todayLink: 'today' | 'tools' | null = (() => { try { const v = new URLSearchParams(location.search).get('today') || (/^\/app\/(today|tools)\/?$/.exec(location.pathname) || [])[1]; return v === 'tools' ? 'tools' : v ? 'today' : null; } catch { return null; } })();
 const dropTodayParam = () => { try { const u = new URL(location.href); u.searchParams.delete('today'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* ignore */ } };
 
 /**
