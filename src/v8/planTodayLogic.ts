@@ -156,6 +156,8 @@ export const todayList = (area?: string | null) => rpc<TodayList>('kr8_today_lis
     }
     throw e;
   });
+/** m471: the day's picks for a signed-out guest. No member plans, names or faces; nothing kept on the phone. */
+export const todayListGuest = () => rpc<TodayList>('kr8_today_list_guest', { p_area: null }).then((r) => (r && Array.isArray(r.picks) ? r : null));
 export const plansForPosts = (ids: string[]) => rpc<PlanCard[]>('kr8_plan_for_posts', { p_ids: ids.slice(0, 60) }).then((r) => (Array.isArray(r) ? r : []));
 export const planCreate = (post: string, d: PlanDraft, placeId: string | null) => rpc<{ slug: string }>('kr8_plan_create', {
   p_post: post, p_place: d.pick ? null : placeId, p_pick: d.pick ? d.pick.id : null, p_at: d.at, p_spots: clampSpots(d.spots), p_women_only: !!d.women,

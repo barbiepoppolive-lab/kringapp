@@ -106,6 +106,7 @@ export const bkkDay = (now = Date.now()): string => new Date(now + 7 * 3600_000)
 
 /** 24 Dec: someone who followed kringapp.com/app/today or /app/tools came for that page, so the tour waits for another visit. Read once at load, before the address is tidied. */
 export const cameForToday = (() => { try { return !!new URLSearchParams(location.search).get('today') || /^\/app\/(today|tools)\/?$/.test(location.pathname); } catch { return false; } })();
+export const startedOnTools = (() => { try { return new URLSearchParams(location.search).get('today') === 'tools' || /^\/app\/tools\/?$/.test(location.pathname); } catch { return false; } })();
 
 export interface TourGate { signedIn: boolean; hasSession: boolean; ref: string; inviterOk: boolean; variant: TourVariant; seen: boolean; blocked?: boolean }
 /**

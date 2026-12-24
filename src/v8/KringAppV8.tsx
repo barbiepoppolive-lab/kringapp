@@ -142,6 +142,8 @@ import { GenderAskSheet, genderSkipped, onbSignupTab } from './V5GenderAsk';
 import { OPEN_TO_LABEL, PeopleAskSheet, cardOpenTo, needsPeopleAsk, peopleAskSeen } from './V5OpenTo';
 import { inviterShort, cameFromInvite, inviteSeen, markInviteSeen, type Inviter, type HostBg } from './V5InviteWelcome';
 import { LangPick, bindLangSetter, dropLangParam, guestAt, guestPillOn } from './LangPick';
+import { createPortal } from 'react-dom';
+import { cameForToday, startedOnTools } from './tourLogic';
 import { TourLayer, TourVoted, tourPageIn, useTourFlow } from './Tour';   // 8 Dec: first-visit tour (tourLogic.ts, Tour.tsx)
 import { loadHostLanding } from './hostLanding';
 import { shellUp, shellDone, takeShellTap, takeShellRefCard } from './landingShell';
@@ -333,8 +335,8 @@ import { VisitorLanding } from './VisitorLanding';
 import { FeedStoryLead, PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
 import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
-import { PlanLine } from './PlanToday';
-import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
+import { PlanLine, TodayCard } from './PlanToday';
+import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, todayListGuest, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
@@ -4567,7 +4569,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   });
   const e9Link = () => withRef(kxInviteLink(null), getMyRef());
   const [jpWhy, setJpWhy] = useState<string | null>(null);
-  const jpOk =live && v5AuthReady && !signedIn && !v5Uid && !adminWantedRef.current && !mirrorActive() && !tour.phase;   // 8 Dec: every visitor, not only a shared Reel
+  // 24 Dec: /app/today or /app/tools opened while signed out: the Today page opens straight away, no join card in front of it; joining is asked only when they tap something that needs an account
+  const [guestToday, setGuestToday] = useState<TodayList | null>(null);
+  const guestTodayDone = useRef(false);
+  useEffect(() => {
+    if (!cameForToday || guestTodayDone.current || !live || !v5AuthReady || signedIn || v5Uid) return;
+    guestTodayDone.current = true;
+    todayListGuest().catch(() => null).then((x) => setGuestToday(x || { day: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), area: 'siam', picks: [], plans: { n: 0, faces: [] } } as unknown as TodayList));
+  }, [live, v5AuthReady, signedIn, v5Uid]);
+  const guestTodayJoin = () => { setGuestToday(null); setSignInNotice(''); setSheet('signin'); };
+  const jpOk =live && v5AuthReady && !signedIn && !v5Uid && !adminWantedRef.current && !mirrorActive() && !tour.phase && !(cameForToday && (!guestTodayDone.current || guestToday));   // 8 Dec: every visitor, not only a shared Reel
   jpShowRef.current = (why: string) => {
     if (!jpOk || joinPromptSeen()) return false;
     markJoinPromptSeen();
@@ -6087,6 +6098,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <button type="button" className="iw-line" id="finishBarGo" onClick={() => setSheet('v5card')}>{lang === 'th' ? 'ทำการ์ดต่อ · อีกขั้นเดียว' : tx8('Finish your card · one step left')}</button>
             </div>
           ) : null}
+          {guestToday && !signedIn && !sheet ? createPortal(
+            <TodayCard th={lang === 'th'} start={startedOnTools ? 'tools' : 'today'} data={guestToday} onClose={() => setGuestToday(null)} onMakePlan={guestTodayJoin} onOpenGroup={guestTodayJoin}
+              needFace={() => true} openVerify={guestTodayJoin} onChanged={() => undefined} toast={showToast} />, document.querySelector('.v8-app-root') || document.body) : null}
           {jpWhy && ivMode !== 'card' && !signedIn && tab === 'feed' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}
