@@ -17,22 +17,22 @@ import { dayNo, hourText, lineOf, readingOf, sealOpen, TOPICS, truth, type Deck,
 
 const T = {
   luck: ['Luck', 'ดูดวง'], back: ['Back to the street', 'กลับไปที่ซอย'], love: ['Love', 'ความรัก'], money: ['Money', 'การเงิน'], work: ['Work', 'การงาน'],
-  ask: ['What is today’s luck for?', 'วันนี้ดูดวงเรื่องอะไรดี'], ask2: ['A new day. What is today’s luck for?', 'วันใหม่แล้ว\nวันนี้ดูเรื่องอะไรดี'],
-  say: ['Pick one. I already know.', 'เลือกมาเลย แก้วรู้อยู่แล้ว'], say2: ['Yesterday is in your record. Pick.', 'ของเมื่อวานจดไว้แล้ว เลือกเลย'],
-  pick_love: ['Kaew picks one for love.', 'แก้วเลือกให้\nเรื่องความรัก'], pick_money: ['Kaew picks one for money.', 'แก้วเลือกให้\nเรื่องการเงิน'], pick_work: ['Kaew picks one for work.', 'แก้วเลือกให้\nเรื่องการงาน'],
-  others: ['The other two stay closed.', 'อีกสองใบขอปิดไว้'], sys: ['28 cards · ', 'ไพ่ 28 ใบ · '], sysI: ['inspired by Thai temple fortune sticks', 'ได้แรงบันดาลใจจากเซียมซี'],
+  ask: ['What is today’s luck for?', 'วันนี้ดูดวงเรื่องอะไรดี'], ask2: ['A new day. What is today’s luck for?', 'วันใหม่แล้ว\nดูดวงเรื่องอะไรดี'],
+  say: ['Pick one. I already know.', 'เลือกมาเลย แก้วรู้อยู่แล้วนะ'], say2: ['Yesterday is in your record. Pick.', 'บันทึกเมื่อวานแล้ว เลือกเลย'],
+  pick_love: ['Kaew picks one for love.', 'แก้วเลือก\nเรื่องความรักให้'], pick_money: ['Kaew picks one for money.', 'แก้วเลือก\nเรื่องการเงินให้'], pick_work: ['Kaew picks one for work.', 'แก้วเลือก\nเรื่องการงานให้'],
+  others: ['The other two stay closed.', 'อีกสองใบปิดไว้ก่อนนะ'], sys: ['28 cards · ', 'ไพ่ 28 ใบ · '], sysI: ['inspired by Thai temple fortune sticks', 'ได้แรงบันดาลใจจากเซียมซี'],
   of: ['of 28', 'จาก 28'], for_love: ['for love', 'ความรัก'], for_money: ['for money', 'การเงิน'], for_work: ['for work', 'การงาน'],
   m_love: ['Love today', 'ความรักวันนี้'], m_money: ['Money today', 'การเงินวันนี้'], m_work: ['Work today', 'การงานวันนี้'],
   do: ['Do', 'ควรทำ'], av: ['Avoid', 'เลี่ยง'], colour: ['Colour', 'สีมงคล'], number: ['Number', 'เลขนำโชค'], hour: ['Hour', 'เวลามงคล'],
-  sealed: ['Mango wrote a warning on the back. Opens at 6 pm.', 'คำเตือนจากแมงโก้ เปิดได้ตอน 18:00'], opened: ['Mango’s warning, opened at 6 pm', 'คำเตือนจากแมงโก้ เปิดแล้วตอน 18:00'],
+  sealed: ['Mango wrote a warning on the back. Opens at 6 pm.', 'คำเตือนจากแมงโก้ เปิด 18:00'], opened: ['Mango’s warning, opened at 6 pm', 'คำเตือนจากแมงโก้ เปิดแล้ว'],
   kaew: ['Kaew', 'แก้ว'], mango: ['Mango', 'แมงโก้'],
-  end_love: ['See who is around tonight', 'ดูว่าคืนนี้มีใครอยู่บ้าง'], end_money: ['Today’s deals', 'ดีลวันนี้'], end_work: ['Save my card', 'เก็บไพ่ใบนี้ไว้'],
+  end_love: ['See who is around tonight', 'คืนนี้มีใครอยู่แถวนี้บ้าง'], end_money: ['Today’s deals', 'ดีลวันนี้'], end_work: ['Save my card', 'เก็บไพ่ใบนี้'],
   post: ['Post my card to Thread', 'โพสต์ไพ่ลง Thread'], posted: ['Posted to Thread', 'โพสต์แล้ว'], share: ['Share this card as a picture', 'แชร์ไพ่เป็นรูป'],
-  todayMid: ['Today’s card. A new one at midnight.', 'ไพ่ของวันนี้ ใบใหม่มาตอนเที่ยงคืน'], today8: ['Today’s card. A new one at 8 pm.', 'ไพ่ของวันนี้ ใบใหม่มาตอน 20:00'],
-  why: ['Why this card', 'ทำไมถึงได้ใบนี้'], w1: ['Tradition', 'ความเชื่อ'], w2: ['Your day', 'สีประจำวัน'], w3: ['Your week', 'สัปดาห์นี้'],
+  todayMid: ['Today’s card. A new one at midnight.', 'ไพ่วันนี้ ใบใหม่มาเที่ยงคืน'], today8: ['Today’s card. A new one at 8 pm.', 'ไพ่วันนี้ ใบใหม่มา 20:00'],
+  why: ['Why this card', 'ทำไมได้ใบนี้'], w1: ['Tradition', 'ความเชื่อ'], w2: ['Your day', 'สีประจำวัน'], w3: ['Your week', 'สัปดาห์นี้'],
   w1i: ['Inspired by temple fortune sticks', 'ได้แรงบันดาลใจจากเซียมซี'],
-  q: ['Did yesterday’s come true?', 'ของเมื่อวานตรงไหม'], yes: ['Yes', 'ตรง'], no: ['Not yet', 'ยัง'],
-  flag: ['Wording feels off?', 'ภาษาแปลก ๆ ใช่ไหม บอกเราได้'], flagged: ['Thank you. We will fix it.', 'ขอบคุณ เดี๋ยวเราแก้ให้'],
+  q: ['Did yesterday’s come true?', 'เมื่อวานตรงไหม'], yes: ['Yes', 'ตรง'], no: ['Not yet', 'ยัง'],
+  flag: ['Wording feels off?', 'ภาษาแปลก ๆ เหรอ กดบอกได้เลย'], flagged: ['Thank you. We will fix it.', 'ขอบคุณนะ เดี๋ยวแก้ให้'],
 } satisfies Record<string, Pair>;
 type K = keyof typeof T;
 
@@ -156,7 +156,7 @@ export class LuckStageShop {
   private whyText() {
     const { d } = this; const wl = this.$('wl'); wl.textContent = ''; const { card } = this.cur(); const w = d.deck.days[new Date(dayNo(d.day) * 864e5).getUTCDay()];
     if (this.wk === '1') { const i = document.createElement('i'); i.textContent = this.x('w1i'); const t = this.l(d.deck.cards[card].t); wl.append(i, d.th ? `ใบที่ ${card + 1} จาก 28 “${t}”` : `Card ${card + 1} of 28, “${t}”.`); return; }
-    if (this.wk === '2') { wl.textContent = d.th ? `${w[1]} สีประจำวันตามความเชื่อไทยคือ${w[3]}` : `${w[0]}: ${w[2]} is the day’s colour in the Thai day-colour tradition.`; return; }
+    if (this.wk === '2') { wl.textContent = d.th ? `${w[1]} ${w[3]}ตามความเชื่อไทย` : `${w[0]}: ${w[2]} is the day’s colour in the Thai day-colour tradition.`; return; }
     const row = document.createElement('span'); row.className = 'wk7'; const n: Record<Topic, number> = { love: 0, money: 0, work: 0 };
     for (let i = 6; i >= 0; i--) {
       const day = new Date((dayNo(d.day) - i) * 864e5).toISOString().slice(0, 10); const g = i === 0 ? this.topic : d.rec[day]?.g; if (g) n[g]++;
