@@ -256,4 +256,25 @@ end $function$;
 revoke all on function public.kr8_line_take(text) from public, anon, authenticated;
 grant execute on function public.kr8_line_take(text) to service_role;
 
+-- the outcome of every LINE return is counted, also signed out ('line_back'). Patched in place so any other change to
+-- kr8_log_client is kept.
+do $patch$
+declare def text := pg_get_functiondef('public.kr8_log_client(text,text,text,text,text)'::regprocedure);
+        anchor text := 'if p_kind not in (''join_prompt''';
+begin
+  if position('/*m477*/' in def) > 0 then return; end if;
+  if position(anchor in def) = 0 then raise exception 'm477: kr8_log_client changed, patch it by hand'; end if;
+  def := replace(def, anchor, $block$/*m477*/ if p_kind = 'line_back' then
+      if d is not null and coalesce(p_code, '') ~ '^(ok|other_browser_ok|cancel|state|old|server|not_me)$'
+         and (select count(*) from public.kr8_client_events where user_id is null and kind = 'line_back' and did = d and created_at > now() - interval '1 hour') < 20
+         and (ip is null or (select count(*) from public.kr8_client_events where user_id is null and kind = 'line_back' and ip_hash = ip and created_at > now() - interval '1 hour') < 60) then
+        insert into public.kr8_client_events (user_id, kind, code, detail, ua, did, ip_hash)
+        values (null, 'line_back', p_code, left(p_detail, 120), left(p_ua, 160), d, ip);
+      end if;
+      return;
+    end if; /*m477 end*/
+    $block$ || anchor);
+  execute def;
+end $patch$;
+
 notify pgrst, 'reload schema';

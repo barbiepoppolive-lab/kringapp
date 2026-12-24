@@ -22,6 +22,8 @@ export interface LineAdmin {
   linkOfUser?(userId: string): Promise<string | null>
   /** 0066 link mode: this LINE already belongs to another Kring account (stored as an admin-only "same LINE" link) */
   noteTaken?(userId: string, otherUserId: string): Promise<void>
+  /** m477: the attempt kept for this state (SHA-256 hex), deleted as it is read; null = unknown, used or older than 10 min */
+  takeAttempt?(stateSha: string): Promise<{ nonce: string; verifier: string } | null>
 }
 export type LineResult =
   | { status: 200; body: { token_hash: string; name: string; picture: string | null; new_user: boolean; /** 0066 link mode: no sign-in, token_hash is '' */ linked?: true } }
@@ -29,6 +31,11 @@ export type LineResult =
 
 const SUB = /^U[0-9a-f]{32}$/
 const fail = (status: 400 | 401 | 409 | 500, error: string): LineResult => ({ status, body: { error } })
+
+async function sha256Hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
+  return Array.from(new Uint8Array(d)).map((x) => x.toString(16).padStart(2, '0')).join('')
+}
 
 export function placeholderEmail(sub: string): string {
   return `line_${sub.toLowerCase()}@users.kringapp.com`
@@ -77,8 +84,18 @@ export async function lineAuth(raw: unknown, env: LineEnv, admin: LineAdmin, fet
   if (!env.channelSecret) return fail(500, 'LINE_OFF')
   const code = typeof b.code === 'string' ? b.code : ''
   const redirect = typeof b.redirect_uri === 'string' ? b.redirect_uri : ''
-  const verifier = typeof b.code_verifier === 'string' ? b.code_verifier : ''
-  const nonce = typeof b.nonce === 'string' ? b.nonce : ''
+  let verifier = typeof b.code_verifier === 'string' ? b.code_verifier : ''
+  let nonce = typeof b.nonce === 'string' ? b.nonce : ''
+  // m477: LINE came back in another browser: it only has the state, the verifier and nonce were kept here when sign-in started.
+  // Sign-in only (never link mode); one use. The app asks "Continue as …?" before it uses the token (login CSRF).
+  if (!link && !verifier && !nonce && typeof b.state === 'string' && env.redirects.includes(redirect) && code && code.length <= 512) {
+    if (!/^[A-Za-z0-9_.-]{16,200}$/.test(b.state) || !admin.takeAttempt) return fail(400, 'LINE_STATE')
+    let a: { nonce: string; verifier: string } | null = null
+    try { a = await admin.takeAttempt(await sha256Hex(b.state)) } catch { return fail(500, 'LINE_SERVER') }
+    if (!a) return fail(400, 'LINE_STATE')
+    verifier = a.verifier
+    nonce = a.nonce
+  }
   if (!code || code.length > 512 || !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier) || !/^[A-Za-z0-9_-]{16,128}$/.test(nonce)) return fail(400, 'LINE_BAD_REQUEST')
   if (!env.redirects.includes(redirect)) return fail(400, 'LINE_REDIRECT')
 

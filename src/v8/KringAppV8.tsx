@@ -2168,7 +2168,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         // audit 18 Nov: every share now carries ?ref=. A link to something (a Reel, a profile, a place, a pass) shows that thing first;
         // the join sheet waits for the first like / follow (the friend's name is still on it). A plain invite link opens it at once.
         // 27 Nov: a member / campaign invite code (?ref=k00114, ?ref=pich) gets the invite welcome card instead (it falls back to this sheet)
-        else if (!s0?.user?.id && ((q0.get('ref') && !cameFromInvite(`?${q0.toString()}`) && !['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => q0.get(k))) || v5JoinAsked.current) && !sheetRef.current && !installAskRef.current) setSheet('signin');
+        else if (!s0?.user?.id && ((q0.get('via') === 'email' && v5JoinAsked.current && (setSignInEmail(true), true)) || (q0.get('ref') && !cameFromInvite(`?${q0.toString()}`) && !['reel', 'u', 'place', 'v', 'so', 'person'].some((k) => q0.get(k))) || v5JoinAsked.current) && !sheetRef.current && !installAskRef.current) setSheet('signin');
         // audit P3-14: ?open=rewards while signed out → sign-in first; the rewards page opens right after (pushOpenRef effect)
         else if (!s0?.user?.id && q0.get('open') === 'rewards' && !sheetRef.current) { try { sessionStorage.setItem('kr8_open_after', 'rewards'); } catch { /* private mode */ } setV5SignInNotice(L('Sign in to see your rewards')); setSheet('signin'); }
         else if (!s0?.user?.id && (q0.get('open') === 'share' || q0.get('open') === 'signin') && !sheetRef.current) setSheet('signin');   // m255: "Welcome back" → sign in with email

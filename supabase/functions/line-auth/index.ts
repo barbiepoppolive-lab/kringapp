@@ -1,5 +1,6 @@
 // Supabase Edge Function: line-auth (T-205). Sign up / sign in with LINE. Logic in core.ts.
-// Two bodies: { code, redirect_uri, code_verifier, nonce } (LINE web login) or { liff_id_token } (LIFF, inside the LINE app).
+// Bodies: { code, redirect_uri, code_verifier, nonce } (LINE web login), { code, redirect_uri, state } (LINE came back in
+// another browser, m477) or { liff_id_token } (LIFF, inside the LINE app).
 // Secrets (Edge Function secrets, never in the repo): LINE_LOGIN_CHANNEL_ID, LINE_LOGIN_CHANNEL_SECRET
 // (+ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY, which Supabase provides). Deploy: see DEPLOY.md.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -53,6 +54,11 @@ const admin: LineAdmin = {
   },
   async noteTaken(userId, otherUserId) {
     await db.rpc('kr8_note_line_taken', { p_user: userId, p_other: otherUserId })
+  },
+  async takeAttempt(stateSha) {
+    const { data, error } = await db.rpc('kr8_line_take', { p_state_sha: stateSha })
+    if (error) throw new Error('DB')
+    return (data as { nonce: string; verifier: string } | null) ?? null
   },
   async magicLinkHash(email) {
     const { data, error } = await db.auth.admin.generateLink({ type: 'magiclink', email })   // generates only, sends no email

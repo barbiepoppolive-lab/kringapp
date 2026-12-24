@@ -229,12 +229,12 @@ function returnUrl(): string {
   return typeof window === 'undefined' ? '' : window.location.origin + window.location.pathname;
 }
 /** 'redirect' = browser is leaving for Google; 'GOOGLE_OFF' = provider not switched on yet (use the email code). */
-export async function v5SignInGoogle(): Promise<'redirect' | 'GOOGLE_OFF' | 'NETWORK'> {
+export async function v5SignInGoogle(backTo?: string): Promise<'redirect' | 'GOOGLE_OFF' | 'NETWORK'> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'NETWORK';
   if (!(await v5GoogleEnabled())) return 'GOOGLE_OFF';
   funnelSignInStart(v5LogClient, 'google');
   const c = await v5Client();
-  const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl(), queryParams: { prompt: 'select_account' } } });
+  const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: backTo || returnUrl(), queryParams: { prompt: 'select_account' } } });
   if (error) return /not enabled|unsupported provider|provider is not/i.test(error.message) ? 'GOOGLE_OFF' : 'NETWORK';
   return 'redirect';
 }
@@ -281,7 +281,15 @@ function b64url(bytes: Uint8Array): string {
 const randomToken = (n: number) => b64url(crypto.getRandomValues(new Uint8Array(n)));
 /** 'redirect' = the browser is leaving for LINE; 'LINE_OFF' = this build has no LINE channel (use the email code). */
 /** link = true (0066): add LINE to the account that is signed in now (no new account; refused if that LINE is another account). */
-export async function v5SignInLine(link = false): Promise<'redirect' | 'LINE_OFF' | 'NETWORK'> {
+let lineStarting: Promise<'redirect' | 'LINE_OFF' | 'NETWORK'> | null = null;
+/** how long the sign-in waits for the server to keep the attempt (m477) before it simply goes on */
+export const LINE_START_MS = 1500;
+export function v5SignInLine(link = false, backTo?: string): Promise<'redirect' | 'LINE_OFF' | 'NETWORK'> {
+  // a second tap while the first is still on its way must not make a second attempt
+  if (!lineStarting) lineStarting = startLine(link, backTo).finally(() => { lineStarting = null; });
+  return lineStarting;
+}
+async function startLine(link: boolean, backTo?: string): Promise<'redirect' | 'LINE_OFF' | 'NETWORK'> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'NETWORK';
   if (!v5LineOn()) return 'LINE_OFF';
   if (!link) funnelSignInStart(v5LogClient, 'line');
@@ -291,7 +299,15 @@ export async function v5SignInLine(link = false): Promise<'redirect' | 'LINE_OFF
   const state = randomToken(24) + (/^[a-z0-9_-]{3,40}$/.test(ref) ? '.' + ref : ''), nonce = randomToken(24), verifier = randomToken(48);
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
   // localStorage, not sessionStorage: LINE may hand back to a new tab of the same browser
-  localStorage.setItem(LINE_KEY, JSON.stringify({ state, nonce, verifier, back: window.location.pathname + window.location.search, t: Date.now(), ...(link ? { link: true } : {}) }));
+  localStorage.setItem(LINE_KEY, JSON.stringify({ state, nonce, verifier, back: backTo ?? window.location.pathname + window.location.search, t: Date.now(), ...(link ? { link: true } : {}) }));
+  // m477: LINE often comes back in another browser, which has none of this, so the server keeps it too (10 minutes, one use).
+  // Old database, offline or slow → sign-in goes on exactly as before (same browser only).
+  if (!link) {
+    await Promise.race([
+      rpcRaw<boolean>('kr8_line_start', { p_state: state, p_nonce: nonce, p_verifier: verifier }).catch(() => false),
+      new Promise((ok) => setTimeout(ok, LINE_START_MS)),
+    ]);
+  }
   const q = new URLSearchParams({ response_type: 'code', client_id: lineChannel(), redirect_uri: v5LineCallbackUrl(), state, scope: 'openid profile email',
     nonce, code_challenge: challenge, code_challenge_method: 'S256',
     // 16 Nov dings: LINE offers "add Kring as a friend" on the sign-in screen (needs the OA linked to this Login channel),
@@ -300,17 +316,49 @@ export async function v5SignInLine(link = false): Promise<'redirect' | 'LINE_OFF
   window.location.assign(`https://access.line.me/oauth2/v2.1/authorize?${q.toString()}`);
   return 'redirect';
 }
-/** On /app/line-callback.html: checks state, asks `line-auth`, signs in. Returns where to go next. Throws V5Error codes. */
-export async function v5FinishLine(search: string): Promise<string> {
+/** m477: the sign-in came back in another browser: the person says it is them before anything is signed in */
+export interface LineConfirm { tokenHash: string; name: string; picture: string | null; back: string }
+/** what went wrong, for the callback page: `old` = the same browser, but too late; `link` = adding LINE to an account */
+export type LineError = Error & { code?: string; old?: boolean; link?: boolean };
+const lineErr = (code: string, more: { old?: boolean; link?: boolean } = {}) => Object.assign(new V5Error(code), more);
+async function lineSession(tokenHash: string, name: string, picture: string | null): Promise<void> {
+  const c = await v5Client();
+  const v = await c.auth.verifyOtp({ token_hash: tokenHash, type: 'email' });
+  if (v.error) throw new V5Error('LINE_FAIL');
+  try { localStorage.setItem(LINE_PREFILL_KEY, JSON.stringify({ name, picture })); } catch { /* private mode */ }
+}
+/** "Continue as <name>?" → Continue */
+export async function v5LineContinue(c: LineConfirm): Promise<string> {
+  await lineSession(c.tokenHash, c.name, c.picture);
+  return c.back;
+}
+/** On /app/line-callback.html: checks state, asks `line-auth`, signs in. Returns where to go next, or (another browser)
+ *  what to confirm first. Throws V5Error codes. */
+export async function v5FinishLine(search: string): Promise<string | LineConfirm> {
   const q = new URLSearchParams(search);
   let saved: { state?: string; nonce?: string; verifier?: string; back?: string; t?: number; link?: boolean } = {};
   try { saved = JSON.parse(localStorage.getItem(LINE_KEY) || '{}'); } catch { saved = {}; }
   localStorage.removeItem(LINE_KEY);   // one use
   const back = saved.back && saved.back.startsWith(appBase()) ? saved.back : appBase();
-  v5RefFromLineState(q.get('state'));   // keep the recruiter code on this phone whatever happens next
-  if (q.get('error')) throw new V5Error('LINE_CANCEL');
-  const code = q.get('code') || '';
-  if (!code || !saved.state || q.get('state') !== saved.state || !saved.t || Date.now() - saved.t > 10 * 60_000) throw new V5Error('LINE_STATE');
+  const ref = v5RefFromLineState(q.get('state'));   // keep the recruiter code on this phone whatever happens next
+  if (q.get('error')) throw lineErr('LINE_CANCEL', { link: !!saved.link });
+  const code = q.get('code') || '', state = q.get('state') || '';
+  const known = !!saved.state && state === saved.state;
+  if (known && code && (!saved.t || Date.now() - saved.t > 10 * 60_000)) throw lineErr('LINE_STATE', { old: true, link: !!saved.link });
+  // a state this browser does not know: the server may (m477). Only ever for a state shaped like ours.
+  if (code && !known && /^[A-Za-z0-9_-]{32}(\.[a-z0-9_-]{3,40})?$/.test(state)) {
+    const cl = await v5Client();
+    const { data, error } = await cl.functions.invoke('line-auth', { body: { code, redirect_uri: v5LineCallbackUrl(), state } });
+    const r = data as { token_hash?: string; name?: string; picture?: string | null } | null;
+    if (error || !r?.token_hash) {
+      const ctx = (error as { context?: Response } | null)?.context;
+      const body = ctx && typeof ctx.json === 'function' ? await ctx.json().catch(() => null) as { error?: string } | null : null;
+      // LINE_BAD_REQUEST = a function from before m477 (it wants the verifier): the old "expired" answer
+      throw lineErr(body?.error === 'LINE_STATE' || body?.error === 'LINE_BAD_REQUEST' ? 'LINE_STATE' : 'LINE_FAIL');
+    }
+    return { tokenHash: r.token_hash, name: (r.name || '').slice(0, 100), picture: r.picture || null, back: ref ? `${appBase()}?ref=${encodeURIComponent(ref)}` : appBase() };
+  }
+  if (!code || !known) throw lineErr('LINE_STATE');
   const c = await v5Client();
   if (saved.link) {   // 0066: add LINE to the signed-in account; the function reads who is signed in from the session token
     const { data: s } = await c.auth.getSession();
@@ -320,16 +368,14 @@ export async function v5FinishLine(search: string): Promise<string> {
     if (error || !r?.linked) {
       const ctx = (error as { context?: Response } | null)?.context;
       const body = ctx && typeof ctx.json === 'function' ? await ctx.json().catch(() => null) as { error?: string } | null : null;
-      throw new V5Error(body?.error === 'LINE_TAKEN' ? 'LINE_TAKEN' : body?.error === 'LINE_OTHER' ? 'LINE_OTHER' : 'LINE_FAIL');
+      throw lineErr(body?.error === 'LINE_TAKEN' ? 'LINE_TAKEN' : body?.error === 'LINE_OTHER' ? 'LINE_OTHER' : 'LINE_FAIL', { link: true });
     }
     return back;
   }
   const { data, error } = await c.functions.invoke('line-auth', { body: { code, redirect_uri: v5LineCallbackUrl(), code_verifier: saved.verifier, nonce: saved.nonce } });
   const r = data as { token_hash?: string; name?: string; picture?: string | null } | null;
   if (error || !r?.token_hash) throw new V5Error('LINE_FAIL');
-  const v = await c.auth.verifyOtp({ token_hash: r.token_hash, type: 'email' });
-  if (v.error) throw new V5Error('LINE_FAIL');
-  try { localStorage.setItem(LINE_PREFILL_KEY, JSON.stringify({ name: r.name || '', picture: r.picture || null })); } catch { /* private mode */ }
+  await lineSession(r.token_hash, r.name || '', r.picture || null);
   return back;
 }
 /** "<random>.<ref>" → ref; also stores it as this phone's recruiter code if none is stored yet. */
@@ -1284,14 +1330,14 @@ export async function v5SaveCardPrint(desc: Float32Array): Promise<boolean> {
 }
 /** 16 Nov: phone-side failures (Reel pick / upload, face check) go to kr8_client_events so the team can see them. Never throws.
  *  0124: also sends this phone's id (p_did, localStorage 'kr8_did'); a database without 0124 refuses p_did, so it retries without. */
-export function v5LogClient(kind: string, code?: string, detail?: string): void {
+export function v5LogClient(kind: string, code?: string, detail?: string): Promise<void> {
   try {
     const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
     const base = { p_kind: kind, p_code: code || null, p_detail: detail || null, p_ua: ua };
     const did = kr8DeviceId();
     const send = (args: Record<string, unknown>) => rpc<void>('kr8_log_client', args);
-    void (did ? send({ ...base, p_did: did }).catch(() => send(base)) : send(base)).catch(() => undefined);
-  } catch { /* never block the member */ }
+    return (did ? send({ ...base, p_did: did }).catch(() => send(base)) : send(base)).catch(() => undefined);
+  } catch { return Promise.resolve(); /* never block the member */ }
 }
 /** 0124: once a Bangkok day per member on this phone, so the Fake Finder knows which phone each active member uses. Never throws. */
 export function v5DeviceSeen(uid: string): void {

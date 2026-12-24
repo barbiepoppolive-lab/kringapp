@@ -81,6 +81,30 @@ describe('line-auth function core', () => {
   it('without the channel secret the function stays off', async () => {
     expect((await lineAuth(BODY, { ...ENV, channelSecret: '' }, mkAdmin().admin, mkFetch(okVerify()).f)).body).toEqual({ error: 'LINE_OFF' });
   });
+  it('m477 · { code, state } from another browser: uses the kept verifier and nonce, once', async () => {
+    const kept = new Map([[/* sha256 of 'S'x32 */ '', { nonce: BODY.nonce, verifier: BODY.code_verifier }]]);
+    const m = mkAdmin();
+    const asked: string[] = [];
+    m.admin.takeAttempt = async (sha) => { asked.push(sha); const v = kept.get('') ?? null; kept.clear(); return v; };
+    const { f, seen } = mkFetch(okVerify());
+    const body = { code: 'abc123', redirect_uri: BODY.redirect_uri, state: 'S'.repeat(32) };
+    expect((await lineAuth(body, ENV, m.admin, f)).status).toBe(200);
+    expect(asked[0]).toMatch(/^[0-9a-f]{64}$/);
+    expect(seen[0].body.get('code_verifier')).toBe(BODY.code_verifier);
+    expect(seen[1].body.get('nonce')).toBe(BODY.nonce);
+    expect((await lineAuth(body, ENV, m.admin, f)).body).toEqual({ error: 'LINE_STATE' });
+  });
+  it('m477 · the state path never links, never takes a bad redirect, and is off without the database part', async () => {
+    const m = mkAdmin();
+    let taken = 0;
+    m.admin.takeAttempt = async () => { taken++; return { nonce: BODY.nonce, verifier: BODY.code_verifier }; };
+    const body = { code: 'abc123', redirect_uri: BODY.redirect_uri, state: 'S'.repeat(32) };
+    expect((await lineAuth({ ...body, link: true }, ENV, m.admin, mkFetch(okVerify()).f, 'u1')).body).toEqual({ error: 'LINE_BAD_REQUEST' });
+    expect((await lineAuth({ ...body, redirect_uri: 'https://evil.example/cb' }, ENV, m.admin, mkFetch(okVerify()).f)).status).toBe(400);
+    expect(taken).toBe(0);
+    delete m.admin.takeAttempt;
+    expect((await lineAuth(body, ENV, m.admin, mkFetch(okVerify()).f)).body).toEqual({ error: 'LINE_STATE' });
+  });
   it('a second tap racing the first (email just taken) still signs in', async () => {
     const m = mkAdmin();
     m.admin.createUser = async () => { m.users[placeholderEmail(SUB)] = 'u9'; throw new Error('EXISTS'); };
@@ -155,16 +179,32 @@ describe('app: Continue with LINE', () => {
     expect(m.v5TakeLinePrefill()).toEqual({ name: 'Pim', picture: 'https://profile.line-scdn.net/p' });
     expect(m.v5TakeLinePrefill()).toBeNull();   // read once
   });
-  it('callback: wrong state, expired, re-used, or cancelled → no call to the function', async () => {
+  it('callback: forged state, expired, or cancelled → no call to the function', async () => {
     const m = await live();
     seed();
     await expect(m.v5FinishLine('?code=c1&state=forged')).rejects.toMatchObject({ code: 'LINE_STATE' });
-    await expect(m.v5FinishLine(`?code=c1&state=${'S'.repeat(32)}`)).rejects.toMatchObject({ code: 'LINE_STATE' });   // one use
     seed({ t: Date.now() - 11 * 60_000 });
     await expect(m.v5FinishLine(`?code=c1&state=${'S'.repeat(32)}`)).rejects.toMatchObject({ code: 'LINE_STATE' });
     seed();
     await expect(m.v5FinishLine('?error=access_denied&state=x')).rejects.toMatchObject({ code: 'LINE_CANCEL' });
     expect(invoke).not.toHaveBeenCalled();
+  });
+  it('m477 · another browser: the server finishes it, and nothing is signed in until the person says it is them', async () => {
+    const m = await live();
+    const state = `${'S'.repeat(32)}.pich`;
+    invoke.mockResolvedValue({ data: { token_hash: 'h2', name: 'Pim', picture: null }, error: null });
+    verifyOtp.mockResolvedValue({ error: null });
+    const r = await m.v5FinishLine(`?code=c1&state=${state}`);
+    expect(r).toEqual({ tokenHash: 'h2', name: 'Pim', picture: null, back: '/app/?ref=pich' });
+    expect(invoke.mock.calls[0][1].body).toEqual({ code: 'c1', redirect_uri: expect.any(String), state });
+    expect(verifyOtp).not.toHaveBeenCalled();
+    expect(await m.v5LineContinue(r as Exclude<typeof r, string>)).toBe('/app/?ref=pich');
+    expect(verifyOtp).toHaveBeenCalledWith({ token_hash: 'h2', type: 'email' });
+  });
+  it('m477 · another browser: unknown / used state → LINE_STATE', async () => {
+    const m = await live();
+    invoke.mockResolvedValue({ data: null, error: Object.assign(new Error('400'), { context: new Response(JSON.stringify({ error: 'LINE_STATE' }), { status: 400 }) }) });
+    await expect(m.v5FinishLine(`?code=c1&state=${'S'.repeat(32)}`)).rejects.toMatchObject({ code: 'LINE_STATE' });
   });
   it('callback: never sends the member off-site afterwards', async () => {
     const m = await live();
