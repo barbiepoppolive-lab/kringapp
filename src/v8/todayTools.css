@@ -236,3 +236,12 @@
 .wa-cam .wa-hint { font-size: 2rem; line-height: 1.12; }
 .wa-cam .wa-win + .wa-hint { font-size: 1.25rem; }
 @media (max-height: 700px) { .wa-cam .wa-hint { font-size: 1.625rem; } }
+
+/* PREVIEW: one matching offer at the foot of a tool */
+.tl-offer { flex: none; display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 8px 2px 0; border-top: 1px solid rgba(255,255,255,.14); color: #fff; text-decoration: none; }
+.tl-offer i { flex: none; width: 46px; height: 46px; border-radius: 12px; background: center / cover no-repeat; }
+.tl-offer span { flex: 1; min-width: 0; }
+.tl-offer b { display: block; font: 700 .9375rem/1.25 var(--rv-f, system-ui, sans-serif); }
+.tl-offer small { display: block; margin-top: 3px; font-size: .75rem; color: rgba(255,255,255,.7); }
+.tl-offer em { font-style: normal; font-weight: 800; color: #FF7DBB; }
+.tl-offer svg { flex: none; opacity: .6; }

@@ -14,6 +14,7 @@ import { PageSay, calm, lean, media, say, tap, useVoice } from './todayBoard';
 import { PRICES, PriceTool, priceText } from './todayPrices';
 import WaiTool from './todayWai';
 import { detectLang, deviceAvailability, deviceTranslate } from './v5Translate';
+import { ToolOffer } from './toolOffer';
 import './todayTools.css';
 
 export type ToolId = 'driver' | 'sign' | 'call' | 'price' | 'wai';
@@ -445,6 +446,7 @@ export function ToolView(p: { th: boolean; tool: ToolId }) {
     <div className={`td-scroll tl-page tl-p-${p.tool}`} id="pplTool" data-tool={p.tool}>
       <i className="tl-ph" style={{ backgroundImage: `url("${pic(p.tool)}")` }} aria-hidden="true" /><i className="tl-scrim" aria-hidden="true" />
       {p.tool === 'driver' ? <DriverTool /> : p.tool === 'sign' ? <SignTool th={p.th} /> : p.tool === 'call' ? <CallTool th={p.th} /> : p.tool === 'price' ? <PriceTool /> : <WaiTool />}
+      <ToolOffer tool={p.tool} />
     </div>
   );
 }
