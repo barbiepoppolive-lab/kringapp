@@ -13,7 +13,7 @@
 .v8-app-root .jp-line { flex: 1; min-width: 0; display: flex; align-items: center; height: 50px; padding: 0 16px 0 0; border: 0; border-radius: 25px; cursor: pointer;
   background: #06C755; color: #fff; font: 800 0.9375rem/1 var(--rv-f, system-ui); overflow: hidden; -webkit-tap-highlight-color: transparent; }
 .v8-app-root .jp-lg { flex: none; display: flex; align-items: center; justify-content: center; width: 52px; height: 100%; }
-.v8-app-root .jp-lt { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v8-app-root .jp-lt { line-height: 1.6; flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v8-app-root .jp-plain { padding: 0 16px; background: #fff; color: #14121F; }
 .v8-app-root .jp-goog { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 50px; height: 50px; padding: 0; border: 0;
   border-radius: 50%; background: #fff; color: #1f1f1f; font: 700 0.9375rem/1 var(--rv-f, system-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; }
