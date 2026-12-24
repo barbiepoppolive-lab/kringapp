@@ -1546,7 +1546,8 @@ export async function v5ScamConfirm(id: string): Promise<boolean> {
 }
 
 /** Duo streak (m291, not applied yet). touch = start/count today; mine = my duo; asInviter = rows for the notifications list. All fail soft. */
-export interface V5Duo { inviter: string; inviter_name: string; inviter_photo: string | null; days: number; today_done: boolean; done: boolean; rings: number; open: boolean }
+export interface V5Duo { inviter: string; inviter_name: string; inviter_photo: string | null; days: number; today_done: boolean; done: boolean; rings: number; open: boolean;
+  /** m481: false = joined with no link and was given a host of the week: never name that stranger */ friend?: boolean }
 export const v5DuoTouch = async (): Promise<V5Duo | null> => { try { return (await rpc<V5Duo | null>('kr8_duo_touch')) || null; } catch { return null; } };
 export const v5DuoMine = async (): Promise<V5Duo | null> => { try { return (await rpc<V5Duo | null>('kr8_duo_mine')) || null; } catch { return null; } };
 export interface V5DuoRow { name: string; user_id: string; days: number; done: boolean; at: string }
