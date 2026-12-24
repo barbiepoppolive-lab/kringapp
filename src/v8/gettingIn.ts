@@ -24,6 +24,7 @@ const en = {
     like: 'Join free to like this', save: 'Join free to save this', comment: 'Join free to comment', reply: 'Join free to reply',
     follow: 'Join free to follow {0}', hi: 'Join free to say hi to {0}', followNoName: 'Join free to follow', hiNoName: 'Join free to say hi',
   },
+  selfieAsk: 'Use this selfie as your photo?', selfieUse: 'Use it', selfieOther: 'Choose another photo',
   faceTitle: 'You’re in! One last thing: a 10\u2011second face check', faceWhy: 'So everyone you meet is real.', later: 'Later',
   faceBar: 'Finish: 10-second face check to say hi',
 };
@@ -48,6 +49,7 @@ const th: Gin = {
     like: 'สมัครฟรีเพื่อกดถูกใจ', save: 'สมัครฟรีเพื่อบันทึก', comment: 'สมัครฟรีเพื่อคอมเมนต์', reply: 'สมัครฟรีเพื่อตอบกลับ',
     follow: 'สมัครฟรีเพื่อติดตาม {0}', hi: 'สมัครฟรีเพื่อทัก {0}', followNoName: 'สมัครฟรีเพื่อติดตาม', hiNoName: 'สมัครฟรีเพื่อทักทาย',
   },
+  selfieAsk: 'ใช้เซลฟี่นี้เป็นรูปของคุณไหม', selfieUse: 'ใช้รูปนี้', selfieOther: 'เลือกรูปอื่น',
   faceTitle: 'เข้ามาแล้ว! เหลืออย่างเดียว สแกนหน้า 10\u00a0วินาที', faceWhy: 'ให้ทุกคนที่คุณเจอเป็นคนจริง', later: 'ไว้ก่อน',
   faceBar: 'สแกนหน้า 10\u00a0วินาที แล้วทักเพื่อนได้เลย',
 };
@@ -71,6 +73,7 @@ const zh: Gin = {
     like: '免费加入即可点赞', save: '免费加入即可收藏', comment: '免费加入即可评论', reply: '免费加入即可回复',
     follow: '免费加入即可关注 {0}', hi: '免费加入即可向 {0} 打招呼', followNoName: '免费加入即可关注', hiNoName: '免费加入即可打招呼',
   },
+  selfieAsk: '用这张自拍做你的照片吗？', selfieUse: '就用这张', selfieOther: '换一张照片',
   faceTitle: '你进来啦！最后一步：10 秒刷脸', faceWhy: '让你遇到的每个人都是真人。', later: '以后再说',
   faceBar: '完成 10 秒刷脸，就能打招呼',
 };
@@ -94,6 +97,7 @@ const hi: Gin = {
     like: 'लाइक करने के लिए मुफ़्त जुड़ें', save: 'सेव करने के लिए मुफ़्त जुड़ें', comment: 'कमेंट करने के लिए मुफ़्त जुड़ें', reply: 'जवाब देने के लिए मुफ़्त जुड़ें',
     follow: '{0} को फ़ॉलो करने के लिए मुफ़्त जुड़ें', hi: '{0} को हाय कहने के लिए मुफ़्त जुड़ें', followNoName: 'फ़ॉलो करने के लिए मुफ़्त जुड़ें', hiNoName: 'हाय कहने के लिए मुफ़्त जुड़ें',
   },
+  selfieAsk: 'क्या इस सेल्फ़ी को अपनी फ़ोटो बनाएँ?', selfieUse: 'इसे लगाएँ', selfieOther: 'दूसरी फ़ोटो चुनें',
   faceTitle: 'आप अंदर हैं! आखिरी काम: 10 सेकंड की फ़ेस जाँच', faceWhy: 'ताकि आप जिससे भी मिलें, वह असली हो।', later: 'बाद में',
   faceBar: 'हाय कहने के लिए 10 सेकंड की फ़ेस जाँच करें',
 };
@@ -117,6 +121,7 @@ const ja: Gin = {
     like: '無料登録していいね', save: '無料登録して保存', comment: '無料登録してコメント', reply: '無料登録して返信',
     follow: '無料登録して{0}さんをフォロー', hi: '無料登録して{0}さんにあいさつ', followNoName: '無料登録してフォロー', hiNoName: '無料登録してあいさつ',
   },
+  selfieAsk: 'この自撮りを写真にしますか？', selfieUse: 'これを使う', selfieOther: '別の写真を選ぶ',
   faceTitle: '登録できました！最後に10秒の顔チェック', faceWhy: '出会う人がみんな本物であるように。', later: 'あとで',
   faceBar: '10秒の顔チェックであいさつできます',
 };
@@ -140,6 +145,7 @@ const ko: Gin = {
     like: '무료 가입하고 좋아요 누르기', save: '무료 가입하고 저장하기', comment: '무료 가입하고 댓글 달기', reply: '무료 가입하고 답글 달기',
     follow: '무료 가입하고 {0}님 팔로우', hi: '무료 가입하고 {0}님에게 인사', followNoName: '무료 가입하고 팔로우', hiNoName: '무료 가입하고 인사하기',
   },
+  selfieAsk: '이 셀피를 프로필 사진으로 쓸까요?', selfieUse: '사용하기', selfieOther: '다른 사진 고르기',
   faceTitle: '들어왔어요! 마지막으로 10초 얼굴 확인', faceWhy: '만나는 모두가 진짜 사람이도록.', later: '나중에',
   faceBar: '10초 얼굴 확인하고 인사하기',
 };

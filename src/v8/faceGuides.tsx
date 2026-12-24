@@ -167,8 +167,11 @@ export function OpenInBrowserGuide(props: { L: Tx; app: 'instagram' | 'tiktok'; 
 
 // ───────── 2B ─────────
 export type DoneState = 'checking' | 'pass' | 'pending';
-export function FaceDoneScreen(props: { L: Tx; state: DoneState; selfie: string | null; sent: boolean; claim?: boolean; onContinue: () => void; onClose: () => void; id?: string }) {
+export function FaceDoneScreen(props: { L: Tx; state: DoneState; selfie: string | null; sent: boolean; claim?: boolean; onContinue: () => void; onClose: () => void; id?: string;
+  /** m477: "Use this selfie as your photo?" in place of the continue button */
+  offer?: { ask: string; use: string; other: string; busy: boolean; error: string; onUse: () => void; onOther: () => void } }) {
   const { L, state } = props;
+  const offer = props.offer;
   const pass = state === 'pass';
   const checking = L('Checking your face…');   // founder's 2B title: กำลังตรวจ…
   const title = pass ? L('Verified ✓') : checking.endsWith('…') ? `${checking.slice(0, -1)}|…` : checking;
@@ -196,7 +199,14 @@ export function FaceDoneScreen(props: { L: Tx; state: DoneState; selfie: string 
           {pass ? L('Verified ✓') : state === 'pending' ? L('Our team checks it') : L('Face check · under 1 minute')}</div>
       </div>
       <div className="kfg-foot">
-        <button type="button" className="kfg-btn" id="verifyContinue" onClick={props.onContinue}>{props.claim ? L('Back to my prize') : L('Keep using Kring')}</button>
+        {offer ? (
+          <>
+            <p className="kfg-sub" id="selfieAsk" style={{ marginBottom: 12 }}>{offer.ask}</p>
+            {offer.error ? <p className="kfg-tiny" role="alert">{offer.error}</p> : null}
+            <button type="button" className="kfg-btn" id="selfieUse" disabled={offer.busy} onClick={offer.onUse}>{offer.use}</button>
+            <button type="button" className="kfv2-2nd" id="selfieOther" disabled={offer.busy} onClick={offer.onOther}>{offer.other}</button>
+          </>
+        ) : <button type="button" className="kfg-btn" id="verifyContinue" onClick={props.onContinue}>{props.claim ? L('Back to my prize') : L('Keep using Kring')}</button>}
         {!pass && <p className="kfg-tiny kfg-bell"><IcoBell />{L('We’ll notify you when it passes')}</p>}
       </div>
     </div>

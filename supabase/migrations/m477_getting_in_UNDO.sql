@@ -109,9 +109,16 @@ begin
   if position('/*m477*/' in def) = 0 then return; end if;
   execute regexp_replace(def, '/\*m477\*/.*/\*m477 end\*/\n    ', '');
 end $patch$;
+do $patch$
+declare def text := pg_get_functiondef('public.kr8_face_card_nudge(uuid,text)'::regprocedure);
+begin
+  if position('/*m477*/' in def) = 0 then return; end if;
+  execute regexp_replace(def, '/\*m477\*/.*/\*m477 end\*/\n  ', '');
+end $patch$;
+drop function if exists public.kr8_selfie_offer(uuid, text, int, int);
 drop trigger if exists kr8_photo_wait_gone on public.kr8_members;
 drop function if exists public.kr8_photo_wait_gone();
-drop function if exists public.kr8_photo_wait_settle(uuid, text, numeric, int, int, int);
+drop function if exists public.kr8_photo_wait_settle(uuid, text, numeric, int, int);
 drop function if exists public.kr8_photo_refuse(uuid, text, text, boolean);
 drop function if exists public.kr8_line_start(text, text, text);
 drop function if exists public.kr8_line_take(text);

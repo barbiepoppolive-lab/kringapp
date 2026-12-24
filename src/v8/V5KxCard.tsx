@@ -278,7 +278,7 @@ export function V5MintSheet(props: {
   const errText = (e: unknown) => { const [k, a] = v5ErrText(typeof e === 'string' ? e : v5ErrCode(e)); return a !== undefined ? Lf(k, a) : L(k); };
   const shownPhoto = photo || refused?.d || card?.photo_wait || card?.photo || '';
   const redo = !!card?.photo_redo && !photo && !refused;   // m477: the waiting photo was not published
-  const waitLine = photo && photoVerdict === 'wait' ? (waitWhy === 'none' || waitWhy === 'text' ? g.photoWaitNew : g.photoWait) : '';
+  const waitLine = photo && photoVerdict === 'wait' ? (waitWhy === 'none' || waitWhy === 'text' || waitWhy === 'child' ? g.photoWaitNew : g.photoWait) : '';
   const needPhoto = isNew && !photo;   // 4 Dec (founder): photo first, then Create card
   const [photoNudge, setPhotoNudge] = useState(0);
   const nudgePhoto = () => {
@@ -292,12 +292,12 @@ export function V5MintSheet(props: {
     setChecking(true);
     try {
       const d = await v5CompressImage(f, 384, 110000);
-      let wait = false;
-      const v = await checkProfilePhoto(d, { onWait: () => { wait = true; } });
+      let wait = false, neverShows = false;
+      const v = await checkProfilePhoto(d, { onWait: (never) => { wait = true; neverShows = never; } });
       // 'error' = the server could not answer (outage): accepted, the server checks it again later
       if (v === 'ok' || v === 'error') { setPhoto(d); setPhotoVerdict(v); setRefused(null); setPhotoMsg(''); setPhotoNote(''); setNotice(''); }
       else if (wait) {   // m477: the 2nd refused photo is taken, hidden until the face check
-        setPhoto(d); setPhotoVerdict('wait'); setWaitWhy(v); setRefused(null); setPhotoMsg(''); setPhotoNote(''); setNotice('');
+        setPhoto(d); setPhotoVerdict('wait'); setWaitWhy(neverShows ? 'child' : v); setRefused(null); setPhotoMsg(''); setPhotoNote(''); setNotice('');
         v5LogClient('card_photo_no', v, `wait${isNew ? '' : ' edit'}`);
       } else {
         photoFails.current++;

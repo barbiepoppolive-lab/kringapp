@@ -51,6 +51,7 @@ const MOCK = Deno.env.get('FACE_AWS_MOCK') === '1';
 const YAW_SIGN = Number(Deno.env.get('FACE_AWS_YAW_SIGN') || 0) || 0;
 const BUCKET = 'kr8-verify';
 const REELS = 'kr8-reels';
+const CARD_PHOTO_MAX = 120_000;   // kr8_save_card's limit for a card photo (characters)
 const MAX_B64 = 1_400_000;   // ≈ 1 MB of JPEG per frame (a 480-px frame is ~40 KB)
 
 const CORS = {
@@ -261,12 +262,13 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
   let live: ReturnType<typeof liveCheck>;
   let yaws: (number | null)[] = [];   // 19 Nov: kept on a retry so the turn limits can be tuned on real members
   let card: number | null = null, other: ReturnType<typeof pickOther> = null;
-  let cardFaces = 0;   // m477: how many faces the card photo holds
+  let selfieFaces = 0;   // m477: faces in the straight frame
   let age: { Low: number; High: number } | null = null;   // 0148
   try {
     const raw = await Promise.all((['straight', 'left', 'right'] as const).map((k) =>
       (MOCK ? rk<unknown>('DetectFaces', { __step: k }) : detect(frames[k]!))));
     age = ageOf(raw[0]);
+    selfieFaces = (raw[0] as { FaceDetails?: unknown[] } | null)?.FaceDetails?.length ?? 0;
     const det = raw.map(summarize);
     yaws = det.map((fs) => (fs[0] ? Math.round(fs[0].yaw * 10) / 10 : null));
     const extraKeys = (['straight2', 'left2', 'right2'] as const).filter((k) => !MOCK && more[k]);
@@ -282,8 +284,6 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
         search(S),
       ]);
       card = cmp ? cardSimilarity(cmp) : null;
-      const c2 = cmp as { FaceMatches?: unknown[]; UnmatchedFaces?: unknown[] } | null;
-      cardFaces = (c2?.FaceMatches?.length ?? 0) + (c2?.UnmatchedFaces?.length ?? 0);
       other = pickOther(srch, uid);
       others = pickOthers(srch, uid, lim.dupMin);
       await noteLookalikes(uid, srch);
@@ -312,9 +312,17 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
   // m477: a waiting card photo is published only if it is this person and the selfie is an adult (the database decides)
   if (rec.result === 'pass' && gate.wait_sha) {
     try {
-      const w = await rpc<string | null>('kr8_photo_wait_settle', { p_user: uid, p_sha: gate.wait_sha, p_card_sim: card, p_faces: cardFaces, p_age_low: age?.Low ?? null, p_age_high: age?.High ?? null });
+      const w = await rpc<string | null>('kr8_photo_wait_settle', { p_user: uid, p_sha: gate.wait_sha, p_card_sim: card, p_age_low: age?.Low ?? null, p_age_high: age?.High ?? null });
       log({ photo_wait: w });
     } catch (e) { log({ photo_wait_error: String(e).slice(0, 200) }); }   // stays hidden
+  }
+  // m477: a member left without a visible photo may tap to use this very selfie: a pass for exactly that picture (the database
+  // decides: adult, no open hold). The phone saves it only on their tap, with the normal card save (which takes ≤ 120,000 characters).
+  let selfieOk = false;
+  const selfie = `data:image/jpeg;base64,${S}`;
+  if (rec.result === 'pass' && selfieFaces === 1 && age && selfie.length <= CARD_PHOTO_MAX) {
+    selfieOk = await rpc<boolean>('kr8_selfie_offer', { p_user: uid, p_sha: await sha256Hex(selfie), p_age_low: age.Low, p_age_high: age.High })
+      .catch(() => false) === true;   // before m477: no offer
   }
   if (rec.result === 'pass') {
     try { await indexFace(uid, S, 'check', rec.verification_id ?? null); }
@@ -324,7 +332,7 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
   // 0171 (20 Nov, founder): the same face as another account is refused straight away (no founder card); the app shows the
   // "one person, one account" screen with "Ask Kring to check my account". The other account is never named to the member.
   if (rec.result === 'block') return json({ result: 'refused', reasons: rec.reasons, verified: false, tries_left: rec.tries_left, kind: rec.kind ?? 'blocked', login: rec.login ?? null });
-  return json({ result: rec.result === 'pass' ? 'pass' : 'review', reasons: rec.reasons, verified: rec.verified, tries_left: rec.tries_left });
+  return json({ result: rec.result === 'pass' ? 'pass' : 'review', reasons: rec.reasons, verified: rec.verified, tries_left: rec.tries_left, ...(selfieOk ? { selfie_ok: true } : {}) });
 }
 
 
@@ -349,7 +357,8 @@ async function photoCheck(uid: string, body: Record<string, unknown>): Promise<R
     if (body.auto === true) return json({ verdict: v });
     const wait = await rpc<boolean>('kr8_photo_refuse', { p_user: uid, p_sha: sha, p_reason: v, p_kid: kid })
       .catch((e) => { log({ refuse_error: String(e).slice(0, 200) }); return false; });   // before m477: refused, as before
-    return json(wait === true ? { verdict: v, wait: true } : { verdict: v });
+    // never: a child's face or a 'child' reading is never published, so the app must not promise this photo will show
+    return json(wait === true ? { verdict: v, wait: true, ...(v === 'child' || kid ? { never: true } : {}) } : { verdict: v });
   };
   if (MOCK) {
     const v = typeof body.mock === 'string' ? body.mock : 'ok';

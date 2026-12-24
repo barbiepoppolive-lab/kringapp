@@ -210,6 +210,8 @@ import { AuraCard, TwinAvatar, TwinChatHead, TwinOpeners, TwinProgress, TwinReve
 import { bkkDayKey, hiLeft as hiLeftCalc, isParrotId, markParrotMet, newParrot, parrotOf, parrotThreadId, parrotTurn, recordHi, type ParrotState } from './parrotTwins/engine';
 import { PARROT_CARD, type ParrotWho } from './parrotTwins/lines';
 import { ParrotReveal, parrotAsset } from './parrotTwins/ParrotReveal';
+import { v5SaveCard } from './v5Live';
+import { kxNotePhotoCheck } from './v5Kx';
 import { v5DeviceSeen, v5HandoffBoot, v5LogClient, v5MyVerification, V5_AREAS } from './v5Live';
 import { founderGhostBoot, mountFounderGhostScreen } from './founderGhost';
 import { v5AcceptTerms, V5_TERMS_VERSION } from './v5Live';
@@ -3754,7 +3756,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => { gone = true; stop(); };
   }, [live, v5Card?.photo, !!v5Card?.photo_wait, !!v5Card?.photo_redo]);   // eslint-disable-line react-hooks/exhaustive-deps
   // m477: ask for the new photo only when nothing else is open (the face check screen is, when the answer arrives)
-  useEffect(() => { if (photoFix && photoWaitedRef.current && !photoAskedRef.current && !sheet) { photoAskedRef.current = true; setSheet('v5card'); } }, [photoFix, sheet]);
+  useEffect(() => { if (photoFix && v5Card?.photo_redo && photoWaitedRef.current && !photoAskedRef.current && !sheet) { photoAskedRef.current = true; setSheet('v5card'); } }, [photoFix, sheet, v5Card?.photo_redo]);   // eslint-disable-line react-hooks/exhaustive-deps
   // K-006: the face check's consent screen or a prize claim is open → fetch face-api's code while the member reads
   // 19 Nov fix5: only the classic on-phone check needs face-api; with the server check on, nothing is downloaded
   useEffect(() => { if (sheet === 'verify' || sheet === 'claim') void import('./V5VerifyPick').then((m) => m.faceAwsFlag()).then((on) => { if (!on) prefetchFaceApi(); }).catch(() => undefined); }, [sheet]);
@@ -4257,6 +4259,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       return null;
     }
   };
+  // m477: the selfie just checked becomes the card photo, only on the member's tap: the normal card save with exactly that string
+  const refreshCard = () => v5Me().then(v5ApplyMe).catch(() => undefined);
+  const selfieOffer = {
+    ask: gin(lang).selfieAsk, use: gin(lang).selfieUse, other: gin(lang).selfieOther,
+    onUse: async (photo: string) => {
+      const c = v5Card;
+      if (!c) return;
+      await v5SaveCard({ first_name: c.first_name, langs: c.langs, bio: c.bio || '', area: c.area, who: c.who, photo, age_ok: true });
+      await kxNotePhotoCheck(true).catch(() => undefined);
+      try { localStorage.setItem('kr8_dp_ok2:' + photo, '1'); } catch { /* the background photo check just runs once more */ }
+      await refreshCard();
+    },
+  };
   const loadMe = async () => {
     if (!live || !v5Uid || !v5Card) return;
     try {
@@ -4532,6 +4547,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   };
   const openFollowList = (p: V5Profile, kind: 'followers' | 'following') => {
     if (!live || !v5Uid) {
+      gateWhy('follow'); gateNameRef.current = p.first_name;   // the small join sheet, never the tour
       requireSignInForAction(() => undefined);
       return;
     }
@@ -9798,9 +9814,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('me'); startBuild(); }   // 25 Nov: then the six-step builder
             }}
             onSent={() => setVerifyPending(true)}
-            onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); }}
+            onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); if (v5Card.photo_wait) void refreshCard(); }}
             onFeed={() => { setSheet(null); setVerifyMode('me'); void loadMe(); if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); } setTab('feed'); }}
-            onAddPhoto={() => setSheet('v5card')} />
+            selfieOffer={selfieOffer}
+            onAddPhoto={() => { photoAskedRef.current = true; void refreshCard().finally(() => setSheet('v5card')); }} />
         )}
         {sheet === 'follow' && followFor && (
           <FollowSheet L={L} Lf={Lf} who={followFor.name} counts={followFor.counts} initial={followFor.initial}
@@ -9908,8 +9925,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <V5VerifySheet L={L} photo={v5Card.photo_wait || v5Card.photo} errText={(e) => v5Msg(e)} mode="claim"
             onClose={() => { setClaimVerify(false); void loadMe(); }}
             onSent={() => setVerifyPending(true)}
-            onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); }}
-            onAddPhoto={() => { setClaimVerify(false); setSheet('v5card'); }} />
+            onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); if (v5Card.photo_wait) void refreshCard(); }}
+            selfieOffer={selfieOffer}
+            onAddPhoto={() => { photoAskedRef.current = true; void refreshCard().finally(() => { setClaimVerify(false); setSheet('v5card'); }); }} />
         )}
         {sheet === 'claimed' && live && (
           <ClaimedPage key={kxClaimFocus.id || 'h'} L={L} Lf={Lf} lang={lang} data={kxRewards} focus={kxClaimFocus.id} fresh={kxClaimFocus.fresh} toast={showToast}

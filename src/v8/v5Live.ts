@@ -1126,7 +1126,9 @@ export interface V5FaceLogin { method: 'line' | 'google' | 'email'; hint?: strin
 /** m255: 'active' = this face already has a live Kring account ("Welcome back", sign in that way); 'blocked' = one person, one account */
 export interface V5FaceRefusal { kind: 'active' | 'blocked'; login?: V5FaceLogin | null }
 export interface V5FaceAwsResult { result: 'pass' | 'review' | 'retry' | 'refused'; why?: string; reasons?: string[]; verified?: boolean; tries_left?: number; again?: boolean;
-  kind?: 'active' | 'blocked'; login?: V5FaceLogin | null }
+  kind?: 'active' | 'blocked'; login?: V5FaceLogin | null;
+  /** m477: the card has no visible photo and this selfie may be used, on the member's tap; `selfie_data` = exactly what to save */
+  selfie_ok?: boolean; selfie_data?: string }
 /** m255: the signed-in member's standing same-face refusal (null = none). The face check shows it instead of the camera. */
 export async function v5FaceRefusalMe(timeoutMs = 3000): Promise<V5FaceRefusal | null> {
   try {
@@ -1167,7 +1169,7 @@ export async function v5FaceAwsCheck(frames: { straight: Blob; left: Blob; right
   if (!r) throw new V5Error('NETWORK');
   const j = await r.json().catch(() => null) as (V5FaceAwsResult & { error?: string }) | null;
   if (!r.ok || !j || j.error) throw new V5Error(j?.error || (r.status === 401 ? 'SIGN_IN' : 'UNKNOWN'));
-  return j;
+  return j.selfie_ok ? { ...j, selfie_data: `data:image/jpeg;base64,${straight}` } : j;
 }
 /** 0171 (20 Nov): after a "same face as another account" refusal, the member's one tap "Ask Kring to check my account"
  *  (optional short note). 'SENT' · 'ALREADY_SENT' (one open request at a time) · 'NOTHING_TO_CHECK'. */
@@ -1178,7 +1180,7 @@ export async function v5AccountCheckRequest(note?: string): Promise<'SENT' | 'AL
   return code === 'ALREADY_SENT' || code === 'NOTHING_TO_CHECK' ? code : 'SENT';
 }
 /** 19 Nov fix5: the card photo → face-check-aws action "photo" (AWS DetectFaces, nothing stored). 'error' when it can't answer. */
-export async function v5CardPhotoCheck(dataUrl: string, timeoutMs = 8000, o: { auto?: boolean; onWait?: () => void } = {}): Promise<'ok' | 'none' | 'small' | 'group' | 'text' | 'child' | 'error'> {
+export async function v5CardPhotoCheck(dataUrl: string, timeoutMs = 8000, o: { auto?: boolean; onWait?: (never: boolean) => void } = {}): Promise<'ok' | 'none' | 'small' | 'group' | 'text' | 'child' | 'error'> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'error';
   if (!/^data:image\/jpe?g;base64,/i.test(dataUrl)) return 'error';
   const c = await v5Client();
@@ -1192,9 +1194,9 @@ export async function v5CardPhotoCheck(dataUrl: string, timeoutMs = 8000, o: { a
       headers: { authorization: `Bearer ${data.session.access_token}`, apikey: SUPA_KEY, 'content-type': 'application/json' },
       body: JSON.stringify({ action: 'photo', image: dataUrl, ...(o.auto ? { auto: true } : {}) }),
     });
-    const j = await r.json().catch(() => null) as { verdict?: string; wait?: boolean } | null;
+    const j = await r.json().catch(() => null) as { verdict?: string; wait?: boolean; never?: boolean } | null;
     const v = j?.verdict;
-    if (j?.wait === true) o.onWait?.();   // m477: the 2nd refused photo may be used, hidden, until the face check
+    if (j?.wait === true) o.onWait?.(j.never === true);   // m477: the 2nd refused photo may be used, hidden, until the face check
     return v === 'ok' || v === 'none' || v === 'small' || v === 'group' || v === 'text' || v === 'child' ? v : 'error';
   } catch { return 'error'; } finally { clearTimeout(t); }
 }

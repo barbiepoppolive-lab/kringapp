@@ -2,8 +2,9 @@
 --  A. A refused card photo was a dead end. Now: the 2nd refused photo (within 6 hours, counted here) is kept aside as
 --     "waiting". It is NOT written to kr8_members.photo, so no screen, list, card, page or robot can show it to anyone else;
 --     the card has photo_check = 'no_face' (initials) until the face check. After an automatic face-check pass it is
---     published only when the selfie matched this very photo and the selfie does not read under 18 (child / small / group);
---     'none' and 'text' photos are never published.
+--     published only for 'small' / 'group' with no child's face in it, when the selfie matched this very photo and reads adult.
+--     A photo refused as 'child', or with any child's face, and 'none' / 'text' photos are never published. A member left without
+--     a photo after an adult face check may tap to use that selfie (kr8_selfie_offer).
 --  B. LINE often returns in another browser. The sign-in attempt is also kept here for 10 minutes, one use.
 -- UNDO: m477_getting_in_UNDO.sql
 
@@ -182,9 +183,9 @@ begin
     'auto_on', public.kr8_rcfg('verify_auto_on', 1));
 end $function$;
 
-/** face-check-aws, after an automatic pass: publish the waiting photo, or drop it. p_faces = faces CompareFaces saw in the photo.
- *  A child must never get through here: every doubt keeps the photo hidden. */
-create or replace function public.kr8_photo_wait_settle(p_user uuid, p_sha text, p_card_sim numeric, p_faces int, p_age_low int, p_age_high int)
+/** face-check-aws, after an automatic pass: publish the waiting photo, or drop it.
+ *  A child must never get through here: 'child' and any photo with a child's face are never published, every doubt stays hidden. */
+create or replace function public.kr8_photo_wait_settle(p_user uuid, p_sha text, p_card_sim numeric, p_age_low int, p_age_high int)
  returns text language plpgsql security definer set search_path to 'public', 'pg_temp'
 as $function$
 declare w record; ok boolean;
@@ -193,14 +194,10 @@ begin
   if not found then return null; end if;
   if not exists (select 1 from public.kr8_members m where m.user_id = p_user and m.verified) then return 'waiting'; end if;
   ok := coalesce(
-       w.reason in ('child','small','group') and w.sha = p_sha
-       -- small / group: never with any child's face in it. 'child' is the member misread: judged by the stricter line below
-       and (w.reason = 'child' or not w.kid)
+       w.reason in ('small','group') and not w.kid and w.sha = p_sha
        and p_card_sim >= public.kr8_rcfg('face_aws_card_min', 80)
        -- the selfie's age: the same cautious reading as the under-18 check ('OK' only)
        and p_age_low is not null and p_age_high >= 20 and not (p_age_low < 18 and p_age_high < 24)
-       -- a photo that read as a child: one face only (not a child beside the member), a sure match, an adult selfie
-       and (w.reason <> 'child' or (p_faces = 1 and p_card_sim >= 90 and p_age_low >= 18))
        and not exists (select 1 from public.kr8_age_checks a where a.user_id = p_user and a.verdict <> 'OK')
        and not exists (select 1 from public.kr8_minor_holds h where h.user_id = p_user and h.cleared_at is null), false);
   if ok then
@@ -216,8 +213,38 @@ begin
   delete from public.kr8_photo_wait where user_id = p_user;
   return case when ok then 'published' else 'hidden' end;
 end $function$;
-revoke all on function public.kr8_photo_wait_settle(uuid, text, numeric, int, int, int) from public, anon, authenticated;
-grant execute on function public.kr8_photo_wait_settle(uuid, text, numeric, int, int, int) to service_role;
+revoke all on function public.kr8_photo_wait_settle(uuid, text, numeric, int, int) from public, anon, authenticated;
+grant execute on function public.kr8_photo_wait_settle(uuid, text, numeric, int, int) to service_role;
+
+/** face-check-aws, after a pass: may the member be offered the selfie just taken as their card photo? True = a pass for exactly
+ *  that picture, so the normal card save takes it (only on the member's tap). Verified, no visible photo, a clearly adult selfie
+ *  (Low 18+, High 20+) and no open age check or hold. */
+create or replace function public.kr8_selfie_offer(p_user uuid, p_sha text, p_age_low int, p_age_high int)
+ returns boolean language plpgsql security definer set search_path to 'public', 'pg_temp'
+as $function$
+begin
+  if p_age_low is null or p_age_high is null or p_age_low < 18 or p_age_high < 20 then return false; end if;
+  if not exists (select 1 from public.kr8_members m where m.user_id = p_user and m.verified and m.photo is null) then return false; end if;
+  if exists (select 1 from public.kr8_age_checks a where a.user_id = p_user and a.verdict <> 'OK')
+     or exists (select 1 from public.kr8_minor_holds h where h.user_id = p_user and h.cleared_at is null) then return false; end if;
+  perform public.kr8_photo_pass_add(p_user, p_sha, 'ok');
+  return true;
+end $function$;
+revoke all on function public.kr8_selfie_offer(uuid, text, int, int) from public, anon, authenticated;
+grant execute on function public.kr8_selfie_offer(uuid, text, int, int) to service_role;
+
+-- 0139's "your card photo doesn't look like you" message: not for a member whose photo is waiting or was not published
+-- (they already get the calm line and the selfie offer). Patched in place, so any other change to it is kept.
+do $patch$
+declare def text := pg_get_functiondef('public.kr8_face_card_nudge(uuid,text)'::regprocedure);
+        anchor text := 'if exists (select 1 from public.kr8_card_nudges';
+begin
+  if position('/*m477*/' in def) > 0 then return; end if;
+  if position(anchor in def) = 0 then raise exception 'm477: kr8_face_card_nudge changed, patch it by hand'; end if;
+  execute replace(def, anchor, $block$/*m477*/ if exists (select 1 from public.kr8_photo_wait w where w.user_id = p_user)
+     or exists (select 1 from public.kr8_photo_redo d where d.user_id = p_user) then return false; end if; /*m477 end*/
+  $block$ || anchor);
+end $patch$;
 
 /** a deleted card takes its waiting photo with it */
 create or replace function public.kr8_photo_wait_gone()

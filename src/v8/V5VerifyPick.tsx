@@ -10,7 +10,7 @@ import { withTimeout } from './camGuard';
 import type { VerifyMode } from './V5Verify';
 
 type Props = { L: (en: string) => string; photo: string | null; nudge?: boolean; mode?: VerifyMode; invited?: boolean; onClose: () => void; onSent: () => void; onVerified?: () => void;
-  onAddPhoto: () => void; errText: (e: unknown) => string; onFeed?: () => void };
+  onAddPhoto: () => void; errText: (e: unknown) => string; onFeed?: () => void; selfieOffer?: import('./V5VerifyAws').SelfieOffer };
 
 const Classic = lazyPart(() => import('./V5Verify').then((m) => m.V5VerifySheet));
 const Aws = lazyPart(() => import('./V5VerifyAws').then((m) => m.V5VerifyAws));
