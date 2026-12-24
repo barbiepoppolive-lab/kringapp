@@ -5,6 +5,7 @@
  * Empty paid ranks show "Your spot? · ฿250". Pinned own row = progress to the prize floor + the next step. Tap any score → the math.
  * Every number comes from the server (kr8_weekly_ranking / kr8_score_breakdown); nothing is computed here.
  */
+import { useBackLayer } from './backStack';
 import { tx, dateLoc } from './tx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './kx.css';
@@ -460,6 +461,7 @@ function RankingPageV5(props: RankingProps) {
   const C = boardCopy(lang);
   const cu = useCountUp(!!data);
   const [shareOpen, setShareOpen] = useState(false);
+  useBackLayer(shareOpen, () => setShareOpen(false));
   const phv = useBoardPhotosVer();
   // m252 lite board: rows carry a photo key (pv); the photo itself is the small copy kept on this phone (initials until it arrives)
   const rows = useMemo(() => (data?.rows || []).map((r) => (r.photo || !r.pv ? r : { ...r, photo: boardPhoto(r.user_id, r.pv) })), [data, phv]);   // eslint-disable-line react-hooks/exhaustive-deps

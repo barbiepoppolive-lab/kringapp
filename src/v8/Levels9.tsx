@@ -1,4 +1,5 @@
 import { tx } from './tx';
+import { useBackLayer } from './backStack';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { v8sfx } from './v8sfx';
 import { createPortal } from 'react-dom';
@@ -81,6 +82,7 @@ export function Levels9(props: { lang: string; lifetime: number | null | undefin
   const known = props.lifetime !== null && props.lifetime !== undefined;
   const p = levelProgress(props.lifetime ?? 0, floor);
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const [spark, setSpark] = useState(false);
   const [tierUp, setTierUp] = useState<number | null>(null);
   const done = useRef(false);

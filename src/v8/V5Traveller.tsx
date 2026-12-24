@@ -9,6 +9,7 @@
  * Two ways in: TravellerPage (a member, from the card / Me) and TravellerJoin (a visitor before the account exists: the proof is
  * read now, kept on this phone for an hour, and sent right after the card is made). One language at a time.
  */
+import { useBackLayerOver, useBackLayer } from './backStack';
 import { useEffect, useRef, useState } from 'react';
 import './travCheck.css';
 import { checkBcbp, departOk, parseTdacQr, travellerView, type TravellerReason2, type TravellerState, type TravellerState2, type TravellerView } from './travellerLogic';
@@ -226,10 +227,12 @@ export function TravellerPage(props: {
 
 /** Before the account exists (landing → "Visiting Bangkok?"). The proof is read here and sent right after the card is made. */
 export function TravellerJoin(props: { lang: string; onClose: () => void; onJoin: (via: 'line' | 'google' | 'email', traveller: boolean) => void; lineOn: boolean; googleOn: boolean; hooks?: Hooks }) {
+  useBackLayerOver(true, props.onClose);
   const t = tcTx(props.lang);
   const [step, setStep] = useState<Step>('choose');
   const [ready, setReady] = useState(false);
   const [local, setLocal] = useState(false);
+  useBackLayer(step !== 'choose' || local, () => { setLocal(false); setReady(false); setStep('choose'); });
   const join = (trav: boolean) => (
     <div className="tc-join" id={trav ? 'tcJoin' : 'tcLocalJoin'}>
       {trav ? <p className="tc-jh">{t.join}</p> : null}

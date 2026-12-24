@@ -3,6 +3,7 @@
  * Same bottom-sheet look as the notification opt-in (pushOptIn.css). No "Prefer not to say", no "Later": picking is required.
  * Saved with the existing kr8_set_gender call; "Show on my card" stays off unless the member switches it on.
  */
+import { useBackLayerOver } from './backStack';
 import { tx } from './tx';
 import { useState } from 'react';
 import { kxSetGender } from './v5Kx';
@@ -26,6 +27,7 @@ export function genderSkipped(now = Date.now()): boolean { try { return Number(l
 
 export function GenderAskSheet(props: { L: Tx; onSaved: (g: Gender, show: boolean) => void; toast: (m: string) => void;
   v2?: { lang: string; women: boolean; onSkip: () => void } }) {
+  useBackLayerOver(true, () => { if (props.v2) { genderSkip(1); props.v2.onSkip(); } });
   const { L } = props;
   const v2x = props.v2 ? (props.v2.lang === 'th' ? GENDER_V2.th : tx(GENDER_V2.en)) : null;
   const [g, setG] = useState<Gender | null>(null);

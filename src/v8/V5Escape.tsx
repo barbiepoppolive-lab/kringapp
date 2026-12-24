@@ -1,6 +1,7 @@
 /** "Open Kring in your phone's browser" (16 Nov). Runs once on the first open from an in-app browser (LINE / Instagram /
  *  Facebook / Messenger / TikTok) only when an action needs the real browser: sign-in, install, Turn on dings (T301-020). Tries the automatic jump once
  *  (LINE, Android), otherwise shows one big button. Never blocks browsing: "Stay here" closes it. Logic in escape.ts. */
+import { useBackLayer } from './backStack';
 import { useEffect, useRef, useState } from 'react';
 import { ESCAPE_EVENT, escapeFlags, escapeOnStart, escapePlan, markAutoTried, markFirstShown, type EscapePlan } from './escape';
 import { v5HandoffCreate, v5StoredRef } from './v5Live';
@@ -20,6 +21,7 @@ export function EscapeScreen(props: { L: Tx; lang: string; liff: boolean; signed
   const ua = props.ua ?? (typeof navigator === 'undefined' ? '' : navigator.userAgent);
   const [plan, setPlan] = useState<EscapePlan | null>(null);
   const [show, setShow] = useState(false);
+  useBackLayer(show, () => setShow(false));
   const started = useRef(false);
   const dingsRef = useRef(false);
   const build = async (): Promise<EscapePlan | null> => {

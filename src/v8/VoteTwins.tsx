@@ -7,6 +7,7 @@
  *  - AuraCard: Me tab, under the Opening question line. 0-5, server-side (kr8_my_aura). Never shown on other people's cards.
  * One language at a time: Thai mode = Thai only, English mode = English only.
  */
+import { useBackLayer } from './backStack';
 import { tx as tx8 } from './tx';
 import { rv7On } from './revamp7';
 import { useCallback, useEffect, useState } from 'react';
@@ -166,6 +167,7 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
   const [d, setD] = useState<VoteTwins | null>(null);
   const [all, setAll] = useState<VoteTwins | null>(null);
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => { void v5VoteTwins(3).then(setD).catch(() => setD(null)); }, []);
   // 8 Dec: a fold is only remembered for the same vote day (a new vote day always opens); a fresh vote always opens it

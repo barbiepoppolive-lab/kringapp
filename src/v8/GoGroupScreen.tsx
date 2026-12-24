@@ -3,6 +3,7 @@
  * ("Joined ✓") or the group title in People. Full-screen sheet: event photo, countdown, meeting point, Kaew & Mango, the people (clear faces, one-tap
  * "Say hi" through the existing hello sheet), "bring a friend" when 0-1 others, and "Wave to everyone". One language at a time. No totals shown.
  */
+import { useBackLayer } from './backStack';
 import { tx } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import { v5Client } from './v5Live';
@@ -42,6 +43,7 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
   const [askLeave, setAskLeave] = useState(false);   // 17 Dec fix #7: in-app Leave with a confirm sheet (no browser dialog)
   const closeRef = useRef<HTMLButtonElement>(null);
   const askLeaveRef = useRef(false); askLeaveRef.current = askLeave;
+  useBackLayer(askLeave, () => setAskLeave(false));
   // m460: her plan / ready answers / Still going (optimistic, saved through kr8_go_set_plan, kr8_go_answer, kr8_go_status)
   const [plan, setPlan] = useState<Plan>({});
   const [ans, setAns] = useState<Answers>({});

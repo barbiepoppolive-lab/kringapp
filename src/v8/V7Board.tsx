@@ -5,6 +5,7 @@
  * prizes" + Share ("friends can heart without joining"). How to win = the Rings v3 table in 10 seconds. Fair play = every anti-farm
  * rule with a one-line why + my personal line. Each new read is null before m314 → that section shows a quiet line.
  */
+import { useBackLayer } from './backStack';
 import { tx } from './tx';
 import { RISING50_ON } from './risingName';
 import { ReachBoard, type ReachRow } from './V7ReachBoard';
@@ -62,6 +63,7 @@ export function V7Board(props: { lang: string; myId: string | null; myName: stri
   const [fair, setFair] = useState<A.FairMe | null | undefined>(undefined);
   const [now, setNow] = useState(Date.now());
   const [shareOpen, setShareOpen] = useState(false);
+  useBackLayer(shareOpen, () => setShareOpen(false));
   const [moreOpen, setMoreOpen] = useState(false);
   const [reach, setReach] = useState<A.ReachToday | null>(null);   // round 9: Reach of the day
   const [friends, setFriends] = useState<Record<string, number>>({});   // round 17: friends joined this week per member

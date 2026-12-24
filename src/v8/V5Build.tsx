@@ -13,6 +13,7 @@
  *
  * One language per screen: every visible string goes through L(), never Thai with English under it.
  */
+import { useBackLayer, useBackLayerOver } from './backStack';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './build.css';
 import { v5SaveCard, v5SetBio, v5SetInterests, v5SetQa, V5_AREAS, V5_INTERESTS } from './v5Live';
@@ -122,6 +123,12 @@ export function V5Build(props: V5BuildProps) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [finished, setFinished] = useState(false);
+  // Back = the ‹ button, one step at a time (one history step per builder step, so none has to be added after a Back)
+  const closeRef = useRef(props.onClose); closeRef.current = props.onClose;
+  useBackLayerOver(true, () => closeRef.current(finished));
+  const depth = props.startAt || finished ? 0 : i;
+  const up = () => setI((n) => Math.max(0, n - 1));
+  useBackLayer(depth > 0, up); useBackLayer(depth > 1, up); useBackLayer(depth > 2, up); useBackLayer(depth > 3, up); useBackLayer(depth > 4, up);
   const busyRef = useRef(false);
 
   // live draft of the card

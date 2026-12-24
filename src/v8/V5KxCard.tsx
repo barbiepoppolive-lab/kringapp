@@ -4,6 +4,7 @@ import { tx } from './tx';
  * Instagram / TikTok link sheet, "Card minted!" end screen. N2 = full photo in a glowing neon frame, small name.
  * Also the card used on Me and on other people's profiles (with IG / TikTok pills).
  */
+import { useBackLayerOver } from './backStack';
 import React, { useEffect, useRef, useState } from 'react';
 import './kx.css';
 import './go.css';
@@ -109,6 +110,7 @@ export function NeonCard(p: NeonCardProps) {
 
 /** Small bottom sheet: one @username field, "or paste your profile link", error state. */
 export function LinkSheet(props: { L: Tx; kind: Social; value: string | null; busy?: boolean; onSave: (h: string | null) => Promise<string | null | void>; onClose: () => void }) {
+  useBackLayerOver(true, props.onClose);
   const { L } = props;
   const [v, setV] = useState(props.value || '');
   const [err, setErr] = useState('');

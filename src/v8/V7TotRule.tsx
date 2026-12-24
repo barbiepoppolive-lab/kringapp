@@ -1,5 +1,6 @@
 import { rv7Tx } from './rv7Strings';
 /** Revamp round 3: one quiet rule line under the This or That card in Ask BKK, with (i) → a small sheet (voting, twins, face reveal, Rings). */
+import { useBackLayer } from './backStack';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -8,6 +9,7 @@ export function V7TotRule(props: { lang: string }) {
   const r = rv7Tx(props.lang);   // round 6: six languages
   const t = { line: r('totLine'), h: r('totH'), rows: [r('totR1'), r('totR2'), r('totR3'), r('totR4')], close: r('close'), info: r('totInfo') };
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   return (
     <>
       <p className="tot7-rule" lang={props.lang}>

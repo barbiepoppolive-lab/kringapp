@@ -5,6 +5,7 @@
  * After "Watch Reels first" (or ✕) a quiet bar with the same LINE button stays at the bottom while they browse. Nothing else changes.
  * Logged as kr8_log_client 'invite_welcome' (shown / bar / line / google / look). One language at a time.
  */
+import { useBackLayer } from './backStack';
 import { tx as tx8 } from './tx';
 import { GoogleG } from './GoogleG';
 import { useEffect, useRef, useState } from 'react';
@@ -119,6 +120,7 @@ export function InviteWelcome(p: { lang: string; inviter: Inviter; faces: string
   const v = lk ? V3[lk] : null;
   const fr = (p.inviter.friends || []).filter((f) => f.photo).slice(0, 4);
   const [peekOpen, setPeekOpen] = useState(false);
+  useBackLayer(peekOpen, () => setPeekOpen(false));
   const join = () => (lineOn ? void go('line') : p.onFallback());
   // funnel revamp (4 Dec, founder: "subtly pitch the app"): skyline backdrop, the inviter small, real members' Reels, one live This or That, one LINE button
   const N = NEW[lk || 'en'];

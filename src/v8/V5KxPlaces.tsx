@@ -4,6 +4,7 @@ import { tx } from './tx';
  * Search = kr8_places first (EN / TH / other spellings + distance if the phone shares it), then the free Photon geocoder
  * (Bangkok box only). A picked Photon result is saved to kr8_places by kr8_add_place.
  */
+import { useBackLayerOver } from './backStack';
 import { BackIcon } from './BoardArt';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './kx.css';
@@ -240,6 +241,7 @@ export function FeedPlaceChips(props: { L: Tx; Lf: Txf; lang: string; places: { 
 
 /** Full-screen Reel player for a tile on the place page */
 export function ReelViewer(props: { L: Tx; reel: KxPlaceReel; onClose: () => void }) {
+  useBackLayerOver(true, props.onClose);
   const [src, setSrc] = useState<{ v?: string; p?: string }>({});
   useEffect(() => {
     let dead = false;

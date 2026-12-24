@@ -4,6 +4,7 @@ import { dateLoc } from './tx';
  * on seats 1–5, free seats, the prize line, one rival alert; the How to win sheet with Go buttons that open each real task; the Best post
  * sheet. Data: kr8_race_v2 (m400). With the switch off the server answers {on:false} and the old board (V7Board) shows instead.
  */
+import { useBackLayerOver } from './backStack';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { V7Board } from './V7Board';
@@ -184,6 +185,7 @@ const IC = {
 };
 
 function Sheet(props: { lang: string; id: string; title: string; onClose: () => void; children: React.ReactNode }) {
+  useBackLayerOver(true, props.onClose);
   const t = d2Tx(props.lang);
   return createPortal(
     <div className="d2-layer" lang={props.lang}>

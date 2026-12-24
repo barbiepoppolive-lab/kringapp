@@ -1,4 +1,5 @@
 import { tx as tx8, dateLoc } from './tx';
+import { useBackLayerOver } from './backStack';
 import { ConnMathCard, useConn } from './V5Conn';
 import { RISING_NAME } from './risingName';
 import { connRuleV2 } from './connRule';
@@ -43,6 +44,7 @@ const Av = ({ photo, name, cls = '' }: { photo: string | null | undefined; name:
   <span className={`r10-av ${cls}`} style={{ backgroundImage: `url("${photo || initialAvatar(name || '?')}")` }} aria-hidden="true" />
 );
 function Sheet(props: { id: string; label: string; onClose: () => void; children: ReactNode; cls?: string }) {
+  useBackLayerOver(true, props.onClose);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') props.onClose(); };
     window.addEventListener('keydown', k);

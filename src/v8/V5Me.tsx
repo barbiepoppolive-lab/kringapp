@@ -5,6 +5,7 @@
  * Calm luxe #0B0A12, hairlines, Bricolage light numbers, spaced caps. No yellow anywhere (monarchy rule).
  * One language per screen: every visible string goes through L().
  */
+import { useBackLayerOver, useBackLayer } from './backStack';
 import { tx } from './tx';
 import { rvArea, rvLangs } from './rvLabels';
 import { OPEN_TO_LABEL, cleanOpenTo } from './V5OpenTo';
@@ -343,6 +344,7 @@ export function RingsSheet(props: { L: Tx; Lf: Txf; d: RingsChipData; mine: bool
   onRanking?: () => void; onHistory?: () => void; onTasks?: () => void; onClaimPrize?: () => void;
   onClaim?: () => Promise<'ok' | 'face' | 'fail'>; onShareBest?: () => void; onShareBestDown?: () => void;
   /** rules v3 (29 Nov, screen 07 C): Kring Connectors + Weekly 50 rows */ extra?: React.ReactNode }) {
+  useBackLayerOver(true, props.onClose);
   const { L, Lf, d } = props;
   const [busy, setBusy] = useState(false);
   const [fail, setFail] = useState(false);
@@ -536,6 +538,7 @@ export function FriendsTrips(props: { lang: string }) {
 export function MeView(props: MeViewProps) {
   const { L, Lf, p } = props;
   const [menu, setMenu] = useState(false);
+  useBackLayer(menu, () => setMenu(false));
   const pick = (f?: () => void) => () => { setMenu(false); f?.(); };
   const actionStep = !!props.nextKind && props.nextKind !== 'climb';
   const [chipOpen, setChipOpen] = useState(false);
@@ -693,6 +696,7 @@ export function ProfileView(props: {
 }) {
   const { L, Lf, p } = props;
   const [menu, setMenu] = useState(false);
+  useBackLayer(menu, () => setMenu(false));
   return (
     <div className="kme kme-other" id="profileView" data-user={p.user_id}>
       <div className="kme-top">

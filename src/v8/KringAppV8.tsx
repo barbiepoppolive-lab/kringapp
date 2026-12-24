@@ -10,7 +10,7 @@ import { reelWatchedMs } from './V5ReelVideo';
 import { initNativeBack } from './native';
 import { initExitGuard, isTwa, rateMoment } from './playApp';
 import { RateStrip, rateNow } from './RateStrip';
-import { closeTop, openLayers, popHandled, useBackLayer } from './backStack';
+import { closeTop, openLayers, useBackLayer } from './backStack';
 import { rememberLike, withLike } from './likeMemo';
 import { kxSetUiLang } from './v5Kx';
 import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
@@ -1155,6 +1155,9 @@ type SheetId =
   | 'profile'
   | 'comments'
   | 'verify';
+/** Back (24 Dec): a sheet opened from one of KEEPS, when it is in OVER, goes back there instead of closing to the tab. */
+const SHEET_KEEPS: string[] = ['settings', 'thread', 'inbox', 'profile', 'activity', 'rewards', 'ranking', 'comments', 'follow', 'persondetail', 'savedreels', 'place', 'result'];
+const SHEET_OVER: string[] = ['safety', 'help', 'profile', 'comments', 'follow', 'place', 'savedreels', 'ranking', 'rewards', 'result', 'official', 'persondetail', 'saved', 'passport', 'editprofile', 'reelmore', 'redeem', 'thread'];
 
 export interface V8UserAccount {
   id: string;
@@ -3181,71 +3184,44 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       }
     });
 
-  // Android back button / browser back (A-11): an open sheet takes one history step; Back closes it.
-  // Leaving the Feed tab takes one step too; Back returns to the Feed before it leaves the app.
-  const histSheetRef = useRef(false);
-  const histTabRef = useRef(false);
-  const ignorePopRef = useRef(0);
+  // Phone Back / browser Back (backStack.ts): tab → Feed, Ask BKK / Soi → Reels, then one layer per sheet level; only Back on Reels leaves.
   const tabNowRef = useRef(tab);
   tabNowRef.current = tab;
-  useEffect(() => {
-    try {
-      if (sheet && !histSheetRef.current) {
-        history.pushState({ kr8: 'sheet' }, '');
-        histSheetRef.current = true;
-      } else if (!sheet && histSheetRef.current) {
-        histSheetRef.current = false;
-        if (history.state && history.state.kr8 === 'sheet') {
-          ignorePopRef.current += 1;
-          history.back();
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, [sheet]);
-  useEffect(() => {
-    try {
-      if (tab !== 'feed' && !histTabRef.current && !histSheetRef.current) {
-        // 17 Nov: after a refresh on a tab, the browser already holds our tab step; reuse it (no extra Back press)
-        if (!(history.state && history.state.kr8 === 'tab')) history.pushState({ kr8: 'tab' }, '');
-        histTabRef.current = true;
-      } else if (tab === 'feed' && histTabRef.current && !histSheetRef.current) {
-        histTabRef.current = false;
-        if (history.state && history.state.kr8 === 'tab') {
-          ignorePopRef.current += 1;
-          history.back();
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, [tab]);
-  useEffect(() => {
-    const onPop = (e: PopStateEvent) => {
-      if (popHandled(e)) return;   // backStack.ts closed a layer (Reel player etc.) with this step
-      if (ignorePopRef.current > 0) {
-        ignorePopRef.current -= 1;
-        return;
-      }
-      if (histSheetRef.current) {
-        histSheetRef.current = false;
-        setSheet(null);
-        return;
-      }
-      if (histTabRef.current || tabNowRef.current !== 'feed') {
-        histTabRef.current = false;
-        setTab('feed');
-      }
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // 4 Dec: every open sheet is one Back layer too (no extra history step: the sheet effect above already has one),
-  // so phone Back closes whichever opened last (a sheet over the Reel player, or the player over a sheet).
-  useBackLayer(!!sheet, () => setSheet(null), { history: false });
+  // the sheet one level up = where the sheet's own ‹ / ✕ goes; "from" = the sheet it was opened from
+  const sheetFrom = useRef<Exclude<SheetId, null>[]>([]);
+  const lastSheet = useRef<Exclude<SheetId, null> | null>(null);
+  if (lastSheet.current !== sheet) {
+    const was = lastSheet.current, tr = sheetFrom.current, i = sheet ? tr.indexOf(sheet) : -1;
+    if (i >= 0) sheetFrom.current = tr.slice(0, i);
+    else if (sheet && was && SHEET_KEEPS.includes(was) && SHEET_OVER.includes(sheet)) sheetFrom.current = [...tr, was];
+    else sheetFrom.current = [];
+    lastSheet.current = sheet;
+  }
+  const sheetUp = (x: Exclude<SheetId, null>, from: Exclude<SheetId, null> | null): Exclude<SheetId, null> | null => (x === 'thread' ? 'inbox' : x === 'pdpa' || x === 'interests' || x === 'blocked' ? 'settings' : x === 'claim' ? 'rewards'
+    : x === 'mycode' ? qrBackRef.current : from);
+  const sheetChain: Exclude<SheetId, null>[] = [];
+  for (let x = sheet, i = sheetFrom.current.length - 1; x && sheetChain.length < 4; i -= 1) { sheetChain.push(x); x = sheetUp(x, sheetFrom.current[i] || null) as typeof sheet; }
+  const backSheet = () => {
+    if (!sheet) return;
+    const up = sheetUp(sheet, sheetFrom.current[sheetFrom.current.length - 1] || null);
+    if (sheet === 'verify') { closeVerifyRef.current(); return; }
+    if (sheet === 'v5card' || sheet === 'signin') { v5JoinRef.current = false; try { sessionStorage.removeItem('kr8_join'); } catch { /* ignore */ } }
+    if (sheet === 'mycode') qrBackRef.current = null;
+    setSheet(up);
+  };
+  const closeVerifyRef = useRef<() => void>(() => undefined);
+  closeVerifyRef.current = () => {
+    setSheet(null); setVerifyMode('me'); void loadMe();
+    // a brand-new member goes on to Me, where "Your next step" offers the first Reel
+    if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('me'); startBuild(); }   // 25 Nov: then the six-step builder
+  };
+  const touringRef = useRef(false);   // the first-visit tour moves between tabs by itself: its own Back step (below) is the only one then
+  useBackLayer(tab !== 'feed' && !touringRef.current, () => setTab('feed'));
+  useBackLayer(tab === 'feed' && feedMode !== 'reels' && !touringRef.current, () => setFeedMode('reels'));
+  useBackLayer(sheetChain.length > 0, backSheet);
+  useBackLayer(sheetChain.length > 1, backSheet);
+  useBackLayer(sheetChain.length > 2, backSheet);
+  useBackLayer(sheetChain.length > 3, backSheet);
 
   // ── Me tab (locked 10 Nov): my profile, Top 10 rank, someone else's profile, follow lists, activity
   const [meProfile, setMeProfile] = useState<V5Profile | null>(null);
@@ -3763,8 +3739,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }).catch(() => undefined);
   };
   // 4 Dec (member report "Back closes the app"): screens on top of a tab are Back layers; Android Back (app) and browser Back close them first
-  // 8 Dec: Back from Soi goes to Reels before it leaves the app (V7Soi adds its own layer for Thread / Questions -> Luck)
-  useBackLayer(!!rv7 && tab === 'feed' && feedMode === 'soi', () => setFeedMode('reels'));
   useBackLayer(!!goPlayer, () => setGoPlayer(null));
   useBackLayer(!!rrOpen, () => setRrOpen(null));
   useBackLayer(!!kxMathFor, () => setKxMathFor(null));
@@ -3773,9 +3747,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useBackLayer(placeSearchOpen, () => setPlaceSearchOpen(false));
   useBackLayer(shareWin, () => setShareWin(false));
   // 5 Dec (Android QA #4): phone Back on Today's tasks (and these small sheets) closes the sheet, never Kring itself
-  useBackLayer(meTasks, () => setMeTasks(false));
   useBackLayer(!!faceIntro, () => setFaceIntro(null));
-  useBackLayer(lastWeekOpen, () => setLastWeekOpen(false));
   // 4 Dec: the full-screen player (profile, New in Bangkok, ranking, saved) shows the comment icon too; its counts / off state load here
   useEffect(() => {
     if (!live || !goPlayer) return undefined;
@@ -3804,7 +3776,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // 10 Dec (Play testers): the Play Store app is a TWA, where the Capacitor Back above never runs. One guard history step under the
   // app: Back on the Feed with nothing open shows the same hint first, a second Back leaves (playApp.ts initExitGuard).
   useEffect(() => initExitGuard({
-    atRoot: () => openLayers() === 0 && !histSheetRef.current && tabNowRef.current === 'feed',
+    atRoot: () => openLayers() === 0 && tabNowRef.current === 'feed',
     hint: () => toastRefBack.current('Press Back again to exit'),
   }), []);   // eslint-disable-line react-hooks/exhaustive-deps
   // 10 Dec rate moment: leaving a chat where the other person replied (and I wrote too) is a happy moment (RateStrip decides)
@@ -4883,6 +4855,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setReelInfo(info);
     showReelPoster(info);
   };
+  // Back for the small overlays that live in this file
+  useBackLayer(!!shotView, () => setShotView(null));
+  useBackLayer(personMenuOpen, () => setPersonMenuOpen(false));
+  useBackLayer(plusMenuOpen, () => setPlusMenuOpen(false));
+  useBackLayer(confirmDelete, () => setConfirmDelete(false));
+  useBackLayer(!!coachSpot && !sheet, () => setCoachSpot(null));
+  touringRef.current = !!tour.phase;
+  useBackLayer(!!tour.phase, () => tour.skip());
+  useBackLayer(sheet === 'post' && !!reelTrim, () => leaveTrim());
   const leaveTrim = () => {
     v5LogClient('reel_trim', 'back');
     if (reelTrim) URL.revokeObjectURL(reelTrim.url);
@@ -9701,11 +9682,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {sheet === 'verify' && live && v5Card && (
           <V5VerifySheet L={L} photo={v5Card.photo} errText={(e) => v5Msg(e)} mode={verifyMode === 'claim' ? 'me' : verifyMode}
             invited={verifyMode === 'signup' && invitedByMember(v5StoredRef(), getMyRef())}
-            onClose={() => {
-              setSheet(null); setVerifyMode('me'); void loadMe();
-              // a brand-new member goes on to Me, where "Your next step" offers the first Reel
-              if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('me'); startBuild(); }   // 25 Nov: then the six-step builder
-            }}
+            onClose={() => closeVerifyRef.current()}
             onSent={() => setVerifyPending(true)}
             onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); }}
             onFeed={() => { setSheet(null); setVerifyMode('me'); void loadMe(); if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); } setTab('feed'); }}

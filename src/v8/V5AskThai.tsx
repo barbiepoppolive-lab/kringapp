@@ -4,7 +4,7 @@
  * No explainer text anywhere. Every visible word goes through L().
  */
 import { tx } from './tx';
-import { popHandled, useBackLayer } from './backStack';
+import { useBackLayerOver } from './backStack';
 import { askDraftClear, askDraftRead } from './waves/askDraft';
 import { funnel } from './waves/funnel';
 import './waves/waves.css';
@@ -91,6 +91,7 @@ const REPORT_REASONS: [AskReportReason, string][] = [
   ['block', 'Block this person'],
 ];
 export const AskReportSheet: React.FC<{ L: LFn; onPick: (r: AskReportReason) => void; onClose: () => void }> = ({ L, onPick, onClose }) => {
+  useBackLayerOver(true, onClose);
   const [step, setStep] = useState<'menu' | 'why'>('menu');
   return (
     <div className="at-sheet-bg" role="presentation" onClick={onClose}>
@@ -658,25 +659,9 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
   const [compose, setCompose] = useState(!!openCompose);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Phone Back closes the thread / Ask page (one history step for both, so "Post" → thread needs no extra step)
-  const pageOpen = !!thread || compose;
-  const pushed = useRef(false);
-  useEffect(() => {
-    try {
-      if (pageOpen && !pushed.current) { history.pushState({ kr8: 'ask' }, ''); pushed.current = true; }
-      else if (!pageOpen && pushed.current) { pushed.current = false; if (history.state && history.state.kr8 === 'ask') history.back(); }
-    } catch { /* no history (embedded) */ }
-  }, [pageOpen]);
-  // 4 Dec: the Android app's Back button closes the thread / Ask page through the shared Back stack (its history step stays above)
-  useBackLayer(pageOpen, () => { setThread(null); setCompose(false); }, { history: false });
-  useEffect(() => {
-    const onPop = (e: PopStateEvent) => {
-      if (popHandled(e)) return;
-      if (pushed.current && !(history.state && history.state.kr8 === 'ask')) { pushed.current = false; setThread(null); setCompose(false); }
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  // Phone Back closes the thread / Ask page, then the list goes to Reels (backStack.ts)
+  useBackLayerOver(lay === 3 && !!ts && sub === 'tot', () => setSub('ask'));   // This or That → Ask BKK
+  useBackLayerOver(!!thread || compose, () => { setThread(null); setCompose(false); });
 
   const refresh = useCallback(() => {
     setErr(false);

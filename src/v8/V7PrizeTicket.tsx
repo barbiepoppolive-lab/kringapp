@@ -4,6 +4,7 @@
  * · one line "4 friends unlock prize money · every friend after that = +25 Rings" · pink Invite button.
  * Never "you need 4 friends to win": 4 is only the minimum entry for prize money, members keep inviting.
  */
+import { useBackLayer } from './backStack';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { rv7Tx } from './rv7Strings';
@@ -36,6 +37,7 @@ export function PrizeTicket(p: TicketProps) {
   // + slots keep going past the minimum: always at least one, and the row reads as open-ended (4 is the start, not the cap)
   const plus = extra > 0 ? 1 : Math.max(1, p.minF + 2 - shown.length);
   const [open, setOpen] = useState<GateFriend | null>(null);
+  useBackLayer(!!open, () => setOpen(null));
   const nudge = (f: GateFriend) => {
     const msg = t('ptNudgeMsg', f.name || '');
     try { if (navigator.share) { void navigator.share({ text: msg }); } else { void navigator.clipboard?.writeText(msg); } } catch { /* */ }

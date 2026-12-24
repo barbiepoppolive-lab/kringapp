@@ -7,6 +7,7 @@
  *  3. Quick reactions 😂 ❤️ 🔥 💯 (no Rings, never on the board).
  * One language at a time: every word goes through L(); a Thai fallback here covers the new words.
  */
+import { useBackLayerOver } from './backStack';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './askRich.css';
 import { askTarget, useAskTr } from './askTr';
@@ -345,6 +346,7 @@ export const AnswerShareSheet: React.FC<{
   L: LFn; q: { id: string; body: string }; a: { id: string; body: string; by: { name: string; photo: string; local: boolean } };
   getLink: () => Promise<string>; onClose: () => void; toast: (m: string) => void; base: string;
 }> = ({ L, q, a, getLink, onClose, toast, base }) => {
+  useBackLayerOver(true, onClose);
   const [size, setSize] = useState<'story' | 'post'>('story');
   const [link, setLink] = useState<string>('');
   const [url, setUrl] = useState<string>('');

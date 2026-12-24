@@ -4,6 +4,7 @@
  * "People see you better with a full card" sheet. Saved with kr8_set_gender and kr8_set_open_to (m256).
  * Words: New friends · Chatting · Open to something more. One language per screen (L() gives the Thai).
  */
+import { useBackLayerOver } from './backStack';
 import { useState } from 'react';
 import { kxSetGender } from './v5Kx';
 import { v5SetOpenTo } from './v5Live';
@@ -73,6 +74,7 @@ export function PeopleAskSheet(props: {
   const [slimOpen, setSlimOpen] = useState(false);
   const ready = !!g && ot.length > 0;
   const later = () => { markPeopleAskSeen(props.uid); props.onClose(); };
+  useBackLayerOver(true, later);
   const save = async () => {
     if (busy || !ready) return;
     setBusy(true);

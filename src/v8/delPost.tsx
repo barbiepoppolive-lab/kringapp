@@ -4,6 +4,7 @@
  * The confirm is inside the page (never window.confirm). One language at a time: Thai mode Thai only, every other mode English.
  * Server: kr8_delete_my_post (m258) = soft delete. Hidden everywhere, the row and the file stay, earned Rings stay.
  */
+import { useBackLayer } from './backStack';
 import { tx as tx8 } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -71,6 +72,7 @@ const IcTrash = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h
 export function DeletePostHost(props: { lang: string; toast: (m: string) => void; onDeleted?: (id: string, kind: DelKind) => void }) {
   const [r, setR] = useState<DelReq | null>(null);
   const [busy, setBusy] = useState(false);
+  useBackLayer(!!r, () => { if (!busy) setR(null); });
   useEffect(() => {
     const on = (e: Event) => { const d = (e as CustomEvent<DelReq>).detail; if (d && d.id) setR(d); };
     window.addEventListener(DEL_OPEN, on);

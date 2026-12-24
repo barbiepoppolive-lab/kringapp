@@ -12,6 +12,7 @@
  *  · ONE sign-up button (the existing LINE / Google / email sheet). No "Saved 0" row, no member counts, no percentages.
  * One language at a time (en / th; other languages read English). The orb is the one glow on the page. Reduced motion: no animation.
  */
+import { useBackLayerOver } from './backStack';
 import { tx } from './tx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -117,6 +118,7 @@ function Seat(p: { lang: string; row: BoardPeekRow | null; rank: number }) {
 
 /** Read-only board peek: top 3 podium (2 · 1 · 3), the countdown, a blurred "Your spot?" row with the one sign-up button. */
 export function BoardPeekSheet(p: { lang: string; d: BoardPeek | null; loading: boolean; now: number; onJoin: () => void; onClose: () => void }) {
+  useBackLayerOver(true, p.onClose);
   const t = vmTx(p.lang);
   const end = d2On() ? d2CloseAt(p.now) : p.d?.ends_at ? Date.parse(p.d.ends_at) || weekEndAt(p.now) : weekEndAt(p.now);
   const [d, h, m] = leftParts(end, p.now);

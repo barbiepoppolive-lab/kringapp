@@ -6,6 +6,7 @@
  * Hidden when the database has no kr8_my_year yet (m432 not applied), outside the window, or when all three numbers are 0.
  * One language at a time: Thai mode = Thai only, every other language = English only.
  */
+import { useBackLayer } from './backStack';
 import { tx as tx8 } from './tx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -110,6 +111,7 @@ export function YearRecapLine(props: { lang?: string; name: string; onShare: (te
   const [y, setY] = useState<MyYear | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const tx = yearTx(props.lang);
   useEffect(() => {
     if (!year) return undefined;
