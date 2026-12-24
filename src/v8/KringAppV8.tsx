@@ -1158,7 +1158,7 @@ type SheetId =
   | 'verify';
 /** Back (24 Dec): a sheet opened from one of KEEPS, when it is in OVER, goes back there instead of closing to the tab. */
 const SHEET_KEEPS: string[] = ['settings', 'thread', 'inbox', 'profile', 'activity', 'rewards', 'ranking', 'comments', 'follow', 'persondetail', 'savedreels', 'place', 'result'];
-const SHEET_OVER: string[] = ['safety', 'help', 'profile', 'comments', 'follow', 'place', 'savedreels', 'ranking', 'rewards', 'result', 'official', 'persondetail', 'saved', 'passport', 'editprofile', 'reelmore', 'redeem', 'thread'];
+const SHEET_OVER: string[] = ['safety', 'help', 'profile', 'comments', 'follow', 'place', 'savedreels', 'ranking', 'rewards', 'result', 'official', 'persondetail', 'saved', 'passport', 'editprofile', 'reelmore', 'redeem', 'thread', 'hi'];
 
 export interface V8UserAccount {
   id: string;
