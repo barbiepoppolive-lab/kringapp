@@ -3367,6 +3367,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }
     if (t && t.id && t.id !== (v5LastUid.current || v5Uid)) { setFhT(t); setFhOpen(true); }
   };
+  // 24 Dec: right after a new card, the face check is offered once; when the hello to the inviter opens first, it comes after that
+  const [faceDue, setFaceDue] = useState(false);
+  const faceAfterFirstRun = () => { void startFirstRun().catch(() => undefined).finally(() => setFaceDue(true)); };
   const goFirstHello = () => {
     const t = fhT;
     if (!t) return;
@@ -3806,6 +3809,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // 5 Dec (Android QA #4): phone Back on Today's tasks (and these small sheets) closes the sheet, never Kring itself
   useBackLayer(meTasks, () => setMeTasks(false));
   useBackLayer(!!faceIntro, () => setFaceIntro(null));
+  useEffect(() => {
+    if (!faceDue || fhOpen || fhBusy) return;
+    if (faceIntro || sheet === 'verify') { setFaceDue(false); return; }   // the face check is already in front of them
+    if (sheet || buildOpen || tab !== 'feed') return;
+    if (!unvRef.current) return;   // verified, or the member number is still loading
+    setFaceDue(false);
+    setFaceIntro('joined');
+  });
   useBackLayer(lastWeekOpen, () => setLastWeekOpen(false));
   // 4 Dec: the full-screen player (profile, New in Bangkok, ranking, saved) shows the comment icon too; its counts / off state load here
   useEffect(() => {
@@ -6206,6 +6217,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <TwinInBar lang={lang} thumb={twinIn.twin?.thumb || null} onOpen={() => { activeThreadIdRef.current = twinIn.id; setActiveThreadId(twinIn.id); setSheet('thread'); }} />
           ) : firstRun && fhT && !fhOpen && tab === 'feed' && !sheet ? (   /* 5 Dec: the hello reminder shows on Ask BKK too */
             <FirstHelloBar lang={lang} name={inviterShort(fhT.name)} photo={fhT.photo} onOpen={() => setFhOpen(true)} />
+          ) : unvRef.current && live && tab === 'feed' && feedMode === 'reels' && !sheet && !goPlayer && !faceIntro && !fhOpen ? (
+            /* 24 Dec: until the face check is done, one slim bar where "Join" sits for a visitor */
+            <button type="button" className="kr8-joinstrip gin-bar" id="faceBar" lang={lang} onClick={() => setFaceIntro('me')}>
+              <span>{g.faceBar}</span><b aria-hidden="true">›</b>
+            </button>
           ) : onbFeed && onb ? (
             /* m214: the first-visit steps take the ticker's place for the first 3 days (never together with a sheet).
                Retention 10 attention order: first-visit steps > today's task reminder > 5pm banner > prize ticker — one at a time. */
@@ -7776,7 +7792,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onAfter={(what, no) => {
               const wasNew = !!no && !v5CardWasRef.current;
               setSheet(null);
-              if (wasNew || what === 'verify') { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('feed'); void startFirstRun(); }
+              if (wasNew || what === 'verify') { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('feed'); faceAfterFirstRun(); }
             }} />
         )}
         {sheet === 'v5card' && live && !(onb2.signup && !v5Card && !photoFix) && (
@@ -7808,7 +7824,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               // 0111: the check still comes right after the card photo, with a clear "Do it later" (nothing below waits for it)
               // 25 Nov open onboarding: a new card lands straight in the Feed; the face check waits until they reach for something social
               // 25 Nov: then the six-step profile builder (all skippable); closing it goes to the Feed (joinBuildRef)
-              if (what === 'verify' && OPEN_JOIN) { if (wasNew) { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('feed'); void startFirstRun(); } return; }   // onboarding v2: Feed + "Say hi", builder later
+              if (what === 'verify' && OPEN_JOIN) { if (wasNew) { markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('feed'); faceAfterFirstRun(); } return; }   // onboarding v2: Feed + "Say hi", builder later
               if (what === 'verify') { afterVerifyRef.current = wasNew; setVerifyMode(wasNew ? 'signup' : 'me'); setTimeout(() => setSheet('verify'), 60); return; }
               if (what === 'reel') { markReelNudgeSeen(v5LastUid.current || v5Uid); pendingActionRef.current = null; kxPostAt(); return; }
               const next = pendingActionRef.current;

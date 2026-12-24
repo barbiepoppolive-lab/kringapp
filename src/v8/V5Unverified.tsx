@@ -5,6 +5,7 @@
  * Copy rule: never "your photo isn't stored" — the selfie is deleted within 30 days (terms §8).
  * One language at a time: Thai when the app is in Thai, English otherwise.
  */
+import { gin } from './gettingIn';
 import { tx as tx8 } from './tx';
 import './unv.css';
 
@@ -132,13 +133,14 @@ export function UnvMeLine(props: { lang: string; onVerify: () => void }) {
 }
 
 /** 25 Nov open onboarding: what the member just reached for. The prompt names it. */
-export type UnvWhy = 'people' | 'hi' | 'chat' | 'post' | 'ask' | 'answer' | 'task' | 'likes' | 'me' | 'board' | 'prize' | 'reveal' | 'onlyv';
-export const UNV_WHYS: readonly UnvWhy[] = ['people', 'hi', 'chat', 'post', 'ask', 'answer', 'task', 'likes', 'me', 'board', 'prize', 'reveal', 'onlyv'];
+export type UnvWhy = 'people' | 'hi' | 'chat' | 'post' | 'ask' | 'answer' | 'task' | 'likes' | 'me' | 'board' | 'prize' | 'reveal' | 'onlyv' | 'joined';
+export const UNV_WHYS: readonly UnvWhy[] = ['people', 'hi', 'chat', 'post', 'ask', 'answer', 'task', 'likes', 'me', 'board', 'prize', 'reveal', 'onlyv', 'joined'];
 export const unvWhy = (v: unknown): UnvWhy => (typeof v === 'string' && (UNV_WHYS as readonly string[]).includes(v) ? v as UnvWhy : 'people');
 /** Title + body for one reason, in the app's language only. stats: the likes prompt's real numbers. */
 export function unvCopy(lang: string, why: UnvWhy, stats?: { views: number; likes: number } | null): { title: string; body: string } {
   const t = tx(lang);
   switch (why) {
+    case 'joined': return { title: gin(lang).faceTitle, body: gin(lang).faceWhy };   // m477: right after the card
     case 'hi': return { title: t.hiT, body: t.hiB };
     case 'chat': return { title: t.chatT, body: t.hiB };
     case 'post': return { title: t.postT, body: t.postB };
@@ -172,7 +174,7 @@ export function FaceIntroSheet(props: { lang: string; why?: UnvWhy; stats?: { vi
         <p id="unvBody">{c.body}</p>
         {why === 'people' ? <p className="unv-fv" id="unvLikesNote"><span aria-hidden="true">♥</span>{t.fvLiker}</p> : null}
         <button type="button" className="unv-go" id="unvStart" onClick={props.onStart}><FaceIc />{t.shGo}</button>
-        <button type="button" className="unv-no" id="unvNotNow" onClick={props.onClose}>{t.shNo}</button>
+        <button type="button" className="unv-no" id="unvNotNow" onClick={props.onClose}>{why === 'joined' ? gin(props.lang).later : t.shNo}</button>
         <small><LockIc />{t.shFoot}</small>
       </div>
     </div>
@@ -256,12 +258,12 @@ function FaceAskV2(p: { lang: string; why: UnvWhy; aws: boolean; onStart: () => 
       <div className="unv-sheet unv-v2" onClick={(e) => e.stopPropagation()}>
         <i className="unv-grab" aria-hidden="true" />
         <span className="unv-tick" aria-hidden="true">✓</span>
-        <b id="unvTitle">{x.h}</b>
-        <p id="unvBody">{x.why[p.why] || x.why.people}</p>
+        <b id="unvTitle">{p.why === 'joined' ? gin(p.lang).faceTitle : x.h}</b>
+        <p id="unvBody">{p.why === 'joined' ? gin(p.lang).faceWhy : (x.why as Record<string, string>)[p.why] || x.why.people}</p>
         <ul className="unv-facts" id="unvFacts">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
         <p className="unv-consent" id="unvConsent">{x.consent}</p>
         <button type="button" className="unv-go" id="unvStart" onClick={start}>{x.go}</button>
-        <button type="button" className="unv-no" id="unvNotNow" onClick={p.onClose}>{x.later}</button>
+        <button type="button" className="unv-no" id="unvNotNow" onClick={p.onClose}>{p.why === 'joined' ? gin(p.lang).later : x.later}</button>
       </div>
     </div>
   );
