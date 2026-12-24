@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     const posts = await rest(`kr8_posts?select=id,kind,body&status=eq.approved&hidden=is.false&kind=in.(soi,ask)&id=in.${list}`) as { id: string; kind: string; body: string | null }[];
     const pics = new Set((await rest(`kr8_posts?select=id&photo=not.is.null&id=in.${list}`)).map((x: { id: string }) => x.id));
     const tags = await rest(`kr8_thread_tags?select=post_id,tag&post_id=in.${list}`) as { post_id: string; tag: string }[];
-    const models = (Deno.env.get('PARROT_GEMINI_MODELS') || 'gemini-flash-latest,gemini-3.1-flash-lite,gemini-flash-lite-latest').split(',').map((m) => m.trim()).filter(Boolean);
+    const models = (Deno.env.get('PARROT_GEMINI_MODELS') || 'gemini-3.1-flash-lite,gemini-flash-lite-latest,gemini-flash-latest').split(',').map((m) => m.trim()).filter(Boolean);
     const out: unknown[] = [];
     for (const p of posts) {
       if (!p.body?.trim() || (have.has(p.id) && !dry) || left <= 0) continue;

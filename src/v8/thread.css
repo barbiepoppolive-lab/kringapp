@@ -98,3 +98,8 @@ div.th-im.wait { height: 200px; background: rgba(255,255,255,.07); }
 .th button:focus-visible, .th [role='button']:focus-visible { outline: 2px solid var(--pl); outline-offset: 2px; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { .th-col, .thc, .th-dots i { animation: none; } }
 html.th-on #kr7Ring, html.th-on #kr8QHelp, html.th-on #kr8JoinStrip { display: none !important; }
+/* the small translate switch sits at the end of the action row (posts) or beside ⋯ (answers), never on a line of its own */
+.th-t { position: relative; }
+.th .th-t .at-tr.at-ic { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -10px; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; color: rgba(255,255,255,.66); }
+.th .th-ans .th-t .at-tr.at-ic { bottom: auto; top: -12px; right: 30px; }
+.th .th-t .at-tr.at-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .th .th-t .at-tr.at-ic.on { color: var(--pl); }
