@@ -108,11 +108,11 @@ describe('best post line', () => {
 
 describe('Me wallet', () => {
   it('balance + cash-out line, tap opens Rewards, hidden without data', () => {
-    expect(walletLine('en', 300)).toBe('Pays out at ฿100+, every Sunday');
-    expect(walletLine('th', 300)).toBe('จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์');
+    expect(walletLine('en', 100)).toBe('Pays out at ฿100+, every Sunday');
+    expect(walletLine('th', 100)).toBe('จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์');
     const open = vi.fn();
-    const r = render(<MeWallet lang="en" onOpen={open} saved={{ balance_thb: 180, cashout_min_thb: 300, can_cash_out: false, history: [] }} />);
-    expect(r.container.textContent).toContain('฿180');
+    const r = render(<MeWallet lang="en" onOpen={open} saved={{ balance_thb: 80, cashout_min_thb: 100, can_cash_out: false, history: [] }} />);
+    expect(r.container.textContent).toContain('฿80');
     expect(r.container.textContent).toContain('Pays out at ฿100+, every Sunday');
     (r.container.querySelector('#meWallet') as HTMLButtonElement).click();
     expect(open).toHaveBeenCalled();

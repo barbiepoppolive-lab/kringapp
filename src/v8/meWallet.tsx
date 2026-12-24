@@ -1,7 +1,6 @@
 /**
  * Me → the Rewards card (#meRankCard) shows the Kring wallet (founder 13 Dec): the saved prize balance from kr8_saved_balance (the same
- * read V7Saved and the Rewards chips use) and "Pays out at ฿100+, every Sunday" (same words as the wallet page, Fix 2) (the minimum comes from the server, ฿300 under daily
- * rules v2 while it has not answered). Tap → the Rewards page (My prizes). Hidden while the read is missing or off (before m314).
+ * read V7Saved and the Rewards chips use) and "Pays out at ฿100+, every Sunday" (same words as the wallet page, Fix 2) (the minimum comes from the server, ฿100 while it has not answered). Tap → the Rewards page (My prizes). Hidden while the read is missing or off (before m314).
  */
 import { tx as tx8 } from './tx';
 import { useEffect, useState } from 'react';

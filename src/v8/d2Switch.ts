@@ -3,12 +3,13 @@ import { tx } from './tx';
  * Daily rules v2 switch for the screens OUTSIDE the race board (13 Dec audit fix 12): kr8_rings_config.daily_rules_v2 = 1, read through
  * kr8_rings_rules (granted to anon, so signed-out screens see it too). Until the switch is on every old weekly line stays exactly as it is.
  * The last answer is kept on this phone (same key the board uses), so the second visit paints with it at once.
- * Also the ฿300 cash-out minimum the founder set with v2 (rv_cashout_min = 300 in m400 GO); the server value always wins when it answers.
+ * Also the one cash-out minimum every screen shows: the server's rv_cashout_min (kr8_rv_rules.cashout_min_thb); ฿100 until it answers.
  */
 import { useEffect, useState } from 'react';
 import { kxRules } from './v5Kx';
 import { withTimeout } from './camGuard';
 import { d2Peek, d2Save, d2Unknown } from './daily2';
+import { v3Rules } from './soiApi';
 
 export const D2_KEY = 'daily_rules_v2';
 // patch13 (15 Dec, slow-Android fault B): nothing saved yet = today's live rule (daily rules v2 on since 14 Dec), never the old weekly lines
@@ -58,8 +59,20 @@ export function useD2(): boolean {
   return on;
 }
 
-/** cash-out minimum fallback while the server has not answered: ฿300 under v2, ฿100 before */
-export const cashMinDefault = (): number => (now ? 300 : 100);
+/** cash-out minimum fallback while the server has not answered (founder 18 Dec: ฿100) */
+export const cashMinDefault = (): number => 100;
+let cashMin: number | null = null;
+/** the server's cash-out minimum, asked once per app open */
+export function useCashMin(): number {
+  const [v, setV] = useState(cashMin);
+  useEffect(() => {
+    if (cashMin !== null) return undefined;
+    let off = false;
+    void v3Rules().then((r) => { const n = Number(r?.cashout_min_thb); if (n > 0) { cashMin = n; if (!off) setV(n); } }).catch(() => undefined);
+    return () => { off = true; };
+  }, []);
+  return v ?? cashMinDefault();
+}
 
 /** the one "what you can win" line, daily wording (biggest daily prize ฿150, 14 prizes every day) */
 const PRIZE: Record<string, string> = {

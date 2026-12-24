@@ -23,7 +23,8 @@ import { ClaimFace, TE } from './V5ClaimFace';
 import { NeonCard, RingGlyph } from './V5KxCard';
 import { baht, ownRow } from './V5KxRanking';
 import { Chips9, Rewards9, rwvOf, useSaved9 } from './rewards9';
-import { useD2 } from './d2Switch';
+import { useCashMin, useD2 } from './d2Switch';
+import { walletLine } from './meWallet';
 import { useDailyLadder } from './d2Ladder';
 import { d2Tx } from './daily2Strings';
 import { myRaceToday } from './soiApi';
@@ -122,6 +123,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
   // 15 Dec (Thai tester): under daily rules v2 the table is today's race (14 seats from daily2_thb_1..14), never the old weekly ladder.
   // The weekly rank is not today's rank, so no seat is marked as "me" and the weekly "after the week closes" line is not shown.
   const daily = useDailyLadder(useD2());
+  const cashMin = useCashMin();
   const paid = daily ? daily.ladder : weeklyPaid;
   // 15 Dec (founder): the weekly prize is over, so under the daily race the purple card says "Today's race" with today's rank and Rings
   // (kr8_race_today, the same read the daily board uses), never "THIS WEEK"
@@ -191,7 +193,7 @@ export function RewardsPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
         {rv7 ? null : <div className="v" id="kxWeekNext">{data ? (rv7 ? goalLine(props.lang, data.week ?? 0, data.floor ?? 50, data.gap?.target ? { rings: (data.week ?? 0) + data.gap.target.need, rank: data.gap.target.rank } : null) || own.l2 : own.l2) : ''}</div>}
       </div>
       {/* 15 Dec (Thai tester): when the wallet pays out, on the main screen for every member (not only inside an opened prize) */}
-      <p className="kx-payline" id="kxPayLine" data-wallet-payout="main">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : tx("Pays out at ฿100+, every Sunday")}</p>
+      <p className="kx-payline" id="kxPayLine" data-wallet-payout="main">{walletLine(props.lang, cashMin)}</p>
       {rwv ? (
         <Rewards9 v={rwv} P={{ lang: props.lang, ladder: paid, daily: daily ? { full: daily.full } : null, floor: data?.floor ?? R.min_rings_for_paid_seat, myRank: tableRank, week: data?.week ?? props.fallbackWeek ?? 0,
           conn, saved: saved9, prizeN: prizes.length, rows: rowsNode, hasRows: prizes.length > 0 || inSeat, onPrizes: undefined, onRanking: props.onRanking }} />
@@ -362,6 +364,7 @@ export function ClaimPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewards
 /** Gold ticket + history (NEW / USED) with "Mark as used" on every code */
 export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewards | null; focus: string | null; fresh?: boolean; toast: (m: string) => void;
   onClose: () => void; onChanged: () => void; needsVerify?: boolean; onVerify?: () => void }) {
+  const cashMin = useCashMin();
   const { L, Lf, data } = props;
   const [focus, setFocus] = useState<string | null>(props.focus);
   const [used, setUsed] = useState<Record<string, boolean>>({});
@@ -414,7 +417,7 @@ export function ClaimedPage(props: { L: Tx; Lf: Txf; lang: string; data: KxRewar
                   return rest > 0 ? <div className="kx-mrow wal" data-wallet-rest={rest}><span className="a">{baht(rest)}</span>
                     <span className="code">{props.lang === 'th' ? 'อยู่ในกระเป๋า Kring' : tx('In your Kring wallet')}</span>
                     {/* 15 Dec: when the wallet pays out */}
-                    <small className="wpay" data-wallet-payout="1">{props.lang === 'th' ? 'จ่ายออกเมื่อยอดถึง ฿100 ขึ้นไป ทุกวันอาทิตย์' : tx("Pays out at ฿100+, every Sunday")}</small></div> : null; })()}
+                    <small className="wpay" data-wallet-payout="1">{walletLine(props.lang, cashMin)}</small></div> : null; })()}
               </div>
             ) : <>{isLink(c.code) ? <div className="code link" id="kxCode" data-link="1">{L('Your redeem link')}<small>{linkHost(c.code)}</small></div> : <div className="code" id="kxCode">{c.code}</div>}
             <button type="button" className="cp" id="kxCopy" onClick={() => void copy(c.code || '')}>{isLink(c.code) ? L('Copy link') : L('Copy')}</button></>}
