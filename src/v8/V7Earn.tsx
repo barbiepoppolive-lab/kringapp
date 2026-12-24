@@ -6,6 +6,7 @@
  *     "Friend opens your link = 1 · hearts it = 2 · joins Kring = 25" (numbers from the rules feed, kr8_rv_rules.rv5).
  * Shared by Today's quests (ticket card, people card, Prizes fold) and How to win (three picture cards + one example).
  */
+import { useBackLayerOver } from './backStack';
 import React, { useState } from 'react';
 import { paidPrizes, type V3Rules } from './revamp7';
 import { rv7Tx } from './rv7Strings';
@@ -82,6 +83,7 @@ type HowK = 'q' | 'e' | 'w';
 /** round 21 (founder): each How to win card opens a short parrot sheet — Mango for numbers, Kaew for the friendly part,
  *  one tiny example, one button to the matching action. Every number comes from the rules config. */
 export function HowSheet(props: { lang: string; rules: V3Rules; k: HowK; onClose: () => void; onShare: () => void; onToday: () => void }) {
+  useBackLayerOver(true, props.onClose);
   const t = rv7Tx(props.lang); const r = props.rules; const v = r.rv5; const wp = paidPrizes(r.weekly_prizes);
   const step = PAY_STEP; const saved = (r.cashout_min_thb || cashMinDefault()) + Math.round(step * 0.6);
   const paidNow = Math.floor(saved / step) * step;

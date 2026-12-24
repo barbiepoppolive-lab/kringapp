@@ -8,6 +8,7 @@
  *   wai    — the front camera as a mirror that reads your wai (todayWai.tsx)
  * Thai lines here are drafts until a Thai speaker has checked them.
  */
+import { useBackLayerOver, useBackLayer } from './backStack';
 import { tx } from './tx';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { PageSay, calm, lean, media, say, tap, useVoice } from './todayBoard';
@@ -177,6 +178,7 @@ export const SIGN_DEMO = GROUPS.flatMap((g) => g.list).filter((_, i) => i % 3 ==
 
 /** The sign itself: the whole screen, turned sideways, lit like a shop's LED board. Short lines stand still; long ones run. */
 function BigSign(p: { text: string; onClose: () => void }) {
+  useBackLayerOver(true, p.onClose);
   const box = useRef<HTMLDivElement | null>(null);
   const [fit, setFit] = useState<{ fs: number; run: number } | null>(null);
   useAwake(true);
@@ -341,6 +343,7 @@ function CallTool({ th }: { th: boolean }) {
   const [why, setWhy] = useState(0); const [delayIx, setDelay] = useState(1);
   const [stage, setStage] = useState<'idle' | 'wait' | 'ring' | 'talk' | 'done'>('idle');
   const [left, setLeft] = useState(0); const [sec, setSec] = useState(0);
+  useBackLayer(stage !== 'idle', () => leave('idle'));
   const ring = useRef<{ a: HTMLAudioElement; url: string; delay: number } | null>(null);
   const w = WHY[why]; const L = th ? 1 : 0;
   useAwake(stage === 'ring' || stage === 'talk');

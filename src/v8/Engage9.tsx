@@ -3,6 +3,7 @@
  * Look: the calm pass (black, blue, pink; no glow; no borders). Picture first: the Bangkok photo stays visible behind every pop-up.
  * Read-only apart from A2 (kr8_daily_claim, engage9/claim.sql, off until approved). In demo builds ?e9=a2|c1|d1|e1|f1|g1 shows one with sample data.
  */
+import { useBackLayerOver } from './backStack';
 import { tx as tx8 } from './tx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { v8sfx } from './v8sfx';
@@ -235,6 +236,7 @@ function Avatar({ src, name }: { src: string | null; name: string }) {
 
 // ───────── A2 daily claim sheet ─────────
 export function ClaimSheet(p: { lang: string; claim: ClaimState; onClaim: () => Promise<number>; onClose: () => void; toast: (m: string) => void }) {
+  useBackLayerOver(true, p.onClose);
   const tx = ETX[eLang(p.lang)];
   const pos = Math.min(7, Math.max(1, p.claim.pos || 1));
   const each = p.claim.each || 1; const gift = p.claim.gift || 5;
@@ -308,6 +310,7 @@ export function E9Banner(p: { lang: string; kind: 'C1' | 'D1b'; passed: PassedSt
 
 // ───────── E1 hearts recap ─────────
 export function HeartsRecap(p: { lang: string; h: HeartsState; onThanks: () => void; onClose: () => void }) {
+  useBackLayerOver(true, p.onClose);
   const tx = ETX[eLang(p.lang)];
   const more = Math.max(0, p.h.n - p.h.photos.length);
   return (
@@ -330,6 +333,7 @@ export function HeartsRecap(p: { lang: string; h: HeartsState; onThanks: () => v
 
 // ───────── F1 comeback gift ─────────
 export function ComebackGift(p: { lang: string; name: string; base: string; onOpen: () => void; onClose: () => void }) {
+  useBackLayerOver(true, p.onClose);
   const tx = ETX[eLang(p.lang)];
   return (
     <div className="e9-ov mid" role="dialog" aria-modal="true" aria-labelledby="e9f1t" data-e9="F1" onClick={(e) => { if (e.target === e.currentTarget) p.onClose(); }}>
@@ -417,6 +421,7 @@ const IcFB = () => (<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500
 const saveBlob = (b: Blob, name: string) => { const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(u), 4000); };
 
 export function WeekRecap(p: { lang: string; recap: Recap; name: string; link: string; base: string; toast: (m: string) => void; onClose: () => void }) {
+  useBackLayerOver(true, p.onClose);
   const tx = ETX[eLang(p.lang)];
   const [blob, setBlob] = useState<Blob | null>(null);
   const [url, setUrl] = useState('');

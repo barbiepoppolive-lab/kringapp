@@ -2850,5 +2850,14 @@ const T: Record<string, string> = {
   "Keep this. Join free.": "保留这个，免费加入。",
   "No stranger can message you without a face check.": "没通过人脸验证的陌生人，无法给你发消息。",
   "Want tomorrow’s at the same time?": "明天同一时间，还要吗？",
+  "Delete": "删除",
+  "Delete this? You can’t undo it.": "要删除吗？删除后无法恢复。",
+  "Block {0}? You won’t see each other.": "屏蔽 {0}？你们将互相看不到。",
+  "this person": "此人",
+  "Add a note (optional)": "补充说明（选填）",
+  "Thank you, our team reviews every report": "谢谢，团队会查看每一条举报",
+  "Block too?": "同时屏蔽？",
+  "Blocked. You can undo it in Settings.": "已屏蔽。可在设置中取消。",
+  "Say hi to someone else while you wait": "等待时，也和其他人打个招呼吧",
 };
 export default T;

@@ -63,6 +63,12 @@ export interface ExtraIn {
   /** live numbers for the rows the server sends without a clear amount */
   watch?: number; ask?: number; photo?: number;
 }
+/** 3 and 7 days in a row pay: Done only on the day the run reaches 3 (or 7 and longer), 1/3 · 2/3 before it */
+function streakRow(s: NonNullable<ExtraIn['streak']>): ARow {
+  const done = s.today_counts && (s.days === 3 || s.days >= 7);
+  const goal = done ? (s.days === 3 ? 3 : 7) : s.next_at || 7;
+  return { key: 'streak', done, rings: s.rings, prog: `${Math.min(s.days, goal)}/${goal}` };
+}
 export function buildMore(d: TasksToday | null | undefined, x: ExtraIn): ARow[] {
   const byId = (id: 'watch' | 'ask' | 'photo'): ARow | null => {
     const t = (d?.tasks || []).find((r) => r.id === id);
@@ -75,7 +81,7 @@ export function buildMore(d: TasksToday | null | undefined, x: ExtraIn): ARow[] 
   return nn<ARow>([
     byId('watch'), byId('ask'), byId('photo'),
     x.post ? { key: 'reel', done: false, rings: x.post.reel, prog: `${x.post.posted}/${x.post.per_day}` } : null,
-    x.streak ? { key: 'streak', done: x.streak.today_counts, rings: x.streak.rings, prog: `${x.streak.days}/${x.streak.next_at}` } : null,
+    x.streak ? streakRow(x.streak) : null,
     x.invite != null ? { key: 'invite', done: false, rings: x.invite } : null,
     { key: 'hi', done: false, rings: 0 },
   ]);

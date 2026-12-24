@@ -3,6 +3,7 @@
  * watch-3 B (thin top bar), check-in A (soft toast), reminder A (bubble, no border), Me line B (mini ring). Poppo workflow, not its look.
  * The server decides everything (v5Tasks.ts); this file only shows state and asks.
  */
+import { useBackLayerOver } from './backStack';
 import { tx as tx8 } from './tx';
 import { takeOpenSlot } from './openGate';
 import { TotSides } from './totSides';
@@ -303,6 +304,7 @@ export function TasksSheet(props: TasksSheetProps) {
 }
 const TASKS_A = true;
 function TasksSheetV5(props: TasksSheetProps) {
+  useBackLayerOver(true, props.onClose);
   const L = tLang(props.lang);
   const tx = TX[L];
   const { data, err } = useTasks();
@@ -470,6 +472,7 @@ const placeImg = (f: string | null) => (f ? `${((import.meta as unknown as { env
 /** 9 Dec Ask BKK page variants (flag ASK_LAYOUT): `compact` renders today's pair small instead of the full-bleed hero.
  *  'strip' = a slim two-panel strip (vote | what happens next), 'card' = the plain compact card. */
 export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?: () => void; alike?: (day: string) => React.ReactNode; compact?: 'strip' | 'card' }) {
+  useBackLayerOver(!!props.onClose, () => props.onClose?.());
   const L = tLang(props.lang);
   // This or That v2: blurred voters + live count before the vote (m297, server blurs only)
   const [pub, setPub] = useState<TotPublic | null>(null);
@@ -712,6 +715,7 @@ export function VoteSheet(props: { lang: string; onClose: () => void }) {
 
 // ───────────── gentle face nudge (no gate: the task stays done) ─────────────
 export function FaceNudge(props: { lang: string; onClose: () => void; onGo: () => void }) {
+  useBackLayerOver(true, props.onClose);
   const tx = TX[tLang(props.lang)];
   return (
     <div className="dt-wrap" role="dialog" aria-label={tx.faceT}>

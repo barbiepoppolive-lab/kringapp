@@ -12,6 +12,7 @@
  *    → the main button becomes "Say hi to <name>". "Faces show after 5 messages" stays inside chat only. Never fake people:
  *    without m303 rows the sheet is the plain one.
  */
+import { useBackLayerOver } from './backStack';
 import { tx } from './tx';
 import { v8sfx } from './v8sfx';
 import { Tip } from './V9Info';
@@ -199,6 +200,7 @@ export function TwinJoinSheet(p: { lang: string; d: TotPublic; k: K; lineOn: boo
   v2?: { invite: { name: string; photo: string | null } | null } | null;
   /** onboarding v2 B: Android inside Instagram / Facebook / TikTok — the main button opens the phone's browser */
   out?: string | null; outLabel?: string }) {
+  useBackLayerOver(true, p.onClose);
   const t = totTx(p.lang);
   const c = totLab(p.lang, p.d, p.k);
   const tw = (p.k === 'a' ? p.d.a_tw : p.d.b_tw) || [];

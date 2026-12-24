@@ -4,6 +4,7 @@
  * - Comments float on each photo (roast left, forgive right), no boxes, slow scroll, top comment gets a crown.
  * - Posting a comment also casts the day's vote on that side (Daily Card vote task). 3 comments a day, no contacts.
  */
+import { useBackLayerOver } from './backStack';
 import { tx as tx8 } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import './roast.css';
@@ -44,6 +45,7 @@ const f = (s: string, n: number) => s.replace('{0}', n.toLocaleString());
 
 /** full-screen intro, once a day */
 function GhostIntro(props: { lang: string; onDone: () => void }) {
+  useBackLayerOver(true, props.onDone);
   useEffect(() => {
     const on = (e: MessageEvent) => { if (e.data === 'kr8-ghost-done') props.onDone(); };
     window.addEventListener('message', on);

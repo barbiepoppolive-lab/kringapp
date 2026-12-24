@@ -4,6 +4,7 @@
  * answer Ask BKK, invite a friend, the streak. Done rows collapse with a ✓. Top: "Today: [rings] 18 earned · 22 more possible".
  * Opens from the same places as before. Missing RPCs (before m314) → a quiet line.
  */
+import { useBackLayerOver } from './backStack';
 import { PrizesFold, ringsOf } from './V7Earn';
 import { ringsNode } from './IconRail';
 import React, { useEffect, useState } from 'react';
@@ -44,6 +45,7 @@ function Ring({ done, of }: { done: number; of: number }) {
 }
 
 export function V7DailySet(props: { lang: string; onClose: () => void; vote: (close: () => void) => React.ReactNode }) {
+  useBackLayerOver(true, props.onClose);
   const t = rv7Tx(props.lang);
   const q = { title: t('qxTitle'), set: t('qxSet'), setS: t('qxSetS'), reel: t('qxReel'), photo: t('qxPhoto'), perDay: t('qxPerDay'), ask: t('qxAsk'), askS: t('qxAskS'),
     invite: t('qxInvite'), inviteS: t('qxInviteS'), streak: t('qxStreak'), streakS: t('qxStreakS'), go: t('qxGo'), each: t('qxEach'), flip: t('qxFlip'), vote: t('qxVote'),

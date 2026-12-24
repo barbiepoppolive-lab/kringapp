@@ -1,9 +1,11 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { useBackLayerOver } from './backStack';
 import { closeFairPlay, fairPlayOpen, fairPlayText, openFairPlay, subscribeFairPlay, wantsFairPlay } from './fairPlay';
 import './fairplay.css';
 
 /** Fair play rules page (8 Dec 2026). One language at a time. Opens from How to win ("Read all rules ›"), the help desk link /app/?page=fairplay, and the help bot. */
 export function FairPlayPage(props: { lang: string; onClose: () => void; onAsk?: () => void }) {
+  useBackLayerOver(true, props.onClose);
   const t = fairPlayText(props.lang);
   return (
     <div className="fp-page" id="fairPlayPage" role="dialog" aria-modal="true" aria-label={t.title} lang={props.lang === 'th' ? 'th' : 'en'}>

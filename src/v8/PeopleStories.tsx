@@ -6,6 +6,7 @@
  *   4. recently joined verified members ("New on Kring"), their card photo -> viewer + "Say hi"
  * One bubble per member. Hidden only when fewer than 3 bubbles in total. Data: m457 RPCs. No counts shown.
  */
+import { useBackLayerOver } from './backStack';
 import { tx } from './tx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -173,6 +174,7 @@ export function FeedStoryLead(p: { L: LFn; lang: string; groups: StoryGroup[]; o
 }
 
 function StoryViewer(p: { L: LFn; th: boolean; slides: Slide[]; start: number; onOpenGroup?: (slug: string, fresh: boolean) => void; needFace: () => boolean; openVerify: () => void; onGroupChanged: () => void; onClose: () => void; onSayHi: (m: StoryMember) => void }) {
+  useBackLayerOver(true, p.onClose);
   const [si, setSi] = useState(p.start);
   const [pi, setPi] = useState(0);
   const [cache, setCache] = useState<Record<string, StoryPost[] | 'err'>>({});

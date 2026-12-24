@@ -7,6 +7,7 @@
  *                   21 Dec (founder lock): opens on the Today board (todayBoard.tsx): On today, Mask, Slang, Wish all at once; a tile opens this list
  * Joining a plan = the go-together group (kr8_go_join + group screen). One language at a time (th).
  */
+import { useBackLayer, useBackLayerOver } from './backStack';
 import { tx } from './tx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -119,6 +120,7 @@ export const askTodayCard = (w: 'today' | 'tools') => { want = w; wantAt = Date.
 export const takeTodayCard = (): 'today' | 'tools' | null => { const w = Date.now() - wantAt < 8000 ? want : null; want = null; return w; };
 export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void; onMakePlan: (d: PlanDraft | null) => void;
   onOpenGroup: (slug: string, fresh: boolean) => void; needFace: () => boolean; openVerify: () => void; onChanged: () => void; toast: (t: string) => void; start?: 'today' | 'tools' }) {
+  useBackLayerOver(true, p.onClose);
   const { th, data } = p;
   const picks = data.picks.slice(0, 3);
   const n = picks.length + 3;   // picks + slang + wish + own plan
@@ -157,6 +159,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
     el.scrollTop = target ? Math.max(0, target.offsetTop) : 0; on();
     el.addEventListener('scroll', on, { passive: true }); return () => el.removeEventListener('scroll', on);
   }, [view]);
+  useBackLayer(view === 'list' || !!tool, () => (tool ? setTool(null) : morph('board', null)));
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); });
   const join = async (c: PlanCard) => {
     if (busy) return;

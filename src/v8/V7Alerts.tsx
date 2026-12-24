@@ -9,6 +9,7 @@
  * Logged with kr8_log_client 'alerts_btn' tap / on / denied / error / line_go (detail '<where> <route>'). Reach: kr8_reach_me (m316);
  * before m316 the button trusts this phone's own push state.
  */
+import { useBackLayer } from './backStack';
 import { b9 } from './bal9Strings';
 import { useEffect, useState } from 'react';
 import { inAppOf } from './escape';
@@ -129,6 +130,7 @@ export function AlertsSheetHost(props: { lang: string; uid: string | null; toast
   const a = useAlerts(props.uid);
   const [by, setBy] = useState<'post' | 'prize' | 'reply' | null>(null);
   const [busy, setBusy] = useState(false);
+  useBackLayer(!!by, () => setBy(null));
   useEffect(() => {
     const f = (e: Event) => {
       const d = (e as CustomEvent).detail; const k = d === 'prize' || d === 'reply' ? d : 'post';

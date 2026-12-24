@@ -10,7 +10,7 @@ import { reelWatchedMs } from './V5ReelVideo';
 import { initNativeBack } from './native';
 import { initExitGuard, isTwa, rateMoment } from './playApp';
 import { RateStrip, rateNow } from './RateStrip';
-import { closeTop, openLayers, popHandled, useBackLayer } from './backStack';
+import { closeTop, openLayers, useBackLayer } from './backStack';
 import { rememberLike, withLike } from './likeMemo';
 import { kxSetUiLang } from './v5Kx';
 import { ringsRules, weeklyLadder, weeklyTotal } from './rewardsConfig';
@@ -202,6 +202,7 @@ const ME_V2 = true;
 const FACE_GATE_AFTER_NO = OPEN_JOIN ? 0 : FACE_GATE_AFTER_NO_OLD;
 import { StayDo } from './V5StayDo';
 import { v5InboxLastTr, v5MarkThreadRead } from './v5Live';
+import { openSafe, safeTx, SafeHost } from './safeAct';
 import { v5BlockThread, v5TwinHello, v5TwinSeen, type TwinThread, type VoteTwin, type VoteTwins } from './v5Live';
 import { v5ReelHello, v5ReelReplyInfo, v5ReelRepliesOn, v5SetReelReplies } from './v5Live';
 import { ReelReplySheet, RrReelCard, type ReelReplyInfo, type ReelReplyTarget } from './V5ReelReply';
@@ -1157,6 +1158,9 @@ type SheetId =
   | 'profile'
   | 'comments'
   | 'verify';
+/** Back (24 Dec): a sheet opened from one of KEEPS, when it is in OVER, goes back there instead of closing to the tab. */
+const SHEET_KEEPS: string[] = ['settings', 'thread', 'inbox', 'profile', 'activity', 'rewards', 'ranking', 'comments', 'follow', 'persondetail', 'savedreels', 'place', 'result'];
+const SHEET_OVER: string[] = ['safety', 'help', 'profile', 'comments', 'follow', 'place', 'savedreels', 'ranking', 'rewards', 'result', 'official', 'persondetail', 'saved', 'passport', 'editprofile', 'reelmore', 'redeem', 'thread', 'hi'];
 
 export interface V8UserAccount {
   id: string;
@@ -3178,7 +3182,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           await v5ReportReel(id, reason);
           dropReelLocally(id);
           setSheet(null);
-          showToast(reason === 'block' ? L('Blocked · you won’t see their Reels') : L('Thanks · we’ll check it. You won’t see this Reel again.'));
+          showToast(reason === 'block' ? safeTx(lang).done : L('Thanks · we’ll check it. You won’t see this Reel again.'));
           v5Feed().then(setFeedItems).catch(() => undefined);
         } catch (e) {
           showToast(v5Msg(e));
@@ -3206,71 +3210,44 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       }
     });
 
-  // Android back button / browser back (A-11): an open sheet takes one history step; Back closes it.
-  // Leaving the Feed tab takes one step too; Back returns to the Feed before it leaves the app.
-  const histSheetRef = useRef(false);
-  const histTabRef = useRef(false);
-  const ignorePopRef = useRef(0);
+  // Phone Back / browser Back (backStack.ts): tab → Feed, Ask BKK / Soi → Reels, then one layer per sheet level; only Back on Reels leaves.
   const tabNowRef = useRef(tab);
   tabNowRef.current = tab;
-  useEffect(() => {
-    try {
-      if (sheet && !histSheetRef.current) {
-        history.pushState({ kr8: 'sheet' }, '');
-        histSheetRef.current = true;
-      } else if (!sheet && histSheetRef.current) {
-        histSheetRef.current = false;
-        if (history.state && history.state.kr8 === 'sheet') {
-          ignorePopRef.current += 1;
-          history.back();
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, [sheet]);
-  useEffect(() => {
-    try {
-      if (tab !== 'feed' && !histTabRef.current && !histSheetRef.current) {
-        // 17 Nov: after a refresh on a tab, the browser already holds our tab step; reuse it (no extra Back press)
-        if (!(history.state && history.state.kr8 === 'tab')) history.pushState({ kr8: 'tab' }, '');
-        histTabRef.current = true;
-      } else if (tab === 'feed' && histTabRef.current && !histSheetRef.current) {
-        histTabRef.current = false;
-        if (history.state && history.state.kr8 === 'tab') {
-          ignorePopRef.current += 1;
-          history.back();
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, [tab]);
-  useEffect(() => {
-    const onPop = (e: PopStateEvent) => {
-      if (popHandled(e)) return;   // backStack.ts closed a layer (Reel player etc.) with this step
-      if (ignorePopRef.current > 0) {
-        ignorePopRef.current -= 1;
-        return;
-      }
-      if (histSheetRef.current) {
-        histSheetRef.current = false;
-        setSheet(null);
-        return;
-      }
-      if (histTabRef.current || tabNowRef.current !== 'feed') {
-        histTabRef.current = false;
-        setTab('feed');
-      }
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // 4 Dec: every open sheet is one Back layer too (no extra history step: the sheet effect above already has one),
-  // so phone Back closes whichever opened last (a sheet over the Reel player, or the player over a sheet).
-  useBackLayer(!!sheet, () => setSheet(null), { history: false });
+  // the sheet one level up = where the sheet's own ‹ / ✕ goes; "from" = the sheet it was opened from
+  const sheetFrom = useRef<Exclude<SheetId, null>[]>([]);
+  const lastSheet = useRef<Exclude<SheetId, null> | null>(null);
+  if (lastSheet.current !== sheet) {
+    const was = lastSheet.current, tr = sheetFrom.current, i = sheet ? tr.indexOf(sheet) : -1;
+    if (i >= 0) sheetFrom.current = tr.slice(0, i);
+    else if (sheet && was && SHEET_KEEPS.includes(was) && SHEET_OVER.includes(sheet)) sheetFrom.current = [...tr, was];
+    else sheetFrom.current = [];
+    lastSheet.current = sheet;
+  }
+  const sheetUp = (x: Exclude<SheetId, null>, from: Exclude<SheetId, null> | null): Exclude<SheetId, null> | null => (x === 'thread' ? 'inbox' : x === 'pdpa' || x === 'interests' || x === 'blocked' ? 'settings' : x === 'claim' ? 'rewards'
+    : x === 'mycode' ? qrBackRef.current : from);
+  const sheetChain: Exclude<SheetId, null>[] = [];
+  for (let x = sheet, i = sheetFrom.current.length - 1; x && sheetChain.length < 4; i -= 1) { sheetChain.push(x); x = sheetUp(x, sheetFrom.current[i] || null) as typeof sheet; }
+  const backSheet = () => {
+    if (!sheet) return;
+    const up = sheetUp(sheet, sheetFrom.current[sheetFrom.current.length - 1] || null);
+    if (sheet === 'verify') { closeVerifyRef.current(); return; }
+    if (sheet === 'v5card' || sheet === 'signin') { v5JoinRef.current = false; try { sessionStorage.removeItem('kr8_join'); } catch { /* ignore */ } }
+    if (sheet === 'mycode') qrBackRef.current = null;
+    setSheet(up);
+  };
+  const closeVerifyRef = useRef<() => void>(() => undefined);
+  closeVerifyRef.current = () => {
+    setSheet(null); setVerifyMode('me'); void loadMe();
+    // a brand-new member goes on to Me, where "Your next step" offers the first Reel
+    if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('me'); startBuild(); }   // 25 Nov: then the six-step builder
+  };
+  const touringRef = useRef(false);   // the first-visit tour moves between tabs by itself: its own Back step (below) is the only one then
+  useBackLayer(tab !== 'feed' && !touringRef.current, () => setTab('feed'));
+  useBackLayer(tab === 'feed' && feedMode !== 'reels' && !touringRef.current, () => setFeedMode('reels'));
+  useBackLayer(sheetChain.length > 0, backSheet);
+  useBackLayer(sheetChain.length > 1, backSheet);
+  useBackLayer(sheetChain.length > 2, backSheet);
+  useBackLayer(sheetChain.length > 3, backSheet);
 
   // ── Me tab (locked 10 Nov): my profile, Top 10 rank, someone else's profile, follow lists, activity
   const [meProfile, setMeProfile] = useState<V5Profile | null>(null);
@@ -3797,8 +3774,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     }).catch(() => undefined);
   };
   // 4 Dec (member report "Back closes the app"): screens on top of a tab are Back layers; Android Back (app) and browser Back close them first
-  // 8 Dec: Back from Soi goes to Reels before it leaves the app (V7Soi adds its own layer for Thread / Questions -> Luck)
-  useBackLayer(!!rv7 && tab === 'feed' && feedMode === 'soi', () => setFeedMode('reels'));
   useBackLayer(!!goPlayer, () => setGoPlayer(null));
   useBackLayer(!!rrOpen, () => setRrOpen(null));
   useBackLayer(!!kxMathFor, () => setKxMathFor(null));
@@ -3807,7 +3782,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useBackLayer(placeSearchOpen, () => setPlaceSearchOpen(false));
   useBackLayer(shareWin, () => setShareWin(false));
   // 5 Dec (Android QA #4): phone Back on Today's tasks (and these small sheets) closes the sheet, never Kring itself
-  useBackLayer(meTasks, () => setMeTasks(false));
   useBackLayer(!!faceIntro, () => setFaceIntro(null));
   useEffect(() => {
     if (!faceDue || fhOpen || fhBusy) return;
@@ -3817,7 +3791,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setFaceDue(false);
     setFaceIntro('joined');
   });
-  useBackLayer(lastWeekOpen, () => setLastWeekOpen(false));
   // 4 Dec: the full-screen player (profile, New in Bangkok, ranking, saved) shows the comment icon too; its counts / off state load here
   useEffect(() => {
     if (!live || !goPlayer) return undefined;
@@ -3846,7 +3819,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // 10 Dec (Play testers): the Play Store app is a TWA, where the Capacitor Back above never runs. One guard history step under the
   // app: Back on the Feed with nothing open shows the same hint first, a second Back leaves (playApp.ts initExitGuard).
   useEffect(() => initExitGuard({
-    atRoot: () => openLayers() === 0 && !histSheetRef.current && tabNowRef.current === 'feed',
+    atRoot: () => openLayers() === 0 && tabNowRef.current === 'feed',
     hint: () => toastRefBack.current('Press Back again to exit'),
   }), []);   // eslint-disable-line react-hooks/exhaustive-deps
   // 10 Dec rate moment: leaving a chat where the other person replied (and I wrote too) is a happy moment (RateStrip decides)
@@ -4963,6 +4936,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setReelInfo(info);
     showReelPoster(info);
   };
+  // Back for the small overlays that live in this file
+  useBackLayer(!!shotView, () => setShotView(null));
+  useBackLayer(personMenuOpen, () => setPersonMenuOpen(false));
+  useBackLayer(plusMenuOpen, () => setPlusMenuOpen(false));
+  useBackLayer(confirmDelete, () => setConfirmDelete(false));
+  useBackLayer(!!coachSpot && !sheet, () => setCoachSpot(null));
+  touringRef.current = !!tour.phase;
+  useBackLayer(!!tour.phase, () => tour.skip());
+  useBackLayer(sheet === 'post' && !!reelTrim, () => leaveTrim());
   const leaveTrim = () => {
     v5LogClient('reel_trim', 'back');
     if (reelTrim) URL.revokeObjectURL(reelTrim.url);
@@ -5547,6 +5529,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (!customText) setChatInput('');
   };
 
+  // 24 Dec: ask before blocking or reporting (safeAct.tsx)
+  const askBlock = (name: string, block: () => unknown) => openSafe({ name, block });
+  const askReport = (name: string, user: string | null, place: string, block?: () => unknown, thread?: string) => openSafe({ name, block,
+    report: async (reason, note) => { try { await v5Report({ user, reason: `${place}: ${reason}${note ? ` · ${note}` : ''}`, thread }); } catch (e) { showToast(v5Msg(e)); throw e; } } });
+  const blockProfile = (u: string) => void v5Once('block-p', async () => {
+    try {
+      await v5Block(u);
+      setBlockedIds((prev) => Array.from(new Set([...prev, u])));
+      setSheet(null);
+      showToast(safeTx(lang).done);
+      v5Feed().then(setFeedItems).catch(() => undefined);
+    } catch (e) { showToast(v5Msg(e)); }
+  });
   const handleBlockTarget = (targetIdOrName: string) => {
     if (live) {
       if (!/^[0-9a-f-]{36}$/i.test(targetIdOrName || '')) {
@@ -5564,7 +5559,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         setThreads((prev) => prev.filter((th) => th.personId !== targetIdOrName));
         setPeople((prev) => prev.filter((p) => p.id !== targetIdOrName));
         setSheet(null);
-        showToast(qx('blockedToast'));
+        showToast(safeTx(lang).done);
         v5RefreshInbox();
         v5Feed().then(setFeedItems).catch(() => undefined);
       });
@@ -5588,7 +5583,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       prev.filter((r) => r.id !== targetIdOrName && r.name !== targetIdOrName)
     );
     setSheet(null);
-    showToast(qx('blockedToast'));
+    showToast(safeTx(lang).done);
   };
 
   const handleDownloadPdpaJson = () => {
@@ -5773,7 +5768,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       try { await v5BlockThread(tid); } catch (e) { showToast(v5Msg(e)); return; }
       setThreads((prev) => prev.filter((th) => th.id !== tid));
       setSheet(null);
-      showToast(qx('blockedToast'));
+      showToast(safeTx(lang).done);
       v5RefreshInbox();
     });
   };
@@ -8391,16 +8386,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         setPersonMenuOpen(false);
                         if (live) {
                           const target = selectedPerson.id;
-                          void v5Once('report', async () => {
-                            try {
-                              await v5Report({ user: target, reason: 'profile-menu' });
-                            } catch (e) {
-                              showToast(v5Msg(e));
-                              return;
-                            }
-                            setSheet(null);
-                            showToast(L('Reported · thank you. Our team reviews every report.'));
-                          });
+                          askReport(selectedPerson.name, target, 'profile-menu', () => handleBlockTarget(target));
                           return;
                         }
                         setSheet(null);
@@ -8418,7 +8404,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       className="danger"
                       onClick={() => {
                         setPersonMenuOpen(false);
-                        handleBlockTarget(selectedPerson.id);
+                        if (live) { const target = selectedPerson.id; askBlock(selectedPerson.name, () => handleBlockTarget(target)); } else handleBlockTarget(selectedPerson.id);
                       }}
                     >
                       {tx8("Block")}{" "}{selectedPerson.name}
@@ -8470,16 +8456,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 onClick={() => {
                   if (live) {
                     const target = selectedPerson.id;
-                    void v5Once('report', async () => {
-                      try {
-                        await v5Report({ user: target, reason: 'profile-sheet' });
-                      } catch (e) {
-                        showToast(v5Msg(e));
-                        return;
-                      }
-                      setSheet(null);
-                      showToast(L('Reported · thank you. Our team reviews every report.'));
-                    });
+                    askReport(selectedPerson.name, target, 'profile-sheet', () => handleBlockTarget(target));
                     return;
                   }
                   setSheet(null);
@@ -8505,7 +8482,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </button>
               <button
                 type="button"
-                onClick={() => handleBlockTarget(selectedPerson.id)}
+                onClick={() => { const target = selectedPerson.id; if (live) askBlock(selectedPerson.name, () => handleBlockTarget(target)); else handleBlockTarget(target); }}
                 style={{
                   flex: 1,
                   padding: '10px',
@@ -8776,9 +8753,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             )}
             {live ? (
               <div className="rr-safe" id="reviewSafety">
-                <button type="button" id="reviewBlock" onClick={() => { const rq = requests[reviewIdx]; if (rq) { setRequests((prev) => prev.filter((r) => r.id !== rq.id)); setReviewIdx(0); handleBlockThread(rq.id); } }}>{lang === 'en' || lang === 'th' ? rrT.block : L('Block')}</button>
+                <button type="button" id="reviewBlock" onClick={() => { const rq = requests[reviewIdx]; if (rq) askBlock(rq.name, () => { setRequests((prev) => prev.filter((r) => r.id !== rq.id)); setReviewIdx(0); handleBlockThread(rq.id); }); }}>{lang === 'en' || lang === 'th' ? rrT.block : L('Block')}</button>
                 <button type="button" id="reviewReport" onClick={() => { const rq = requests[reviewIdx]; if (!rq) return;
-                  void v5Report({ user: rq.personId || null, reason: 'hello-review', thread: rq.id }).then(() => showToast(qx('reportedToast'))).catch((e) => showToast(v5Msg(e))); }}>{lang === 'en' || lang === 'th' ? rrT.report : L('Report')}</button>
+                  askReport(rq.name, rq.personId || null, 'hello-review', () => { setRequests((prev) => prev.filter((r) => r.id !== rq.id)); setReviewIdx(0); handleBlockThread(rq.id); }, rq.id); }}>{lang === 'en' || lang === 'th' ? rrT.report : L('Report')}</button>
               </div>
             ) : null}
             {live && requests[reviewIdx].reel && reelRepliesOn !== null ? (
@@ -9006,11 +8983,33 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </div>
             )}
 
-            {live && activeThread && (activeThread as V5Thread).v5Status === 'pending' && (activeThread as V5Thread).v5OpenedByMe && !activeThread.messages.some((m) => m.sender === 'them') && (
-              <p id="v5Waiting" role="status" style={{ margin: '6px 14px', fontSize: 12.5, fontWeight: 700, opacity: 0.85 }}>
-                {Lf('Waiting for {0} to reply. Chat opens when they do.', activeThread.name)}
-              </p>
-            )}
+            {(() => {
+              // 24 Dec: a hello that waits for its reply has nothing to type into (Send did nothing): one calm line and 3 people to greet
+              const waiting = live && !!activeThread && (activeThread as V5Thread).v5Status === 'pending' && !!(activeThread as V5Thread).v5OpenedByMe && !activeThread.messages.some((m) => m.sender === 'them');
+              if (!waiting || !activeThread) return null;
+              const talked = new Set(threads.map((x) => x.personId));
+              const next = people.filter((p) => /^[0-9a-f-]{36}$/.test(p.id) && p.verified && p.img && p.id !== v5Uid && !talked.has(p.id) && !blockedIds.includes(p.id) && !sentHelloRecipients[p.name])
+                .sort((x, y) => Number(y.online) - Number(x.online)).slice(0, 3);
+              return (
+                <div id="v5Wait" style={{ padding: '6px 16px calc(10px + env(safe-area-inset-bottom, 0px))' }}>
+                  <p id="v5Waiting" role="status" style={{ margin: 0, fontSize: 13, fontWeight: 700, opacity: 0.85 }}>{Lf('Waiting for {0} to reply. Chat opens when they do.', activeThread.name)}</p>
+                  {next.length ? (
+                    <div className="rv4-new">
+                      <div className="rv4-newh">{L('Say hi to someone else while you wait')}</div>
+                      <div className="rv4-newr">
+                        {next.map((p) => (
+                          <button type="button" key={p.id} className="rv4-nav" onClick={() => openSayHi(p.name, p.img, `${p.who === 'traveller' ? L('Traveller') : L('Thai local')} · ${Lf('Speaks {0}', p.langs)}`, p.id)}>
+                            <span className="ph" style={{ backgroundImage: `url('${p.img}')` }} />
+                            <span className="nm">{p.name.split(' ')[0]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })()}
+            {live && activeThread && (activeThread as V5Thread).v5Status === 'pending' && (activeThread as V5Thread).v5OpenedByMe && !activeThread.messages.some((m) => m.sender === 'them') ? null : <>
             {helpShot ? (
               <div className="hs-prev" data-hs-prev="1">
                 <img src={helpShot.url} alt={L('Photo')} />
@@ -9059,6 +9058,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 ➤
               </button>
             </div>
+            </>}
           </div>
         )}
 
@@ -9214,16 +9214,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   }
                   if (live) {
                     const threadId = activeThread?.id;
-                    void v5Once('report', async () => {
-                      try {
-                        await v5Report({ user: target || null, reason: 'safety-sheet', thread: threadId });
-                      } catch (e) {
-                        showToast(v5Msg(e));
-                        return;
-                      }
-                      setSheet(null);
-                      showToast(L('Reported · thank you. Our team reviews every report.'));
-                    });
+                    const nm = activeThread?.name || '';
+                    askReport(nm, target || null, 'safety-sheet', () => (twinTh && threadId ? handleBlockThread(threadId) : target ? handleBlockTarget(target) : undefined), threadId);
                     return;
                   }
                   try {
@@ -9246,8 +9238,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 tabIndex={0}
                 onClick={() => {
                   // m282: a secret chat blocks through the thread (the app never knows who it is)
-                  if (live && safetyFromChat && activeThread && (activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed && !activeThread.id.startsWith('twin-new:') && !isParrotId(activeThread.id)) { handleBlockThread(activeThread.id); return; }
-                  handleBlockTarget((safetyFromChat && activeThread?.personId) || 'user');
+                  if (live && safetyFromChat && activeThread && (activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed && !activeThread.id.startsWith('twin-new:') && !isParrotId(activeThread.id)) { const tid = activeThread.id; askBlock(activeThread.name, () => handleBlockThread(tid)); return; }
+                  const who = (safetyFromChat && activeThread?.personId) || 'user';
+                  if (live && who !== 'user') askBlock(activeThread?.name || '', () => handleBlockTarget(who)); else handleBlockTarget(who);
                 }}
                 style={{ color: '#FF5A6B' }}
               >
@@ -9739,7 +9732,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     ['block', 'Block this Local'],
                   ] as [V5ReportReason, string][]).map(([reason, label]) => (
                     <button type="button" key={reason} className={`reel-share${reason === 'block' ? ' danger' : ''}`} data-reason={reason}
-                      onClick={() => handleReportReel(activeReel, reason)}>
+                      onClick={() => (reason === 'block' ? askBlock((activeReel as { name?: string }).name || '', () => handleReportReel(activeReel, reason)) : handleReportReel(activeReel, reason))}>
                       {L(label)}
                     </button>
                   ))}
@@ -9778,6 +9771,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <PushAskCard L={L} lang={lang} toast={showToast} onInstallHelp={openInstallSheet} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage)} />
         )}
         {updateReady && (signedIn || !!v5Uid) ? <button type="button" className="kr-upd" id="appUpdate" onClick={() => location.reload()}>{rv7Tx(lang)('updPill')}</button> : null}
+        <SafeHost lang={lang} />
         {sheet === 'standhow' && standHowDeal && (
           <StandHowSheet L={L} venue={dealVenue(standHowDeal)} area={standHowDeal.area} treat={dealMain(standHowDeal)} mapsUrl={standHowDeal.mapsUrl}
             busy={hereBusy} onHere={() => openHerePass(standHowDeal)} onClose={() => setSheet(null)} />
@@ -9792,11 +9786,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         {sheet === 'verify' && live && v5Card && (
           <V5VerifySheet L={L} photo={v5Card.photo_wait || v5Card.photo} errText={(e) => v5Msg(e)} mode={verifyMode === 'claim' ? 'me' : verifyMode}
             invited={verifyMode === 'signup' && invitedByMember(v5StoredRef(), getMyRef())}
-            onClose={() => {
-              setSheet(null); setVerifyMode('me'); void loadMe();
-              // a brand-new member goes on to Me, where "Your next step" offers the first Reel
-              if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); setTab('me'); startBuild(); }   // 25 Nov: then the six-step builder
-            }}
+            onClose={() => closeVerifyRef.current()}
             onSent={() => setVerifyPending(true)}
             onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); }}
             onFeed={() => { setSheet(null); setVerifyMode('me'); void loadMe(); if (afterVerifyRef.current) { afterVerifyRef.current = false; markReelNudgeSeen(v5LastUid.current || v5Uid); } setTab('feed'); }}
@@ -9857,18 +9847,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             adminSees={adminViewActive()}
             onFollow={() => void handleProfileFollow()}
             onHi={() => openSayHi(otherProfile.first_name, otherProfile.photo || initialAvatar(otherProfile.first_name), Lf('Speaks {0}', (otherProfile.langs || []).join(' · ')), otherProfile.user_id)}
-            onReport={() => requireSignInForAction(() => void v5Once('report-p', async () => {
-              try { await v5Report({ user: otherProfile.user_id, reason: 'profile-sheet' }); showToast(qx('reportedToast')); } catch (e) { showToast(v5Msg(e)); }
-            }))}
-            onBlock={() => requireSignInForAction(() => void v5Once('block-p', async () => {
-              try {
-                await v5Block(otherProfile.user_id);
-                setBlockedIds((prev) => Array.from(new Set([...prev, otherProfile.user_id])));
-                setSheet(null);
-                showToast(qx('blockedToast'));
-                v5Feed().then(setFeedItems).catch(() => undefined);
-              } catch (e) { showToast(v5Msg(e)); }
-            }))}
+            onReport={() => requireSignInForAction(() => { const u = otherProfile.user_id; askReport(otherProfile.first_name, u, 'profile-sheet', () => blockProfile(u)); })}
+            onBlock={() => requireSignInForAction(() => { const u = otherProfile.user_id; askBlock(otherProfile.first_name, () => blockProfile(u)); })}
             onShare={() => void shareProfile(otherProfile)}
             onQr={live && v5Uid && otherProfile.mine ? () => { if (!meProfile) setMeProfile(otherProfile); qrBackRef.current = 'profile'; setSheet('mycode'); } : undefined}
             onMath={() => setKxMathFor(otherProfile.user_id)}

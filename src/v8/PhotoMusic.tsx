@@ -2,6 +2,7 @@
    (screen 4). Logic and words live in photoMusic.ts. Effects = CSS transform/opacity only, one requestAnimationFrame loop that reads
    audio.currentTime (so the beat effects stay on the beat). Sound follows the Reels rules (reelSound.ts): muted until the member's
    first tap, then remembered; a tap on the post toggles it (toggleReelSound finds the audio[data-reel]). */
+import { useBackLayerOver } from './backStack';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { rememberSound, soundHintWanted, soundWanted, SOUND_PREF_EVENT } from './reelSound';
@@ -230,6 +231,7 @@ export function MusicSheet(props: {
   lang: string; photo: string; lib: PmTrack[]; audio: ClipAudio; initial: { track: string; start: number } | null;
   onBack: () => void; onDone: (track: PmTrack, start: number) => void;
 }) {
+  useBackLayerOver(true, props.onBack);
   const tx = pmTx(props.lang);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string | null>(props.initial?.track || null);
@@ -306,6 +308,7 @@ export function EffectScreen(props: {
   lang: string; photo: string; track: PmTrack; start: number; audio: ClipAudio; effect: PmEffect; postLabel: string; busy: boolean; why?: string;
   onEffect: (e: PmEffect) => void; onBack: () => void; onPost: () => void;
 }) {
+  useBackLayerOver(true, props.onBack);
   const tx = pmTx(props.lang);
   const img = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(props.audio.muted);

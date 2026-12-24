@@ -6,6 +6,7 @@ import { rv7Tx } from './rv7Strings';
  * hello flow and face gate). Viewers without a face check show as "Someone new" with no photo. Opening the sheet marks them seen.
  * Every call answers null when its RPC is missing (before the migration) → the button simply never shows.
  */
+import { useBackLayer } from './backStack';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isMissingRpc } from './revamp7';
@@ -81,6 +82,7 @@ export function V7Visitors(props: { lang: string; uid: string; onHi: (v: PVisito
   const t = { btn: r('pvBtn'), h: r('pvH'), visits: (n: number) => (n === 1 ? r('pvVisit1') : r('pvVisits', n)), hi: r('pvHi'), someone: r('pvSomeone'), note: r('pvNote'), close: r('close') };
   const [d, setD] = useState<PVisitors | null>(null);
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
   const [wantOpen, setWantOpen] = useState(() => { try { return new URLSearchParams(location.search).get('open') === 'visitors'; } catch { return false; } });
   const load = useCallback(() => { void rpc<unknown>(PV_RPC.list).then((r) => setD(normVisitors(r))); }, []);
   useEffect(() => { load(); const f = () => { if (document.visibilityState === 'visible') load(); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, [load, props.uid]);

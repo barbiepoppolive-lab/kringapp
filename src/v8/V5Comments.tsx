@@ -9,6 +9,7 @@
  *   · 0191 replies (Instagram-style): "Reply" under every comment; replies sit indented under their top comment with the name they
  *     answer, folded into "View N replies" when there are more than 2; a reply to a reply joins the same top comment.
  */
+import { useBackLayer } from './backStack';
 import { useEffect, useRef, useState } from 'react';
 import './comments.css';
 import { commentReasonText } from './commentStrings';
@@ -46,6 +47,7 @@ export function CommentsSheet(props: {
   const [err, setErr] = useState('');
   const [armDel, setArmDel] = useState('');
   const [reportId, setReportId] = useState('');
+  useBackLayer(!!reportId, () => setReportId(''));
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [open, setOpen] = useState<Record<string, boolean>>({});   // top comments whose replies are unfolded
   const listRef = useRef<HTMLDivElement>(null);

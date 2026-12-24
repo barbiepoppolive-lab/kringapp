@@ -4,6 +4,8 @@ import { dateLoc } from './tx';
  * on seats 1–5, free seats, the prize line, one rival alert; the How to win sheet with Go buttons that open each real task; the Best post
  * sheet. Data: kr8_race_v2 (m400). With the switch off the server answers {on:false} and the old board (V7Board) shows instead.
  */
+import { useCashMin } from './d2Switch';
+import { useBackLayerOver } from './backStack';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { V7Board } from './V7Board';
@@ -184,6 +186,7 @@ const IC = {
 };
 
 function Sheet(props: { lang: string; id: string; title: string; onClose: () => void; children: React.ReactNode }) {
+  useBackLayerOver(true, props.onClose);
   const t = d2Tx(props.lang);
   return createPortal(
     <div className="d2-layer" lang={props.lang}>
@@ -196,6 +199,7 @@ function Sheet(props: { lang: string; id: string; title: string; onClose: () => 
 }
 
 export function HowToWin(props: { lang: string; data: RaceV2 | null; onClose: () => void; onBest: () => void; act: (a: string) => void }) {
+  const cashMin = useCashMin();
   const t = d2Tx(props.lang); const d = props.data;
   const prizes = d?.prizes?.length ? d.prizes : [150, 80, 50, 28, 22, 16, 13, 11, 9, 7, 5, 4, 3, 2];
   const fs = d?.full_seats ?? 5; const rest = prizes.slice(fs);
@@ -225,7 +229,7 @@ export function HowToWin(props: { lang: string; data: RaceV2 | null; onClose: ()
       <div className="d2-t fr"><span className="d2-ic">{IC.friend}</span>
         <span><b>{t('friendH')}</b><small><FriendIcon half full={false} /> {t('friendHalf')}<br /><FriendIcon half full /> {t('friendFull', d?.friend_rings ?? 12)}</small></span>
         <span className="d2-rw">+25</span><button type="button" className="d2-go" data-go="invite" onClick={() => props.act('invite')}>{t('invite')}</button></div>
-      <p className="d2-pay" id="d2Pay">{IC.wallet}{t('wallet', (d?.cashout_min || 300).toLocaleString('en-US'))}</p>
+      <p className="d2-pay" id="d2Pay">{IC.wallet}{t('wallet', cashMin.toLocaleString('en-US'))}</p>
     </Sheet>
   );
 }

@@ -3,6 +3,7 @@
  * the Coming soon teaser (variant B) and the profile "Brought X friends" card. Every number comes from the server
  * (kr8_rules_v3_me / kr8_conn_profile / kr8_last_week_winners, m261). One language at a time: Thai mode = Thai, every other mode = English.
  */
+import { useBackLayerOver } from './backStack';
 import { tx } from './tx';
 import { b9 } from './bal9Strings';
 import { Tip } from './V9Info';
@@ -355,6 +356,7 @@ export function Rising50Board(props: { lang: string; d: KxRising50 | null; onPer
 
 // ───── shared bits for sheets ─────
 function Sheet(props: { id: string; label: string; onClose: () => void; children: React.ReactNode; cls?: string }) {
+  useBackLayerOver(true, props.onClose);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') props.onClose(); };
     window.addEventListener('keydown', k);

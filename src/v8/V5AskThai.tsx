@@ -3,8 +3,10 @@
  * the full thread (best answer first) and the Ask sheet. Look copied from ask2/final.html screens 02–04.
  * No explainer text anywhere. Every visible word goes through L().
  */
-import { tx } from './tx';
-import { popHandled, useBackLayer } from './backStack';
+import { tx, txLang } from './tx';
+import { openSafe } from './safeAct';
+import { deleteMyWords, delWordsTx } from './delPost';
+import { useBackLayerOver } from './backStack';
 import { askDraftClear, askDraftRead } from './waves/askDraft';
 import { funnel } from './waves/funnel';
 import './waves/waves.css';
@@ -91,6 +93,7 @@ const REPORT_REASONS: [AskReportReason, string][] = [
   ['block', 'Block this person'],
 ];
 export const AskReportSheet: React.FC<{ L: LFn; onPick: (r: AskReportReason) => void; onClose: () => void }> = ({ L, onPick, onClose }) => {
+  useBackLayerOver(true, onClose);
   const [step, setStep] = useState<'menu' | 'why'>('menu');
   return (
     <div className="at-sheet-bg" role="presentation" onClick={onClose}>
@@ -101,11 +104,25 @@ export const AskReportSheet: React.FC<{ L: LFn; onPick: (r: AskReportReason) => 
           <>
             <p className="at-sheet-q">{L('Why are you reporting it?')}</p>
             {REPORT_REASONS.map(([r, label]) => (
-              <button type="button" key={r} className={`at-sheet-row${r === 'block' ? ' danger' : ''}`} data-reason={r} onClick={() => onPick(r)}>{L(label)}</button>
+              <button type="button" key={r} className={`at-sheet-row${r === 'block' ? ' danger' : ''}`} data-reason={r} onClick={() => (r === 'block' ? openSafe({ name: '', block: () => onPick(r) }) : onPick(r))}>{L(label)}</button>
             ))}
           </>
         )}
         <button type="button" className="at-sheet-row at-sheet-x" onClick={onClose}>{L('Close')}</button>
+      </div>
+    </div>
+  );
+};
+/** 24 Dec: my own answer / reply: one item, then a small confirm in the same sheet */
+const DelSheet: React.FC<{ onYes: () => void; onClose: () => void }> = ({ onYes, onClose }) => {
+  useBackLayerOver(true, onClose);
+  const [sure, setSure] = useState(false); const w = delWordsTx(txLang());
+  return (
+    <div className="at-sheet-bg" role="presentation" onClick={onClose}>
+      <div className="at-sheet" role="dialog" aria-label={w.del} onClick={(e) => e.stopPropagation()}>
+        {sure ? <p className="at-sheet-q">{w.q}</p> : null}
+        <button type="button" className="at-sheet-row danger" data-ask-del={sure ? 'yes' : 'open'} onClick={() => (sure ? onYes() : setSure(true))}>{w.del}</button>
+        <button type="button" className="at-sheet-row at-sheet-x" onClick={onClose}>{w.cancel}</button>
       </div>
     </div>
   );
@@ -260,6 +277,14 @@ const Thread: React.FC<{
     });
   };
   const mine = (p: AskPerson) => !!me && p.id === me.id;
+  const [delId, setDelId] = useState<string | null>(null);
+  const delMine = () => {
+    const id2 = delId; setDelId(null); if (!id2) return; const w = delWordsTx(txLang());
+    deleteMyWords('answer', id2).then(() => {
+      setData((d) => (d ? { ...d, answers: d.answers.filter((x) => x.id !== id2 && x.parentId !== id2) } : d));
+      setReplyTo(null); toast(w.done); load();
+    }).catch(() => toast(w.fail));
+  };
   const [data, setData] = useState<AskThreadData | null>(null);
   const [err, setErr] = useState(false);
   const [text, setText] = useState('');
@@ -437,7 +462,7 @@ const Thread: React.FC<{
                 <small className="at-t" data-post-time="1">{postAgo(a.at)}</small>
                 {a.best && <span className="star">{L('★ Best')}</span>}
                 {awardOf(a.id) ? <span className="award" data-award={awardOf(a.id)}>{awardOf(a.id) === 'funny' ? r10Tx(askTh ? 'th' : 'en').awFunny : r10Tx(askTh ? 'th' : 'en').awHelpful}</span> : null}
-                {!own && <MoreBtn L={L} id={a.id} onClick={() => setRep({ kind: 'a', id: a.id })} />}
+                <MoreBtn L={L} id={a.id} onClick={() => (own ? setDelId(a.id) : setRep({ kind: 'a', id: a.id }))} />
               </div>
               <div className="at-cb-bub">
                 {parent ? <span className="at-cb-q" data-reply-to={parent.id}><b>{mine(parent.by) ? L('You') : parent.by.name}</b><span className="at-cb-qt" data-q={(parent.body || '').slice(0, 160)} /></span> : null}
@@ -519,6 +544,7 @@ const Thread: React.FC<{
         <input ref={gifIn} type="file" accept="image/gif" hidden onChange={(e) => { media.pick(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       {rep && <AskReportSheet L={L} onPick={report} onClose={() => setRep(null)} />}
+      {delId && <DelSheet onYes={delMine} onClose={() => setDelId(null)} />}
       {shareA && q && (
         <AnswerShareSheet L={L} q={{ id: q.id, body: q.body }} a={{ id: shareA.id, body: shareA.body, by: shareA.by }} base={RV4_BASE}
           getLink={shareGet} toast={toast} onClose={() => setShareA(null)} />
@@ -658,25 +684,9 @@ export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
   const [compose, setCompose] = useState(!!openCompose);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Phone Back closes the thread / Ask page (one history step for both, so "Post" → thread needs no extra step)
-  const pageOpen = !!thread || compose;
-  const pushed = useRef(false);
-  useEffect(() => {
-    try {
-      if (pageOpen && !pushed.current) { history.pushState({ kr8: 'ask' }, ''); pushed.current = true; }
-      else if (!pageOpen && pushed.current) { pushed.current = false; if (history.state && history.state.kr8 === 'ask') history.back(); }
-    } catch { /* no history (embedded) */ }
-  }, [pageOpen]);
-  // 4 Dec: the Android app's Back button closes the thread / Ask page through the shared Back stack (its history step stays above)
-  useBackLayer(pageOpen, () => { setThread(null); setCompose(false); }, { history: false });
-  useEffect(() => {
-    const onPop = (e: PopStateEvent) => {
-      if (popHandled(e)) return;
-      if (pushed.current && !(history.state && history.state.kr8 === 'ask')) { pushed.current = false; setThread(null); setCompose(false); }
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  // Phone Back closes the thread / Ask page, then the list goes to Reels (backStack.ts)
+  useBackLayerOver(lay === 3 && !!ts && sub === 'tot', () => setSub('ask'));   // This or That → Ask BKK
+  useBackLayerOver(!!thread || compose, () => { setThread(null); setCompose(false); });
 
   const refresh = useCallback(() => {
     setErr(false);

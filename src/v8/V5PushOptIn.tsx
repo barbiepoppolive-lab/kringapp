@@ -3,6 +3,7 @@
  *  first app open for the Me moment, at most once per 3 days per device, never when notifications are on or blocked.
  *  [Turn on] uses the existing web-push code (push.ts pushEnable). iPhone Safari tab: the 3-step Add to Home Screen guide instead.
  *  One language at a time. Logged as kr8_log_client 'push_prompt' shown / accepted / denied / later (detail = trigger + variant). */
+import { useBackLayer } from './backStack';
 import { tx as tx8 } from './tx';
 import { alertsMoment } from './V7Alerts';
 import { rv7On } from './revamp7';
@@ -83,6 +84,7 @@ export function PushOptInHost(props: { lang: string; blocked: boolean; toast: (m
     return () => { window.removeEventListener(EVENT, on); window.clearInterval(t); };
   }, []);
 
+  useBackLayer(!!open, () => setOpen(null));
   if (!open) return null;
   const tx = optInTx(props.lang);
   const det = `${open.by} ${open.v}`;

@@ -7,6 +7,7 @@
  *    runs once, and the hello sends itself right after the check passes (the server still refuses any hello before the check).
  * One language at a time: en, th, zh, hi, ja, ko.
  */
+import { useBackLayerOver } from './backStack';
 import { tx } from './tx';
 import { useState } from 'react';
 import './onbV2.css';
@@ -131,6 +132,7 @@ export function FirstHelloSheet(p: { lang: string; L: Tx; name: string; photo: s
   /** reveal (4 Dec): the hello is editable (the member writes or keeps it, then sends it themselves) */ onBody?: (s: string) => void;
   /** which face check opens next (server = AWS text, else the on-phone text): the consent words are exactly that check's own */ aws?: boolean;
   /** onboarding v2 C (5 Dec): the hello to the member's own inviter. No steps line, no face words, no tick: "Send" / "Later" */ v2?: boolean }) {
+  useBackLayerOver(true, p.onLater);
   const t = onbV2(p.lang);
   if (p.v2) return <FirstHelloV2 {...p} />;
   return (

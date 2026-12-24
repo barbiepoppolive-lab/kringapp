@@ -13,6 +13,8 @@ import { rv7Tx, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, visitorTextOk } from './revamp7';
 import { useJoinGo } from './JoinPrompt';
 import { alertsMoment } from './V7Alerts';
+import { openSafe, safeTx } from './safeAct';
+import { deleteMyWords, delWordsTx } from './delPost';
 import { useBackLayer } from './backStack';
 import { v5CompressImage, v5DailyPhotoCheck, v5SpotCheck } from './v5Live';
 import { r10Tx } from './ret10';
@@ -61,7 +63,8 @@ export function ThreadView(p: ThreadProps) {
   const [page, setPage] = useState<TItem | null>(null);
   const [comp, setComp] = useState<Mode | null>(null); const [text, setText] = useState(''); const [photo, setPhoto] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const [gate, setGate] = useState<null | 'heart' | 'report'>(null);
-  const [menu, setMenu] = useState<null | { kind: 'post' | 'q' | 'a'; id: string; author: { id: string; name: string }; step: 'menu' | 'why' }>(null);
+  const [menu, setMenu] = useState<null | { kind: 'post' | 'q' | 'a'; id: string; author: { id: string; name: string }; step: 'menu' | 'why' | 'own' | 'del' }>(null);
+  const dw = delWordsTx(p.lang); const [goneA, setGoneA] = useState<string[]>([]);
   const [more, setMore] = useState(false);
   const go = useJoinGo('soi_visitor', 'ask', () => { setComp(null); setGate(null); p.onJoin(); });
   const live = p.active;
@@ -130,7 +133,12 @@ export function ThreadView(p: ThreadProps) {
     const m = menu; setMenu(null); if (!m) return; if (p.who === 'out') { setGate('report'); return; }
     (m.kind === 'post' ? A.reportPost(m.id, reason) : A.reportQuestion(m.id, reason, m.kind)).then(() => { if (m.kind !== 'a') gone((x) => x.id !== m.id); else setPage((x) => (x ? { ...x } : x)); p.toast(t('reported')); }).catch(() => p.toast(t('tryAgain')));
   };
-  const block = () => { const m = menu; setMenu(null); if (!m) return; if (p.who === 'out') { setGate('report'); return; } A.blockUser(m.author.id).then(() => { gone((x) => x.author.id !== m.author.id); p.toast(t('blocked')); }).catch(() => p.toast(t('tryAgain'))); };
+  const block = () => { const m = menu; setMenu(null); if (!m) return; if (p.who === 'out') { setGate('report'); return; } openSafe({ name: m.author.name || '', block: () => A.blockUser(m.author.id).then(() => { gone((x) => x.author.id !== m.author.id); p.toast(safeTx(p.lang).done); }).catch(() => p.toast(t('tryAgain'))) }); };
+
+  const del = () => {
+    const m = menu; setMenu(null); if (!m) return;
+    deleteMyWords(m.kind === 'a' ? 'answer' : 'post', m.id).then(() => { if (m.kind === 'a') { setGoneA((x) => [...x, m.id]); load(); } else gone((x) => x.id !== m.id); p.toast(dw.done); }).catch(() => p.toast(dw.fail));
+  };
 
   const open = (it: TItem) => { if (it.kind === 'ask' || it.card !== null) setPage(it); else if (p.who === 'out') setGate('heart'); else p.onComments(it.id); };
   const tagEl = (tag: Tag) => (tag === 'spotted' || tag === 'plan' ? <em className={`th-tag${tag === 'plan' ? ' p' : ''}`}>{w(tag)}</em> : null);
@@ -147,7 +155,7 @@ export function ThreadView(p: ThreadProps) {
         <div className="th-t">
           <div className="th-nm"><b>{name(it)}</b>{it.mango ? <em className="th-tag">{w('tq')}</em> : it.author.visitor ? <em className="th-tag p">{t('visitor')}</em> : tagEl(it.tag)}
             {it.mango ? null : <span>{it.pending ? t('pending') : ago(it.at, Date.now(), p.lang)}</span>}
-            {it.mango || it.author.me ? null : <button type="button" className="th-more" aria-label={t('more')} onClick={() => setMenu({ kind: q ? 'q' : 'post', id: it.id, author: it.author, step: 'menu' })}>{RI.more}</button>}</div>
+            {it.mango && !it.author.me ? null : <button type="button" className="th-more" aria-label={t('more')} onClick={() => setMenu({ kind: q ? 'q' : 'post', id: it.id, author: it.author, step: it.author.me ? 'own' : 'menu' })}>{RI.more}</button>}</div>
           {q ? <div role="button" tabIndex={0} className="th-open" onClick={() => !big && open(it)}><AskText L={L} kind="q" id={it.id} text={it.body} as="p" className="th-q" toggle={big} iconToggle={big} /></div>
             : <AskText L={L} kind="s" id={it.id} text={it.body} as="p" className="th-tx" toggle iconToggle />}
           {it.photo || it.lazy ? <Pic id={it.id} src={it.photo} /> : null}
@@ -194,7 +202,7 @@ export function ThreadView(p: ThreadProps) {
 
       {page ? <div className="th-col" id="thPage">
         {head(t('thread'), () => setPage(null))}
-        {page.kind === 'ask' ? <QPage p={p} it={page} top={row(page, true)} say={say} onGate={() => setGate('heart')} onMenu={(id, author) => setMenu({ kind: 'a', id, author, step: 'menu' })} onCount={(n) => patch(page.id, (x) => (x.replies === n ? x : { ...x, replies: n }))} />
+        {page.kind === 'ask' ? <QPage p={p} it={page} gone={goneA} top={row(page, true)} say={say} onGate={() => setGate('heart')} onMenu={(id, author) => setMenu({ kind: 'a', id, author, step: author.id === p.uid ? 'own' : 'menu' })} onCount={(n) => patch(page.id, (x) => (x.replies === n ? x : { ...x, replies: n }))} />
           : <div className="th-scroll"><div className="th-card big">{tile(page, true)}</div>{row(page)}</div>}
       </div> : null}
 
@@ -216,16 +224,18 @@ export function ThreadView(p: ThreadProps) {
       {menu || gate ? createPortal(<div className="soi-layer" lang={p.lang}><div className="soi-shade" onClick={() => { setMenu(null); setGate(null); }} />
         {gate ? <div className="soi-sheet th thg" id="soiSignin" role="dialog" aria-label={gate === 'report' ? t('repH') : t('heartNoJoinH')}><h3>{gate === 'report' ? t('repH') : t('heartNoJoinH')}</h3><p>{gate === 'report' ? t('repP') : t('heartNoJoinP')}</p>{gateBtns()}</div>
           : menu ? <div className="soi-sheet soi-menu" id="soiMore" role="dialog" aria-label={t('more')}>
-            {menu.step === 'menu' ? <><button type="button" className="soi-row danger" id="soiReport" onClick={() => setMenu({ ...menu, step: 'why' })}>{t('report')}</button><button type="button" className="soi-row danger" id="soiBlock" onClick={block}>{t('blockX', menu.author.name || '')}</button></>
+            {menu.step === 'own' ? <button type="button" className="soi-row danger" id="soiOwn" onClick={() => setMenu({ ...menu, step: 'del' })}>{dw.del}</button>
+              : menu.step === 'del' ? <><h3>{dw.q}</h3><button type="button" className="soi-row danger" id="soiDel" onClick={del}>{dw.del}</button></>
+              : menu.step === 'menu' ? <><button type="button" className="soi-row danger" id="soiReport" onClick={() => setMenu({ ...menu, step: 'why' })}>{t('report')}</button><button type="button" className="soi-row danger" id="soiBlock" onClick={block}>{t('blockX', menu.author.name || '')}</button></>
               : <><h3>{t('reportWhy')}</h3><button type="button" className="soi-row" data-reason="spam" onClick={() => report('spam')}>{t('rSpam')}</button><button type="button" className="soi-row" data-reason="unsafe" onClick={() => report('unsafe')}>{t('rUnsafe')}</button></>}
-            <button type="button" className="soi-row x" onClick={() => setMenu(null)}>{t('close')}</button></div> : null}
+            <button type="button" className="soi-row x" onClick={() => setMenu(null)}>{menu.step === 'del' ? dw.cancel : t('close')}</button></div> : null}
       </div>, document.body) : null}
     </div>
   );
 }
 
 /** One question: the question, Kaew first, people's answers best first, Mango last, and a field to answer. */
-function QPage(q: { p: ThreadProps; it: TItem; top: React.ReactNode; say: (x: Parrot, cls?: string) => React.ReactNode; onGate: () => void; onMenu: (id: string, a: { id: string; name: string }) => void; onCount: (n: number) => void }) {
+function QPage(q: { p: ThreadProps; it: TItem; gone: string[]; top: React.ReactNode; say: (x: Parrot, cls?: string) => React.ReactNode; onGate: () => void; onMenu: (id: string, a: { id: string; name: string }) => void; onCount: (n: number) => void }) {
   const { p, it } = q; const t = rv7Tx(p.lang); const w = thTx(p.lang); const L = trL(t); const member = p.who === 'member';
   const api = useMemo(() => createAskApi({ live: true, demo: false, me: () => null }), []);
   const [d, setD] = useState<AskThreadData | null | undefined>(undefined); const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const end = useRef<HTMLDivElement>(null);
@@ -241,19 +251,21 @@ function QPage(q: { p: ThreadProps; it: TItem; top: React.ReactNode; say: (x: Pa
     setBusy(true); api.answer(it.id, null, v).then(async () => { setText(''); await load(); p.toast(w('answered')); end.current?.scrollIntoView({ block: 'end' }); alertsMoment('reply'); })
       .catch((e) => p.toast(/VERIFY/.test(String(e?.message)) ? t('verifyFirst') : /BAD_TEXT|LINK/.test(String(e?.message)) ? t('noLinks') : t('tryAgain'))).finally(() => setBusy(false));
   };
-  const n = (d?.answers || []).filter((a) => !a.parentId).length;
+  const shown = (d?.answers || []).filter((a) => !q.gone.includes(a.id) && !q.gone.includes(a.parentId || ''));
+  const n = shown.filter((a) => !a.parentId).length;
+  useEffect(() => { if (q.gone.length && d) q.onCount(n); }, [q.gone]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [kaew, mango] = [it.parrots.find((x) => x.side === 'kaew'), it.parrots.find((x) => x.side === 'mango')];
   return <>
     <div className="th-scroll" id="thQ">
       {q.top}
       {d === undefined ? null : <p className="th-n">{n === 0 ? w('a0') : n === 1 ? w('a1') : w('an', n)}</p>}
       {kaew ? <div className="th-ans bird">{q.say(kaew, ' big')}</div> : null}
-      {d === undefined ? <i className="th-skel s" /> : (d?.answers || []).map((a) => (
+      {d === undefined ? <i className="th-skel s" /> : shown.map((a) => (
         <div className={`th-ans${a.parentId ? ' sub' : ''}`} key={a.id}>
           <button type="button" className={`th-vote${a.myVote === 1 ? ' on' : ''}`} aria-pressed={a.myVote === 1} aria-label="▲" onClick={() => vote(a)}><Up />{a.score || ''}</button>
           <Face name={a.by.name} photo={a.by.photo} s={a.parentId ? 28 : 34} />
           <div className="th-t"><div className="th-nm"><b>{a.by.id === p.uid ? t('you') : a.by.name || '·'}</b><span>{a.by.local ? `${w('local')} · ` : ''}{ago(a.at, Date.now(), p.lang)}</span>
-            {a.by.id === p.uid ? null : <button type="button" className="th-more" aria-label={t('more')} onClick={() => q.onMenu(a.id, a.by)}>{RI.more}</button>}</div>
+            <button type="button" className="th-more" aria-label={t('more')} onClick={() => q.onMenu(a.id, a.by)}>{RI.more}</button></div>
             {a.body ? <AskText L={L} kind="a" id={a.id} text={a.body} as="p" className="th-tx" toggle iconToggle /> : null}{a.media ? <img className="th-im" src={a.media.url} alt="" loading="lazy" /> : null}</div>
         </div>))}
       {mango ? <div className="th-ans bird">{q.say(mango, ' big')}</div> : null}

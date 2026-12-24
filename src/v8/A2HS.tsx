@@ -7,6 +7,7 @@ import { tx } from './tx';
  *  Android Chrome: one-tap Install with the browser's own prompt (captured early in index.html as window.__kr8Install).
  *  iPhone Safari: two pictured steps (Share → Add to Home Screen) + "you sign in once more there" (separate storage).
  *  Inside LINE / Instagram / Facebook / TikTok browsers: "Open in browser" first. */
+import { useBackLayer } from './backStack';
 import { takeOpenSlot } from './openGate';
 import { useEffect, useRef, useState } from 'react';
 import './a2hs.css';
@@ -245,6 +246,7 @@ export function A2HSBanner(props: { L: Tx; blocked?: boolean; force?: A2hsVarian
     later();
   };
   useEffect(() => { if (hasPrompt && wantRef.current) { wantRef.current = false; void install(); } }, [hasPrompt]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useBackLayer(show, () => later());
   if (!show) return null;
   const state = installState(hasPrompt, now - openedAt, installed);
   const head = (

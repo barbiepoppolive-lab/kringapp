@@ -119,8 +119,9 @@ export function TasksSheetA(props: { lang: string; onClose: () => void; onAsk: (
   const nx = useMemo(() => nextAction(data, set, v3), [data, set.flip, set.vote, set.hearts, set.goal, set.paid, v3]);   // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => buildMore(data, {
     v3,
-    streak: d?.streak ? { days: d.streak.days, next_at: d.streak.next_at, today_counts: !!d.streak.today_counts, rings: d.streak.next_rings || rules.streak.d3 } : null,
-    post: d ? { posted: d.posted_today ? 1 : 0, per_day: rules.post.per_day, reel: rules.post.reel, photo: rules.post.photo } : null,
+    streak: d?.streak ? { days: d.streak.days, next_at: d.streak.next_at, today_counts: !!d.streak.today_counts, rings: d.streak.today_counts && d.streak.days === 3 ? rules.streak.d3 : d.streak.next_rings || (d.streak.days >= 7 ? rules.streak.d7 : rules.streak.d3) } : null,
+    post: d ? { posted: Math.min(rules.post.per_day, d.reels_today ?? (d.posted_today ? 1 : 0)), per_day:
+      rules.post.per_day, reel: rules.post.reel, photo: rules.post.photo } : null,   // reels only (m479; older server: any post)
     invite: rules.rv5.friend,
   }), [data, d, rules, v3]);
   // 8 Dec (audit: "0 Rings today" right after a +1 vote): "today" used to print reach POINTS under the word Rings. Now: Rings earned today from the ledger

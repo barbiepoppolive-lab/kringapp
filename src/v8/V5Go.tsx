@@ -6,6 +6,7 @@
  *  · GoCompose      ONE compose screen after the clip is picked: caption + hashtags, Add place, Tag people, Post
  *  · GoCoach        one-time coach marks (kept on the account, see goCoach.ts)
  */
+import { useBackLayerOver, useBackLayer } from './backStack';
 import { tx } from './tx';
 import { BestPostLine } from './bestLine';
 import { ConnProfileCard } from './V5Conn';
@@ -199,6 +200,7 @@ export function GoReelPlayer(props: {
 }) {
   const { L } = props;
   const [stats, setStats] = useState<{ id: string; s: GoReelStats | null; busy: boolean } | null>(null);
+  useBackLayer(!!stats, () => setStats(null));
   // 0182: the friend-verify line shows at most once per Bangkok day (shared with Activity), decided when the numbers arrive
   const [fvShow, setFvShow] = useState(false);
   useEffect(() => {
@@ -256,6 +258,7 @@ export function GoReelPlayer(props: {
   const vp = props.viewProfile;
   // 29 Nov: own Reel → ⋯ (top right) → Delete post → the in-page confirm (delPost.tsx)
   const [more, setMore] = useState(false);
+  useBackLayer(more, () => setMore(false));
   const curR = reels[idx];
   const curMine = !!curR?.mine;
   const dtx = delTx(props.lang);
@@ -527,6 +530,7 @@ export function GoProfilePage(props: {
 }) {
   const { L, p } = props;
   const [menu, setMenu] = useState(false);
+  useBackLayer(menu, () => setMenu(false));
   const [chipOpen, setChipOpen] = useState(false);
   const closeChip = useCallback(() => setChipOpen(false), []);
   // another member: Rings and this week's rank only (kr8_card_extras gives those for anyone); their tasks and history are private
@@ -592,6 +596,7 @@ export function GoProfilePage(props: {
 
 // ───────────── compose ─────────────
 export function PeoplePicker(props: { L: Tx; picked: KxTagPerson[]; onDone: (list: KxTagPerson[]) => void; onClose: () => void; load?: (q: string) => Promise<KxTagPerson[]> }) {
+  useBackLayerOver(true, props.onClose);
   const { L } = props;
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<KxTagPerson[] | null>(null);

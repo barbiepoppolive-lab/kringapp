@@ -156,7 +156,7 @@ describe('DailyRace + How to win', () => {
     for (const k of ['daily', 'post', 'ask', 'tot', 'friend']) fireEvent.click(sheet.querySelector(`[data-go="${k === 'friend' ? 'invite' : k}"]`)!);
     expect(act.mock.calls.map((c) => c[0])).toEqual(['tasks', 'reel', 'ask', 'vote', 'invite']);
     expect(sheet.textContent).toContain('Most Rings by 8 pm wins. New race every day.');
-    expect(sheet.textContent).toContain('Wins land in your Kring wallet. Cash out from ฿300, paid every Sunday.');
+    expect(sheet.textContent).toContain('Wins land in your Kring wallet. Cash out from ฿100, paid every Sunday.');
     expect(sheet.textContent).toContain('Your best Ask BKK answer, Soi post or This or That reason. Members vote, Kaew & Mango pick. +10 Rings.');
   });
 });

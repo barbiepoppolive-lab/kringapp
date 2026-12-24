@@ -4,6 +4,7 @@
  * The confirm is inside the page (never window.confirm). One language at a time: Thai mode Thai only, every other mode English.
  * Server: kr8_delete_my_post (m258) = soft delete. Hidden everywhere, the row and the file stay, earned Rings stay.
  */
+import { useBackLayer } from './backStack';
 import { tx as tx8 } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,6 +22,16 @@ const TX = {
   en: { more: 'More', del: 'Delete post', cancel: 'Cancel', q: 'Delete this post?', sub: 'This can’t be undone.', yes: 'Delete post', keep: 'Keep it', done: 'Post deleted', fail: 'Couldn’t delete. Try again.' },
 };
 export const delTx = (lang: string) => (lang === 'th' ? TX.th : tx8(TX.en));
+
+/** 24 Dec (m478): delete my own Thread post / question ('post') or Ask BKK answer or reply ('answer'). Soft delete. */
+export const delWordsTx = (lang: string) => (lang === 'th'
+  ? { del: 'ลบ', q: 'ลบเลยไหม กู้คืนไม่ได้นะ', cancel: 'ยกเลิก', done: 'ลบโพสต์แล้ว', fail: 'ตอนนี้ยังลบไม่ได้ ลองใหม่อีกครั้งนะ' }
+  : { del: tx8('Delete'), q: tx8('Delete this? You can’t undo it.'), cancel: tx8('Cancel'), done: tx8('Post deleted'), fail: tx8('Couldn’t delete. Try again.') });
+export async function deleteMyWords(kind: 'post' | 'answer', id: string): Promise<void> {
+  const c = await v5Client();
+  const res = await c.rpc('kr8_delete_my_words', { p_kind: kind, p_id: id });
+  if (res.error) throw res.error;
+}
 
 export function openDelPost(r: DelReq) { try { window.dispatchEvent(new CustomEvent<DelReq>(DEL_OPEN, { detail: r })); } catch { /* old browser */ } }
 
@@ -71,6 +82,7 @@ const IcTrash = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h
 export function DeletePostHost(props: { lang: string; toast: (m: string) => void; onDeleted?: (id: string, kind: DelKind) => void }) {
   const [r, setR] = useState<DelReq | null>(null);
   const [busy, setBusy] = useState(false);
+  useBackLayer(!!r, () => { if (!busy) setR(null); });
   useEffect(() => {
     const on = (e: Event) => { const d = (e as CustomEvent<DelReq>).detail; if (d && d.id) setR(d); };
     window.addEventListener(DEL_OPEN, on);

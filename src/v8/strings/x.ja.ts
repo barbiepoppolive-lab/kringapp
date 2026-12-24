@@ -2850,5 +2850,14 @@ const T: Record<string, string> = {
   "Keep this. Join free.": "これを残そう。無料で参加。",
   "No stranger can message you without a face check.": "顔認証をしていない知らない人は、あなたにメッセージを送れません。",
   "Want tomorrow’s at the same time?": "明日の分も同じ時間にどう？",
+  "Delete": "削除",
+  "Delete this? You can’t undo it.": "削除しますか？元に戻せません。",
+  "Block {0}? You won’t see each other.": "{0}さんをブロックしますか？お互いに表示されなくなります。",
+  "this person": "この人",
+  "Add a note (optional)": "メモ（任意）",
+  "Thank you, our team reviews every report": "ありがとうございます。すべての通報を確認します",
+  "Block too?": "ブロックもしますか？",
+  "Blocked. You can undo it in Settings.": "ブロックしました。設定で解除できます。",
+  "Say hi to someone else while you wait": "返事を待つ間に、ほかの人にもあいさつしよう",
 };
 export default T;
