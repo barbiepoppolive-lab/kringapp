@@ -33,7 +33,7 @@ describe('Thread', () => {
     const th = 'รถไฟเข้านอนก่อนเธออีก'; const ok = 'The train sleeps earlier than you do.';
     expect(lineOk({ en: ok, th }, true)).toEqual({ en: ok, th });
     for (const en of ['The last train is at 00:15.', 'It costs 47 baht to Asok.']) expect(lineOk({ en, th }, true)).toBeNull();
-    for (const x of [{ en: ok, th: 'ไปเลยครับ' }, { en: ok, th: 'no thai here' }, { en: 'see www.x.com now', th }, { en: 'You look fat today.', th }, { en: '', th }, { en: ok, th: 'มาลุ้นกันเถอะ' }]) expect(lineOk(x, false)).toBeNull();
+    for (const x of [{ en: ok, th: 'ไปเลยครับ' }, { en: ok, th: 'no thai here' }, { en: 'see www.x.com now', th }, { en: 'You look fat today.', th }, { en: 'Hiding from everyone you owe money to.', th }, { en: 'It is not even December yet.', th }, { en: ok, th: 'เบาหวานยังต้องเกรงใจ' }, { en: '', th }, { en: ok, th: 'มาลุ้นกันเถอะ' }]) expect(lineOk(x, false)).toBeNull();
     expect(['kaew', 'mango']).toContain(sideOf('a')); expect(fallbackParrots('a', 'soi', null)[0].side).toBe(sideOf('a'));
   });
 });
