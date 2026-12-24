@@ -1441,3 +1441,6 @@
 /* m477: a refused card photo stays on screen, dimmed */
 .kx-mint-card.dim .kx-n2 { filter: brightness(.45); }
 .kx-cover.dim { box-shadow: inset 0 0 0 999px rgba(7,6,13,.62); }
+/* 25 Dec: the two photo buttons under each other, so the longest label fits at 360 px in every language */
+.v8-app-root .kx-photo-need .kx-photo-btns { flex-direction: column; align-items: stretch; }
+.v8-app-root .kx-photo-need .kx-photo-btns .kx-btn { flex: none; width: 100%; padding-left: 14px; padding-right: 14px; text-align: center; }
