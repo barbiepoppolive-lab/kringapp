@@ -78,11 +78,10 @@ describe('4 · face privacy link + terms section', () => {
     expect(src).toContain("'https://kringapp.com/terms#face'");
     expect(src).toMatch(/id="verifyPrivacy" href=\{FACE_PRIVACY_URL\} target="_blank"/);
   });
-  it('terms page has the face section in Thai and English', () => {
+  it('the old in-app terms copy only sends people to the one terms page, keeping #face', () => {
     const html = readFileSync('public/terms.html', 'utf8');
-    expect(html).toContain('id="face"');
-    expect(html).toContain('Face check &amp; your privacy');
-    expect(html).toContain('การสแกนใบหน้าและความเป็นส่วนตัวของคุณ');
-    expect(html).toContain('id="face-th"');   // 8 Dec terms rewrite: one section per language (face / face-th) instead of two data-anchor marks
+    expect(html).toContain("location.replace('/terms' + location.hash)");
+    expect(html).toContain('url=/terms"');
+    expect(html).not.toMatch(/฿\s?\d/);   // 25 Dec: an old copy with old prizes was still public
   });
 });

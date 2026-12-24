@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { FP_EN, FP_TH, fairPlayText, FAIRPLAY_URL, wantsFairPlay, openFairPlay, closeFairPlay, fairPlayOpen, subscribeFairPlay } from './fairPlay';
 import { HELP_BANNED, HELP_FAQS, faqById, matchHelp } from './helpFaq';
 
@@ -40,11 +39,5 @@ describe('Fair play rules page strings', () => {
     for (const q of ['can I use two accounts on the same phone', 'why am I paused from prizes', 'ใช้มือถือเครื่องเดียวกันหลายบัญชี']) expect(matchHelp(q).faq?.id).toBe('fair_phone');
     for (const s of [f.aEn, f.aTh, f.qEn, f.qTh]) for (const w of HELP_BANNED) expect(s.toLowerCase()).not.toContain(w);
     expect(HELP_FAQS.filter((x) => x.id === 'fair_phone')).toHaveLength(1);
-  });
-  it('the public terms page carries the same rules in both languages', () => {
-    const html = readFileSync('public/terms.html', 'utf8');
-    for (const r of FP_EN.rules) expect(html).toContain(r.h);
-    for (const r of FP_TH.rules) expect(html).toContain(r.h);
-    expect(html).toContain('id="fairplay"'); expect(html).toContain('id="fairplay-th"');
   });
 });
