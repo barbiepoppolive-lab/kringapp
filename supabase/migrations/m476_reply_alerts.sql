@@ -2,8 +2,8 @@
 -- What pings: a comment on your Thread post, an answer to your question, a reply to your comment or answer. Never: the parrots, yourself, hidden or blocked people.
 -- Pace: looked at every 3 minutes, one message for everything new; none 22:00-08:00 Bangkok (they come together at 08:00); at most 4 a day per member.
 -- LINE only for the first one of the day and only while the free monthly LINE room lasts (kr8_digest_line_room keeps 50 spare). Phone alerts cost nothing.
--- Switch: kr8_rings_config reply_push_on (1 = on). Undo: m476_reply_alerts_UNDO.sql
-insert into public.kr8_rings_config (key, value, note) values ('reply_push_on', 1, 'm476: Thread reply alerts, 1 = on'), ('reply_push_day_max', 4, 'm476: reply alerts a member gets a day at most')
+-- Installed switched OFF; turned on after the send test: update kr8_rings_config set value = 1 where key = 'reply_push_on'. Undo: m476_reply_alerts_UNDO.sql
+insert into public.kr8_rings_config (key, value, note) values ('reply_push_on', 0, 'm476: Thread reply alerts, 1 = on'), ('reply_push_day_max', 4, 'm476: reply alerts a member gets a day at most')
   on conflict (key) do nothing;
 insert into public.kr8_v3_state (key, ts) values ('reply_push', now()) on conflict (key) do update set ts = now();
 create table if not exists public.kr8_reply_pings (id bigint generated always as identity primary key, user_id uuid not null references auth.users(id) on delete cascade, people int not null, post_id uuid not null, phones int, lines int, created_at timestamptz not null default now());
