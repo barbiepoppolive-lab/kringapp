@@ -215,6 +215,7 @@ export const V5_L: Record<string, Record<string, string>> = {
     'Make your Kring card first.': 'สร้างบัตร กริ๊ง! ก่อนนะ',
     'Edit my card': 'แก้ไขบัตรของฉัน',
     'Waiting for {0} to reply. Chat opens when they do.': 'รอ {0} ตอบกลับ แชตจะเปิดเมื่อเขาตอบ',
+    'Say hi to someone else while you wait': 'ระหว่างรอ ทักคนอื่นดูก่อนได้นะ',
     'This person isn’t available.': 'ตอนนี้ติดต่อคนนี้ไม่ได้',
     'This member only gets hellos from people they chose in their settings.': 'สมาชิกคนนี้ตั้งไว้ให้ทักได้เฉพาะบางคน',
     'You can’t message this person.': 'คุณส่งข้อความถึงคนนี้ไม่ได้',

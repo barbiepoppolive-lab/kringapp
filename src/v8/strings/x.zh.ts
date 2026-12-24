@@ -2858,5 +2858,6 @@ const T: Record<string, string> = {
   "Thank you, our team reviews every report": "谢谢，团队会查看每一条举报",
   "Block too?": "同时屏蔽？",
   "Blocked. You can undo it in Settings.": "已屏蔽。可在设置中取消。",
+  "Say hi to someone else while you wait": "等待时，也和其他人打个招呼吧",
 };
 export default T;

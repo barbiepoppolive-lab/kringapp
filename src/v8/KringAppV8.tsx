@@ -8892,11 +8892,33 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </div>
             )}
 
-            {live && activeThread && (activeThread as V5Thread).v5Status === 'pending' && (activeThread as V5Thread).v5OpenedByMe && !activeThread.messages.some((m) => m.sender === 'them') && (
-              <p id="v5Waiting" role="status" style={{ margin: '6px 14px', fontSize: 12.5, fontWeight: 700, opacity: 0.85 }}>
-                {Lf('Waiting for {0} to reply. Chat opens when they do.', activeThread.name)}
-              </p>
-            )}
+            {(() => {
+              // 24 Dec: a hello that waits for its reply has nothing to type into (Send did nothing): one calm line and 3 people to greet
+              const waiting = live && !!activeThread && (activeThread as V5Thread).v5Status === 'pending' && !!(activeThread as V5Thread).v5OpenedByMe && !activeThread.messages.some((m) => m.sender === 'them');
+              if (!waiting || !activeThread) return null;
+              const talked = new Set(threads.map((x) => x.personId));
+              const next = people.filter((p) => /^[0-9a-f-]{36}$/.test(p.id) && p.verified && p.img && p.id !== v5Uid && !talked.has(p.id) && !blockedIds.includes(p.id) && !sentHelloRecipients[p.name])
+                .sort((x, y) => Number(y.online) - Number(x.online)).slice(0, 3);
+              return (
+                <div id="v5Wait" style={{ padding: '6px 16px calc(10px + env(safe-area-inset-bottom, 0px))' }}>
+                  <p id="v5Waiting" role="status" style={{ margin: 0, fontSize: 13, fontWeight: 700, opacity: 0.85 }}>{Lf('Waiting for {0} to reply. Chat opens when they do.', activeThread.name)}</p>
+                  {next.length ? (
+                    <div className="rv4-new">
+                      <div className="rv4-newh">{L('Say hi to someone else while you wait')}</div>
+                      <div className="rv4-newr">
+                        {next.map((p) => (
+                          <button type="button" key={p.id} className="rv4-nav" onClick={() => openSayHi(p.name, p.img, `${p.who === 'traveller' ? L('Traveller') : L('Thai local')} · ${Lf('Speaks {0}', p.langs)}`, p.id)}>
+                            <span className="ph" style={{ backgroundImage: `url('${p.img}')` }} />
+                            <span className="nm">{p.name.split(' ')[0]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })()}
+            {live && activeThread && (activeThread as V5Thread).v5Status === 'pending' && (activeThread as V5Thread).v5OpenedByMe && !activeThread.messages.some((m) => m.sender === 'them') ? null : <>
             {helpShot ? (
               <div className="hs-prev" data-hs-prev="1">
                 <img src={helpShot.url} alt={L('Photo')} />
@@ -8945,6 +8967,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 ➤
               </button>
             </div>
+            </>}
           </div>
         )}
 

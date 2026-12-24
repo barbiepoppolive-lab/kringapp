@@ -2858,5 +2858,6 @@ const T: Record<string, string> = {
   "Thank you, our team reviews every report": "धन्यवाद, हमारी टीम हर रिपोर्ट देखती है",
   "Block too?": "ब्लॉक भी करें?",
   "Blocked. You can undo it in Settings.": "ब्लॉक किया। सेटिंग्स में हटा सकते हैं।",
+  "Say hi to someone else while you wait": "इंतज़ार करते हुए किसी और को भी हाय कहें",
 };
 export default T;

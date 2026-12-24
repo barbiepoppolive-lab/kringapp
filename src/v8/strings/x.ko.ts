@@ -2858,5 +2858,6 @@ const T: Record<string, string> = {
   "Thank you, our team reviews every report": "감사합니다. 모든 신고를 확인해요",
   "Block too?": "차단도 할까요?",
   "Blocked. You can undo it in Settings.": "차단했어요. 설정에서 풀 수 있어요.",
+  "Say hi to someone else while you wait": "기다리는 동안 다른 사람에게도 인사해 보세요",
 };
 export default T;
