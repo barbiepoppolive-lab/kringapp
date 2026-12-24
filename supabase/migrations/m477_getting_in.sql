@@ -322,4 +322,14 @@ begin
   execute def;
 end $patch$;
 
+-- the read-only helper login gets every new table and function by default: not these (photos nobody may see, sign-in attempts)
+do $ro$
+begin
+  if exists (select 1 from pg_roles where rolname = 'kring_ro') then
+    revoke all on public.kr8_photo_wait, public.kr8_line_attempts from kring_ro;
+    revoke execute on function public.kr8_line_take(text), public.kr8_photo_refuse(uuid, text, text, boolean),
+      public.kr8_photo_wait_settle(uuid, text, numeric, int, int), public.kr8_selfie_offer(uuid, text, int, int) from kring_ro;
+  end if;
+end $ro$;
+
 notify pgrst, 'reload schema';
