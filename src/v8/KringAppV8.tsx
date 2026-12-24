@@ -3690,10 +3690,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // gets the card screen once per app session with "add a photo where your face is clearly visible". Checked on the phone.
   const [photoFix, setPhotoFix] = useState(false);
   const photoAskedRef = useRef(false);
+  const photoWaitedRef = useRef(false);   // m477: had a waiting photo in this session
   useEffect(() => {
     if (!live || !v5Card) { setPhotoFix(false); return; }
     // 19 Nov: the founder's View-as-member mirror and the admin view never get pushed into the card screen
     if (mirrorActive() || adminViewRef.current) { setPhotoFix(false); return; }
+    // m477: a waiting photo is not asked for again; after the face check, if it was not published, ask once for a new one
+    if (v5Card.photo_wait) { photoWaitedRef.current = true; setPhotoFix(false); return; }
     const src = v5Card.photo || '';
     const key = 'kr8_dp_ok2:' + src.split('?')[0];   // 17 Nov: v2 = stricter check (old 'ok' marks are ignored)
     let ok = false;
@@ -3706,7 +3709,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     // K-006 (18 Nov): the photo check downloads and runs face-api (1.3 MB + model). It waits until the first screen is loaded and
     // the phone is idle, so the Feed / Board open fast; the result and the "add a clear face photo" screen are unchanged.
     const stop = afterStartIdle(() => { void (async () => {
-      const v = src ? await checkProfilePhoto(src) : 'none';
+      const v = src ? await checkProfilePhoto(src, { auto: true }) : 'none';
       if (gone) return;
       if (v === 'ok' || v === 'error') {
         if (v === 'ok') { try { localStorage.setItem(key, '1'); } catch { /* ignore */ } cardPrint(); }
@@ -3714,13 +3717,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         return;
       }
       setPhotoFix(true);
-      if (!photoAskedRef.current) {
+      if (!photoAskedRef.current && !photoWaitedRef.current) {
         photoAskedRef.current = true;
         setSheet((cur) => cur || 'v5card');
       }
     })(); }, src ? FACE_IDLE_MS : 0);
     return () => { gone = true; stop(); };
-  }, [live, v5Card?.photo]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [live, v5Card?.photo, !!v5Card?.photo_wait]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // m477: ask for the new photo only when nothing else is open (the face check screen is, when the answer arrives)
+  useEffect(() => { if (photoFix && photoWaitedRef.current && !photoAskedRef.current && !sheet) { photoAskedRef.current = true; setSheet('v5card'); } }, [photoFix, sheet]);
   // K-006: the face check's consent screen or a prize claim is open → fetch face-api's code while the member reads
   // 19 Nov fix5: only the classic on-phone check needs face-api; with the server check on, nothing is downloaded
   useEffect(() => { if (sheet === 'verify' || sheet === 'claim') void import('./V5VerifyPick').then((m) => m.faceAwsFlag()).then((on) => { if (!on) prefetchFaceApi(); }).catch(() => undefined); }, [sheet]);
@@ -7052,7 +7057,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           ) : live && signedIn && v5Card && ME_V2 ? (
             /* Me v2 (4 Dec, founder redesign): the member's photo is the page; every old function stays one tap away */
             <MeV2 lang={lang} L={L}
-              p={meProfile || ({ user_id: v5Uid, first_name: v5Card.first_name, photo: v5Card.photo || null, langs: v5Card.langs || [], bio: v5Card.bio || '', area: v5Card.area || 'Bangkok',
+              p={(meProfile && v5Card.photo_wait ? { ...meProfile, photo: v5Card.photo_wait } : meProfile) || ({ user_id: v5Uid, first_name: v5Card.first_name, photo: v5Card.photo_wait || v5Card.photo || null, langs: v5Card.langs || [], bio: v5Card.bio || '', area: v5Card.area || 'Bangkok',
                 who: v5Card.who === 'traveller' ? 'traveller' : 'local', verified: !!v5Card.verified, ig_handle: null, interests: [], member_no: '', online: true, here: false, mine: true,
                 level: null, followers: 0, following: 0, likes: 0, gifts: 0, i_follow: false, follows_me: false, reels: [] } as unknown as V5Profile)}
               kx={kxMe} lifetime={kxMe?.lifetime ?? kxRewards?.lifetime ?? null} week={kxWeek} reelCount={goMine ? goMine.length : undefined} ghost={v5Ghost} pReady={!!meProfile}
@@ -9699,7 +9704,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onDeals={() => { closeTicket(); setTab('deals'); }} />
         )}
         {sheet === 'verify' && live && v5Card && (
-          <V5VerifySheet L={L} photo={v5Card.photo} errText={(e) => v5Msg(e)} mode={verifyMode === 'claim' ? 'me' : verifyMode}
+          <V5VerifySheet L={L} photo={v5Card.photo_wait || v5Card.photo} errText={(e) => v5Msg(e)} mode={verifyMode === 'claim' ? 'me' : verifyMode}
             invited={verifyMode === 'signup' && invitedByMember(v5StoredRef(), getMyRef())}
             onClose={() => {
               setSheet(null); setVerifyMode('me'); void loadMe();
@@ -9814,7 +9819,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         )}
         {/* 0111: the face check is the claim's required step; it opens on top and the claim goes on once it passes */}
         {sheet === 'claim' && claimVerify && live && v5Card && (
-          <V5VerifySheet L={L} photo={v5Card.photo} errText={(e) => v5Msg(e)} mode="claim"
+          <V5VerifySheet L={L} photo={v5Card.photo_wait || v5Card.photo} errText={(e) => v5Msg(e)} mode="claim"
             onClose={() => { setClaimVerify(false); void loadMe(); }}
             onSent={() => setVerifyPending(true)}
             onVerified={() => { setVerifyPending(false); setFaceOkNow(true); markFacePassed(v5Uid); setMeProfile((p) => (p ? { ...p, verified: true } : p)); void flushHello(); }}

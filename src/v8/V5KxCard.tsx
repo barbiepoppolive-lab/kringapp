@@ -8,6 +8,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import './kx.css';
 import './go.css';
 import { checkProfilePhoto } from './v5Face';
+import { gin, type PhotoNo } from './gettingIn';
 import { GenderChip, GenderRow, genderPayload, isGender, type Gender } from './V5Gender';
 import { OpenToRow, cleanOpenTo, type OpenToKey } from './V5OpenTo';
 import { kxNotePhotoCheck, kxSetGender } from './v5Kx';
@@ -174,8 +175,6 @@ const Confetti = () => (
  */
 /** 20 Nov (founder): a card photo must show one clear face — no objects, scenery, screenshots or group photos, never "used anyway" */
 export const PHOTO_FACE_MSG = 'Use a clear photo of your face 🙂';
-/** 20 Nov (founder): AWS reads the card photo's face as under 18 */
-export const PHOTO_CHILD_MSG = 'Please use a clear photo of yourself — Kring is for adults 18+.';
 
 export function V5MintSheet(props: {
   L: Tx; Lf: Txf; card: (V5Card & { tiktok_handle?: string | null; member_no?: number | null; gender?: string | null; show_gender?: boolean | null }) | null; uiLang: string;
@@ -235,7 +234,11 @@ export function V5MintSheet(props: {
   const [photo, setPhoto] = useState<string | null>(props.harnessMinted?.photo || null);
   /** did the face check run on `photo`? 'error' = it could not (old phone, model failed to load); 'review' = fix4 2nd refused
    *  photo, accepted anyway. Both are saved as unchecked, so the admin looks at them by eye. */
-  const [photoVerdict, setPhotoVerdict] = useState<'ok' | 'error' | 'review' | null>(null);
+  const [photoVerdict, setPhotoVerdict] = useState<'ok' | 'error' | 'review' | 'wait' | null>(null);
+  /** m477: the refused photo (shown dimmed, never saved) and why; `waitWhy` = why the waiting one was refused */
+  const [refused, setRefused] = useState<{ d: string; why: PhotoNo } | null>(null);
+  const [waitWhy, setWaitWhy] = useState<PhotoNo>('none');
+  const g = gin(props.uiLang);
   /** fix4: refused photos on this card so far (2 strikes: the 2nd one is accepted and marked for review) */
   const photoFails = useRef(0);
   const [photoNote, setPhotoNote] = useState('');
@@ -266,14 +269,15 @@ export function V5MintSheet(props: {
     if (pre.name) setName((n) => n || pre.name);
     if (pre.picture) v5CompressImage(pre.picture, 384, 110000).then(async (d) => {
       // the LINE picture is used only when it shows a clear face (many are helmets, pets or scenery)
-      const v = await checkProfilePhoto(d);
+      const v = await checkProfilePhoto(d, { auto: true });
       if (v === 'ok' || v === 'error') { setPhoto((p) => p || d); setPhotoVerdict((x) => x || v); }
       else setPhotoMsg('Your LINE photo doesn’t show your face clearly. Add a photo of you.');
     }).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const errText = (e: unknown) => { const [k, a] = v5ErrText(typeof e === 'string' ? e : v5ErrCode(e)); return a !== undefined ? Lf(k, a) : L(k); };
-  const shownPhoto = photo || card?.photo || '';
+  const shownPhoto = photo || refused?.d || card?.photo_wait || card?.photo || '';
+  const waitLine = photo && photoVerdict === 'wait' ? (waitWhy === 'none' || waitWhy === 'text' ? g.photoWaitNew : g.photoWait) : '';
   const needPhoto = isNew && !photo;   // 4 Dec (founder): photo first, then Create card
   const [photoNudge, setPhotoNudge] = useState(0);
   const nudgePhoto = () => {
@@ -287,12 +291,16 @@ export function V5MintSheet(props: {
     setChecking(true);
     try {
       const d = await v5CompressImage(f, 384, 110000);
-      const v = await checkProfilePhoto(d);
+      let wait = false;
+      const v = await checkProfilePhoto(d, { onWait: () => { wait = true; } });
       // 'error' = the server could not answer (outage): accepted, the server checks it again later
-      if (v === 'ok' || v === 'error') { setPhoto(d); setPhotoVerdict(v); setPhotoMsg(''); setPhotoNote(''); setNotice(''); }
-      else {
+      if (v === 'ok' || v === 'error') { setPhoto(d); setPhotoVerdict(v); setRefused(null); setPhotoMsg(''); setPhotoNote(''); setNotice(''); }
+      else if (wait) {   // m477: the 2nd refused photo is taken, hidden until the face check
+        setPhoto(d); setPhotoVerdict('wait'); setWaitWhy(v); setRefused(null); setPhotoMsg(''); setPhotoNote(''); setNotice('');
+        v5LogClient('card_photo_no', v, `wait${isNew ? '' : ' edit'}`);
+      } else {
         photoFails.current++;
-        setPhotoMsg(v === 'child' ? PHOTO_CHILD_MSG : PHOTO_FACE_MSG); setPhotoNote('');
+        setPhoto(''); setPhotoVerdict(null); setRefused({ d, why: v }); setPhotoMsg(''); setPhotoNote('');
         v5LogClient('card_photo_no', v, `try${photoFails.current}${isNew ? '' : ' edit'}`);
       }
     } catch (e) { setNotice(errText(e)); } finally { setChecking(false); }
@@ -325,7 +333,7 @@ export function V5MintSheet(props: {
     try {
       const me = await v5SaveCard({ first_name: name.trim(), langs, bio: bio.trim(), area, who, photo, age_ok: ageOk });
       // audit P1-1: tell the server whether the face check really ran on this photo (never blocks the save)
-      if (photo && photoVerdict) void kxNotePhotoCheck(photoVerdict === 'ok').catch(() => undefined);
+      if (photo && photoVerdict && photoVerdict !== 'wait') void kxNotePhotoCheck(photoVerdict === 'ok').catch(() => undefined);
       // 0079: only the new-card checkbox counts as agreeing here; existing members agree in the "We updated our Terms" dialog
       if (isNew && termsOk) {
         const at = await v5AcceptTerms('signup').catch(() => null);
@@ -346,7 +354,7 @@ export function V5MintSheet(props: {
         props.onSaved(me);
         // 17 Nov (founder): the 3-second face check comes right after the card photo, while the member is still here
         const no = (me.card as (V5Card & { member_no?: number }) | null)?.member_no ?? null;
-        if (photo && me.card?.photo) { props.toast(L('Card saved · กริ๊ง!')); props.onAfter('verify', no); }
+        if (photo && (me.card?.photo || me.card?.photo_wait)) { props.toast(L('Card saved · กริ๊ง!')); props.onAfter('verify', no); }
         else setMinted({ no });
       } else {
         if (showSocials !== socialsWas) {
@@ -405,7 +413,7 @@ export function V5MintSheet(props: {
     const err = (m: string) => <p className="kx-err">{m}</p>;
     return (
       <div className="kx-page kx-mint kx-edit" id="sh-v5card" data-v5="card">
-        <div className={`kx-cover${shownPhoto ? '' : ' empty'}`} id="kxCover" style={shownPhoto ? { backgroundImage: `url('${shownPhoto}')` } : undefined}>
+        <div className={`kx-cover${shownPhoto ? '' : ' empty'}${refused ? ' dim' : ''}`} id="kxCover" style={shownPhoto ? { backgroundImage: `url('${shownPhoto}')` } : undefined}>
           {!shownPhoto ? <span className="kx-cover-ph" aria-hidden="true">{(name || '?').trim().charAt(0).toUpperCase() || '?'}</span> : null}
           <div className="kx-cover-top">
             <button type="button" className="kx-gl" aria-label={L('Close')} onClick={closeNew}>✕</button>
@@ -420,9 +428,9 @@ export function V5MintSheet(props: {
             <div className="kx-cover-chips"><span className={TH_RE.test(levelLabel(L, lvN)) ? 'thai' : ''}>⚡ {levelLabel(L, lvN)}</span>{card?.member_no ? <span>{memberNo(card.member_no)}</span> : null}</div>
           </div>
         </div>
-        {(checking || photoMsg) ? (
+        {(checking || photoMsg || refused) ? (
           <div className="kx-photo-need" id="kxPhotoNeed" role="status" aria-live="polite">
-            <p>{checking ? L('Checking photo…') : L(photoMsg)}</p>
+            <p>{checking ? L('Checking photo…') : refused ? g.photoNo[refused.why] : L(photoMsg)}</p>
             {!checking ? (
               <div className="kx-photo-btns">
                 <label className="kx-btn" id="kxPhotoSelfie">{L('Take a selfie now')}<input type="file" accept="image/*" capture="user" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
@@ -432,6 +440,7 @@ export function V5MintSheet(props: {
           </div>
         ) : null}
         {!checking && !photoMsg && photoNote ? <p className="kx-photo-line" id="kxPhotoReview" role="status" aria-live="polite">{L(photoNote)}</p> : null}
+        {!checking && waitLine ? <p className="kx-photo-line" id="kxPhotoWait" role="status">{waitLine}</p> : null}
         <div className="kx-eform">
           <label className="kx-ef">
             <small>{L('First name')}</small>
@@ -501,7 +510,7 @@ export function V5MintSheet(props: {
         <span className="kx-st" />
       </div>
       {isNew ? <div className="jf-mint"><JoinSteps lang={props.uiLang === 'th' ? 'th' : 'en'} at={1} id="cardSteps" /></div> : null}
-      <div className="kx-mint-card">
+      <div className={`kx-mint-card${refused ? ' dim' : ''}`}>
         <NeonCard L={L} photo={shownPhoto || null} name={name.trim()} level={lv} no={card0?.member_no ?? null} ig={ig} tt={tt} size="mint"
           slot={!ig || !tt ? (
             <button type="button" className="kx-slot" onClick={() => setLink(!ig ? 'ig' : 'tt')}>{Lf('+ Add {0}', !ig ? 'Instagram' : 'TikTok')}</button>
@@ -529,11 +538,11 @@ export function V5MintSheet(props: {
       {isNew && !props.photoFix ? (
         // makecard-1: the empty card already says "Add photo", so a new member sees no extra box; only a short plain line when
         // the photo is being checked or was refused (no face / too small / group)
-        checking && !photoMsg ? <p className="kx-photo-line" id="kxPhotoNeed" role="status" aria-live="polite">{L('Checking photo…')}</p> : null
+        checking && !photoMsg && !refused ? <p className="kx-photo-line" id="kxPhotoNeed" role="status" aria-live="polite">{L('Checking photo…')}</p> : null
       ) : null}
-      {(isNew && !props.photoFix) && !photoMsg ? null : (checking || photoMsg || ((isNew || props.photoFix) && !photo)) ? (
+      {(isNew && !props.photoFix) && !photoMsg && !refused ? null : (checking || photoMsg || refused || ((isNew || props.photoFix) && !photo)) ? (
         <div className="kx-photo-need" id="kxPhotoNeed" role="status" aria-live="polite">
-          <p>{checking ? L('Checking photo…') : L(photoMsg || 'Add a photo where your face is clearly visible.')}</p>
+          <p>{checking ? L('Checking photo…') : refused ? g.photoNo[refused.why] : L(photoMsg || 'Add a photo where your face is clearly visible.')}</p>
           {!checking ? (
             <div className="kx-photo-btns">
               <label className="kx-btn" id="kxPhotoSelfie">{L('Take a selfie now')}<input type="file" accept="image/*" capture="user" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
@@ -543,6 +552,7 @@ export function V5MintSheet(props: {
         </div>
       ) : null}
       {!checking && !photoMsg && photoNote ? <p className="kx-photo-line" id="kxPhotoReview" role="status" aria-live="polite">{L(photoNote)}</p> : null}
+      {!checking && waitLine ? <p className="kx-photo-line" id="kxPhotoWait" role="status">{waitLine}</p> : null}
       <div className="kx-form">
         <label className="kx-in">
           {isNew ? null : <small>{L('First name')}</small>}

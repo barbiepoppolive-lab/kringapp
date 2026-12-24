@@ -10,12 +10,13 @@ import { tx } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import './onbCardV2.css';
 import { checkProfilePhoto } from './v5Face';
+import { gin, type PhotoNo } from './gettingIn';
 import { kxNotePhotoCheck } from './v5Kx';
 import { v5AcceptTerms, v5CompressImage, v5ErrCode, v5LogClient, v5SaveCard, v5TakeLinePrefill, V5_TERMS_VERSION } from './v5Live';
 import type { V5Card, V5Me } from './v5Live';
 import { v5ErrText } from './v5Strings';
 import { whoToSave } from './travellerLogic';
-import { PHOTO_CHILD_MSG, PHOTO_FACE_MSG } from './V5KxCard';
+import { PHOTO_FACE_MSG } from './V5KxCard';
 import { markSignupTab } from './V5GenderAsk';
 
 type Tx = (en: string) => string;
@@ -50,7 +51,10 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
   const [fromLine, setFromLine] = useState(false);
   const [linePic, setLinePic] = useState<string | null>(null);   // the LINE picture, only when it shows a clear face
   const [photo, setPhoto] = useState<string | null>(null);
-  const [verdict, setVerdict] = useState<'ok' | 'error' | null>(null);
+  const [verdict, setVerdict] = useState<'ok' | 'error' | 'wait' | null>(null);
+  const [refused, setRefused] = useState<{ d: string; why: PhotoNo } | null>(null);   // shown dimmed, never used
+  const [waitWhy, setWaitWhy] = useState<PhotoNo>('none');
+  const g = gin(props.uiLang);
   const [checking, setChecking] = useState(false);
   const [photoMsg, setPhotoMsg] = useState('');
   const [ok, setOk] = useState(false);
@@ -65,7 +69,7 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
     if (!pre) return;
     if (pre.name) { setName((n) => n || pre.name); setFromLine(true); }
     if (pre.picture) v5CompressImage(pre.picture, 384, 110000).then(async (d) => {
-      const v = await checkProfilePhoto(d);
+      const v = await checkProfilePhoto(d, { auto: true });
       if (v === 'ok' || v === 'error') { setLinePic(d); setPhoto((p) => p || d); setVerdict((q) => q || v); }
       else setPhotoMsg(x.lineNoFace);
     }).catch(() => undefined);
@@ -77,9 +81,11 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
     setChecking(true); setNeed('');
     try {
       const d = await v5CompressImage(f, 384, 110000);
-      const v = await checkProfilePhoto(d);
-      if (v === 'ok' || v === 'error') { setPhoto(d); setVerdict(v); setPhotoMsg(''); setNotice(''); }
-      else { setPhotoMsg(L(v === 'child' ? PHOTO_CHILD_MSG : PHOTO_FACE_MSG)); v5LogClient('card_photo_no', v, 'v2'); }
+      let wait = false;
+      const v = await checkProfilePhoto(d, { onWait: () => { wait = true; } });
+      if (v === 'ok' || v === 'error') { setPhoto(d); setVerdict(v); setRefused(null); setPhotoMsg(''); setNotice(''); }
+      else if (wait) { setPhoto(d); setVerdict('wait'); setWaitWhy(v); setRefused(null); setPhotoMsg(''); setNotice(''); v5LogClient('card_photo_no', v, 'v2 wait'); }
+      else { setPhoto(null); setVerdict(null); setRefused({ d, why: v }); setPhotoMsg(''); setNotice(''); v5LogClient('card_photo_no', v, 'v2'); }
     } catch (e) { setNotice(errText(e)); } finally { setChecking(false); }
   };
   const close = () => { v5LogClient('card_close', 'new_v2', `step=${step} photo=${photo ? 1 : 0} name=${name.trim() ? 1 : 0} ok=${ok ? 1 : 0}`); props.onClose(); };
@@ -91,7 +97,7 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
     busyRef.current = true; setBusy(true); setNotice('');
     try {
       const me = await v5SaveCard({ first_name: name.trim(), langs: [defaultLang], bio: '', area: 'Bangkok', who: whoToSave(undefined), photo, age_ok: true });
-      if (verdict) void kxNotePhotoCheck(verdict === 'ok').catch(() => undefined);
+      if (verdict && verdict !== 'wait') void kxNotePhotoCheck(verdict === 'ok').catch(() => undefined);
       const at = await v5AcceptTerms('signup').catch(() => null);
       if (at && me.card) me.card = { ...me.card, terms_accepted_at: at, terms_version: V5_TERMS_VERSION } as V5Card;
       v5LogClient('card_saved', 'new_v2', `s=${Math.round((Date.now() - t0.current) / 1000)} line_photo=${photo === linePic ? 1 : 0}`);
@@ -138,18 +144,21 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
         <div className="ocv2-body" id="ocv2Photo">
           <h1 className="ocv2-h">{x.photoH}</h1>
           <p className="ocv2-s">{x.photoS}</p>
-          <label className={`ocv2-ph${photo ? ' has' : ''}${need === 'photo' ? ' need' : ''}`} id="kxAddPhoto" aria-label={photo ? x.other : x.pick}>
-            {photo ? <img src={photo} alt="" /> : <span className="ocv2-plus" aria-hidden="true">+</span>}
+          <label className={`ocv2-ph${photo || refused ? ' has' : ''}${refused ? ' dim' : ''}${need === 'photo' ? ' need' : ''}`} id="kxAddPhoto" aria-label={photo ? x.other : x.pick}>
+            {photo || refused ? <img src={photo || refused?.d} alt="" /> : <span className="ocv2-plus" aria-hidden="true">+</span>}
             <input type="file" accept="image/*" id="v5Photo" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} />
           </label>
-          {checking ? <p className="ocv2-msg" role="status">{x.checking}</p> : photoMsg ? <p className="ocv2-msg bad" id="kxPhotoNeed" role="alert">{photoMsg}</p> : null}
+          {checking ? <p className="ocv2-msg" role="status">{x.checking}</p>
+            : refused ? <p className="ocv2-msg bad" id="kxPhotoNeed" role="alert">{g.photoNo[refused.why]}</p>
+              : photo && verdict === 'wait' ? <p className="ocv2-msg" id="kxPhotoWait" role="status">{waitWhy === 'none' || waitWhy === 'text' ? g.photoWaitNew : g.photoWait}</p>
+                : photoMsg ? <p className="ocv2-msg bad" id="kxPhotoNeed" role="alert">{photoMsg}</p> : null}
           <div className="ocv2-picks">
             {linePic ? (
-              <button type="button" className={`ocv2-pk${photo === linePic ? ' on' : ''}`} id="ocv2UseLine" onClick={() => { setPhoto(linePic); setVerdict('ok'); setPhotoMsg(''); setNeed(''); }}>
+              <button type="button" className={`ocv2-pk${photo === linePic ? ' on' : ''}`} id="ocv2UseLine" onClick={() => { setPhoto(linePic); setVerdict('ok'); setRefused(null); setPhotoMsg(''); setNeed(''); }}>
                 <img src={linePic} alt="" />{photo === linePic ? x.usingLine : x.useLine}
               </button>
             ) : null}
-            <label className="ocv2-pk" id="kxPhotoGallery">{photo ? x.other : x.pick}<input type="file" accept="image/*" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
+            <label className="ocv2-pk" id="kxPhotoGallery">{photo || refused ? x.other : x.pick}<input type="file" accept="image/*" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
             <label className="ocv2-pk" id="kxPhotoSelfie">{x.selfie}<input type="file" accept="image/*" capture="user" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
           </div>
           <label className={`ocv2-tick${need === 'tick' ? ' need' : ''}`} id="ocv2Tick">

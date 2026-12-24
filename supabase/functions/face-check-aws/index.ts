@@ -34,7 +34,7 @@ import { ageVerdict, copyHits, copySummary, scanFramePaths, type CopyHit, type T
 import { dailyPhotoVerdict, type DailyV, type DFace, type DLabel } from './dailyphoto.ts';
 import { dataUrlB64, frameFeatures, type FacesResp, type FrameF, type LabelsResp, type TextResp } from './quality.ts';
 import { dhashRGBA, otherMemberInReel, type FaceHit } from './reelprint.ts';
-import { photoVerdictAws, type Fd, type PhotoV } from './photoverdict.ts';
+import { photoHasChild, photoVerdictAws, type Fd, type PhotoV } from './photoverdict.ts';
 export { photoVerdictAws, PHOTO_TEXT_WORDS, PHOTO_CHILD_HIGH } from './photoverdict.ts';
 import { faceOf, findMrz, nameMatch, verdict, type FaceResult, type NameResult } from './travellercheck.ts';
 import jpeg from 'npm:jpeg-js@0.4.4';
@@ -215,7 +215,7 @@ function mockRk(target: string, p: Record<string, unknown>): unknown {
 }
 
 // ───────── the member's check ─────────
-type Gate = { again: boolean; verified: boolean; photo?: string | null; tries_left?: number; card_min?: number; dup_min?: number; auto_on?: number };
+type Gate = { again: boolean; verified: boolean; photo?: string | null; /** m477: `photo` is a waiting (hidden) card photo */ wait_sha?: string | null; tries_left?: number; card_min?: number; dup_min?: number; auto_on?: number };
 type Login = { method: 'line' | 'google' | 'email'; hint?: string | null };
 type Rec = { result: 'pass' | 'review' | 'fail' | 'block'; reasons: string[]; verified: boolean; tries_left: number; verification_id?: string;
   /** 29 Nov: 'active' = this face already has a live Kring account (the app shows "Welcome back" + that account's sign-in, masked);
@@ -261,6 +261,7 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
   let live: ReturnType<typeof liveCheck>;
   let yaws: (number | null)[] = [];   // 19 Nov: kept on a retry so the turn limits can be tuned on real members
   let card: number | null = null, other: ReturnType<typeof pickOther> = null;
+  let cardFaces = 0;   // m477: how many faces the card photo holds
   let age: { Low: number; High: number } | null = null;   // 0148
   try {
     const raw = await Promise.all((['straight', 'left', 'right'] as const).map((k) =>
@@ -281,6 +282,8 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
         search(S),
       ]);
       card = cmp ? cardSimilarity(cmp) : null;
+      const c2 = cmp as { FaceMatches?: unknown[]; UnmatchedFaces?: unknown[] } | null;
+      cardFaces = (c2?.FaceMatches?.length ?? 0) + (c2?.UnmatchedFaces?.length ?? 0);
       other = pickOther(srch, uid);
       others = pickOthers(srch, uid, lim.dupMin);
       await noteLookalikes(uid, srch);
@@ -305,6 +308,13 @@ async function check(uid: string, body: Record<string, unknown>): Promise<Respon
   if (age && ageVerdict(age)) {
     try { await rpc('kr8_age_check_record', { p_user: uid, p_low: age.Low, p_high: age.High, p_source: 'check' }); }
     catch (e) { log({ age_error: String(e).slice(0, 200) }); }   // before 0148: the function is missing, the check goes on
+  }
+  // m477: a waiting card photo is published only if it is this person and the selfie is an adult (the database decides)
+  if (rec.result === 'pass' && gate.wait_sha) {
+    try {
+      const w = await rpc<string | null>('kr8_photo_wait_settle', { p_user: uid, p_sha: gate.wait_sha, p_card_sim: card, p_faces: cardFaces, p_age_low: age?.Low ?? null, p_age_high: age?.High ?? null });
+      log({ photo_wait: w });
+    } catch (e) { log({ photo_wait_error: String(e).slice(0, 200) }); }   // stays hidden
   }
   if (rec.result === 'pass') {
     try { await indexFace(uid, S, 'check', rec.verification_id ?? null); }
@@ -333,12 +343,20 @@ async function photoCheck(uid: string, body: Record<string, unknown>): Promise<R
   if (!b64 || typeof body.image !== 'string') return json({ verdict: 'error', why: 'bad_image' });
   const sha = await sha256Hex(body.image);
   const pass = (verdict: 'ok' | 'unchecked') => rpc('kr8_photo_pass_add', { p_user: uid, p_sha: sha, p_verdict: verdict }).catch((e) => log({ pass_error: String(e).slice(0, 200) }));
+  // m477: refusals are counted on the server; the 2nd one may be used, hidden, until the face check. `auto` = the app checking
+  // a picture the member did not just choose (their LINE photo, the card photo they already have): never counted.
+  const refused = async (v: string, kid: boolean): Promise<Response> => {
+    if (body.auto === true) return json({ verdict: v });
+    const wait = await rpc<boolean>('kr8_photo_refuse', { p_user: uid, p_sha: sha, p_reason: v, p_kid: kid })
+      .catch((e) => { log({ refuse_error: String(e).slice(0, 200) }); return false; });   // before m477: refused, as before
+    return json(wait === true ? { verdict: v, wait: true } : { verdict: v });
+  };
   if (MOCK) {
     const v = typeof body.mock === 'string' ? body.mock : 'ok';
-    if (v === 'ok') await pass('ok');
-    return json({ verdict: v });
+    if (v === 'ok') { await pass('ok'); return json({ verdict: v }); }
+    return refused(v, false);
   }
-  let v: PhotoV;
+  let v: PhotoV, kid = false;
   try {
     const [r, t] = await Promise.all([
       rk<{ FaceDetails?: Fd[] }>('DetectFaces', { Image: img(b64), Attributes: ['DEFAULT', 'AGE_RANGE'] }),
@@ -346,6 +364,7 @@ async function photoCheck(uid: string, body: Record<string, unknown>): Promise<R
     ]);
     const words = (t?.TextDetections || []).filter((x) => x.Type === 'WORD' && (x.Confidence ?? 0) >= 80).length;
     v = photoVerdictAws(r.FaceDetails || [], words);
+    kid = photoHasChild(r.FaceDetails || []);
   } catch (e) {
     log({ photo_aws_error: String(e).slice(0, 200) });
     await pass('unchecked');
@@ -353,7 +372,7 @@ async function photoCheck(uid: string, body: Record<string, unknown>): Promise<R
   }
   if (v === 'ok') await pass('ok');
   log({ photo_verdict: v });
-  return json({ verdict: v });
+  return v === 'ok' ? json({ verdict: v }) : refused(v, kid);
 }
 
 

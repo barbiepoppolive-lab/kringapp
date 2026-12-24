@@ -56,7 +56,7 @@ describe('fix4 · 1 card photo: two strikes', () => {
 });
 
 describe('0162 · card photo on the Make-your-card screen (20 Nov: a photo without one clear face is never used)', () => {
-  it('every refused photo: "Use a clear photo of your face 🙂" + Take a selfie now / Choose another photo; the photo is never put on the card', async () => {
+  it('a refused photo: the reason + Take a selfie now / Choose another photo; the photo is only shown dimmed, never used', async () => {
     liveMock.v5LogClient.mockClear();
     faceMock.checkProfilePhoto.mockResolvedValue('none');
     const L = (s: string) => s;
@@ -68,18 +68,33 @@ describe('0162 · card photo on the Make-your-card screen (20 Nov: a photo witho
     };
     for (const n of [1, 2, 3]) {
       await pick();
-      expect(container.querySelector('#kxPhotoNeed p')?.textContent).toBe('Use a clear photo of your face 🙂');
+      expect(container.querySelector('#kxPhotoNeed p')?.textContent).toBe('We can’t see your face. Try one more photo.');
       expect(container.querySelector('#kxPhotoSelfie')?.textContent).toContain('Take a selfie now');
       expect(container.querySelector('#kxPhotoSelfie input')?.getAttribute('capture')).toBe('user');
       expect(container.querySelector('#kxPhotoGallery')?.textContent).toContain('Choose another photo');
       expect(container.querySelector('#kxPhotoReview')).toBeNull();
-      expect(container.querySelector<HTMLElement>('.kx-n2')?.style.backgroundImage || '').not.toContain('data:image/jpeg;base64,xx');
+      expect(container.querySelector('.kx-mint-card')?.className).toContain('dim');
+      expect(container.querySelector('#v5SaveCard')?.getAttribute('aria-disabled')).toBe('true');
       expect(liveMock.v5LogClient).toHaveBeenCalledWith('card_photo_no', 'none', `try${n}`);
     }
     // a screenshot ('text') is refused the same way
     faceMock.checkProfilePhoto.mockResolvedValue('text');
     await pick();
-    expect(container.querySelector('#kxPhotoNeed p')?.textContent).toBe('Use a clear photo of your face 🙂');
+    expect(container.querySelector('#kxPhotoNeed p')?.textContent).toBe('Use a photo, not a screenshot. Try one more.');
+    // a child's reading is never named to the member
+    faceMock.checkProfilePhoto.mockResolvedValue('child');
+    await pick();
+    expect(container.querySelector('#kxPhotoNeed p')?.textContent).toBe('We can’t read this one well. Try one more photo.');
+  });
+  it('m477: when the server says "wait", the photo is taken and the calm line shows', async () => {
+    faceMock.checkProfilePhoto.mockImplementation((async (_s: string, o?: { onWait?: () => void }) => { o?.onWait?.(); return 'small'; }) as never);
+    const { container } = render(<V5MintSheet L={(s) => s} Lf={(s) => s} card={null} uiLang="en" onSaved={() => undefined} onClose={() => undefined} toast={() => undefined} onAfter={() => undefined} />);
+    const input = container.querySelector<HTMLInputElement>('#v5Photo')!;
+    await act(async () => { fireEvent.change(input, { target: { files: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] } }); });
+    await act(async () => { await new Promise((ok) => setTimeout(ok, 0)); });
+    expect(container.querySelector('#kxPhotoWait')?.textContent).toBe('You can come in now. Your photo shows after your 10-second face check.');
+    expect(container.querySelector('#v5SaveCard')?.getAttribute('aria-disabled')).toBeNull();
+    faceMock.checkProfilePhoto.mockImplementation(async () => 'small');
   });
 });
 

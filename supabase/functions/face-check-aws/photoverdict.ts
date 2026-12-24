@@ -16,3 +16,7 @@ export function photoVerdictAws(faces: Fd[], words = 0): PhotoV {
   if (words >= PHOTO_TEXT_WORDS) return 'text';
   return 'ok';
 }
+/** m477: does ANY clear face in the photo read under 18? (a child beside the member) — such a photo is never published later */
+export function photoHasChild(faces: Fd[]): boolean {
+  return (faces || []).some((x) => (x.Confidence ?? 0) >= 90 && typeof x.AgeRange?.High === 'number' && x.AgeRange.High < PHOTO_CHILD_HIGH);
+}

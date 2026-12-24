@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { photoVerdictAws, PHOTO_CHILD_HIGH } from './photoverdict';
+import { photoHasChild, photoVerdictAws, PHOTO_CHILD_HIGH } from './photoverdict';
 
 const face = (w: number, age?: [number, number], conf = 99) => ({ Confidence: conf, BoundingBox: { Width: w }, ...(age ? { AgeRange: { Low: age[0], High: age[1] } } : {}) });
 
@@ -23,4 +23,14 @@ describe('photoVerdictAws (card photo)', () => {
     expect(photoVerdictAws([face(0.4, [25, 30])], 30)).toBe('text');
   });
   it('a tiny child face still counts as small first (no age message for a far-away face)', () => { expect(photoVerdictAws([face(0.05, [3, 7])])).toBe('small'); });
+});
+
+describe('photoHasChild (m477: such a photo is never published after a face check)', () => {
+  const f = (high: number | undefined, conf = 99) => ({ Confidence: conf, BoundingBox: { Width: 0.2 }, AgeRange: high === undefined ? undefined : { Low: 5, High: high } });
+  it('any clear face under 18, not only the biggest', () => {
+    expect(photoHasChild([f(30), f(10)])).toBe(true);
+    expect(photoHasChild([f(30), f(18)])).toBe(false);
+    expect(photoHasChild([f(10, 50)])).toBe(false);
+    expect(photoHasChild([])).toBe(false);
+  });
 });

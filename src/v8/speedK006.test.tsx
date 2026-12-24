@@ -70,7 +70,7 @@ describe('face work waits for the first screen', () => {
   it('face-api is never imported by the app shell; only v5Face loads it, on demand', () => {
     const app = readFileSync('src/v8/KringAppV8.tsx', 'utf8');
     expect(app).not.toMatch(/@vladmandic\/face-api/);
-    expect(app).toMatch(/afterStartIdle\(\(\) => \{ void \(async \(\) => \{\n\s+const v = src \? await checkProfilePhoto\(src\)/);
+    expect(app).toMatch(/afterStartIdle\(\(\) => \{ void \(async \(\) => \{\n\s+const v = src \? await checkProfilePhoto\(src[,)]/);
     const vite = readFileSync('vite.config.ts', 'utf8');
     expect(vite).toMatch(/node_modules\/mediabunny\/'\)\) return 'mediabunny'/);
     expect(vite).toMatch(/node_modules\/@sentry\/'\).*return 'sentry'/);

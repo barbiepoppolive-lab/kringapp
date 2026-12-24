@@ -411,6 +411,9 @@ export async function v5SignOut(): Promise<void> {
 export interface V5Card {
   first_name: string;
   photo: string | null;
+  /** m477: the owner's card photo that others can't see until the face check (only kr8_me sends it) */
+  photo_wait?: string | null;
+  photo_wait_reason?: string | null;
   langs: string[];
   bio: string;
   area: string;
@@ -1125,7 +1128,7 @@ export async function v5AccountCheckRequest(note?: string): Promise<'SENT' | 'AL
   return code === 'ALREADY_SENT' || code === 'NOTHING_TO_CHECK' ? code : 'SENT';
 }
 /** 19 Nov fix5: the card photo → face-check-aws action "photo" (AWS DetectFaces, nothing stored). 'error' when it can't answer. */
-export async function v5CardPhotoCheck(dataUrl: string, timeoutMs = 8000): Promise<'ok' | 'none' | 'small' | 'group' | 'text' | 'child' | 'error'> {
+export async function v5CardPhotoCheck(dataUrl: string, timeoutMs = 8000, o: { auto?: boolean; onWait?: () => void } = {}): Promise<'ok' | 'none' | 'small' | 'group' | 'text' | 'child' | 'error'> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'error';
   if (!/^data:image\/jpe?g;base64,/i.test(dataUrl)) return 'error';
   const c = await v5Client();
@@ -1137,10 +1140,11 @@ export async function v5CardPhotoCheck(dataUrl: string, timeoutMs = 8000): Promi
     const r = await fetch(`${SUPA_URL.replace(/\/$/, '')}/functions/v1/face-check-aws`, {
       method: 'POST', signal: ctl.signal,
       headers: { authorization: `Bearer ${data.session.access_token}`, apikey: SUPA_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ action: 'photo', image: dataUrl }),
+      body: JSON.stringify({ action: 'photo', image: dataUrl, ...(o.auto ? { auto: true } : {}) }),
     });
-    const j = await r.json().catch(() => null) as { verdict?: string } | null;
+    const j = await r.json().catch(() => null) as { verdict?: string; wait?: boolean } | null;
     const v = j?.verdict;
+    if (j?.wait === true) o.onWait?.();   // m477: the 2nd refused photo may be used, hidden, until the face check
     return v === 'ok' || v === 'none' || v === 'small' || v === 'group' || v === 'text' || v === 'child' ? v : 'error';
   } catch { return 'error'; } finally { clearTimeout(t); }
 }
