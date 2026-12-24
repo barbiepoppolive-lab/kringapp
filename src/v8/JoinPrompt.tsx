@@ -63,7 +63,9 @@ export function useJoinGo(logKind: string, why: string, onFallback: () => void) 
   return { busy, go, lineOn: v5LineOn() && !ij.hideLine && !via, goog: googleHere(), out: ij.out, safari: ij.safari, via };
 }
 
-export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; onFallback: () => void }) {
+export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; onFallback: () => void;
+  /** asked for by a tap (like, save, comment, follow, say hi, reply): the title names it, email is offered too, and it sits above whatever is open */
+  title?: string; emailLabel?: string; onEmail?: () => void }) {
   const tx = joinTx(p.lang);
   const [busy, setBusy] = useState(false);
   const logged = useRef(false);
@@ -89,13 +91,13 @@ export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; 
   const lineOn = v5LineOn() && !inAppJoin(v5StoredRef()).hideLine;   // onboarding v2 B
   const goog = googleHere();
   return (
-    <div className="jp" id="joinPrompt" role="dialog" aria-modal="false" aria-labelledby="jpH" lang={p.lang}
+    <div className={`jp${p.title ? ' act' : ''}`} id="joinPrompt" role="dialog" aria-modal="false" aria-labelledby="jpH" lang={p.lang}
       onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <button type="button" className="jp-x" aria-label={tx.close} onClick={close}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
-      <h2 className="jp-h" id="jpH">{tx.h}</h2>
-      <p className="jp-s">{tx.s}</p>
+      <h2 className="jp-h" id="jpH">{p.title || tx.h}</h2>
+      {p.title ? null : <p className="jp-s">{tx.s}</p>}
       <div className="jp-row">
         {lineOn && (
           <button type="button" className="jp-line" id="jpLine" disabled={busy} onClick={() => void go('line')}>
@@ -114,11 +116,12 @@ export function JoinPrompt(p: { lang: string; why: string; onClose: () => void; 
         )}
       </div>
       <InAppTrouble lang={p.lang} />
-      {lineOn && !goog && (
+      {p.onEmail ? <button type="button" className="jp-more" id="jpEmail" disabled={busy} onClick={() => { v5LogClient('join_prompt', 'email', p.why); p.onEmail?.(); }}>{p.emailLabel}</button> : null}
+      {lineOn && !goog && !p.onEmail && (
         <button type="button" className="jp-more" id="jpMore2" disabled={busy} onClick={() => { v5LogClient('join_prompt', 'more', p.why); p.onFallback(); }}>{tx.more}</button>
       )}
       {/* 22 Dec: a guest who lands on this card first (a shared Reel) can pick the app language here; inside the welcome tour the button is on step 1 */}
-      {p.why !== 'tour' ? <LangPick lang={p.lang} kind="inline" id="jpLang" /> : null}
+      {p.why !== 'tour' && !p.title ? <LangPick lang={p.lang} kind="inline" id="jpLang" /> : null}
     </div>
   );
 }

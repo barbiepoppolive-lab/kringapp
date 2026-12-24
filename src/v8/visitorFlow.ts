@@ -13,7 +13,7 @@ export const AUTO_GATE_MS = 25000;
 export const AUTO_GATE_REELS = 2;
 export const GATE_GAP_MS = 4000;
 
-export type GateWhy = 'like' | 'comment' | 'post' | 'vote' | 'follow' | 'hello' | 'save' | 'tap' | 'reels' | 'time';
+export type GateWhy = 'like' | 'comment' | 'post' | 'vote' | 'follow' | 'hello' | 'save' | 'reply' | 'tap' | 'reels' | 'time';
 
 const key = (c: string) => 'kr8_vf_' + c;
 /** Send one visitor funnel step (once per tab session unless `every`). Never throws. */

@@ -218,7 +218,8 @@ import type { V5Activity, V5FollowRow, V5Profile } from './v5Live';
 import type { V5Blocked, V5Card, V5FeedItem, V5Me, V5ReportReason, V5TagPlace, V5Thread } from './v5Live';
 import { V5_L, KX_L, kxArea, v5ErrText, loadV5Lang, v5LangReady } from './v5Strings';
 import { OnbCardV2 } from './onbCardV2';
-import { gin } from './gettingIn';
+import { gin, actTitle, ACT_WHY } from './gettingIn';
+import { clearPendingAct, keepPendingAct, peekPendingAct } from './pendingAct';
 import { bankTot, FIRST_VISIT } from './totBank';
 import { MsgFromRow } from './msgFrom';
 import { checkProfilePhoto, prefetchFaceApi } from './v5Face';
@@ -1408,6 +1409,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const jpShowRef = useRef<(why: string) => boolean>(() => false);
   const gateWhyRef = useRef<GateWhy>('tap');   // 8 Dec: which action the visitor reached for (set just before requireSignInForAction)
   const gateWhy = (w: GateWhy) => { gateWhyRef.current = w; };
+  const gateNameRef = useRef('');   // whom the visitor wanted to say hi to / follow
+  const [jpAct, setJpAct] = useState<{ why: GateWhy; name: string } | null>(null);   // the small join sheet, asked for by a tap
+  const jpAtRef = useRef('');
   /** 23 Dec (guest entry): this visit has no invite code, so nothing asks for a sign-up by itself */
   const coldRef = useRef<boolean>(openedWithoutInvite());
   const tourFirstRef = useRef<(then: () => void) => boolean>(() => false);
@@ -2377,7 +2381,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     } else {
       pendingActionRef.current = action;
       const why = gateWhyRef.current; gateWhyRef.current = 'tap';
+      const name = gateNameRef.current; gateNameRef.current = '';
       if (!v5Uid) {
+        // 24 Dec: a tap on like / save / comment / follow / say hi / reply never starts the tour: the small join sheet names it, the Reel plays on
+        if (live && ACT_WHY.includes(why)) {
+          if (why === 'like' || why === 'save' || why === 'follow') pendingActionRef.current = null;   // kept on the phone instead (pendingAct)
+          markJoinPromptSeen();
+          jpAtRef.current = `${sheetRef.current || ''}|${tab}`;
+          setIvMode((m) => (m === 'card' ? 'bar' : m));
+          visitorLog(v5LogClient, 'intent_gate_shown', why, true);
+          setJpAct({ why, name });
+          setJpWhy(why);
+          return;
+        }
         // 8 Dec: a visitor meets ONE gate, at the moment of intent. Never twice in a row; the compact sheet first, the full sign-in after it was closed.
         if (Date.now() - gateAtRef.current < GATE_GAP_MS) return;
         gateAtRef.current = Date.now();
@@ -2685,7 +2701,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const openReelReply = (t: ReelReplyTarget, authorId?: string) => {
     if (adminViewRef.current) { adminNoRef.current(); return; }
     if (!live) return;
-    if (!signedIn) { requireSignInForAction(() => undefined); return; }
+    if (!signedIn) { gateWhy('hello'); gateNameRef.current = t.name; requireSignInForAction(() => openReelReply(t, authorId)); return; }
     if (unvRef.current) { setFaceIntro('hi'); return; }   // Say hi needs the face check (same as every hello)
     // 5 Dec (iPhone QA #11): the hello box comes first; "Help the right people find you" is asked after the hello is sent
     const had = authorId ? threads.find((x) => x.personId === authorId) : undefined;
@@ -2793,6 +2809,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       const body = hiMessage.trim();
       if (!signedIn) void saveSignInDraft({ kind: 'hi', hi: { ...target, message: hiMessage } });   // N
       gateWhy('hello');
+      gateNameRef.current = target.name;
       requireSignInForAction(() =>
         void v5Once('hello', async () => {
           if (!target.id || target.id === v5LastUid.current) {
@@ -2985,7 +3002,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     const on = !savedIds[id];
     storeSaved({ ...savedIds, [id]: on });
     showToast(on ? L('Saved to Me') : L('Removed from Saved'));
-    if (on) a2hsFirstValue('save');
+    if (on && signedIn) a2hsFirstValue('save');   // a visitor gets only the small "Saved" note
     // signed in (live): saves live on the account, so they follow the member to a new phone
     if (live && v5Card && /^[0-9a-f-]{36}$/.test(id)) {
       void v5ToggleSave(id)
@@ -3043,6 +3060,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       return;
     }
     gateWhy('like');
+    if (!v5Uid) keepPendingAct('like', id);
     requireSignInForAction(() =>
       void v5Once('like-' + id, async () => {
         const cur = feedItemsRef.current.find((f) => f.id === id) || p;
@@ -4071,15 +4089,18 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (goIsMine(id)) { showToast(L('That’s your own Reel.')); done(null); return; }
     let ran = false;
     gateWhy('like');
+    if (!v5Uid) keepPendingAct('like', id);
     requireSignInForAction(() => {
       ran = true;
       v5ToggleLike(id).then((r) => { patchFeed(id, { liked: r.liked, likes: r.likes }); rememberLike(id, r.liked, r.likes); done(r); if (r.liked) unvLiked(); }).catch((e) => { showToast(v5Msg(e)); done(null); });
     });
-    if (!ran) { setGoPlayer(null); done(null); }
+    if (!ran) { if (v5Uid) setGoPlayer(null); done(null); }
   });
   const goSave = (id: string): Promise<boolean | null> => new Promise((done) => {
     if (adminViewRef.current) { adminNoRef.current(); done(null); return; }
     let ran = false;
+    gateWhy('save');
+    if (!v5Uid) keepPendingAct('save', id);
     requireSignInForAction(() => {
       ran = true;
       v5ToggleSave(id).then((on) => {
@@ -4089,7 +4110,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         done(on);
       }).catch((e) => { showToast(v5Msg(e)); done(null); });
     });
-    if (!ran) { setGoPlayer(null); done(null); }
+    if (!ran) { if (v5Uid) setGoPlayer(null); done(null); }
   });
   /** Ranking: tap a member → their best Reel of the week, full screen, with "View profile". No Reel this week → their profile. */
   const goOpenBest = async (id: string) => {
@@ -4466,6 +4487,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const toggleFollow = async (id: string, on: boolean): Promise<boolean> => {
     gateWhy('follow');
     let result = on;
+    if (!signedIn && !v5Uid) {   // nothing to wait for: the button stays as it was
+      gateNameRef.current = otherProfile?.user_id === id ? otherProfile.first_name : '';
+      if (!on) keepPendingAct('follow', id);
+      requireSignInForAction(() => undefined);
+      return on;
+    }
     await new Promise<void>((done) =>
       requireSignInForAction(() =>
         void v5Once('follow-' + id, async () => {
@@ -4619,6 +4646,28 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setKeepAsk(false);
     return true;
   };
+  const dropJoinAct = () => { setJpAct(null); setJpWhy(null); clearPendingAct(); pendingActionRef.current = null; };
+  useBackLayer(!!jpAct && !!jpWhy, dropJoinAct);
+  // it belongs to where it was asked: another tab or sheet puts it away (the tap itself stays kept)
+  useEffect(() => { if (jpAct && jpAtRef.current !== `${sheet || ''}|${tab}`) { setJpAct(null); setJpWhy(null); } }, [sheet, tab]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the tapped like / save / follow, done once after joining (a like is counted as soon as there is an account)
+  useEffect(() => {
+    if (!live || !v5Uid || adminView) return;
+    const a = peekPendingAct();
+    if (!a || !(v5Card || (noCard && rv7 && a.kind === 'like'))) return;
+    clearPendingAct();
+    void (async () => {
+      try {
+        if (a.kind === 'follow') { await v5Follow(a.id); return; }
+        if (a.kind === 'save') { let on = await v5ToggleSave(a.id); if (!on) on = await v5ToggleSave(a.id); setSavedIds((prev) => ({ ...prev, [a.id]: on })); return; }
+        const tap = async () => (v5Card ? v5ToggleLike(a.id) : visitorHeartApi(a.id, 0).then((r) => ({ liked: r.liked, likes: r.hearts })));
+        let r = await tap();
+        if (!r.liked) r = await tap();   // already liked before: the second tap puts it back
+        patchFeed(a.id, { liked: r.liked, likes: r.likes });
+        rememberLike(a.id, r.liked, r.likes);
+      } catch { /* the Reel is gone, or offline: nothing to show */ }
+    })();
+  }, [live, v5Uid, !!v5Card, noCard, rv7]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [keepAsk, setKeepAsk] = useState(false);   // the one calm "Keep this. Join free." panel
   useBackLayer(keepAsk, () => setKeepAsk(false));
   useEffect(() => { setKeepAsk(false); }, [tab, signedIn, v5Uid]);
@@ -5973,6 +6022,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
 
         {/* Chat Bubble Top-Right on Feed & People ONLY (HIDDEN on Deals & Me). T-301 (T301-004): hidden whenever ANY sheet or the
             Reel player is open (a member's card 'persondetail', a profile, …), so their ⋯ Report/Block and close buttons are never covered */}
+        {jpAct && jpWhy && !signedIn && !v5Uid ? (
+          <JoinPrompt key={`${jpAct.why}|${jpAct.name}`} lang={lang} why={jpAct.why} title={actTitle(lang, jpAct.why, jpAct.name)} emailLabel={g.email}
+            onClose={dropJoinAct}
+            onEmail={() => { setJpAct(null); setJpWhy(null); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }}
+            onFallback={() => { setJpAct(null); setJpWhy(null); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }} />
+        ) : null}
         {live && !signedIn && !v5Uid ? <TourLayer lang={lang} f={tour} /> : null}
         {/* 23 Dec (founder): a signed-out visitor keeps the language choice in reach on the Feed too (a returning guest no longer gets the tour,
             whose first step has this pill). Not while the tour, a sheet or the join card is up: the join card and the sign-in sheet carry their own line.
@@ -6137,7 +6192,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {rv7 && feedMode === 'soi' ? (
             <V7Soi key={`soi-${soiOpen.n}`} active={tab === 'feed'} lang={lang} uid={v5Uid || null} who={live && signedIn && v5Card ? 'member' : live && v5Uid ? 'visitor' : 'out'} verified={!unvRef.current}
               myName={v5Card?.first_name || user.name || ''} myPhoto={meProfile?.photo || v5Card?.photo || null} toast={showToast} open={soiOpen.s}
-              onJoin={() => requireSignInForAction(() => undefined)} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }}
+              onJoin={() => { gateWhy('reply'); requireSignInForAction(() => undefined); }} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }}
               onComments={(id) => openComments(id)} onQuestion={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }}
               onShare={(text, q) => void shareNow(withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=${q ? 'ask&ask=' + q : 'soi'}`, getMyRef()), text)}
               luckLink={() => withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`, getMyRef())}
@@ -6188,7 +6243,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {guestToday && !signedIn && !v5Uid && !sheet ? createPortal(
             <TodayCard th={lang === 'th'} start={startedOnTools ? 'tools' : 'today'} data={guestToday} onClose={() => setGuestToday(null)} onMakePlan={guestTodayJoin} onOpenGroup={guestTodayJoin}
               needFace={() => true} openVerify={guestTodayJoin} onChanged={() => undefined} toast={showToast} />, document.querySelector('.v8-app-root') || document.body) : null}
-          {jpWhy && ivMode !== 'card' && !signedIn && !v5Uid && tab === 'feed' && !sheet && (
+          {jpWhy && !jpAct && ivMode !== 'card' && !signedIn && !v5Uid && tab === 'feed' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}
           <E9Popups e={e9} lang={lang} name={v5Card?.first_name || ''} base={import.meta.env.BASE_URL || '/'} link={e9Link()} toast={showToast}

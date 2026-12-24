@@ -146,3 +146,12 @@ const ko: Gin = {
 
 export const GIN: Record<GinLang, Gin> = { en, th, zh, hi, ja, ko };
 export const gin = (lang: string): Gin => GIN[(lang as GinLang)] || en;
+
+/** taps that open the small join sheet (never the tour) */
+export const ACT_WHY: readonly string[] = ['like', 'save', 'comment', 'follow', 'hello', 'reply'];
+export function actTitle(lang: string, why: string, name: string): string {
+  const t = gin(lang).joinTo;
+  if (why === 'follow') return name ? t.follow.replace('{0}', name) : t.followNoName;
+  if (why === 'hello') return name ? t.hi.replace('{0}', name) : t.hiNoName;
+  return t[why === 'save' || why === 'comment' || why === 'reply' ? why : 'like'];
+}
