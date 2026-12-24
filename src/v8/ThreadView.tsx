@@ -12,6 +12,7 @@ import { rv7Tx, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, visitorTextOk } from './revamp7';
 import { useJoinGo } from './JoinPrompt';
 import { alertsMoment } from './V7Alerts';
+import { openSafe, safeTx } from './safeAct';
 import { deleteMyWords, delWordsTx } from './delPost';
 import { useBackLayer } from './backStack';
 import { v5CompressImage, v5DailyPhotoCheck, v5SpotCheck } from './v5Live';
@@ -131,7 +132,7 @@ export function ThreadView(p: ThreadProps) {
     const m = menu; setMenu(null); if (!m) return; if (p.who === 'out') { setGate('report'); return; }
     (m.kind === 'post' ? A.reportPost(m.id, reason) : A.reportQuestion(m.id, reason, m.kind)).then(() => { if (m.kind !== 'a') gone((x) => x.id !== m.id); else setPage((x) => (x ? { ...x } : x)); p.toast(t('reported')); }).catch(() => p.toast(t('tryAgain')));
   };
-  const block = () => { const m = menu; setMenu(null); if (!m) return; if (p.who === 'out') { setGate('report'); return; } A.blockUser(m.author.id).then(() => { gone((x) => x.author.id !== m.author.id); p.toast(t('blocked')); }).catch(() => p.toast(t('tryAgain'))); };
+  const block = () => { const m = menu; setMenu(null); if (!m) return; if (p.who === 'out') { setGate('report'); return; } openSafe({ name: m.author.name || '', block: () => A.blockUser(m.author.id).then(() => { gone((x) => x.author.id !== m.author.id); p.toast(safeTx(p.lang).done); }).catch(() => p.toast(t('tryAgain'))) }); };
 
   const del = () => {
     const m = menu; setMenu(null); if (!m) return;

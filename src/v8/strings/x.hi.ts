@@ -2852,5 +2852,11 @@ const T: Record<string, string> = {
   "Want tomorrow’s at the same time?": "कल का भी इसी समय चाहिए?",
   "Delete": "डिलीट करें",
   "Delete this? You can’t undo it.": "इसे डिलीट करें? वापस नहीं होगा।",
+  "Block {0}? You won’t see each other.": "{0} को ब्लॉक करें? आप एक-दूसरे को नहीं देखेंगे।",
+  "this person": "इस व्यक्ति",
+  "Add a note (optional)": "कुछ लिखें (वैकल्पिक)",
+  "Thank you, our team reviews every report": "धन्यवाद, हमारी टीम हर रिपोर्ट देखती है",
+  "Block too?": "ब्लॉक भी करें?",
+  "Blocked. You can undo it in Settings.": "ब्लॉक किया। सेटिंग्स में हटा सकते हैं।",
 };
 export default T;

@@ -202,6 +202,7 @@ const ME_V2 = true;
 const FACE_GATE_AFTER_NO = OPEN_JOIN ? 0 : FACE_GATE_AFTER_NO_OLD;
 import { StayDo } from './V5StayDo';
 import { v5InboxLastTr, v5MarkThreadRead } from './v5Live';
+import { openSafe, safeTx, SafeHost } from './safeAct';
 import { v5BlockThread, v5TwinHello, v5TwinSeen, type TwinThread, type VoteTwin, type VoteTwins } from './v5Live';
 import { v5ReelHello, v5ReelReplyInfo, v5ReelRepliesOn, v5SetReelReplies } from './v5Live';
 import { ReelReplySheet, RrReelCard, type ReelReplyInfo, type ReelReplyTarget } from './V5ReelReply';
@@ -3156,7 +3157,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           await v5ReportReel(id, reason);
           dropReelLocally(id);
           setSheet(null);
-          showToast(reason === 'block' ? L('Blocked · you won’t see their Reels') : L('Thanks · we’ll check it. You won’t see this Reel again.'));
+          showToast(reason === 'block' ? safeTx(lang).done : L('Thanks · we’ll check it. You won’t see this Reel again.'));
           v5Feed().then(setFeedItems).catch(() => undefined);
         } catch (e) {
           showToast(v5Msg(e));
@@ -5448,6 +5449,19 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (!customText) setChatInput('');
   };
 
+  // 24 Dec: ask before blocking or reporting (safeAct.tsx)
+  const askBlock = (name: string, block: () => unknown) => openSafe({ name, block });
+  const askReport = (name: string, user: string | null, place: string, block?: () => unknown, thread?: string) => openSafe({ name, block,
+    report: async (reason, note) => { try { await v5Report({ user, reason: `${place}: ${reason}${note ? ` · ${note}` : ''}`, thread }); } catch (e) { showToast(v5Msg(e)); throw e; } } });
+  const blockProfile = (u: string) => void v5Once('block-p', async () => {
+    try {
+      await v5Block(u);
+      setBlockedIds((prev) => Array.from(new Set([...prev, u])));
+      setSheet(null);
+      showToast(safeTx(lang).done);
+      v5Feed().then(setFeedItems).catch(() => undefined);
+    } catch (e) { showToast(v5Msg(e)); }
+  });
   const handleBlockTarget = (targetIdOrName: string) => {
     if (live) {
       if (!/^[0-9a-f-]{36}$/i.test(targetIdOrName || '')) {
@@ -5465,7 +5479,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         setThreads((prev) => prev.filter((th) => th.personId !== targetIdOrName));
         setPeople((prev) => prev.filter((p) => p.id !== targetIdOrName));
         setSheet(null);
-        showToast(qx('blockedToast'));
+        showToast(safeTx(lang).done);
         v5RefreshInbox();
         v5Feed().then(setFeedItems).catch(() => undefined);
       });
@@ -5489,7 +5503,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       prev.filter((r) => r.id !== targetIdOrName && r.name !== targetIdOrName)
     );
     setSheet(null);
-    showToast(qx('blockedToast'));
+    showToast(safeTx(lang).done);
   };
 
   const handleDownloadPdpaJson = () => {
@@ -5674,7 +5688,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       try { await v5BlockThread(tid); } catch (e) { showToast(v5Msg(e)); return; }
       setThreads((prev) => prev.filter((th) => th.id !== tid));
       setSheet(null);
-      showToast(qx('blockedToast'));
+      showToast(safeTx(lang).done);
       v5RefreshInbox();
     });
   };
@@ -8281,16 +8295,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                         setPersonMenuOpen(false);
                         if (live) {
                           const target = selectedPerson.id;
-                          void v5Once('report', async () => {
-                            try {
-                              await v5Report({ user: target, reason: 'profile-menu' });
-                            } catch (e) {
-                              showToast(v5Msg(e));
-                              return;
-                            }
-                            setSheet(null);
-                            showToast(L('Reported · thank you. Our team reviews every report.'));
-                          });
+                          askReport(selectedPerson.name, target, 'profile-menu', () => handleBlockTarget(target));
                           return;
                         }
                         setSheet(null);
@@ -8308,7 +8313,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       className="danger"
                       onClick={() => {
                         setPersonMenuOpen(false);
-                        handleBlockTarget(selectedPerson.id);
+                        if (live) { const target = selectedPerson.id; askBlock(selectedPerson.name, () => handleBlockTarget(target)); } else handleBlockTarget(selectedPerson.id);
                       }}
                     >
                       {tx8("Block")}{" "}{selectedPerson.name}
@@ -8360,16 +8365,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 onClick={() => {
                   if (live) {
                     const target = selectedPerson.id;
-                    void v5Once('report', async () => {
-                      try {
-                        await v5Report({ user: target, reason: 'profile-sheet' });
-                      } catch (e) {
-                        showToast(v5Msg(e));
-                        return;
-                      }
-                      setSheet(null);
-                      showToast(L('Reported · thank you. Our team reviews every report.'));
-                    });
+                    askReport(selectedPerson.name, target, 'profile-sheet', () => handleBlockTarget(target));
                     return;
                   }
                   setSheet(null);
@@ -8395,7 +8391,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </button>
               <button
                 type="button"
-                onClick={() => handleBlockTarget(selectedPerson.id)}
+                onClick={() => { const target = selectedPerson.id; if (live) askBlock(selectedPerson.name, () => handleBlockTarget(target)); else handleBlockTarget(target); }}
                 style={{
                   flex: 1,
                   padding: '10px',
@@ -8666,9 +8662,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             )}
             {live ? (
               <div className="rr-safe" id="reviewSafety">
-                <button type="button" id="reviewBlock" onClick={() => { const rq = requests[reviewIdx]; if (rq) { setRequests((prev) => prev.filter((r) => r.id !== rq.id)); setReviewIdx(0); handleBlockThread(rq.id); } }}>{lang === 'en' || lang === 'th' ? rrT.block : L('Block')}</button>
+                <button type="button" id="reviewBlock" onClick={() => { const rq = requests[reviewIdx]; if (rq) askBlock(rq.name, () => { setRequests((prev) => prev.filter((r) => r.id !== rq.id)); setReviewIdx(0); handleBlockThread(rq.id); }); }}>{lang === 'en' || lang === 'th' ? rrT.block : L('Block')}</button>
                 <button type="button" id="reviewReport" onClick={() => { const rq = requests[reviewIdx]; if (!rq) return;
-                  void v5Report({ user: rq.personId || null, reason: 'hello-review', thread: rq.id }).then(() => showToast(qx('reportedToast'))).catch((e) => showToast(v5Msg(e))); }}>{lang === 'en' || lang === 'th' ? rrT.report : L('Report')}</button>
+                  askReport(rq.name, rq.personId || null, 'hello-review', () => { setRequests((prev) => prev.filter((r) => r.id !== rq.id)); setReviewIdx(0); handleBlockThread(rq.id); }, rq.id); }}>{lang === 'en' || lang === 'th' ? rrT.report : L('Report')}</button>
               </div>
             ) : null}
             {live && requests[reviewIdx].reel && reelRepliesOn !== null ? (
@@ -9104,16 +9100,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   }
                   if (live) {
                     const threadId = activeThread?.id;
-                    void v5Once('report', async () => {
-                      try {
-                        await v5Report({ user: target || null, reason: 'safety-sheet', thread: threadId });
-                      } catch (e) {
-                        showToast(v5Msg(e));
-                        return;
-                      }
-                      setSheet(null);
-                      showToast(L('Reported · thank you. Our team reviews every report.'));
-                    });
+                    const nm = activeThread?.name || '';
+                    askReport(nm, target || null, 'safety-sheet', () => (twinTh && threadId ? handleBlockThread(threadId) : target ? handleBlockTarget(target) : undefined), threadId);
                     return;
                   }
                   try {
@@ -9136,8 +9124,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 tabIndex={0}
                 onClick={() => {
                   // m282: a secret chat blocks through the thread (the app never knows who it is)
-                  if (live && safetyFromChat && activeThread && (activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed && !activeThread.id.startsWith('twin-new:') && !isParrotId(activeThread.id)) { handleBlockThread(activeThread.id); return; }
-                  handleBlockTarget((safetyFromChat && activeThread?.personId) || 'user');
+                  if (live && safetyFromChat && activeThread && (activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed && !activeThread.id.startsWith('twin-new:') && !isParrotId(activeThread.id)) { const tid = activeThread.id; askBlock(activeThread.name, () => handleBlockThread(tid)); return; }
+                  const who = (safetyFromChat && activeThread?.personId) || 'user';
+                  if (live && who !== 'user') askBlock(activeThread?.name || '', () => handleBlockTarget(who)); else handleBlockTarget(who);
                 }}
                 style={{ color: '#FF5A6B' }}
               >
@@ -9629,7 +9618,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     ['block', 'Block this Local'],
                   ] as [V5ReportReason, string][]).map(([reason, label]) => (
                     <button type="button" key={reason} className={`reel-share${reason === 'block' ? ' danger' : ''}`} data-reason={reason}
-                      onClick={() => handleReportReel(activeReel, reason)}>
+                      onClick={() => (reason === 'block' ? askBlock((activeReel as { name?: string }).name || '', () => handleReportReel(activeReel, reason)) : handleReportReel(activeReel, reason))}>
                       {L(label)}
                     </button>
                   ))}
@@ -9668,6 +9657,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <PushAskCard L={L} lang={lang} toast={showToast} onInstallHelp={openInstallSheet} blocked={ctaQuiet || ['preparing', 'uploading', 'saving'].includes(reelStage)} />
         )}
         {updateReady && (signedIn || !!v5Uid) ? <button type="button" className="kr-upd" id="appUpdate" onClick={() => location.reload()}>{rv7Tx(lang)('updPill')}</button> : null}
+        <SafeHost lang={lang} />
         {sheet === 'standhow' && standHowDeal && (
           <StandHowSheet L={L} venue={dealVenue(standHowDeal)} area={standHowDeal.area} treat={dealMain(standHowDeal)} mapsUrl={standHowDeal.mapsUrl}
             busy={hereBusy} onHere={() => openHerePass(standHowDeal)} onClose={() => setSheet(null)} />
@@ -9743,18 +9733,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             adminSees={adminViewActive()}
             onFollow={() => void handleProfileFollow()}
             onHi={() => openSayHi(otherProfile.first_name, otherProfile.photo || initialAvatar(otherProfile.first_name), Lf('Speaks {0}', (otherProfile.langs || []).join(' · ')), otherProfile.user_id)}
-            onReport={() => requireSignInForAction(() => void v5Once('report-p', async () => {
-              try { await v5Report({ user: otherProfile.user_id, reason: 'profile-sheet' }); showToast(qx('reportedToast')); } catch (e) { showToast(v5Msg(e)); }
-            }))}
-            onBlock={() => requireSignInForAction(() => void v5Once('block-p', async () => {
-              try {
-                await v5Block(otherProfile.user_id);
-                setBlockedIds((prev) => Array.from(new Set([...prev, otherProfile.user_id])));
-                setSheet(null);
-                showToast(qx('blockedToast'));
-                v5Feed().then(setFeedItems).catch(() => undefined);
-              } catch (e) { showToast(v5Msg(e)); }
-            }))}
+            onReport={() => requireSignInForAction(() => { const u = otherProfile.user_id; askReport(otherProfile.first_name, u, 'profile-sheet', () => blockProfile(u)); })}
+            onBlock={() => requireSignInForAction(() => { const u = otherProfile.user_id; askBlock(otherProfile.first_name, () => blockProfile(u)); })}
             onShare={() => void shareProfile(otherProfile)}
             onQr={live && v5Uid && otherProfile.mine ? () => { if (!meProfile) setMeProfile(otherProfile); qrBackRef.current = 'profile'; setSheet('mycode'); } : undefined}
             onMath={() => setKxMathFor(otherProfile.user_id)}

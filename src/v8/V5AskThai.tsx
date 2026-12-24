@@ -4,6 +4,7 @@
  * No explainer text anywhere. Every visible word goes through L().
  */
 import { tx, txLang } from './tx';
+import { openSafe } from './safeAct';
 import { deleteMyWords, delWordsTx } from './delPost';
 import { useBackLayerOver } from './backStack';
 import { askDraftClear, askDraftRead } from './waves/askDraft';
@@ -103,7 +104,7 @@ export const AskReportSheet: React.FC<{ L: LFn; onPick: (r: AskReportReason) => 
           <>
             <p className="at-sheet-q">{L('Why are you reporting it?')}</p>
             {REPORT_REASONS.map(([r, label]) => (
-              <button type="button" key={r} className={`at-sheet-row${r === 'block' ? ' danger' : ''}`} data-reason={r} onClick={() => onPick(r)}>{L(label)}</button>
+              <button type="button" key={r} className={`at-sheet-row${r === 'block' ? ' danger' : ''}`} data-reason={r} onClick={() => (r === 'block' ? openSafe({ name: '', block: () => onPick(r) }) : onPick(r))}>{L(label)}</button>
             ))}
           </>
         )}
