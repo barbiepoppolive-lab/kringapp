@@ -429,9 +429,9 @@ export function V5MintSheet(props: {
             <div className="kx-cover-chips"><span className={TH_RE.test(levelLabel(L, lvN)) ? 'thai' : ''}>⚡ {levelLabel(L, lvN)}</span>{card?.member_no ? <span>{memberNo(card.member_no)}</span> : null}</div>
           </div>
         </div>
-        {(checking || photoMsg || refused) ? (
+        {(checking || photoMsg || refused || redo) ? (
           <div className="kx-photo-need" id="kxPhotoNeed" role="status" aria-live="polite">
-            <p>{checking ? L('Checking photo…') : refused ? g.photoNo[refused.why] : L(photoMsg)}</p>
+            <p>{checking ? L('Checking photo…') : refused ? g.photoNo[refused.why] : redo ? g.photoRedo : L(photoMsg)}</p>
             {!checking ? (
               <div className="kx-photo-btns">
                 <label className="kx-btn" id="kxPhotoSelfie">{L('Take a selfie now')}<input type="file" accept="image/*" capture="user" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>

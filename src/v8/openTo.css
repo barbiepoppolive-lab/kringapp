@@ -86,3 +86,4 @@ html.rv7 .soi-rhint svg, .v8-app-root .soi-rhint svg { margin: 0 3px 0 0 !import
 .v8-app-root #s-people button.kot-slim i { font-style: normal; color: #FFB3D7; }
 .v8-app-root .kr8-joinstrip.gin-bar span { white-space: normal; text-align: left; line-height: 1.3; padding: 5px 0; }   /* "finish your card" / "face check": the whole line, never cut */
 .v8-app-root:has(#faceBar) #s-feed .slide .reel-meta, .v8-app-root:has(#faceBar) #s-feed .slide.has-reel .rails { transform: translateY(-58px); }
+.unv-sheet[data-why="joined"] b { text-wrap: balance; }

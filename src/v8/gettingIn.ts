@@ -24,7 +24,7 @@ const en = {
     like: 'Join free to like this', save: 'Join free to save this', comment: 'Join free to comment', reply: 'Join free to reply',
     follow: 'Join free to follow {0}', hi: 'Join free to say hi to {0}', followNoName: 'Join free to follow', hiNoName: 'Join free to say hi',
   },
-  faceTitle: 'You’re in! One last thing: a 10-second face check', faceWhy: 'So everyone you meet is real.', later: 'Later',
+  faceTitle: 'You’re in! One last thing: a 10\u2011second face check', faceWhy: 'So everyone you meet is real.', later: 'Later',
   faceBar: 'Finish: 10-second face check to say hi',
 };
 export type Gin = typeof en;
@@ -37,9 +37,9 @@ const th: Gin = {
     text: 'ใช้รูปถ่าย ไม่ใช่ภาพแคปหน้าจอ ลองอีกรูปนะ',
     child: 'รูปนี้อ่านได้ไม่ค่อยชัด ลองอีกรูปนะ',
   },
-  photoWait: 'เข้ามาได้เลย รูปของคุณจะแสดงหลังสแกนหน้า 10 วินาที',
+  photoWait: 'เข้ามาได้เลย รูปของคุณจะแสดงหลังสแกนหน้า 10\u00a0วินาที',
   photoRedo: 'รูปก่อนหน้านี้ยังใช้ไม่ได้ ขอรูปใหม่ที่ชัด ๆ นะ',
-  photoWaitNew: 'เข้ามาได้เลย หลังสแกนหน้า 10 วินาที ค่อยเพิ่มรูปที่เห็นหน้าชัดนะ',
+  photoWaitNew: 'เข้ามาได้เลย หลังสแกนหน้า 10\u00a0วินาที ค่อยเพิ่มรูปที่เห็นหน้าชัดนะ',
   lineAs: 'ใช้ต่อในชื่อ {0} ไหม', lineAsNoName: 'ใช้ LINE ของคุณต่อไหม', lineContinue: 'ใช้ต่อ', lineNotMe: 'ไม่ใช่ฉัน',
   lineFail: 'เข้าสู่ระบบยังไม่สำเร็จ', lineCancel: 'ยกเลิกการเข้าด้วย LINE แล้ว', lineFailSub: 'เลือกวิธีเข้าได้เลย',
   lineAgain: 'ลอง LINE อีกครั้ง', google: 'เข้าด้วย Google', email: 'ใช้อีเมล', lineWait: 'กำลังเข้าสู่ระบบ…',
@@ -48,8 +48,8 @@ const th: Gin = {
     like: 'สมัครฟรีเพื่อกดถูกใจ', save: 'สมัครฟรีเพื่อบันทึก', comment: 'สมัครฟรีเพื่อคอมเมนต์', reply: 'สมัครฟรีเพื่อตอบกลับ',
     follow: 'สมัครฟรีเพื่อติดตาม {0}', hi: 'สมัครฟรีเพื่อทัก {0}', followNoName: 'สมัครฟรีเพื่อติดตาม', hiNoName: 'สมัครฟรีเพื่อทักทาย',
   },
-  faceTitle: 'เข้ามาแล้ว! เหลืออย่างเดียว สแกนหน้า 10 วินาที', faceWhy: 'ให้ทุกคนที่คุณเจอเป็นคนจริง', later: 'ไว้ก่อน',
-  faceBar: 'สแกนหน้า 10 วินาที แล้วทักเพื่อนได้เลย',
+  faceTitle: 'เข้ามาแล้ว! เหลืออย่างเดียว สแกนหน้า 10\u00a0วินาที', faceWhy: 'ให้ทุกคนที่คุณเจอเป็นคนจริง', later: 'ไว้ก่อน',
+  faceBar: 'สแกนหน้า 10\u00a0วินาที แล้วทักเพื่อนได้เลย',
 };
 
 const zh: Gin = {

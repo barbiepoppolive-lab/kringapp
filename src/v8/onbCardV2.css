@@ -29,7 +29,7 @@
 .ocv2-ph.has { box-shadow: 0 0 0 3px #D8B477, 0 16px 36px -14px rgba(216,180,119,.7); }
 .ocv2-ph.need { box-shadow: 0 0 0 3px #FF5FA8; }
 .ocv2-ph img { width: 100%; height: 100%; object-fit: cover; }
-.ocv2-ph.dim { box-shadow: none; }
+.ocv2-ph.dim { box-shadow: none !important; }
 .ocv2-ph.dim img { opacity: .35; }
 .ocv2-ph input, .ocv2-pk input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .ocv2-plus { font: 300 3.25rem/1 var(--kx-j); color: rgba(255,255,255,.85); }
