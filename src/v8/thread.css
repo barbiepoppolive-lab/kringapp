@@ -79,6 +79,9 @@
 .th button.th-link { all: unset; cursor: pointer; display: block; margin: 8px auto 0; padding: 14px 20px; font: 600 14px/1 var(--j); color: var(--bl); }
 .th-empty { text-align: center; padding: 48px 20px; } .th-empty b { display: block; font: 700 18px/1.3 var(--j); } .th-empty span { color: rgba(255,255,255,.7); }
 .th-skel { display: block; height: 118px; border-radius: 14px; margin: 12px 0; background: rgba(255,255,255,.07); } .th-skel.s { height: 64px; }
+div.th-im.wait { height: 200px; background: rgba(255,255,255,.07); }
+.th-dots { display: inline-flex; align-items: center; gap: 4px; height: 24px; } .th-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--pl); animation: thDot 1.1s infinite; } .th-dots i:nth-child(2) { animation-delay: .18s; } .th-dots i:nth-child(3) { animation-delay: .36s; }
+@keyframes thDot { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
 /* composer: a full page, so the keyboard never covers the words */
 .thc { position: fixed; inset: 0; z-index: 9001; display: flex; flex-direction: column; background: #0a0913; padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: env(safe-area-inset-bottom, 0px); animation: thIn .18s ease-out; }
 .thc .th-scroll { width: 100%; max-width: 640px; margin: 0 auto; box-sizing: border-box; padding: 6px 20px 24px; }
@@ -93,5 +96,5 @@
 .th button.th-go.l { background: var(--pk); } .th button.th-go:disabled { opacity: .5; }
 .thc small { display: block; text-align: center; margin-top: 12px; font: 500 12.5px/1.4 var(--b); color: rgba(255,255,255,.66); }
 .th button:focus-visible, .th [role='button']:focus-visible { outline: 2px solid var(--pl); outline-offset: 2px; border-radius: 8px; }
-@media (prefers-reduced-motion: reduce) { .th-col, .thc { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .th-col, .thc, .th-dots i { animation: none; } }
 html.th-on #kr7Ring, html.th-on #kr8QHelp, html.th-on #kr8JoinStrip { display: none !important; }

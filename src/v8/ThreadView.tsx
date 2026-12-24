@@ -12,7 +12,7 @@ import { rv7Tx, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, visitorTextOk } from './revamp7';
 import { useJoinGo } from './JoinPrompt';
 import { useBackLayer } from './backStack';
-import { v5CompressImage, v5DailyPhotoCheck } from './v5Live';
+import { v5CompressImage, v5DailyPhotoCheck, v5SpotCheck } from './v5Live';
 import { r10Tx } from './ret10';
 import type { Deck } from './luckPick';
 import { loadDeck } from './LuckShop';
@@ -38,6 +38,19 @@ const Back = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7
 const Face: React.FC<{ name: string; photo: string | null; s: number }> = ({ name, photo, s }) => (photo
   ? <i className="th-av" style={{ width: s, height: s, backgroundImage: `url('${photo}')` }} aria-hidden="true" />
   : <i className="th-av ph" style={{ width: s, height: s, fontSize: Math.round(s * 0.42) }} aria-hidden="true">{(Array.from(name || '')[0] || '·').toUpperCase()}</i>);
+/** a post's photo: asked for only when it is nearly on screen, then kept for this visit */
+const PICS = new Map<string, string>();
+const Pic: React.FC<{ id: string; src: string | null }> = ({ id, src }) => {
+  const [u, setU] = useState<string | null>(src || PICS.get(id) || null); const [no, setNo] = useState(false); const el = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (u || no || !el.current) return undefined; let on = true;
+    const get = () => { void A.threadPhoto(id).then((x) => { if (!on) return; if (x) { PICS.set(id, x); setU(x); } else setNo(true); }); };
+    if (typeof IntersectionObserver === 'undefined') { get(); return () => { on = false; }; }
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); get(); } }, { rootMargin: '400px' }); io.observe(el.current);
+    return () => { on = false; io.disconnect(); };
+  }, [id, u, no]);
+  return no ? null : u ? <img className="th-im" src={u} alt="" /> : <div className="th-im wait" ref={el} />;
+};
 const SEEN = new Map<string, number>();   // when a post first showed on this phone (a visitor heart sends its time on screen)
 
 export function ThreadView(p: ThreadProps) {
@@ -56,6 +69,9 @@ export function ThreadView(p: ThreadProps) {
 
   const load = useCallback(() => { void A.threadFeed(p.who).then(setFeed); }, [p.who, p.uid]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(load, [load]);
+  // a parrot answers within seconds: look again a few times while one is reading
+  const typing = !!feed && (feed.items.some((x) => x.typing) || !!feed.pin?.typing); const looks = useRef(0);
+  useEffect(() => { if (!typing) { looks.current = 0; return undefined; } if (looks.current > 7) return undefined; const id = window.setTimeout(() => { looks.current += 1; load(); }, 3000 + looks.current * 1500); return () => window.clearTimeout(id); }, [feed, typing]);   // eslint-disable-line react-hooks/exhaustive-deps
   const loadMore = () => { if (!feed?.next || more) return; setMore(true); void A.threadFeed(p.who, feed.next).then((d) => { if (d) setFeed((f) => { const have = new Set((f?.items || []).map((x) => x.id)); return { pin: f?.pin || null, items: [...(f?.items || []), ...d.items.filter((x) => !have.has(x.id))], next: d.next }; }); }).finally(() => setMore(false)); };
   const patch = (id: string, fn: (x: TItem) => TItem) => { setFeed((f) => (f ? { ...f, pin: f.pin?.id === id ? fn(f.pin) : f.pin, items: f.items.map((x) => (x.id === id ? fn(x) : x)) } : f)); setPage((x) => (x && x.id === id ? fn(x) : x)); };
   const { cards, rest } = useMemo(() => splitCards(feed?.items || [], bkkDay()), [feed]);
@@ -71,6 +87,7 @@ export function ThreadView(p: ThreadProps) {
   };
   useEffect(() => { if (p.words && p.words.text) { openComp('post', p.words.text); p.onWords?.(); } }, [p.words?.n]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (p.who === 'out') return; const d = takeDraft(); if (d) openComp('ask', d); }, [p.who]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const done = () => { setComp(null); setPage(null); load(); document.getElementById('thFeed')?.scrollTo({ top: 0 }); };   // your own post is the first thing you see
   const max = comp === 'ask' ? 200 : 280;
   const send = () => {
     const v = text.trim(); const rt = r10Tx(p.lang); const m = comp; if (!m || busy) return;
@@ -78,16 +95,17 @@ export function ThreadView(p: ThreadProps) {
     else if (v.length < 3) { p.toast(t('writeMore')); return; }
     setBusy(true);
     // every post photo passes the automatic photo check first (m242); a Spotted photo may be a street with nobody in it
-    const checked = m !== 'ask' && photo ? v5DailyPhotoCheck(photo, 15000, m === 'spotted').catch(() => 'error' as const).then((r) => {
+    const checked = m !== 'ask' && photo ? v5DailyPhotoCheck(photo).catch(() => 'error' as const).then(async (r) => {
       if (r === 'ok') return true;
+      if (r === 'noperson' && m === 'spotted') { const s = await v5SpotCheck(photo); if (s === 'ok') return true; p.toast(s === 'text' ? rt.phText : s === 'child' ? rt.phChild : rt.phCheckErr); return false; }
       p.toast(r === 'noperson' ? rt.phNoPerson : r === 'notyou' || r === 'other' ? rt.phNotYou : r === 'text' ? rt.phText : r === 'child' ? rt.phChild : rt.phCheckErr); return false;
     }) : Promise.resolve(true);
     void checked.then(async (ok) => {
       if (!ok) return;
-      if (m === 'ask') { const r = await A.soiAsk(v); setComp(null); load(); p.toast(r.status === 'pending' ? t('qHeld') : member ? t('qPosted') : t('qPostedV')); return; }
+      if (m === 'ask') { const r = await A.soiAsk(v); done(); p.toast(r.status === 'pending' ? t('qHeld') : member ? t('qPosted') : t('qPostedV')); return; }
       const r = await A.soiPost(v, photo);
       if (m === 'spotted' || m === 'plan') await A.threadTag(r.id, m);
-      setComp(null); load(); p.toast(r.luck_paid > 0 ? t('ringsCollected', r.luck_paid) : w('posted')); p.onPosted?.(r.luck_paid);
+      done(); p.toast(r.luck_paid > 0 ? t('ringsCollected', r.luck_paid) : w('posted')); p.onPosted?.(r.luck_paid);
     }).catch((e: A.SoiError) => {
       p.toast(e.code === 'DAY_LIMIT' ? t('dayLimit') : e.code === 'LINK' || e.code === 'BAD_TEXT' ? t('noLinks') : e.code === 'VERIFY_FIRST' ? t('verifyFirst') : e.code === 'NO_CARD' || e.code === 'MEMBERS_ONLY' ? t('membersOnly')
         : e.code === 'PHOTO_CHECK' || e.code === 'BAD_PHOTO' ? rt.phCheckErr : t('tryAgain'));
@@ -130,10 +148,10 @@ export function ThreadView(p: ThreadProps) {
             {it.mango || it.author.me ? null : <button type="button" className="th-more" aria-label={t('more')} onClick={() => setMenu({ kind: q ? 'q' : 'post', id: it.id, author: it.author, step: 'menu' })}>{RI.more}</button>}</div>
           {q ? <div role="button" tabIndex={0} className="th-open" onClick={() => !big && open(it)}><AskText L={L} kind="q" id={it.id} text={it.body} as="p" className="th-q" toggle={big} iconToggle={big} /></div>
             : <AskText L={L} kind="s" id={it.id} text={it.body} as="p" className="th-tx" toggle iconToggle />}
-          {it.photo ? <img className="th-im" src={it.photo} alt="" loading="lazy" /> : null}
+          {it.photo || it.lazy ? <Pic id={it.id} src={it.photo} /> : null}
           {big ? null : <>
             {it.prev.slice(0, it.mango ? 2 : 1).map((x) => <button type="button" className="th-say b" key={x.id} onClick={() => open(it)}><Face name={x.name} photo={x.photo} s={24} /><span><b>{x.name}</b> <AskText L={L} kind={x.kind} id={x.id} text={x.body} className="th-in" /></span></button>)}
-            {say(it.parrots[0])}
+            {it.parrots[0] ? say(it.parrots[0]) : it.typing ? <p className="th-say"><img src={bird(it.kind === 'ask' ? 'kaew' : 'mango')} alt="" width={24} height={24} /><span className="th-dots" aria-label="…"><i /><i /><i /></span></p> : null}
           </>}
           <div className="th-acts">
             <button type="button" className={it.liked ? 'on' : ''} aria-pressed={it.liked} aria-label={q ? '▲' : '♥'} onClick={() => heart(it)}>{q ? <Up /> : RI.heart}{it.hearts || ''}</button>
@@ -189,6 +207,7 @@ export function ThreadView(p: ThreadProps) {
           <p className="th-first"><img src={bird('kaew')} alt="" width={26} height={26} /><img src={bird('mango')} alt="" width={26} height={26} />{w('first')}</p>
           {p.who === 'out' ? <>{gateBtns(() => keepDraft(text))}<small>{w('open')}</small></>
             : <button type="button" className="th-go l" id="soiSend" disabled={busy || text.trim().length < 3} onClick={send}>{comp === 'ask' ? w('ask') : w('post')}</button>}
+          {p.who === 'out' ? null : <small>{w('pub')}</small>}
         </div>
       </div>, document.body) : null}
 

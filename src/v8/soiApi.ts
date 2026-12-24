@@ -118,6 +118,8 @@ export async function threadFeed(who: 'member' | 'visitor' | 'out', before?: str
   const [soi, qs] = who === 'out' ? [null, await publicQuestions()] : await Promise.all([soiFeed().then((x) => x?.items || null), soiQuestions().then((x) => x?.items || null)]);
   return joinFeeds(soi, qs);
 }
+/** m474: one post's photo, when it comes on screen */
+export const threadPhoto = (post: string) => read<string>('kr8_thread_photo', { p_id: post });
 /** m474, best effort: "Spotted" / "Plan" on my own new post */
 export const threadTag = (post: string, tag: 'spotted' | 'plan') => call<unknown>('kr8_thread_tag', { p_post: post, p_tag: tag }).catch(() => null);
 export const blockUser = (user: string) => call<null>('kr8_block', { p_user: user });

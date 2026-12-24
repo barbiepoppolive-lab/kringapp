@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lineOk, sideOf } from '../../supabase/functions/kr8-parrots/rules';
 import { THREAD_SAY, THREAD_WORDS, cardNo, fallbackParrots, joinFeeds, mapThread, splitCards, TEAM } from './threadLogic';
 const au = (id: string) => ({ id, name: id, photo: null, visitor: false, me: false });
 describe('Thread', () => {
@@ -23,4 +24,16 @@ describe('Thread', () => {
   });
   it('has every word in all six languages', () => { const k = Object.keys(THREAD_WORDS.en); for (const l of Object.values(THREAD_WORDS)) { expect(Object.keys(l)).toEqual(k); Object.values(l).forEach((x) => expect(x.trim()).toBeTruthy()); } });
   it('parrot lines carry no numbers of trains, prices or hours as facts', () => { for (const s of Object.values(THREAD_SAY)) for (const l of [...s.kaew, ...s.mango]) expect(l[0] + l[1]).not.toMatch(/฿|baht|บาท/); });
+  it('takes faces from the shared list, waits for a parrot, stays quiet on purpose', () => {
+    const f = mapThread({ people: { a: 'data:a', b: 'data:b' }, next: null, items: [{ id: '1', kind: 'ask', author: { ...au('a') }, body: 'q', created_at: '', wait: 'typing', preview: [{ id: 'x', by: 'b', name: 'B', body: 'y' }] }, { id: '2', kind: 'soi', author: au('c'), body: 'z', created_at: '', wait: 'quiet', has_photo: true }, { id: '3', kind: 'soi', author: au('c'), body: 'z', created_at: '', wait: 'spare' }] });
+    expect(f.items[0]).toMatchObject({ typing: true, parrots: [], author: { photo: 'data:a' } }); expect(f.items[0].prev[0].photo).toBe('data:b');
+    expect(f.items[1]).toMatchObject({ parrots: [], lazy: true, typing: false }); expect(f.items[2].parrots).toHaveLength(1);
+  });
+  it('drops a parrot line that breaks a rule', () => {
+    const th = 'รถไฟเข้านอนก่อนเธออีก'; const ok = 'The train sleeps earlier than you do.';
+    expect(lineOk({ en: ok, th }, true)).toEqual({ en: ok, th });
+    for (const en of ['The last train is at 00:15.', 'It costs 47 baht to Asok.']) expect(lineOk({ en, th }, true)).toBeNull();
+    for (const x of [{ en: ok, th: 'ไปเลยครับ' }, { en: ok, th: 'no thai here' }, { en: 'see www.x.com now', th }, { en: 'You look fat today.', th }, { en: '', th }, { en: ok, th: 'มาลุ้นกันเถอะ' }]) expect(lineOk(x, false)).toBeNull();
+    expect(['kaew', 'mango']).toContain(sideOf('a')); expect(fallbackParrots('a', 'soi', null)[0].side).toBe(sideOf('a'));
+  });
 });
