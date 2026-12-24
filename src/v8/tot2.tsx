@@ -18,6 +18,7 @@ import { v8sfx } from './v8sfx';
 import { Tip } from './V9Info';
 import { useEffect, useRef, useState } from 'react';
 import { KX_AREA_TH } from './v5Strings';
+import { MysteryFan } from './mystery';
 import './tot2.css';
 
 export type TotPublic = { day: string; q_en: string; q_th: string; a_en: string; a_th: string; b_en: string; b_th: string; a_img: string | null; b_img: string | null;
@@ -104,7 +105,7 @@ export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; on
   return (
     <section className={`t2${p.compact ? ' compact' : ''}${p.keep ? ' t2-keep' : ''}`} id={p.id || (p.compact ? 'totLand' : 'totTease')} lang={p.lang}>
       <p className="t2-cap">{t.cap}</p>
-      <h3 className="t2-q">{p.lang === 'th' ? p.d.q_th : tx(p.d.q_en)}</h3>
+      <h3 className={`t2-q${(p.lang === 'th' ? p.d.q_th : tx(p.d.q_en)).length > 58 ? ' long' : ''}`}>{p.lang === 'th' ? p.d.q_th : tx(p.d.q_en)}</h3>
       <div className="t2-pair">
         {(['a', 'b'] as K[]).map((k) => (
           <button type="button" key={k} data-side={k} className={`t2-side${pk === k ? ' mine' : p.keep && pk ? ' tr-off' : ''}`} aria-pressed={p.keep ? pk === k : undefined} onClick={() => { setPk(k); p.onPick(k); }}>
@@ -114,14 +115,16 @@ export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; on
             {p.keep && pk === k ? <small className="t2-yours">{t.yours}</small> : <BlurRow blurs={k === 'a' ? p.d.a_blur : p.d.b_blur} />}
           </button>
         ))}
+        <span className="toth-seam" aria-hidden="true"><i /></span>
         <span className="t2-or" aria-hidden="true">{t.or}</span>
       </div>
       {/* 4 Dec (founder): no "faces show after 5 messages" line here and no "Best answers win +5" inside the card (the bar under
           the card already says it); "secret twin" reads "Kring twin"; the vote line is words, never a count */}
       {/* 23 Dec: neither line is true for a guest whose pick only sits on this phone ("Your pick" on the side says enough) */}
-      {p.keep && pk ? null : <>
-      <p className="t2-tease" id="t2Tease"><b>{t.tease}</b></p>
-      <p className="t2-meta"><span className="t2-live" aria-hidden="true" />{totVoteWord(p.lang, p.d.n)}</p>
+      {p.keep && pk ? (p.compact ? null : <MysteryFan id="t2Kept" lang={p.lang} faces={pk === 'a' ? [...p.d.a_blur, ...p.d.b_blur] : [...p.d.b_blur, ...p.d.a_blur]} line={totV2Tx(p.lang).open} />) : <>
+      {p.compact ? <p className="t2-tease" id="t2Tease"><b>{t.tease}</b></p> : <MysteryFan id="t2Tease" lang={p.lang} faces={[...p.d.a_blur, ...p.d.b_blur]} line={t.tease} />}
+      {/* 25 Dec: an older question (live = false, shown when today's has too few votes) never says "Be the first to vote" */}
+      {p.d.live === false && !p.d.n ? null : <p className="t2-meta"><span className="t2-live" aria-hidden="true" />{totVoteWord(p.lang, p.d.n)}</p>}
       </>}
     </section>
   );
@@ -153,7 +156,7 @@ export const totReduced = () => { try { return window.matchMedia('(prefers-reduc
 /** "Pichy Review💗" → "Pichy": first word, no emoji or symbols, at most 18 characters */
 const firstName = (n: string) => [...(String(n || '').replace(/\p{Extended_Pictographic}|\u{FE0F}|\u{200D}/gu, '').replace(/[^\p{L}\p{N}\p{M} .'-]/gu, '').trim().split(/\s+/)[0] || '')].slice(0, 18).join('');
 /** breaks only at the spaces we wrote (Thai has no spaces between words, so the browser could split "มีไม่|กี่คน") */
-const keepPhrases = (line: string) => line.split(' ').flatMap((w, i) => (i ? [' ', <span key={i} className="t2-nw">{w}</span>] : [<span key={i} className="t2-nw">{w}</span>]));
+export const keepPhrases = (line: string) => line.split(' ').flatMap((w, i) => (i ? [' ', <span key={i} className="t2-nw">{w}</span>] : [<span key={i} className="t2-nw">{w}</span>]));
 const areaOf = (lang: string, a: string | null) => (!a ? '' : lang === 'th' ? KX_AREA_TH[a] || a : a);
 
 /** m303 reveal: 3-4 real members who picked the same, blurred (initial · area); one slowly unblurs to a real face and first name. */
@@ -356,7 +359,8 @@ function TwinJoinV2(p: Parameters<typeof TwinJoinSheet>[0] & { v2: { invite: { n
             {inv.photo ? <img src={inv.photo} alt="" /> : <span className="t2-inv-ph" aria-hidden="true">{[...who][0] || '•'}</span>}
             <b>{x.inv(who)}</b>
           </div>
-        ) : <p className="t2-p">{bank ? x.bankP : x.open}</p>}
+        ) : <>{/* 25 Dec: the hidden people who picked the same side (server blurs of real votes, never a name) */}
+          {!bank && ((p.k === 'a' ? p.d.a_blur : p.d.b_blur) || []).length ? <MysteryFan lang={p.lang} faces={p.k === 'a' ? p.d.a_blur : p.d.b_blur} line={x.open} /> : <p className="t2-p">{bank ? x.bankP : x.open}</p>}</>}
         {p.out ? <a className="t2-btn" id="t2Out" href={p.out}><span>{mainLabel}</span></a>
           : main === 'line'
             ? <button type="button" className={`t2-btn line${inv ? ' hi' : ''}`} id="t2Line" onClick={() => join('line')}><LineMark /><span>{mainLabel}</span></button>

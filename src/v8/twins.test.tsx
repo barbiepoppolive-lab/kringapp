@@ -28,13 +28,12 @@ describe('m282 vote twins', () => {
   it('cards show gender, area, who, online and Say hi — no name, photo or id', async () => {
     const onHi = vi.fn();
     render(<VoteTwinsRow lang="en" L={(s) => s} area={(a) => a} onHi={onHi} toast={() => {}} />);
-    await screen.findByText('Today’s vote twins');
+    await screen.findByText('Guess who picked Café-hopping in Ari too');
     expect(screen.getByText('See all 14 ›')).toBeTruthy();
-    // This or That v2: the reveal promise + one big Say hi (never a face before both sent 5)
-    expect(document.querySelector('#twinPromise')!.textContent).toMatch(/Your twin picked .+ too\. Say hi, faces show after 5 messages each/);
-    fireEvent.click(document.querySelector('#twinHiBig')!);
-    expect(onHi).toHaveBeenCalledTimes(1);
-    onHi.mockClear();
+    // 25 Dec: one headline and one rule over the hidden cards (never a face before both sent 5); the Say hi sits on each card
+    expect(document.querySelector('#twinPromise')!.textContent).toBe('Every message opens a clue. Faces show at 5 each.');
+    expect(document.querySelector('#twinHiBig')).toBeNull();
+    expect(document.querySelectorAll('.tw-card .mys-f.m0').length).toBe(3);
     const cards = document.querySelectorAll('.tw-card');
     expect(cards.length).toBe(3);
     expect(cards[0].textContent).toContain('Woman');
@@ -50,7 +49,7 @@ describe('m282 vote twins', () => {
   });
   it('Thai mode is Thai only (plus the area name and Rings brand word)', async () => {
     render(<VoteTwinsRow lang="th" L={(s) => s} area={(a) => (a === 'Phaya Thai' ? 'พญาไท' : 'อารีย์')} onHi={() => {}} toast={() => {}} />);
-    await screen.findByText('แฝดโหวตวันนี้');
+    await vi.waitFor(() => expect(document.querySelector('.tw-head h3')?.textContent).toBe('ทายสิ ใครเลือก “คาเฟ่ย่านอารีย์” เหมือนคุณ'));
     expect(screen.getByText('ดูทั้ง 14 คน ›')).toBeTruthy();
     expect(screen.getAllByText('ทักทาย').length).toBe(3);
     expect(document.querySelector('.tw-card')!.textContent).toContain('ผู้หญิง');
@@ -73,7 +72,28 @@ describe('m282 vote twins', () => {
     expect(screen.getByText('Just 3 more messages from your twin and faces show 👀')).toBeTruthy();
     rerender(<TwinProgress lang="th" tw={tw({ mine: 3, theirs: 1 })} />);
     expect(document.querySelector('.tw-hint')).toBeNull();
-    expect(screen.getByText('แชทลับ · ครบ 5 เปิดหน้า')).toBeTruthy();
+    // 1 message from both = 1 clue open, 3 still locked, the portrait one step clearer
+    expect(document.querySelector('#twinProgress')!.getAttribute('data-level')).toBe('1');
+    expect(document.querySelectorAll('[data-clue]').length).toBe(1);
+    expect(document.querySelector('[data-clue="0"]')!.textContent).toBe('Phaya Thai');
+    expect(document.querySelectorAll('[data-clue-locked]').length).toBe(3);
+    expect(document.querySelector('.mys-f.m1')).toBeTruthy();
+  });
+  it('clues open one by one, only when both sides sent that many; a missing one says so; parrots give their own', () => {
+    const c = (o: Record<string, unknown>) => tw({ ...(o as object) });
+    const { rerender } = render(<TwinProgress lang="en" tw={c({ mine: 5, theirs: 0, clues: [{ k: 'area' }, { k: 'into' }, { k: 'pick' }, { k: 'letter' }] })} />);
+    expect(document.querySelectorAll('[data-clue]').length).toBe(0);
+    expect(document.body.textContent).not.toContain('Phaya Thai');
+    rerender(<TwinProgress lang="en" tw={c({ mine: 4, theirs: 4, clues: [{ k: 'area', v: 'Phaya Thai' }, { k: 'into', v: ['coffee'] }, { k: 'pick', v: { en: 'Rooftop bar', th: 'รูฟท็อปบาร์' } }, { k: 'letter', v: 'M' }] })} />);
+    expect(Array.from(document.querySelectorAll('[data-clue]')).map((x) => x.textContent)).toEqual(['Phaya Thai', '☕ Coffee', 'Once picked Rooftop bar', 'Name starts with M']);
+    expect(document.body.textContent).toContain('Last one: the face');
+    rerender(<TwinProgress lang="th" tw={c({ mine: 3, theirs: 3, clues: [{ k: 'area', v: 'Ari' }, { k: 'speaks', v: ['TH', 'EN'] }, { k: 'since', v: '2026-11' }, { k: 'letter' }] })} />);
+    expect(document.querySelector('[data-clue="2"]')!.textContent).toMatch(/^อยู่ที่นี่ตั้งแต่ พฤศจิกายน/);
+    rerender(<TwinProgress lang="en" tw={c({ mine: 2, theirs: 2, area: null })} />);
+    expect(Array.from(document.querySelectorAll('[data-clue]')).map((x) => x.textContent)).toEqual(['Kept secret', 'Kept secret']);
+    rerender(<TwinProgress lang="en" noRings tw={c({ thread_id: 'parrot:kaew', area: 'Ari', mine: 1, theirs: 1 })} />);
+    expect(document.querySelector('[data-clue="0"]')!.textContent).toBe('Lives high up, great view');
+    expect(document.body.textContent).not.toContain('+3 Rings');
   });
   it('reveal card names the twin with both buttons', () => {
     const onCard = vi.fn(), onKeep = vi.fn();

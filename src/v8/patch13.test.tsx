@@ -166,7 +166,7 @@ describe('patch13 b (founder 15 Dec): twin order, blurred label, daily header', 
     vi.mocked(v5VoteTwins).mockResolvedValue({ ok: true, voted: true, day: '2026-12-15', pick: 'a', choice_en: 'Walk them there', choice_th: 'พาไปส่ง', need_gender: false, can_chat: true, total: 1,
       twins: [{ k: 'tok-1', gender: 'male', area: 'Ari', who: 'local', interests: [], online: false, chat: false, thumb: 'b.jpg' }] } as never);
     render(<VoteTwinsRow lang="en" L={(s) => s} area={(a) => a} onHi={() => {}} toast={() => {}} parrots={{ uid: 'u1', onParrot: () => {} }} />);
-    await screen.findByText('Today’s vote twins');
+    await screen.findByText('Guess who picked Walk them there too');
     const ks = Array.from(document.querySelectorAll('.tw-row .tw-card')).map((c) => c.getAttribute('data-twin'));
     expect(ks[0]).toBe('tok-1');
     expect(ks.slice(1).every((k) => /^parrot:/.test(k || ''))).toBe(true);
@@ -181,7 +181,7 @@ describe('patch13 b (founder 15 Dec): twin order, blurred label, daily header', 
     localStorage.clear();
     vi.mocked(v5VoteTwins).mockResolvedValue({ ok: true, voted: true, day: '2026-12-15', pick: 'a', choice_en: 'Walk them there', need_gender: false, can_chat: true, total: 0, twins: [] } as never);
     render(<VoteTwinsRow lang="en" L={(s) => s} area={(a) => a} onHi={() => {}} toast={() => {}} parrots={{ uid: 'u2', onParrot: () => {} }} />);
-    await screen.findByText('Today’s vote twins');
+    await screen.findByText('Guess who picked Walk them there too');
     const ks = Array.from(document.querySelectorAll('.tw-row .tw-card')).map((c) => c.getAttribute('data-twin'));
     expect(ks.length).toBeGreaterThan(0);
     expect(ks.every((k) => /^parrot:/.test(k || ''))).toBe(true);

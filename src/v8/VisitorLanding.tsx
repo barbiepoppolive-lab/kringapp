@@ -10,6 +10,7 @@ import { tx as tx8 } from './tx';
 import { GoogleG } from './GoogleG';
 import { useEffect, useRef, useState } from 'react';
 import './visitorLanding.css';
+import { MysteryFan } from './mystery';
 import { useJoinGo } from './JoinPrompt';
 import { v5LogClient } from './v5Live';
 import { LineLogo } from './V5Sheets';
@@ -33,7 +34,7 @@ const KEEP = {
 const GIcon = () => <GoogleG size={20} />;
 const MailIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>;
 
-export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poster of the first Reel: shown behind the panel until the video plays (no black frame) */ poster?: string; /** a friend's invite: their name replaces the Reel poster as the proof */ inviterName?: string; /** the calm one-time panel */ keep?: boolean; onPeek: (via: string) => void; onFallback: () => void; onEmail: () => void }) {
+export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poster of the first Reel: shown behind the panel until the video plays (no black frame) */ poster?: string; /** a friend's invite: their name replaces the Reel poster as the proof */ inviterName?: string; /** the calm one-time panel */ keep?: boolean; /** 25 Dec: that panel after a This or That vote shows the hidden people who picked the same */ mys?: { faces: string[]; line: string } | null; onPeek: (via: string) => void; onFallback: () => void; onEmail: () => void }) {
   const lk = p.lang === 'th' ? 'th' : 'en';
   const d2 = useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
   // 15 Dec (Thai tester): a first visit (no saved answer yet) gets the daily wording at once; the server's answer still wins
@@ -99,6 +100,7 @@ export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poste
           <span>{proofTxt}</span>
         </p>
       ) : null}
+      {p.mys && p.mys.faces.length ? <MysteryFan lang={p.lang} faces={p.mys.faces} line={p.mys.line} /> : null}
       <h2 className="vl-h" id="vlH">{kp ? kp.h : tx.h}</h2>
       {kp ? <p className="vl-trust" id="vlTrust">{kp.s}</p> : <p className="vl-prize" id="vlPrize">{tx.prize}</p>}
       {lineBtn}

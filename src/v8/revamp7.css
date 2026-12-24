@@ -1342,9 +1342,24 @@ html.rv7 .hr7-left { margin-left: auto; }
 .soi-street::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 130px; background: linear-gradient(rgba(7,8,14,.8), rgba(7,8,14,0)); pointer-events: none; }
 html.rv7 .soi .soi-sign { position: absolute; z-index: 1; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; cursor: pointer; min-height: 0; -webkit-tap-highlight-color: transparent; }
 .soi-sign:focus-visible { outline: 2px solid #ff9ccb; outline-offset: 2px; border-radius: 8px; }
-.soi-sign i { position: absolute; inset: 4% 8% 22%; border-radius: 8px; box-shadow: 0 0 34px 8px rgba(255,79,163,.85); opacity: 0; animation: soiSign 1.5s .5s ease-out 2; pointer-events: none; }
-@keyframes soiSign { 0%, 100% { opacity: 0; } 35% { opacity: 1; } }
+/* 25 Dec: living neon. Every board breathes a little all the time; every 2 s the next one blinks (two short dips, never strobing), swells and shows a tap ring */
+.soi-lit { position: absolute; z-index: 1; pointer-events: none; --sc: 255, 79, 163; --d: 0s; }
+.soi-lit.thread { --sc: 80, 130, 255; --d: 2s; } .soi-lit.today { --sc: 255, 214, 150; --d: 4s; } .soi-lit.tools { --sc: 120, 205, 255; --d: 6s; }
+.soi-lit.card { --sc: 200, 225, 255; }
+.soi-lit i { position: absolute; inset: 0; border-radius: 6px; opacity: 0; animation: 8s linear var(--d) infinite; }
+.soi-lit .glow { inset: -46px; border-radius: 40px; background: radial-gradient(closest-side, rgba(var(--sc), .78) 30%, rgba(var(--sc), .3) 62%, rgba(var(--sc), 0)); mix-blend-mode: screen; opacity: .22; animation-name: soiGlow; }
+.soi-lit .lit { background-repeat: no-repeat; filter: brightness(1.5) saturate(1.15); animation-name: soiLit; }
+.soi-lit .off { background: rgba(6, 5, 14, .72); animation-name: soiOff; }
+.soi-lit.thread .off, .soi-lit.thread .lit { -webkit-mask: radial-gradient(closest-side, #000 58%, transparent); mask: radial-gradient(closest-side, #000 58%, transparent); }
+.soi-lit.thread .glow { inset: -34px -30px; } .soi-lit:is(.today, .tools) .glow { inset: -34px -30px; } .soi-lit.card .glow { inset: -20px -14px; }
+.soi-lit .tap { inset: auto; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .5) 0 22%, rgba(255, 255, 255, .12) 24% 82%, #fff 84% 94%, rgba(255, 255, 255, 0) 100%); animation-name: soiTap; }
+@keyframes soiOff { 0%, 2.4%, 4.4%, 7.6%, 100% { opacity: 0; } 2.8%, 4% { opacity: 1; } 5.6%, 7% { opacity: .85; } }
+@keyframes soiLit { 0%, 7.6% { opacity: 0; } 9% { opacity: 1; } 20% { opacity: .75; } 27%, 100% { opacity: 0; } }
+@keyframes soiGlow { 0%, 2.4% { opacity: .22; } 2.8%, 7% { opacity: 0; } 9% { opacity: 1; } 20% { opacity: .85; } 30% { opacity: .22; } 65% { opacity: .42; } 100% { opacity: .22; } }
+@keyframes soiTap { 0%, 9% { opacity: 0; transform: scale(.35); } 11%, 16% { opacity: 1; } 23% { opacity: 0; transform: scale(1.3); } 100% { opacity: 0; transform: scale(1.3); } }
+.soi-street.walk .soi-lit, .soi-street.idle .soi-lit i { animation-play-state: paused; }
+.soi-sign:active { background: rgba(255, 255, 255, .22) !important; border-radius: 8px; }
 .lkshop { position: fixed; left: 0; right: 0; top: 0; z-index: 60; background: #0b0910; animation: lkIn .5s ease-out; }
 .lkshop-in { position: absolute; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); }
 @keyframes lkIn { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .soi-street { transition: none; } .soi-sign i, .lkshop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .soi-street { transition: none; } .soi-lit i, .lkshop { animation: none; } .soi-lit .glow { opacity: .55; } }

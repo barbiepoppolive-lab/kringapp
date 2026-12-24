@@ -47,7 +47,7 @@ export function totPickWord<T extends string>(th: boolean, mine: T, pct: (k: T) 
   const top = Math.max(0, ...others), low = Math.min(100, ...others);
   const w = m >= top + 10 ? 'major' : m <= low - 10 || (others.length === 1 && m <= 40) ? 'minor' : 'split';
   if (th) return w === 'major' ? 'เหมือนคนไทยส่วนใหญ่' : w === 'minor' ? 'เลือกไม่ซ้ำใคร' : 'คนไทยเสียงแตก';
-  return w === 'major' ? 'with most of Bangkok' : w === 'minor' ? 'a rare pick' : 'Kring is split';
+  return tx(w === 'major' ? 'with most of Bangkok' : w === 'minor' ? 'a rare pick' : 'Kring is split');
 }
 
 export function TotHero(p: TotHeroProps) {
@@ -95,7 +95,6 @@ export function TotHero(p: TotHeroProps) {
                 tabIndex={folded ? -1 : 0} onClick={() => { setHere(true); p.onPick(k); }}>
                 <img src={p.imgs[k]} alt="" draggable={false} />
                 <span className="toth-bfade" aria-hidden="true" />
-                {mine ? null : <span className="toth-qm" aria-hidden="true">?</span>}
                 {me ? <span className="toth-check" aria-hidden="true">✓</span> : null}
                 {me && p.pick && p.team ? <span className="toth-team" data-team="1"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#19c463" /><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>{p.team}</span> : null}
                 <span className="toth-nm">{p.lab(k)}</span>
@@ -105,13 +104,15 @@ export function TotHero(p: TotHeroProps) {
           })}
           <span className="toth-tfade" aria-hidden="true" />
           <div className="toth-top">
-            <span className="toth-cap">{p.cap}</span>
+            {/* 25 Dec (founder: "sub standard, subtle revamp"): the tab above already says This or That, and the "?" moved from the faces in the
+                photos to the hidden people under them (MysteryFan) */}
             {/* 24 Nov audit: the question used to be REPLACED by the guess line, so a member voted without being told
                 what they were voting on — fatal on a price check ("฿80 or ฿150" over two photos). The question always
                 shows; the guess is the line under it. */}
-            <h3 className="toth-q">{p.q}</h3>
+            <h3 className={`toth-q${p.q.length > 58 ? ' long' : ''}`}>{p.q}</h3>
             {mine ? null : <p className="toth-sub">{p.guessQ}</p>}
           </div>
+ <span className="toth-seam" aria-hidden="true"><i /></span>
           <span className="toth-or" aria-hidden="true">{p.th ? 'หรือ' : tx('or')}</span>
           {extra ? (
             <div className="toth-under">

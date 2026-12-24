@@ -9,7 +9,7 @@ import { takeOpenSlot } from './openGate';
 import { TotSides } from './totSides';
 import { BestPostLine } from './bestLine';
 import { TotUnder, type TotPublic } from './tot2';
-import { TotNext9 } from './totNext9';
+import { TotTease } from './totNext9';
 import { v5TotPublic } from './v5Live';
 import { TotHero, totPickWord } from './totHero';
 import { TotReasons, TotStreak } from './totReasons';
@@ -584,8 +584,7 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   const best = props.inline ? null : <BestPostLine lang={L} id="totBestLine" cls="tot-bpl" />;
   const after = shown ? (
     <>
-      {/* 9 Dec polish: the faces from the "next reveal" strip, clear now that I voted */}
-      {props.inline && v.kind === 'pair' && !props.compact ? <TotNext9 lang={props.lang} voted /> : null}
+      {/* 25 Dec: the 9 Dec row of small faces is gone from here, the same people are the hidden cards right below (VoteTwinsRow) */}
       {/* m282: today's vote twins right under the pair (v3 mock-up); was m214's named "answered like you" row */}
       {props.alike && day ? props.alike(day) : null}
       {/* without a wall (no reasons loaded / unchecked voter) the Why? chips stay under the pair as before */}
@@ -620,11 +619,11 @@ export function ThisOrThatCard(props: { lang: string; inline?: boolean; onClose?
   }
   if (props.inline && v.kind === 'pair' && !props.compact) {
     return (
-      <TotHero tease={<><TotUnder lang={props.lang} d={pub} /><TotNext9 lang={props.lang} voted={false} /></>} th={L === 'th'} q={L === 'th' ? v.q_th : tx8(v.q_en)} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
+      <TotHero tease={<TotTease lang={props.lang} pub={pub} ring={tx.ringPlus} />} th={L === 'th'} q={L === 'th' ? v.q_th : tx8(v.q_en)} imgs={{ a: placeImg(v.a_img), b: placeImg(v.b_img) }} lab={lab} pct={pc}
         pick={(v.pick as 'a' | 'b' | null) || null} busy={(busy as 'a' | 'b' | null) || null} shown={shown} grow={grow} fresh={fresh}
         onPick={(k) => void pick(k)} summary={summary} counted={tx.counted} locked={tx.locked} cap={<><Rings s={13} />{tx.thisOrThat}</>}
         nums={nums} countLine={countLine} who={shown ? <VoteWho rows={who} tx={tx} /> : null} team={L === 'th' ? 'ทีมเรา' : tx8('Your team')}
-        guessQ={tx.guessQ} picked={fmt(tx.youPicked, lab((v.pick || busy || 'a') as 'a' | 'b'))} after={after} wall={wall}
+        guessQ={tx.guessQ} picked={fmt(L === 'th' ? tx.youPicked : tx8(tx.youPicked), lab((v.pick || busy || 'a') as 'a' | 'b'))} after={after} wall={wall}
         ringChip={earned ? <span className="toth-chip ring"><Rings s={12} />{tx.ringPlus}</span> : null} />
     );
   }

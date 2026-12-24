@@ -140,45 +140,44 @@ describe('twin row with parrots', () => {
   beforeEach(() => { try { localStorage.clear(); } catch { /* */ } onParrot.mockClear(); });
   it('3 real faces + ONE parrot card placed last, a blurred twin with no parrot tag', async () => {
     vi.mocked(v5VoteTwins).mockResolvedValue(resp(14) as never); row();
-    await screen.findByText('Today’s vote twins');
+    await screen.findByText(/^Guess who picked .+ too$/);
     const cards = document.querySelectorAll('.tw-card'); expect(cards.length).toBe(4);
     const last = cards[3] as HTMLElement; expect(last.getAttribute('data-twin')).toMatch(/^parrot:/);
     // patch13 (tester fault D): never labelled like a real member (no Online now / Bangkok local / gender sign); a neutral line in its own voice
     expect(last.textContent).not.toMatch(/Bangkok local|Online now/); expect(last.querySelector('[data-twin-gender]')).toBeNull();
     expect(last.querySelector('.tw-pl')!.textContent).toMatch(/^Same pick\./); expect(last.textContent).not.toMatch(/parrot|kaew|mango|bird/i);
-    expect((last.querySelector('.tw-ph') as HTMLElement).style.backgroundImage).toMatch(/media\/parrots\/twins\/(kaew|mango)_blur\.png/);
+    expect((last.querySelector('.mys-f i') as HTMLElement).style.backgroundImage).toMatch(/media\/parrots\/twins\/(kaew|mango)_blur\.png/);
     fireEvent.click(last.querySelector('.tw-hi')!); expect(onParrot).toHaveBeenCalledTimes(1); expect(last.querySelector('.tw-hi')!.textContent).toBe('Say hi');
   });
   it('fewer than 3 real faces: both parrots', async () => {
     vi.mocked(v5VoteTwins).mockResolvedValue(resp(2) as never); row();
-    await screen.findByText('Today’s vote twins');
+    await screen.findByText(/^Guess who picked .+ too$/);
     const cards = document.querySelectorAll('.tw-card'); expect(cards.length).toBe(4); expect(Array.from(cards).slice(2).map((c) => c.getAttribute('data-twin'))).toEqual(['parrot:kaew', 'parrot:mango']);
   });
   it('no real faces at all: just the two parrots (not the empty state)', async () => {
     vi.mocked(v5VoteTwins).mockResolvedValue({ ...resp(0), twins: [] } as never); row();
-    await screen.findByText('Today’s vote twins');
+    await screen.findByText(/^Guess who picked .+ too$/);
     expect(document.querySelectorAll('.tw-card').length).toBe(2); expect(document.querySelector('#voteTwinsNone')).toBeNull();
-    fireEvent.click(document.querySelector('#twinHiBig')!); expect(onParrot).toHaveBeenCalledTimes(1);
+    fireEvent.click(document.querySelector('.tw-card .tw-hi')!); expect(onParrot).toHaveBeenCalledTimes(1);
   });
-  it('the hi button shows 2 hi left today / 1 hi left / Come back tomorrow; parrot cards stay open', async () => {
+  it('25 Dec: the button says Say hi, the count sits once under the deck; at 0 it says Come back tomorrow; parrot cards stay open', async () => {
     vi.mocked(v5VoteTwins).mockResolvedValue(resp(14) as never);
-    const { unmount } = row({ hiLeft: 2 }); await screen.findByText('Today’s vote twins');
-    expect(document.querySelector('.tw-card .tw-hi')!.textContent).toBe('2 hi left today'); expect(document.querySelector('#twinHiBig')!.textContent).toBe('2 hi left today'); unmount();
-    const r1 = row({ hiLeft: 1 }); await screen.findByText('Today’s vote twins'); expect(document.querySelector('.tw-card .tw-hi')!.textContent).toBe('1 hi left'); r1.unmount();
-    row({ hiLeft: 0 }); await screen.findByText('Today’s vote twins');
+    const { unmount } = row({ hiLeft: 2 }); await screen.findByText(/^Guess who picked .+ too$/);
+    expect(document.querySelector('.tw-card .tw-hi')!.textContent).toBe('Say hi'); expect(document.querySelector('#twinHiLeft')!.textContent).toBe('2 hi left today'); unmount();
+    const r1 = row({ hiLeft: 1 }); await screen.findByText(/^Guess who picked .+ too$/); expect(document.querySelector('#twinHiLeft')!.textContent).toBe('1 hi left'); r1.unmount();
+    row({ hiLeft: 0 }); await screen.findByText(/^Guess who picked .+ too$/);
     const b = document.querySelector('.tw-card .tw-hi') as HTMLButtonElement; expect(b.textContent).toBe('Come back tomorrow'); expect(b.disabled).toBe(true);
-    expect((document.querySelector('#twinHiBig') as HTMLButtonElement).disabled).toBe(true);
     const pb = document.querySelector('.tw-card[data-twin^="parrot:"] .tw-hi') as HTMLButtonElement; expect(pb.disabled).toBe(false); expect(pb.textContent).toBe('Say hi');
   });
   it('Thai: one language only', async () => {
     vi.mocked(v5VoteTwins).mockResolvedValue(resp(14) as never);
     render(<VoteTwinsRow lang="th" L={(s) => s} area={(a) => a} onHi={() => {}} toast={() => {}} hiLeft={1} parrots={{ uid: 'u1', onParrot }} />);
-    await screen.findByText('แฝดโหวตวันนี้');
-    expect(document.querySelector('.tw-card .tw-hi')!.textContent).toBe('ทักได้อีก 1 ครั้ง');
+    await vi.waitFor(() => expect(document.querySelector('.tw-head h3')?.textContent).toMatch(/^ทายสิ ใครเลือก “.+” เหมือนคุณ$/));
+    expect(document.querySelector('.tw-card .tw-hi')!.textContent).toBe('ทักทาย'); expect(document.querySelector('#twinHiLeft')!.textContent).toBe('ทักได้อีก 1 ครั้ง');
   });
   it('without the parrots prop nothing changes (old behaviour)', async () => {
     vi.mocked(v5VoteTwins).mockResolvedValue(resp(14) as never);
-    render(<VoteTwinsRow lang="en" L={(s) => s} area={(a) => a} onHi={() => {}} toast={() => {}} />); await screen.findByText('Today’s vote twins');
+    render(<VoteTwinsRow lang="en" L={(s) => s} area={(a) => a} onHi={() => {}} toast={() => {}} />); await screen.findByText(/^Guess who picked .+ too$/);
     expect(document.querySelectorAll('.tw-card').length).toBe(3);
   });
 });

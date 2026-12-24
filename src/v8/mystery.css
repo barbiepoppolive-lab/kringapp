@@ -1,0 +1,98 @@
+/* 25 Dec: the This or That mystery. Black, Kring blue #5B6CFF, Kring pink #FF4FA3. Photos carry it; no boxes, no gold. */
+.mys-f { position: relative; display: block; overflow: hidden; background: #1a1b2f; isolation: isolate; }
+.mys-f i { position: absolute; inset: -12%; background: center 25% / cover no-repeat; image-rendering: pixelated; transition: filter .9s ease; }
+/* --b = the fog: about half a "pixel" of the 12x16 picture at that size, so a head and shoulders can just be made out */
+.mys-f { --b: 6.2px; } .mys-fan .mys-f { --b: 3.6px; } .mys-f.lg { --b: 6px; }
+.mys-f i { filter: blur(var(--b)) saturate(1.25) contrast(1.06); }
+.mys-f.m1 i { filter: blur(calc(var(--b) * .72)) saturate(1.25) contrast(1.06); } .mys-f.m2 i { filter: blur(calc(var(--b) * .5)) saturate(1.2) contrast(1.05); }
+.mys-f.m3 i { filter: blur(calc(var(--b) * .3)) saturate(1.15); } .mys-f.m4 i { filter: blur(calc(var(--b) * .1)) saturate(1.1); inset: 0; }
+.mys-f::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(91, 108, 255, .26), rgba(255, 79, 163, .18) 60%, rgba(9, 8, 20, .1)); }
+.mys-f.none { background: linear-gradient(165deg, #4a57d8 -10%, #2b2a63 45%, #7a2c63 120%); }
+.mys-sil { position: absolute; left: 50%; bottom: 0; width: 88%; transform: translateX(-50%); fill: rgba(10, 9, 24, .62); }
+.mys-f.sweep::before { content: ''; position: absolute; z-index: 1; top: -20%; bottom: -20%; width: 45%; left: -70%; transform: rotate(14deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .3), rgba(255, 255, 255, 0)); animation: mysSweep 4.6s ease-in-out 1s infinite; }
+@keyframes mysSweep { 0% { left: -70%; } 32%, 100% { left: 130%; } }
+
+/* before the vote: the fan */
+.mys-fan { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px 4px; color: #fff; font-family: var(--rv-f, system-ui); }
+.mys-fan-r { display: flex; justify-content: center; align-items: flex-end; height: 104px; }
+.mys-fan .c { position: relative; flex: none; width: 66px; height: 86px; margin: 0 -7px; border-radius: 16px; transform-origin: 50% 120%; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); }
+.mys-fan .c .mys-f { width: 100%; height: 100%; border-radius: inherit; }
+.mys-fan .c0 { transform: rotate(-13deg) translateY(11px); z-index: 1; } .mys-fan .c1 { transform: rotate(-6.5deg) translateY(2px); z-index: 2; }
+.mys-fan .c2 { width: 78px; height: 102px; z-index: 3; } .mys-fan .c3 { transform: rotate(6.5deg) translateY(2px); z-index: 2; } .mys-fan .c4 { transform: rotate(13deg) translateY(11px); z-index: 1; }
+.mys-fan .c2 b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 42px/1 var(--rv-f, system-ui); color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
+.mys-fan p { margin: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; font: 700 14.5px/1.35 var(--rv-f, system-ui); text-align: center; }
+.mys-fan p svg, .mys-c svg { width: 14px; height: 14px; fill: none; stroke: #ff6fb5; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mys-fan p em { font: 700 13px/1.35 var(--rv-f, system-ui); color: #ff9ccb; }
+
+/* after the vote: the deck of hidden people */
+.v8-app-root .tw-sec.mys { padding: 14px 0 6px; }
+.v8-app-root .tw-sec.mys .tw-head { align-items: flex-start; }
+.v8-app-root .tw-sec.mys .tw-fold h3, .v8-app-root .tw-sec.mys .tw-head h3 { font: 800 20px/1.22 var(--rv-f, system-ui); letter-spacing: -.01em; text-wrap: balance; text-align: left; }
+.v8-app-root .tw-sec.mys[lang='th'] h3 { line-height: 1.38; letter-spacing: 0; }
+.mys-how { text-wrap: balance; margin: 4px 16px 0; font: 500 13.5px/1.45 var(--rv-f, system-ui); color: rgba(255, 255, 255, .72); }
+html.rv7 .mys .tw-gb { top: 12px; left: 12px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(13, 12, 27, .6); font-size: 17px; filter: none; }
+.mys .tw-row { gap: 12px; padding: 14px 16px 4px; scroll-padding: 0 16px; }
+.mys .tw-card { flex: 0 0 min(58vw, 236px); height: 300px; border-radius: 24px; box-shadow: 0 14px 30px rgba(0, 0, 0, .38); }
+.mys .tw-card .mys-f { position: absolute; inset: 0; z-index: 0; }
+.v8-app-root .mys .tw-card::after { background: linear-gradient(180deg, rgba(9, 8, 20, 0) 42%, rgba(9, 8, 20, .9) 84%); }
+.mys .tw-info { left: 14px; right: 14px; bottom: 68px; }
+.mys .tw-info .tw-pick { font-size: 13px; line-height: 1.3; white-space: normal; color: #fff; opacity: .92; margin: 0 0 3px; }
+.mys .tw-info b.tw-hid { font-size: 19px; filter: blur(7px); }
+.mys .tw-meta { font-size: 13px; }
+.v8-app-root .mys .tw-hi { left: 12px; right: 12px; bottom: 12px; height: 44px; font-size: 15.5px; background: linear-gradient(90deg, #5B6CFF, #FF4FA3) !important; box-shadow: none !important; }
+.v8-app-root .mys .tw-hi.off { background: rgba(255, 255, 255, .14) !important; }
+.mys .tw-row .tw-card { animation: mysDeal .62s cubic-bezier(.2, .9, .25, 1.12) both; }
+.mys .tw-row .tw-card:nth-child(2) { animation-delay: .1s; } .mys .tw-row .tw-card:nth-child(3) { animation-delay: .2s; } .mys .tw-row .tw-card:nth-child(n+4) { animation-delay: .28s; }
+@keyframes mysDeal { from { opacity: 0; transform: translate(-46px, 60px) rotate(-9deg) scale(.86); } }
+.mys-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 16px 0; font: 600 13px/1.3 var(--rv-f, system-ui); color: rgba(255, 255, 255, .72); }
+.mys-foot .t2-sharelink { padding: 8px 0; }
+
+/* the secret chat */
+.mys-p { margin: 10px 12px 4px; padding: 12px; border-radius: 22px; background: rgba(20, 19, 38, .82); color: #fff; font-family: var(--rv-f, system-ui); }
+.mys-pt { display: flex; gap: 14px; align-items: stretch; }
+.mys-f.lg { flex: none; width: 92px; height: 116px; border-radius: 18px; animation: mysClear .8s ease both; }
+@keyframes mysClear { from { filter: brightness(1.9) saturate(1.4); transform: scale(.95); } }
+.mys-pr { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 7px; }
+.mys-next { font: 800 16.5px/1.28 var(--rv-f, system-ui); text-wrap: balance; }
+.mys-p[lang='th'] .mys-next { line-height: 1.42; }
+.mys-turn { white-space: nowrap; padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .8); font: 700 12.5px/1.3 var(--rv-f, system-ui); }
+.mys-turn.me { background: #ff4fa3; color: #fff; }
+.mys-seg { align-self: stretch; display: flex; gap: 5px; }
+.mys-seg i { flex: 1; height: 7px; display: flex; gap: 1.5px; border-radius: 9px; overflow: hidden; }
+.mys-seg u { flex: 1; background: rgba(255, 255, 255, .14); text-decoration: none; transition: background .4s ease; }
+.mys-seg u.a { background: #5B6CFF; } .mys-seg u.b { background: #FF4FA3; }
+.mys-n { align-self: stretch; display: flex; flex-wrap: wrap; gap: 2px 12px; font: 600 12.5px/1.35 var(--rv-f, system-ui); color: rgba(255, 255, 255, .72); }
+html.rv7 .mys-n .tw-n, .mys-n .tw-n { width: auto; min-width: 0; height: auto; padding: 0; display: inline; background: none; text-align: left; font: inherit; color: #fff; } .mys-tr { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } .mys-tr em { font: 700 12.5px/1.3 var(--rv-f, system-ui); color: #ff9ccb; white-space: nowrap; }
+.mys-p .tw-hint { color: #ff9ccb; }
+.mys-clues { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
+.mys-c { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 9px; border-radius: 99px; background: rgba(255, 255, 255, .07); font: 700 13px/1 var(--rv-f, system-ui); }
+.mys-c svg { stroke: rgba(255, 255, 255, .5); }
+.mys-c.on { background: rgba(91, 108, 255, .34); padding: 0 12px; } .mys-c.nx { background: rgba(255, 79, 163, .2); } .mys-c.nx svg { stroke: #ff9ccb; }
+.mys-c.pop { animation: mysPop .6s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes mysPop { from { transform: scale(.4); background: #ff4fa3; } }
+
+/* the reveal */
+.v8-app-root .tw-ov.mys-ov, .tw-ov.mys-ov { background: radial-gradient(120% 70% at 50% 22%, rgba(91, 108, 255, .42), rgba(255, 79, 163, .16) 45%, rgba(8, 7, 16, .94) 78%), #08070f; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 20px; }
+.mys-ov .tw-rcard { max-width: 380px; padding: 0; background: none; box-shadow: none; animation: none; }
+.mys-pair { position: relative; height: min(40vh, 320px); margin: 0 auto 20px; transform: translateY(min(15vh, 120px)) scale(1.12); transition: transform .8s cubic-bezier(.2, .8, .2, 1); display: flex; justify-content: center; }
+.mys-pair > span { position: absolute; top: 0; height: 100%; aspect-ratio: 300 / 380; border-radius: 26px; overflow: hidden; box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+.mys-pair .her { left: 50%; transform: translateX(-50%); z-index: 2; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.mys-pair .me { left: 50%; z-index: 1; background: center 25% / cover no-repeat #2b2a63; opacity: 0; transform: translateX(-50%) scale(.8); transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .5s ease; }
+.mys-ov.done .mys-pair { transform: scale(.94); }
+.mys-ov.done .mys-pair .her { transform: translateX(-22%) rotate(4deg) scale(.9); }
+.mys-ov.done .mys-pair .me { opacity: 1; transform: translateX(-85%) rotate(-7deg) scale(.74); }
+.mys-dx { position: absolute; inset: 0; display: block; }
+.mys-dx i { position: absolute; inset: 0; background: center 25% / cover no-repeat; } .mys-dx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mys-dx.done i { animation: mysFlash .7s ease both; } @keyframes mysFlash { from { filter: brightness(2.1) saturate(1.3); } }
+.mys-ov .mys-late { opacity: 0; transform: translateY(12px); transition: opacity .5s ease .25s, transform .5s ease .25s; }
+.mys-ov.done .mys-late { opacity: 1; transform: none; }
+.mys-ov .tw-rcard h2 { font-size: 27px; }
+.mys-ov .tw-b1 { background: linear-gradient(90deg, #5B6CFF, #FF4FA3); }
+.mys-ov .tw-rw { background: rgba(255, 255, 255, .1); box-shadow: none; color: #ff9ccb; }
+.mys-ov .pr-hi { color: #ff9ccb; }
+@media (prefers-reduced-motion: reduce) {
+  .mys-f.sweep::before { display: none; } .mys-f.lg, .mys .tw-row .tw-card, .mys-c.pop, .mys-dx.done i { animation: none; }
+  .mys-pair, .mys-pair > span, .mys-ov .mys-late, .mys-f i { transition: none !important; }
+}
+@media (max-height: 700px) { .mys .tw-card { height: 256px; } .mys-f.lg { width: 78px; height: 98px; } }

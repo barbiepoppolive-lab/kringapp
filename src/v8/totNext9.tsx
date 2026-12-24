@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { loadMeetFaces } from './hostLanding';
 import { totTx } from './tot2';
+import { MysteryFan } from './mystery';
 import './totNext9.css';
 
 const Lock = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.4" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>;
@@ -19,6 +20,16 @@ export async function loadSamePickers(n = 6): Promise<{ photo: string; online: b
   const r = await v5VoteTwins(n);
   if (!r?.ok || !r.voted || !Array.isArray(r.twins)) return [];
   return r.twins.filter((t) => !String(t.k || '').startsWith('parrot:') && !!t.thumb).slice(0, n).map((t) => ({ photo: t.thumb as string, online: !!t.online }));
+}
+
+/** 25 Dec: before the vote ONE fan of hidden faces (was: a boxed line with grey locks, then a second box with circles). Real members'
+ *  photos blurred on the page (as before), else the server's own blurred voters of today, else plain silhouettes. */
+export function TotTease(p: { lang: string; pub?: { a_blur?: string[]; b_blur?: string[] } | null; ring?: string; loadTease?: () => Promise<{ photo: string }[]> }) {
+  const t = totTx(p.lang);
+  const [faces, setFaces] = useState<string[]>([]);
+  useEffect(() => { let off = false; void (p.loadTease || loadMeetFaces)().then((r) => { if (!off) setFaces(r.map((x) => x.photo)); }).catch(() => undefined); return () => { off = true; }; }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const f = faces.length >= 3 ? faces : [...(p.pub?.a_blur || []), ...(p.pub?.b_blur || [])];
+  return <MysteryFan id="totTeaseFan" lang={p.lang} faces={f.slice(0, 5)} line={t.next} ring={p.ring} />;
 }
 
 export function TotNext9(p: { lang: string; voted: boolean; loadTease?: () => Promise<{ photo: string; online: boolean }[]>; loadSame?: () => Promise<{ photo: string; online: boolean }[]> }) {

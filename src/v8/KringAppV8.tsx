@@ -329,7 +329,7 @@ import { tcTx } from './travStrings';
 import { otpPending } from './V5Sheets';
 import { MeV2 } from './MeV2';
 import { JoinedMoment, markJoinFlow } from './onbFun';
-import { takeHiInviter, takeTotHi, takeTotPick, stashTotPick, totHiBody, TotTeaser, TwinInBar, TwinJoinSheet, twinJoinStash, type TotPublic } from './tot2';
+import { takeHiInviter, takeTotHi, takeTotPick, stashTotPick, totHiBody, TotTeaser, TwinInBar, TwinJoinSheet, twinJoinStash, type TotPublic, totV2Tx } from './tot2';
 import { useGoogleOneTap } from './googleOneTap';
 import { VisitorMe, vmTx } from './VisitorMe';
 import { tasksSet } from './V5Tasks';
@@ -1752,16 +1752,18 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { const f = () => setSheet('help'); window.addEventListener('kr8:help', f); return () => window.removeEventListener('kr8:help', f); }, []);
   // 8 Dec one-build: after a vote anywhere the member lands on the twin row (Ask BKK) with it open, scrolled into view
   useEffect(() => {
-    const f = () => {
+    const f = (e: Event) => {
+      const inl = !!(e as CustomEvent)?.detail?.inline;
       setSheet(null); setTab('feed'); setFeedMode('ask');
       let n = 0;
       const tryScroll = () => {
         const el = document.getElementById('voteTwins') || document.getElementById('twinPromise');
-        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { el.scrollIntoView(); } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); let moved = false; const mv = () => { moved = true; }; try { window.addEventListener('touchstart', mv, { once: true, passive: true }); window.addEventListener('wheel', mv, { once: true, passive: true }); } catch { /* */ } window.setTimeout(() => { try { window.removeEventListener('touchstart', mv); window.removeEventListener('wheel', mv); } catch { /* */ } if (moved) return; /* the member already scrolled: never yank the page */ try { let sc: HTMLElement | null = el.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (sc) sc.scrollTo({ top: sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 150 - (parseFloat(getComputedStyle(el).scrollMarginTop) > 150 ? parseFloat(getComputedStyle(el).scrollMarginTop) - 150 : 0), behavior: 'smooth' }); } catch { /* */ } }, 2700); return; }   // second pass: the vote card above shrinks after the first scroll
+        if (el) { if (!inl) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { el.scrollIntoView(); } } el.classList.add('tw-flash'); window.setTimeout(() => el.classList.remove('tw-flash'), 2200); let moved = false; const mv = () => { moved = true; }; try { window.addEventListener('touchstart', mv, { once: true, passive: true }); window.addEventListener('wheel', mv, { once: true, passive: true }); } catch { /* */ } window.setTimeout(() => { try { window.removeEventListener('touchstart', mv); window.removeEventListener('wheel', mv); } catch { /* */ } if (moved) return; /* the member already scrolled: never yank the page */ try { let sc: HTMLElement | null = el.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (sc) sc.scrollTo({ top: sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 150 - (parseFloat(getComputedStyle(el).scrollMarginTop) > 150 ? parseFloat(getComputedStyle(el).scrollMarginTop) - 150 : 0), behavior: 'smooth' }); } catch { /* */ } }, inl ? 60 : 2700); return; }   // second pass: the vote card above shrinks after the first scroll
 
         if (++n < 14) window.setTimeout(tryScroll, 350);
       };
-      window.setTimeout(tryScroll, 500);
+      // 25 Dec: a vote on the big card first plays out there (my side grows, the card folds at 2 s), then the page moves on to the hidden people
+      window.setTimeout(tryScroll, inl ? 2650 : 500);
     };
     window.addEventListener('kr8:voted', f);
     return () => window.removeEventListener('kr8:voted', f);
@@ -4668,6 +4670,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       } catch { /* the Reel is gone, or offline: nothing to show */ }
     })();
   }, [live, v5Uid, !!v5Card, noCard, rv7]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [keepTot, setKeepTot] = useState<'a' | 'b' | null>(null);   // 25 Dec: the panel came from a This or That vote on this side
   const [keepAsk, setKeepAsk] = useState(false);   // the one calm "Keep this. Join free." panel
   useBackLayer(keepAsk, () => setKeepAsk(false));
   useEffect(() => { setKeepAsk(false); }, [tab, signedIn, v5Uid]);
@@ -4812,7 +4815,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     // 23 Dec (guest entry): the pick stays on this phone and shows on the card; the ask comes once per phone, never again by itself
     if (keepAskSeen()) return;
     markKeepAskSeen();
-    window.setTimeout(() => { if (!sheetRef.current) { setJpWhy(null); setKeepAsk(true); } }, 700);
+    window.setTimeout(() => { if (!sheetRef.current) { setJpWhy(null); setKeepTot(k); setKeepAsk(true); } }, 1400);
   };   // tour stop 1: the vote shows who picked the same, no sheet
   /** reveal (4 Dec): the visitor changes the pick inside the twin sheet */
   const totRepick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'repick', k); setTwinJoin(k); };
@@ -6056,7 +6059,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             23 Dec (2): ONE control on every guest screen (Reels, Ask BKK, Soi, People, Treasure, Me); where it sits on each: LangPick.tsx / langPick.css. */}
         {(() => { const at = guestAt(tab, feedMode); return at && guestPillOn({ live, signedIn, hasSession: !!v5Uid, sheet: !!sheet, tour: !!tour.phase, joinCard: !!jpWhy || !!twinJoin, admin: !!adminView }) ? <LangPick key={at} lang={lang} kind="feed" at={at} id="guestLang" /> : null; })()}
         {keepAsk && guestCold && !sheet && !v5Uid ? (
-          <VisitorLanding lang={lang} keep proof={null} onPeek={() => setKeepAsk(false)}
+          <VisitorLanding lang={lang} keep proof={null} onPeek={() => { setKeepAsk(false); setKeepTot(null); }}
+            mys={keepTot && totPub ? { faces: keepTot === 'a' ? totPub.a_blur : totPub.b_blur, line: totV2Tx(lang).open } : null}
             onFallback={() => { setKeepAsk(false); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
             onEmail={() => { setKeepAsk(false); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
         ) : null}
@@ -8847,7 +8851,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               </button>
             </div>
 
-            {(activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed ? <TwinProgress lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} noRings={isParrotId(activeThread.id)} /> : null}
+            {(activeThread as V5Thread).twin && !(activeThread as V5Thread).twin?.revealed ? <TwinProgress lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} noRings={isParrotId(activeThread.id)} area={(a) => kxArea(lang, a, L)} L={L} /> : null}
             {(activeThread as V5Thread).reel ? (() => {
               const rf = (activeThread as V5Thread).reel!;
               return (

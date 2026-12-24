@@ -5,8 +5,14 @@ import { calmMotion } from './LuckShop';
 
 const W = 720, H = 1558;
 /** sign boxes on the picture, in % of its width and height */
-const SIGNS = { luck: [7.5, 23.5, 20, 23], thread: [28.5, 39, 18.5, 17], today: [58.5, 49.8, 15.5, 5.6], tools: [76.5, 49.8, 17, 5.6] } as const;
+const SIGNS = { luck: [2.5, 23.5, 26, 23], thread: [28.5, 39, 18.5, 17], today: [58.5, 49.8, 15.5, 5.6], tools: [76.5, 49.8, 17, 5.6] } as const;
 export type Sign = keyof typeof SIGNS;
+/** 25 Dec (founder: "all the billboards should have flickering light or something to show user to tap on them"): the lit part of each board,
+ *  in picture pixels [x, y, w, h]. One board at a time blinks off and on like real neon, then swells with a soft tap ring; the order runs round. */
+const LIT: { k: Sign; at: [number, number, number, number]; c: string }[] = [
+  { k: 'luck', at: [62, 374, 121, 258], c: 'luck' }, { k: 'luck', at: [21, 671, 189, 44], c: 'card' }, { k: 'thread', at: [208, 612, 126, 236], c: 'thread' },
+  { k: 'today', at: [427, 789, 99, 60], c: 'today' }, { k: 'tools', at: [557, 784, 110, 60], c: 'tools' }];
+const pct = (n: number, of: number) => `${(n / of) * 100}%`;
 
 export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: (s: Sign) => void }) {
   const box = useRef<HTMLDivElement>(null); const vid = useRef<HTMLVideoElement>(null); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
@@ -19,11 +25,16 @@ export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: 
   useEffect(() => { const v = vid.current; if (!v) return; if (p.on) { if (!v.ended) void v.play?.()?.catch(() => undefined); } else v.pause?.(); }, [p.on]);
   const name: Record<Sign, string> = p.th ? { luck: 'ดูดวง', thread: 'Thread', today: 'วันนี้', tools: 'ตัวช่วย' } : { luck: 'Open Luck', thread: 'Thread', today: 'Today', tools: 'Tools' };
   return (
-    <div className={`soi-street${p.walk ? ' walk' : ''}`} ref={box} id="soiStreet">
+    <div className={`soi-street${p.walk ? ' walk' : ''}${p.on ? '' : ' idle'}`} ref={box} id="soiStreet">
       <div className="soi-street-in" style={{ width: c.w, height: c.h, left: c.x, top: c.y, backgroundImage: `url(${poster})` }}>
         {still ? null : <video ref={vid} muted playsInline autoPlay={p.on} preload="auto" poster={poster} src={`${import.meta.env.BASE_URL || '/'}luck/street.mp4`} aria-hidden="true" tabIndex={-1} />}
+        {LIT.map(({ k, at: [x, y, w, h], c: cl }) => (
+          <span key={cl} className={`soi-lit k-${k} ${cl}`} aria-hidden="true" style={{ left: pct(x, W), top: pct(y, H), width: pct(w, W), height: pct(h, H) }}>
+            <i className="glow" /><i className="lit" style={{ backgroundImage: `url(${poster})`, backgroundSize: `${c.w}px ${c.h}px`, backgroundPosition: `${(-x / W) * c.w}px ${(-y / H) * c.h}px` }} /><i className="off" />
+            {cl === 'card' ? null : <i className="tap" />}
+          </span>))}
         {(Object.keys(SIGNS) as Sign[]).map((k) => { const [x, y, w, h] = SIGNS[k];
-          return <button key={k} type="button" className={`soi-sign ${k}`} id={`soiSign-${k}`} aria-label={name[k]} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }} onClick={() => p.onSign(k)}>{k === 'luck' ? <i /> : null}</button>; })}
+          return <button key={k} type="button" className={`soi-sign ${k}`} id={`soiSign-${k}`} aria-label={name[k]} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }} onClick={() => p.onSign(k)}></button>; })}
       </div>
     </div>
   );

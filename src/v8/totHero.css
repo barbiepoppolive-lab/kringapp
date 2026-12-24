@@ -184,3 +184,47 @@
 @media (prefers-reduced-motion: reduce) { .v8-app-root :is(.toth-wall, .toth-pair) { transition: none; animation: none; } }
 /* the own-words chip: the app's line pencil (was the ✏️ emoji) */
 .v8-app-root .tor-chip .tos-pen { width: 15px; height: 15px; }
+
+/* ── 25 Dec (founder: "This or that is looking sub standard now. Need a subtle revamp"): one lit, slanted line between two photos, each side's
+   name on its own glass pill, and no pink slab over the picture after the vote ── */
+.v8-app-root .toth { --sl: 22px; }
+.v8-app-root .toth-side { margin: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transition: clip-path .5s cubic-bezier(.2, .8, .2, 1), margin .5s cubic-bezier(.2, .8, .2, 1), filter .45s ease; }
+.v8-app-root .toth:not(.voted) .toth-side[data-side='a'] { margin-right: calc(-1 * var(--sl)); clip-path: polygon(0 0, 100% 0, calc(100% - 2 * var(--sl)) 100%, 0 100%); }
+.v8-app-root .toth:not(.voted) .toth-side[data-side='b'] { margin-left: calc(-1 * var(--sl)); clip-path: polygon(calc(2 * var(--sl)) 0, 100% 0, 100% 100%, 0 100%); }
+.v8-app-root .toth-side + .toth-side { box-shadow: none; }
+.v8-app-root .toth-seam { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--sl) - 2px); width: calc(2 * var(--sl) + 4px); pointer-events: none; transition: opacity .35s ease; }
+.v8-app-root .toth-seam::before, .v8-app-root .toth-seam i { content: ''; position: absolute; inset: 0; clip-path: polygon(calc(100% - 4px) 0, 100% 0, 4px 100%, 0 100%); background: linear-gradient(180deg, #5B6CFF, #fff 50%, #FF4FA3); }
+.v8-app-root .toth-seam::before { filter: none; opacity: .9; }
+.v8-app-root .toth-seam { filter: drop-shadow(0 0 7px rgba(255, 79, 163, .75)) drop-shadow(0 0 12px rgba(91, 108, 255, .6)); }
+.v8-app-root .toth-seam i { background: linear-gradient(180deg, transparent, #fff, transparent); background-size: 100% 34%; background-repeat: no-repeat; animation: tothRun 3.4s ease-in-out infinite; }
+@keyframes tothRun { 0% { background-position: 0 -60%; opacity: 0; } 20%, 60% { opacity: 1; } 80%, 100% { background-position: 0 160%; opacity: 0; } }
+.v8-app-root .toth.voted .toth-seam { opacity: 0; }
+/* the line starts under the question, never through its words */
+.v8-app-root .toth-seam { -webkit-mask-image: linear-gradient(180deg, transparent 36%, #000 52%); mask-image: linear-gradient(180deg, transparent 36%, #000 52%); }
+.v8-app-root .toth-q.long, .t2:not(.compact) .t2-q.long { font-size: clamp(20px, 5.7vw, 24px); line-height: 1.2; }
+.v8-app-root .toth[lang='th'] .toth-q.long { line-height: 1.36; }
+.v8-app-root .toth-or { top: 60%; left: calc(50% - var(--sl) * .2); width: 46px; height: 46px; border: 0; background: #0d0c1b; font-size: 14px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 4px 18px rgba(0, 0, 0, .5); animation: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.v8-app-root .toth-top { padding: 22px 22px 0; }
+.v8-app-root .toth-q { margin-top: 0; font-size: clamp(24px, 6.9vw, 30px); line-height: 1.16; }
+.v8-app-root .toth-sub { font-size: 14px; font-weight: 600; margin-top: 7px; }
+.v8-app-root .toth-bfade { background: linear-gradient(180deg, rgba(8, 6, 16, 0) 58%, rgba(8, 6, 16, .72) 100%); }
+.v8-app-root .toth-nm { left: 10px; right: auto; bottom: 14px; max-width: calc(100% - 20px - 1.2 * var(--sl)); padding: 10px 14px; border-radius: 18px; background: rgba(13, 12, 27, .66); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  font-size: clamp(15.5px, 4.3vw, 18px); line-height: 1.22; text-shadow: none; text-wrap: balance; }
+.v8-app-root .toth-side[data-side='b'] .toth-nm { left: auto; right: 10px; text-align: right; }
+.v8-app-root .toth[lang='th'] .toth-nm { line-height: 1.35; }
+.v8-app-root .toth-side:active:not(:disabled) .toth-nm { background: linear-gradient(90deg, #5B6CFF, #FF4FA3); }
+.v8-app-root .toth-side.mine .toth-nm { background: linear-gradient(90deg, #5B6CFF, #FF4FA3); }
+.v8-app-root .toth.shown:not(.walled) .toth-pair { grid-template-columns: 1fr 1fr; }
+.v8-app-root .toth.shown:not(.walled)[data-mine='a'] .toth-pair { grid-template-columns: 1.7fr 1fr; }
+.v8-app-root .toth.shown:not(.walled)[data-mine='b'] .toth-pair { grid-template-columns: 1fr 1.7fr; }
+.v8-app-root .toth-bar i { background: linear-gradient(0deg, rgba(255, 79, 163, .3), rgba(91, 108, 255, .1) 55%, rgba(91, 108, 255, 0)); }
+.v8-app-root .toth-side.mine::after { box-shadow: none; }
+.v8-app-root .toth.voted:not(.walled) .toth-nm { max-width: calc(100% - 20px); }
+/* the tick sits on the name I picked, never on the face in the photo; the "Your team" chip printed over the question goes */
+.v8-app-root .toth-check, .v8-app-root .toth .toth-team { display: none; }
+.v8-app-root .toth-side.mine .toth-nm::after { content: '✓'; display: inline-block; margin-left: 8px; font-weight: 900; animation: tothTick .5s cubic-bezier(.2, 1.7, .4, 1) .1s both; }
+@keyframes tothTick { from { transform: scale(0) rotate(-40deg); } }
+/* the wall is shorter, so the hidden people peek out under it (the next thing to do) */
+.v8-app-root .toth.walled .toth-pair { height: clamp(380px, 50dvh, 520px); }
+.v8-app-root .toth.walled .toth-side.other .toth-nm { background: none; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; max-width: none; }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .toth-side.mine .toth-nm::after { animation: none; } .v8-app-root .toth-seam i { animation: none; opacity: 0; } .v8-app-root .toth-side { transition: none; } }

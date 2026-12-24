@@ -18,13 +18,14 @@ import { kxSetGender } from './v5Kx';
 import { GENDERS, genderLabel, type Gender } from './V5Gender';
 import { v5MyAura, v5VoteTwins, type MyAura, type TwinThread, type VoteTwin, type VoteTwins } from './v5Live';
 import './twins.css';
-import { TwinPromise } from './tot2';
 import { bfTx } from './boardFix';
 import { dailySet, type DailySet } from './soiApi';
 import { PARROT_CARD, PARROT_CARD_LINE, type ParrotWho } from './parrotTwins/lines';
 import { parrotOf } from './parrotTwins/engine';
 import { parrotsToShow } from './parrotTwins/engine';
 import { parrotAsset } from './parrotTwins/ParrotReveal';
+import { keepPhrases } from './tot2';
+import { Depix, MysteryFace, MysteryPanel, mysTx } from './mystery';
 
 type Tx = (en: string) => string;
 const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((o, v, i) => o.split(`{${i}}`).join(String(v)), s);
@@ -115,8 +116,7 @@ function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a:
   const pl = props.lang === 'th' ? 'th' : 'en';
   return (
     <div className="tw-card" data-twin={t.k}>
-      {t.thumb ? <div className="tw-ph" style={{ backgroundImage: `url('${t.thumb}')` }} /> : <div className="tw-ph none"><svg className="tw-sil" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="18" r="8" /><path d="M8 44c1.5-9 8-14 16-14s14.500 5 16 14z" /></svg></div>}
-      <div className="tw-tint" /><div className="tw-tint2" />
+      <MysteryFace src={t.thumb} sweep />
       {pw ? null : rv7On() ? <TwinGenderBadge lang={props.lang} g={t.gender} /> : <TwinGenderText lang={props.lang} g={t.gender} pill />}
       {pw ? (
         <div className="tw-info" data-parrot-line="1">
@@ -127,7 +127,7 @@ function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a:
       ) : (
       <div className="tw-info">
         {t.online ? <span className="tw-on"><i />{tx.online}</span> : null}
-        {props.choice ? <em className="tw-pick">{props.choice}</em> : null}
+        {/* 25 Dec: what she picked is in the headline above the deck, once */}
         {/* patch13 (founder 15 Dec): before the face reveal (5 messages each, in the chat) the card's big label is blurred like the photo;
             the card never carries the real name (the reveal and the name live in the chat). The side she picked stays clear. */}
         <b className="tw-hid" data-hid="1" aria-hidden="true">{t.area ? props.area(t.area) : who}</b>
@@ -135,9 +135,10 @@ function TwinCard(props: { lang: string; t: VoteTwin; choice?: string; area: (a:
       </div>
       )}
       {props.hiLeft !== undefined && !t.chat ? (
-        <button type="button" className={`tw-hi cnt${props.hiLeft <= 0 ? ' off' : ''}`} data-hi-left={props.hiLeft} disabled={props.hiLeft <= 0} onClick={() => props.onHi(t)}><RingsIc />{hiText(tx, props.hiLeft)}</button>
+        /* 25 Dec: the button says what it does; how many are left sits once under the deck */
+        <button type="button" className={`tw-hi${props.hiLeft <= 0 ? ' off' : ''}`} data-hi-left={props.hiLeft} disabled={props.hiLeft <= 0} onClick={() => props.onHi(t)}>{props.hiLeft <= 0 ? tx.hi0 : tx.hi}</button>
       ) : (
-        <button type="button" className="tw-hi" onClick={() => props.onHi(t)}><RingsIc />{tx.hi}</button>
+        <button type="button" className="tw-hi" onClick={() => props.onHi(t)}>{t.chat ? tx.revKeep : tx.hi}</button>
       )}
     </div>
   );
@@ -218,43 +219,44 @@ export function VoteTwinsRow(props: { lang: string; L: Tx; area: (a: string) => 
   const hiP = (w: ParrotWho) => { setOpen(false); props.parrots?.onParrot(w, d); };
   const pcard = (w: ParrotWho): VoteTwin => { const c = PARROT_CARD[w]; return { k: c.k, gender: c.gender, area: c.area, who: c.who, interests: c.interests, online: false, chat: false, thumb: parrotAsset(c.blur) }; };
   const pCards = () => pw.map((w) => <TwinCard key={`p-${w}`} lang={props.lang} t={pcard(w)} choice={twinChoice(props.lang, d)} area={props.area} onHi={() => hiP(w)} />);
-  const shown = n;   // patch13: the count is real members who picked the same (the two parrot cards are not counted as people)
-  const realTarget = twins.find((x) => !x.chat) || twins[0];
-  const limited = props.hiLeft !== undefined && props.hiLeft <= 0;
-  const bigReal = !!realTarget && (!limited || !!realTarget.chat);
-  const bigOff = !!realTarget && !bigReal;
   const rv = rv7On();
+  const mt = mysTx(props.lang);
+  const title = fmt(mt.guess, twinChoice(props.lang, d));
+  // 25 Dec (founder: "the revamp along with that mystery of face reveal"): one headline, one rule, then the hidden people themselves
   const body = (
     <>
-      <TwinPromise lang={props.lang} choice={twinChoice(props.lang, d)} onHi={() => (realTarget ? (bigReal ? hi(realTarget) : undefined) : pw.length ? hiP(pw[0]) : undefined)}
-        label={realTarget && props.hiLeft !== undefined && !realTarget.chat ? hiText(tx, props.hiLeft) : undefined} off={bigOff} />
+      <p className="mys-how" id="twinPromise">{mt.how}</p>
       <div className="tw-row">
         {twins.map((t) => <TwinCard key={t.k} lang={props.lang} t={t} choice={twinChoice(props.lang, d)} area={props.area} onHi={hi} hiLeft={props.hiLeft} />)}
         {pCards()}
       </div>
+      <div className="mys-foot">
+        <span id="twinHiLeft">{twins.length && props.hiLeft !== undefined ? hiText(tx, props.hiLeft) : ''}</span>
+        <button type="button" className="t2-sharelink" id="twinShare" onClick={() => { try { window.dispatchEvent(new Event('kr8:sharelink')); } catch { /* old browser */ } }}>{tx.share}</button>
+      </div>
     </>
   );
   return (
-    <section className={`tw-sec${rv ? ' tw-col' : ''}${rv && !rowOpen ? ' shut' : ''}`} id="voteTwins" lang={props.lang}>
+    <section className={`tw-sec mys${rv ? ' tw-col' : ''}${rv && !rowOpen ? ' shut' : ''}`} id="voteTwins" lang={props.lang}>
       {rv ? (
         /* round 7 (founder): the twins row folds under a header (title · count · chevron); open on the first visit, then remembered */
         <div className="tw-head">
           <button type="button" className="tw-fold" id="voteTwinsFold" aria-expanded={rowOpen} aria-controls="voteTwinsBody" onClick={() => setRowOpen(!rowOpen)}>
-            <h3>{tx.title}</h3>{shown > 0 ? <span className="tw-n">{shown}</span> : null}
+            <h3>{props.lang === 'th' ? keepPhrases(title) : title}</h3>
             <svg className="tw-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
           {rowOpen && n > twins.length ? <button type="button" className="tw-all" onClick={() => setOpen(true)}>{fmt(tx.seeAll, n)}</button> : null}
         </div>
       ) : (
         <div className="tw-head">
-          <h3>{tx.title}</h3>
+          <h3>{props.lang === 'th' ? keepPhrases(title) : title}</h3>
           {n > twins.length ? <button type="button" className="tw-all" onClick={() => setOpen(true)}>{fmt(tx.seeAll, n)}</button> : null}
         </div>
       )}
       {rv ? <div className="tw-body" id="voteTwinsBody" hidden={!rowOpen}>{body}</div> : body}
       {open ? createPortal(
         <div className="tw-scrim" role="dialog" aria-modal="true" aria-label={tx.title} onClick={() => setOpen(false)}>
-          <div className="tw-sheet" lang={props.lang} onClick={(e) => e.stopPropagation()}>
+          <div className="tw-sheet mys" lang={props.lang} onClick={(e) => e.stopPropagation()}>
             <span className="tw-grab" aria-hidden="true" />
             <div className="tw-head"><h3>{tx.title}</h3><button type="button" className="tw-x" aria-label={tx.close} onClick={() => setOpen(false)}>✕</button></div>
             <div className="tw-sub">{tx.sub}</div>
@@ -278,24 +280,17 @@ export function TwinChatHead(props: { lang: string; tw: TwinThread; area: (a: st
       <div className="who tw-who">
         <div className="nm">{fmt(tx.head, twinChoice(props.lang, tw))}</div>
         {parrotOf(tw.thread_id) ? <div className="sub" data-parrot-line="1">{props.lang === 'th' ? PARROT_CARD_LINE.th[parrotOf(tw.thread_id) as ParrotWho] : tx8(PARROT_CARD_LINE.en[parrotOf(tw.thread_id) as ParrotWho])}</div>
-          : <div className="sub"><TwinGenderText lang={props.lang} g={tw.gender} />{` · ${tw.who === 'traveller' ? tx.traveller : tx.local}`}{tw.area ? ` · ${props.area(tw.area)}` : ''}</div>}
+          : <div className="sub"><TwinGenderText lang={props.lang} g={tw.gender} />{` · ${tw.who === 'traveller' ? tx.traveller : tx.local}`}</div>}
       </div>
     </>
   );
 }
-export function TwinProgress(props: { lang: string; tw: TwinThread; /** 9 Dec: a parrot chat gives no Rings */ noRings?: boolean }) {
+/** 25 Dec: the dots became the mystery panel (mystery.tsx): portrait, next clue, whose turn, five steps, clues won */
+export function TwinProgress(props: { lang: string; tw: TwinThread; /** 9 Dec: a parrot chat gives no Rings */ noRings?: boolean; area?: (a: string) => string; L?: Tx }) {
   const tx = twinTx(props.lang);
-  const mine = Math.min(5, props.tw.mine || 0), theirs = Math.min(5, props.tw.theirs || 0);
-  const dots = (n: number) => [0, 1, 2, 3, 4].map((i) => <i key={i} className={i < n ? 'on' : ''} />);
-  const left = 5 - theirs;
-  return (
-    <div className="tw-unl" id="twinProgress" lang={props.lang}>
-      <div className="tw-top">{tx.box}{props.noRings ? null : <span>{tx.boxR}</span>}</div>
-      <div className="tw-prow"><span className="tw-whoi">{tx.you}</span><div className="tw-dots">{dots(mine)}</div><span className="tw-n">{mine}/5</span></div>
-      <div className="tw-prow"><span className="tw-whoi">{tx.them}</span><div className="tw-dots">{dots(theirs)}</div><span className="tw-n">{theirs}/5</span></div>
-      {mine >= 5 && left > 0 ? <div className="tw-hint">{left === 1 ? tx.tease1 : fmt(tx.teaseN, left)}</div> : null}
-    </div>
-  );
+  const mine = Math.min(5, props.tw.mine || 0), left = 5 - Math.min(5, props.tw.theirs || 0);
+  return <MysteryPanel lang={props.lang} tw={props.tw} area={props.area || ((a) => a)} L={props.L || ((s) => s)} you={tx.you} them={tx.them} reward={props.noRings ? null : tx.boxR}
+    hint={mine >= 5 && left > 0 ? (left === 1 ? tx.tease1 : fmt(tx.teaseN, left)) : null} />;
 }
 export function TwinSysLine(props: { lang: string; tw: TwinThread; when: string }) {
   const tx = twinTx(props.lang);
@@ -305,21 +300,24 @@ export function TwinReveal(props: { lang: string; tw: TwinThread; myPhoto: strin
   const tx = twinTx(props.lang);
   const name = props.tw.name || '';
   const mine = props.tw.my_photo || props.myPhoto;
-  useEffect(() => { v8sfx('chirp'); }, []);   // 9 Dec: playful chirp when the twin is revealed
+  const [done, setDone] = useState(false);
+  useEffect(() => { if (done) v8sfx('chirp'); }, [done]);   // 9 Dec: playful chirp when the twin is revealed (25 Dec: as the face lands)
   return (
-    <div className="tw-ov" role="dialog" aria-modal="true" aria-labelledby="twRevT" id="twinReveal">
+    <div className={`tw-ov mys-ov${done || !props.tw.photo ? ' done' : ''}`} role="dialog" aria-modal="true" aria-labelledby="twRevT" id="twinReveal">
       <div className="tw-rcard" lang={props.lang}>
-        <div className="tw-pair">
-          {mine ? <div style={{ backgroundImage: `url('${mine}')` }} /> : <div className="none" />}
-          {props.tw.photo ? <div style={{ backgroundImage: `url('${props.tw.photo}')` }} /> : <div className="none" />}
+        <div className="mys-pair">
+          <span className="me" style={mine ? { backgroundImage: `url('${mine}')` } : undefined} />
+          <span className="her">{props.tw.photo ? <Depix src={props.tw.photo} onDone={() => setDone(true)} /> : <MysteryFace src={null} />}</span>
         </div>
-        <h2 id="twRevT">{tx.revT}</h2>
-        <p>{fmt(tx.revS, name)}</p>
-        <span className="tw-rw"><RingsIc />{tx.boxR}</span>
-        <div className="tw-btns">
-          <button type="button" className="tw-b1" onClick={props.onCard}>{fmt(tx.revCard, name)}</button>
-          <button type="button" className="tw-b2" onClick={props.onKeep}>{tx.revKeep}</button>
-          <button type="button" className="tw-b2 tw-share" id="twRevShare" onClick={() => { props.onKeep(); try { window.dispatchEvent(new Event('kr8:sharelink')); } catch { /* old browser */ } }}>{tx.share}</button>
+        <div className="mys-late">
+          <h2 id="twRevT">{tx.revT}</h2>
+          <p>{fmt(tx.revS, name)}</p>
+          <span className="tw-rw"><RingsIc />{tx.boxR}</span>
+          <div className="tw-btns">
+            <button type="button" className="tw-b1" onClick={props.onCard}>{fmt(tx.revCard, name)}</button>
+            <button type="button" className="tw-b2" onClick={props.onKeep}>{tx.revKeep}</button>
+            <button type="button" className="tw-b2 tw-share" id="twRevShare" onClick={() => { props.onKeep(); try { window.dispatchEvent(new Event('kr8:sharelink')); } catch { /* old browser */ } }}>{tx.share}</button>
+          </div>
         </div>
       </div>
     </div>
