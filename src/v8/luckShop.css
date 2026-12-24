@@ -294,7 +294,7 @@ button:focus-visible { outline: 2px solid var(--pinkl); outline-offset: 3px; }
 .dots3 { left: 222px; top: 488px; display: flex; gap: 7px; pointer-events: none; }
 .dots3 i { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity .15s; box-shadow: 0 0 8px rgba(0,0,0,.8); }
 .d1 .dots3 i:nth-child(1), .d2 .dots3 i:nth-child(-n+2), .d3 .dots3 i { opacity: .95; }
-.phone[data-lang=th] .mbub::before { content: 'แมงโก้'; }
+.phone[data-lang=th] .mbub::before { content: 'มะม่วง'; }
 .phone[data-lang=th] #askT { white-space: pre-line; }
 /* in the app: the stage is 390 wide and as tall as the room above the bottom bar; the photo keeps its place on the counter */
 :host { all: initial; position: absolute; inset: 0; overflow: hidden; }
@@ -320,7 +320,7 @@ button:disabled { cursor: default; }
 .wl .rule { display: block; margin-top: 6px; color: rgba(255,255,255,.75); font-size: 13.5px; }
 .wait .tiles { pointer-events: none; }
 .still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
-.phone[data-lang=th] .mbub::before { content: 'แมงโก้'; }
+.phone[data-lang=th] .mbub::before { content: 'มะม่วง'; }
 .phone[data-lang=th] #askT { white-space: pre-line; font-size: 29px; line-height: 1.22; }
 .phone[data-lang=th] .deckt, .phone[data-lang=th] .sys i, .phone[data-lang=th] .today, .phone[data-lang=th] .wl i, .phone[data-lang=th] .bseal .mline { font-family: var(--b); font-style: normal; font-weight: 500; }
 .phone[data-lang=th] .deckt { font-size: 17px; } .phone[data-lang=th] .today { font-size: 14px; } .phone[data-lang=th] .bseal .mline { font-size: 14px; line-height: 1.35; }
