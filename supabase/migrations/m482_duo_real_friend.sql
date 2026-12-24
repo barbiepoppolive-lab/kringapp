@@ -1,8 +1,8 @@
--- m481 (25 Dec 2026): the "You + <name> · day 1 of 3" pill names the inviter only when a real friend's link was used.
+-- m482 (25 Dec 2026): the "You + <name> · day 1 of 3" pill names the inviter only when a real friend's link was used.
 -- A visitor with no link is quietly given a "host of the week" (host-19, stored by kr8_ref_normalize_trg as k19); a member's own
 -- link is always k00019. For the first kind the app shows "First 3 days · day 1 of 3" with no name and no face.
 -- Only what is shown changes: who gets the credit, the days and the Rings stay exactly as they were.
--- UNDO: m481_duo_real_friend_UNDO.sql
+-- UNDO: m482_duo_real_friend_UNDO.sql
 create or replace function public.kr8_duo_view(s kr8_duo_streaks)
  returns jsonb language sql stable security definer set search_path to 'public', 'pg_temp'
 as $function$

@@ -1,4 +1,4 @@
--- UNDO m480: the two lists as they were on 25 Dec 2026 (read from the live database)
+-- UNDO m481: the two lists as they were on 25 Dec 2026 (read from the live database)
 CREATE OR REPLACE FUNCTION public.kr8_ask_public_list()
  RETURNS jsonb
  LANGUAGE sql

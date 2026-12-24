@@ -1,8 +1,8 @@
--- m480 (25 Dec 2026): the two public Ask BKK lists (website list page, question pages, sitemap) answer in a fraction of the time.
+-- m481 (25 Dec 2026): the two public Ask BKK lists (website list page, question pages, sitemap) answer in a fraction of the time.
 -- Same rows, same fields, same order as before (questions posted at the very same moment now keep a fixed order): only HOW it is worked out changed. Before, every rule ran once per answer and three
 -- times over (2.3 s, cut off at 3 s when many visitors or robots came at once: 129 failures in one minute on 25 Dec 00:49 IST).
 -- Now each author is checked once and the answers are read once.
--- UNDO: m480_ask_list_fast_UNDO.sql
+-- UNDO: m481_ask_list_fast_UNDO.sql
 
 -- authors of visible questions and answers who may be shown on the public site (the same two rules as kr8_ask_q_ok / kr8_ask_a_ok
 -- with no viewer, and kr8_ask_pub_author_ok)
