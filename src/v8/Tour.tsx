@@ -11,7 +11,7 @@ import './tour.css';
 import { totLab, totTx, BlurRow, placeImg, type TotPublic } from './tot2';
 import { kxRules } from './v5Kx';
 import {
-  beatsFor, tourInviteName, TOUR_STEPS, detectFlow, markTourSeen, tourKey, tourLog, tourPlan, tourPrize, tourScript, tourSeen, tourSegment, tourVariant,
+  beatsFor, tourInviteName, TOUR_STEPS, detectFlow, markTourSeen, tourKey, tourLog, tourPlan, cameForToday, tourPrize, tourScript, tourSeen, tourSegment, tourVariant,
   type Beat, type Logger, type TourFlowId, type TourKind, type TourSeg, type TourVariant,
 } from './tourLogic';
 
@@ -85,7 +85,7 @@ export function useTourFlow(a: TourFlowArgs) {
     const key = tourKey(ref, fl);
     const seen = tourSeen(key);
     varRef.current = v; refRef.current = ref;
-    const plan = tourPlan({ signedIn: A.current.signedIn, hasSession: A.current.hasSession, ref: ref || '', inviterOk: !!(inv && inv.name), variant: v, seen });
+    const plan = tourPlan({ signedIn: A.current.signedIn, hasSession: A.current.hasSession, ref: ref || '', inviterOk: !!(inv && inv.name), variant: v, seen, blocked: cameForToday });
     if (v === 'b' && !seen) { markTourSeen(key); tourLog(A.current.log, 'tour_land_view', { v, ref }); }   // variant B = today's app, counted the same way
     claimed.current = !!plan;
     if (!plan) return false;
