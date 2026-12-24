@@ -2360,12 +2360,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => clearInterval(interval);
   }, []);
 
-  /** a visitor tapped a Join / Sign in button (guests: the tour first, once per phone) */
-  const guestJoin = () => {
-    pendingActionRef.current = null;
-    const open = () => { setSignInNotice(''); setSheet('signin'); };
-    if (!tourFirstRef.current(open)) open();
-  };
+  /** a visitor tapped a Join / Sign in button: sign-up opens at once (24 Dec, founder yes; the tour only leads in the first locked action, like a heart or Say hi) */
+  const guestJoin = () => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); };
   // Sign-in gate helper: only prompt sign-in when performing an action
   const requireSignInForAction = (action: () => void) => {
     if (adminViewRef.current) { adminNoRef.current(); return; }   // admin view: read-only
