@@ -46,7 +46,7 @@ export interface LuckFlip { day: string; boost: number; golden: boolean; colour:
 export interface SoiItem { id: string; kind: string; author: SoiAuthor; body: string; photo: string | null; created_at: string; day: string; colour?: string; hearts: number; liked: boolean; replies: number; top?: boolean }
 export interface SoiQ { id: string; author: SoiAuthor; body: string; details: string | null; created_at: string; status: 'approved' | 'pending'; answers: number; backs: number; backed: boolean;
   top_answer: { id: string; author: SoiAuthor; body: string; backs: number; backed: boolean; can_back: boolean } | null }
-export interface DailySet { on: boolean; day: string; flip: boolean; vote: boolean; hearts: number; hearts_goal: number; done: boolean; paid: boolean; rings: number; posted_today: boolean;
+export interface DailySet { on: boolean; day: string; flip: boolean; vote: boolean; hearts: number; hearts_goal: number; done: boolean; paid: boolean; rings: number; posted_today: boolean; reels_today?: number;
   streak: { days: number; today_counts: boolean; next_at: number; next_rings: number; dots: { day: string; on: boolean }[] } }
 export interface RaceMember { id: string; name: string; photo: string | null }
 export interface RaceRow { rank: number; member: RaceMember; points: number; member_hearts: number; visitor_hearts: number; rings: number; thb: number; me: boolean; rt?: number }
