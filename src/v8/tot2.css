@@ -7,6 +7,9 @@
 .t2-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .t2-side { position: relative; height: 168px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer; background: #1A1B2C; }
 .t2.compact .t2-side { height: 118px; }
+/* 23 Dec (guest entry): a guest's kept pick: the other side dims, a small pink "Your pick" sits under the name */
+.t2-keep .t2-side { transition: opacity .2s; } .t2-keep .t2-side.tr-off { opacity: .45; } .t2-keep .t2-side.mine { box-shadow: none; }
+.t2-yours { position: absolute; left: 10px; bottom: 14px; color: #FF6FB5; font: 700 .8125rem/1.2 var(--rv-f); }
 .t2-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .t2-side.mine { box-shadow: inset 0 0 0 3px #D8B477; }
 .t2-side:focus-visible { outline: 2px solid #D8B477; outline-offset: 2px; }

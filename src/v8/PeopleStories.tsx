@@ -56,13 +56,14 @@ type Slide = { t: 'g'; g: StoryGroup } | { t: 'm'; m: StoryMember };
 export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]; groups: StoryGroup[]; onSayHi: (m: StoryMember) => void; onReel: (m: StoryMember) => void; onOpenGroup?: (slug: string, fresh: boolean) => void;
   onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void;
   /** m461 (17 Dec): "Today near you" first bubble (Kaew, ☀️) -> 3 picks + "Got your own plan tonight?" */
-  today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void }) {
+  today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void;
+  /** 23 Dec: a signed-out guest: Today shows on its own, even with no picks */ guest?: boolean }) {
   const th = p.lang === 'th';
   const [seen, setSeen] = useState<Record<string, string>>(readSeen);
   const [open, setOpen] = useState<number | null>(null);
   const [todayOpen, setTodayOpen] = useState(false); const [todayStart, setTodayStart] = useState<'today' | 'tools'>('today');
   const posters = usePosters(p.items.filter((x) => x.k === 'reel' && x.poster_path).map((x) => x.poster_path as string));
-  const hasToday = !!(p.today && p.today.picks.length && p.onMakePlan);
+  const hasToday = !!(p.today && (p.today.picks.length || p.guest) && p.onMakePlan);
   useEffect(() => {
     if (!hasToday) return undefined;
     const on = () => { const w = takeTodayCard(); if (w) { setTodayStart(w); setTodayOpen(true); } };
@@ -73,7 +74,7 @@ export function PeopleStoriesRow(p: { L: LFn; lang: string; items: StoryMember[]
           onOpenGroup={(s, f) => { setTodayOpen(false); p.onOpenGroup?.(s, f); }} needFace={p.needFace} openVerify={p.openVerify} onChanged={p.onGroupChanged}
           toast={(t) => p.toast?.(t)} />
       ) : null;
-  if (p.items.length + p.groups.length + (hasToday ? 1 : 0) < MIN_STORY_BUBBLES) return todayCard;   // the Soi street's signs open it even while the row is hidden
+  if (!(p.guest && hasToday) && p.items.length + p.groups.length + (hasToday ? 1 : 0) < MIN_STORY_BUBBLES) return todayCard;   // the Soi street's signs open it even while the row is hidden
   const isSeenM = (m: StoryMember) => seen[mKey(m)] === lastOf(m);
   const bubbles: Slide[] = [...p.groups.map((g) => ({ t: 'g', g }) as Slide),
     ...p.items.map((m) => ({ t: 'm', m }) as Slide)];
@@ -122,15 +123,16 @@ const dropTodayParam = () => { try { const u = new URL(location.href); u.searchP
  * (the Feed row is its own stacking layer).
  */
 export function FeedStoryLead(p: { L: LFn; lang: string; groups: StoryGroup[]; onOpenGroup?: (slug: string, fresh: boolean) => void;
-  onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void; today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void }) {
+  onGroupChanged: () => void; needFace: () => boolean; openVerify: () => void; today?: TodayList | null; onMakePlan?: (d: PlanDraft | null) => void; toast?: (t: string) => void;
+  /** 23 Dec: a signed-out guest: Today shows on its own, even with no picks */ guest?: boolean }) {
   const th = p.lang === 'th';
   const [seen, setSeen] = useState<Record<string, string>>(readSeen);
   const [open, setOpen] = useState<number | null>(null);
   const [todayOpen, setTodayOpen] = useState(false);
-  const hasToday = !!(p.today && p.today.picks.length && p.onMakePlan);
+  const hasToday = !!(p.today && (p.today.picks.length || p.guest) && p.onMakePlan);
   // 23 Dec: kringapp.com/app/today and /app/tools land on /app/?today=1 | ?today=tools; the page opens once, as soon as today's list is here
   const [start] = useState<'today' | 'tools' | null>(() => todayLink);
-  useEffect(() => { if (!hasToday || !todayLink) return; todayLink = null; dropTodayParam(); setTodayOpen(true); }, [hasToday]);
+  useEffect(() => { if (!hasToday || !todayLink || p.guest) return; todayLink = null;   /* a guest's /app/today page is opened by the app itself */ dropTodayParam(); setTodayOpen(true); }, [hasToday]);
   const groups = p.groups.slice(0, 3);
   if (!hasToday && !groups.length) return null;
   const slides: Slide[] = groups.map((g) => ({ t: 'g', g }) as Slide);

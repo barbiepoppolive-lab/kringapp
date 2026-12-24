@@ -2846,5 +2846,9 @@ const T: Record<string, string> = {
   "🚕 Taxi buddy": "🚕 タクシー相乗り",
   "🤝 Connectors board": "🤝 コネクターボード",
   "🤳 Reel with you +5": "🤳 自分が映るReel +5",
+  // 23 Dec (guest entry): DRAFT wording, not yet checked by a native speaker
+  "Keep this. Join free.": "これを残そう。無料で参加。",
+  "No stranger can message you without a face check.": "顔認証をしていない知らない人は、あなたにメッセージを送れません。",
+  "Want tomorrow’s at the same time?": "明日の分も同じ時間にどう？",
 };
 export default T;

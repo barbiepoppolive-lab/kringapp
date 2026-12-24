@@ -2846,5 +2846,9 @@ const T: Record<string, string> = {
   "🚕 Taxi buddy": "🚕 拼车伙伴",
   "🤝 Connectors board": "🤝 连接王榜单",
   "🤳 Reel with you +5": "🤳 有你出镜的 Reel +5",
+  // 23 Dec (guest entry): DRAFT wording, not yet checked by a native speaker
+  "Keep this. Join free.": "保留这个，免费加入。",
+  "No stranger can message you without a face check.": "没通过人脸验证的陌生人，无法给你发消息。",
+  "Want tomorrow’s at the same time?": "明天同一时间，还要吗？",
 };
 export default T;

@@ -10,6 +10,7 @@
 .td-v[data-view="board"] .td-top b small { font-family: var(--rv-f, system-ui, 'Noto Sans Thai', sans-serif); letter-spacing: 0; margin-top: 3px; }
 
 .td-scroll.tb { overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 226fr 262fr 214fr; gap: 12px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
+.td-scroll.tb.no-pick { grid-template-rows: 262fr 214fr; }
 .td-scroll.tb > * { animation: tbIn .7s cubic-bezier(.2,1.15,.32,1) backwards; }
 .td-scroll.tb > :nth-child(2) { animation-delay: .08s; }
 .td-scroll.tb > :nth-child(3) { animation-delay: .16s; }

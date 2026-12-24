@@ -17,6 +17,7 @@ import {
 } from './planTodayLogic';
 import { PageSay, SlangSection, TB_BG, TodayBoard, WishSection, ownPlanPhoto, photoPos, pickPhoto, useAir, type WishKind } from './todayBoard';
 import { ToolView, ToolsBoard, toolName, type ToolId } from './todayTools';
+import { featureOpen } from './featureLog';
 import './planToday.css';
 
 const base = () => (import.meta.env.BASE_URL || '/app/');
@@ -125,6 +126,8 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
   const [view, setView] = useState<'board' | 'list'>('board');
   const [tab, setTab] = useState<'today' | 'tools'>(p.start || 'today');
   const [tool, setTool] = useState<ToolId | null>(null);
+  const openTool = (t: ToolId) => { featureOpen(`tool_${t}`); setTool(t); };
+  useEffect(() => { featureOpen('today_board'); }, []);
   const [kind, setKind] = useState<WishKind>('love');
   const jump = useRef<'pick' | 'slang' | 'wish' | null>(null);
   const air = useAir();
@@ -181,7 +184,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
         <button type="button" className="pst-x" id="pplTodayClose" aria-label={th ? 'ปิด' : tx('Close')} onClick={p.onClose}>✕</button>
       </div>
       {view === 'board' && tab === 'tools' ? (
-        tool ? <ToolView th={th} tool={tool} /> : <ToolsBoard th={th} onOpen={setTool} />
+        tool ? <ToolView th={th} tool={tool} /> : <ToolsBoard th={th} onOpen={openTool} />
       ) : view === 'board' ? (
         <TodayBoard th={th} day={data.day} picks={picks} air={air} kind={kind} onKind={setKind} onOpen={(sec) => { jump.current = sec; morph('list', sec); }} vt={vt} />
       ) : (

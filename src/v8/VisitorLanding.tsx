@@ -25,18 +25,24 @@ const TX = {
   en: { h: 'Make friends in Bangkok. Win prizes every week.', prize: 'Win up to ฿1,200 a week + ฿60 a day · free', line: 'Join & say hi · free', google: 'Google', email: 'Email', or: 'or',
     peek: 'Explore Kring first', consent: 'Tapping Join means you accept the', terms: 'Terms', and: 'and', priv: 'Privacy Policy', age: '18+', posted: 'posted a Reel', by: 'invited you' },
 };
+/** 23 Dec 2026 (guest entry): the same panel, asked once right after a guest's first pick: people and trust first, the prize small. */
+const KEEP = {
+  th: { h: 'เก็บอันนี้ไว้ สมัครฟรี', s: 'คนแปลกหน้าส่งข้อความหาคุณไม่ได้ ถ้ายังไม่สแกนใบหน้า' },   // DRAFT Thai: a Thai speaker checks it before it goes live
+  en: { h: 'Keep this. Join free.', s: 'No stranger can message you without a face check.' },
+};
 const GIcon = () => <GoogleG size={20} />;
 const MailIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>;
 
-export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poster of the first Reel: shown behind the panel until the video plays (no black frame) */ poster?: string; /** a friend's invite: their name replaces the Reel poster as the proof */ inviterName?: string; onPeek: (via: string) => void; onFallback: () => void; onEmail: () => void }) {
+export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poster of the first Reel: shown behind the panel until the video plays (no black frame) */ poster?: string; /** a friend's invite: their name replaces the Reel poster as the proof */ inviterName?: string; /** the calm one-time panel */ keep?: boolean; onPeek: (via: string) => void; onFallback: () => void; onEmail: () => void }) {
   const lk = p.lang === 'th' ? 'th' : 'en';
   const d2 = useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
   // 15 Dec (Thai tester): a first visit (no saved answer yet) gets the daily wording at once; the server's answer still wins
   // 22 Dec QA: the daily wording is swapped in English FIRST, then translated (zh/hi/ja/ko said "every week" and kept an English prize line)
   const d2x = d2 || d2JoinOn();
   const tx = lk === 'th' ? d2Map(TX.th, d2x) : txx(d2Map(TX.en, d2x));
+  const kp = p.keep ? (lk === 'th' ? KEEP.th : txx(KEEP.en)) : null;
   const it = inAppTx(p.lang);
-  const { busy, go, lineOn, goog, out, safari, via } = useJoinGo('join_prompt', 'card', p.onFallback);
+  const { busy, go, lineOn, goog, out, safari, via } = useJoinGo('join_prompt', p.keep ? 'keep' : 'card', p.onFallback);
   const [leaving, setLeaving] = useState(false);
   const [tapped, setTapped] = useState('');
   const [playing, setPlaying] = useState(false);
@@ -47,7 +53,7 @@ export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poste
     return () => { window.clearInterval(t); window.clearTimeout(stop); };
   }, [p.poster]);
   const doneRef = useRef(false);
-  useEffect(() => { visitorLog(v5LogClient, 'visitor_view', 'card'); }, []);
+  useEffect(() => { visitorLog(v5LogClient, p.keep ? 'keep_view' : 'visitor_view', 'card'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const peek = (how: string) => {
     if (doneRef.current) return;
     doneRef.current = true;
@@ -93,16 +99,17 @@ export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poste
           <span>{proofTxt}</span>
         </p>
       ) : null}
-      <h2 className="vl-h" id="vlH">{tx.h}</h2>
-      <p className="vl-prize" id="vlPrize">{tx.prize}</p>
+      <h2 className="vl-h" id="vlH">{kp ? kp.h : tx.h}</h2>
+      {kp ? <p className="vl-trust" id="vlTrust">{kp.s}</p> : <p className="vl-prize" id="vlPrize">{tx.prize}</p>}
       {lineBtn}
       <div className="vl-alt">
         <span>{tx.or}</span>
         {goog && !via ? <button type="button" id="vlGoogle" disabled={busy} aria-busy={tapped === 'google'} onClick={() => start('google')}><GIcon />{tx.google}</button> : null}
         {!(safari !== null && !lineOn) ? <button type="button" id="vlEmail" aria-busy={tapped === 'email'} onClick={mail}><MailIcon />{tx.email}</button> : null}
       </div>
+      {kp ? <p className="vl-fine" id="vlPrize">{tx.prize}</p> : null}
       <p className="vl-fine" id="vlFine">{tx.consent} <a href="https://kringapp.com/terms" target="_blank" rel="noopener">{tx.terms}</a> {tx.and} <a href="https://kringapp.com/privacy" target="_blank" rel="noopener">{tx.priv}</a><span className="vl-age"> · {tx.age}</span></p>
-      <button type="button" className="vl-peek" id="vlPeek" onClick={() => peek('card')}>{tx.peek}</button>
+      <button type="button" className="vl-peek" id="vlPeek" onClick={() => peek(p.keep ? 'keep' : 'card')}>{tx.peek}</button>
     </section>
     </>
   );

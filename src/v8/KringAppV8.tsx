@@ -337,6 +337,9 @@ import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
 import { askTodayCard, PlanLine, TodayCard } from './PlanToday';
 import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, todayListGuest, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
+import { featureOpen } from './featureLog';
+import { guestToday as guestTodayOf, keepAskSeen, markKeepAskSeen, openedWithoutInvite } from './guestEntry';
+import { TOUR_STEPS } from './tourLogic';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
 import { feedNewFaces, feedVote, feedVoteCards, NewFacesRow, VOTE_EVERY, VoteSlide, type NewFace, type VoteCard, type VoteResult } from './feedRet';
 import { HowItWorksHost, HowToWinHost, PhotoIntroSheet, photoIntroSeen, type HtwAct, LeaderOrb, orbConnFill, orbWeekFill, openPhotoSheet, PHOTO_OPEN, PhotoSheet, PhotoViewer, B5Banner, B5Sheet, B5Tile, BestieMeLine, Follow3Row, Follow3Sheet, OpenQAnswer, OpenQMeLine, ProfileBestie, ProfileOnlyWatcher, ProfileQCard, R10_PLAY, R10_PROFILE, useOpenQ } from './V5Ret10';
@@ -1397,12 +1400,16 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { rememberTab(tab); }, [tab]);
   // 20 Nov (founder): the member's first tap anywhere turns Reel sound on for good (remembered; the mute button still works)
   useEffect(() => armFirstTapSound(), []);
+  const [v5AuthReady, setV5AuthReady] = useState(false);
   const [sheet, setSheetRaw] = useState<SheetId>(null);
   const sheetRef = useRef<SheetId>(null);
   // join prompt (shared-Reel visitors): set further down, called by the sign-in gate on the first like / follow
   const jpShowRef = useRef<(why: string) => boolean>(() => false);
   const gateWhyRef = useRef<GateWhy>('tap');   // 8 Dec: which action the visitor reached for (set just before requireSignInForAction)
   const gateWhy = (w: GateWhy) => { gateWhyRef.current = w; };
+  /** 23 Dec (guest entry): this visit has no invite code, so nothing asks for a sign-up by itself */
+  const coldRef = useRef<boolean>(openedWithoutInvite());
+  const tourFirstRef = useRef<(then: () => void) => boolean>(() => false);
   const gateAtRef = useRef(0);   // when the visitor gate last opened (it never opens twice in a row)
   // 17 Nov admin view (?admin=1, adminView.ts): an admin sign-in sees every tab, read-only. Sheets that would make a card,
   // post, say hi, claim or log something never open while it is on (one toast instead).
@@ -2353,6 +2360,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => clearInterval(interval);
   }, []);
 
+  /** a visitor tapped a Join / Sign in button (guests: the tour first, once per phone) */
+  const guestJoin = () => {
+    pendingActionRef.current = null;
+    const open = () => { setSignInNotice(''); setSheet('signin'); };
+    if (!tourFirstRef.current(open)) open();
+  };
   // Sign-in gate helper: only prompt sign-in when performing an action
   const requireSignInForAction = (action: () => void) => {
     if (adminViewRef.current) { adminNoRef.current(); return; }   // admin view: read-only
@@ -2367,6 +2380,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         gateAtRef.current = Date.now();
         setIvMode((m) => (m === 'card' ? 'bar' : m));   // the landing panel makes way for the gate
         visitorLog(v5LogClient, 'intent_gate_shown', why, true);
+        // 23 Dec (guest entry): the first ask a guest reaches is led in by the parrots' tour, then the sheet
+        if (tourFirstRef.current(() => { if (!jpShowRef.current(why)) { setSignInNotice(''); setSheet('signin'); } })) return;
         if (jpShowRef.current(why)) return;
       }
       setSignInNotice('');
@@ -3936,6 +3951,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     todayList(null).then((x) => { if (!dead) setTodayData(x); }).catch(() => undefined);   // m461: Today near you
     return () => { dead = true; };
   }, [live, signedIn, adminView, tab]);
+  // 23 Dec (guest entry): guests get the Today ring, board and tools too. Invite visits stay as they were.
+  const guestCold = live && v5AuthReady && !signedIn && !v5Uid && coldRef.current && !adminView && !adminWantedRef.current && !mirrorActive();
+  useEffect(() => {
+    if (!guestCold || (tab !== 'people' && tab !== 'feed')) return undefined;
+    let dead = false;
+    todayListGuest().catch(() => null).then((x) => { if (!dead) setTodayData(guestTodayOf(x)); });
+    return () => { dead = true; };
+  }, [guestCold, tab]);
+  useEffect(() => { if (live && tab === 'deals' && !adminViewRef.current) featureOpen('treasure_tab'); }, [live, tab]);
   /** m461: "Make a plan" / "Make it a plan" (Today card) -> the New Reel composer with the Plan chip on (place + time from the pick) */
   const openPlanComposer = (d: PlanDraft | null) => {
     if (faceGateRef.current) { verifyFirstRef.current(); return; }
@@ -3944,6 +3968,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     setSheet('post');
     v5LogClient('reel_open', d ? 'today_pick' : 'today_plan');
   };
+  const guestPlan = (d: PlanDraft | null) => { gateWhy('post'); requireSignInForAction(() => openPlanComposer(d)); };
   /** m461: Join on a plan (Feed line) = join its go-together group, then the group screen */
   const joinPlan = async (c: PlanCard) => {
     if (unvRef.current) { setVerifyMode('me'); setSheet('verify'); return; }
@@ -3982,7 +4007,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         .finally(() => setVoteBusy((b) => { const n = { ...b }; delete n[card.id]; return n; }));
     });
   };
-  const nfOn = live && signedIn && !adminView && (newFaces.length > 0 || !!b5Row10?.items?.length || pplStoryGroups.length > 0 || !!todayData?.picks?.length);
+  const nfOn = (guestCold && !!todayData) || live && signedIn && !adminView && (newFaces.length > 0 || !!b5Row10?.items?.length || pplStoryGroups.length > 0 || !!todayData?.picks?.length);
   // The row floats over the top of the Feed (not inside one slide: the signed-in feed can land a few Reels down when it
   // replaces the first one). It slides away once the member swipes on, and comes back at the top.
   const [nfAway, setNfAway] = useState(false);
@@ -4507,7 +4532,6 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return null;
   });   // lazy: runs once (it writes the resume note, so it must not run on every render)
   const standRef = useRef(standInit);
-  const [v5AuthReady, setV5AuthReady] = useState(false);
   // 5 Dec (iPhone QA #4): a sign-in is stored on this phone → Me waits (grey shapes) for the session instead of showing the visitor card
   const meBoot = live && !adminView && hadStoredSession && !signedIn && (!v5AuthReady || meOffline);
   useEffect(() => {   // 5 Dec (Android QA #3): back online / back on screen → read the session again, no Try again tap needed
@@ -4536,6 +4560,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [twinJoin, setTwinJoin] = useState<'a' | 'b' | null>(null);
   // ── first-visit tour (8 Dec): Kaew and Mango hand-guide the real app (hello, 3 guided steps, the real Join button); invite visitors are split 50/50 with today's app (tourLogic.ts) ──
   const tourPostRef = useRef<string | null>(null);
+  /** 23 Dec (guest entry): the tour no longer starts by itself for a guest; it starts at their first own tap towards signing up */
+  const tourReadyRef = useRef(false);
+  const tourThenRef = useRef<{ then: () => void; tab: typeof tab; mode: typeof feedMode } | null>(null);
   const tour = useTourFlow({
     live, ready: v5AuthReady, signedIn, hasSession: !!v5Uid, log: v5LogClient, totPub, lang,
     onGo: (w) => {   // the parrot's next stop: put the real app on that screen
@@ -4551,9 +4578,15 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     onJoin: () => { setSignInNotice(''); setSheet('signin'); },
     onEnd: (e) => {
       setTourWomen(false);
+      const from = tourThenRef.current; tourThenRef.current = null;
       if (e.reason === 'join') return;   // the visitor tapped the real Join button: sign-in is under way
       setJpWhy(null);
       setIvMode((m) => m || (ivInviterRef.current ? 'bar' : null));
+      if (from) {   // a guest's tap started the tour: back to where they were, then the sheet they were heading for (not after closing the tour's own Join card)
+        setTab(from.tab); setFeedMode(from.mode);
+        if (e.step < TOUR_STEPS) window.setTimeout(from.then, 80);
+        return;
+      }
       if (e.step > 0) {
         setFeedMode('reels'); setTab('feed');
         const id = tourPostRef.current;   // the inviter's newest public Reel first, when it is in the feed
@@ -4569,6 +4602,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   });
   const e9Link = () => withRef(kxInviteLink(null), getMyRef());
   const [jpWhy, setJpWhy] = useState<string | null>(null);
+  tourFirstRef.current = (then) => {
+    if (!guestCold || !tourReadyRef.current || tour.phase) return false;
+    tourReadyRef.current = false;
+    if (!tour.claim(null, null)) return false;   // this phone saw the tour already
+    tourThenRef.current = { then, tab, mode: feedMode };
+    setKeepAsk(false);
+    return true;
+  };
+  const [keepAsk, setKeepAsk] = useState(false);   // the one calm "Keep this. Join free." panel
+  useBackLayer(keepAsk, () => setKeepAsk(false));
+  useEffect(() => { setKeepAsk(false); }, [tab, signedIn, v5Uid]);
   // 24 Dec: /app/today or /app/tools opened while signed out: the Today page opens straight away, no join card in front of it; joining is asked only when they tap something that needs an account
   const [guestToday, setGuestToday] = useState<TodayList | null>(null);
   const guestTodayDone = useRef(false);
@@ -4581,11 +4625,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const jpOk =live && v5AuthReady && !signedIn && !v5Uid && !adminWantedRef.current && !mirrorActive() && !tour.phase && !(cameForToday && (!guestTodayDone.current || guestToday));   // 8 Dec: every visitor, not only a shared Reel
   jpShowRef.current = (why: string) => {
     if (!jpOk || joinPromptSeen()) return false;
+    if (coldRef.current && (tab !== 'feed' || sheetRef.current)) return false;   // the small card only draws on the Feed with no sheet open: use the full sheet there
     markJoinPromptSeen();
     setJpWhy(why);
     return true;
   };
   useEffect(() => {
+    if (coldRef.current) return undefined;   // 23 Dec: no timed prompt for a guest without an invite
     if (!jpOk || joinPromptSeen() || tab !== 'feed' || feedMode !== 'reels' || !feedItems.length || sheet || ivMode === 'card' || tour.phase) return undefined;
     const t = setTimeout(() => { if (!sheetRef.current && Date.now() - gateAtRef.current > GATE_GAP_MS) { gateAtRef.current = Date.now(); visitorLog(v5LogClient, 'intent_gate_shown', 'time', true); jpShowRef.current('time'); } }, AUTO_GATE_MS);
     // a swipe counts only after the visitor's own touch / wheel (the ?reel= link scrolls the feed to the shared Reel by itself)
@@ -4637,17 +4683,21 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (duoDemo || (!code && !organic) || adminWantedRef.current || mirrorActive()) { setIvNone(true); return undefined; }
     if (!live || !v5AuthReady || signedIn || v5Uid) return undefined;
     // a shared Reel / place / person link keeps its own flow for a friend's invite (the Reel first, then the join prompt)
-    if (code && ['reel', 'post', 'u', 'place', 'v', 'so', 'person', 'gojoin', 'gogroup'].some((k) => sp.get(k))) { setIvNone(true); return undefined; }
+    // 24 Dec: the same for a shared question or Thread (?ask= / ?feed=soi|ask): they land on what they came to read; the inviter still gets the credit
+    if (code && (['reel', 'post', 'u', 'place', 'v', 'so', 'person', 'gojoin', 'gogroup', 'ask'].some((k) => sp.get(k)) || /^(soi|ask)$/.test(sp.get('feed') || ''))) { setIvNone(true); return undefined; }
     let dead = false;
     if (organic) {
-      const tc = tour.claim(null, null);   // cold visitor: the tour owns the first screen (the host of the week still sets the sign-up ref quietly)
-      if (tc) setIvNone(true);
+      const cold = coldRef.current;   // 23 Dec (guest entry): straight to content; the host of the week still sets the sign-up ref quietly
+      const tc = cold ? false : tour.claim(null, null);
+      if (cold) tourReadyRef.current = true;
+      if (tc || cold) setIvNone(true);
       void loadHostLanding(sp.get('reel') || sp.get('post')).then((h) => {
         if (dead) return;
         if (!h) { setIvNone(true); return; }
         ivCodeRef.current = h.ref;
         try { if (!localStorage.getItem('kr8_ref')) localStorage.setItem('kr8_ref', h.ref); } catch { /* private mode */ }
         setIvInviter(h.inviter); setIvHost(h.bg); setOnbCame('host');
+        if (cold) return;
         if (tc) { markInviteSeen('host'); return; }
         if (inviteSeen('host')) setIvMode('bar'); else { markInviteSeen('host'); setIvMode('card'); }
       });
@@ -4698,7 +4748,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { if (live && v5AuthReady && !signedIn && !totPub && !(onb2.qbank && FIRST_VISIT)) void v5TotPublic().then(setTotPub); }, [live, v5AuthReady, signedIn]);   // eslint-disable-line react-hooks/exhaustive-deps
   // onboarding v2 F: a first visit gets a light question from the bank (no couples, no fights); never cast as a vote
   useEffect(() => { if (live && !signedIn && onb2.qbank && FIRST_VISIT && !totPub?.day.startsWith('bank')) setTotPub(bankTot()); }, [live, signedIn, onb2.qbank]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); if (tour.phase === 'stop') { tour.vote(k); return; } setTimeout(() => setTwinJoin(k), 260); };   // tour stop 1: the vote shows who picked the same, no sheet
+  const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); if (tour.phase === 'stop') { tour.vote(k); return; }
+    if (!guestCold) { setTimeout(() => setTwinJoin(k), 260); return; }
+    // 23 Dec (guest entry): the pick stays on this phone and shows on the card; the ask comes once per phone, never again by itself
+    if (keepAskSeen()) return;
+    markKeepAskSeen();
+    window.setTimeout(() => { if (!sheetRef.current) { setJpWhy(null); setKeepAsk(true); } }, 700);
+  };   // tour stop 1: the vote shows who picked the same, no sheet
   /** reveal (4 Dec): the visitor changes the pick inside the twin sheet */
   const totRepick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'repick', k); setTwinJoin(k); };
   // signin-1tap-5dec (founder: ask at a happy moment): right after the This or That vote, once the pick sheet has settled, Google One Tap
@@ -5897,6 +5953,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             whose first step has this pill). Not while the tour, a sheet or the join card is up: the join card and the sign-in sheet carry their own line.
             23 Dec (2): ONE control on every guest screen (Reels, Ask BKK, Soi, People, Treasure, Me); where it sits on each: LangPick.tsx / langPick.css. */}
         {(() => { const at = guestAt(tab, feedMode); return at && guestPillOn({ live, signedIn, hasSession: !!v5Uid, sheet: !!sheet, tour: !!tour.phase, joinCard: !!jpWhy || !!twinJoin, admin: !!adminView }) ? <LangPick key={at} lang={lang} kind="feed" at={at} id="guestLang" /> : null; })()}
+        {keepAsk && guestCold && !sheet ? (
+          <VisitorLanding lang={lang} keep proof={null} onPeek={() => setKeepAsk(false)}
+            onFallback={() => { setKeepAsk(false); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
+            onEmail={() => { setKeepAsk(false); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
+        ) : null}
         {twinJoin && totPub && !signedIn ? (
           <TwinJoinSheet lang={lang} d={totPub} k={twinJoin} lineOn={travGo.lineOn} googleOn={travGo.goog} prize={onbV2(lang).prize} trust={onbV2(lang).trust}
             v2={onb2.reveal || totPub.day.startsWith('bank') ? { invite: ivInviter && !ivHost ? { name: ivInviter.name, photo: ivInviter.photo } : null } : null} out={travGo.out} outLabel={inAppTx(lang).open}
@@ -5922,8 +5983,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           </button>
         ) : null}
         {/* one-8dec tester: signed-out first screen gets one line with the reason to join (item 37). Waits 1.8 s so a member never sees it flash while the session loads */}
-        {live && !signedIn && joinStripOk && !sheet && !goPlayer && !adminView && tab === 'feed' ? (
-          <button type="button" className="kr8-joinstrip" id="kr8JoinStrip" onClick={() => { gateWhyRef.current = 'tap'; setSheet('signin'); }}>
+        {live && !signedIn && joinStripOk && !keepAsk && !jpWhy && !twinJoin && !travJoin && ivMode !== 'card' && !sheet && !goPlayer && !adminView && tab === 'feed' && feedMode === 'reels' ? (   /* 24 Dec: only over Reels; it covered answers on Ask BKK and the writing line in Thread */
+          <button type="button" className="kr8-joinstrip" id="kr8JoinStrip" onClick={() => { gateWhyRef.current = 'tap'; guestJoin(); }}>
             <span>{vmTx(lang).prize.split(' + ')[0].split(' + ')[0]}</span><b>{vmTx(lang).youBtn}</b>
           </button>
         ) : null}
@@ -6042,7 +6103,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
               askLayout={live && signedIn && v5Card && !adminView ? ASK_LAYOUT : 0}
               totSlot={(mode) => (mode === 'chip' ? <ThisOrThatChip lang={lang} /> : <><ThisOrThatCard lang={lang} inline compact={mode === 'hero' ? undefined : mode} alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 && mode === 'hero' ? <V7TotRule lang={lang} /> : null}</>)}
-              topSlot={live && !signedIn && totPub ? (tour.phase && tour.voted ? <TourVoted lang={lang} d={totPub} k={tour.voted} onPick={totPick} /> : <TotTeaser lang={lang} d={totPub} onPick={totPick} />) : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
+              topSlot={live && !signedIn && totPub ? (tour.phase && tour.voted ? <TourVoted lang={lang} d={totPub} k={tour.voted} onPick={totPick} /> : <TotTeaser lang={lang} d={totPub} onPick={totPick} keep={guestCold} />) : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
               defaultArea={(live && v5Card?.area) || 'Bangkok'} need={requireSignInForAction} officialOnly={rv7} toast={showToast} refCode={getMyRef()}
               shareLink={(url, text) => void shareNow(url, text)}
@@ -6107,11 +6168,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           )}
           <E9Popups e={e9} lang={lang} name={v5Card?.first_name || ''} base={import.meta.env.BASE_URL || '/'} link={e9Link()} toast={showToast}
             onThanks={(id) => { if (id) void openProfile(id); }} onLuck={() => { try { window.dispatchEvent(new CustomEvent('kr8:soi', { detail: 'luck' })); } catch { /* old browser */ } }} />
-          {nfOn && tab === 'feed' && feedMode === 'reels' ? (
+          {nfOn && !(guestCold && tour.phase) && tab === 'feed' && feedMode === 'reels' ? (
             <NewFacesRow L={L} items={newFaces} away={!nfShow} onReel={openNewFaceReel}
               lead={<>
                 <FeedStoryLead L={L} lang={lang} groups={pplStoryGroups} onOpenGroup={openGroup} onGroupChanged={() => { loadStoryGroups(); loadToday(); }}
-                  needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} today={todayData} onMakePlan={openPlanComposer} toast={showToast} />
+                  needFace={() => unvRef.current} openVerify={() => { setVerifyMode('me'); setSheet('verify'); }} today={todayData} guest={guestCold} onMakePlan={guestCold ? guestPlan : openPlanComposer} toast={showToast} />
                 {b5Row10?.items?.length ? <B5Tile lang={lang} onOpen={() => setB5Open(true)} /> : null}
               </>}
               onAnswer={(f) => { v5LogClient('newfaces_open', 'ans'); if (f.post_id) { setAskOpenThread(f.post_id); pickFeedMode('ask'); } }} />
@@ -6483,7 +6544,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               {pplVisitor && pplLockNote ? (
                 <div className="kot-rl" id="pplLockNote" role="status">
                   <b>🔒 {L('Sign in to use this filter')}</b>
-                  <button type="button" id="pplLockSignIn" onClick={() => { setPplLockNote(false); pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}>{L('Sign in')}</button>
+                  <button type="button" id="pplLockSignIn" onClick={() => { setPplLockNote(false); guestJoin(); }}>{L('Sign in')}</button>
                 </div>
               ) : null}
               {!unvRef.current && (vShowMe || vOnline || vMore || fNew || vNear || vClips || filterLang || filterInt) ? (
@@ -6592,6 +6653,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             )}
           </div>
           {/* 16 Dec (founder): stories row (members' photo posts, last 48 h) replaces "Best Reels this week" */}
+          {guestCold && todayData ? <PeopleStoriesRow L={L} lang={lang} items={[]} groups={[]} guest onSayHi={() => undefined} onReel={() => undefined} onGroupChanged={() => undefined}
+            needFace={() => false} openVerify={() => undefined} today={todayData} onMakePlan={guestPlan} toast={showToast} /> : null}
           {live && signedIn && !adminView ? <PeopleStoriesRow L={L} lang={lang} items={pplStories} groups={pplStoryGroups}
             onSayHi={(m) => openSayHi(m.name, m.photo || initialAvatar(m.name), L('Replying to their story'), m.author_id, false)}
             onReel={(m) => { if (!m.id || !m.video_path || !m.poster_path) return; goOpenPlayer([{ id: m.id, video_path: m.video_path, poster_path: m.poster_path, body: m.body || null, status: 'approved', likes: m.likes || 0, liked: !!m.liked, saved: !!m.saved,
@@ -6627,7 +6690,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <button type="button" className="kp-empty-btn" id="pplRetry" onClick={() => setPplTry((n) => n + 1)}>{L('Try again')}</button>
                 {!signedIn ? (
                   <button type="button" className="kp-empty-btn pink" id="pplFailJoin"
-                    onClick={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}>{L('Join the community now')}</button>
+                    onClick={() => { guestJoin(); }}>{L('Join the community now')}</button>
                 ) : null}
               </div>
             </div>
@@ -6669,7 +6732,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                   className="kp-empty-btn pink"
                   onClick={() => {
                     if (signedIn) { setPostPhotoUrl(''); setPostCaption(''); setSheet('post'); }
-                    else { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }
+                    else { guestJoin(); }
                   }}
                 >
                   {signedIn ? (live ? L('Post a Reel') : L('Post a photo')) : L('Join the community now')}
@@ -6685,7 +6748,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       {stills.map((u, i) => <i key={i} style={{ backgroundImage: `url('${u}')` }} />)}
                     </div>
                     {!signedIn ? (
-                      <button type="button" className="kp-blurjoin" id="pplJoin" onClick={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}>
+                      <button type="button" className="kp-blurjoin" id="pplJoin" onClick={() => { guestJoin(); }}>
                         {L('Join')}
                       </button>
                     ) : null}
@@ -7150,8 +7213,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           ) : live && !signedIn ? (
             /* visitor Me (founder 5 Dec 01:12 IST): the glowing prize orb + board peek, a live Kring card, today's This or That, one sign-up */
             <VisitorMe lang={lang} L={L} settingsLabel={t.settings} installSlot={<InstallChip L={L} id="installChipGuest" />}
-              tot={totPub} onTotPick={totPick} onSettings={() => setSheet('settings')}
-              onJoin={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }} />
+              tot={totPub} totKeep={guestCold} onTotPick={totPick} onSettings={() => setSheet('settings')}
+              onJoin={() => { guestJoin(); }} />
           ) : (<>
           <div className="kp-me-head">
             <InstallChip L={L} id="installChipGuest" />
@@ -7213,9 +7276,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               className="kp-signin"
               id="guestSignInBtn"
               onClick={() => {
-                pendingActionRef.current = null;
-                setSignInNotice('');
-                setSheet('signin');
+                guestJoin();
               }}
             >
               {L('Join the community now')}
@@ -7225,7 +7286,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               <button
                 type="button"
                 onClick={() => {
-                  if (!signedIn) { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); return; }
+                  if (!signedIn) { guestJoin(); return; }
                   setEditName(user.name);
                   setEditLangs(user.langs);
                   setEditHook(user.hook);
@@ -7237,13 +7298,13 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 </span>
                 {t.editProfile}
               </button>
-              <button type="button" onClick={() => { if (!signedIn) { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); return; } handleShareLink(user.name, `person=${user.name}`); }}>
+              <button type="button" onClick={() => { if (!signedIn) { guestJoin(); return; } handleShareLink(user.name, `person=${user.name}`); }}>
                 <span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 14v6h14v-6" /></svg>
                 </span>
                 {t.shareCard}
               </button>
-              <button type="button" onClick={() => { if (!signedIn) { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); return; } setSheet('mycode'); }}>
+              <button type="button" onClick={() => { if (!signedIn) { guestJoin(); return; } setSheet('mycode'); }}>
                 <span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2M20 14v6h-6" /></svg>
                 </span>
@@ -8180,7 +8241,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               type="button"
               className="primary-cta"
               id="applyFilterBtn"
-              onClick={() => { if (!signedIn && !filteredPeople.length) { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); return; } setSheet(null); }}
+              onClick={() => { if (!signedIn && !filteredPeople.length) { guestJoin(); return; } setSheet(null); }}
             >
               {!signedIn && !filteredPeople.length ? L('Join') : Lf('Show {0} people', String(filteredPeople.length))}
             </button>
@@ -8382,7 +8443,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <b>{L('Sign in to chat with people in Bangkok')}</b>
                 <span>{L('Say hi to Thai locals and travellers. It’s free.')}</span>
                 <button type="button" className="kp-empty-btn pink" id="chatVisitorJoin"
-                  onClick={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}>{L('Join the community now')}</button>
+                  onClick={() => { guestJoin(); }}>{L('Join the community now')}</button>
               </div>
             ) : null}
             {(() => {
@@ -9899,7 +9960,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <PlacePage key={kxPlaceId} L={L} Lf={Lf} lang={lang} id={kxPlaceId} toast={showToast} onBack={() => setSheet(null)} half={kxPlaceHalf.half} preview={kxPlaceHalf.preview}
             shareUrl={(id) => withRef(`${location.origin}${import.meta.env.BASE_URL}?place=${encodeURIComponent(id)}`, getMyRef())}
             shareLink={(url, name) => void shareNow(url, shareText(shareLang, 'place', name))}
-            signedIn={signedIn || !!v5Uid} onJoin={() => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); }}
+            signedIn={signedIn || !!v5Uid} onJoin={() => { guestJoin(); }}
             onPost={(p) => requireSignInForAction(() => kxPostAt(p))} />
         )}
         <FairPlayHost lang={lang} onAsk={() => setSheet('help')} />

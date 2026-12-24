@@ -95,28 +95,33 @@ export function BlurRow(p: { blurs: string[]; n?: number; cls?: string }) {
 }
 
 /** The card for anyone without a vote yet (landing: compact; Ask BKK signed-out: full). Tap a side = the vote. */
-export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; onPick: (k: K) => void; /** visitor Me: its own id */ id?: string }) {
+export function TotTeaser(p: { lang: string; d: TotPublic; compact?: boolean; onPick: (k: K) => void; /** visitor Me: its own id */ id?: string;
+  /** 23 Dec: a guest's pick is kept on this phone and shown when the card comes back */ keep?: boolean }) {
   const t = totTx(p.lang);
   const [pk, setPk] = useState<K | null>(null);
+  useEffect(() => { if (!p.keep) return; const s = peekTotPick(); setPk(s && s.day === p.d.day ? s.k : null); }, [p.keep, p.d.day]);
   return (
-    <section className={`t2${p.compact ? ' compact' : ''}`} id={p.id || (p.compact ? 'totLand' : 'totTease')} lang={p.lang}>
+    <section className={`t2${p.compact ? ' compact' : ''}${p.keep ? ' t2-keep' : ''}`} id={p.id || (p.compact ? 'totLand' : 'totTease')} lang={p.lang}>
       <p className="t2-cap">{t.cap}</p>
       <h3 className="t2-q">{p.lang === 'th' ? p.d.q_th : tx(p.d.q_en)}</h3>
       <div className="t2-pair">
         {(['a', 'b'] as K[]).map((k) => (
-          <button type="button" key={k} data-side={k} className={`t2-side${pk === k ? ' mine' : ''}`} onClick={() => { setPk(k); p.onPick(k); }}>
+          <button type="button" key={k} data-side={k} className={`t2-side${pk === k ? ' mine' : p.keep && pk ? ' tr-off' : ''}`} aria-pressed={p.keep ? pk === k : undefined} onClick={() => { setPk(k); p.onPick(k); }}>
             <img src={placeImg(k === 'a' ? p.d.a_img : p.d.b_img)} alt="" draggable={false} />
             <span className="t2-fade" aria-hidden="true" />
             <b className="t2-lab">{totLab(p.lang, p.d, k)}</b>
-            <BlurRow blurs={k === 'a' ? p.d.a_blur : p.d.b_blur} />
+            {p.keep && pk === k ? <small className="t2-yours">{t.yours}</small> : <BlurRow blurs={k === 'a' ? p.d.a_blur : p.d.b_blur} />}
           </button>
         ))}
         <span className="t2-or" aria-hidden="true">{t.or}</span>
       </div>
       {/* 4 Dec (founder): no "faces show after 5 messages" line here and no "Best answers win +5" inside the card (the bar under
           the card already says it); "secret twin" reads "Kring twin"; the vote line is words, never a count */}
+      {/* 23 Dec: neither line is true for a guest whose pick only sits on this phone ("Your pick" on the side says enough) */}
+      {p.keep && pk ? null : <>
       <p className="t2-tease" id="t2Tease"><b>{t.tease}</b></p>
       <p className="t2-meta"><span className="t2-live" aria-hidden="true" />{totVoteWord(p.lang, p.d.n)}</p>
+      </>}
     </section>
   );
 }

@@ -113,6 +113,7 @@ export const areaLabel = (th: boolean, a: string) => (AREA_LABEL[a] ? (th ? AREA
 export function todaySub(th: boolean, day: string, n: number): string {
   const d = new Date(`${day}T05:00:00Z`);
   const ds = new Intl.DateTimeFormat((th ? 'th-TH' : dateLoc()), { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+  if (!n) return ds;
   return th ? `${ds} · ${n} ที่น่าไป` : tx("{0} · {1} pick{2}", ds, n, n === 1 ? '' : 's');
 }
 
@@ -156,7 +157,8 @@ export const todayList = (area?: string | null) => rpc<TodayList>('kr8_today_lis
     }
     throw e;
   });
-/** m471: the day's picks for a signed-out guest. No member plans, names or faces; nothing kept on the phone. */
+/** 23 Dec (guest entry, m471): the day's picks for a signed-out guest. The server sends no member plans, names or faces, and nothing is
+ *  kept on the phone. Throws while the function is not on the database; the board then opens without the events tile. */
 export const todayListGuest = () => rpc<TodayList>('kr8_today_list_guest', { p_area: null }).then((r) => (r && Array.isArray(r.picks) ? r : null));
 export const plansForPosts = (ids: string[]) => rpc<PlanCard[]>('kr8_plan_for_posts', { p_ids: ids.slice(0, 60) }).then((r) => (Array.isArray(r) ? r : []));
 export const planCreate = (post: string, d: PlanDraft, placeId: string | null) => rpc<{ slug: string }>('kr8_plan_create', {

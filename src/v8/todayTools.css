@@ -43,7 +43,7 @@
 /* 3. call: the phone is ringing */
 .tl-call .tl-ph { background-position: 60% 88%; }
 .cl-mini { position: absolute; left: 50%; top: 40%; width: 62px; height: 62px; margin: -31px 0 0 -31px; }
-.cl-mini span { position: absolute; inset: 0; border-radius: 50%; background: #1D1A3A center / 92% no-repeat; box-shadow: 0 8px 22px rgba(0,0,0,.5); animation: clShake 2.4s ease-in-out infinite; }
+.cl-mini span { position: absolute; inset: 0; border-radius: 50%; background: #1D1A3A center / cover no-repeat; box-shadow: 0 8px 22px rgba(0,0,0,.5); animation: clShake 2.4s ease-in-out infinite; }
 .cl-mini i { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,111,179,.85); animation: clRing 2.4s ease-out infinite; }
 .cl-mini i + i { animation-delay: .55s; }
 @keyframes clRing { from { transform: scale(1); opacity: .9; } to { transform: scale(2.35); opacity: 0; } }
