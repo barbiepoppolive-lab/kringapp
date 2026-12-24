@@ -2850,5 +2850,7 @@ const T: Record<string, string> = {
   "Keep this. Join free.": "이대로 간직해요. 무료로 가입하세요.",
   "No stranger can message you without a face check.": "얼굴 인증을 하지 않은 낯선 사람은 나에게 메시지를 보낼 수 없어요.",
   "Want tomorrow’s at the same time?": "내일 것도 같은 시간에 받을래요?",
+  "Delete": "삭제",
+  "Delete this? You can’t undo it.": "삭제할까요? 되돌릴 수 없어요.",
 };
 export default T;

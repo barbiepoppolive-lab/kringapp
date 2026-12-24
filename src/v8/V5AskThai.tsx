@@ -3,7 +3,8 @@
  * the full thread (best answer first) and the Ask sheet. Look copied from ask2/final.html screens 02–04.
  * No explainer text anywhere. Every visible word goes through L().
  */
-import { tx } from './tx';
+import { tx, txLang } from './tx';
+import { deleteMyWords, delWordsTx } from './delPost';
 import { useBackLayerOver } from './backStack';
 import { askDraftClear, askDraftRead } from './waves/askDraft';
 import { funnel } from './waves/funnel';
@@ -107,6 +108,20 @@ export const AskReportSheet: React.FC<{ L: LFn; onPick: (r: AskReportReason) => 
           </>
         )}
         <button type="button" className="at-sheet-row at-sheet-x" onClick={onClose}>{L('Close')}</button>
+      </div>
+    </div>
+  );
+};
+/** 24 Dec: my own answer / reply: one item, then a small confirm in the same sheet */
+const DelSheet: React.FC<{ onYes: () => void; onClose: () => void }> = ({ onYes, onClose }) => {
+  useBackLayerOver(true, onClose);
+  const [sure, setSure] = useState(false); const w = delWordsTx(txLang());
+  return (
+    <div className="at-sheet-bg" role="presentation" onClick={onClose}>
+      <div className="at-sheet" role="dialog" aria-label={w.del} onClick={(e) => e.stopPropagation()}>
+        {sure ? <p className="at-sheet-q">{w.q}</p> : null}
+        <button type="button" className="at-sheet-row danger" data-ask-del={sure ? 'yes' : 'open'} onClick={() => (sure ? onYes() : setSure(true))}>{w.del}</button>
+        <button type="button" className="at-sheet-row at-sheet-x" onClick={onClose}>{w.cancel}</button>
       </div>
     </div>
   );
@@ -261,6 +276,14 @@ const Thread: React.FC<{
     });
   };
   const mine = (p: AskPerson) => !!me && p.id === me.id;
+  const [delId, setDelId] = useState<string | null>(null);
+  const delMine = () => {
+    const id2 = delId; setDelId(null); if (!id2) return; const w = delWordsTx(txLang());
+    deleteMyWords('answer', id2).then(() => {
+      setData((d) => (d ? { ...d, answers: d.answers.filter((x) => x.id !== id2 && x.parentId !== id2) } : d));
+      setReplyTo(null); toast(w.done); load();
+    }).catch(() => toast(w.fail));
+  };
   const [data, setData] = useState<AskThreadData | null>(null);
   const [err, setErr] = useState(false);
   const [text, setText] = useState('');
@@ -438,7 +461,7 @@ const Thread: React.FC<{
                 <small className="at-t" data-post-time="1">{postAgo(a.at)}</small>
                 {a.best && <span className="star">{L('★ Best')}</span>}
                 {awardOf(a.id) ? <span className="award" data-award={awardOf(a.id)}>{awardOf(a.id) === 'funny' ? r10Tx(askTh ? 'th' : 'en').awFunny : r10Tx(askTh ? 'th' : 'en').awHelpful}</span> : null}
-                {!own && <MoreBtn L={L} id={a.id} onClick={() => setRep({ kind: 'a', id: a.id })} />}
+                <MoreBtn L={L} id={a.id} onClick={() => (own ? setDelId(a.id) : setRep({ kind: 'a', id: a.id }))} />
               </div>
               <div className="at-cb-bub">
                 {parent ? <span className="at-cb-q" data-reply-to={parent.id}><b>{mine(parent.by) ? L('You') : parent.by.name}</b><span className="at-cb-qt" data-q={(parent.body || '').slice(0, 160)} /></span> : null}
@@ -520,6 +543,7 @@ const Thread: React.FC<{
         <input ref={gifIn} type="file" accept="image/gif" hidden onChange={(e) => { media.pick(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       {rep && <AskReportSheet L={L} onPick={report} onClose={() => setRep(null)} />}
+      {delId && <DelSheet onYes={delMine} onClose={() => setDelId(null)} />}
       {shareA && q && (
         <AnswerShareSheet L={L} q={{ id: q.id, body: q.body }} a={{ id: shareA.id, body: shareA.body, by: shareA.by }} base={RV4_BASE}
           getLink={shareGet} toast={toast} onClose={() => setShareA(null)} />

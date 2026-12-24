@@ -23,6 +23,16 @@ const TX = {
 };
 export const delTx = (lang: string) => (lang === 'th' ? TX.th : tx8(TX.en));
 
+/** 24 Dec (m478): delete my own Thread post / question ('post') or Ask BKK answer or reply ('answer'). Soft delete. */
+export const delWordsTx = (lang: string) => (lang === 'th'
+  ? { del: 'ลบ', q: 'ลบเลยไหม กู้คืนไม่ได้นะ', cancel: 'ยกเลิก', done: 'ลบโพสต์แล้ว', fail: 'ตอนนี้ยังลบไม่ได้ ลองใหม่อีกครั้งนะ' }
+  : { del: tx8('Delete'), q: tx8('Delete this? You can’t undo it.'), cancel: tx8('Cancel'), done: tx8('Post deleted'), fail: tx8('Couldn’t delete. Try again.') });
+export async function deleteMyWords(kind: 'post' | 'answer', id: string): Promise<void> {
+  const c = await v5Client();
+  const res = await c.rpc('kr8_delete_my_words', { p_kind: kind, p_id: id });
+  if (res.error) throw res.error;
+}
+
 export function openDelPost(r: DelReq) { try { window.dispatchEvent(new CustomEvent<DelReq>(DEL_OPEN, { detail: r })); } catch { /* old browser */ } }
 
 export async function deleteMyPost(id: string): Promise<{ id: string; kind: DelKind; deleted: boolean }> {

@@ -132,13 +132,13 @@ describe('Ask BKK report (⋯ → Report → reason)', () => {
     expect(toasts).toContain('Thanks · we’ll check it. You won’t see it again.');
     expect(document.querySelector('[data-ask-more="dq1"]')).toBeTruthy();   // the question has its own ⋯
   });
-  it('no ⋯ on my own answer', async () => {
+  it('my own answer has ⋯ (Delete), my own question does not', async () => {
     const api = createAskApi({ live: false, demo: false, me: () => me });
     const q = await api.ask({ body: 'Is Lumphini open late?' });
     const mine = await api.answer(q, null, 'Until 9pm I think');
     render(<div className="v8-app-root"><AskThaiView L={L} api={api} me={me} areas={['Bangkok']} areaLabel={(a) => a} need={(f) => f()} toast={() => {}} openThread={q} /></div>);
     await screen.findAllByText('Until 9pm I think');
-    expect(document.querySelector(`[data-ask-more="${mine}"]`)).toBeNull();
+    expect(document.querySelector(`[data-ask-more="${mine}"]`)).not.toBeNull();   // m478: my own answer has the menu (Delete)
     expect(document.querySelector(`[data-ask-more="${q}"]`)).toBeNull();
   });
 });

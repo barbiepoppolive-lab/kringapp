@@ -2850,5 +2850,7 @@ const T: Record<string, string> = {
   "Keep this. Join free.": "保留这个，免费加入。",
   "No stranger can message you without a face check.": "没通过人脸验证的陌生人，无法给你发消息。",
   "Want tomorrow’s at the same time?": "明天同一时间，还要吗？",
+  "Delete": "删除",
+  "Delete this? You can’t undo it.": "要删除吗？删除后无法恢复。",
 };
 export default T;

@@ -2850,5 +2850,7 @@ const T: Record<string, string> = {
   "Keep this. Join free.": "これを残そう。無料で参加。",
   "No stranger can message you without a face check.": "顔認証をしていない知らない人は、あなたにメッセージを送れません。",
   "Want tomorrow’s at the same time?": "明日の分も同じ時間にどう？",
+  "Delete": "削除",
+  "Delete this? You can’t undo it.": "削除しますか？元に戻せません。",
 };
 export default T;

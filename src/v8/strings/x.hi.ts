@@ -2850,5 +2850,7 @@ const T: Record<string, string> = {
   "Keep this. Join free.": "इसे रखें। मुफ़्त जुड़ें।",
   "No stranger can message you without a face check.": "फ़ेस चेक के बिना कोई अजनबी आपको मैसेज नहीं भेज सकता।",
   "Want tomorrow’s at the same time?": "कल का भी इसी समय चाहिए?",
+  "Delete": "डिलीट करें",
+  "Delete this? You can’t undo it.": "इसे डिलीट करें? वापस नहीं होगा।",
 };
 export default T;
