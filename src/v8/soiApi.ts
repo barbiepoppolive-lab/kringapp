@@ -6,6 +6,7 @@
 import { v5Client } from './v5Live';
 import { kr8DeviceId } from './deviceId';
 import { isMissingRpc } from './revamp7';
+import { joinFeeds, mapThread, type RawThread, type ThreadFeed } from './threadLogic';
 
 export class SoiError extends Error { code: string; constructor(code: string) { super(code); this.code = code; } }
 
@@ -107,7 +108,18 @@ export const visitorMe = () => read<VisitorMe>('kr8_visitor_me');
  *  Report also hides it for the reporter at once (kr8_post_hidden); 3 reporters hide it for everyone until the team checks. */
 export type SoiReportReason = 'spam' | 'unsafe';
 export const reportPost = (post: string, reason: SoiReportReason) => call<null>('kr8_report_reel', { p_post: post, p_reason: reason, p_note: null });
-export const reportQuestion = (q: string, reason: SoiReportReason) => call<null>('kr8_ask_report', { p_kind: 'q', p_id: q, p_reason: reason });
+export const reportQuestion = (q: string, reason: SoiReportReason, kind: 'q' | 'a' = 'q') => call<null>('kr8_ask_report', { p_kind: kind, p_id: q, p_reason: reason });
+export const voteQuestion = (q: string, on: boolean) => call<number>('kr8_ask_vote', { p_kind: 'q', p_id: q, p_value: on ? 1 : 0 });
+/** 24 Dec (m474): Thread is one open feed (signed out too). An older server: the Soi feed + the questions, joined on the phone. */
+export async function threadFeed(who: 'member' | 'visitor' | 'out', before?: string | null): Promise<ThreadFeed | null> {
+  const d = await read<RawThread>('kr8_thread_feed', { p_before: before || null, p_limit: 30 });
+  if (d) return mapThread(d);
+  if (before) return null;
+  const [soi, qs] = who === 'out' ? [null, await publicQuestions()] : await Promise.all([soiFeed().then((x) => x?.items || null), soiQuestions().then((x) => x?.items || null)]);
+  return joinFeeds(soi, qs);
+}
+/** m474, best effort: "Spotted" / "Plan" on my own new post */
+export const threadTag = (post: string, tag: 'spotted' | 'plan') => call<unknown>('kr8_thread_tag', { p_post: post, p_tag: tag }).catch(() => null);
 export const blockUser = (user: string) => call<null>('kr8_block', { p_user: user });
 /** Signed out (no session): the Soi feeds are never anon. Questions are the same public Ask BKK questions, which the anon-readable
  *  kr8_ask_feed already lists, so a signed-out person still sees real questions (backs/hearts need the one-tap sign-in). */
@@ -115,10 +127,10 @@ type RawAskA = { id: string; author_id: string; body: string; score: number };
 type RawAskQ = { id: string; author_id: string; body: string; details: string | null; score: number; answers: number; created_at: string; top: RawAskA | null };
 export async function publicQuestions(): Promise<SoiQ[] | null> {
   try {
-    const d = await call<{ items: RawAskQ[]; people: Record<string, { name: string; photo: string | null }> }>('kr8_ask_feed', { p_before: null, p_limit: 20 });
+    const d = await call<{ items: RawAskQ[]; people: Record<string, { name: string; photo: string | null; official?: boolean }> }>('kr8_ask_feed', { p_before: null, p_limit: 20 });
     const P = d?.people || {};
     const who = (id: string): SoiAuthor => ({ id, name: P[id]?.name || '·', photo: /^https?:\/\//.test(P[id]?.photo || '') ? P[id].photo : null, visitor: false, me: false });
-    return (d?.items || []).map((q) => ({ id: q.id, author: who(q.author_id), body: q.body, details: q.details, created_at: q.created_at, status: 'approved' as const,
+    return (d?.items || []).map((q) => ({ id: q.id, author: who(q.author_id), official: !!P[q.author_id]?.official, body: q.body, details: q.details, created_at: q.created_at, status: 'approved' as const,
       answers: q.answers || 0, backs: q.score || 0, backed: false,
       top_answer: q.top ? { id: q.top.id, author: who(q.top.author_id), body: q.top.body, backs: q.top.score || 0, backed: false, can_back: false } : null }));
   } catch { return null; }

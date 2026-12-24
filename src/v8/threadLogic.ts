@@ -1,0 +1,116 @@
+/**
+ * Thread (24 Dec, founder-approved picture thread-v1): one open feed for posts and questions. Pure helpers and words; no React here.
+ * One server call (kr8_thread_feed, m474) or, on a server without it, the older Soi feed + questions joined on the phone.
+ */
+import type { SoiAuthor, SoiItem, SoiQ } from './soiApi';
+import { hash } from './luckPick';
+
+export type Side = 'kaew' | 'mango';
+export type Tag = 'spotted' | 'plan' | 'card' | null;
+export interface Parrot { side: Side; en: string; th: string }
+export interface Prev { id: string; kind: 'a' | 'c'; name: string; photo: string | null; body: string }
+export interface TItem {
+  id: string; kind: 'soi' | 'ask'; author: SoiAuthor; body: string; photo: string | null; tag: Tag; at: string; hearts: number; liked: boolean; replies: number;
+  top: boolean; pending: boolean; /** the daily question, posted by Mango */ mango: boolean; parrots: Parrot[]; prev: Prev[]; /** Luck card number (0-27) */ card: number | null;
+}
+export interface ThreadFeed { pin: TItem | null; items: TItem[]; next: string | null }
+
+/** the Kring Team account: its posts speak as Mango */
+export const TEAM = 'fd5cca36-9be2-4dde-9d7d-2dd9c898deaa';
+
+/** "Card 7, “The Sent Letter”. …" / "ไพ่ใบที่ 7 “…” …" (what "Post my card" writes) → 6 */
+export function cardNo(body: string): number | null {
+  const m = /^(?:Card (\d{1,2}), “|ไพ่ใบที่ (\d{1,2}) “)/.exec(body || '');
+  const n = m ? Number(m[1] || m[2]) : 0;
+  return n >= 1 && n <= 28 ? n - 1 : null;
+}
+
+type L2 = [string, string];
+/** Short lines for the moment before a parrot has really read the post (or if it cannot). They never state a fact. */
+const SAY: Record<'post' | 'spotted' | 'plan' | 'ask' | 'card', Record<Side, L2[]>> = {
+  post: {
+    kaew: [['Wait, tell me the rest.', 'เดี๋ยวๆ เล่าต่อก่อน'], ['This soi needed that today.', 'ซอยเราวันนี้ต้องการอะไรแบบนี้แหละ'], ['Read it twice. Smiled twice.', 'อ่านสองรอบ ยิ้มสองรอบ']],
+    mango: [['Noted. The win motorbikes already knew.', 'รับทราบ แต่พี่วินรู้ก่อนแล้ว'], ['I finished reading. I still have questions.', 'อ่านจบแล้ว แต่ยังมีคำถามอีกเพียบ'], ['I was judging quietly. You made it public.', 'แอบตัดสินอยู่เงียบๆ นี่โพสต์เองเลยนะ']],
+  },
+  spotted: {
+    kaew: [['Good eyes! I fly past that every day.', 'ตาดีมาก บินผ่านทุกวันยังไม่เห็นเลย'], ['Which soi? My shoes are already on.', 'ซอยไหน? ใส่รองเท้ารอแล้วเนี่ย']],
+    mango: [['You looked up from your phone? In this city?', 'เงยหน้าจากมือถือด้วยเหรอ ในเมืองนี้นะ'], ['Give it a week. There will be a queue.', 'รออีกอาทิตย์ เดี๋ยวคิวยาวแน่']],
+  },
+  plan: {
+    kaew: [['Who else is coming? Say hi below.', 'ใครไปอีกบ้าง ทักมาข้างล่างเลย'], ['I’m in! I’ll carry the small bag.', 'ไปด้วย! เดี๋ยวช่วยถือของ']],
+    mango: [['“See you at 7” means 7:40. Plan like it.', '“เจอกันทุ่มนึง” แปลว่าทุ่มสี่สิบ เผื่อใจไว้ด้วย'], ['Everyone says yes. Count them at the BTS.', 'ตอบว่าไปกันทุกคน ค่อยไปนับจริงที่ BTS']],
+  },
+  ask: {
+    kaew: [['Good question! Locals, your turn.', 'ถามดีมาก! คนแถวนี้มาตอบหน่อย'], ['Watching this one until a local lands.', 'เฝ้าคำถามนี้ไว้ให้ เดี๋ยวคนแถวนี้มาตอบ']],
+    mango: [['Ask five people here, get six answers.', 'ถามห้าคน ได้หกคำตอบ'], ['Somebody’s auntie knows. Give her a minute.', 'ป้าข้างบ้านใครสักคนต้องรู้ รอแป๊บ']],
+  },
+  card: {
+    kaew: [['I picked that one with my own beak.', 'ใบนี้แก้วคาบมาเองเลยนะ']],
+    mango: [['The card is trying. Are you?', 'ไพ่พยายามแล้วนะ แล้วเธอล่ะ']],
+  },
+};
+/** every post gets a parrot, always the same one for the same post; a question gets both (Kaew first) */
+export function fallbackParrots(id: string, kind: 'soi' | 'ask', tag: Tag): Parrot[] {
+  const h = hash(id); const set = SAY[kind === 'ask' ? 'ask' : tag || 'post'];
+  const one = (side: Side): Parrot => { const l = set[side][(h >>> 3) % set[side].length]; return { side, en: l[0], th: l[1] }; };
+  if (kind === 'ask') return [one('kaew'), one('mango')];
+  return [one(h % 2 ? 'kaew' : 'mango')];
+}
+
+type RawParrot = { side?: string; en?: string | null; th?: string | null };
+type RawItem = { id: string; kind?: string; author: SoiAuthor; official?: boolean; body: string; photo?: string | null; tag?: string | null; created_at: string; hearts?: number; liked?: boolean;
+  replies?: number; top?: boolean; status?: string; parrots?: RawParrot[] | null; preview?: { id: string; kind?: string; name?: string; photo?: string | null; body: string }[] | null };
+export interface RawThread { on?: boolean; pin?: RawItem | null; items: RawItem[]; next: string | null }
+
+const tagOf = (t: string | null | undefined, body: string): Tag => (cardNo(body) !== null ? 'card' : t === 'spotted' || t === 'plan' ? t : null);
+export function mapItem(r: RawItem): TItem {
+  const kind = r.kind === 'ask' ? 'ask' as const : 'soi' as const; const tag = kind === 'ask' ? null : tagOf(r.tag, r.body);
+  const said = (r.parrots || []).filter((x) => (x.side === 'kaew' || x.side === 'mango') && x.en && x.th).map((x) => ({ side: x.side as Side, en: String(x.en), th: String(x.th) }));
+  const spare = fallbackParrots(r.id, kind, tag);
+  return { id: r.id, kind, author: r.author, body: r.body || '', photo: r.photo || null, tag, at: r.created_at, hearts: r.hearts || 0, liked: !!r.liked, replies: r.replies || 0, top: !!r.top,
+    pending: r.status === 'pending', mango: !!r.official || r.author?.id === TEAM, parrots: said.length ? (kind === 'ask' ? spare.map((s) => said.find((x) => x.side === s.side) || s) : said) : spare,
+    prev: (r.preview || []).map((x) => ({ id: x.id, kind: x.kind === 'c' ? 'c' as const : 'a' as const, name: x.name || '', photo: x.photo || null, body: x.body })), card: tag === 'card' ? cardNo(r.body) : null };
+}
+export function mapThread(d: RawThread): ThreadFeed { return { pin: d.pin ? mapItem(d.pin) : null, items: (d.items || []).map(mapItem), next: d.next || null }; }
+
+/** an older server: the Soi feed and the questions become one list, newest first; the newest team question is today's */
+export function joinFeeds(soi: SoiItem[] | null, qs: SoiQ[] | null): ThreadFeed | null {
+  if (!soi && !qs) return null;
+  const a = (soi || []).filter((x) => x.author.id !== TEAM).map((x) => mapItem({ ...x, kind: 'soi' }));
+  const q = (qs || []).map((x) => mapItem({ id: x.id, kind: 'ask', author: x.author, official: (x as SoiQ & { official?: boolean }).official, body: x.body, created_at: x.created_at, hearts: x.backs, liked: x.backed, replies: x.answers, status: x.status,
+    preview: x.top_answer ? [{ id: x.top_answer.id, kind: 'a', name: x.top_answer.author.name, photo: x.top_answer.author.photo, body: x.top_answer.body }] : [] }));
+  const pin = q.find((x) => x.mango) || null;
+  return { pin, items: [...a, ...q.filter((x) => !x.mango)].sort((x, y) => y.at.localeCompare(x.at)), next: null };
+}
+
+/** Today's cards (Bangkok day) go to the row on top, everything else stays in the feed */
+export function splitCards(items: TItem[], day: string): { cards: TItem[]; rest: TItem[] } {
+  const isToday = (x: TItem) => x.card !== null && new Date(Date.parse(x.at) + 7 * 3600e3).toISOString().slice(0, 10) === day;
+  const seen = new Set<string>();
+  const cards = items.filter((x) => isToday(x) && !seen.has(x.author.id) && !!seen.add(x.author.id));
+  return { cards, rest: items.filter((x) => !cards.includes(x)) };
+}
+
+// ── a visitor's question survives the LINE / Google trip ──
+const DRAFT = 'kr8_thread_draft';
+export function keepDraft(text: string): void { try { if (text.trim()) localStorage.setItem(DRAFT, JSON.stringify({ t: text.slice(0, 200), at: Date.now() })); } catch { /* private */ } }
+export function takeDraft(): string { try { const x = JSON.parse(localStorage.getItem(DRAFT) || 'null'); localStorage.removeItem(DRAFT); return x && Date.now() - x.at < 36e5 ? String(x.t || '') : ''; } catch { return ''; } }
+
+// ── words ──
+const W = {
+  en: { best: 'Best post today wins on the board.', cards: 'Today’s cards', tq: 'Today’s question', ask: 'Ask', spotted: 'Spotted', plan: 'Plan', post: 'Post', say: 'Say something to the soi', askSoi: 'Ask the soi anything', spottedPh: 'What did you spot, and where?', planPh: 'What’s the plan? Where and when?', postPh: 'What’s happening in your soi?',
+    r1: '1 reply', rn: '{0} replies', a1: '1 answer', an: '{0} answers, best first', a0: 'No answers from people yet', reply: 'Reply', addAns: 'Add your answer', first: 'Kaew or Mango will answer first.', open: 'One tap to post. Reading is always open.', photo: 'Add a photo', cancel: 'Cancel', note: 'Kaew and Mango are AI parrots. Check times and prices yourself.', local: 'local', more: 'Show more', posted: 'Posted', answered: 'Answer posted', back: 'Back', send: 'Send', kaew: 'Kaew', mango: 'Mango' },
+  th: { best: 'โพสต์เด็ดประจำวันได้ขึ้นบอร์ด', cards: 'ไพ่วันนี้', tq: 'คำถามวันนี้', ask: 'ถาม', spotted: 'เจอมา', plan: 'ชวนไป', post: 'โพสต์', say: 'คุยกับคนในซอย', askSoi: 'ถามคนในซอยได้ทุกเรื่อง', spottedPh: 'เจออะไรมา แถวไหน?', planPh: 'ชวนไปไหน กี่โมงดี?', postPh: 'วันนี้ในซอยมีอะไรบ้าง?',
+    r1: '1 ตอบกลับ', rn: '{0} ตอบกลับ', a1: '1 คำตอบ', an: '{0} คำตอบ เรียงจากที่คนชอบที่สุด', a0: 'ยังไม่มีคนมาตอบ', reply: 'ตอบกลับ', addAns: 'ตอบคำถามนี้', first: 'แก้วหรือมะม่วงจะตอบก่อนเลย', open: 'แตะครั้งเดียวก็โพสต์ได้ ส่วนการอ่านเปิดให้ทุกคน', photo: 'เพิ่มรูป', cancel: 'ยกเลิก', note: 'แก้วกับมะม่วงเป็นนกแก้ว AI เวลาและราคาเช็กเองอีกทีนะ', local: 'คนกรุงเทพฯ', more: 'ดูเพิ่ม', posted: 'โพสต์แล้ว', answered: 'ตอบแล้ว', back: 'กลับ', send: 'ส่ง', kaew: 'แก้ว', mango: 'มะม่วง' },
+  zh: { best: '今日最佳帖子会上榜。', cards: '今日卡牌', tq: '今日问题', ask: '提问', spotted: '发现', plan: '约起来', post: '发帖', say: '和巷子里的人说点什么', askSoi: '什么都可以问', spottedPh: '你发现了什么？在哪里？', planPh: '去哪里？几点？', postPh: '今天巷子里有什么新鲜事？',
+    r1: '1 条回复', rn: '{0} 条回复', a1: '1 个回答', an: '{0} 个回答，最佳在前', a0: '还没有人回答', reply: '回复', addAns: '写下你的回答', first: 'Kaew 或 Mango 会先回答。', open: '点一下就能发布，阅读始终开放。', photo: '添加照片', cancel: '取消', note: 'Kaew 和 Mango 是 AI 鹦鹉，时间和价格请自行确认。', local: '本地人', more: '查看更多', posted: '已发布', answered: '回答已发布', back: '返回', send: '发送', kaew: 'Kaew', mango: 'Mango' },
+  hi: { best: 'आज की सबसे अच्छी पोस्ट बोर्ड पर आती है।', cards: 'आज के कार्ड', tq: 'आज का सवाल', ask: 'पूछें', spotted: 'दिखा', plan: 'प्लान', post: 'पोस्ट', say: 'गली से कुछ कहें', askSoi: 'गली से कुछ भी पूछें', spottedPh: 'क्या दिखा, और कहाँ?', planPh: 'क्या प्लान है? कहाँ और कब?', postPh: 'आज गली में क्या चल रहा है?',
+    r1: '1 जवाब', rn: '{0} जवाब', a1: '1 जवाब', an: '{0} जवाब, सबसे अच्छा पहले', a0: 'अभी किसी ने जवाब नहीं दिया', reply: 'जवाब दें', addAns: 'अपना जवाब लिखें', first: 'Kaew या Mango सबसे पहले जवाब देंगे।', open: 'एक टैप में पोस्ट। पढ़ना हमेशा खुला है।', photo: 'फ़ोटो जोड़ें', cancel: 'रद्द करें', note: 'Kaew और Mango AI तोते हैं। समय और दाम खुद जाँच लें।', local: 'लोकल', more: 'और देखें', posted: 'पोस्ट हो गया', answered: 'जवाब पोस्ट हो गया', back: 'वापस', send: 'भेजें', kaew: 'Kaew', mango: 'Mango' },
+  ja: { best: '今日のベスト投稿はボードに載ります。', cards: '今日のカード', tq: '今日の質問', ask: '質問', spotted: '発見', plan: '誘う', post: '投稿', say: 'ソイのみんなに一言', askSoi: '何でも聞いてみて', spottedPh: '何を見つけた？どこで？', planPh: 'どこへ？何時に？', postPh: '今日のソイはどんな感じ？',
+    r1: '返信1件', rn: '返信{0}件', a1: '回答1件', an: '回答{0}件・人気順', a0: 'まだ回答がありません', reply: '返信', addAns: '回答を書く', first: 'まずKaewかMangoが答えます。', open: 'ワンタップで投稿。読むのはいつでも自由です。', photo: '写真を追加', cancel: 'キャンセル', note: 'KaewとMangoはAIのオウムです。時間と値段はご自身でご確認ください。', local: '地元の人', more: 'もっと見る', posted: '投稿しました', answered: '回答しました', back: '戻る', send: '送信', kaew: 'Kaew', mango: 'Mango' },
+  ko: { best: '오늘의 베스트 글은 보드에 올라가요.', cards: '오늘의 카드', tq: '오늘의 질문', ask: '질문', spotted: '발견', plan: '같이 가요', post: '글쓰기', say: '골목에 한마디', askSoi: '무엇이든 물어보세요', spottedPh: '무엇을 봤나요? 어디서요?', planPh: '어디로, 몇 시에 갈까요?', postPh: '오늘 골목에 무슨 일이 있나요?',
+    r1: '답글 1개', rn: '답글 {0}개', a1: '답변 1개', an: '답변 {0}개, 인기순', a0: '아직 답변이 없어요', reply: '답글', addAns: '답변 쓰기', first: 'Kaew나 Mango가 먼저 답해요.', open: '한 번 탭하면 올라가요. 읽기는 언제나 자유예요.', photo: '사진 추가', cancel: '취소', note: 'Kaew와 Mango는 AI 앵무새예요. 시간과 가격은 직접 확인하세요.', local: '현지인', more: '더 보기', posted: '올렸어요', answered: '답변을 올렸어요', back: '뒤로', send: '보내기', kaew: 'Kaew', mango: 'Mango' },
+};
+export type ThKey = keyof typeof W['en'];
+export const thTx = (lang: string) => { const d = (W as Record<string, typeof W['en']>)[lang] || W.en; return (k: ThKey, n?: number): string => d[k].replace('{0}', String(n ?? '')); };
+export const THREAD_WORDS = W; export const THREAD_SAY = SAY;
