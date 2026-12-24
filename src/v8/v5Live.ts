@@ -460,6 +460,8 @@ export interface V5Card {
   /** m477: the owner's card photo that others can't see until the face check (only kr8_me sends it) */
   photo_wait?: string | null;
   photo_wait_reason?: string | null;
+  /** the waiting photo was checked and not published: ask once for a new one */
+  photo_redo?: boolean;
   langs: string[];
   bio: string;
   area: string;

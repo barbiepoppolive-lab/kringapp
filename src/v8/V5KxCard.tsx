@@ -277,6 +277,7 @@ export function V5MintSheet(props: {
   }, []);
   const errText = (e: unknown) => { const [k, a] = v5ErrText(typeof e === 'string' ? e : v5ErrCode(e)); return a !== undefined ? Lf(k, a) : L(k); };
   const shownPhoto = photo || refused?.d || card?.photo_wait || card?.photo || '';
+  const redo = !!card?.photo_redo && !photo && !refused;   // m477: the waiting photo was not published
   const waitLine = photo && photoVerdict === 'wait' ? (waitWhy === 'none' || waitWhy === 'text' ? g.photoWaitNew : g.photoWait) : '';
   const needPhoto = isNew && !photo;   // 4 Dec (founder): photo first, then Create card
   const [photoNudge, setPhotoNudge] = useState(0);
@@ -540,9 +541,9 @@ export function V5MintSheet(props: {
         // the photo is being checked or was refused (no face / too small / group)
         checking && !photoMsg && !refused ? <p className="kx-photo-line" id="kxPhotoNeed" role="status" aria-live="polite">{L('Checking photo…')}</p> : null
       ) : null}
-      {(isNew && !props.photoFix) && !photoMsg && !refused ? null : (checking || photoMsg || refused || ((isNew || props.photoFix) && !photo)) ? (
+      {(isNew && !props.photoFix) && !photoMsg && !refused ? null : (checking || photoMsg || refused || redo || ((isNew || props.photoFix) && !photo)) ? (
         <div className="kx-photo-need" id="kxPhotoNeed" role="status" aria-live="polite">
-          <p>{checking ? L('Checking photo…') : refused ? g.photoNo[refused.why] : L(photoMsg || 'Add a photo where your face is clearly visible.')}</p>
+          <p>{checking ? L('Checking photo…') : refused ? g.photoNo[refused.why] : redo ? g.photoRedo : L(photoMsg || 'Add a photo where your face is clearly visible.')}</p>
           {!checking ? (
             <div className="kx-photo-btns">
               <label className="kx-btn" id="kxPhotoSelfie">{L('Take a selfie now')}<input type="file" accept="image/*" capture="user" onChange={(e) => { void pick(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>

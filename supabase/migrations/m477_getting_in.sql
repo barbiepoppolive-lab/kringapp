@@ -25,6 +25,14 @@ create table if not exists public.kr8_photo_wait (
   kid        boolean not null default false,
   created_at timestamptz not null default now()
 );
+-- checked, not published: the owner is asked once for a new clear photo; the row goes when one is accepted
+create table if not exists public.kr8_photo_redo (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  at         timestamptz not null default now()
+);
+alter table public.kr8_photo_redo enable row level security;
+revoke all on public.kr8_photo_redo from public, anon, authenticated;
+grant select, insert, update, delete on public.kr8_photo_redo to service_role;
 alter table public.kr8_photo_refusals enable row level security;
 alter table public.kr8_photo_wait enable row level security;
 revoke all on public.kr8_photo_refusals, public.kr8_photo_wait from public, anon, authenticated;
@@ -98,6 +106,7 @@ begin
     return new;
   end if;
   delete from public.kr8_photo_wait where user_id = new.user_id;
+  delete from public.kr8_photo_redo where user_id = new.user_id;
   if coalesce(new.photo_check, '') in ('no_face','look') then new.photo_check := null; end if;
   return new;
 end $function$;
@@ -126,6 +135,10 @@ begin
                     -- m477: the owner (only) also gets their waiting photo
                     || coalesce((select jsonb_build_object('photo_wait', w.photo, 'photo_wait_reason', w.reason)
                                    from public.kr8_photo_wait w where w.user_id = m.user_id and not m.verified), '{}'::jsonb)
+                    -- checked and not published (or ✓ given without the check): ask for a new photo
+                    || case when m.verified and (exists (select 1 from public.kr8_photo_redo d where d.user_id = m.user_id)
+                                                 or exists (select 1 from public.kr8_photo_wait x where x.user_id = m.user_id))
+                            then '{"photo_redo": true}'::jsonb else '{}'::jsonb end
                from public.kr8_members m where m.user_id = uid),
     'hellos_today', (select count(*) from public.kr8_threads t where t.opened_by = uid and t.created_at > date_trunc('day', now() at time zone 'Asia/Bangkok') at time zone 'Asia/Bangkok'),
     'posts', (select count(*) from public.kr8_posts p where p.author = uid),
@@ -180,7 +193,9 @@ begin
   if not found then return null; end if;
   if not exists (select 1 from public.kr8_members m where m.user_id = p_user and m.verified) then return 'waiting'; end if;
   ok := coalesce(
-       w.reason in ('child','small','group') and not w.kid and w.sha = p_sha
+       w.reason in ('child','small','group') and w.sha = p_sha
+       -- small / group: never with any child's face in it. 'child' is the member misread: judged by the stricter line below
+       and (w.reason = 'child' or not w.kid)
        and p_card_sim >= public.kr8_rcfg('face_aws_card_min', 80)
        -- the selfie's age: the same cautious reading as the under-18 check ('OK' only)
        and p_age_low is not null and p_age_high >= 20 and not (p_age_low < 18 and p_age_high < 24)
@@ -194,6 +209,9 @@ begin
     insert into public.kr8_photo_audit (user_id, md5, verdict, why, admin_ok, decided_at)
     values (p_user, md5(w.photo), 'ok', 'matched the face check (' || w.reason || ')', true, now())
     on conflict (user_id) do update set md5 = excluded.md5, verdict = 'ok', why = excluded.why, admin_ok = true, decided_at = now();
+    delete from public.kr8_photo_redo where user_id = p_user;
+  else
+    insert into public.kr8_photo_redo (user_id) values (p_user) on conflict (user_id) do update set at = now();
   end if;
   delete from public.kr8_photo_wait where user_id = p_user;
   return case when ok then 'published' else 'hidden' end;

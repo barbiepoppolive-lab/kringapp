@@ -117,6 +117,7 @@ drop function if exists public.kr8_line_start(text, text, text);
 drop function if exists public.kr8_line_take(text);
 drop table if exists public.kr8_line_attempts;
 drop table if exists public.kr8_photo_wait;
+drop table if exists public.kr8_photo_redo;
 drop table if exists public.kr8_photo_refusals;
 delete from public.kr8_photo_passes where verdict = 'wait';
 alter table public.kr8_photo_passes drop constraint if exists kr8_photo_passes_verdict_check;

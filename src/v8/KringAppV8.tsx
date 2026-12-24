@@ -3697,6 +3697,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (mirrorActive() || adminViewRef.current) { setPhotoFix(false); return; }
     // m477: a waiting photo is not asked for again; after the face check, if it was not published, ask once for a new one
     if (v5Card.photo_wait) { photoWaitedRef.current = true; setPhotoFix(false); return; }
+    if (v5Card.photo_redo) { photoWaitedRef.current = true; setPhotoFix(true); return; }
     const src = v5Card.photo || '';
     const key = 'kr8_dp_ok2:' + src.split('?')[0];   // 17 Nov: v2 = stricter check (old 'ok' marks are ignored)
     let ok = false;
@@ -3723,7 +3724,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
       }
     })(); }, src ? FACE_IDLE_MS : 0);
     return () => { gone = true; stop(); };
-  }, [live, v5Card?.photo, !!v5Card?.photo_wait]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [live, v5Card?.photo, !!v5Card?.photo_wait, !!v5Card?.photo_redo]);   // eslint-disable-line react-hooks/exhaustive-deps
   // m477: ask for the new photo only when nothing else is open (the face check screen is, when the answer arrives)
   useEffect(() => { if (photoFix && photoWaitedRef.current && !photoAskedRef.current && !sheet) { photoAskedRef.current = true; setSheet('v5card'); } }, [photoFix, sheet]);
   // K-006: the face check's consent screen or a prize claim is open → fetch face-api's code while the member reads
