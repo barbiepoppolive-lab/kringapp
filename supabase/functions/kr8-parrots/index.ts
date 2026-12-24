@@ -9,18 +9,20 @@ const rest = async (path: string, init: RequestInit = {}) => { const r = await f
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const obj = { type: 'OBJECT', properties: { en: { type: 'STRING' }, th: { type: 'STRING' } }, required: ['en', 'th'] };
 
+const why: string[] = [];   // which model was busy (shown in a dry run only)
 async function ask(key: string, models: string[], input: unknown): Promise<{ a: { quiet?: boolean; kaew?: Line; mango?: Line }; model: string } | null> {
-  for (const model of models) for (const quick of [true, false]) {
+  for (const model of models) for (const quick of [false, true]) {
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(15000),
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(25000),
         headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: PROMPT }] }, contents: [{ role: 'user', parts: [{ text: JSON.stringify(input) }] }],
-          generationConfig: { temperature: 1, maxOutputTokens: 800, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { quiet: { type: 'BOOLEAN' }, kaew: obj, mango: obj }, required: ['quiet', 'kaew', 'mango'] }, ...(quick ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
-      if (r.status === 400 && quick) continue; if (!r.ok) break;
+          generationConfig: { temperature: 1, maxOutputTokens: 4000, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { quiet: { type: 'BOOLEAN' }, kaew: obj, mango: obj }, required: ['quiet', 'kaew', 'mango'] }, ...(quick ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } }) });
+      if (r.status === 400 && !quick) continue; if (!r.ok) { why.push(`${model} ${r.status}`); break; }
       const j = await r.json(); const raw = (j?.candidates?.[0]?.content?.parts || []).map((x: { text?: string }) => x.text || '').join('');
+      if (!raw && j?.candidates?.[0]?.finishReason === 'MAX_TOKENS') { why.push(`${model} too long`); continue; }
       if (!raw) return { a: { quiet: true }, model };   // blocked by the model's own safety filter: say nothing
       return { a: JSON.parse(raw), model };
-    } catch { break; }
+    } catch (e) { why.push(`${model} ${String((e as Error)?.name)}`); break; }
   }
   return null;
 }
@@ -41,7 +43,7 @@ Deno.serve(async (req) => {
     const posts = await rest(`kr8_posts?select=id,kind,body&status=eq.approved&hidden=is.false&kind=in.(soi,ask)&id=in.${list}`) as { id: string; kind: string; body: string | null }[];
     const pics = new Set((await rest(`kr8_posts?select=id&photo=not.is.null&id=in.${list}`)).map((x: { id: string }) => x.id));
     const tags = await rest(`kr8_thread_tags?select=post_id,tag&post_id=in.${list}`) as { post_id: string; tag: string }[];
-    const models = (Deno.env.get('PARROT_GEMINI_MODELS') || Deno.env.get('TRANSLATE_GEMINI_MODELS') || 'gemini-flash-latest,gemini-3.1-flash-lite,gemini-flash-lite-latest').split(',').map((m) => m.trim()).filter(Boolean);
+    const models = (Deno.env.get('PARROT_GEMINI_MODELS') || 'gemini-flash-latest,gemini-3.1-flash-lite,gemini-flash-lite-latest').split(',').map((m) => m.trim()).filter(Boolean);
     const out: unknown[] = [];
     for (const p of posts) {
       if (!p.body?.trim() || (have.has(p.id) && !dry) || left <= 0) continue;
@@ -53,6 +55,6 @@ Deno.serve(async (req) => {
       out.push({ id: p.id, status: rows.length ? 'ok' : 'dropped', rows, ...(dry ? { raw: r.a } : {}) });
       if (!dry && rows.length) { left -= rows.length; await rest('kr8_parrot_replies?on_conflict=post_id,side', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(rows) }); }
     }
-    return json({ status: 'ok', out: dry ? out : out.length });
+    return json({ status: 'ok', out: dry ? out : out.length, ...(dry ? { why: why.splice(0) } : {}) });
   } catch (e) { console.log('kr8-parrots error', String((e as Error)?.message || e).slice(0, 80)); return json({ status: 'error' }); }
 });
