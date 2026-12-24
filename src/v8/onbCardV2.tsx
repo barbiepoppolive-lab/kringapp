@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from 'react';
 import './onbCardV2.css';
 import { checkProfilePhoto } from './v5Face';
 import { gin, type PhotoNo } from './gettingIn';
+import { useBackLayer } from './backStack';
+import { cardDraft, clearCardDraft, saveCardDraft } from './cardDraft';
 import { kxNotePhotoCheck } from './v5Kx';
 import { v5AcceptTerms, v5CompressImage, v5ErrCode, v5LogClient, v5SaveCard, v5TakeLinePrefill, V5_TERMS_VERSION } from './v5Live';
 import type { V5Card, V5Me } from './v5Live';
@@ -41,19 +43,20 @@ export const TERMS_URL = '/terms.html';
 const BASE = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL) || '/';
 export const PRIVACY_URL = '/privacy.html';
 
-export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me: V5Me) => void; onClose: () => void; toast: (m: string) => void;
+export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me: V5Me) => void; onClose: () => void; toast: (m: string) => void; uid?: string;
   onAfter: (what: 'share' | 'reel' | 'close' | 'verify', no: number | null) => void }) {
   const { L, Lf } = props;
   const x = cardV2Tx(props.uiLang);
   const defaultLang = ({ th: 'TH', zh: 'ZH', hi: 'HI', ja: 'JA', ko: 'KO' } as Record<string, string>)[props.uiLang] || 'EN';
-  const [step, setStep] = useState<1 | 2>(1);
-  const [name, setName] = useState('');
+  const [draft] = useState(() => cardDraft(props.uid));   // typed before a close or a reload
+  const [step, setStep] = useState<1 | 2>(draft?.step === 2 && draft.name.trim() ? 2 : 1);
+  const [name, setName] = useState(draft?.name || '');
   const [fromLine, setFromLine] = useState(false);
   const [linePic, setLinePic] = useState<string | null>(null);   // the LINE picture, only when it shows a clear face
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [verdict, setVerdict] = useState<'ok' | 'error' | 'wait' | null>(null);
+  const [photo, setPhoto] = useState<string | null>(draft?.photo || null);
+  const [verdict, setVerdict] = useState<'ok' | 'error' | 'wait' | null>(draft?.photo ? draft.verdict : null);
   const [refused, setRefused] = useState<{ d: string; why: PhotoNo } | null>(null);   // shown dimmed, never used
-  const [waitWhy, setWaitWhy] = useState<PhotoNo>('none');
+  const [waitWhy, setWaitWhy] = useState<PhotoNo>(draft?.why || 'none');
   const g = gin(props.uiLang);
   const [checking, setChecking] = useState(false);
   const [photoMsg, setPhotoMsg] = useState('');
@@ -62,6 +65,12 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const busyRef = useRef(false);
+  const savedRef = useRef(false);
+  useEffect(() => { if (!savedRef.current) saveCardDraft({ uid: props.uid, step, name, photo, verdict, why: waitWhy }); }, [props.uid, step, name, photo, verdict, waitWhy]);
+  // phone Back: photo step → name step → (the app's own sheet layer) closes the card. Pushed after mount, so it sits above that layer.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  useBackLayer(mounted && step === 2, () => setStep(1));
   const t0 = useRef(Date.now());
   useEffect(() => { v5LogClient('card_open', 'new_v2'); }, []);
   useEffect(() => {
@@ -101,6 +110,7 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
       const at = await v5AcceptTerms('signup').catch(() => null);
       if (at && me.card) me.card = { ...me.card, terms_accepted_at: at, terms_version: V5_TERMS_VERSION } as V5Card;
       v5LogClient('card_saved', 'new_v2', `s=${Math.round((Date.now() - t0.current) / 1000)} line_photo=${photo === linePic ? 1 : 0}`);
+      savedRef.current = true; clearCardDraft();
       markSignupTab();
       props.onSaved(me);
       const no = (me.card as (V5Card & { member_no?: number }) | null)?.member_no ?? null;

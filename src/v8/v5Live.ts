@@ -4,6 +4,7 @@
  * Off unless VITE_AUTH_LIVE=1, so the current "Sign-in opens on 1 Dec · join the waitlist" sheet stays the default.
  * supabase-js is lazy-loaded, so the waitlist build never downloads it.
  */
+import { clearCardDraft } from './cardDraft';
 import { tx } from './tx';
 import type { V5LastWeek } from './badges';
 import { refAlias } from './refAlias';
@@ -449,6 +450,7 @@ export interface V5PendingReel { id: string; author_id: string; author_name: str
 export const v5AdminPendingReels = async () => (await rpc<V5PendingReel[]>('kr8_admin_reels', { p_status: 'pending', p_limit: 100 })) || [];
 
 export async function v5SignOut(): Promise<void> {
+  clearCardDraft();   // what was typed on the card step goes with the account
   const c = await v5Client();
   await c.auth.signOut().catch(() => undefined);
 }

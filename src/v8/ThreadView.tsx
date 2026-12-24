@@ -2,6 +2,7 @@
  * Soi → Thread (24 Dec, founder-approved picture thread-v1): one open feed. Today's cards on top, Mango's question of the day, then posts and
  * questions together; a parrot answers every one of them. Visitors may ask, reading needs no sign-in. No Rings lines here (only the best post wins).
  */
+import { gin } from './gettingIn';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as A from './soiApi';
@@ -108,7 +109,7 @@ export function ThreadView(p: ThreadProps) {
       if (m === 'spotted' || m === 'plan') await A.threadTag(r.id, m);
       done(); p.toast(r.luck_paid > 0 ? t('ringsCollected', r.luck_paid) : w('posted')); p.onPosted?.(r.luck_paid); alertsMoment('reply');
     }).catch((e: A.SoiError) => {
-      p.toast(e.code === 'DAY_LIMIT' ? t('dayLimit') : e.code === 'LINK' || e.code === 'BAD_TEXT' ? t('noLinks') : e.code === 'VERIFY_FIRST' ? t('verifyFirst') : e.code === 'NO_CARD' || e.code === 'MEMBERS_ONLY' ? t('membersOnly')
+      p.toast(e.code === 'DAY_LIMIT' ? t('dayLimit') : e.code === 'LINK' || e.code === 'BAD_TEXT' ? t('noLinks') : e.code === 'VERIFY_FIRST' ? t('verifyFirst') : e.code === 'NO_CARD' || e.code === 'MEMBERS_ONLY' ? (p.who === 'visitor' ? gin(p.lang).finishCard : t('membersOnly'))
         : e.code === 'PHOTO_CHECK' || e.code === 'BAD_PHOTO' ? rt.phCheckErr : t('tryAgain'));
     }).finally(() => setBusy(false));
   };
@@ -260,7 +261,7 @@ function QPage(q: { p: ThreadProps; it: TItem; top: React.ReactNode; say: (x: Pa
     </div>
     <div className="th-bar">
       {member ? <form className="th-in0" onSubmit={(e) => { e.preventDefault(); send(); }}><input id="thAnswer" value={text} maxLength={400} placeholder={w('addAns')} onChange={(e) => setText(e.target.value)} enterKeyHint="send" /><button type="submit" aria-label={w('send')} disabled={busy || text.trim().length < 2}><i><Up /></i></button></form>
-        : <button type="button" className="th-in0" id="thAnswer" onClick={() => { if (p.who === 'visitor') p.toast(t('membersOnly')); p.onJoin(); }}><span>{w('addAns')}</span><i><Up /></i></button>}
+        : <button type="button" className="th-in0" id="thAnswer" onClick={() => { p.onJoin(); }}><span>{w('addAns')}</span><i><Up /></i></button>}
     </div>
   </>;
 }

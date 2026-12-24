@@ -218,6 +218,7 @@ import type { V5Activity, V5FollowRow, V5Profile } from './v5Live';
 import type { V5Blocked, V5Card, V5FeedItem, V5Me, V5ReportReason, V5TagPlace, V5Thread } from './v5Live';
 import { V5_L, KX_L, kxArea, v5ErrText, loadV5Lang, v5LangReady } from './v5Strings';
 import { OnbCardV2 } from './onbCardV2';
+import { gin } from './gettingIn';
 import { bankTot, FIRST_VISIT } from './totBank';
 import { MsgFromRow } from './msgFrom';
 import { checkProfilePhoto, prefetchFaceApi } from './v5Face';
@@ -1831,7 +1832,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const activeThreadIdRef = useRef<string>('');
   /** onboarding v2 C: the newest card name, for "Hi Jaaaa! Ploy is here 👋" right after the card is saved */
   const myNameRef = useRef('');
+  /** the server answered: signed in, but no card yet. Every "join" then reads "finish your card". */
+  const [noCard, setNoCard] = useState(false);
   const v5ApplyMe = (me: V5Me) => {
+    setNoCard(!me.card);
     setV5Card(me.card);
     myNameRef.current = me.card?.first_name || '';
     setDailyHelloCount(me.hellos_today || 0);
@@ -1882,6 +1886,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (!uid) {
       if (adminViewRef.current) { adminViewRef.current = false; setAdminViewActive(false); setAdminViewState(false); adminWantedRef.current = true; }
       setV5Uid('');
+      setNoCard(false);
       setV5Card(null);
       setSignedIn(false);
       setUser(GUEST_USER_PROFILE);
@@ -2361,7 +2366,9 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   }, []);
 
   /** a visitor tapped a Join / Sign in button: sign-up opens at once (24 Dec, founder yes; the tour only leads in the first locked action, like a heart or Say hi) */
-  const guestJoin = () => { pendingActionRef.current = null; setSignInNotice(''); setSheet('signin'); };
+  const guestJoin = () => { pendingActionRef.current = null; setSignInNotice(''); setSheet(v5Uid && !v5Card ? 'v5card' : 'signin'); };
+  const cardDue = live && noCard && !!v5Uid && !signedIn && !adminView;
+  const g = gin(lang);
   // Sign-in gate helper: only prompt sign-in when performing an action
   const requireSignInForAction = (action: () => void) => {
     if (adminViewRef.current) { adminNoRef.current(); return; }   // admin view: read-only
@@ -4623,7 +4630,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     guestTodayDone.current = true;
     todayListGuest().catch(() => null).then((x) => setGuestToday(x || { day: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), area: 'siam', picks: [], plans: { n: 0, faces: [] } } as unknown as TodayList));
   }, [live, v5AuthReady, signedIn, v5Uid]);
-  const guestTodayJoin = () => { setGuestToday(null); setSignInNotice(''); setSheet('signin'); };
+  const guestTodayJoin = () => { setGuestToday(null); setSignInNotice(''); setSheet(v5Uid && !v5Card ? 'v5card' : 'signin'); };
   const jpOk =live && v5AuthReady && !signedIn && !v5Uid && !adminWantedRef.current && !mirrorActive() && !tour.phase && !(cameForToday && (!guestTodayDone.current || guestToday));   // 8 Dec: every visitor, not only a shared Reel
   jpShowRef.current = (why: string) => {
     if (!jpOk || joinPromptSeen()) return false;
@@ -4751,6 +4758,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // onboarding v2 F: a first visit gets a light question from the bank (no couples, no fights); never cast as a vote
   useEffect(() => { if (live && !signedIn && onb2.qbank && FIRST_VISIT && !totPub?.day.startsWith('bank')) setTotPub(bankTot()); }, [live, signedIn, onb2.qbank]);   // eslint-disable-line react-hooks/exhaustive-deps
   const totPick = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); if (tour.phase === 'stop') { tour.vote(k); return; }
+    if (v5Uid && !v5Card) { setSheet('v5card'); return; }
     if (!guestCold) { setTimeout(() => setTwinJoin(k), 260); return; }
     // 23 Dec (guest entry): the pick stays on this phone and shows on the card; the ask comes once per phone, never again by itself
     if (keepAskSeen()) return;
@@ -4764,6 +4772,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const twinV2 = !!totPub && (onb2.reveal || totPub.day.startsWith('bank')) ? { invite: ivInviter && !ivHost ? { name: ivInviter.name, photo: ivInviter.photo } : null } : null;
   // a One Tap sign-in stays on this page (no redirect): once the session is there, the pick sheet makes way for the card sheet
   useEffect(() => { if (v5Uid && twinJoin) setTwinJoin(null); }, [v5Uid]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // signed in, no card yet: any "join" surface that is still up, or asked for, becomes the card
+  useEffect(() => {
+    if (!cardDue) return;
+    setJpWhy(null); setKeepAsk(false); setTravJoin(false); setGuestToday(null); setIvMode((m) => (m === 'card' ? 'bar' : m));
+    if (sheet === 'signin') setSheet('v5card');
+  }, [cardDue, sheet]);   // eslint-disable-line react-hooks/exhaustive-deps
   useGoogleOneTap('tot', live && !signedIn && !!twinJoin && !!totPub, twinV2 || !totPub?.reveal ? 1200 : 2600,
     () => { if (totPub && twinJoin) twinJoinStash(lang, totPub, twinJoin, twinV2); });
   const travGo = useJoinGo('traveller_join', 'pre', () => { setTravJoin(false); setSignInNotice(''); setSheet('signin'); });
@@ -5959,17 +5973,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
 
         {/* Chat Bubble Top-Right on Feed & People ONLY (HIDDEN on Deals & Me). T-301 (T301-004): hidden whenever ANY sheet or the
             Reel player is open (a member's card 'persondetail', a profile, …), so their ⋯ Report/Block and close buttons are never covered */}
-        {live && !signedIn ? <TourLayer lang={lang} f={tour} /> : null}
+        {live && !signedIn && !v5Uid ? <TourLayer lang={lang} f={tour} /> : null}
         {/* 23 Dec (founder): a signed-out visitor keeps the language choice in reach on the Feed too (a returning guest no longer gets the tour,
             whose first step has this pill). Not while the tour, a sheet or the join card is up: the join card and the sign-in sheet carry their own line.
             23 Dec (2): ONE control on every guest screen (Reels, Ask BKK, Soi, People, Treasure, Me); where it sits on each: LangPick.tsx / langPick.css. */}
         {(() => { const at = guestAt(tab, feedMode); return at && guestPillOn({ live, signedIn, hasSession: !!v5Uid, sheet: !!sheet, tour: !!tour.phase, joinCard: !!jpWhy || !!twinJoin, admin: !!adminView }) ? <LangPick key={at} lang={lang} kind="feed" at={at} id="guestLang" /> : null; })()}
-        {keepAsk && guestCold && !sheet ? (
+        {keepAsk && guestCold && !sheet && !v5Uid ? (
           <VisitorLanding lang={lang} keep proof={null} onPeek={() => setKeepAsk(false)}
             onFallback={() => { setKeepAsk(false); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
             onEmail={() => { setKeepAsk(false); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
         ) : null}
-        {twinJoin && totPub && !signedIn ? (
+        {twinJoin && totPub && !signedIn && !v5Uid ? (
           <TwinJoinSheet lang={lang} d={totPub} k={twinJoin} lineOn={travGo.lineOn} googleOn={travGo.goog} prize={onbV2(lang).prize} trust={onbV2(lang).trust}
             v2={onb2.reveal || totPub.day.startsWith('bank') ? { invite: ivInviter && !ivHost ? { name: ivInviter.name, photo: ivInviter.photo } : null } : null} out={travGo.out} outLabel={inAppTx(lang).open}
             line={tcTx(lang).line} google={onbV2(lang).google} email={onbV2(lang).email} onClose={() => setTwinJoin(null)} onChange={totRepick}
@@ -5980,7 +5994,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             onTot={() => { v5LogClient('joined_next', 'tot'); setSheet(null); setTab('feed'); pickFeedMode('ask'); }}
             onFeed={() => { v5LogClient('joined_next', 'feed'); setSheet(null); setTab('feed'); pickFeedMode('reels'); }} />
         ) : null}
-        {travJoin && !signedIn ? (
+        {travJoin && !signedIn && !v5Uid ? (
           <TravellerJoin lang={lang} lineOn={travGo.lineOn} googleOn={travGo.goog} onClose={() => setTravJoin(false)}
             onJoin={(via) => { if (via === 'email') { setTravJoin(false); setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); return; } void travGo.go(via); }} />
         ) : null}
@@ -5994,7 +6008,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           </button>
         ) : null}
         {/* one-8dec tester: signed-out first screen gets one line with the reason to join (item 37). Waits 1.8 s so a member never sees it flash while the session loads */}
-        {live && !signedIn && joinStripOk && !keepAsk && !jpWhy && !twinJoin && !travJoin && ivMode !== 'card' && !sheet && !goPlayer && !adminView && tab === 'feed' && feedMode === 'reels' ? (   /* 24 Dec: only over Reels; it covered answers on Ask BKK and the writing line in Thread */
+        {live && !signedIn && !v5Uid && joinStripOk && !keepAsk && !jpWhy && !twinJoin && !travJoin && ivMode !== 'card' && !sheet && !goPlayer && !adminView && tab === 'feed' && feedMode === 'reels' ? (   /* 24 Dec: only over Reels; it covered answers on Ask BKK and the writing line in Thread */
           <button type="button" className="kr8-joinstrip" id="kr8JoinStrip" onClick={() => { gateWhyRef.current = 'tap'; guestJoin(); }}>
             <span>{vmTx(lang).prize.split(' + ')[0].split(' + ')[0]}</span><b>{vmTx(lang).youBtn}</b>
           </button>
@@ -6114,7 +6128,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
               askLayout={live && signedIn && v5Card && !adminView ? ASK_LAYOUT : 0}
               totSlot={(mode) => (mode === 'chip' ? <ThisOrThatChip lang={lang} /> : <><ThisOrThatCard lang={lang} inline compact={mode === 'hero' ? undefined : mode} alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 && mode === 'hero' ? <V7TotRule lang={lang} /> : null}</>)}
-              topSlot={live && !signedIn && totPub ? (tour.phase && tour.voted ? <TourVoted lang={lang} d={totPub} k={tour.voted} onPick={totPick} /> : <TotTeaser lang={lang} d={totPub} onPick={totPick} keep={guestCold} />) : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
+              topSlot={live && !signedIn && !v5Uid && totPub ? (tour.phase && tour.voted ? <TourVoted lang={lang} d={totPub} k={tour.voted} onPick={totPick} /> : <TotTeaser lang={lang} d={totPub} onPick={totPick} keep={guestCold} />) : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
               defaultArea={(live && v5Card?.area) || 'Bangkok'} need={requireSignInForAction} officialOnly={rv7} toast={showToast} refCode={getMyRef()}
               shareLink={(url, text) => void shareNow(url, text)}
@@ -6158,23 +6172,23 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onVerify={() => { setVerifyMode('me'); setSheet('verify'); }} />
           )}
           {/* 8 Dec (conversion revamp): ONE promise panel over the real Reels feed (the dock stays free); "peek" just closes it. No green bar over the content any more. */}
-          {ivMode === 'card' && ivInviter && !signedIn && !sheet && tab === 'feed' ? (
+          {ivMode === 'card' && ivInviter && !signedIn && !v5Uid && !sheet && tab === 'feed' ? (
             <VisitorLanding lang={lang} poster={feedItems.find((x) => (x as V5FeedItem).v5Kind === 'reel' && !x.reelPending && x.poster)?.poster} inviterName={ivHost ? undefined : ivInviter.name}
               proof={(() => { const f = pickProofReel(feedItems as V5FeedItem[]); return f ? { name: f.name || '', photo: realFace(f) || null, at: f.at } : null; })()}
               onPeek={() => setIvMode('bar')}
               onFallback={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
               onEmail={() => { setIvMode('bar'); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
           ) : null}
-          {ivMode === 'bar' && v5Uid && !signedIn && tab === 'feed' && !sheet ? (
+          {cardDue && tab === 'feed' && feedMode === 'reels' && !sheet && !goPlayer ? (
             /* 5 Dec (Thai onboarding test): signed in but the card isn't finished → finish it, never "Join free" again */
-            <div className="iwb" id="finishBar" lang={lang === 'th' ? 'th' : 'en'} onClick={(e) => e.stopPropagation()}>
-              <button type="button" className="iw-line" id="finishBarGo" onClick={() => setSheet('v5card')}>{lang === 'th' ? 'ทำการ์ดต่อ · อีกขั้นเดียว' : tx8('Finish your card · one step left')}</button>
-            </div>
+            <button type="button" className="kr8-joinstrip gin-bar" id="finishBar" lang={lang} onClick={(e) => { e.stopPropagation(); setSheet('v5card'); }}>
+              <span>{g.finishCard}</span><b>{g.finishBtn}</b>
+            </button>
           ) : null}
-          {guestToday && !signedIn && !sheet ? createPortal(
+          {guestToday && !signedIn && !v5Uid && !sheet ? createPortal(
             <TodayCard th={lang === 'th'} start={startedOnTools ? 'tools' : 'today'} data={guestToday} onClose={() => setGuestToday(null)} onMakePlan={guestTodayJoin} onOpenGroup={guestTodayJoin}
               needFace={() => true} openVerify={guestTodayJoin} onChanged={() => undefined} toast={showToast} />, document.querySelector('.v8-app-root') || document.body) : null}
-          {jpWhy && ivMode !== 'card' && !signedIn && tab === 'feed' && !sheet && (
+          {jpWhy && ivMode !== 'card' && !signedIn && !v5Uid && tab === 'feed' && !sheet && (
             <JoinPrompt lang={lang} why={jpWhy} onClose={() => setJpWhy(null)} onFallback={() => { setJpWhy(null); setSignInNotice(''); setSheet('signin'); }} />
           )}
           <E9Popups e={e9} lang={lang} name={v5Card?.first_name || ''} base={import.meta.env.BASE_URL || '/'} link={e9Link()} toast={showToast}
@@ -6554,8 +6568,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               {/* Variant B: what is switched on, in words, + Clear all */}
               {pplVisitor && pplLockNote ? (
                 <div className="kot-rl" id="pplLockNote" role="status">
-                  <b>🔒 {L('Sign in to use this filter')}</b>
-                  <button type="button" id="pplLockSignIn" onClick={() => { setPplLockNote(false); guestJoin(); }}>{L('Sign in')}</button>
+                  <b>🔒 {cardDue ? g.finishCard : L('Sign in to use this filter')}</b>
+                  <button type="button" id="pplLockSignIn" onClick={() => { setPplLockNote(false); guestJoin(); }}>{cardDue ? g.finishBtn : L('Sign in')}</button>
                 </div>
               ) : null}
               {!unvRef.current && (vShowMe || vOnline || vMore || fNew || vNear || vClips || filterLang || filterInt) ? (
@@ -6701,7 +6715,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 <button type="button" className="kp-empty-btn" id="pplRetry" onClick={() => setPplTry((n) => n + 1)}>{L('Try again')}</button>
                 {!signedIn ? (
                   <button type="button" className="kp-empty-btn pink" id="pplFailJoin"
-                    onClick={() => { guestJoin(); }}>{L('Join the community now')}</button>
+                    onClick={() => { guestJoin(); }}>{cardDue ? g.finishBtn : L('Join the community now')}</button>
                 ) : null}
               </div>
             </div>
@@ -6727,7 +6741,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 {pplAny ? t.emptyPeopleTitle : L('People appear here as they join')}
               </div>
               <div className="kp-empty-s">
-                {pplAny ? t.emptyPeopleSub : (signedIn ? (live ? L('You’re one of the first. Post a Reel so people can find you.') : L('You’re one of the first. Post a photo so people can find you.')) : L('Sign in and make your card to see people and say hi.'))}
+                {pplAny ? t.emptyPeopleSub : (signedIn ? (live ? L('You’re one of the first. Post a Reel so people can find you.') : L('You’re one of the first. Post a photo so people can find you.')) : (cardDue ? g.finishCard : L('Sign in and make your card to see people and say hi.')))}
               </div>
               {pplAny ? (
                 <button
@@ -6746,7 +6760,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     else { guestJoin(); }
                   }}
                 >
-                  {signedIn ? (live ? L('Post a Reel') : L('Post a photo')) : L('Join the community now')}
+                  {signedIn ? (live ? L('Post a Reel') : L('Post a photo')) : cardDue ? g.finishBtn : L('Join the community now')}
                 </button>
               )}
               {!pplAny && (() => {
@@ -6760,7 +6774,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                     </div>
                     {!signedIn ? (
                       <button type="button" className="kp-blurjoin" id="pplJoin" onClick={() => { guestJoin(); }}>
-                        {L('Join')}
+                        {cardDue ? g.finishBtn : L('Join')}
                       </button>
                     ) : null}
                   </div>
@@ -7225,7 +7239,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             /* visitor Me (founder 5 Dec 01:12 IST): the glowing prize orb + board peek, a live Kring card, today's This or That, one sign-up */
             <VisitorMe lang={lang} L={L} settingsLabel={t.settings} installSlot={<InstallChip L={L} id="installChipGuest" />}
               tot={totPub} totKeep={guestCold} onTotPick={totPick} onSettings={() => setSheet('settings')}
-              onJoin={() => { guestJoin(); }} />
+              onJoin={() => { guestJoin(); }} finish={cardDue} />
           ) : (<>
           <div className="kp-me-head">
             <InstallChip L={L} id="installChipGuest" />
@@ -7663,7 +7677,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               className="primary-cta"
               onClick={handleSendHello}
             >
-              {live && !signedIn ? L('Join to send') : t.sendHello}
+              {cardDue ? g.finishBtn : live && !signedIn ? L('Join to send') : t.sendHello}
             </button>
             {/* polish #11: the one-message rule as one grey line (5 Dec iPhone QA #24: no daily count for a visitor) */}
             {live && !signedIn ? null : <p className="hi-rule" id="hiRule">{Lf('1 hello · when they reply, chat opens · {0} left today', String(Math.max(0, 15 - dailyHelloCount)))}</p>}
@@ -7701,7 +7715,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         )}
         {/* onboarding v2 D: a NEW card is two short steps (nickname → photo + one tick); editing a card is unchanged */}
         {sheet === 'v5card' && live && onb2.signup && !v5Card && !photoFix && (
-          <OnbCardV2 L={L} Lf={Lf} uiLang={lang} toast={showToast}
+          <OnbCardV2 L={L} Lf={Lf} uiLang={lang} toast={showToast} uid={v5Uid}
             onClose={() => setSheet(null)}
             onSaved={(me) => { v5JoinRef.current = false; try { sessionStorage.removeItem('kr8_join'); } catch { /* ignore */ } v5ApplyMe(me); kxCardExtras().then(setKxMe).catch(() => undefined); }}
             onAfter={(what, no) => {
@@ -8254,7 +8268,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               id="applyFilterBtn"
               onClick={() => { if (!signedIn && !filteredPeople.length) { guestJoin(); return; } setSheet(null); }}
             >
-              {!signedIn && !filteredPeople.length ? L('Join') : Lf('Show {0} people', String(filteredPeople.length))}
+              {!signedIn && !filteredPeople.length ? (cardDue ? g.finishBtn : L('Join')) : Lf('Show {0} people', String(filteredPeople.length))}
             </button>
           </div>
         )}
@@ -8451,10 +8465,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             {/* 5 Dec (iPhone QA #10): a visitor gets a way in, not an empty list; no chat call is made while signed out */}
             {live && !signedIn ? (
               <div className="rv4-cempty" id="chatVisitor" lang={lang === 'th' ? 'th' : 'en'}>
-                <b>{L('Sign in to chat with people in Bangkok')}</b>
+                <b>{cardDue ? g.finishCard : L('Sign in to chat with people in Bangkok')}</b>
                 <span>{L('Say hi to Thai locals and travellers. It’s free.')}</span>
                 <button type="button" className="kp-empty-btn pink" id="chatVisitorJoin"
-                  onClick={() => { guestJoin(); }}>{L('Join the community now')}</button>
+                  onClick={() => { guestJoin(); }}>{cardDue ? g.finishBtn : L('Join the community now')}</button>
               </div>
             ) : null}
             {(() => {
@@ -9698,7 +9712,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             busy={hereBusy} onHere={() => openHerePass(standHowDeal)} onClose={() => setSheet(null)} />
         )}
         {sheet === 'ticket' && live && standOpen && (
-          <V5TicketSheet L={L} lang={lang} slug={standOpen.slug} src={standOpen.src} lat={standOpen.lat} lng={standOpen.lng} signedIn={signedIn && !!v5Card} authReady={v5AuthReady}
+          <V5TicketSheet L={L} lang={lang} slug={standOpen.slug} src={standOpen.src} lat={standOpen.lat} lng={standOpen.lng} signedIn={signedIn && !!v5Card} authReady={v5AuthReady} signInLabel={cardDue ? g.finishBtn : undefined}
             onSignIn={() => { pendingActionRef.current = () => { setSheet('ticket'); }; setSignInNotice(''); setSheet(v5Uid && !v5Card ? 'v5card' : 'signin'); }}
             onClose={closeTicket}
             onSettled={() => { standRef.current = null; try { sessionStorage.removeItem('kr8_stand'); } catch { /* ignore */ } }}

@@ -32,7 +32,7 @@ export const mmss = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function V5TicketSheet(props: { L: Tx; lang: string; slug: string; src: string; lat?: number | null; lng?: number | null; signedIn: boolean; authReady: boolean; onSignIn: () => void; onClose: () => void; onDeals: () => void; onSettled?: () => void }) {
+export function V5TicketSheet(props: { L: Tx; lang: string; slug: string; src: string; lat?: number | null; lng?: number | null; signedIn: boolean; authReady: boolean; signInLabel?: string; onSignIn: () => void; onClose: () => void; onDeals: () => void; onSettled?: () => void }) {
   const { L, lang } = props;
   const [phase, setPhase] = useState<Phase>('loading');
   const [info, setInfo] = useState<V5StandInfo | null>(null);
@@ -140,7 +140,7 @@ export function V5TicketSheet(props: { L: Tx; lang: string; slug: string; src: s
           {treat ? <p className="ktk-treat" id="tkTreat">{treat}</p> : null}
           <p className="ktk-msg">{L('Sign in to get your treat')}</p>
           <small className="ktk-sub">{L('It takes a minute. Your ticket opens right after.')}</small>
-          <button type="button" className="ktk-cta" id="tkSignIn" onClick={props.onSignIn}>{L('Sign in')}</button>
+          <button type="button" className="ktk-cta" id="tkSignIn" onClick={props.onSignIn}>{props.signInLabel || L('Sign in')}</button>
         </div>
       )}
 

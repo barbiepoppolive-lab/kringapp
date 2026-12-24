@@ -13,6 +13,8 @@
  * One language at a time (en / th; other languages read English). The orb is the one glow on the page. Reduced motion: no animation.
  */
 import { tx } from './tx';
+import { gin } from './gettingIn';
+import { cardDraft } from './cardDraft';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './visitorMe.css';
@@ -116,7 +118,7 @@ function Seat(p: { lang: string; row: BoardPeekRow | null; rank: number }) {
 }
 
 /** Read-only board peek: top 3 podium (2 · 1 · 3), the countdown, a blurred "Your spot?" row with the one sign-up button. */
-export function BoardPeekSheet(p: { lang: string; d: BoardPeek | null; loading: boolean; now: number; onJoin: () => void; onClose: () => void }) {
+export function BoardPeekSheet(p: { lang: string; d: BoardPeek | null; loading: boolean; now: number; onJoin: () => void; onClose: () => void; joinLabel?: string }) {
   const t = vmTx(p.lang);
   const end = d2On() ? d2CloseAt(p.now) : p.d?.ends_at ? Date.parse(p.d.ends_at) || weekEndAt(p.now) : weekEndAt(p.now);
   const [d, h, m] = leftParts(end, p.now);
@@ -145,7 +147,7 @@ export function BoardPeekSheet(p: { lang: string; d: BoardPeek | null; loading: 
         <div className="vm-you" id="vmYou">
           <span className="vm-yav" aria-hidden="true"><i>?</i></span>
           <span className="vm-yt"><b>{t.you}</b><small>{t.youS}</small></span>
-          <button type="button" className="vm-ybtn" id="vmPeekJoin" onClick={p.onJoin}>{t.youBtn}</button>
+          <button type="button" className="vm-ybtn" id="vmPeekJoin" onClick={p.onJoin}>{p.joinLabel || t.youBtn}</button>
         </div>
         <p className="vm-top8">{t.top8}</p>
       </div>
@@ -158,13 +160,16 @@ export interface VisitorMeProps {
   lang: string; L: Tx; installSlot?: React.ReactNode; tot: TotPublic | null; /** 23 Dec: show the pick kept on this phone */ totKeep?: boolean;
   onSettings: () => void; onJoin: () => void; onTotPick: (k: K) => void;
   settingsLabel: string;
+  /** signed in, no card yet: finish the card, never "join" */
+  finish?: boolean;
 }
 
 export function VisitorMe(p: VisitorMeProps) {
   const d2 = useD2();
   const t = vmTx(p.lang);
   const now = useNow();
-  const [name, setName] = useState(readName);
+  const [name, setName] = useState(() => (p.finish ? cardDraft()?.name : '') || readName());
+  const g = gin(p.lang);
   const [peek, setPeek] = useState<BoardPeek | null>(null);
   const [peekLoading, setPeekLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -183,6 +188,7 @@ export function VisitorMe(p: VisitorMeProps) {
   const first = name.trim().split(/\s+/)[0] || '';
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/app/';
   const join = () => { setOpen(false); p.onJoin(); };
+  const draftPhoto = p.finish ? cardDraft()?.photo || null : null;
   return (
     <div className="m2 m3 vm" id="vmeRoot" lang={p.lang === 'th' ? 'th' : 'en'}>
       <header className="m3-hero vm-hero">
@@ -208,27 +214,33 @@ export function VisitorMe(p: VisitorMeProps) {
       <section className="vm-cardsec" aria-labelledby="vmCardH">
         <h2 className="vm-h" id="vmCardH">{t.card}</h2>
         <div className="vm-card">
-          <NeonCard L={p.L} photo={null} name={first} level={1} no={null} size="mint" sub={t.cardSub} />
+          <NeonCard L={p.L} photo={draftPhoto} name={first} level={1} no={null} size="mint" sub={t.cardSub} />
         </div>
-        <label className="vm-in">
-          <span className="vm-sr-only">{t.nameLbl}</span>
-          <input id="vmName" maxLength={30} autoComplete="given-name" enterKeyHint="done" value={name} placeholder={t.name}
-            onChange={(e) => { setName(e.target.value); saveName(e.target.value); }}
-            onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
-        </label>
-        <p className="vm-line" aria-live="polite">{first ? t.line1(first) : t.line0}</p>
-        <button type="button" className="m3-cta vm-cta" id="guestSignInBtn" onClick={join}>
-          <b>{first ? t.joinN(first) : t.join}</b><small>{t.how}</small>
-        </button>
+        {p.finish ? (
+          <button type="button" className="m3-cta vm-cta" id="meFinishCard" onClick={join}>
+            <b>{g.finishCard}</b>
+          </button>
+        ) : (<>
+          <label className="vm-in">
+            <span className="vm-sr-only">{t.nameLbl}</span>
+            <input id="vmName" maxLength={30} autoComplete="given-name" enterKeyHint="done" value={name} placeholder={t.name}
+              onChange={(e) => { setName(e.target.value); saveName(e.target.value); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+          </label>
+          <p className="vm-line" aria-live="polite">{first ? t.line1(first) : t.line0}</p>
+          <button type="button" className="m3-cta vm-cta" id="guestSignInBtn" onClick={join}>
+            <b>{first ? t.joinN(first) : t.join}</b><small>{t.how}</small>
+          </button>
+        </>)}
       </section>
 
-      {p.tot ? (
+      {p.tot && !p.finish ? (
         <section className="vm-tot" id="vmTot" aria-label={t.tot}>
           <TotTeaser lang={p.lang} d={p.tot} compact id="vmTotCard" onPick={p.onTotPick} keep={p.totKeep} />
         </section>
       ) : null}
 
-      {open ? <BoardPeekSheet lang={p.lang} d={d2 ? dailyPeek(rules) : peek} loading={d2 ? false : peekLoading} now={now} onJoin={join} onClose={() => setOpen(false)} /> : null}
+      {open ? <BoardPeekSheet lang={p.lang} d={d2 ? dailyPeek(rules) : peek} loading={d2 ? false : peekLoading} now={now} onJoin={join} joinLabel={p.finish ? g.finishBtn : undefined} onClose={() => setOpen(false)} /> : null}
     </div>
   );
 }
