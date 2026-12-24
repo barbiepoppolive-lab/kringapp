@@ -339,7 +339,7 @@ export function photoVerdictMulti(perScale: { w: number; score: number }[][], im
 /** 19 Nov fix5: the card photo is checked by the server (AWS, ~1 s, no download, works on every phone). The on-phone finder
  *  below is only the fallback when the server can't answer (it then still never blocks: 'error' = accepted, team looks). */
 export const PHOTO_SERVER_MS = 8000;
-export async function checkProfilePhoto(src: string, o?: { auto?: boolean; onWait?: () => void }): Promise<PhotoVerdict> {
+export async function checkProfilePhoto(src: string, o?: { auto?: boolean; onWait?: (never: boolean) => void }): Promise<PhotoVerdict> {
   try {
     const { v5CardPhotoCheck } = await import('./v5Live');
     const v = await v5CardPhotoCheck(src, PHOTO_SERVER_MS, o);

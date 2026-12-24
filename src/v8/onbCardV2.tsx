@@ -90,10 +90,10 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
     setChecking(true); setNeed('');
     try {
       const d = await v5CompressImage(f, 384, 110000);
-      let wait = false;
-      const v = await checkProfilePhoto(d, { onWait: () => { wait = true; } });
+      let wait = false, neverShows = false;
+      const v = await checkProfilePhoto(d, { onWait: (never) => { wait = true; neverShows = never; } });
       if (v === 'ok' || v === 'error') { setPhoto(d); setVerdict(v); setRefused(null); setPhotoMsg(''); setNotice(''); }
-      else if (wait) { setPhoto(d); setVerdict('wait'); setWaitWhy(v); setRefused(null); setPhotoMsg(''); setNotice(''); v5LogClient('card_photo_no', v, 'v2 wait'); }
+      else if (wait) { setPhoto(d); setVerdict('wait'); setWaitWhy(neverShows ? 'child' : v); setRefused(null); setPhotoMsg(''); setNotice(''); v5LogClient('card_photo_no', v, 'v2 wait'); }
       else { setPhoto(null); setVerdict(null); setRefused({ d, why: v }); setPhotoMsg(''); setNotice(''); v5LogClient('card_photo_no', v, 'v2'); }
     } catch (e) { setNotice(errText(e)); } finally { setChecking(false); }
   };
@@ -160,7 +160,7 @@ export function OnbCardV2(props: { L: Tx; Lf: Txf; uiLang: string; onSaved: (me:
           </label>
           {checking ? <p className="ocv2-msg" role="status">{x.checking}</p>
             : refused ? <p className="ocv2-msg bad" id="kxPhotoNeed" role="alert">{g.photoNo[refused.why]}</p>
-              : photo && verdict === 'wait' ? <p className="ocv2-msg" id="kxPhotoWait" role="status">{waitWhy === 'none' || waitWhy === 'text' ? g.photoWaitNew : g.photoWait}</p>
+              : photo && verdict === 'wait' ? <p className="ocv2-msg" id="kxPhotoWait" role="status">{waitWhy === 'none' || waitWhy === 'text' || waitWhy === 'child' ? g.photoWaitNew : g.photoWait}</p>
                 : photoMsg ? <p className="ocv2-msg bad" id="kxPhotoNeed" role="alert">{photoMsg}</p> : null}
           <div className="ocv2-picks">
             {linePic ? (

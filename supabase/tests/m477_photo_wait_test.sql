@@ -3,17 +3,17 @@
 begin;
 set local client_min_messages = warning;
 
-create temp table t_case (n int, name text, uid uuid, reason text, kid boolean, faces int, sim numeric, lo int, hi int, want text, got text) on commit drop;
-insert into t_case (n, name, uid, reason, kid, faces, sim, lo, hi, want) values
-  (1, 'adult misread as child, alone, match 95, selfie 21-28', gen_random_uuid(), 'child', true,  1, 95, 21, 28, 'published'),
-  (2, 'same with match 85',                                    gen_random_uuid(), 'child', true,  1, 85, 21, 28, 'hidden'),
-  (3, 'same with 2 faces',                                     gen_random_uuid(), 'child', true,  2, 95, 21, 28, 'hidden'),
-  (4, 'selfie 16-22',                                          gen_random_uuid(), 'child', true,  1, 95, 16, 22, 'hidden'),
-  (5, 'group with a child beside the member',                  gen_random_uuid(), 'group', true,  2, 99, 24, 32, 'hidden'),
-  (6, 'group of adults, member matches',                       gen_random_uuid(), 'group', false, 2, 99, 24, 32, 'published'),
-  (7, 'small face, adult',                                     gen_random_uuid(), 'small', false, 1, 85, 24, 32, 'published'),
-  (8, 'no face',                                               gen_random_uuid(), 'none',  false, 1, 99, 24, 32, 'hidden'),
-  (9, 'screenshot',                                            gen_random_uuid(), 'text',  false, 1, 99, 24, 32, 'hidden');
+create temp table t_case (n int, name text, uid uuid, reason text, kid boolean, sim numeric, lo int, hi int, want text, got text) on commit drop;
+insert into t_case (n, name, uid, reason, kid, sim, lo, hi, want) values
+  (1, 'refused as child: alone, match 99, adult selfie',  gen_random_uuid(), 'child', true,  99, 24, 32, 'hidden'),
+  (2, 'refused as child without the kid flag',                 gen_random_uuid(), 'child', false, 99, 24, 32, 'hidden'),
+  (3, 'small face flagged as a child',                         gen_random_uuid(), 'small', true,  99, 24, 32, 'hidden'),
+  (4, 'group of adults, selfie 16-22',                         gen_random_uuid(), 'group', false, 99, 16, 22, 'hidden'),
+  (5, 'group with a child beside the member',                  gen_random_uuid(), 'group', true,  99, 24, 32, 'hidden'),
+  (6, 'group of adults, member matches',                       gen_random_uuid(), 'group', false, 99, 24, 32, 'published'),
+  (7, 'small face, adult',                                     gen_random_uuid(), 'small', false, 85, 24, 32, 'published'),
+  (8, 'no face',                                               gen_random_uuid(), 'none',  false, 99, 24, 32, 'hidden'),
+  (9, 'screenshot',                                            gen_random_uuid(), 'text',  false, 99, 24, 32, 'hidden');
 
 insert into auth.users (id, email) select uid, 'm477-' || n || '@test.invalid' from t_case;
 -- a card with no photo, then the photo goes the real way: two refusals, then the member saves it
@@ -57,7 +57,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
   -- and no reading function or view knows the table at all
   if exists (select 1 from pg_proc p where p.prosrc like '%kr8_photo_wait%' and p.proname not in
-       ('kr8_face_aws_gate','kr8_me','kr8_note_photo_check','kr8_photo_face_guard','kr8_photo_refuse','kr8_photo_wait_gone','kr8_photo_wait_settle'))
+       ('kr8_face_aws_gate','kr8_face_card_nudge','kr8_me','kr8_note_photo_check','kr8_photo_face_guard','kr8_photo_refuse','kr8_photo_wait_gone','kr8_photo_wait_settle'))
      or exists (select 1 from pg_views where definition like '%kr8_photo_wait%') then raise exception 'something new reads kr8_photo_wait'; end if;
   if has_table_privilege('authenticated', 'public.kr8_photo_wait', 'select') or has_table_privilege('anon', 'public.kr8_photo_wait', 'select') then raise exception 'kr8_photo_wait is readable'; end if;
 
@@ -65,13 +65,35 @@ begin
   for c in select * from t_case order by n loop
     sha := encode(sha256(convert_to('data:image/jpeg;base64,M477WAIT' || c.n || repeat('A', 1600), 'UTF8')), 'hex');
     update public.kr8_members set verified = true where user_id = c.uid;
-    out := public.kr8_photo_wait_settle(c.uid, sha, c.sim, c.faces, c.lo, c.hi);
+    out := public.kr8_photo_wait_settle(c.uid, sha, c.sim, c.lo, c.hi);
     update t_case set got = out where n = c.n;
     perform set_config('request.jwt.claims', json_build_object('sub', c.uid, 'role', 'authenticated')::text, true);
     if (out = 'published') <> coalesce((select m.photo like '%M477WAIT%' from public.kr8_members m where m.user_id = c.uid), false) then raise exception 'case %: card and answer differ', c.n; end if;
     if (out = 'hidden') <> coalesce((public.kr8_me() -> 'card' ->> 'photo_redo')::boolean, false) then raise exception 'case %: ask-for-a-new-photo is wrong', c.n; end if;
     perform set_config('request.jwt.claims', '', true);
   end loop;
+end $t$;
+
+-- the selfie offer and the old "change your card photo" message
+do $t$
+declare c record; sha text := encode(sha256(convert_to('data:image/jpeg;base64,M477SELFIE' || repeat('B', 1600), 'UTF8')), 'hex'); photo text := 'data:image/jpeg;base64,M477SELFIE' || repeat('B', 1600);
+begin
+  select * into c from t_case where n = 1;   -- verified, photo hidden
+  if public.kr8_face_card_nudge(c.uid, 'mismatch') then raise exception 'card nudge sent to a member asked for a new photo'; end if;
+  if public.kr8_selfie_offer(c.uid, sha, 17, 25) or public.kr8_selfie_offer(c.uid, sha, 18, 19) or public.kr8_selfie_offer(c.uid, sha, null, null) then raise exception 'selfie offered to an unclear age'; end if;
+  insert into public.kr8_minor_holds (user_id, reason) values (c.uid, 'aws');
+  if public.kr8_selfie_offer(c.uid, sha, 24, 32) then raise exception 'selfie offered under an open hold'; end if;
+  delete from public.kr8_minor_holds where user_id = c.uid;
+  if exists (select 1 from public.kr8_photo_passes p where p.user_id = c.uid and p.sha = encode(sha256(convert_to(photo, 'UTF8')), 'hex') and p.verdict = 'ok') then raise exception 'a pass without an offer'; end if;
+  if not public.kr8_selfie_offer(c.uid, sha, 18, 24) then raise exception 'no selfie offer for an adult'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', c.uid, 'role', 'authenticated')::text, true);
+  if (select m.photo from public.kr8_members m where m.user_id = c.uid) is not null then raise exception 'the selfie was published without a tap'; end if;
+  perform public.kr8_save_card('Am477', '{EN}', '', 'Bangkok', 'local', photo, true);
+  if (select m.photo from public.kr8_members m where m.user_id = c.uid) is distinct from photo then raise exception 'the tapped selfie was not saved'; end if;
+  if (public.kr8_me() -> 'card' ->> 'photo_redo') is not null then raise exception 'still asked for a photo'; end if;
+  perform set_config('request.jwt.claims', '', true);
+  select * into c from t_case where n = 6;   -- has a visible photo
+  if public.kr8_selfie_offer(c.uid, sha, 24, 32) then raise exception 'selfie offered over a visible photo'; end if;
 end $t$;
 
 select n, name, want, got, case when got = want then 'ok' else 'FAIL' end as result from t_case order by n;

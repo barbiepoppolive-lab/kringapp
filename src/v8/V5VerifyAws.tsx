@@ -22,6 +22,7 @@ import './verifyAws.css';
 import { JoinSteps, funTx, funLangOf, inJoinFlow, RulesPolicyText } from './onbFun';
 
 type Tx = (en: string) => string;
+export type SelfieOffer = { ask: string; use: string; other: string; onUse: (dataUrl: string) => Promise<void> };
 type Stage = 'needphoto' | 'intro' | 'camera' | 'sending' | 'pass' | 'review' | 'retry' | 'limit' | 'error' | 'refused' | 'recover' | 'checking';
 export type AwsStep = 'straight' | 'left' | 'right';
 export const AWS_STEPS: readonly AwsStep[] = ['straight', 'left', 'right'];
@@ -85,6 +86,8 @@ function grab(v: HTMLVideoElement): Promise<Blob> {
 
 export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolean; mode?: VerifyMode; invited?: boolean; onClose: () => void; onSent: () => void; onVerified?: () => void;
   onAddPhoto: () => void; errText: (e: unknown) => string; onFeed?: () => void;
+  /** m477: after a pass with no visible card photo the server may offer the selfie; saved only on the member's tap */
+  selfieOffer?: SelfieOffer;
   /** the server says the switch is off (or this phone can't do it): the picker shows the on-phone check instead */
   onFallback?: (why: string) => void }) {
   const { L } = props;
@@ -105,6 +108,9 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
   const [fix, setFix] = useState<CamFix | null>(null);
   const [copied, setCopied] = useState(false);
   const [selfie, setSelfie] = useState<string | null>(null);   // the straight photo, shown in the 2B ring
+  const [offer, setOffer] = useState<string | null>(null);   // m477: exactly the picture the server said may be saved
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const inApp = inAppBrowser(ua());
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -253,11 +259,11 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
 
   const send = async (frames: { straight: Blob; left: Blob; right: Blob; straight2?: Blob; left2?: Blob; right2?: Blob }) => {
     setSelfie((old) => { if (old) URL.revokeObjectURL(old); try { return URL.createObjectURL(frames.straight); } catch { return null; } });
-    setStage('sending');
+    setStage('sending'); setOffer(null); setErr('');
     try {
       const r = await v5FaceAwsCheck(frames, consentUsed(), device(), SEND_MS);
       setLeft(typeof r.tries_left === 'number' ? r.tries_left : null);
-      if (r.result === 'pass') { setStage('pass'); funnel(v5LogClient, 'face_done', 'pass'); props.onVerified?.(); }
+      if (r.result === 'pass') { setOffer(r.selfie_ok && r.selfie_data ? r.selfie_data : null); setStage('pass'); funnel(v5LogClient, 'face_done', 'pass'); props.onVerified?.(); }
       else if (r.result === 'review') { setStage('review'); funnel(v5LogClient, 'face_done', 'review'); props.onSent(); }
       else if (r.result === 'refused') {
         const kind = r.kind === 'active' ? 'active' : 'blocked';
@@ -275,6 +281,14 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       setErr(props.errText(e));
       setStage('error');
     }
+  };
+
+  const useSelfie = async () => {
+    if (savingRef.current || !offer || !props.selfieOffer) return;
+    savingRef.current = true; setSaving(true); setErr('');
+    try { await props.selfieOffer.onUse(offer); (mode === 'claim' ? close : toFeed)(); }
+    catch (e) { setErr(props.errText(e)); }
+    finally { savingRef.current = false; setSaving(false); }
   };
 
   // 20 Nov (founder: the text said "right" while his preview went left): the words never name a side; the arrow on screen shows it
@@ -355,7 +369,9 @@ export function V5VerifyAws(props: { L: Tx; photo: string | null; nudge?: boolea
       {stage === 'sending' ? <i className="jf-flash" aria-hidden="true" /> : null}
       {(stage === 'sending' || stage === 'pass' || stage === 'review') && (
         <FaceDoneScreen L={L} state={stage === 'pass' ? 'pass' : stage === 'review' ? 'pending' : 'checking'} selfie={selfie || props.photo} sent claim={mode === 'claim'}
-          onContinue={mode === 'claim' ? close : toFeed} onClose={close} />
+          onContinue={mode === 'claim' ? close : toFeed} onClose={close}
+          offer={stage === 'pass' && offer && props.selfieOffer ? { ask: props.selfieOffer.ask, use: props.selfieOffer.use, other: props.selfieOffer.other, busy: saving, error: err,
+            onUse: () => void useSelfie(), onOther: () => { stop(); props.onAddPhoto(); } } : undefined} />
       )}
 
       {stage === 'retry' && (
