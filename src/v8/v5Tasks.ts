@@ -4,6 +4,7 @@
  * Only face-verified members can claim; others get KR8_TASK_FACE → the app shows "Verify your face to collect your Rings".
  */
 import { v5Client, V5Error, v5ErrCode } from './v5Live';
+import { rateMoment } from './playApp';
 
 export type TaskId = 'post' | 'photo' | 'ask' | 'say' | 'vote' | 'watch' | 'open' | 'bonus';
 export interface TaskVote {
@@ -96,7 +97,12 @@ export const REASON_MAX = 140;
 export const taskReasonText = (text: string) => call<VoteReasons>('kr8_task_reason', { p_text: text });
 export const taskReasonUp = (id: string) => call<VoteReasons>('kr8_task_reason_up', { p_id: id });
 export const taskStreak = () => call<VoteStreak>('kr8_task_streak');
-export const taskClaim = (task: TaskId) => call<TasksToday>('kr8_task_claim', { p_task: task });
+/** 24 Dec: a paid claim is a happy moment for the Play app's rate strip (RateStrip decides if and when it shows). */
+export const taskClaim = async (task: TaskId) => {
+  const d = await call<TasksToday>('kr8_task_claim', { p_task: task });
+  if ((d?.tasks || []).find((x) => x.id === task)?.claimed) rateMoment('claim');
+  return d;
+};
 export const taskVote = (pick: 'a' | 'b' | 'c') => call<TasksToday>('kr8_task_vote', { p_pick: pick });
 export const taskWatch = (post: string, phase: 'start' | 'end') =>
   call<{ counted: boolean; progress: number; goal?: number }>('kr8_task_watch', { p_post: post, p_phase: phase });

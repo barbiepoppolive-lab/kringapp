@@ -13,6 +13,29 @@ export const PLAY_WEB = `https://play.google.com/store/apps/details?id=${PLAY_ID
 /** Chrome on Android opens this in the Play Store app; without the Play Store it falls back to the web page. */
 export const PLAY_INTENT = `intent://details?id=${PLAY_ID}#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${encodeURIComponent(PLAY_WEB)};end`;
 
+/** 24 Dec: Android shell vc14 adds kv=14 to its start URL and opens Google's own star sheet (Play In-App Review) for this link.
+ *  Older shells never get it: they keep the Play Store page. If the shell can't open it, Chrome falls back to the Play web page. */
+export const RATE_SHELL_MIN = 14;
+export const RATE_INTENT = `intent://rate#Intent;scheme=kringrate;package=${PLAY_ID};S.browser_fallback_url=${encodeURIComponent(PLAY_WEB)};end`;
+const KV_KEY = 'kr8_kv';
+/** Pure: the shell version in the start URL (?kv=14), 0 when there is none. */
+export function kvFromSearch(search: string): number {
+  try { const n = parseInt(new URLSearchParams(search || '').get('kv') || '', 10); return n > 0 && n < 1000 ? n : 0; } catch { return 0; }
+}
+let kvMemo: number | null = null;
+export function shellVersion(): number {
+  if (kvMemo !== null) return kvMemo;
+  let v = 0;
+  try { v = parseInt(sessionStorage.getItem(KV_KEY) || '0', 10) || 0; } catch { /* private mode */ }
+  if (!v && typeof location !== 'undefined') {
+    v = kvFromSearch(location.search);
+    if (v) { try { sessionStorage.setItem(KV_KEY, String(v)); } catch { /* private mode */ } }
+  }
+  kvMemo = v;
+  return v;
+}
+/** tests only */
+export function _resetKv(v: number | null = null): void { kvMemo = v; }
 const TWA_KEY = 'kr8_twa';
 /** Pure: does this launch come from the Android app? */
 export function launchedFromTwa(referrer: string, search: string): boolean {
@@ -33,7 +56,7 @@ export function isTwa(): boolean {
 }
 /** tests only */
 export function _resetTwa(v: boolean | null = null): void { twaMemo = v; }
-if (typeof window !== 'undefined') { try { isTwa(); } catch { /* ignore */ } }   // read the referrer / ?utm_source before anything rewrites the URL
+if (typeof window !== 'undefined') { try { isTwa(); shellVersion(); } catch { /* ignore */ } }   // read the referrer / ?utm_source before anything rewrites the URL
 
 /** Installed Android home-screen app (TWA, or the PWA added to the home screen on Android): Back at the root would close it. */
 export function isAndroidApp(ua: string = typeof navigator === 'undefined' ? '' : navigator.userAgent): boolean {
@@ -44,17 +67,18 @@ export function isAndroidApp(ua: string = typeof navigator === 'undefined' ? '' 
 
 /** Opens Kring's Play Store page. Call straight from the tap (Chrome launches an app only from a user gesture). */
 export function openPlayListing(): void {
-  try { location.href = PLAY_INTENT; } catch { try { window.open(PLAY_WEB, '_blank', 'noopener'); } catch { /* ignore */ } }
+  try { location.href = shellVersion() >= RATE_SHELL_MIN ? RATE_INTENT : PLAY_INTENT; } catch { try { window.open(PLAY_WEB, '_blank', 'noopener'); } catch { /* ignore */ } }
 }
 
 // ── Rate moment ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // Research (RESEARCH.md #2): ask after a happy moment, never at launch or in onboarding (Apple HIG; Apptentive: prompts at launch are
 // 50% more likely to end the session), weeks apart, a few times at most, and stop for good once the member taps Rate.
 export const RATE_MIN_DAYS = 3;          // used Kring on 3 different days first
+export const RATE_CLAIM_MIN_DAYS = 1;    // 24 Dec founder: everyone claiming daily Rings gets the gentle ask (the 30-day gap and 3 asks still hold)
 export const RATE_GAP_MS = 30 * 24 * 3600_000;
 export const RATE_MAX_ASKS = 3;
 export const RATE_EVENT = 'kr8-rate-moment';
-export type RateKind = 'liked' | 'board' | 'prize' | 'reply';
+export type RateKind = 'liked' | 'board' | 'prize' | 'reply' | 'claim';
 export interface RateMemo { days: string[]; asks: number; last: number; done: boolean }
 const RATE_KEY = 'kr8_rate';
 const bkkDay = (t: number) => new Date(t + 7 * 3600_000).toISOString().slice(0, 10);
@@ -72,9 +96,9 @@ export function rateSeenDay(m: RateMemo, now: number): RateMemo {
   return m.days.includes(d) ? m : { ...m, days: [...m.days, d].slice(-10) };
 }
 /** Pure: may the rate strip show now? */
-export function rateDue(m: RateMemo, now: number): boolean {
+export function rateDue(m: RateMemo, now: number, minDays: number = RATE_MIN_DAYS): boolean {
   if (m.done || m.asks >= RATE_MAX_ASKS) return false;
-  if (m.days.length < RATE_MIN_DAYS) return false;
+  if (m.days.length < minDays) return false;
   return !m.last || now - m.last >= RATE_GAP_MS;
 }
 export const rateAsked = (m: RateMemo, now: number): RateMemo => ({ ...m, asks: m.asks + 1, last: now });

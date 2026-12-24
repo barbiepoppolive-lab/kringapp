@@ -104,3 +104,22 @@ describe('exit guard (Back on the Feed)', () => {
     push.mockRestore();
   });
 });
+
+describe('24 Dec: rate after a daily claim + vc14 star sheet', () => {
+  it('a claim may ask from the first day; the 30-day gap and done still hold', async () => {
+    const { RATE_CLAIM_MIN_DAYS } = await import('./playApp');
+    const one: RateMemo = { days: ['2026-12-24'], asks: 0, last: 0, done: false };
+    expect(rateDue(one, Date.now())).toBe(false);
+    expect(rateDue(one, Date.now(), RATE_CLAIM_MIN_DAYS)).toBe(true);
+    expect(rateDue(rateDone(one), Date.now(), RATE_CLAIM_MIN_DAYS)).toBe(false);
+    expect(rateDue(rateAsked(one, Date.now()), Date.now() + 1000, RATE_CLAIM_MIN_DAYS)).toBe(false);
+  });
+  it('reads kv from the start URL; the star link names the Kring shell and falls back to Play web', async () => {
+    const { kvFromSearch, RATE_INTENT } = await import('./playApp');
+    expect(kvFromSearch('?utm_source=twa&kv=14')).toBe(14);
+    expect(kvFromSearch('?utm_source=twa')).toBe(0);
+    expect(kvFromSearch('?kv=abc')).toBe(0);
+    expect(RATE_INTENT).toContain('scheme=kringrate;package=com.kringapp.app');
+    expect(RATE_INTENT).toContain(encodeURIComponent('https://play.google.com/store/apps/details?id=com.kringapp.app'));
+  });
+});

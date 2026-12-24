@@ -4,7 +4,7 @@
  *  At most once in 30 days, 3 times ever, never before 3 different days of use, never again after "Rate". */
 import { useEffect, useRef, useState } from 'react';
 import { WIN_EVENT, type WinEvent } from './waves/winShare';
-import { RATE_EVENT, isTwa, openPlayListing, rateAsked, rateDone, rateDue, rateRead, rateSeenDay, rateWrite } from './playApp';
+import { RATE_CLAIM_MIN_DAYS, RATE_EVENT, RATE_MIN_DAYS, isTwa, openPlayListing, rateAsked, rateDone, rateDue, rateRead, rateSeenDay, rateWrite } from './playApp';
 import './waves/waves.css';
 
 export const RATE_DELAY_MS = 11_000;   // after the 9 s "Send to LINE" win strip, never on top of it
@@ -27,15 +27,16 @@ export function RateStrip(props: { lang: string; blocked: boolean; enabled?: boo
   const blockedRef = useRef(props.blocked);
   blockedRef.current = props.blocked;
   const timer = useRef<number | null>(null);
+  const minDays = useRef(RATE_MIN_DAYS);
   useEffect(() => {
     if (!on) return undefined;
     rateWrite(rateSeenDay(rateRead(), Date.now()));
     const tryShow = (left: number) => {
       timer.current = window.setTimeout(() => {
         const busy = blockedRef.current || !!document.getElementById('winShare');
-        if (busy) { if (left > 0) tryShow(left - 1); return; }
+        if (busy) { if (left > 0) tryShow(left - 1); else timer.current = null; return; }
         const m = rateRead();
-        if (!rateDue(m, Date.now())) return;
+        if (!rateDue(m, Date.now(), minDays.current)) return;
         rateWrite(rateAsked(m, Date.now()));
         setShow(true);
       }, RATE_DELAY_MS);
@@ -43,9 +44,12 @@ export function RateStrip(props: { lang: string; blocked: boolean; enabled?: boo
     const moment = (e: Event) => {
       const k = (e as CustomEvent<WinEvent | string>).detail;
       const kind = typeof k === 'string' ? k : k?.kind;
-      if (kind !== 'reply' && kind !== 'liked' && kind !== 'board' && kind !== 'prize') return;   // Rings alone are not a moment
-      if (timer.current || !rateDue(rateRead(), Date.now())) return;
-      tryShow(3);
+      if (kind !== 'reply' && kind !== 'liked' && kind !== 'board' && kind !== 'prize' && kind !== 'claim') return;   // Rings alone are not a moment
+      // 24 Dec: a daily-task claim is a moment too, from the first day; it waits (up to ~4 min) for the tasks sheet to close
+      const md = kind === 'claim' ? RATE_CLAIM_MIN_DAYS : RATE_MIN_DAYS;
+      if (timer.current || !rateDue(rateRead(), Date.now(), md)) return;
+      minDays.current = md;
+      tryShow(kind === 'claim' ? 20 : 3);
     };
     window.addEventListener(WIN_EVENT, moment);
     window.addEventListener(RATE_EVENT, moment);
