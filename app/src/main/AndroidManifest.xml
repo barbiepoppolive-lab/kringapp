@@ -60,6 +60,21 @@
             </intent-filter>
         </activity>
 
+        <!-- vc14: the web app's Rate button opens intent://rate#Intent;scheme=kringrate;package=com.kringapp.app;end.
+             RateActivity shows Google's own star sheet (Play In-App Review) over Kring, then closes back to the app. -->
+        <activity
+            android:name=".RateActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Kring.Rate">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kringrate" android:host="rate" />
+            </intent-filter>
+        </activity>
+
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
 
         <activity android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"

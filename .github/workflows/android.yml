@@ -1,7 +1,7 @@
 name: android-shell
 on:
   push:
-    branches: [android-twa-v13]
+    branches: [android-twa-v13, android-twa-v14]
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
       # vc13: build files go only to a short-lived workflow artifact (no public release). Signing happens on the laptop.
       - uses: actions/upload-artifact@v4
         with:
-          name: kring-shell-vc13
+          name: kring-shell-vc14
           retention-days: 2
           path: |
             app/build/outputs/bundle/release/*.aab

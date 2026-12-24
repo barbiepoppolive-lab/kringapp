@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kring</string>
-    <string name="start_url">https://kringapp.com/app/?utm_source=twa</string>
+    <string name="start_url">https://kringapp.com/app/?utm_source=twa&amp;kv=14</string>
     <string name="asset_statements">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://kringapp.com\"}}]</string>
 </resources>
