@@ -11,6 +11,7 @@ import { RI, RingsMark } from './IconRail';
 import { rv7Tx, type Rv7T } from './rv7Strings';
 import { ago, bkkDay, visitorTextOk } from './revamp7';
 import { useJoinGo } from './JoinPrompt';
+import { alertsMoment } from './V7Alerts';
 import { useBackLayer } from './backStack';
 import { v5CompressImage, v5DailyPhotoCheck, v5SpotCheck } from './v5Live';
 import { r10Tx } from './ret10';
@@ -102,10 +103,10 @@ export function ThreadView(p: ThreadProps) {
     }) : Promise.resolve(true);
     void checked.then(async (ok) => {
       if (!ok) return;
-      if (m === 'ask') { const r = await A.soiAsk(v); done(); p.toast(r.status === 'pending' ? t('qHeld') : member ? t('qPosted') : t('qPostedV')); return; }
+      if (m === 'ask') { const r = await A.soiAsk(v); done(); p.toast(r.status === 'pending' ? t('qHeld') : member ? t('qPosted') : t('qPostedV')); if (member) alertsMoment('reply'); return; }
       const r = await A.soiPost(v, photo);
       if (m === 'spotted' || m === 'plan') await A.threadTag(r.id, m);
-      done(); p.toast(r.luck_paid > 0 ? t('ringsCollected', r.luck_paid) : w('posted')); p.onPosted?.(r.luck_paid);
+      done(); p.toast(r.luck_paid > 0 ? t('ringsCollected', r.luck_paid) : w('posted')); p.onPosted?.(r.luck_paid); alertsMoment('reply');
     }).catch((e: A.SoiError) => {
       p.toast(e.code === 'DAY_LIMIT' ? t('dayLimit') : e.code === 'LINK' || e.code === 'BAD_TEXT' ? t('noLinks') : e.code === 'VERIFY_FIRST' ? t('verifyFirst') : e.code === 'NO_CARD' || e.code === 'MEMBERS_ONLY' ? t('membersOnly')
         : e.code === 'PHOTO_CHECK' || e.code === 'BAD_PHOTO' ? rt.phCheckErr : t('tryAgain'));
@@ -236,7 +237,7 @@ function QPage(q: { p: ThreadProps; it: TItem; top: React.ReactNode; say: (x: Pa
   };
   const send = () => {
     const v = text.trim(); if (v.length < 2 || busy) return; if (!p.verified) { p.toast(t('verifyFirst')); p.onVerify(); return; }
-    setBusy(true); api.answer(it.id, null, v).then(async () => { setText(''); await load(); p.toast(w('answered')); end.current?.scrollIntoView({ block: 'end' }); })
+    setBusy(true); api.answer(it.id, null, v).then(async () => { setText(''); await load(); p.toast(w('answered')); end.current?.scrollIntoView({ block: 'end' }); alertsMoment('reply'); })
       .catch((e) => p.toast(/VERIFY/.test(String(e?.message)) ? t('verifyFirst') : /BAD_TEXT|LINK/.test(String(e?.message)) ? t('noLinks') : t('tryAgain'))).finally(() => setBusy(false));
   };
   const n = (d?.answers || []).filter((a) => !a.parentId).length;

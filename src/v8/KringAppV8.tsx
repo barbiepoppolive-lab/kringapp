@@ -5131,6 +5131,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (!link) return;
     if (link.reel) { reelLinkRef.current = link.reel; setSheet(null); setTab('feed'); v5Feed().then(setFeedItems).catch(() => undefined); checkReelLiveRef.current(true); return; }   // the "Reel approved" ding → "Your Reel is live · Share"
     if (link.ask) { setSheet(null); setTab('feed'); setAskOpenThread(link.ask); pickFeedMode('ask'); return; }   // m213
+    if (link.say) { setSheet(null); setTab('feed'); pickFeedMode('soi'); setSoiOpen((o) => ({ s: 'thread', n: o.n + 1 })); openComments(link.say); return; }   // m476: "Boom replied to your post"
     if (link.tab) setTab(link.tab);
     if (link.rewards && live) { setKxReady(false); setSheet('rewards'); void kxLoadRewards(); }
     if (link.ranking && live) setSheet('ranking');   // rules v3: Sunday countdown push
@@ -5159,6 +5160,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     try { sessionStorage.removeItem('kr8_open_after'); } catch { /* private mode */ }
     openPushLink(o === 'ranking' ? { ranking: true } : { rewards: true });
   }, [live, signedIn, v5Uid]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // m476: a reply alert tapped while Kring was closed (/app/?feed=soi&say=<post>); a signed-out phone just reads Thread
+  const sayOpenRef = useRef<string | null>((() => { try { return parsePushLink(location.href.replace(location.origin, 'https://kringapp.com'))?.say || null; } catch { return null; } })());
+  useEffect(() => {
+    if (!sayOpenRef.current || !live || !signedIn || !v5Uid || !v5Card) return;
+    const say = sayOpenRef.current; sayOpenRef.current = null;
+    try { const u = new URL(location.href); u.searchParams.delete('say'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch { /* ignore */ }
+    openPushLink({ say });
+  }, [live, signedIn, v5Uid, !!v5Card]);   // eslint-disable-line react-hooks/exhaustive-deps
   // 22 Nov: kringapp.com/app/?open=share → the Share & win Rings sheet once signed in with a card (signed out: sign-in first)
   const shareOpenRef = useRef<boolean>((() => { try { return new URLSearchParams(location.search).get('open') === 'share'; } catch { return false; } })());
   useEffect(() => {

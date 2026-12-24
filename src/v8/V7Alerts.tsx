@@ -16,18 +16,20 @@ import { pushConfigured, pushEnable, pushEnvNow, pushState, pushSupport } from '
 import { rv7Tx } from './rv7Strings';
 import { v5LineOn, v5LogClient, v5SignInLine } from './v5Live';
 import { reachMe, type ReachMe } from './soiApi';
+import { thTx } from './threadLogic';
 
 export type AlertRoute = 'push' | 'line' | 'line_friend';
 export const LINE_OA_ADD = 'https://line.me/R/ti/p/@194hsqbc';
 const ON_KEY = 'kr8_alerts_on';          // this phone turned alerts on (hides the button at once, before the server knows)
 const SHEET_KEY = 'kr8_alerts_sheet';    // last day the sheet showed (Bangkok day)
+const REPLY_KEY = 'kr8_alerts_reply';    // 24 Dec: the Thread question ("Want to know when someone replies?") is asked once per phone
 const PENDING_KEY = 'kr8_alerts_line';   // a LINE hand-off is under way (the success is logged on return)
 export const ALERTS_EVENT = 'kr8:alerts';
 export const TOAST_EVENT = 'kr8:toast';
 /** screens without a toast prop (Me, Ranking) use the app's toast through this event */
 export const appToast = (m: string) => { try { window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: m })); } catch { /* old browser */ } };
 /** after a post ('post') or a prize / saved-balance moment ('prize'): the small sheet, at most once a day */
-export function alertsMoment(by: 'post' | 'prize') { try { window.dispatchEvent(new CustomEvent(ALERTS_EVENT, { detail: by })); } catch { /* old browser */ } }
+export function alertsMoment(by: 'post' | 'prize' | 'reply') { try { window.dispatchEvent(new CustomEvent(ALERTS_EVENT, { detail: by })); } catch { /* old browser */ } }
 
 const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
@@ -125,13 +127,13 @@ export function AlertsCard(props: { lang: string; uid: string | null; where: 'me
 /** the small sheet after a post / prize moment; at most once a Bangkok day per phone */
 export function AlertsSheetHost(props: { lang: string; uid: string | null; toast: (m: string) => void }) {
   const a = useAlerts(props.uid);
-  const [by, setBy] = useState<'post' | 'prize' | null>(null);
+  const [by, setBy] = useState<'post' | 'prize' | 'reply' | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     const f = (e: Event) => {
-      const k = (e as CustomEvent).detail === 'prize' ? 'prize' : 'post';
-      if (!a.show || lsGet(SHEET_KEY) === bkkDay()) return;
-      window.setTimeout(() => { lsSet(SHEET_KEY, bkkDay()); setBy(k); v5LogClient('alerts_btn', 'shown', `sheet_${k} ${a.route}`); }, 900);
+      const d = (e as CustomEvent).detail; const k = d === 'prize' || d === 'reply' ? d : 'post';
+      if (!a.show || lsGet(SHEET_KEY) === bkkDay() || (k === 'reply' && lsGet(REPLY_KEY))) return;
+      window.setTimeout(() => { lsSet(SHEET_KEY, bkkDay()); if (k === 'reply') lsSet(REPLY_KEY, bkkDay()); setBy(k); v5LogClient('alerts_btn', 'shown', `sheet_${k} ${a.route}`); }, k === 'reply' ? 2200 : 900);   // after a Thread post: first see the post land
     };
     window.addEventListener(ALERTS_EVENT, f);
     return () => window.removeEventListener(ALERTS_EVENT, f);
@@ -139,19 +141,20 @@ export function AlertsSheetHost(props: { lang: string; uid: string | null; toast
   if (!by || !a.route) return null;
   const t = rv7Tx(props.lang);
   const line = a.route !== 'push';
+  const reply = by === 'reply'; const w = thTx(props.lang);
   const close = () => setBy(null);
   return (
     <div className="al7-sh" id="alertsSheet" role="dialog" aria-modal="true" aria-labelledby="al7H" lang={props.lang}>
       <button type="button" className="al7-shade" aria-label={t('alLater')} onClick={() => { v5LogClient('alerts_btn', 'later', `sheet_${by} ${a.route}`); close(); }} />
       <div className="al7-box">
-        <span className="al7-big"><Bell /></span>
-        <h3 id="al7H">{by === 'prize' ? t('alSheetPrize') : t('alSheetPost')}</h3>
-        <p>{t('alSheetP')}</p>
+        {reply ? <span className="al7-bird" aria-hidden="true"><img src={`${import.meta.env.BASE_URL || '/app/'}media/parrots/twins/kaew.webp`} alt="" width={84} height={84} /><i><Bell /></i></span> : <span className="al7-big"><Bell /></span>}
+        <h3 id="al7H">{reply ? w('alH') : by === 'prize' ? t('alSheetPrize') : t('alSheetPost')}</h3>
+        <p>{reply ? w('alP') : t('alSheetP')}</p>
         <button type="button" className={`al7-cta${line ? ' line' : ''}`} id="alertsOn" disabled={busy}
           onClick={async () => { setBusy(true); const ok = await turnOn(a.route as AlertRoute, `sheet_${by}`, props.toast, props.lang); setBusy(false); if (ok) { a.done(); close(); } }}>
-          {line ? <LineMark /> : null}{line ? t('alLine') : t('alH')}
+          {line ? <LineMark /> : null}{line ? t('alLine') : reply ? w('alYes') : t('alH')}
         </button>
-        <button type="button" className="al7-later" onClick={() => { v5LogClient('alerts_btn', 'later', `sheet_${by} ${a.route}`); close(); }}>{t('alLater')}</button>
+        <button type="button" className="al7-later" onClick={() => { v5LogClient('alerts_btn', 'later', `sheet_${by} ${a.route}`); close(); }}>{reply ? w('alNo') : t('alLater')}</button>
       </div>
     </div>
   );

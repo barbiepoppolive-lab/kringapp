@@ -685,6 +685,9 @@ html.rv7 .al7-shade { all: unset; position: absolute; inset: 0; background: rgba
 html.rv7 .al7-box { position: relative; padding: 26px 22px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background: #0c0d16 url('./art/rv7/quests.webp') center top / cover no-repeat; text-align: center; animation: rv7up .3s ease; }
 html.rv7 .al7-big { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #6d6cff, #e25aa8); }
 html.rv7 .al7-big svg { width: 30px; height: 30px; }
+html.rv7 .al7-box h3, html.rv7 .al7-box p { text-wrap: balance; }
+html.rv7 .al7-bird { position: relative; display: block; width: 84px; margin: 0 auto 12px; } html.rv7 .al7-bird img { display: block; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
+html.rv7 .al7-bird i { position: absolute; right: -6px; bottom: -2px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #ff4fa3; } html.rv7 .al7-bird i svg { width: 19px; height: 19px; }
 html.rv7 .al7-box h3 { margin: 0 0 6px; font-size: 20px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
 html.rv7 .al7-box p { margin: 0 0 18px; color: rgba(255, 255, 255, .88); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
 html.rv7 .al7-cta { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 52px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #6d6cff, #e25aa8); font-weight: 800; font-size: 16px; }
