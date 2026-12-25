@@ -14,7 +14,7 @@ export function StreetTalk(p: { th: boolean; on: boolean }) {
   return (
     <div className="soi-talk" id="soiTalk" lang={p.th ? 'th' : 'en'}>
       <p className={n > 0 ? 'in' : ''}><b>{p.th ? 'แก้ว' : 'Kaew'}</b>{t.kaew[i]}</p>
-      <p className={n > 1 ? 'in' : ''}><b>{p.th ? 'แมงโก้' : 'Mango'}</b>{t.mango[i]}</p>
+      <p className={n > 1 ? 'in' : ''}><b>{p.th ? 'มะม่วง' : 'Mango'}</b>{t.mango[i]}</p>
     </div>
   );
 }

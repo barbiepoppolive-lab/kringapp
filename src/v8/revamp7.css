@@ -1342,7 +1342,7 @@ html.rv7 .hr7-left { margin-left: auto; }
 .soi-live.in { opacity: 1; }
 .soi-live-src { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
 .soi-street.alive .soi-lit { display: none; }
-.soi-talk { position: absolute; z-index: 1; right: 30.5%; top: 26.6%; width: 41%; pointer-events: none; text-align: right; }
+.soi-talk { position: absolute; z-index: 1; right: 30.5%; top: 25.2%; width: 41%; pointer-events: none; text-align: right; }
 html.rv7 .soi .soi-talk p { margin: 0 0 7px; font-size: 14px; line-height: 1.28; font-weight: 700; color: #fff; opacity: 0; transform: translateX(8px); transition: opacity .35s, transform .35s; text-shadow: 0 1px 2px #000, 0 0 10px rgba(5, 5, 12, .95), 0 0 22px rgba(5, 5, 12, .9); text-wrap: balance; }
 html.rv7 .soi .soi-talk p.in { opacity: 1; transform: none; }
 html.rv7 .soi .soi-talk b { display: block; font-size: 11.5px; line-height: 1.3; font-weight: 700; color: #ff9ccb; }
