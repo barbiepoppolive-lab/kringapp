@@ -3,7 +3,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
 vi.mock('./ThreadView', () => ({ ThreadView: (q: { onBack?: () => void }) => <div id="thread"><button id="thBack" type="button" onClick={q.onBack} /></div> }));
 vi.mock('./LuckShop', () => ({ calmMotion: () => true, loadDeck: () => Promise.resolve({ cards: [] }), LuckShop: (q: { hooks: { onPick: (k: string) => Promise<boolean> } }) => <button id="luckShop" type="button" onClick={() => { void q.hooks.onPick('love'); }} /> }));
-vi.mock('./soiApi', () => ({ luckToday: () => Promise.resolve(null), luckFlip: vi.fn(), luckGoal: vi.fn(), luckTrue: vi.fn() }));
+vi.mock('./soiApi', () => ({ luckToday: vi.fn(() => Promise.resolve(null)), luckFlip: vi.fn(), luckGoal: vi.fn(), luckTrue: vi.fn() }));
 import * as A from './soiApi';
 import { V7Soi } from './V7Soi';
 import { ACT_WHY, actTitle } from './gettingIn';
@@ -29,5 +29,19 @@ describe('the Soi street for a visitor', () => {
   });
   it('the join sheet names it in every language', () => {
     expect(ACT_WHY).toContain('luck'); expect(new Set(['en', 'th', 'zh', 'hi', 'ja', 'ko'].map((l) => actTitle(l, 'luck', ''))).size).toBe(6); expect(actTitle('en', 'luck', '')).toBe('Join free to see your card');
+  });
+});
+
+describe('the Soi tab for a member (25 Dec, founder: it must not open the lucky card on its own)', () => {
+  beforeEach(() => { localStorage.clear(); sessionStorage.clear(); (A.luckToday as unknown as { mockResolvedValue: (v: unknown) => void }).mockResolvedValue({ day: '2026-12-25', flipped: false, week: [] }); });
+  const me = { uid: 'u1', who: 'member', verified: true };
+  it('no card picked today: the street stays the street; the sign is the door', async () => {
+    render(el(me)); await wait(2600); expect(document.getElementById('luckShop')).toBeNull(); expect(document.querySelector('.soi-street.walk')).toBeNull();
+    fireEvent.click(document.getElementById('soiSign-luck')!); await wait(480); expect(document.getElementById('luckShop')).toBeTruthy();
+  });
+  it('a "pick your card" button elsewhere still opens Luck, once', async () => {
+    const onOpened = vi.fn(); const r = render(el({ ...me, open: 'luck', onOpened })); await wait(520); expect(document.getElementById('luckShop')).toBeTruthy(); expect(onOpened).toHaveBeenCalledTimes(1);
+    r.rerender(el({ ...me, open: null, onOpened, active: false })); await wait(5); expect(document.getElementById('luckShop')).toBeNull();
+    r.rerender(el({ ...me, open: null, onOpened, active: true })); await wait(900); expect(document.getElementById('luckShop')).toBeNull();
   });
 });

@@ -29,6 +29,8 @@ export interface SoiProps {
   onShare: (text: string, q?: string) => void;
   onVisitorGo: () => void;            // before a LINE / Google tap from the visitor sheet
   open?: 'luck' | 'thread' | 'qs' | null;
+  /** the asked-for place has been opened, so coming back to the tab later does not open it again */
+  onOpened?: () => void;
   /** round 7: the member's own share link for the lucky card story (kringapp.com + their ref) */
   luckLink?: () => string;
   /** false while another bottom tab is open (the Back layer below only counts while Soi is on screen) */
@@ -79,14 +81,11 @@ export function V7Soi(p: SoiProps) {
   const closeShop = () => { window.clearTimeout(walkT.current); setShop(false); setWalk(false); };
   useEffect(() => () => window.clearTimeout(walkT.current), []);
   useEffect(() => { if (!here) closeShop(); }, [here]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // no card yet today: the street shows for a moment, then the walk in plays by itself (once per card on this phone; after that the sign is the door)
-  useEffect(() => {
-    if (!member || !here || !canShop || shop || walk) return undefined;   // a visitor sees all four signs first; the sign is their door
-    let seen = ''; try { seen = sessionStorage.getItem('kr8_luck_walk') || ''; } catch { /* private */ }
-    if (flipped || seen === day) return undefined;
-    const id = window.setTimeout(() => { try { sessionStorage.setItem('kr8_luck_walk', day); } catch { /* private */ } openShop(); }, 1500);
-    return () => window.clearTimeout(id);
-  }, [here, canShop, flipped, day]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // 25 Dec (founder: "whenever I am clicking the Soi tab, it is on its own opening the luck card, which should not be the case"): the tab always shows the
+  // street and stays there. Only a button that says "pick your card" elsewhere in the app (kr8:soi 'luck') walks in, once per tap.
+  const wantLuck = useRef(p.open === 'luck');
+  useEffect(() => { if (p.open === 'luck') wantLuck.current = true; if (p.open) p.onOpened?.(); }, [p.open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!wantLuck.current || !here || !canShop) return; wantLuck.current = false; openShop(); }, [here, canShop, p.open]);   // eslint-disable-line react-hooks/exhaustive-deps
   const pickTopic = async (g: Topic): Promise<boolean> => {
     if (!member) { await new Promise((done) => { window.setTimeout(done, calmMotion() ? 0 : 1700); }); p.onJoin('luck'); return false; }   // Kaew thinks, then the card asks them to join
     if (flipping) return false;
