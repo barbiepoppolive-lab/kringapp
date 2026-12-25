@@ -73,7 +73,7 @@ describe('Treasure 3D: catalogue-driven cards with real prices', async () => {
   it('every shown card has an https partner link, a source page, the date checked and a photo that exists', () => {
     expect(shown.length).toBeGreaterThanOrEqual(10);
     for (const p of shown) {
-      expect(okLink(p.url), p.id).toBe(true); expect(p.price.src, p.id).toMatch(/^https:\/\//); expect(p.price.checked, p.id).toMatch(/^2026-12-(0[345]|23)$/);
+      expect(okLink(p.url), p.id).toBe(true); expect(p.price.src, p.id).toMatch(/^https:\/\//); expect(p.price.checked, p.id).toMatch(/^2026-12-(0[345]|2[35])$/);
       expect(fs.existsSync('public/' + p.photo), p.photo).toBe(true);
     }
   });
