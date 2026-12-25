@@ -4,7 +4,7 @@
 export type Patch = { r: [number, number, number, number]; a: [number, number, number, number]; m: number };
 export type Pack = { w: number; h: number; dur: number; patches: Patch[] };
 const FRAG = (trw: number, pk: Pack) => `precision mediump float;
-uniform highp float t; uniform float LV[5]; uniform float TP[4]; uniform vec2 tilt; uniform highp float trainX; uniform float ready;
+uniform highp float t; uniform float LV[5]; uniform float TP[4]; uniform vec2 tilt; uniform highp float trainX; uniform float ready; uniform vec4 HB;
 uniform sampler2D P,M1,M2,V,VM,TR;
 const vec2 B=vec2(1080.,2337.); const highp float T=${pk.dur.toFixed(4)}; const highp float TAU=6.2831853;
 varying highp vec2 v;
@@ -26,6 +26,7 @@ void main(){
  if(pd>.01){rp.x=(sin(q.y*.085-TAU*9.*fract(t/T))+.6*sin(q.y*.19+q.x*.03+TAU*14.*fract(t/T)))*2.6;
   for(int i=0;i<3;i++){float fi=float(i);float ph=fract(t/T*2.+fi*.31);vec2 o=vec2(560.+fract(fi*.618)*170.,2140.+fract(fi*.38+.2)*120.);vec2 d=(q-o)*vec2(1.,2.1);float L=length(d);float a=1.-smoothstep(0.,.36,ph);float w=sin((L-ph*247.)*.42)*exp(-pow((L-ph*247.)/13.,2.))*a;rp+=normalize(d+.01)*w*5.;ring+=w;}
   dq+=rp*pd;}
+ if(q.y<680.&&q.x>740.)dq+=HB.xy*g2(q-vec2(882.,502.),44.)+HB.zw*g2(q-vec2(976.,508.),44.);
  q+=dq;vec3 m1=texture2D(M1,q/B).rgb;vec3 C=texture2D(P,q/B).rgb;float pud=m1.g,wet=m1.b;
  if(q.y>820.&&q.y<1080.){float tx=q.x-trainX;float ty=q.y-905.-.029*(q.x-775.);vec3 L=vec3(0.);
   if(ty>0.&&ty<84.&&tx>-8.&&tx<${trw}.+8.){for(int i=0;i<4;i++){float ux=(tx+(float(i)-1.5)*3.8)/${trw}.;if(ux>0.&&ux<1.)L+=texture2D(TR,vec2(ux,ty/84.)).rgb*.25;}
@@ -60,8 +61,10 @@ export function signLevel(i: number, t: number, T: number): number {
 }
 /** 0..1 while the tap ring opens on the board that has just lit up */
 export function tapPhase(i: number, t: number, T: number): number { const x = (((t - (OFF[i] * T) / 10.0833) % T) + T) % T; return x > 0.32 && x < 1.42 ? (x - 0.32) / 1.1 : 0; }
+/** the speaking bird nods while the words arrive: [x, y] in picture pixels, 0 when it has finished */
+export function nod(s: number): [number, number] { if (s < 0 || s > 1.9) return [0, 0]; const e = ss(0, 0.12, s) * (1 - ss(1.3, 1.9, s)); return [3.4 * Math.sin(s * 9.2) * e, 6.5 * Math.sin(s * 21) * e]; }
 const img = (s: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('img')); i.src = s; });
-export type Street = { stop: () => void; play: (on: boolean) => void; tilt: (x: number, y: number) => void; draw: (t: number) => void };
+export type Street = { stop: () => void; play: (on: boolean) => void; tilt: (x: number, y: number) => void; say: (who: number) => void; draw: (t: number) => void };
 export async function startStreet(cv: HTMLCanvasElement, vid: HTMLVideoElement, base: string, pk: Pack, onReady: () => void): Promise<Street | null> {
   const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) return null;
   const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return null;
@@ -75,14 +78,14 @@ export async function startStreet(cv: HTMLCanvasElement, vid: HTMLVideoElement, 
     if (i) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3)); return x; };
   tex(0, p); tex(1, m1); tex(2, m2); const vt = tex(3, null); tex(4, vm); tex(5, tr);
   const U = (n: string) => gl.getUniformLocation(pr, n); ['P', 'M1', 'M2', 'V', 'VM', 'TR'].forEach((n, i) => gl.uniform1i(U(n), i));
-  const uT = U('t'), uL = U('LV'), uP = U('TP'), uI = U('tilt'), uX = U('trainX'), uR = U('ready');
-  let on = true, raf = 0, last = 0, slow = 0, n = 0, dead = false, ready = 0, tx = 0, ty = 0, gx = 0, gy = 0; const T = pk.dur;
+  const uT = U('t'), uL = U('LV'), uP = U('TP'), uI = U('tilt'), uX = U('trainX'), uR = U('ready'), uH = U('HB');
+  let on = true, raf = 0, last = 0, slow = 0, n = 0, dead = false, ready = 0, tx = 0, ty = 0, gx = 0, gy = 0; const T = pk.dur; const said = [-1e9, -1e9];
   const draw = (t: number) => { gl.uniform1f(uT, t); gl.uniform1fv(uL, [0, 1, 2, 3, 4].map((i) => signLevel(i, t, T))); gl.uniform1fv(uP, [0, 2, 3, 4].map((i) => tapPhase(i, t, T))); const w = (2 * Math.PI) / T;
-    gl.uniform2f(uI, 7 * Math.sin(w * t) + tx, 4 * Math.sin(w * t * 2) + ty); gl.uniform1f(uX, 960 - (t - 2) * ((tr.width + 500) / 6)); gl.uniform1f(uR, ready); gl.viewport(0, 0, cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    gl.uniform2f(uI, 7 * Math.sin(w * t) + tx, 4 * Math.sin(w * t * 2) + ty); gl.uniform1f(uX, 960 - (t - 2) * ((tr.width + 500) / 6)); gl.uniform1f(uR, ready); const nw = performance.now(); const [ax, ay] = nod((nw - said[0]) / 1000), [bx, by] = nod((nw - said[1]) / 1000); gl.uniform4f(uH, ax, ay, bx, by); gl.viewport(0, 0, cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const up = () => { if (vid.readyState < 2) return false; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, vt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid); return true; };
   const loop = (now: number) => { if (dead) return; raf = requestAnimationFrame(loop); if (!on || now - last < 38) return; const dt = now - last; last = now;
     if (!up()) return; if (!ready) { ready = 1; onReady(); } tx += (gx - tx) * 0.08; ty += (gy - ty) * 0.08; draw(vid.currentTime % T);
     n += 1; if (n > 10 && dt > 90 && dt < 1000) { slow += 1; if (slow === 12 && cv.width > 480) { cv.width = Math.round(cv.width * 0.66); cv.height = Math.round(cv.height * 0.66); slow = 0; } } };
   raf = requestAnimationFrame(loop);
-  return { stop: () => { dead = true; cancelAnimationFrame(raf); gl.getExtension('WEBGL_lose_context')?.loseContext(); }, play: (x) => { on = x; if (x) void vid.play?.()?.catch(() => undefined); else vid.pause?.(); }, tilt: (x, y) => { gx = x; gy = y; }, draw };
+  return { stop: () => { dead = true; cancelAnimationFrame(raf); gl.getExtension('WEBGL_lose_context')?.loseContext(); }, play: (x) => { on = x; if (x) void vid.play?.()?.catch(() => undefined); else vid.pause?.(); }, tilt: (x, y) => { gx = x; gy = y; }, say: (who) => { said[who] = performance.now(); }, draw };
 }

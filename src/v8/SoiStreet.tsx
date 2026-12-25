@@ -2,7 +2,9 @@
 import { Suspense, lazy, useLayoutEffect, useRef, useState } from 'react';
 import poster from './art/luck/street.webp';
 import { calmMotion } from './LuckShop';
+import { SoundIc } from './PhotoMusic';
 import { StreetTalk } from './StreetTalk';
+import { setSoiSound } from './soiSound';
 
 const SoiLive = lazy(() => import('./SoiLive').then((m) => ({ default: m.SoiLive })));
 const W = 720, H = 1558;
@@ -17,10 +19,11 @@ const LIT: { k: Sign; at: [number, number, number, number]; c: string }[] = [
 const pct = (n: number, of: number) => `${(n / of) * 100}%`;
 
 export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: (s: Sign) => void }) {
-  const box = useRef<HTMLDivElement>(null); const [live, setLive] = useState(false); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
+  const box = useRef<HTMLDivElement>(null); const [live, setLive] = useState(false); const [snd, setSnd] = useState(false); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
   useLayoutEffect(() => {
     const el = box.current; if (!el) return undefined;
-    const m = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const s = Math.max(w / W, h / H); setC({ w: W * s, h: H * s, x: (w - W * s) / 2, y: (h - H * s) / 2 }); };
+    const m = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const s = Math.max(w / W, h / H); const top = parseFloat(getComputedStyle(el.closest('.soi') || el).paddingTop) || 54; setC({ w: W * s, h: H * s, x: (w - W * s) / 2, y: Math.min(0, Math.max((h - H * s) * 0.3, top + 74 - 0.184 * H * s)) });   // a short screen loses the bottom of the road, never the birds or their words
+      };
     m(); if (typeof ResizeObserver === 'undefined') return undefined; const ro = new ResizeObserver(m); ro.observe(el); return () => ro.disconnect();
   }, []);
   const still = calmMotion() || !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -28,7 +31,7 @@ export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: 
   return (
     <div className={`soi-street${p.walk ? ' walk' : ''}${p.on ? '' : ' idle'}${live ? ' alive' : ''}`} ref={box} id="soiStreet">
       <div className="soi-street-in" style={{ width: c.w, height: c.h, left: c.x, top: c.y, backgroundImage: `url(${poster})` }}>
-        {still ? null : <Suspense fallback={null}><SoiLive on={p.on} onLive={setLive} /></Suspense>}
+        {still ? null : <Suspense fallback={null}><SoiLive on={p.on} onLive={setLive} onSound={setSnd} /></Suspense>}
         {LIT.map(({ k, at: [x, y, w, h], c: cl }) => (
           <span key={cl} className={`soi-lit k-${k} ${cl}`} aria-hidden="true" style={{ left: pct(x, W), top: pct(y, H), width: pct(w, W), height: pct(h, H) }}>
             <i className="glow" /><i className="lit" style={{ backgroundImage: `url(${poster})`, backgroundSize: `${c.w}px ${c.h}px`, backgroundPosition: `${(-x / W) * c.w}px ${(-y / H) * c.h}px` }} /><i className="off" />
@@ -38,6 +41,7 @@ export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: 
         {(Object.keys(SIGNS) as Sign[]).map((k) => { const [x, y, w, h] = SIGNS[k];
           return <button key={k} type="button" className={`soi-sign ${k}`} id={`soiSign-${k}`} aria-label={name[k]} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }} onClick={() => p.onSign(k)}></button>; })}
       </div>
+      {live ? <button type="button" className="soi-snd" id="soiSound" aria-pressed={snd} aria-label={p.th ? (snd ? 'ปิดเสียง' : 'เปิดเสียง') : snd ? 'Mute the street' : 'Turn the sound on'} onClick={() => setSoiSound(!snd)}><SoundIc muted={!snd} /></button> : null}
     </div>
   );
 }

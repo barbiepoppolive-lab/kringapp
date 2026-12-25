@@ -20,6 +20,8 @@ function ctx(): AudioContext | null {
 function touched(): boolean {
   try { const u = (navigator as unknown as { userActivation?: { hasBeenActive: boolean } }).userActivation; return u ? u.hasBeenActive : armed } catch { return armed }
 }
+/** The shared AudioContext (already unlocked by the first tap), for longer sounds such as the Soi street; null before any tap or without Web Audio. */
+export function sfxCtx(): AudioContext | null { return touched() ? ctx() : null }
 /** One-time listener: the first tap builds the context and warms the samples. Nothing happens on load. */
 export function armV8Sfx(): void {
   try {

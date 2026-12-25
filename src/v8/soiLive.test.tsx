@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import pack from './art/luck/live.json';
-import { signLevel, tapPhase } from './soiGL';
+import { nod, signLevel, tapPhase } from './soiGL';
+import { BED, BIRDS, _resetSoiSound, drift, setSoiSound, soiSoundWanted } from './soiSound';
+import { rememberSound } from './reelSound';
+import { TALK_AT, wordsOf } from './StreetTalk';
 import { TALK, talkOf } from './streetTalk';
 
 describe('the living Soi street', () => {
@@ -16,4 +19,11 @@ describe('the living Soi street', () => {
     for (const [a, b, c, d] of TALK) { expect(a).toMatch(/[\u0E00-\u0E7F]/); expect(b).toMatch(/[\u0E00-\u0E7F]/); expect(c + d).not.toMatch(/[\u0E00-\u0E7F]/); expect(Math.max(a.length, b.length, c.length, d.length)).toBeLessThan(52); }
     expect(talkOf('2026-12-25').kaew[1]).toContain('umbrella');
   });
+  it('the words of a line arrive one after the other and nothing is lost', () => { for (const [a, b, c, d] of TALK) { for (const x of [a, b]) expect(wordsOf(x, true).join('')).toBe(x); for (const x of [c, d]) { expect(wordsOf(x, false).join('')).toBe(x); expect(wordsOf(x, false).length).toBeGreaterThan(1); } } });
+  it('Mango waits for Kaew, and both leave before the next round', () => { expect(TALK_AT.mango - TALK_AT.kaew).toBeGreaterThan(2); expect(TALK_AT.off).toBeLessThan(TALK_AT.again); expect(nod(-1)).toEqual([0, 0]); expect(nod(3)).toEqual([0, 0]); expect(Math.max(...Array.from({ length: 40 }, (_, i) => Math.abs(nod(i * 0.05)[1])))).toBeGreaterThan(3); });
+  it('sound: follows the app until the street has its own choice, which stays on the street', () => {
+    localStorage.clear(); _resetSoiSound(); expect(soiSoundWanted()).toBe(false); rememberSound(true); expect(soiSoundWanted()).toBe(true);
+    setSoiSound(false); expect(soiSoundWanted()).toBe(false); expect(localStorage.getItem('kr8-sound')).toBe('1'); setSoiSound(true); rememberSound(false); expect(soiSoundWanted()).toBe(true); localStorage.clear(); _resetSoiSound();
+  });
+  it('sound: the gap to the picture is measured the short way round', () => { expect(drift(0.1, 10, 10.0833)).toBeCloseTo(0.183, 2); expect(drift(10, 0.1, 10.0833)).toBeCloseTo(-0.183, 2); expect(BED.rounds).toBe(4); expect(BIRDS.length).toBe(2); });
 });
