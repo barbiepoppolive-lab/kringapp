@@ -14,6 +14,7 @@ import { rv7Tx } from './rv7Strings';
 import { bkkDay, dayLong, railGet, railSet } from './revamp7';
 import * as A from './soiApi';
 import { v5LogClient } from './v5Live';
+import { featureOnce } from './featureLog';
 import { useBackLayer } from './backStack';
 import { ThreadView } from './ThreadView';
 
@@ -111,6 +112,7 @@ export function V7Soi(p: SoiProps) {
     await shareCard(blob, { name: `kring-luck-${day}.png`, caption: t('shLuckT'), link, copy: async (x) => { try { await navigator.clipboard.writeText(x); return true; } catch { return false; } }, toast: p.toast, copied: t('linkCopied') });
   };
   const onSign = (k: Sign) => {
+    featureOnce(`soi_${k}`);
     if (k === 'thread') { setSec('thread'); return; }
     if (k === 'today' || k === 'tools') { p.onToday?.(k === 'tools'); return; }
     if (canShop) openShop(); else p.toast(t('tryAgain'));

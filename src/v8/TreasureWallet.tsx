@@ -13,6 +13,7 @@ import type { Lt } from './tripKit';
 import { CHECKED, priceTxt, type WalletItem } from './treasureData';
 import { withSubId } from './affiliateSubId';
 import { treasureTap } from './treasureTap';
+import { featureOnce } from './featureLog';
 import { useBackLayer } from './backStack';
 import { useRv7 } from './revamp7';
 
@@ -58,6 +59,8 @@ export function TreasureWallet({ th, lang, sub, img, cards, head, lifted: lifted
     return { transform: `translate3d(0, ${INFO_END + k * 38}px, 0) rotateX(22deg) scale(${(0.9 + k * 0.03).toFixed(2)})`, zIndex: 10 + k };
   };
   const cur = li >= 0 ? cards[li] : null;
+  const curId = cur?.id || '';
+  useEffect(() => { if (curId) featureOnce('offer_view', curId); }, [curId]);   // 26 Dec: which offer was looked at
   const restH = 6 + (n - 1) * STEP + CARD_H + 8;
   const upH = INFO_END + (n - 2) * 38 + 70;
 

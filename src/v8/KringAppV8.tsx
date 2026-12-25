@@ -342,7 +342,7 @@ import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
 import { askTodayCard, PlanLine, TodayCard } from './PlanToday';
 import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, todayListGuest, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
-import { featureOpen } from './featureLog';
+import { featureOpen, featureOnce, msgKindOf } from './featureLog';
 import { guestToday as guestTodayOf, keepAskSeen, markKeepAskSeen, openedWithoutInvite } from './guestEntry';
 import { TOUR_STEPS } from './tourLogic';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
@@ -3975,6 +3975,11 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     return () => { dead = true; };
   }, [guestCold, tab]);
   useEffect(() => { if (live && tab === 'deals' && !adminViewRef.current) featureOpen('treasure_tab'); }, [live, tab]);
+  // 26 Dec (audit release 1): count the first open of each tab, feed mode and sheet in a visit, and a tapped outside message. Nothing on screen changes.
+  useEffect(() => { if (live && !adminViewRef.current) featureOnce(`tab_${tab}`); }, [live, tab]);
+  useEffect(() => { if (live && tab === 'feed' && !adminViewRef.current) featureOnce(`feed_${feedMode}`); }, [live, tab, feedMode]);
+  useEffect(() => { if (live && sheet && !adminViewRef.current && /^[a-z0-9]{2,14}$/i.test(sheet)) featureOnce(`sheet_${sheet.toLowerCase()}`); }, [live, sheet]);
+  useEffect(() => { if (!live || adminViewRef.current) return; const n = msgKindOf(typeof location !== 'undefined' ? location.search : ''); if (n) featureOnce('msg_open', n); }, [live]);
   /** m461: "Make a plan" / "Make it a plan" (Today card) -> the New Reel composer with the Plan chip on (place + time from the pick) */
   const openPlanComposer = (d: PlanDraft | null) => {
     if (faceGateRef.current) { verifyFirstRef.current(); return; }

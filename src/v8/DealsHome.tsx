@@ -26,6 +26,7 @@ import { ASK_TX, askDemo, askSentText } from './askLocal';
 import './treasure3d.css';   // the buy rows and rails below still use the wallet's stylesheet (the wallet itself is no longer mounted here)
 import { TreasurePicks } from './TreasurePicks';
 import { treasureTap } from './treasureTap';
+import { featureOnce } from './featureLog';
 /** partner name for a deal link: its site (klook.com) */
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 import { TripFeature } from './V5Trip';
@@ -203,6 +204,8 @@ export function DealsHome(props: DealsHomeProps) {
 
   /* ---------- sheets ---------- */
   const cur = sel && !sel.includes(':') ? card(sel) : undefined;
+  const curId = cur?.id || '';
+  useEffect(() => { if (curId) featureOnce('offer_view', curId); }, [curId]);   // 26 Dec: which offer was looked at
   const curTile = TILES.find((t) => t.id === sel);
   const heroOf = (id: string) => HEROES.find((h) => h.id === id);
 

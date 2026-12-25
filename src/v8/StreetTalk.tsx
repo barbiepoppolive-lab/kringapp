@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bkkDay } from './revamp7';
 import { hintsOf, talkOf, type HintSign } from './streetTalk';
+import { featureOnce } from './featureLog';
 
 export const SAY_EVENT = 'kr8-soi-say';
 /** seconds: Kaew starts, Mango answers, both leave, and the whole thing comes round again */
@@ -40,11 +41,11 @@ export function StreetTalk(p: { th: boolean; on: boolean; picked?: boolean; onCa
     go(); const r = window.setInterval(go, TALK_AT.again * 1000);
     return () => { ts.forEach(clearTimeout); window.clearInterval(r); };
   }, [p.on]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const k = h?.k ?? null; useEffect(() => { call.current?.(k); }, [k]);
+  const k = h?.k ?? null; useEffect(() => { call.current?.(k); if (k) featureOnce(`hint_show_${k}`); }, [k]);
   return (
     <div className="soi-talk" id="soiTalk" lang={p.th ? 'th' : 'en'}>
-      <Line who="kaew" th={p.th} text={words(0, t.kaew[i])} state={n === 1 || n === 2 || h?.who === 0 ? 'in' : ''} onTap={h?.who === 0 ? () => p.onSign?.(h.k) : undefined} />
-      <Line who="mango" th={p.th} text={words(1, t.mango[i])} state={n === 2 || h?.who === 1 ? 'in' : ''} onTap={h?.who === 1 ? () => p.onSign?.(h.k) : undefined} />
+      <Line who="kaew" th={p.th} text={words(0, t.kaew[i])} state={n === 1 || n === 2 || h?.who === 0 ? 'in' : ''} onTap={h?.who === 0 ? () => { featureOnce(`hint_tap_${h.k}`); p.onSign?.(h.k); } : undefined} />
+      <Line who="mango" th={p.th} text={words(1, t.mango[i])} state={n === 2 || h?.who === 1 ? 'in' : ''} onTap={h?.who === 1 ? () => { featureOnce(`hint_tap_${h.k}`); p.onSign?.(h.k); } : undefined} />
     </div>
   );
 }

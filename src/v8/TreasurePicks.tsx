@@ -12,6 +12,7 @@ import { tx as tx8 } from './tx';
 import { listable, okProduct, priceTxt, type Catalog, type Product } from './treasureData';
 import { withSubId } from './affiliateSubId';
 import { treasureTap } from './treasureTap';
+import { featureOnce } from './featureLog';
 import { useBackLayer } from './backStack';
 
 const S = {
@@ -46,6 +47,8 @@ export function TreasurePicks({ th, sub, img, cat, life, all, onAll }: { life: b
   const [open, setOpen] = useState<{ id: string; at: string } | null>(null);
   useBackLayer(all, () => onAll(false));
   useBackLayer(!!open, () => setOpen(null));
+  const openId = open?.id || '';
+  useEffect(() => { if (openId) featureOnce('offer_view', openId); }, [openId]);   // 26 Dec: which offer was looked at (a tap on the partner link is counted separately)
   useEffect(() => { if (all) document.getElementById('dealsHome')?.scrollIntoView({ block: 'start' }); }, [all]);
 
   const P = cat.products; const kp = life ? cat.kpicksLife : cat.kpicks;
