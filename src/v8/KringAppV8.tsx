@@ -298,6 +298,7 @@ const RingFly = lazyPart(() => import('./V5Celebrate').then((m) => m.RingFly));
 import { kxTop3, type KxTop3 } from './v5Kx';
 import { ensureBoardPhotos } from './boardPhotos';
 import { kxCoachState } from './v5Kx';
+import { isUnseen, seenMark, seenRead } from './activitySeen';
 import { V5Build, QA_KEY, buildIncomplete, buildLeftLabel, cardDoneSteps, missingSteps, type BuildStep } from './V5Build';
 import { cardBlob, displayCode } from './rankStory';
 const RewardsPage = lazyPart(() => import('./V5KxRewards').then((m) => m.RewardsPage));
@@ -342,7 +343,7 @@ import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
 import { askTodayCard, PlanLine, TodayCard } from './PlanToday';
 import { newPlanDraft, planCreate, planErr, planJoin, planTimeOk, plansForPosts, todayList, todayListGuest, type PlanCard, type PlanDraft, type TodayList } from './planTodayLogic';
-import { featureOpen, featureOnce, msgKindOf } from './featureLog';
+import { featureOpen, featureOnce, msgKindOf, BOOT_MSG } from './featureLog';
 import { guestToday as guestTodayOf, keepAskSeen, markKeepAskSeen, openedWithoutInvite } from './guestEntry';
 import { TOUR_STEPS } from './tourLogic';
 import { AUTO_GATE_MS, AUTO_GATE_REELS, GATE_GAP_MS, pickProofReel, realFace, visitorLog, type GateWhy } from './visitorFlow';
@@ -3979,7 +3980,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   useEffect(() => { if (live && !adminViewRef.current) featureOnce(`tab_${tab}`); }, [live, tab]);
   useEffect(() => { if (live && tab === 'feed' && !adminViewRef.current) featureOnce(`feed_${feedMode}`); }, [live, tab, feedMode]);
   useEffect(() => { if (live && sheet && !adminViewRef.current && /^[a-z0-9]{2,14}$/i.test(sheet)) featureOnce(`sheet_${sheet.toLowerCase()}`); }, [live, sheet]);
-  useEffect(() => { if (!live || adminViewRef.current) return; const n = msgKindOf(typeof location !== 'undefined' ? location.search : ''); if (n) featureOnce('msg_open', n); }, [live]);
+  useEffect(() => { if (!live || adminViewRef.current) return; const n = BOOT_MSG || msgKindOf(typeof location !== 'undefined' ? location.search : ''); if (n) featureOnce('msg_open', n); }, [live]);
   /** m461: "Make a plan" / "Make it a plan" (Today card) -> the New Reel composer with the Plan chip on (place + time from the pick) */
   const openPlanComposer = (d: PlanDraft | null) => {
     if (faceGateRef.current) { verifyFirstRef.current(); return; }
@@ -4271,8 +4272,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     try {
       const a = await v5Activity();
       setActivityRows(a);
-      const seen = (() => { try { return localStorage.getItem('kr8_activity_seen') || ''; } catch { return ''; } })();
-      setActivityUnread(!!a.length && a[0].at > seen);
+      const seen = await seenRead();   // 26 Dec: the later of this phone's copy and the account's copy
+      setActivityUnread(!!a.length && isUnseen(a[0].at, seen));
       void signPosters(a.map((x) => x.poster_path || '').filter(Boolean));
     } catch {
       // no activity yet
@@ -7202,7 +7203,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onActivity={() => {
                 try { setActivitySeenAt(localStorage.getItem('kr8_activity_seen') || ''); } catch { setActivitySeenAt(''); }
                 setSheet('activity'); setActivityUnread(false);
-                try { localStorage.setItem('kr8_activity_seen', activityRows?.[0]?.at || new Date().toISOString()); } catch { /* ignore */ }
+                try { seenMark(activityRows?.[0]?.at || new Date().toISOString()); } catch { /* ignore */ }
               }}
               onTraveller={() => { setTravDeep(true); setSheet('v5card'); }}
               onQa={() => { setBuildStart('pb_qa'); setBuildOpen(true); }}
@@ -7255,7 +7256,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                 try { setActivitySeenAt(localStorage.getItem('kr8_activity_seen') || ''); } catch { setActivitySeenAt(''); }   // H: rows newer than this get a dot
                 setSheet('activity');
                 setActivityUnread(false);
-                try { localStorage.setItem('kr8_activity_seen', activityRows?.[0]?.at || new Date().toISOString()); } catch { /* ignore */ }
+                try { seenMark(activityRows?.[0]?.at || new Date().toISOString()); } catch { /* ignore */ }
               }}
               onEdit={() => setSheet('v5card')}
               onShare={() => void shareProfile(meProfile)}
@@ -9829,7 +9830,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
         )}
         {sheet === 'activity' && (
           <ActivitySheet L={L} Lf={Lf} lang={lang} rows={activityRows} posters={mePosters} onClose={() => setSheet(null)} seenAt={activitySeenAt}
-            onMarkRead={() => { setActivityUnread(false); try { localStorage.setItem('kr8_activity_seen', activityRows?.[0]?.at || new Date().toISOString()); } catch { /* ignore */ } }}
+            onMarkRead={() => { setActivityUnread(false); try { seenMark(activityRows?.[0]?.at || new Date().toISOString()); } catch { /* ignore */ } }}
             onFollowBack={async (id) => { await toggleFollow(id, false); void loadMe(); }}
             onPerson={(id) => void openProfile(id)} onReel={openReelFromProfile} onComments={openComments}
             topRow={(agoFn) => <><DuoActivityRows lang={lang} onPerson={(id) => void openProfile(id)} /><ConnActivityRow lang={lang} d={connMe} onPerson={(id) => void openProfile(id)} ago={agoFn} /></>}

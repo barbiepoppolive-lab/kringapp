@@ -35,6 +35,7 @@ const envNow = (): OwnEnv => ({
 let ownCheck: () => boolean = () => isOwnTraffic(envNow());
 /** test only */
 export const featureOwnCheck = (f: (() => boolean) | null): void => { ownCheck = f || (() => isOwnTraffic(envNow())); };
+const msgKindOfRaw = (search: string): string | null => { try { const n = new URLSearchParams(search).get('n') || ''; return /^[a-z_]{2,20}$/.test(n) ? n : null; } catch { return null; } };
 const once = new Set<string>();
 export const COUNT_CODE = /^[a-z0-9_]{2,20}$/;
 export const featureOnce = (code: string, detail?: string): void => {
@@ -50,4 +51,6 @@ export const featureOnce = (code: string, detail?: string): void => {
 /** test only */
 export const featureOnceReset = (): void => { once.clear(); };
 /** ?n=<kind> on a link from a LINE, push or email message: which message brought this visit (letters and _ only). */
+/** read once when the app file loads, before any screen tidies the address */
+export const BOOT_MSG: string | null = (() => { try { return typeof location !== 'undefined' ? msgKindOfRaw(location.search) : null; } catch { return null; } })();
 export const msgKindOf = (search: string): string | null => { try { const n = new URLSearchParams(search).get('n') || ''; return /^[a-z_]{2,20}$/.test(n) ? n : null; } catch { return null; } };

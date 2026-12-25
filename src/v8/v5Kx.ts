@@ -264,6 +264,8 @@ export const kxReelPeople = (ids: string[]) =>
   (ids.length ? rpc<{ post_id: string; people: KxTagPerson[] }[]>('kr8_reel_people', { p_posts: ids.slice(0, 100) }) : Promise.resolve([] as { post_id: string; people: KxTagPerson[] }[]));
 export const kxCoachState = () => rpc<string[]>('kr8_coach_state');
 export const kxCoachSeen = (key: string) => rpc<boolean>('kr8_coach_seen', { p_key: key }).catch(() => false);
+/** m489: the activity list's "seen" time kept on the account. No argument reads it; a time moves it forward. null until m489 is applied. */
+export const kxActivitySeen = (at?: string) => rpc<string | null>('kr8_activity_seen', at ? { p_at: at } : {}).catch(() => null);
 export const kxCoachReset = () => rpc<number>('kr8_coach_reset').catch(() => 0);
 
 // ───────────── optional gender on the card (0050) ─────────────
