@@ -1,8 +1,9 @@
-/** The Soi street (23 Dec): the founder's calm lane clip. It plays once and holds on its last frame; the lit signs are the doors. */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+/** The Soi street: a sharp night photo; the lit signs are the doors. 25 Dec: the street is alive (SoiLive) on top of the photo; the photo alone stays for reduced motion, data saver and old phones. */
+import { Suspense, lazy, useLayoutEffect, useRef, useState } from 'react';
 import poster from './art/luck/street.webp';
 import { calmMotion } from './LuckShop';
 
+const SoiLive = lazy(() => import('./SoiLive').then((m) => ({ default: m.SoiLive })));
 const W = 720, H = 1558;
 /** sign boxes on the picture, in % of its width and height */
 const SIGNS = { luck: [2.5, 23.5, 26, 23], thread: [28.5, 39, 18.5, 17], today: [58.5, 49.8, 15.5, 5.6], tools: [76.5, 49.8, 17, 5.6] } as const;
@@ -15,19 +16,18 @@ const LIT: { k: Sign; at: [number, number, number, number]; c: string }[] = [
 const pct = (n: number, of: number) => `${(n / of) * 100}%`;
 
 export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: (s: Sign) => void }) {
-  const box = useRef<HTMLDivElement>(null); const vid = useRef<HTMLVideoElement>(null); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
+  const box = useRef<HTMLDivElement>(null); const [live, setLive] = useState(false); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
   useLayoutEffect(() => {
     const el = box.current; if (!el) return undefined;
     const m = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const s = Math.max(w / W, h / H); setC({ w: W * s, h: H * s, x: (w - W * s) / 2, y: (h - H * s) / 2 }); };
     m(); if (typeof ResizeObserver === 'undefined') return undefined; const ro = new ResizeObserver(m); ro.observe(el); return () => ro.disconnect();
   }, []);
   const still = calmMotion() || !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  useEffect(() => { const v = vid.current; if (!v) return; if (p.on) { if (!v.ended) void v.play?.()?.catch(() => undefined); } else v.pause?.(); }, [p.on]);
   const name: Record<Sign, string> = p.th ? { luck: 'ดูดวง', thread: 'Thread', today: 'วันนี้', tools: 'ตัวช่วย' } : { luck: 'Open Luck', thread: 'Thread', today: 'Today', tools: 'Tools' };
   return (
-    <div className={`soi-street${p.walk ? ' walk' : ''}${p.on ? '' : ' idle'}`} ref={box} id="soiStreet">
+    <div className={`soi-street${p.walk ? ' walk' : ''}${p.on ? '' : ' idle'}${live ? ' alive' : ''}`} ref={box} id="soiStreet">
       <div className="soi-street-in" style={{ width: c.w, height: c.h, left: c.x, top: c.y, backgroundImage: `url(${poster})` }}>
-        {still ? null : <video ref={vid} muted playsInline autoPlay={p.on} preload="auto" poster={poster} src={`${import.meta.env.BASE_URL || '/'}luck/street.mp4`} aria-hidden="true" tabIndex={-1} />}
+        {still ? null : <Suspense fallback={null}><SoiLive on={p.on} onLive={setLive} /></Suspense>}
         {LIT.map(({ k, at: [x, y, w, h], c: cl }) => (
           <span key={cl} className={`soi-lit k-${k} ${cl}`} aria-hidden="true" style={{ left: pct(x, W), top: pct(y, H), width: pct(w, W), height: pct(h, H) }}>
             <i className="glow" /><i className="lit" style={{ backgroundImage: `url(${poster})`, backgroundSize: `${c.w}px ${c.h}px`, backgroundPosition: `${(-x / W) * c.w}px ${(-y / H) * c.h}px` }} /><i className="off" />

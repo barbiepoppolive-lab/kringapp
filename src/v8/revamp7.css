@@ -1338,7 +1338,10 @@ html.rv7 .hr7-left { margin-left: auto; }
 .soi-street { position: absolute; inset: 0; overflow: hidden; background: #0b0910; transform-origin: 17% 32%; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
 .soi-street.walk { transform: scale(2.6); }
 .soi-street-in { position: absolute; background: center/100% 100% no-repeat; }
-.soi-street-in video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.soi-live { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; pointer-events: none; }
+.soi-live.in { opacity: 1; }
+.soi-live-src { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+.soi-street.alive .soi-lit { display: none; }
 .soi-street::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 130px; background: linear-gradient(rgba(7,8,14,.8), rgba(7,8,14,0)); pointer-events: none; }
 html.rv7 .soi .soi-sign { position: absolute; z-index: 1; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; cursor: pointer; min-height: 0; -webkit-tap-highlight-color: transparent; }
 .soi-sign:focus-visible { outline: 2px solid #ff9ccb; outline-offset: 2px; border-radius: 8px; }
