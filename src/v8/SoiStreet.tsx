@@ -18,8 +18,8 @@ const LIT: { k: Sign; at: [number, number, number, number]; c: string }[] = [
   { k: 'today', at: [427, 789, 99, 60], c: 'today' }, { k: 'tools', at: [557, 784, 110, 60], c: 'tools' }];
 const pct = (n: number, of: number) => `${(n / of) * 100}%`;
 
-export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: (s: Sign) => void }) {
-  const box = useRef<HTMLDivElement>(null); const [live, setLive] = useState(false); const [snd, setSnd] = useState(false); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
+export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; picked?: boolean; onSign: (s: Sign) => void }) {
+  const box = useRef<HTMLDivElement>(null); const [live, setLive] = useState(false); const [snd, setSnd] = useState(false); const [called, setCalled] = useState<Sign | null>(null); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
   useLayoutEffect(() => {
     const el = box.current; if (!el) return undefined;
     const m = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const s = Math.max(w / W, h / H); const top = parseFloat(getComputedStyle(el.closest('.soi') || el).paddingTop) || 54; setC({ w: W * s, h: H * s, x: (w - W * s) / 2, y: Math.min(0, Math.max((h - H * s) * 0.3, top + 74 - 0.184 * H * s)) });   // a short screen loses the bottom of the road, never the birds or their words
@@ -37,9 +37,9 @@ export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: 
             <i className="glow" /><i className="lit" style={{ backgroundImage: `url(${poster})`, backgroundSize: `${c.w}px ${c.h}px`, backgroundPosition: `${(-x / W) * c.w}px ${(-y / H) * c.h}px` }} /><i className="off" />
             {cl === 'card' ? null : <i className="tap" />}
           </span>))}
-        <StreetTalk th={p.th} on={p.on && !p.walk} />
+        <StreetTalk th={p.th} on={p.on && !p.walk} picked={p.picked} onCall={setCalled} onSign={p.onSign} />
         {(Object.keys(SIGNS) as Sign[]).map((k) => { const [x, y, w, h] = SIGNS[k];
-          return <button key={k} type="button" className={`soi-sign ${k}`} id={`soiSign-${k}`} aria-label={name[k]} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }} onClick={() => p.onSign(k)}></button>; })}
+          return <button key={k} type="button" className={`soi-sign ${k}${called === k ? ' called' : ''}`} id={`soiSign-${k}`} aria-label={name[k]} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }} onClick={() => p.onSign(k)}></button>; })}
       </div>
       {live ? <button type="button" className="soi-snd" id="soiSound" aria-pressed={snd} aria-label={p.th ? (snd ? 'ปิดเสียง' : 'เปิดเสียง') : snd ? 'Mute the street' : 'Turn the sound on'} onClick={() => setSoiSound(!snd)}><SoundIc muted={!snd} /></button> : null}
     </div>

@@ -29,3 +29,19 @@ export function talkOf(day: string): { kaew: [string, string]; mango: [string, s
   const n = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.UTC(2026, 11, 25)) / DAY); const k = TALK[(((Number.isFinite(n) ? n : 0) % TALK.length) + TALK.length) % TALK.length];
   return { kaew: [k[0], k[2]], mango: [k[1], k[3]] };
 }
+
+/** 25 Dec (founder: "it should have subtle mango and kaew to check thread luck and other options also"): after the day's pair, one bird at a time points at one
+ *  sign. Every line says only what is really behind the sign. Three per sign, a new one each day; 'done' is for a member whose card is already picked. */
+export type HintSign = 'luck' | 'thread' | 'today' | 'tools';
+export const HINTS: { k: HintSign; who: 0 | 1; say: [string, string][]; done?: [string, string] }[] = [
+  { k: 'luck', who: 0, say: [['ไพ่วันนี้ของเธอยังคว่ำอยู่เลย', 'Your card today is still face down.'], ['อยากรู้เรื่องความรักไหม เดี๋ยวแก้วจิกไพ่ให้', 'Curious about love? I’ll pick you a card.'], ['ปากพร้อมแล้ว มาเปิดไพ่กัน', 'My beak is ready. Let’s pick your card.']],
+    done: ['ไพ่ของเธออยู่ข้างใน อ่านซ้ำได้นะ', 'Your card is still inside. Read it again?'] },
+  { k: 'thread', who: 1, say: [['ถามอะไรก็ได้ใน Thread มะม่วงตอบเอง', 'Ask anything in Thread. I answer. I’m very wise.'], ['มีเรื่องเล่าไหม ไปเล่าใน Thread สิ', 'Got a story? Tell it in Thread.'], ['อยากบ่นก็ไป Thread มะม่วงฟังอยู่', 'Need to complain? Thread. I’m listening.']] },
+  { k: 'today', who: 0, say: [['ไม่รู้จะไปไหน ดู TODAY ก่อน', 'No plans yet? Look in Today.'], ['อยากรู้ว่าแถวนี้มีอะไร แตะ TODAY เลย', 'What’s on nearby? Tap Today.'], ['ก่อนออกไป เช็กฝุ่นใน TODAY ก่อนนะ', 'Going out? Check the air in Today first.']] },
+  { k: 'tools', who: 1, say: [['เดตน่าเบื่อเหรอ TOOLS มีสายหลอกให้หนี', 'Boring date? Tools has a fake call.'], ['เสียงดังจนคุยไม่ได้ เปิดป้ายไฟใน TOOLS', 'Too loud to talk? Tools has a light sign.'], ['ให้มะม่วงโทรหาไหม กดใน TOOLS', 'Want me to call you? It’s in Tools.']] },
+];
+/** the four hints of a day, in the order the birds say them */
+export function hintsOf(day: string, picked: boolean): { k: HintSign; who: 0 | 1; th: string; en: string }[] {
+  const n = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.UTC(2026, 11, 25)) / DAY); const d = Number.isFinite(n) ? n : 0;
+  return HINTS.map((h) => { const l = picked && h.done ? h.done : h.say[((d % h.say.length) + h.say.length) % h.say.length]; return { k: h.k, who: h.who, th: l[0], en: l[1] }; });
+}

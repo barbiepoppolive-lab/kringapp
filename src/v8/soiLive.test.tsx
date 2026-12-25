@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render } from '@testing-library/react';
 import pack from './art/luck/live.json';
 import { nod, signLevel, tapPhase } from './soiGL';
 import { BED, BIRDS, _resetSoiSound, drift, setSoiSound, soiSoundWanted } from './soiSound';
 import { rememberSound } from './reelSound';
-import { TALK_AT, wordsOf } from './StreetTalk';
+import { StreetTalk, TALK_AT, wordsOf } from './StreetTalk';
+import { HINTS, hintsOf } from './streetTalk';
 import { TALK, talkOf } from './streetTalk';
 
 describe('the living Soi street', () => {
@@ -26,4 +28,14 @@ describe('the living Soi street', () => {
     setSoiSound(false); expect(soiSoundWanted()).toBe(false); expect(localStorage.getItem('kr8-sound')).toBe('1'); setSoiSound(true); rememberSound(false); expect(soiSoundWanted()).toBe(true); localStorage.clear(); _resetSoiSound();
   });
   it('sound: the gap to the picture is measured the short way round', () => { expect(drift(0.1, 10, 10.0833)).toBeCloseTo(0.183, 2); expect(drift(10, 0.1, 10.0833)).toBeCloseTo(-0.183, 2); expect(BED.rounds).toBe(4); expect(BIRDS.length).toBe(2); });
+  it('hints: every sign once a round, a new line each day, one language each, and the picked card is not called face down', () => {
+    expect(hintsOf('2026-12-25', false).map((x) => x.k)).toEqual(['luck', 'thread', 'today', 'tools']); expect(new Set(['2026-12-25', '2026-12-26', '2026-12-27'].map((d) => hintsOf(d, false)[0].en)).size).toBe(3);
+    expect(hintsOf('2026-12-25', true)[0].en).toMatch(/Read it again/); for (const h of HINTS) for (const [a, b] of [...h.say, ...(h.done ? [h.done] : [])]) { expect(a).toMatch(/[\u0E00-\u0E7F]/); expect(b).not.toMatch(/[\u0E00-\u0E7F]/); expect(b.length).toBeLessThan(52); }
+    expect(TALK_AT.stay).toBeLessThan(TALK_AT.every); expect(TALK_AT.hint).toBeGreaterThan(TALK_AT.off); expect(TALK_AT.hint + 3 * TALK_AT.every + TALK_AT.stay).toBeLessThan(TALK_AT.again);
+  });
+  it('hints: the bubble lights its sign and opens it when tapped; the day pair opens nothing', () => {
+    vi.useFakeTimers(); const onCall = vi.fn(), onSign = vi.fn(); render(<StreetTalk th={false} on onCall={onCall} onSign={onSign} />); const go = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+    go(5000); fireEvent.click(document.querySelector('.soi-say.kaew p')!); expect(onSign).not.toHaveBeenCalled(); go(10500); expect(onCall).toHaveBeenLastCalledWith('luck'); fireEvent.click(document.querySelector('.soi-say.kaew p')!); expect(onSign).toHaveBeenLastCalledWith('luck');
+    go(6500); expect(onCall).toHaveBeenLastCalledWith(null); expect(document.querySelectorAll('.soi-say.in').length).toBe(0); go(5000); expect(onCall).toHaveBeenLastCalledWith('thread'); expect(document.querySelectorAll('.soi-say.in').length).toBe(1); fireEvent.click(document.querySelector('.soi-say.mango p')!); expect(onSign).toHaveBeenLastCalledWith('thread'); vi.useRealTimers();
+  });
 });
