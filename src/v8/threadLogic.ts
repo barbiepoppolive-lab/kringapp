@@ -29,24 +29,24 @@ type L2 = [string, string];
 /** Short lines for the moment before a parrot has really read the post (or if it cannot). They never state a fact. */
 const SAY: Record<'post' | 'spotted' | 'plan' | 'ask' | 'card', Record<Side, L2[]>> = {
   post: {
-    kaew: [['Wait, tell me the rest.', 'เดี๋ยวๆ เล่าต่อก่อน'], ['This soi needed that today.', 'ซอยเราวันนี้ต้องการอะไรแบบนี้แหละ'], ['Read it twice. Smiled twice.', 'อ่านสองรอบ ยิ้มสองรอบ']],
-    mango: [['Noted. The win motorbikes already knew.', 'รับทราบ แต่พี่วินรู้ก่อนแล้ว'], ['I finished reading. I still have questions.', 'อ่านจบแล้ว แต่ยังมีคำถามอีกเพียบ'], ['I was judging quietly. You made it public.', 'แอบตัดสินอยู่เงียบๆ นี่โพสต์เองเลยนะ']],
+    kaew: [['I wanted to say something wise. I only have hello.', 'อยากพูดอะไรดีๆ สักประโยค คิดได้แค่ สวัสดีค่ะ'], ["I read every word. Mango did too, but he won't say.", 'อ่านครบทุกคำเลย มะม่วงก็อ่าน แต่ไม่ยอมบอก'], ["I'm staying here with you. I brought a pillow.", 'อยู่ตรงนี้ด้วยนะคะ หอบหมอนมาเลย'], ['I moved closer. Mango moved too. He says it was the wind.', 'แก้วขยับมานั่งใกล้ๆ มะม่วงก็ขยับ แต่บอกว่าลมพัด'], ["I let my tea go cold reading this. I don't mind.", 'อ่านจนชาเย็นหมดเลย ไม่เป็นไรค่ะ ชารอได้']],
+    mango: [["I nodded at this. Nobody saw, so I'm writing it down.", 'ผมพยักหน้าอยู่คนเดียว ไม่มีใครเห็น เลยมาบอกครับ'], ['I was on my way out. I took my shoes off again.', 'ผมกำลังจะออกจากบ้าน ถอดรองเท้ากลับมานั่งอ่านครับ'], ['I wrote a long reply. Then I deleted it. Hi.', 'พิมพ์ไว้ยาวมาก ลบหมด สวัสดีครับ'], ["I'm not good with words. I'm good at staying.", 'ผมพูดไม่ค่อยเก่ง แต่นั่งเป็นเพื่อนได้นานครับ']],
   },
   spotted: {
-    kaew: [['Good eyes! I fly past that every day.', 'ตาดีมาก บินผ่านทุกวันยังไม่เห็นเลย'], ['Which soi? My shoes are already on.', 'ซอยไหน? ใส่รองเท้ารอแล้วเนี่ย']],
-    mango: [['You looked up from your phone? In this city?', 'เงยหน้าจากมือถือด้วยเหรอ ในเมืองนี้นะ'], ['Give it a week. There will be a queue.', 'รออีกอาทิตย์ เดี๋ยวคิวยาวแน่']],
+    kaew: [['I sit up here all day and I missed it.', 'เกาะอยู่ตรงนี้ทั้งวัน ยังไม่เห็นเลย'], ['Thank you for noticing. I was looking at my phone.', 'ขอบคุณที่สังเกตนะคะ ตอนนั้นก้มดูมือถืออยู่พอดี']],
+    mango: [['You look around. I look down, for the tile that splashes.', 'คุณมองรอบๆ ผมมองพื้นครับ กลัวเหยียบกระเบื้องน้ำพุ่ง'], ['You found this. I spent an hour finding glasses I was wearing.', 'คุณหาเจอด้วย ผมหาแว่นอยู่ชั่วโมงนึง ใส่อยู่ครับ']],
   },
   plan: {
-    kaew: [['Who else is coming? Say hi below.', 'ใครไปอีกบ้าง ทักมาข้างล่างเลย'], ['I’m in! I’ll carry the small bag.', 'ไปด้วย! เดี๋ยวช่วยถือของ']],
-    mango: [['“See you at 7” means 7:40. Plan like it.', '“เจอกันทุ่มนึง” แปลว่าทุ่มสี่สิบ เผื่อใจไว้ด้วย'], ['Everyone says yes. Count them at the BTS.', 'ตอบว่าไปกันทุกคน ค่อยไปนับจริงที่ BTS']],
+    kaew: [["I said yes already. Now I'll read the details.", 'ตอบไปว่าไปค่ะ เดี๋ยวค่อยอ่านว่าไปไหน'], ["I'm interested. My bag is already by the door.", 'สนใจค่ะ กระเป๋าวางหน้าประตูเรียบร้อย'], ["I'll be early. Mango will say he's almost there.", 'แก้วจะไปก่อนเวลา ส่วนมะม่วงจะบอกว่าใกล้ถึงแล้ว']],
+    mango: [['Somebody say yes first. Everyone is waiting to be second.', 'ใครก็ได้ตอบคนแรกหน่อยครับ ที่เหลือรอพิมพ์ “ไปด้วย”'], ["I'm free. I'm always free. Let's not discuss it.", 'ผมว่างครับ ว่างตลอด อย่าถามต่อเลย']],
   },
   ask: {
-    kaew: [['Good question! Locals, your turn.', 'ถามดีมาก! คนแถวนี้มาตอบหน่อย'], ['Watching this one until a local lands.', 'เฝ้าคำถามนี้ไว้ให้ เดี๋ยวคนแถวนี้มาตอบ']],
-    mango: [['Ask five people here, get six answers.', 'ถามห้าคน ได้หกคำตอบ'], ['Somebody’s auntie knows. Give her a minute.', 'ป้าข้างบ้านใครสักคนต้องรู้ รอแป๊บ']],
+    kaew: [["I don't know this one. I've asked the fruit seller too.", 'ข้อนี้ไม่รู้ค่ะ ไปถามป้าร้านผลไม้มา ป้าก็ไม่รู้'], ['I asked Mango. He said "hmm". We need a human.', 'ถามมะม่วงมา ได้แค่ “อืม” ใครรู้ช่วยตอบหน่อยค่ะ']],
+    mango: [["I'd search for it, but I'd end up watching videos.", 'ว่าจะช่วยเสิร์ชให้ รู้ตัวอีกทีดูคลิปแมวอยู่ครับ'], ["I know this. It's in my head, behind an old song.", 'คำตอบอยู่ในหัวผมนี่แหละครับ แต่มีเพลงเก่าบังอยู่']],
   },
   card: {
-    kaew: [['I picked that one with my own beak.', 'ใบนี้แก้วคาบมาเองเลยนะ']],
-    mango: [['The card is trying. Are you?', 'ไพ่พยายามแล้วนะ แล้วเธอล่ะ']],
+    kaew: [['I picked this one. My wing was shaking a little.', 'ใบนี้หยิบเองกับปีกเลยค่ะ สั่นนิดนึง']],
+    mango: [["Kaew picked it. I stood next to her. We're both tired.", 'แก้วหยิบ ผมยืนข้างๆ เหนื่อยทั้งคู่ครับ'], ["Mine said to rest. I didn't need a card for that.", 'ใบของผมบอกให้พัก ไม่ต้องเปิดไพ่ก็รู้ครับ']],
   },
 };
 /** every post gets a parrot, always the same one for the same post; a question gets both (Kaew first) */

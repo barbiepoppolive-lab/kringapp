@@ -52,7 +52,7 @@ const PM_LIMIT = 37.5;   // Thailand's 24-hour PM2.5 standard, the same figure t
 /** English mode: Thai street slang for visitors (word, how to say it, meaning, Mango's line). */
 export interface SlangEn { w: string; say: string; mean: string; tip: string }
 export const SLANG_EN: SlangEn[] = [
-  { w: 'จัดไป', say: 'jat pai', mean: '“Let’s do it.”', tip: 'Say it when she suggests one more drink.' },
+  { w: 'จัดไป', say: 'jat pai', mean: '“Let’s do it.”', tip: 'Use it once today. Twice is how Kaew started.' },
   { w: 'ชิล ๆ', say: 'chill chill', mean: '“No stress.”', tip: 'The honest answer to “what’s the plan?” in this city.' },
   { w: 'ปัง', say: 'pang', mean: '“A total hit.”', tip: 'Say it about her outfit. Not about yours.' },
   { w: 'ฟิน', say: 'fin', mean: '“Pure bliss.”', tip: 'A foot massage after 20,000 steps. That feeling.' },

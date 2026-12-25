@@ -23,14 +23,25 @@ export type ParrotLine = { pick: K; th: string; en: string };
 export type ParrotLines = { kaew?: ParrotLine | null; mango?: ParrotLine | null };
 
 const KAEW: [string, string][] = [
-  ['ทีม{x}ค่ะ! แค่นึกภาพก็ใจฟูแล้วค่ะ', 'Team {x}! Just picturing it makes me happy!'],
-  ['{x}เลยค่ะ! ใครไปด้วยกันบ้างคะ', '{x}, for sure! Who’s coming with me?'],
-  ['ต้อง{x}สิคะ! เลือกปุ๊บตื่นเต้นปั๊บเลยค่ะ', 'It has to be {x}! I got excited the second I picked it!'],
+  ['เลือก {x} ค่ะ ถามเพื่อนมาสามคน ไม่เชื่อใครเลย', '{x}. I asked three friends. Then I ignored them all.'],
+  ['{x} ค่ะ ออกจากร้านไปแล้ว ยังเดินกลับไปเอาเลย', '{x}. I left the shop, thought about it, and came back.'],
+  ['{x} ค่ะ! โหวตก่อนอ่านคำถามจบอีก', '{x}! I voted before I finished reading.'],
+  ['{x} ค่ะ พูดดังไปทั้งซอย เปลี่ยนไม่ทันแล้ว', "{x}. I said it out loud, so now it's final."],
+  ['เลือก {x} ค่ะ ขอโทษอีกข้อไปเรียบร้อย', '{x}! I said sorry to the other one.'],
+  ['{x} ค่ะ ปกติลังเลทุกเรื่อง ยกเว้นข้อนี้', '{x}. Some things you just know. This is my one thing.'],
+  ['{x} ค่ะ เล่าเหตุผลให้มะม่วงฟังครบ เขาขอไปพัก', "{x}. I've told Mango all my reasons. He's resting now."],
+  ['ก็ต้อง {x} สิคะ แต่เข้าใจอีกข้อนะ นิดนึง', '{x}, of course. But I understand the other side. A little.'],
+  ['{x} ค่ะ เก้าอี้ตัวข้างๆ จองไว้ให้คุณนะ', '{x}! I told everyone this chair is yours.'],
 ];
 const MANGO: [string, string][] = [
-  ['{x}ครับ อีกฝั่งเอาไว้ให้คนชอบต่อคิวยาวๆ ครับ', '{x}. The other side is for people who love long queues.'],
-  ['เลือก{x}ครับ เพราะผมมีรสนิยม ไม่ได้อวดนะครับ', 'I picked {x} because I have taste. Not bragging.'],
-  ['{x}สิครับ คิดนานกว่านี้ก็เสียเวลาชีวิตครับ', '{x}, obviously. Thinking any longer is a waste of life.'],
+  ['{x} ครับ อีกข้อรู้ตัวดีว่าทำอะไรไว้ครับ', '{x}. The other one knows what it did.'],
+  ['{x} ครับ แต่เวลาต่อคิว ผมก็เลือกแถวที่ช้าสุดตลอดนะครับ', '{x}. But I also always choose the slowest queue.'],
+  ['{x} ครับ ฟังดูเหนื่อยน้อยกว่าครับ', '{x}. It sounds like less work.'],
+  ['{x} ครับ มีคนพูดก่อน ผมเลยบอก “เอาเหมือนกัน” ครับ', '{x}. Someone said it before me. I said "the same".'],
+  ['{x} ครับ ไม่เคยลอง แต่มั่นใจมากครับ', '{x}. Never tried it. Completely sure.'],
+  ['{x} ครับ ข้อนี้ผมจริงจังนะ อย่าบอกแก้วนะครับ', "{x}. I actually care about this one. Please don't tell Kaew."],
+  ['{x} ครับ ข้อต่อไปขอเป็นเรื่องนอนครับ', '{x}. Next question.'],
+  ['{x} ครับ มีเหตุผลนะ แต่ไม่ค่อยดีเท่าไหร่ครับ', "{x}. I have a reason. It's not a good one."],
 ];
 const hash = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 

@@ -8,6 +8,8 @@ import { tx } from './tx';
 import { useEffect, useRef, useState } from 'react';
 import { v5Client } from './v5Live';
 import { goWhen } from './goWhen';
+import { bkkDay } from './revamp7';
+import { hash } from './luckPick';
 import './goGroup.css';
 import { MyPlanCard, ReadyQuestions, StillGoing, MemberChips, type Plan, type Answers, type Choices, type Phase } from './goPlan';
 
@@ -24,12 +26,34 @@ export const goScene = (slug: string, kind?: string) => `/assets/go/bg/go-${BG_S
 const base = () => ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.BASE_URL) || '/app/';
 
 
-/** every line Kaew (sarcastic diva, ค่ะ/คะ) and Mango (dramatic, ครับ) say on this screen */
-export const GROUP_LINES = {
-  fresh: { kaew: { en: 'Finally, a member with plans. I’m almost impressed.', th: 'ในที่สุดก็มีแผนกับเขาแล้วนะคะ ชักจะประทับใจแล้วค่ะ' }, mango: { en: 'You’re in the group! Say hi, the story starts now!', th: 'เข้ากลุ่มแล้วครับ! ทักทายเลย เรื่องราวเริ่มตรงนี้ครับ' } },
-  first: { kaew: { en: 'An empty room? Then bring a friend. I don’t talk to myself.', th: 'ห้องว่างเหรอคะ งั้นชวนเพื่อนมาสิคะ ไม่พูดคนเดียวนะคะ' }, mango: { en: 'Be the first! Legends always arrive early.', th: 'เป็นคนแรกเลยครับ! ตำนานมาก่อนเวลาเสมอครับ' } },
-  back: { kaew: { en: 'Your people are below. Pick one and say hi. Don’t just stare.', th: 'คนของคุณอยู่ข้างล่างนะคะ เลือกสักคนแล้วทักไปเลยค่ะ อย่าแค่มองเฉยๆ' }, mango: { en: 'A hi today, a travel buddy tomorrow!', th: 'ทักวันนี้ ได้เพื่อนเดินทางพรุ่งนี้ครับ!' } },
+type GroupPair = Record<'kaew' | 'mango', { en: string; th: string }>;
+/** every pair Kaew (warm, a bit too keen, ค่ะ/คะ) and Mango (dry, lazy, ครับ) say on this screen; one pair per group per day */
+export const GROUP_LINES: Record<'fresh' | 'first' | 'back', GroupPair[]> = {
+  fresh: [
+    { kaew: { en: "You're in! I already like everyone here.", th: 'เข้ากลุ่มแล้ว! ชอบทุกคนในนี้เลย' }, mango: { en: "She hasn't met them yet.", th: 'ยังไม่เคยเจอใครสักคน' } },
+    { kaew: { en: "You're going! I put it in my calendar.", th: 'คุณไปด้วย ลงปฏิทินไว้ให้เลยค่ะ' }, mango: { en: 'With three reminders.', th: 'แก้วตั้งเตือนไว้สามรอบ ผมสะดุ้งทุกรอบ' } },
+    { kaew: { en: 'Now you have a plan!', th: 'คุณมีนัดแล้วนะคะ' }, mango: { en: "That's one more than I have this week.", th: 'อาทิตย์นี้ผมยังไม่มีสักนัด' } },
+  ],
+  first: [
+    { kaew: { en: 'Every group starts with one person.', th: 'ทุกกลุ่มก็เริ่มจากคนเดียวทั้งนั้นค่ะ' }, mango: { en: 'The others are at home, asking, "Who else is going?"', th: 'คนอื่นอยู่บ้าน กำลังถามว่า “มีใครไปบ้าง”' } },
+    { kaew: { en: "You're the first one here. Thank you!", th: 'คุณมาคนแรกเลย ขอบคุณนะคะ!' }, mango: { en: "Someone has to be first. It's never me.", th: 'ต้องมีคนแรกเสมอ แต่ไม่เคยเป็นผม' } },
+  ],
+  back: [
+    { kaew: { en: "Everyone's here. Say something!", th: 'อยู่กันครบเลย พิมพ์อะไรหน่อยค่ะ' }, mango: { en: "A sticker counts. I've started many chats that way.", th: 'สติกเกอร์ก็นับ ผมเปิดด้วยสติกเกอร์ตลอด' } },
+  ],
 };
+/** zh / hi / ja / ko: the pairs above are not translated yet, so these four keep the lines that are, each said by the bird it suits */
+const GROUP_TX: Record<'fresh' | 'first' | 'back', Record<'kaew' | 'mango', string>> = {
+  fresh: { kaew: 'You’re in the group! Say hi, the story starts now!', mango: 'Finally, a member with plans. I’m almost impressed.' },
+  first: { kaew: 'Be the first! Legends always arrive early.', mango: 'An empty room? Then bring a friend. I don’t talk to myself.' },
+  back: { kaew: 'A hi today, a travel buddy tomorrow!', mango: 'Your people are below. Pick one and say hi. Don’t just stare.' },
+};
+/** the words of the two birds, in the app language; the same all day for the same group */
+export function groupSay(mood: 'fresh' | 'first' | 'back', slug: string, day: string, lang: string): Record<'kaew' | 'mango', string> {
+  if (lang !== 'th' && lang !== 'en') return { kaew: tx(GROUP_TX[mood].kaew), mango: tx(GROUP_TX[mood].mango) };
+  const l = GROUP_LINES[mood]; const x = l[hash(`${slug}|${day}`) % l.length];
+  return lang === 'th' ? { kaew: x.kaew.th, mango: x.mango.th } : { kaew: x.kaew.en, mango: x.mango.en };
+}
 
 export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; hidden: boolean; onClose: () => void; onSayHi: (x: GroupPerson, view: { tag: string; text: string; openers: string[] }) => void;
   onPerson: (id: string) => void; toast: (m: string) => void; needFace?: () => boolean; openVerify?: () => void; onChanged?: () => void }) {
@@ -71,7 +95,7 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
   // 17 Dec fix #1: "first" only when NOBODY else is here (one other member is somebody)
   const first = people.length === 0;
   const mood = first ? 'first' : (fresh ? 'fresh' : 'back');
-  const lines = GROUP_LINES[mood];
+  const lines = groupSay(mood, p.slug, bkkDay(), p.lang);
   const tag = v ? (th ? v.tag_th : tx(v.tag_en)) || '' : '';
   const shareUrl = `https://kringapp.com${th ? '' : '/en'}/go/${p.slug}`;
   const share = async () => {
@@ -216,8 +240,8 @@ export function GoGroupScreen(p: { slug: string; fresh: boolean; lang: string; h
         {v?.joined ? (
           <div className="gg-body">
             <section className="gg-pars" aria-label={th ? 'แก้วและมะม่วง' : tx('Kaew and Mango')}>
-              <div className="gg-par"><img src={`${base()}media/parrots/twins/kaew.webp`} alt="" width={52} height={52} /><p><b>{th ? 'แก้ว' : tx('Kaew')}</b>{th ? lines.kaew.th : tx(lines.kaew.en)}</p></div>
-              <div className="gg-par"><img src={`${base()}media/parrots/twins/mango.webp`} alt="" width={52} height={52} /><p><b>{th ? 'มะม่วง' : tx('Mango')}</b>{th ? lines.mango.th : tx(lines.mango.en)}</p></div>
+              <div className="gg-par"><img src={`${base()}media/parrots/twins/kaew.webp`} alt="" width={52} height={52} /><p><b>{th ? 'แก้ว' : tx('Kaew')}</b>{lines.kaew}</p></div>
+              <div className="gg-par"><img src={`${base()}media/parrots/twins/mango.webp`} alt="" width={52} height={52} /><p><b>{th ? 'มะม่วง' : tx('Mango')}</b>{lines.mango}</p></div>
             </section>
 
             {first ? (

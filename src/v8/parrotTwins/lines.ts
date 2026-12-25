@@ -97,7 +97,7 @@ export const LINES: Record<ParrotLang, Record<ParrotWho, PersonaLines>> = {
         normal: ['Ha. Okay.', 'Mm, interesting.', 'I see you.', 'Noted.'],
       },
       ans: {
-        name: ['Me? Kaew. It means glass. Fragile but sparkly.', 'Call me Kaew. The crystal kind, not the drinking kind. Okay, a little bit the drinking kind.'],
+        name: ['Me? Kaew. It means glass. Fragile but sparkly.', "I'd send a selfie, but I always look a little green."],
         age: ['Age? A lady never tells. A lady also has years of sass left.', 'Old enough to judge you, young enough to enjoy it.'],
         how: ['I’m good. A bit dramatic, but good.', 'Fantastic. I woke up looking like this.'],
         job: ['I do consulting. Mostly on gossip and snacks.', 'Professional observer. I watch, I judge, I report.'],
@@ -215,7 +215,7 @@ export const LINES: Record<ParrotLang, Record<ParrotWho, PersonaLines>> = {
         normal: ['ฮ่าๆ โอเคค่ะ', 'อืม น่าสนใจค่ะ', 'เห็นเลยค่ะ', 'รับทราบค่ะ'],
       },
       ans: {
-        name: ['แก้วค่ะ แปลว่าแก้วใสๆ บอบบางแต่ระยิบระยับ', 'เรียกแก้วค่ะ แก้วคริสตัลนะ ไม่ใช่แก้วน้ำ… ก็นิดนึงค่ะ'],
+        name: ['แก้วค่ะ แปลว่าแก้วใสๆ บอบบางแต่ระยิบระยับ', 'เราถ่ายรูปทีไร หน้าออกเขียวๆ ทุกทีเลย'],
         age: ['อายุเหรอคะ สาวๆ ไม่บอกค่ะ แต่ยังแซ่บได้อีกนาน', 'แก่พอจะวิจารณ์คุณ แต่ยังสาวพอจะสนุกกับมันค่ะ'],
         how: ['สบายดีค่ะ ดราม่านิดหน่อยแต่สบายดี', 'เยี่ยมเลยค่ะ ตื่นมาก็สวยแล้ว'],
         job: ['ที่ปรึกษาด้านเม้าท์กับขนมกินเล่นค่ะ', 'นักสังเกตการณ์มืออาชีพค่ะ ดู วิจารณ์ แล้วรายงาน'],

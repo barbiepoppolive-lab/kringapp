@@ -8,7 +8,7 @@
  * Joining a plan = the go-together group (kr8_go_join + group screen). One language at a time (th).
  */
 import { useBackLayer, useBackLayerOver } from './backStack';
-import { tx } from './tx';
+import { tx, txLang } from './tx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { initialAvatar } from './v8Data';
@@ -234,7 +234,7 @@ export function TodayCard(p: { th: boolean; data: TodayList; onClose: () => void
             <h3>{th ? 'คืนนี้มีแผนของตัวเองไหม?' : tx('Got your own plan tonight?')}</h3>
             <p className="pg-meta">{th ? 'ลงไว้เลย ให้คนอื่นมาด้วยได้' : tx('List it. Others can join.')}</p>
           </div>
-          <PageSay by="mango" name={th ? 'มะม่วง' : tx('Mango')} line={th ? 'วิ่ง คาเฟ่ฮอปปิ้ง คอนเสิร์ต… ลงไว้ แล้วดูว่าใครมาบ้างครับ' : tx('Running, café hopping, a concert... post it, see who’s in.')} />
+          <PageSay by="mango" name={th ? 'มะม่วง' : tx('Mango')} line={th ? 'นัดเล็กๆ ก็พอครับ นัดใหญ่ๆ มักจบอยู่ในแชต' : txLang() === 'en' ? 'Pick a small plan. Small plans actually happen.' : tx('Running, café hopping, a concert... post it, see who’s in.')} />
           {plans ? <p className="td-going" id="pplTodayPlansN"><span className="pl-faces">{plans.faces.map((f, j) => <i key={j} style={{ backgroundImage: `url("${f.photo || initialAvatar(f.first_name)}")` }} />)}</span>
             {th ? <><b>{plans.n} แผน</b> ลงไว้แถว{area}วันนี้</> : <><b>{plans.n} {tx("plan")}{plans.n === 1 ? '' : 's'}</b> {tx("posted near")}{" "}{area} {tx("today")}</>}</p> : null}
           <button type="button" className="td-make" id="pplTodayMake" onClick={() => p.onMakePlan(null)}><Pin />{th ? 'ลงแผน' : tx('Make a plan')}</button>
