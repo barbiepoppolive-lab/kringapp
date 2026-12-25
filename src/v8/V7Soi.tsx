@@ -1,16 +1,17 @@
 /**
- * Feed → Soi (Thai ซอย). A member lands on the street (SoiStreet): its lit signs open Luck (one card a day), Thread, Today and Tools.
- * Thread (24 Dec) is one open feed of posts and questions (ThreadView); visitors and signed-out people start there.
+ * Feed → Soi (Thai ซอย). Everyone lands on the street (SoiStreet): its lit signs open Luck (one card a day), Thread, Today and Tools.
+ * 25 Dec (founder: "I think soi tab isn't visible to visitors"): signed-out people get the street too. Thread, Today and Tools open as before;
+ * Luck lets them pick a topic, Kaew thinks, and the card itself asks them to join. A shared Thread link (?feed=soi) still opens on the Thread.
+ * Thread (24 Dec) is one open feed of posts and questions (ThreadView).
  */
 import { lockedGoal, luckShopStory } from './luckCard';
-import { LuckShop, loadDeck } from './LuckShop';
+import { LuckShop, calmMotion, loadDeck } from './LuckShop';
 import { SoiStreet, type Sign } from './SoiStreet';
 import { hourText, prevDay, readingOf, readRec, saveRec, topicOf, type Deck, type Rec, type Topic } from './luckPick';
 import { shareCard } from './rankStory';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRail } from './IconRail';
 import { rv7Tx } from './rv7Strings';
-import { bkkDay, dayLong } from './revamp7';
+import { bkkDay, dayLong, railGet, railSet } from './revamp7';
 import * as A from './soiApi';
 import { v5LogClient } from './v5Live';
 import { useBackLayer } from './backStack';
@@ -21,7 +22,7 @@ export interface SoiProps {
   lang: string; uid: string | null; who: SoiWho; verified: boolean;
   myName: string; myPhoto: string | null;
   toast: (m: string) => void;
-  onJoin: () => void;                 // signed-out "Join free" (the existing join sheet)
+  onJoin: (why?: 'luck') => void;     // signed-out "Join free" (the existing join sheet)
   onVerify: () => void;               // face check
   onComments: (postId: string) => void;
   onQuestion: (qid: string) => void;  // opens the question in Ask BKK (answers)
@@ -36,19 +37,24 @@ export interface SoiProps {
   onPeople?: () => void; onDeals?: () => void; onToday?: (tools: boolean) => void;
 }
 
+/** opened from a shared Thread link: that first visit starts on the Thread, every later tap on Soi starts on the street */
+let linkToThread = typeof location !== 'undefined' && /[?&]feed=soi\b/.test(location.search);
+const IDS = ['luck', 'thread'];   // 24 Dec: posts and questions are one feed (ThreadView); the lit signs of the street are the doors, no icon rail
+
 export function V7Soi(p: SoiProps) {
   const t = rv7Tx(p.lang); const th = p.lang === 'th';
   const member = p.who === 'member';
-  const ids = member ? ['luck', 'thread'] : ['thread'];   // 24 Dec: posts and questions are one feed (ThreadView); the lit signs of the street are the doors, no icon rail
-  const [sec, setSec] = useRail('soi', p.uid, ids, member ? 'luck' : 'thread');
-  useEffect(() => { const o = p.open === 'qs' ? 'thread' : p.open; if (o && ids.includes(o)) setSec(o); }, [p.open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [sec, setCur] = useState(() => (member ? railGet('soi', p.uid, IDS, 'luck') : linkToThread ? 'thread' : 'luck'));
+  const setSec = (x: string) => { setCur(x); if (member) railSet('soi', p.uid, x); };
+  useEffect(() => () => { linkToThread = false; }, []);
+  useEffect(() => { const o = p.open === 'qs' ? 'thread' : p.open; if (o && IDS.includes(o)) setSec(o); }, [p.open]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [luck, setLuck] = useState<A.LuckToday | null | undefined>(undefined);
   const [flipping, setFlipping] = useState(false);
   const [words, setWords] = useState<{ n: number; text: string } | null>(null);   // "Post my card": Thread opens its composer with the card's words
   // 8 Dec: Back from Thread / Questions goes to the first sub-tab (Luck) before Soi itself closes; one history step however many sub-tab taps
   const [armed, setArmed] = useState(false);
   useEffect(() => { setArmed(true); }, []);   // after the app's own Soi layer, so Back closes this one first
-  useBackLayer(armed && p.active !== false && sec !== ids[0], () => setSec(ids[0]));
+  useBackLayer(armed && p.active !== false && sec !== IDS[0], () => setSec(IDS[0]));
 
   const loadLuck = useCallback(() => { if (p.who !== 'out') void A.luckToday().then(setLuck); else setLuck(null); }, [p.who]);   // visitors get the day colour + prompt (no card fields)
   useEffect(() => { loadLuck(); }, [p.who, p.uid]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -61,28 +67,29 @@ export function V7Soi(p: SoiProps) {
   // ── Luck shop (23 Dec, founder-approved flow): one card a day, one tap. The server's draw (kr8_luck_flip) keeps the once-a-day rule and the bonus Rings.
   const [deck, setDeck] = useState<Deck | null>(null); const [shop, setShop] = useState(false); const [walk, setWalk] = useState(false); const walkT = useRef(0);
   const [rec, setRec] = useState<Rec>(readRec);
-  const here = p.active !== false && sec === 'luck' && member;
-  useEffect(() => { if (member && !deck) void loadDeck().then(setDeck).catch(() => undefined); }, [member]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const here = p.active !== false && sec === 'luck';
+  useEffect(() => { if ((member || sec === 'luck') && !deck) void loadDeck().then(setDeck).catch(() => undefined); }, [member, sec]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {   // the server's record (topic, came true) fills in what this phone does not know
     const w = (luck?.week || []) as (A.LuckDay & { goal?: string | null; came_true?: boolean | null })[]; if (!w.length) return;
     setRec((r) => { const o: Rec = { ...r }; w.forEach((x) => { const g = topicOf(x.goal); const y = x.came_true; const c = o[x.day] || {}; if ((g && !c.g) || (typeof y === 'boolean' && c.y === undefined)) o[x.day] = { ...c, g: c.g || g || undefined, y: c.y ?? (typeof y === 'boolean' ? (y ? 1 : 0) : undefined) }; }); return o; });
   }, [luck]);
   const topic: Topic | null = flipped ? (rec[day]?.g || topicOf(lockedGoal(null, luck?.goal, true))) : null;
-  const canShop = member && !!luck && !!deck && !!p.uid;
+  const canShop = !!deck && (member ? !!luck && !!p.uid : true);
   const openShop = useCallback((ms = 420) => { setWalk(true); window.clearTimeout(walkT.current); walkT.current = window.setTimeout(() => setShop(true), ms); }, []);
   const closeShop = () => { window.clearTimeout(walkT.current); setShop(false); setWalk(false); };
   useEffect(() => () => window.clearTimeout(walkT.current), []);
   useEffect(() => { if (!here) closeShop(); }, [here]);   // eslint-disable-line react-hooks/exhaustive-deps
   // no card yet today: the street shows for a moment, then the walk in plays by itself (once per card on this phone; after that the sign is the door)
   useEffect(() => {
-    if (!here || !canShop || shop || walk) return undefined;
+    if (!member || !here || !canShop || shop || walk) return undefined;   // a visitor sees all four signs first; the sign is their door
     let seen = ''; try { seen = sessionStorage.getItem('kr8_luck_walk') || ''; } catch { /* private */ }
     if (flipped || seen === day) return undefined;
     const id = window.setTimeout(() => { try { sessionStorage.setItem('kr8_luck_walk', day); } catch { /* private */ } openShop(); }, 1500);
     return () => window.clearTimeout(id);
   }, [here, canShop, flipped, day]);   // eslint-disable-line react-hooks/exhaustive-deps
   const pickTopic = async (g: Topic): Promise<boolean> => {
-    if (!member || flipping) return false;
+    if (!member) { await new Promise((done) => { window.setTimeout(done, calmMotion() ? 0 : 1700); }); p.onJoin('luck'); return false; }   // Kaew thinks, then the card asks them to join
+    if (flipping) return false;
     if (!p.verified) { p.toast(t('verifyFirst')); p.onVerify(); return false; }
     setFlipping(true);
     try {
@@ -112,16 +119,16 @@ export function V7Soi(p: SoiProps) {
 
   return (
     <div className="soi" id="soiView" lang={p.lang}>
-      {member ? <div className={`soi-bgl soi-stl${sec === 'luck' ? ' on' : ''}`}><SoiStreet th={th} walk={walk} on={here && !shop} onSign={onSign} /></div> : null}
+      <div className={`soi-bgl soi-stl${sec === 'luck' ? ' on' : ''}`}><SoiStreet th={th} walk={walk} on={here && !shop} onSign={onSign} /></div>
       {here && shop && canShop && deck ? (
-        <LuckShop data={{ deck, uid: p.uid as string, day, th, topic, verdict: askTrue, rec, midnight: luck?.resets === 'midnight', posted, boost, rules: th ? ['โพสต์ติดกัน 3 วัน +3 ริง', '7 วัน +10 ริง'] : ['Post 3 days in a row: +3 Rings', '7 days: +10 Rings'] }}
+        <LuckShop data={{ deck, uid: p.uid || 'guest', day, th, topic, verdict: member && askTrue, rec: member ? rec : {}, midnight: luck?.resets === 'midnight', posted, boost, rules: th ? ['โพสต์ติดกัน 3 วัน +3 ริง', '7 วัน +10 ริง'] : ['Post 3 days in a row: +3 Rings', '7 days: +10 Rings'] }}
           hooks={{ onPick: pickTopic, onClose: closeShop, onShare: () => { void saveCard(); }, onPost: () => { if (posted) { closeShop(); setSec('thread'); } else postCard(); },
             onEnd: (g) => { if (g === 'work') { void saveCard(); return; } closeShop(); if (g === 'love') p.onPeople?.(); else p.onDeals?.(); },
             onTrue: (y) => { const r = saveRec(yday, { ...rec[yday], y }); setRec((o) => ({ ...o, ...r })); void A.luckTrue(yday, y === 1); return { ...rec, ...r }; },
             onFlag: (code) => { v5LogClient('luck_wording', code, `${day} ${p.lang}`); } }} />
       ) : null}
-      {sec === 'thread' ? <ThreadView lang={p.lang} uid={p.uid} who={p.who} verified={p.verified} myName={p.myName} myPhoto={p.myPhoto} active={p.active !== false} deck={deck} toast={p.toast} onJoin={p.onJoin} onVerify={p.onVerify}
-        onVisitorGo={p.onVisitorGo} onComments={p.onComments} onShare={p.onShare} onBack={member ? () => setSec('luck') : undefined} words={words} onWords={() => setWords(null)} onPosted={loadLuck} /> : null}
+      {sec === 'thread' ? <ThreadView lang={p.lang} uid={p.uid} who={p.who} verified={p.verified} myName={p.myName} myPhoto={p.myPhoto} active={p.active !== false} deck={deck} toast={p.toast} onJoin={() => p.onJoin()} onVerify={p.onVerify}
+        onVisitorGo={p.onVisitorGo} onComments={p.onComments} onShare={p.onShare} onBack={() => setSec('luck')} words={words} onWords={() => setWords(null)} onPosted={loadLuck} /> : null}
     </div>
   );
 }

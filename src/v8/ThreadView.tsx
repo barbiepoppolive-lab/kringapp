@@ -29,7 +29,7 @@ export interface ThreadProps {
   lang: string; uid: string | null; who: 'member' | 'visitor' | 'out'; verified: boolean; myName: string; myPhoto: string | null; active: boolean; deck: Deck | null;
   toast: (m: string) => void; onJoin: () => void; onVerify: () => void; onVisitorGo: () => void;
   onComments: (postId: string) => void; onShare: (text: string, q?: string) => void;
-  /** member: back to the street (visitors have no street, so no arrow) */ onBack?: () => void;
+  /** back to the street */ onBack?: () => void;
   /** "Post my card" from the Luck shop: opens the composer with the card's words */ words?: { n: number; text: string } | null; onWords?: () => void;
   onPosted?: (luckPaid: number) => void;
 }

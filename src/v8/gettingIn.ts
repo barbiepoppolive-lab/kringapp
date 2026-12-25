@@ -21,7 +21,7 @@ const en = {
   lineAgain: 'Try LINE again', google: 'Continue with Google', email: 'Use email', lineWait: 'Signing you in…',
   finishCard: 'Finish your card. One step left.', finishBtn: 'Finish',
   joinTo: {
-    like: 'Join free to like this', save: 'Join free to save this', comment: 'Join free to comment', reply: 'Join free to reply',
+    like: 'Join free to like this', save: 'Join free to save this', comment: 'Join free to comment', luck: 'Join free to see your card', reply: 'Join free to reply',
     follow: 'Join free to follow {0}', hi: 'Join free to say hi to {0}', followNoName: 'Join free to follow', hiNoName: 'Join free to say hi',
   },
   selfieAsk: 'Use this selfie as your photo?', selfieUse: 'Use it', selfieOther: 'Choose another photo',
@@ -46,7 +46,7 @@ const th: Gin = {
   lineAgain: 'ลอง LINE อีกครั้ง', google: 'เข้าด้วย Google', email: 'ใช้อีเมล', lineWait: 'กำลังเข้าสู่ระบบ…',
   finishCard: 'อีกขั้นเดียว ทำการ์ดให้เสร็จนะ', finishBtn: 'ทำต่อ',
   joinTo: {
-    like: 'สมัครฟรีเพื่อกดถูกใจ', save: 'สมัครฟรีเพื่อบันทึก', comment: 'สมัครฟรีเพื่อคอมเมนต์', reply: 'สมัครฟรีเพื่อตอบกลับ',
+    like: 'สมัครฟรีเพื่อกดถูกใจ', save: 'สมัครฟรีเพื่อบันทึก', comment: 'สมัครฟรีเพื่อคอมเมนต์', luck: 'สมัครฟรีเพื่อเปิดไพ่', reply: 'สมัครฟรีเพื่อตอบกลับ',
     follow: 'สมัครฟรีเพื่อติดตาม {0}', hi: 'สมัครฟรีเพื่อทัก {0}', followNoName: 'สมัครฟรีเพื่อติดตาม', hiNoName: 'สมัครฟรีเพื่อทักทาย',
   },
   selfieAsk: 'ใช้เซลฟี่นี้เป็นรูปของคุณไหม', selfieUse: 'ใช้รูปนี้', selfieOther: 'เลือกรูปอื่น',
@@ -70,7 +70,7 @@ const zh: Gin = {
   lineAgain: '再试一次 LINE', google: '用 Google 继续', email: '用邮箱', lineWait: '正在登录…',
   finishCard: '完成你的名片，只差一步。', finishBtn: '继续',
   joinTo: {
-    like: '免费加入即可点赞', save: '免费加入即可收藏', comment: '免费加入即可评论', reply: '免费加入即可回复',
+    like: '免费加入即可点赞', save: '免费加入即可收藏', comment: '免费加入即可评论', luck: '免费加入即可看牌', reply: '免费加入即可回复',
     follow: '免费加入即可关注 {0}', hi: '免费加入即可向 {0} 打招呼', followNoName: '免费加入即可关注', hiNoName: '免费加入即可打招呼',
   },
   selfieAsk: '用这张自拍做你的照片吗？', selfieUse: '就用这张', selfieOther: '换一张照片',
@@ -94,7 +94,7 @@ const hi: Gin = {
   lineAgain: 'LINE फिर आज़माएँ', google: 'Google से जारी रखें', email: 'ईमेल से', lineWait: 'साइन-इन हो रहा है…',
   finishCard: 'अपना कार्ड पूरा करें। बस एक कदम बाकी।', finishBtn: 'पूरा करें',
   joinTo: {
-    like: 'लाइक करने के लिए मुफ़्त जुड़ें', save: 'सेव करने के लिए मुफ़्त जुड़ें', comment: 'कमेंट करने के लिए मुफ़्त जुड़ें', reply: 'जवाब देने के लिए मुफ़्त जुड़ें',
+    like: 'लाइक करने के लिए मुफ़्त जुड़ें', save: 'सेव करने के लिए मुफ़्त जुड़ें', comment: 'कमेंट करने के लिए मुफ़्त जुड़ें', luck: 'अपना कार्ड देखने के लिए मुफ़्त जुड़ें', reply: 'जवाब देने के लिए मुफ़्त जुड़ें',
     follow: '{0} को फ़ॉलो करने के लिए मुफ़्त जुड़ें', hi: '{0} को हाय कहने के लिए मुफ़्त जुड़ें', followNoName: 'फ़ॉलो करने के लिए मुफ़्त जुड़ें', hiNoName: 'हाय कहने के लिए मुफ़्त जुड़ें',
   },
   selfieAsk: 'क्या इस सेल्फ़ी को अपनी फ़ोटो बनाएँ?', selfieUse: 'इसे लगाएँ', selfieOther: 'दूसरी फ़ोटो चुनें',
@@ -118,7 +118,7 @@ const ja: Gin = {
   lineAgain: 'LINEでもう一度', google: 'Googleで続ける', email: 'メールを使う', lineWait: 'ログイン中…',
   finishCard: 'カードを完成させましょう。あと1ステップ。', finishBtn: '続ける',
   joinTo: {
-    like: '無料登録していいね', save: '無料登録して保存', comment: '無料登録してコメント', reply: '無料登録して返信',
+    like: '無料登録していいね', save: '無料登録して保存', comment: '無料登録してコメント', luck: '無料登録してカードを見る', reply: '無料登録して返信',
     follow: '無料登録して{0}さんをフォロー', hi: '無料登録して{0}さんにあいさつ', followNoName: '無料登録してフォロー', hiNoName: '無料登録してあいさつ',
   },
   selfieAsk: 'この自撮りを写真にしますか？', selfieUse: 'これを使う', selfieOther: '別の写真を選ぶ',
@@ -142,7 +142,7 @@ const ko: Gin = {
   lineAgain: 'LINE 다시 시도', google: 'Google로 계속', email: '이메일 사용', lineWait: '로그인 중…',
   finishCard: '카드를 완성하세요. 한 단계 남았어요.', finishBtn: '완성하기',
   joinTo: {
-    like: '무료 가입하고 좋아요 누르기', save: '무료 가입하고 저장하기', comment: '무료 가입하고 댓글 달기', reply: '무료 가입하고 답글 달기',
+    like: '무료 가입하고 좋아요 누르기', save: '무료 가입하고 저장하기', comment: '무료 가입하고 댓글 달기', luck: '무료 가입하고 카드 보기', reply: '무료 가입하고 답글 달기',
     follow: '무료 가입하고 {0}님 팔로우', hi: '무료 가입하고 {0}님에게 인사', followNoName: '무료 가입하고 팔로우', hiNoName: '무료 가입하고 인사하기',
   },
   selfieAsk: '이 셀피를 프로필 사진으로 쓸까요?', selfieUse: '사용하기', selfieOther: '다른 사진 고르기',
@@ -154,10 +154,10 @@ export const GIN: Record<GinLang, Gin> = { en, th, zh, hi, ja, ko };
 export const gin = (lang: string): Gin => GIN[(lang as GinLang)] || en;
 
 /** taps that open the small join sheet (never the tour) */
-export const ACT_WHY: readonly string[] = ['like', 'save', 'comment', 'follow', 'hello', 'reply'];
+export const ACT_WHY: readonly string[] = ['like', 'save', 'comment', 'follow', 'hello', 'reply', 'luck'];
 export function actTitle(lang: string, why: string, name: string): string {
   const t = gin(lang).joinTo;
   if (why === 'follow') return name ? t.follow.replace('{0}', name) : t.followNoName;
   if (why === 'hello') return name ? t.hi.replace('{0}', name) : t.hiNoName;
-  return t[why === 'save' || why === 'comment' || why === 'reply' ? why : 'like'];
+  return t[why === 'save' || why === 'comment' || why === 'reply' || why === 'luck' ? why : 'like'];
 }

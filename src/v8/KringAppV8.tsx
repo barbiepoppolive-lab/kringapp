@@ -6220,7 +6220,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {rv7 && feedMode === 'soi' ? (
             <V7Soi key={`soi-${soiOpen.n}`} active={tab === 'feed'} lang={lang} uid={v5Uid || null} who={live && signedIn && v5Card ? 'member' : live && v5Uid ? 'visitor' : 'out'} verified={!unvRef.current}
               myName={v5Card?.first_name || user.name || ''} myPhoto={meProfile?.photo || v5Card?.photo || null} toast={showToast} open={soiOpen.s}
-              onJoin={() => { gateWhy('reply'); requireSignInForAction(() => undefined); }} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }}
+              onJoin={(why) => { gateWhy(why || 'reply'); requireSignInForAction(() => undefined); }} onVerify={() => { setVerifyMode('me'); setSheet('verify'); }}
               onComments={(id) => openComments(id)} onQuestion={(q) => { setAskOpenThread(q); pickFeedMode('ask'); }}
               onShare={(text, q) => void shareNow(withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=${q ? 'ask&ask=' + q : 'soi'}`, getMyRef()), text)}
               luckLink={() => withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`, getMyRef())}
