@@ -50,16 +50,23 @@ export function parrotReveal(who: ParrotWho, lang: string, hiLeft: number, rng: 
 // ───────── met once per member (localStorage in try/catch) ─────────
 const metKey = (uid: string, w: ParrotWho) => `kr8_parrot_met:${uid || 'me'}:${w}`;
 export function parrotMet(uid: string, w: ParrotWho): boolean {
-  try { return localStorage.getItem(metKey(uid, w)) === '1'; } catch { return false; }
+  return parrotMetOn(uid, w) !== null;
+}
+/** the Bangkok day this member last met that parrot ('1' = met before 25 Dec, day unknown), null = never */
+export function parrotMetOn(uid: string, w: ParrotWho): string | null {
+  try { return localStorage.getItem(metKey(uid, w)) || null; } catch { return null; }
 }
 export function markParrotMet(uid: string, w: ParrotWho): void {
-  try { localStorage.setItem(metKey(uid, w), '1'); } catch { /* private mode: they may meet again this visit */ }
+  try { localStorage.setItem(metKey(uid, w), bkkDayKey()); } catch { /* private mode: they may meet again this visit */ }
 }
 /** a plain hash of member id + day, so the same member keeps the same parrot all day */
 const hashStr = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
-/** Which parrot cards this member sees: both when fewer than 3 real faces exist, otherwise ONE (the one not met yet; alternates by member+day). Met ones never come back. */
+/** Which parrot cards this member sees: both when fewer than 3 real faces exist, otherwise ONE (the one not met yet; alternates by member+day).
+ *  25 Dec (founder: "one parrot each as fun, ready to match since we don't have much users"): about 1 vote in 3 has no real twin, and a member who had met
+ *  both parrots got an empty box for good. Now one of them is back on a new day while real faces are fewer than 3 (never twice on the same day). */
 export function parrotsToShow(uid: string, realFaces: number, day: string, met: (w: ParrotWho) => boolean = (w) => parrotMet(uid, w)): ParrotWho[] {
   const left = PARROT_WHO.filter((w) => !met(w));
+  if (!left.length) return realFaces < 3 && !PARROT_WHO.some((w) => parrotMetOn(uid, w) === day) ? [PARROT_WHO[hashStr(`${uid}|${day}`) % 2]] : [];
   if (realFaces < 3) return left;
   if (left.length <= 1) return left;
   return [left[hashStr(`${uid}|${day}`) % left.length]];

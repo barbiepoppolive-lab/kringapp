@@ -5700,12 +5700,14 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     && bkkDayKey(Date.parse(x.twin.started || '')) === bkkDayKey()).length, v5Uid), [threads, v5Uid, hiTick]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [parrotTick, setParrotTick] = useState(0);
   const parrotSt = useRef<Record<string, ParrotState>>({});
+  const parrotReal = useRef(0);   // 25 Dec: real twins today; with none, the parrot's reveal never says one is waiting
   /** a parrot chat: a normal secret-chat sheet that lives only on this phone (no server call, no real message, no Rings) */
   const parrotHi = (w: ParrotWho, d: VoteTwins) => {
     if (unvRef.current || d.can_chat === false) { setFaceIntro('hi'); return; }
     const c = PARROT_CARD[w];
     const id = parrotThreadId(w);
     parrotSt.current[id] = newParrot(w);
+    parrotReal.current = d.total || (d.twins || []).length;
     const tw: TwinThread = { thread_id: id, revealed: false, reveal_new: false, day: d.day || null, opened_by_me: true, started: new Date().toISOString(),
       choice_en: d.choice_en || null, choice_th: d.choice_th || null, gender: c.gender, who: c.who, area: c.area, thumb: parrotAsset(c.blur),
       mine: 0, theirs: 0, name: null, other_id: null, photo: null, my_photo: null };
@@ -8789,7 +8791,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           <div className={`v8-sheet full${(activeThread as V5Thread).twin ? ' tw-secret' : ''}`} id="sh-thread">
             <div className="grab" />
             {(activeThread as V5Thread).twin?.reveal_new && isParrotId(activeThread.id) ? (
-              <ParrotReveal lang={lang} who={parrotOf(activeThread.id) || 'kaew'} hiLeft={twinHiLeft} myPhoto={v5Card?.photo || null}
+              <ParrotReveal lang={lang} who={parrotOf(activeThread.id) || 'kaew'} hiLeft={twinHiLeft} real={parrotReal.current} myPhoto={v5Card?.photo || null}
                 onBack={() => parrotDone(false)} onHi={() => parrotDone(true)} />
             ) : (activeThread as V5Thread).twin?.reveal_new ? (
               <TwinReveal lang={lang} tw={(activeThread as V5Thread).twin as TwinThread} myPhoto={v5Card?.photo || null}

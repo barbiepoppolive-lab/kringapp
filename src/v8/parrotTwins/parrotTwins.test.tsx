@@ -88,7 +88,9 @@ describe('beat progression and reveal', () => {
     expect(document.querySelector('[data-parrot-photo]')).toBeTruthy(); expect(screen.getByText(/you’ve got 2 hi left today/)).toBeTruthy();
     fireEvent.click(screen.getByText('Say hi to a real twin')); fireEvent.click(screen.getByText('Back to my twins')); expect(onHi).toHaveBeenCalled(); expect(onBack).toHaveBeenCalled();
     unmount();
-    render(<ParrotReveal lang="en" who="kaew" hiLeft={0} myPhoto={null} onBack={onBack} onHi={onHi} />); expect(screen.queryByText('Say hi to a real twin')).toBeNull();
+    const z = render(<ParrotReveal lang="en" who="kaew" hiLeft={0} myPhoto={null} onBack={onBack} onHi={onHi} />); expect(screen.queryByText('Say hi to a real twin')).toBeNull();
+    z.unmount(); render(<ParrotReveal lang="en" who="kaew" hiLeft={2} real={0} myPhoto={null} onBack={onBack} onHi={onHi} />);   // 25 Dec: nobody real today, so nobody is "waiting"
+    expect(screen.queryByText('Say hi to a real twin')).toBeNull(); expect(screen.queryByText(/real twin is waiting/)).toBeNull(); expect(screen.getByText('Back to my twins')).toBeTruthy();
   });
 });
 
@@ -123,7 +125,9 @@ describe('met once, hi limit, which parrots show', () => {
     expect(parrotsToShow('u1', 3, '2026-12-09')).toEqual(parrotsToShow('u1', 14, '2026-12-09'));
     expect(parrotsToShow('u1', 2, '2026-12-09')).toEqual(['kaew', 'mango']); expect(parrotsToShow('u1', 0, '2026-12-09')).toEqual(['kaew', 'mango']);
     markParrotMet('u1', 'kaew'); expect(parrotsToShow('u1', 3, '2026-12-09')).toEqual(['mango']); expect(parrotsToShow('u1', 1, '2026-12-09')).toEqual(['mango']);
-    markParrotMet('u1', 'mango'); expect(parrotsToShow('u1', 1, '2026-12-09')).toEqual([]);
+    markParrotMet('u1', 'mango'); expect(parrotsToShow('u1', 1, bkkDayKey())).toEqual([]);   // both met, one of them today: not twice a day
+    expect(parrotsToShow('u1', 1, '2030-01-01').length).toBe(1); expect(parrotsToShow('u1', 0, '2030-01-01').length).toBe(1); expect(parrotsToShow('u1', 3, '2030-01-01')).toEqual([]);   // 25 Dec: a new day with few real faces, one parrot is ready again
+    expect(parrotsToShow('u1', 0, '2030-01-02')[0]).not.toBe(parrotsToShow('u1', 0, '2030-01-01')[0]);   // and they take turns
     const picks = new Set(Array.from({ length: 40 }, (_, i) => parrotsToShow(`m${i}`, 5, '2026-12-09')[0])); expect(picks.size).toBe(2);   // spread across members
   });
   it('2 real hi a day; the inbox count and this phone count (same twin counted once)', () => {
