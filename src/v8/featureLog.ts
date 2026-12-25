@@ -4,6 +4,8 @@
  * The server keeps a guest's row only once m470 is applied (before that it ignores this kind from signed-out phones). Never throws.
  */
 import { v5LogClient } from './v5Live';
+import { testWorldActive } from './testWorld';
+import { isNative } from './native';
 
 export const FEATURE_KIND = 'feature_open';
 export type FeatureCode = 'today_board' | 'tool_driver' | 'tool_sign' | 'tool_call' | 'tool_price' | 'tool_wai' | 'treasure_tab';
@@ -16,11 +18,28 @@ export const featureOpen = (code: FeatureCode): void => { try { v5LogClient(FEAT
  * was tapped (msg_open, detail = the message kind). Once per code per visit keeps a member far under the hourly log cap.
  * Signed-out phones: the server keeps only the codes it lists, the rest are dropped there. Never throws.
  */
+/**
+ * 26 Dec (founder: "make sure you aren't counting Claude on testers link"): our own checks are never counted. A browser driven by
+ * a script (navigator.webdriver, a Headless / Playwright / Puppeteer agent), the Kring Test world, and any copy of the app that is
+ * not the real site (preview *.pages.dev, localhost) send nothing. The server drops the same again, plus team and admin accounts.
+ */
+export interface OwnEnv { host: string; ua: string; webdriver: boolean; testWorld: boolean }
+export const isOwnTraffic = (e: OwnEnv): boolean =>
+  e.testWorld || e.webdriver || /headless|playwright|puppeteer/i.test(e.ua) || /(\.pages\.dev|^localhost|^127\.|^0\.0\.0\.0|^192\.168\.|^10\.)/i.test(e.host) || e.host === '';
+const envNow = (): OwnEnv => ({
+  host: isNative() ? 'kringapp.com' : typeof location !== 'undefined' ? location.hostname : '',   // the installed app's own page is https://localhost: that is a real member
+  ua: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+  webdriver: typeof navigator !== 'undefined' && !!(navigator as Navigator & { webdriver?: boolean }).webdriver,
+  testWorld: testWorldActive(),
+});
+let ownCheck: () => boolean = () => isOwnTraffic(envNow());
+/** test only */
+export const featureOwnCheck = (f: (() => boolean) | null): void => { ownCheck = f || (() => isOwnTraffic(envNow())); };
 const once = new Set<string>();
 export const COUNT_CODE = /^[a-z0-9_]{2,20}$/;
 export const featureOnce = (code: string, detail?: string): void => {
   try {
-    if (!COUNT_CODE.test(code)) return;
+    if (!COUNT_CODE.test(code) || ownCheck()) return;
     const d = detail ? String(detail).slice(0, 64) : '';
     const k = `${code}|${d}`;
     if (once.has(k)) return;
