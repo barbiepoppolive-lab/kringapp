@@ -10,6 +10,7 @@ import {
   BUCKET, CHIP, EMPTY_TEXT, NOTE_MAX, QUICK_CHIPS, actionsFor, approvable, approveLabel, captionPairs, contentErr, dayOptions, mediaPlan,
   noteProblem, pathsToSign, pickDay, platformLine, shownStatus, slotLine, toggleChip, tomorrowDay, dayChipLabel, waitingCount, type ContentRow,
 } from './contentLogic';
+import { FINAL_STAGE, SCRIPT_STAGE, labelSwitch, rejectBox, scriptEditor } from './contentScript';   // 26 Dec: edit a script in place, reject with a reason, AI label switch
 
 type Kid = Node | string | null | undefined | false;
 const CSS_ID = 'kr-content-css';
@@ -81,17 +82,22 @@ export function contentCard(r: ContentRow, urls: Record<string, string>, onChang
   const chip = CHIP[st.status];
   const msg = el('div', { class: 'cq-msg' });
   const say = (t: string, bad = false) => { msg.className = 'cq-msg' + (bad ? ' err' : ''); msg.textContent = t; };
-  const pairs = captionPairs(r.caption_th, r.caption_en);
+  const isScript = r.stage === SCRIPT_STAGE; const open = st.status === 'review' || st.status === 'change';
+  let okBtn: HTMLElement | null = null;
+  const script = isScript && open ? scriptEditor(r, (ch) => { if (okBtn) okBtn.textContent = ch ? 'Save + approve' : 'Approve'; }) : null;
+  const label = r.stage === FINAL_STAGE && open ? labelSwitch() : null;
+  const pairs = script ? [] : captionPairs(r.caption_th, r.caption_en);
   const card = el('div', { class: 'cq-card', 'data-piece': r.id, 'data-status': st.status },
     el('div', { class: 'cq-top' }, el('span', { class: 'cq-slot' }, `Slot ${r.slot}`), el('span', { class: 'pill' }, r.format === 'reel' ? 'Reel' : 'Carousel'),
       el('span', { class: 'grow' }), el('span', { class: 'pill ' + chip.cls, 'data-chip': st.status }, chip.label)),
-    mediaBox(r, urls),
+    script && !r.media.length ? null : mediaBox(r, urls),   // a script has no pictures yet: no black box
     el('h2', { class: 'cq-title' }, r.title_en || 'Untitled piece'),
     el('p', { class: 'cq-meta', 'data-slot-time': '1' }, slotLine(r.slot_time)),
     el('p', { class: 'cq-meta', 'data-platforms': '1' }, platformLine(r)),
     st.reason ? el('div', { class: 'cq-reason', 'data-reason': '1' }, '⚠ ', st.reason) : null,
     r.founder_note ? el('div', { class: 'cq-note' }, 'Your note: ' + r.founder_note) : null,
     pairs.length ? el('div', { class: 'cq-cap', 'data-caption': '1' }, ...pairs.flatMap((p) => [el('span', { class: 'th', lang: 'th' }, p.th), el('span', { class: 'en' }, p.en)])) : null,
+    script ? script.node : null, label ? label.node : null,
     r.why_en ? el('p', { class: 'cq-why' }, (r.stage ? r.stage + ' · ' : '') + 'Why it should work: ' + r.why_en) : null);
 
   const btns = el('div', { class: 'cq-btns' });
@@ -106,16 +112,17 @@ export function contentCard(r: ContentRow, urls: Record<string, string>, onChang
   };
   for (const a of actionsFor(st.status)) {
     if (a === 'approve') {
-      const b = el('button', { type: 'button', class: 'ok', id: 'cqApprove-' + r.id }, approveLabel(st.status));
-      b.onclick = () => void decide('approve', null);
+      const b = el('button', { type: 'button', class: 'ok', id: 'cqApprove-' + r.id }, script ? 'Approve' : approveLabel(st.status));
+      okBtn = b;
+      b.onclick = () => { let n: string | null = null; try { n = (script || label)?.note() ?? null; } catch (e) { say((e as Error).message, true); return; } void decide('approve', n); };
       btns.append(b);
     } else if (a === 'change') {
       const b = el('button', { type: 'button', id: 'cqChange-' + r.id }, 'Change');
       b.onclick = () => { if (!chgBox.firstChild) chgBox.replaceChildren(changeBox(r, (note) => void decide('change', note))); else chgBox.replaceChildren(); };
       btns.append(b);
     } else {
-      const b = el('button', { type: 'button', class: 'bad', id: 'cqDrop-' + r.id }, 'Drop');
-      b.onclick = () => void decide('drop', null);
+      const b = el('button', { type: 'button', class: 'bad', id: 'cqDrop-' + r.id }, isScript ? 'Reject' : 'Drop');
+      b.onclick = () => { if (!isScript) { void decide('drop', null); return; } if (chgBox.firstChild) chgBox.replaceChildren(); else chgBox.replaceChildren(rejectBox((why) => void decide('drop', why))); };
       btns.append(b);
     }
   }
