@@ -2,6 +2,7 @@
 import { Suspense, lazy, useLayoutEffect, useRef, useState } from 'react';
 import poster from './art/luck/street.webp';
 import { calmMotion } from './LuckShop';
+import { StreetTalk } from './StreetTalk';
 
 const SoiLive = lazy(() => import('./SoiLive').then((m) => ({ default: m.SoiLive })));
 const W = 720, H = 1558;
@@ -33,6 +34,7 @@ export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; onSign: 
             <i className="glow" /><i className="lit" style={{ backgroundImage: `url(${poster})`, backgroundSize: `${c.w}px ${c.h}px`, backgroundPosition: `${(-x / W) * c.w}px ${(-y / H) * c.h}px` }} /><i className="off" />
             {cl === 'card' ? null : <i className="tap" />}
           </span>))}
+        <StreetTalk th={p.th} on={p.on && !p.walk} />
         {(Object.keys(SIGNS) as Sign[]).map((k) => { const [x, y, w, h] = SIGNS[k];
           return <button key={k} type="button" className={`soi-sign ${k}`} id={`soiSign-${k}`} aria-label={name[k]} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }} onClick={() => p.onSign(k)}></button>; })}
       </div>
