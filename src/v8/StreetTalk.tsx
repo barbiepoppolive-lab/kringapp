@@ -3,7 +3,7 @@
  *  After that one bird at a time points at a sign (hintsOf): a small line, a soft light on that sign, and the bubble itself opens it. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bkkDay } from './revamp7';
-import { hintsOf, talkOf, type HintSign } from './streetTalk';
+import { hintsFor, talkOf, type StepKey } from './streetTalk';
 import { featureOnce } from './featureLog';
 
 export const SAY_EVENT = 'kr8-soi-say';
@@ -29,18 +29,18 @@ function Line(p: { who: 'kaew' | 'mango'; th: boolean; text: string; state: '' |
     </div>
   );
 }
-export function StreetTalk(p: { th: boolean; on: boolean; picked?: boolean; onCall?: (k: HintSign | null) => void; onSign?: (k: HintSign) => void }) {
-  const [n, setN] = useState(0); const day = bkkDay(); const t = talkOf(day); const i = p.th ? 0 : 1; const hs = hintsOf(day, !!p.picked);   // n: 0 quiet, 1 Kaew, 2 Mango too, 3.. a hint
+export function StreetTalk(p: { th: boolean; on: boolean; picked?: boolean; steps?: readonly string[] | null; onCall?: (k: StepKey | null) => void; onSign?: (k: StepKey) => void }) {
+  const [n, setN] = useState(0); const day = bkkDay(); const t = talkOf(day); const i = p.th ? 0 : 1; const stepKey = (p.steps || []).join(','); const hs = hintsFor(day, !!p.picked, p.steps);   // n: 0 quiet, 1 Kaew, 2 Mango too, 3.. a hint
   const h = n > 2 ? hs[n - 3] : null; const call = useRef(p.onCall); call.current = p.onCall; const last = useRef<{ who: 0 | 1; text: string } | null>(null);
   if (h) last.current = { who: h.who, text: p.th ? h.th : h.en }; else if (n) last.current = null;   // a bubble that is closing keeps its own words
   const words = (who: 0 | 1, own: string) => (last.current && last.current.who === who ? last.current.text : own);
   useEffect(() => {
     if (!p.on) { setN(0); return undefined; }
     const ts: number[] = []; const at = (s: number, k: number, who?: number) => ts.push(window.setTimeout(() => { setN(k); if (who !== undefined) window.dispatchEvent(new CustomEvent(SAY_EVENT, { detail: who })); }, s * 1000));
-    const go = () => { at(TALK_AT.kaew, 1, 0); at(TALK_AT.mango, 2, 1); at(TALK_AT.off, 0); hintsOf(day, false).forEach((x, j) => { const s = TALK_AT.hint + j * TALK_AT.every; at(s, 3 + j, x.who); at(s + TALK_AT.stay, 0); }); };
+    const go = () => { at(TALK_AT.kaew, 1, 0); at(TALK_AT.mango, 2, 1); at(TALK_AT.off, 0); hintsFor(day, false, p.steps).forEach((x, j) => { const s = TALK_AT.hint + j * TALK_AT.every; at(s, 3 + j, x.who); at(s + TALK_AT.stay, 0); }); };
     go(); const r = window.setInterval(go, TALK_AT.again * 1000);
     return () => { ts.forEach(clearTimeout); window.clearInterval(r); };
-  }, [p.on]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [p.on, stepKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const k = h?.k ?? null; useEffect(() => { call.current?.(k); if (k) featureOnce(`hint_show_${k}`); }, [k]);
   return (
     <div className="soi-talk" id="soiTalk" lang={p.th ? 'th' : 'en'}>

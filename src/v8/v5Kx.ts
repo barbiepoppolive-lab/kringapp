@@ -264,6 +264,9 @@ export const kxReelPeople = (ids: string[]) =>
   (ids.length ? rpc<{ post_id: string; people: KxTagPerson[] }[]>('kr8_reel_people', { p_posts: ids.slice(0, 100) }) : Promise.resolve([] as { post_id: string; people: KxTagPerson[] }[]));
 export const kxCoachState = () => rpc<string[]>('kr8_coach_state');
 export const kxCoachSeen = (key: string) => rpc<boolean>('kr8_coach_seen', { p_key: key }).catch(() => false);
+/** m490: this member's next steps today, in order (unread message, vote, Luck card, yesterday's card, then the signs). null when signed out or before m490. */
+export interface KxNext { day: string; steps: string[]; unread: number; voted: boolean; luck: boolean; days: number }
+export const kxMyNext = () => rpc<KxNext | null>('kr8_my_next').then((r) => (r && Array.isArray(r.steps) ? r : null)).catch(() => null);
 /** m489: the activity list's "seen" time kept on the account. No argument reads it; a time moves it forward. null until m489 is applied. */
 export const kxActivitySeen = (at?: string) => rpc<string | null>('kr8_activity_seen', at ? { p_at: at } : {}).catch(() => null);
 export const kxCoachReset = () => rpc<number>('kr8_coach_reset').catch(() => 0);

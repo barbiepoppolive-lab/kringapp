@@ -666,12 +666,15 @@ export interface AskThaiViewProps {
    *  2 = Ask BKK first, This or That as a compact card after the first question, 3 = "Ask | This or That" sub-tabs, 4 = floating vote chip + sheet.
    *  `totSlot(mode)` returns the This or That node for that mode (null when there is none to show). */
   askLayout?: 0 | 1 | 2 | 3 | 4;
+  /** 26 Dec: open on the This or That side (a tap on Kaew's "you haven't voted" bubble); told back once it has opened */
+  openTot?: boolean; onTotOpened?: () => void;
   totSlot?: (mode: 'hero' | 'strip' | 'card' | 'chip') => React.ReactNode;
 }
 export const AskThaiView: React.FC<AskThaiViewProps> = (props) => {
   const { L, api, me, areas, areaLabel, defaultArea = 'Bangkok', need, toast, openThread, openCompose, composeText, refCode, shareLink, alikeSlot } = props;
   const lay = props.askLayout || 0;
-  const [sub, setSub] = useState<'ask' | 'tot'>('ask');
+  const [sub, setSub] = useState<'ask' | 'tot'>(props.openTot ? 'tot' : 'ask');
+  useEffect(() => { if (props.openTot) { setSub('tot'); props.onTotOpened?.(); } }, [props.openTot]);   // eslint-disable-line react-hooks/exhaustive-deps
   const ts = props.totSlot;
   const topSlot = lay === 0 || !ts ? props.topSlot : lay === 1 ? ts('strip') : lay === 3 && sub === 'tot' ? ts('hero') : null;
   // 5 Dec (iPhone QA #14): the last list shows at once (kept on this phone), then the fresh one replaces it quietly

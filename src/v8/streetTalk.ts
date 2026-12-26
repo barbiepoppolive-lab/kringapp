@@ -49,3 +49,26 @@ export function hintsOf(day: string, picked: boolean): { k: HintSign; who: 0 | 1
   const n = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.UTC(2026, 11, 25)) / DAY); const d = Number.isFinite(n) ? n : 0;
   return HINTS.map((h) => { const l = picked && h.done ? h.done : h.say[((d % h.say.length) + h.say.length) % h.say.length]; return { k: h.k, who: h.who, th: l[0], en: l[1] }; });
 }
+
+/** 26 Dec (audit release 2): the birds speak from what this member has and has not done today. `steps` comes from the account
+ *  (kr8_my_next: 'msg' unread message, 'vote' not voted, 'luck' card face down, 'goal' yesterday's card not answered, then the
+ *  signs). Each line says only what is true for that member; null or empty steps = the plain four hints of the day. */
+export type StepKey = HintSign | 'msg' | 'vote' | 'goal';
+export const STEP_SAY: Record<'msg' | 'vote' | 'goal', { who: 0 | 1; say: [string, string] }> = {
+  msg: { who: 1, say: ['มีคนทักเธอมานะ ยังไม่ได้อ่านเลย', 'Someone messaged you. Still unread.'] },
+  vote: { who: 0, say: ['วันนี้เธอยังไม่ได้โหวตเลย เลือกข้างหน่อย', 'You haven’t voted today. Pick a side.'] },
+  goal: { who: 0, say: ['ไพ่เมื่อวาน เป็นจริงไหม มาบอกแก้วหน่อย', 'Yesterday’s card. Did it come true? Tell me.'] },
+};
+export const STEP_MAX = 4;
+export function hintsFor(day: string, picked: boolean, steps?: readonly string[] | null): { k: StepKey; who: 0 | 1; th: string; en: string }[] {
+  const base = hintsOf(day, picked);
+  if (!steps || !steps.length) return base;
+  const out: { k: StepKey; who: 0 | 1; th: string; en: string }[] = [];
+  for (const k of steps) {
+    if (out.some((x) => x.k === k)) continue;
+    if (k === 'msg' || k === 'vote' || k === 'goal') { const h = STEP_SAY[k]; out.push({ k, who: h.who, th: h.say[0], en: h.say[1] }); }
+    else { const b = base.find((x) => x.k === k); if (b) out.push(b); }
+    if (out.length >= STEP_MAX) break;
+  }
+  return out.length ? out : base;
+}

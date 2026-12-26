@@ -18,7 +18,7 @@ const LIT: { k: Sign; at: [number, number, number, number]; c: string }[] = [
   { k: 'today', at: [427, 789, 99, 60], c: 'today' }, { k: 'tools', at: [557, 784, 110, 60], c: 'tools' }];
 const pct = (n: number, of: number) => `${(n / of) * 100}%`;
 
-export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; picked?: boolean; onSign: (s: Sign) => void }) {
+export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; picked?: boolean; steps?: readonly string[] | null; onStep?: (k: 'msg' | 'vote' | 'goal') => void; onSign: (s: Sign) => void }) {
   const box = useRef<HTMLDivElement>(null); const [live, setLive] = useState(false); const [snd, setSnd] = useState(false); const [called, setCalled] = useState<Sign | null>(null); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
   useLayoutEffect(() => {
     const el = box.current; if (!el) return undefined;
@@ -37,7 +37,7 @@ export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; picked?:
             <i className="glow" /><i className="lit" style={{ backgroundImage: `url(${poster})`, backgroundSize: `${c.w}px ${c.h}px`, backgroundPosition: `${(-x / W) * c.w}px ${(-y / H) * c.h}px` }} /><i className="off" />
             {cl === 'card' ? null : <i className="tap" />}
           </span>))}
-        <StreetTalk th={p.th} on={p.on && !p.walk} picked={p.picked} onCall={setCalled} onSign={p.onSign} />
+        <StreetTalk th={p.th} on={p.on && !p.walk} picked={p.picked} steps={p.steps} onCall={(k) => setCalled(k === 'goal' ? 'luck' : k === 'msg' || k === 'vote' ? null : k)} onSign={(k) => (k === 'msg' || k === 'vote' || k === 'goal' ? p.onStep?.(k) : p.onSign(k))} />
         {(Object.keys(SIGNS) as Sign[]).map((k) => { const [x, y, w, h] = SIGNS[k];
           return <button key={k} type="button" className={`soi-sign ${k}${called === k ? ' called' : ''}`} id={`soiSign-${k}`} aria-label={name[k]} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }} onClick={() => p.onSign(k)}></button>; })}
       </div>

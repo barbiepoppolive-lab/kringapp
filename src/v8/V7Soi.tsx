@@ -38,6 +38,8 @@ export interface SoiProps {
   active?: boolean;
   /** 23 Dec: where the Luck reading and the street's signs lead */
   onPeople?: () => void; onDeals?: () => void; onToday?: (tools: boolean) => void;
+  /** 26 Dec (audit release 2): what this member has left to do today (kr8_my_next), and where the two new bubbles lead */
+  steps?: readonly string[] | null; onInbox?: () => void; onVote?: () => void;
 }
 
 /** opened from a shared Thread link: that first visit starts on the Thread, every later tap on Soi starts on the street */
@@ -120,7 +122,7 @@ export function V7Soi(p: SoiProps) {
 
   return (
     <div className="soi" id="soiView" lang={p.lang}>
-      <div className={`soi-bgl soi-stl${sec === 'luck' ? ' on' : ''}`}><SoiStreet th={th} walk={walk} on={here && !shop} picked={member && flipped} onSign={onSign} /></div>
+      <div className={`soi-bgl soi-stl${sec === 'luck' ? ' on' : ''}`}><SoiStreet th={th} walk={walk} on={here && !shop} picked={member && flipped} steps={member || import.meta.env.VITE_RV_DEMO ? p.steps : null} onStep={(k) => { if (k === 'goal') onSign('luck'); else if (k === 'msg') p.onInbox?.(); else p.onVote?.(); }} onSign={onSign} /></div>
       {here && shop && canShop && deck ? (
         <LuckShop data={{ deck, uid: p.uid || 'guest', day, th, topic, verdict: member && askTrue, rec: member ? rec : {}, midnight: luck?.resets === 'midnight', posted, boost, rules: th ? ['โพสต์ติดกัน 3 วัน +3 ริง', '7 วัน +10 ริง'] : ['Post 3 days in a row: +3 Rings', '7 days: +10 Rings'] }}
           hooks={{ onPick: pickTopic, onClose: closeShop, onShare: () => { void saveCard(); }, onPost: () => { if (posted) { closeShop(); setSec('thread'); } else postCard(); },

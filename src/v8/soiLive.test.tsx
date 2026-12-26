@@ -5,7 +5,7 @@ import { nod, signLevel, tapPhase } from './soiGL';
 import { BED, BIRDS, _resetSoiSound, drift, setSoiSound, soiSoundWanted } from './soiSound';
 import { rememberSound } from './reelSound';
 import { StreetTalk, TALK_AT, wordsOf } from './StreetTalk';
-import { HINTS, hintsOf } from './streetTalk';
+import { HINTS, STEP_SAY, hintsFor, hintsOf } from './streetTalk';
 import { TALK, talkOf } from './streetTalk';
 
 describe('the living Soi street', () => {
@@ -37,5 +37,15 @@ describe('the living Soi street', () => {
     vi.useFakeTimers(); const onCall = vi.fn(), onSign = vi.fn(); render(<StreetTalk th={false} on onCall={onCall} onSign={onSign} />); const go = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
     go(5000); fireEvent.click(document.querySelector('.soi-say.kaew p')!); expect(onSign).not.toHaveBeenCalled(); go(10500); expect(onCall).toHaveBeenLastCalledWith('luck'); fireEvent.click(document.querySelector('.soi-say.kaew p')!); expect(onSign).toHaveBeenLastCalledWith('luck');
     go(6500); expect(onCall).toHaveBeenLastCalledWith(null); expect(document.querySelectorAll('.soi-say.in').length).toBe(0); go(5000); expect(onCall).toHaveBeenLastCalledWith('thread'); expect(document.querySelectorAll('.soi-say.in').length).toBe(1); fireEvent.click(document.querySelector('.soi-say.mango p')!); expect(onSign).toHaveBeenLastCalledWith('thread'); vi.useRealTimers();
+  });
+  it('26 Dec: the birds speak from what the member has left today', () => {
+    const d = '2026-12-26';
+    expect(hintsFor(d, false, null).map((x) => x.k)).toEqual(['luck', 'thread', 'today', 'tools']);
+    expect(hintsFor(d, false, []).map((x) => x.k)).toEqual(['luck', 'thread', 'today', 'tools']);
+    expect(hintsFor(d, false, ['msg', 'vote', 'luck', 'goal', 'thread', 'today', 'tools']).map((x) => x.k)).toEqual(['msg', 'vote', 'luck', 'goal']);
+    expect(hintsFor(d, true, ['goal', 'thread', 'today', 'tools']).map((x) => x.k)).toEqual(['goal', 'thread', 'today', 'tools']);
+    expect(hintsFor(d, false, ['vote', 'vote', 'nonsense', 'tools']).map((x) => x.k)).toEqual(['vote', 'tools']);
+    expect(hintsFor(d, false, ['msg'])[0]).toMatchObject({ who: 1, en: 'Someone messaged you. Still unread.' });
+    for (const k of ['msg', 'vote', 'goal'] as const) { const [th, en] = STEP_SAY[k].say; expect(/[\u0E00-\u0E7F]/.test(th)).toBe(true); expect(/[\u0E00-\u0E7F]/.test(en)).toBe(false); expect(th.length).toBeLessThan(46); expect(en.length).toBeLessThan(46); expect(th + en).not.toMatch(/[—–]/); }
   });
 });
