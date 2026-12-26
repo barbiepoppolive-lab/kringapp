@@ -28,8 +28,8 @@ it('never asks a member who already gets phone or LINE alerts', async () => {
 });
 it('26 Dec: after a first vote or like Mango asks once per phone, in the member language', async () => {
   const r = await open(); alertsMoment('first'); await wait(2000);
-  expect(r.container.querySelector('#al7H')?.textContent).toBe('Want to know when someone says hi?');
-  expect(r.container.querySelector('.al7-bird img')?.getAttribute('src')).toContain('mango.webp');
+  expect(r.container.querySelector('#al7H')?.textContent).toBe('May we tell you when someone replies?');
+  expect(r.container.querySelector('#alertsSheet p')?.textContent).toBe('Mango I’ll stop Kaew from writing every hour.');
   expect(localStorage.getItem('kr8_alerts_first')).toBeTruthy();
   r.unmount(); localStorage.removeItem('kr8_alerts_sheet');
   const r2 = await open(); alertsMoment('first'); await wait(2000); expect(r2.container.querySelector('#alertsSheet')).toBeNull();

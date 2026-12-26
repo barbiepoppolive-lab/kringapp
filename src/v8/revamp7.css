@@ -1395,3 +1395,6 @@ html.rv7 .soi .soi-sign { position: absolute; z-index: 1; padding: 0; margin: 0;
 .lkshop-in { position: absolute; left: 0; right: 0; bottom: 0; top: env(safe-area-inset-top, 0px); }
 @keyframes lkIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .soi-street { transition: none; } .soi-lit i, .lkshop { animation: none; } .soi-lit .glow { opacity: .55; } }
+
+/* 26 Dec: the bird who answers in the first-vote question */
+.al7-box p .al7-who { color: #ff7ab6; font-weight: 700; }
