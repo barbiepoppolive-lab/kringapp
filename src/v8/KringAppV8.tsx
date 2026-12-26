@@ -299,6 +299,7 @@ import { kxTop3, type KxTop3 } from './v5Kx';
 import { ensureBoardPhotos } from './boardPhotos';
 import { kxCoachState } from './v5Kx';
 import { isUnseen, seenMark, seenRead } from './activitySeen';
+import { kxMyNext, type KxNext } from './v5Kx';
 import { V5Build, QA_KEY, buildIncomplete, buildLeftLabel, cardDoneSteps, missingSteps, type BuildStep } from './V5Build';
 import { cardBlob, displayCode } from './rankStory';
 const RewardsPage = lazyPart(() => import('./V5KxRewards').then((m) => m.RewardsPage));
@@ -3979,6 +3980,10 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // 26 Dec (audit release 1): count the first open of each tab, feed mode and sheet in a visit, and a tapped outside message. Nothing on screen changes.
   useEffect(() => { if (live && !adminViewRef.current) featureOnce(`tab_${tab}`); }, [live, tab]);
   useEffect(() => { if (live && tab === 'feed' && !adminViewRef.current) featureOnce(`feed_${feedMode}`); }, [live, tab, feedMode]);
+  // demo build only (pictures for the founder): ?steps=msg,vote sets what is left today
+  useEffect(() => { if (!import.meta.env.VITE_RV_DEMO) return; try { const q = new URLSearchParams(location.search).get('steps'); if (q) setMyNext({ day: '', steps: q.split(',').filter(Boolean), unread: 1, voted: false, luck: false, days: 0 }); } catch { /* ignore */ } }, []);
+  // 26 Dec (audit release 2): ask the account what is left today each time the Soi opens, so the birds speak from this member's own day
+  useEffect(() => { if (import.meta.env.VITE_RV_DEMO || !live || !signedIn || tab !== 'feed' || feedMode !== 'soi') return; let on = true; void kxMyNext().then((r) => { if (on && r) setMyNext(r); }); return () => { on = false; }; }, [live, signedIn, tab, feedMode]);
   useEffect(() => { if (live && sheet && !adminViewRef.current && /^[a-z0-9]{2,14}$/i.test(sheet)) featureOnce(`sheet_${sheet.toLowerCase()}`); }, [live, sheet]);
   useEffect(() => { if (!live || adminViewRef.current) return; const n = BOOT_MSG || msgKindOf(typeof location !== 'undefined' ? location.search : ''); if (n) featureOnce('msg_open', n); }, [live]);
   /** m461: "Make a plan" / "Make it a plan" (Today card) -> the New Reel composer with the Plan chip on (place + time from the pick) */
@@ -4188,6 +4193,8 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   const [followFor, setFollowFor] = useState<{ user: string; name: string; counts: [number, number]; initial: 'followers' | 'following' } | null>(null);
   const [activityRows, setActivityRows] = useState<V5Activity[] | null>(null);
   const [activityUnread, setActivityUnread] = useState(false);
+  const [askTot, setAskTot] = useState(false);   // 26 Dec: Ask BKK opens on its This or That side once
+  const [myNext, setMyNext] = useState<KxNext | null>(null);   // 26 Dec (audit release 2): what this member has left to do today
   const [activitySeenAt, setActivitySeenAt] = useState('');
   const [followBusy, setFollowBusy] = useState(false);
   const [verifyPending, setVerifyPending] = useState(false);
@@ -6216,6 +6223,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
           {feedMode === 'ask' && (
             <AskThaiView key={askOpenThread || 'ask'} openThread={askOpenThread || undefined} openAnswer={!!askOpenThread && askAnswerFor === askOpenThread} L={L} api={askApi}
               askLayout={live && signedIn && v5Card && !adminView ? ASK_LAYOUT : 0}
+              openTot={askTot} onTotOpened={() => setAskTot(false)}
               totSlot={(mode) => (mode === 'chip' ? <ThisOrThatChip lang={lang} /> : <><ThisOrThatCard lang={lang} inline compact={mode === 'hero' ? undefined : mode} alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 && mode === 'hero' ? <V7TotRule lang={lang} /> : null}</>)}
               topSlot={live && !signedIn && !v5Uid && totPub ? (tour.phase && tour.voted ? <TourVoted lang={lang} d={totPub} k={tour.voted} onPick={totPick} /> : <TotTeaser lang={lang} d={totPub} onPick={totPick} keep={guestCold} />) : live && signedIn && v5Card && !adminView ? <><ThisOrThatCard lang={lang} inline alike={() => <VoteTwinsRow lang={lang} L={L} area={(a) => kxArea(lang, a, L)} onHi={(t, d) => void twinHi(t, d)} toast={showToast} hiLeft={twinHiLeft} parrots={{ uid: v5Uid, tick: parrotTick, onParrot: parrotHi }} />} />{rv7 ? <V7TotRule lang={lang} /> : null}</> : null} me={askMeRef.current}
               alikeSlot={(qid) => alikeRow('ask', qid, 'result')} areas={V5_AREAS} areaLabel={(a) => kxArea(lang, a, L)}
@@ -6231,6 +6239,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
               onShare={(text, q) => void shareNow(withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=${q ? 'ask&ask=' + q : 'soi'}`, getMyRef()), text)}
               luckLink={() => withRef(`${location.origin}${import.meta.env.BASE_URL || '/app/'}?feed=soi`, getMyRef())}
               onPeople={() => setTab('people')} onDeals={() => setTab('deals')} onToday={(tools) => { setTab('people'); askTodayCard(tools ? 'tools' : 'today'); }}
+              steps={myNext?.steps || null} onInbox={() => setSheet('inbox')} onVote={() => { setAskOpenThread(null); setAskTot(true); pickFeedMode('ask'); }}
               onVisitorGo={() => { try { localStorage.setItem('kr8_visitor_intent', String(Date.now())); localStorage.setItem('kr8_soi_return', '1'); } catch { /* private */ } }} />
           ) : null}
           {/* rv4 (founder pick Feed A): no floating "next step" pill over the Reel (e.g. "We're checking your Reel"); that status lives on Me */}
