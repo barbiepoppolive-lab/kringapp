@@ -1342,20 +1342,21 @@ html.rv7 .hr7-left { margin-left: auto; }
 .soi-live.in { opacity: 1; }
 .soi-live-src { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
 .soi-street.alive .soi-lit { display: none; }
-/* the birds' words: a soft white bubble grows out of the bird that speaks, its tail on the beak; the name says who (pink Kaew, blue Mango) */
+/* the birds' words (26 Dec, founder: "the dialog should open above their head so you know who is speaking", "pink and blue, not much opaque"):
+   one line at a time, see-through, above the head of the bird that says it. Pink Kaew, blue Mango; Kaew's line closes when Mango answers. */
 .soi-talk { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .soi-say { position: absolute; inset: 0; opacity: 0; transform: scale(.1); transition: opacity .2s, transform .22s ease-in; }
-.soi-say.kaew { transform-origin: 77.6% 21.7%; }
-.soi-say.mango { transform-origin: 89.6% 20.2%; }
-.soi-say.in { opacity: .96; transform: none; transition: opacity .12s, transform .46s cubic-bezier(.2, 1.4, .4, 1); }
-.soi-say .tail { position: absolute; fill: #fff; }
-.soi-say.kaew .tail { left: 69%; top: 21.5%; width: 8.6%; height: 2.6%; }
-.soi-say.mango .tail { left: 69%; top: 16.6%; width: 20.6%; height: 3.6%; }
-html.rv7 .soi .soi-say p { position: absolute; right: 28.4%; margin: 0; padding: 7px 13px 8px; border-radius: 17px; background: #fff; color: #17131f; font-size: 14px; line-height: 1.32; font-weight: 650; text-align: left; width: max-content; min-width: 84px; box-sizing: border-box; text-wrap: balance; }
-html.rv7 .soi .soi-say.kaew p { top: 20.9%; max-width: 46%; }
-html.rv7 .soi .soi-say.mango p { bottom: 81.6%; max-width: 57%; }
-html.rv7 .soi .soi-say b { display: block; font-size: 11.5px; line-height: 1.35; font-weight: 700; color: #d32582; }
-html.rv7 .soi .soi-say.mango b { color: #3a4be0; }
+.soi-say.kaew { transform-origin: 81% 20%; --c: rgba(255, 79, 163, .72); }
+.soi-say.mango { transform-origin: 91.5% 21.5%; --c: rgba(91, 108, 255, .72); }
+.soi-say.in { opacity: 1; transform: none; transition: opacity .12s, transform .46s cubic-bezier(.2, 1.4, .4, 1); }   /* opacity must reach 1, or the blur behind the words is switched off */
+.soi-talk.soi-ans .soi-say.kaew.in { opacity: 0; transform: scale(.1); transition: opacity .2s, transform .22s ease-in; }
+html.rv7 .soi .soi-say p { position: absolute; margin: 0; padding: 5px 12px 6px; border-radius: 16px; background: var(--c); color: #fff; font-size: 13px; line-height: 1.3; font-weight: 650; text-align: left; width: max-content; min-width: 84px; max-width: 60%; box-sizing: border-box; text-wrap: balance; -webkit-backdrop-filter: blur(8px) saturate(1.15); backdrop-filter: blur(8px) saturate(1.15); text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+html.rv7 .soi .soi-say p::after { content: ""; position: absolute; top: 100%; width: 14px; height: 10px; background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+html.rv7 .soi .soi-say.kaew p { right: 11.5%; bottom: 81%; }
+html.rv7 .soi .soi-say.kaew p::after { right: 22px; }
+html.rv7 .soi .soi-say.mango p { max-width: 68%; right: 2%; bottom: 80.2%; }
+html.rv7 .soi .soi-say.mango p::after { right: 18px; height: 13px; }
+html.rv7 .soi .soi-say b { display: block; font-size: 11px; line-height: 1.35; font-weight: 700; color: rgba(255, 255, 255, .85); }
 .soi-say.in p.go { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* the sign the bird is talking about breathes twice, softly */
 .soi-sign.called::after { content: ''; position: absolute; inset: -14%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0)); mix-blend-mode: screen; animation: soi-called 2.6s ease-in-out .5s 2 both; }
@@ -1367,7 +1368,7 @@ html.rv7 .soi .soi-say.mango b { color: #3a4be0; }
 .soi-snd svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .soi-snd:focus-visible { outline: 2px solid #ff8ac4; outline-offset: 2px; }
 .soi-street.walk .soi-snd { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .soi-sign.called::after { animation: none; opacity: .5; } .soi-say { transform: none; } .soi-say.in i { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .soi-sign.called::after { animation: none; opacity: .5; } .soi-say, .soi-say.in, .soi-talk.soi-ans .soi-say.kaew.in { transform: none; transition: none; } .soi-say.in i { animation: none; opacity: 1; } }
 .soi-street::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 130px; background: linear-gradient(rgba(7,8,14,.8), rgba(7,8,14,0)); pointer-events: none; }
 html.rv7 .soi .soi-sign { position: absolute; z-index: 1; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; cursor: pointer; min-height: 0; -webkit-tap-highlight-color: transparent; }
 .soi-sign:focus-visible { outline: 2px solid #ff9ccb; outline-offset: 2px; border-radius: 8px; }

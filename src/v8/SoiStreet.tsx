@@ -22,7 +22,7 @@ export function SoiStreet(p: { th: boolean; walk: boolean; on: boolean; picked?:
   const box = useRef<HTMLDivElement>(null); const [live, setLive] = useState(false); const [snd, setSnd] = useState(false); const [called, setCalled] = useState<Sign | null>(null); const [c, setC] = useState({ w: 390, h: 844, x: 0, y: 0 });
   useLayoutEffect(() => {
     const el = box.current; if (!el) return undefined;
-    const m = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const s = Math.max(w / W, h / H); const top = parseFloat(getComputedStyle(el.closest('.soi') || el).paddingTop) || 54; setC({ w: W * s, h: H * s, x: (w - W * s) / 2, y: Math.min(0, Math.max((h - H * s) * 0.3, top + 74 - 0.184 * H * s)) });   // a short screen loses the bottom of the road, never the birds or their words
+    const m = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const s = Math.max(w / W, h / H); const top = parseFloat(getComputedStyle(el.closest('.soi') || el).paddingTop) || 54; setC({ w: W * s, h: H * s, x: (w - W * s) / 2, y: Math.max(Math.min(0, (h - H * s) * 0.3), Math.min(40, top + 119 - 0.2014 * H * s)) });   // 26 Dec: Kaew's head stays 119 px under the header row, so a two-line bubble fits between it and the language button (the picture may slide up to 40 px down, behind the dark header); a short screen loses the bottom of the road, never the birds or their words
       };
     m(); if (typeof ResizeObserver === 'undefined') return undefined; const ro = new ResizeObserver(m); ro.observe(el); return () => ro.disconnect();
   }, []);

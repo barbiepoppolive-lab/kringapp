@@ -1,5 +1,5 @@
 /** Kaew says something from the wire, Mango answers. 25 Dec (founder: "parrot dialogue needs to come properly visually"): each line pops out of the
- *  bird that is speaking, in a soft white bubble with its tail on the beak; the words arrive as they are said, the bird nods and chirps.
+ *  bird that is speaking, in a see-through bubble above its own head (Kaew pink, Mango blue), one at a time; the words arrive as they are said, the bird nods and chirps.
  *  After that one bird at a time points at a sign (hintsOf): a small line, a soft light on that sign, and the bubble itself opens it. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bkkDay } from './revamp7';
@@ -24,7 +24,6 @@ function Line(p: { who: 'kaew' | 'mango'; th: boolean; text: string; state: '' |
   }, [ws]);
   return (
     <div className={`soi-say ${p.who}${p.state ? ` ${p.state}` : ''}`} aria-hidden={!p.state}>
-      <svg className="tail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={p.who === 'kaew' ? 'M0 0C30 14 66 14 100 4C76 40 40 80 0 92Z' : 'M0 0C44 2 84 34 100 100C70 58 36 44 0 46Z'} /></svg>
       <p ref={box} className={p.onTap ? 'go' : undefined} onClick={p.onTap}><b>{p.who === 'kaew' ? (p.th ? 'แก้ว' : 'Kaew') : (p.th ? 'มะม่วง' : 'Mango')}</b><span>{ws.map((w, i) => <i key={i} style={{ animationDelay: `${0.12 + i * (p.th ? 0.1 : 0.12)}s` }}>{w}</i>)}</span></p>
     </div>
   );
@@ -43,7 +42,7 @@ export function StreetTalk(p: { th: boolean; on: boolean; picked?: boolean; step
   }, [p.on, stepKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const k = h?.k ?? null; useEffect(() => { call.current?.(k); if (k) featureOnce(`hint_show_${k}`); }, [k]);
   return (
-    <div className="soi-talk" id="soiTalk" lang={p.th ? 'th' : 'en'}>
+    <div className={`soi-talk${n === 2 ? ' soi-ans' : ''}`} id="soiTalk" lang={p.th ? 'th' : 'en'}>
       <Line who="kaew" th={p.th} text={words(0, t.kaew[i])} state={n === 1 || n === 2 || h?.who === 0 ? 'in' : ''} onTap={h?.who === 0 ? () => { featureOnce(`hint_tap_${h.k}`); p.onSign?.(h.k); } : undefined} />
       <Line who="mango" th={p.th} text={words(1, t.mango[i])} state={n === 2 || h?.who === 1 ? 'in' : ''} onTap={h?.who === 1 ? () => { featureOnce(`hint_tap_${h.k}`); p.onSign?.(h.k); } : undefined} />
     </div>
