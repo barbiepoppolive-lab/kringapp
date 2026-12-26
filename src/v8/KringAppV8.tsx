@@ -4,7 +4,7 @@ import { ConnActivityRow, ConnHowSheet, ConnInviteSheet, ConnSheetRows, LastWeek
 import { shareCard } from './rankStory';
 import { winStory } from './luckCard';
 import { vidMe as vidMeApi } from './soiApi';
-import { AlertsSheetHost } from './V7Alerts';
+import { AlertsSheetHost, alertsMoment } from './V7Alerts';
 import { visitorHeart as visitorHeartApi } from './soiApi';
 import { reelWatchedMs } from './V5ReelVideo';
 import { initNativeBack } from './native';
@@ -4091,7 +4091,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
     if (!v5Uid) keepPendingAct('like', id);
     requireSignInForAction(() => {
       ran = true;
-      v5ToggleLike(id).then((r) => { patchFeed(id, { liked: r.liked, likes: r.likes }); rememberLike(id, r.liked, r.likes); done(r); if (r.liked) unvLiked(); }).catch((e) => { showToast(v5Msg(e)); done(null); });
+      v5ToggleLike(id).then((r) => { patchFeed(id, { liked: r.liked, likes: r.likes }); rememberLike(id, r.liked, r.likes); done(r); if (r.liked) { unvLiked(); alertsMoment('first'); } }).catch((e) => { showToast(v5Msg(e)); done(null); });
     });
     if (!ran) { if (v5Uid) setGoPlayer(null); done(null); }
   });
