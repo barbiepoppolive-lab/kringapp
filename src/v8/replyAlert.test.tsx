@@ -26,6 +26,14 @@ it('asks once after a Thread post, and never again from Thread after "Not now"',
 it('never asks a member who already gets phone or LINE alerts', async () => {
   reach.need = false; const r = await open(); alertsMoment('reply'); await wait(2500); expect(r.container.querySelector('#alertsSheet')).toBeNull();
 });
+it('26 Dec: after a first vote or like Mango asks once per phone, in the member language', async () => {
+  const r = await open(); alertsMoment('first'); await wait(2000);
+  expect(r.container.querySelector('#al7H')?.textContent).toBe('Want to know when someone says hi?');
+  expect(r.container.querySelector('.al7-bird img')?.getAttribute('src')).toContain('mango.webp');
+  expect(localStorage.getItem('kr8_alerts_first')).toBeTruthy();
+  r.unmount(); localStorage.removeItem('kr8_alerts_sheet');
+  const r2 = await open(); alertsMoment('first'); await wait(2000); expect(r2.container.querySelector('#alertsSheet')).toBeNull();
+});
 it('speaks Thai in Thai mode', async () => { const r = await open('th'); alertsMoment('reply'); await wait(2500); expect(r.container.querySelector('#al7H')?.textContent).toBe('อยากรู้ไหมเวลามีคนตอบ?'); });
 it('a reply alert opens the post or the question', () => {
   const id = 'a2000000-0000-4000-8000-000000000004';
