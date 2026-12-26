@@ -1598,6 +1598,17 @@ export async function v5TotPublic(): Promise<import('./tot2').TotPublic | null> 
   return null;
 }
 
+/** 26 Dec (first open, m491): the visitor's first screen. Real vote numbers, twins active in the last 2 days (blur, area and an
+ *  opaque token only), today's Ask BKK post. null before m491 is applied or when it fails: the screen then shows less, never invents. */
+export async function v5FirstOpen(): Promise<import('./firstOpen').FoData | null> {
+  try { const r = await rpcRaw<import('./firstOpen').FoData | null>('kr8_first_open', {}); return r && r.q_en ? { ...r, a_blur: r.a_blur || [], b_blur: r.b_blur || [] } : null; } catch { return null; }
+}
+/** m491: that twin's own answer to today's Ask BKK question (text only), or null */
+export async function v5FirstOpenTwin(k: string): Promise<{ id: string; post: string; body: string; at: string } | null> {
+  if (!/^[0-9a-f]{32}$/.test(k || '')) return null;
+  try { const r = await rpcRaw<{ id: string; post: string; body: string; at: string } | null>('kr8_first_open_twin', { p_k: k }); return r && r.body ? r : null; } catch { return null; }
+}
+
 /** Kring Test (m341): the TEST badge and its reset menu, only in the test app (/app/?test=1). */
 export function v5TestWorldBoot(): void {
   if (!testWorldActive()) return;

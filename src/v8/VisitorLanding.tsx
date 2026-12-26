@@ -34,7 +34,7 @@ const KEEP = {
 const GIcon = () => <GoogleG size={20} />;
 const MailIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>;
 
-export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poster of the first Reel: shown behind the panel until the video plays (no black frame) */ poster?: string; /** a friend's invite: their name replaces the Reel poster as the proof */ inviterName?: string; /** the calm one-time panel */ keep?: boolean; /** 25 Dec: that panel after a This or That vote shows the hidden people who picked the same */ mys?: { faces: string[]; line: string } | null; onPeek: (via: string) => void; onFallback: () => void; onEmail: () => void }) {
+export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poster of the first Reel: shown behind the panel until the video plays (no black frame) */ poster?: string; /** a friend's invite: their name replaces the Reel poster as the proof */ inviterName?: string; /** the calm one-time panel */ keep?: boolean; /** 25 Dec: that panel after a This or That vote shows the hidden people who picked the same */ mys?: { faces: string[]; line: string } | null; /** 26 Dec (first open): the close button reads "Later"; null = no such button any more (tapped twice this session). Not given: unchanged */ later?: { label: string } | null; onPeek: (via: string) => void; onFallback: () => void; onEmail: () => void }) {
   const lk = p.lang === 'th' ? 'th' : 'en';
   const d2 = useD2();   // 13 Dec: daily race wording once daily_rules_v2 is on
   // 15 Dec (Thai tester): a first visit (no saved answer yet) gets the daily wording at once; the server's answer still wins
@@ -111,7 +111,7 @@ export function VisitorLanding(p: { lang: string; proof: Proof | null; /** poste
       </div>
       {kp ? <p className="vl-fine" id="vlPrize">{tx.prize}</p> : null}
       <p className="vl-fine" id="vlFine">{tx.consent} <a href="https://kringapp.com/terms" target="_blank" rel="noopener">{tx.terms}</a> {tx.and} <a href="https://kringapp.com/privacy" target="_blank" rel="noopener">{tx.priv}</a><span className="vl-age"> · {tx.age}</span></p>
-      <button type="button" className="vl-peek" id="vlPeek" onClick={() => peek(p.keep ? 'keep' : 'card')}>{tx.peek}</button>
+      {p.later === null ? null : <button type="button" className="vl-peek" id={p.later ? 'vlLater' : 'vlPeek'} onClick={() => peek(p.later ? 'later' : p.keep ? 'keep' : 'card')}>{p.later ? p.later.label : tx.peek}</button>}
     </section>
     </>
   );

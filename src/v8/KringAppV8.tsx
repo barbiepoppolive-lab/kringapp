@@ -339,6 +339,7 @@ import { taskVote } from './v5Tasks';
 import { v5FirstHelloTarget, v5TotHelloTarget, v5TotPublic } from './v5Live';
 import { JoinPrompt, useJoinGo, joinPromptCameBack, joinPromptSeen, markJoinPromptSeen } from './JoinPrompt';
 import { VisitorLanding } from './VisitorLanding';
+import { FirstOpen, FoWelcome, FO_DUE, foLaterAdd, foLaterCount, foLine, foLog, foTx, foWelcomeArm, type FoWhy } from './firstOpen';
 import { FeedStoryLead, PeopleStoriesRow, peopleStories, peopleStoryGroups, type StoryGroup, type StoryMember } from './PeopleStories';
 import { GoJoinRunner, useGoTags } from './GoRow';
 import { GoGroupScreen } from './GoGroupScreen';
@@ -4690,6 +4691,17 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
   // 24 Dec: /app/today or /app/tools opened while signed out: the Today page opens straight away, no join card in front of it; joining is asked only when they tap something that needs an account
   const [guestToday, setGuestToday] = useState<TodayList | null>(null);
   const guestTodayDone = useRef(false);
+  // 26 Dec (first open): a brand-new guest without an invite opens on This or That, once per phone (firstOpen.tsx). Everyone else: as before.
+  const [fo, setFo] = useState<boolean>(FO_DUE);
+  const [foLaterN, setFoLaterN] = useState<number>(() => foLaterCount());
+  const foMine = fo && live && !signedIn && !v5Uid && coldRef.current && !adminView && !adminWantedRef.current && !mirrorActive();
+  const foUp = foMine && guestCold && !!totPub && tab === 'feed' && !sheet && !tour.phase && ivMode !== 'card' && !guestToday && !goPlayer;
+  useEffect(() => { if (fo && (signedIn || v5Uid || tab !== 'feed' || adminView)) setFo(false); }, [fo, signedIn, v5Uid, tab, adminView]);
+  // no question to show within a few seconds (offline, no pair question today): the Feed, as before
+  useEffect(() => { if (!foMine || totPub) return undefined; const tm = window.setTimeout(() => setFo(false), 7000); return () => window.clearTimeout(tm); }, [foMine, !!totPub]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const foVote = (k: 'a' | 'b') => { if (!totPub) return; stashTotPick(totPub.day, k, totPub.live !== false); v5LogClient('tot_public', 'pick', k); markKeepAskSeen(); setKeepTot(k); };
+  const foJoin = (_w: FoWhy, k: 'a' | 'b') => { foWelcomeArm(); foLog('join'); setJpWhy(null); setKeepTot(k); setKeepAsk(true); };
+  const foLater = () => { setFoLaterN(foLaterAdd()); foLog('later'); showToast(`${lang === 'th' ? 'แก้ว' : 'Kaew'}: ${foLine(lang, 'later')[0]}`); };
   useEffect(() => {
     if (!cameForToday || guestTodayDone.current || !live || !v5AuthReady || signedIn || v5Uid) return;
     guestTodayDone.current = true;
@@ -6073,8 +6085,12 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
             whose first step has this pill). Not while the tour, a sheet or the join card is up: the join card and the sign-in sheet carry their own line.
             23 Dec (2): ONE control on every guest screen (Reels, Ask BKK, Soi, People, Treasure, Me); where it sits on each: LangPick.tsx / langPick.css. */}
         {(() => { const at = guestAt(tab, feedMode); return at && guestPillOn({ live, signedIn, hasSession: !!v5Uid, sheet: !!sheet, tour: !!tour.phase, joinCard: !!jpWhy || !!twinJoin, admin: !!adminView }) ? <LangPick key={at} lang={lang} kind="feed" at={at} id="guestLang" /> : null; })()}
+        {foMine && tab === 'feed' && !sheet && !tour.phase && !foUp && (!v5AuthReady || !totPub) ? <div className="fo fo-wait" aria-hidden="true" /> : null}
+        {foUp && totPub ? <FirstOpen lang={lang} L={L} d={totPub} joinUp={keepAsk} onVote={foVote} onSkip={() => setFo(false)} onDone={() => setFo(false)} onJoin={foJoin} onJoinDismiss={() => setKeepAsk(false)} /> : null}
+        {live && signedIn && v5Card && !adminView ? <FoWelcome lang={lang} idle={tab === 'feed' && !sheet && !firstRun && !fhOpen && !faceIntro} onAnswer={() => { setTab('feed'); pickFeedMode('ask'); }} /> : null}
         {keepAsk && guestCold && !sheet && !v5Uid ? (
-          <VisitorLanding lang={lang} keep proof={null} onPeek={() => { setKeepAsk(false); setKeepTot(null); }}
+          <VisitorLanding lang={lang} keep proof={null} onPeek={() => { setKeepAsk(false); if (foUp) foLater(); else setKeepTot(null); }}
+            later={foUp ? (foLaterN < 2 ? { label: foTx(lang).later } : null) : undefined}
             mys={keepTot && totPub ? { faces: keepTot === 'a' ? totPub.a_blur : totPub.b_blur, line: totV2Tx(lang).open } : null}
             onFallback={() => { setKeepAsk(false); setSignInNotice(''); setSignInEmail(false); setSheet('signin'); }}
             onEmail={() => { setKeepAsk(false); setSignInNotice(''); setSignInEmail(true); setSheet('signin'); }} />
@@ -6373,7 +6389,7 @@ export const KringAppV8Inner: React.FC<{ initialTab?: V8Tab }> = ({ initialTab }
                       <V5ReelVideo src={p.video} poster={p.poster} first={idx === 0} label={tx8("Reel · {0} · {1}", p.name || '', p.area || '')} soundHint={L('Tap for sound 🔊')}
                         postId={live && p.id && !p.reelPending && !(p as V5FeedItem).mine ? (p.id as string) : undefined}
                         pending={undefined /* 20 Nov founder: no 'waiting for a quick check' label on the Feed; the status lives in Me/Activity */}
-                        onViewed={live && !adminView && !adminWantedRef.current && p.id && !p.reelPending && !(p as V5FeedItem).mine ? () => void v5LogView(p.id as string) : undefined} />
+                        onViewed={live && !fo /* first open covers the Feed: a Reel nobody saw is not counted */ && !adminView && !adminWantedRef.current && p.id && !p.reelPending && !(p as V5FeedItem).mine ? () => void v5LogView(p.id as string) : undefined} />
                     ) : pmC ? (
                       <V5PhotoMusic photo={p.img || ''} choice={pmC} track={pmT} first={idx === 0} label={`${L('Photo')} · ${p.name || ''} · ${p.area || ''}`} soundHint={L('Tap for sound 🔊')} />
                     ) : (

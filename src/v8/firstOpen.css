@@ -1,0 +1,81 @@
+/* First open (26 Dec 2026): a new visitor's first screen. Black, blue, pink. No borders, no card frames, no glow.
+   Sits over the Feed inside the app root (which already ends at the dock), under the join panel (.vl, 70) and every sheet. */
+.v8-app-root .fo { position: absolute; inset: 0; z-index: 43; overflow: hidden; background: #08070E; color: #fff;
+  font-family: var(--rv-f, 'RvInter', 'Noto Sans Thai', system-ui, sans-serif); animation: foIn .28s ease-out both; }
+.v8-app-root .fo.fo-wait { animation: none; }
+.v8-app-root .fo-in { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; width: 100%; max-width: 480px; margin: 0 auto; box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top, 0px) + 50px) 0 calc(var(--dock-h, 72px) + env(safe-area-inset-bottom, 0px) + 14px); display: flex; flex-direction: column; gap: 14px; }
+/* the title sits on the line of the language pill (top right), so nothing is drawn under the pill */
+.v8-app-root .fo-top { margin: 0; min-height: 40px; padding: 0 18px; display: flex; align-items: center; color: #A9AEFF; font: 800 .9375rem/1.2 var(--rv-f, system-ui); }
+@keyframes foIn { from { opacity: 0; } to { opacity: 1; } }
+/* the live This or That card as it is; the lines under it are said by the birds here instead */
+.v8-app-root .fo .t2 { margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.v8-app-root .fo .t2 .mys-fan, .v8-app-root .fo .t2 .t2-meta, .v8-app-root .fo .t2 .t2-tease { display: none; }
+.v8-app-root .fo .t2:not(.compact) .t2-side { height: clamp(280px, 50dvh, 480px); transition: height .3s ease; }
+.v8-app-root .fo .t2:not(.compact) .t2-q { padding-top: 22px; }
+.v8-app-root .fo-voted .t2:not(.compact) .t2-side { height: clamp(210px, 31dvh, 300px); }
+.v8-app-root .fo-voted .t2:not(.compact) .t2-q { padding-top: 16px; font-size: clamp(1.1875rem, 5.4vw, 1.4375rem); }
+
+.v8-app-root .fo-birds { display: flex; flex-direction: column; gap: 8px; padding: 0 18px; }
+.v8-app-root .fo-bird { display: flex; align-items: flex-start; gap: 10px; margin: 0; font: 500 .9375rem/1.35 var(--rv-f, system-ui); color: rgba(255,255,255,.92); animation: foUp .3s ease-out both; }
+.v8-app-root .fo-bird.mango { animation-delay: .22s; }
+.v8-app-root .fo-bird img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #14152A; }
+.v8-app-root .fo-bird span { min-width: 0; padding-top: 1px; }
+.v8-app-root .fo-bird b { display: block; font: 800 .75rem/1.2 var(--rv-f, system-ui); }
+.v8-app-root .fo-bird.kaew b { color: #FF6FB5; } .v8-app-root .fo-bird.mango b { color: #A9AEFF; }
+.v8-app-root .fo[lang='th'] .fo-bird { line-height: 1.5; }
+@keyframes foUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.v8-app-root .fo-res { padding: 0 18px; animation: foUp .3s ease-out both; }
+.v8-app-root .fo-bar { display: flex; gap: 3px; height: 34px; }
+.v8-app-root .fo-bar i { display: flex; align-items: center; min-width: 46px; padding: 0 12px; border-radius: 17px; font-style: normal; background: rgba(255,255,255,.12); }
+.v8-app-root .fo-bar i.b { justify-content: flex-end; }
+.v8-app-root .fo-bar i.a.me { background: #5B6CFF; } .v8-app-root .fo-bar i.b.me { background: #FF4FA3; }
+.v8-app-root .fo-bar b { font: 800 .9375rem/1 var(--rv-f, system-ui); }
+.v8-app-root .fo-bar-l { display: flex; justify-content: space-between; gap: 12px; margin: 6px 2px 0; font: 600 .8125rem/1.25 var(--rv-f, system-ui); color: rgba(255,255,255,.72); }
+.v8-app-root .fo-bar-l span:last-child { text-align: right; }
+.v8-app-root .fo-word { margin: 0; font: 800 1.125rem/1.3 var(--rv-f, system-ui); text-wrap: balance; }
+
+.v8-app-root .fo-tw { display: flex; flex-direction: column; gap: 10px; padding: 0 18px; animation: foUp .34s .1s ease-out both; }
+.v8-app-root .fo-tw h3 { margin: 4px 0 0; font: 800 1.0625rem/1.25 var(--rv-f, system-ui); }
+.v8-app-root .fo-tw-row { display: flex; gap: 8px; padding: 2px 0; }
+.v8-app-root .fo-tw-c { flex: 1 1 0; min-width: 0; max-width: 76px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+.v8-app-root .fo-tw-c:active { transform: scale(.95); }
+.v8-app-root .fo-tw-ph { position: relative; width: 100%; max-width: 68px; aspect-ratio: 1; }
+.v8-app-root .fo-tw-ph > i, .v8-app-root .fo-tw-ph > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #1A1B2C center / cover no-repeat; }
+.v8-app-root .fo-tw-ph > i { filter: blur(3px); transform: scale(.94); }
+.v8-app-root .fo-tick { position: absolute; right: 0; bottom: 0; border-radius: 50%; box-shadow: 0 0 0 3px #08070E; }
+.v8-app-root .fo-tw-c small { max-width: 100%; font: 600 .6875rem/1.25 var(--rv-f, system-ui); color: rgba(255,255,255,.7); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v8-app-root .fo-tw-c.bird small { white-space: normal; }
+.v8-app-root .fo-tw-c small b { display: block; color: #fff; font-weight: 800; }
+.v8-app-root .fo-tw-c.bird.on .fo-tw-ph > img { box-shadow: 0 0 0 3px #FF4FA3; }
+.v8-app-root .fo-bird-say { margin: 0; font: 500 .875rem/1.4 var(--rv-f, system-ui); color: rgba(255,255,255,.9); animation: foUp .22s ease-out both; }
+.v8-app-root .fo-bird-say b { margin-right: 6px; color: #FF6FB5; font-weight: 800; }
+
+.v8-app-root .fo-btn { display: block; width: 100%; min-height: 52px; margin-top: 4px; padding: 0 18px; border: 0; border-radius: 26px; cursor: pointer; color: #fff;
+  background: linear-gradient(90deg, #5B6CFF, #FF4FA3); font: 800 1rem/1 var(--rv-f, system-ui); -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+.v8-app-root .fo-btn:active { transform: scale(.97); }
+.v8-app-root .fo-ghost { display: block; width: 100%; min-height: 46px; padding: 0 18px; border: 0; border-radius: 23px; cursor: pointer; background: rgba(255,255,255,.1); color: #fff; font: 700 .9375rem/1 var(--rv-f, system-ui); }
+.v8-app-root .fo-skip { align-self: center; min-height: 44px; padding: 6px 18px; border: 0; background: none; cursor: pointer; color: rgba(255,255,255,.66); font: 600 .875rem/1 var(--rv-f, system-ui); -webkit-tap-highlight-color: transparent; }
+.v8-app-root .fo-skip:active { color: #fff; }
+
+/* a twin was tapped: today's Ask BKK question; and the parrots' welcome after joining (same sheet shape) */
+.v8-app-root .fo-ask, .v8-app-root .fo-wel { position: absolute; inset: 0 0 calc(var(--dock-h, 72px) + env(safe-area-inset-bottom, 0px)) 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(8,7,14,.62); animation: foIn .22s ease-out both; }
+.v8-app-root .fo-wel { z-index: 71; }
+.v8-app-root .fo-ask-sh { width: 100%; max-width: 480px; max-height: 88%; overflow-y: auto; padding: 10px 20px 16px; border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, #1A1B2C, #0B0A12 70%); color: #fff; display: flex; flex-direction: column; gap: 10px; animation: foSheet .3s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes foSheet { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+.v8-app-root .fo-grab { align-self: center; width: 42px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.22); }
+.v8-app-root .fo-cap { margin: 4px 0 0; color: #A9AEFF; font: 800 .75rem/1.3 var(--rv-f, system-ui); }
+.v8-app-root .fo-ask-q { margin: 0; font: 800 1.1875rem/1.3 var(--rv-f, system-ui); text-wrap: balance; }
+.v8-app-root .fo-ask-sh[lang='th'] .fo-ask-q, .v8-app-root [lang='th'] .fo-ask-q { line-height: 1.45; }
+.v8-app-root .fo-sub { margin: 2px 0 0; font: 700 .8125rem/1.3 var(--rv-f, system-ui); color: rgba(255,255,255,.62); }
+.v8-app-root .fo-ans { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,.06); }
+.v8-app-root .fo-ans-who { display: flex; align-items: center; gap: 8px; font: 700 .8125rem/1.2 var(--rv-f, system-ui); }
+.v8-app-root .fo-ans-who img, .v8-app-root .fo-ans-bl { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #2A2C44 center / cover no-repeat; }
+.v8-app-root .fo-ans-bl { filter: blur(2px); }
+.v8-app-root .fo-ans-who .fo-tick { position: static; box-shadow: none; width: 15px; height: 15px; }
+.v8-app-root .fo-ans-b { margin: 0; font: 500 .9375rem/1.45 var(--rv-f, system-ui); color: rgba(255,255,255,.92); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.v8-app-root .fo-wel .fo-birds { padding: 0; }
+@media (prefers-reduced-motion: reduce) { .v8-app-root .fo, .v8-app-root .fo-bird, .v8-app-root .fo-res, .v8-app-root .fo-tw, .v8-app-root .fo-ask-sh { animation: none; } }
