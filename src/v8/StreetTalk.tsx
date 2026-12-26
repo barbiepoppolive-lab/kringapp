@@ -43,7 +43,7 @@ export function StreetTalk(p: { th: boolean; on: boolean; picked?: boolean; onCa
   }, [p.on]);   // eslint-disable-line react-hooks/exhaustive-deps
   const k = h?.k ?? null; useEffect(() => { call.current?.(k); if (k) featureOnce(`hint_show_${k}`); }, [k]);
   return (
-    <div className="soi-talk" id="soiTalk" lang={p.th ? 'th' : 'en'}>
+    <div className={`soi-talk${n === 2 ? ' ans' : ''}`} id="soiTalk" lang={p.th ? 'th' : 'en'}>
       <Line who="kaew" th={p.th} text={words(0, t.kaew[i])} state={n === 1 || n === 2 || h?.who === 0 ? 'in' : ''} onTap={h?.who === 0 ? () => { featureOnce(`hint_tap_${h.k}`); p.onSign?.(h.k); } : undefined} />
       <Line who="mango" th={p.th} text={words(1, t.mango[i])} state={n === 2 || h?.who === 1 ? 'in' : ''} onTap={h?.who === 1 ? () => { featureOnce(`hint_tap_${h.k}`); p.onSign?.(h.k); } : undefined} />
     </div>

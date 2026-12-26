@@ -1348,6 +1348,8 @@ html.rv7 .hr7-left { margin-left: auto; }
 .soi-say.kaew { transform-origin: 77.6% 21.7%; }
 .soi-say.mango { transform-origin: 89.6% 20.2%; }
 .soi-say.in { opacity: .96; transform: none; transition: opacity .12s, transform .46s cubic-bezier(.2, 1.4, .4, 1); }
+/* 26 Dec: once Mango answers, Kaew's opening line steps back, so the eye lands on the reply (it sits above her line) */
+.soi-talk.ans .soi-say.kaew.in { opacity: .5; transition: opacity .5s; }
 .soi-say .tail { position: absolute; fill: #fff; }
 .soi-say.kaew .tail { left: 69%; top: 21.5%; width: 8.6%; height: 2.6%; }
 .soi-say.mango .tail { left: 69%; top: 16.6%; width: 20.6%; height: 3.6%; }
