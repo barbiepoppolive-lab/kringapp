@@ -24,7 +24,7 @@ function Line(p: { who: 'kaew' | 'mango'; th: boolean; text: string; state: '' |
   }, [ws]);
   return (
     <div className={`soi-say ${p.who}${p.state ? ` ${p.state}` : ''}`} aria-hidden={!p.state}>
-      <p ref={box} className={p.onTap ? 'go' : undefined} onClick={p.onTap}><b>{p.who === 'kaew' ? (p.th ? 'แก้ว' : 'Kaew') : (p.th ? 'มะม่วง' : 'Mango')}</b><span>{ws.map((w, i) => <i key={i} style={{ animationDelay: `${0.12 + i * (p.th ? 0.1 : 0.12)}s` }}>{w}</i>)}</span></p>
+      <p ref={box} className={p.onTap ? 'go' : undefined} onClick={p.onTap}><em className="bg" aria-hidden="true" /><b>{p.who === 'kaew' ? (p.th ? 'แก้ว' : 'Kaew') : (p.th ? 'มะม่วง' : 'Mango')}</b><span>{ws.map((w, i) => <i key={i} style={{ animationDelay: `${0.12 + i * (p.th ? 0.1 : 0.12)}s` }}>{w}</i>)}</span></p>
     </div>
   );
 }

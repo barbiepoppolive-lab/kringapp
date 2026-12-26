@@ -1346,16 +1346,18 @@ html.rv7 .hr7-left { margin-left: auto; }
    one line at a time, see-through, above the head of the bird that says it. Pink Kaew, blue Mango; Kaew's line closes when Mango answers. */
 .soi-talk { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .soi-say { position: absolute; inset: 0; opacity: 0; transform: scale(.1); transition: opacity .2s, transform .22s ease-in; }
-.soi-say.kaew { transform-origin: 81% 20%; --c: rgba(255, 79, 163, .72); }
-.soi-say.mango { transform-origin: 91.5% 21.5%; --c: rgba(91, 108, 255, .72); }
+.soi-say.kaew { transform-origin: 81% 20%; --c: rgb(255, 79, 163); }
+.soi-say.mango { transform-origin: 91.5% 21.5%; --c: rgb(91, 108, 255); }
 .soi-say.in { opacity: 1; transform: none; transition: opacity .12s, transform .46s cubic-bezier(.2, 1.4, .4, 1); }   /* opacity must reach 1, or the blur behind the words is switched off */
 .soi-talk.soi-ans .soi-say.kaew.in { opacity: 0; transform: scale(.1); transition: opacity .2s, transform .22s ease-in; }
-html.rv7 .soi .soi-say p { position: absolute; margin: 0; padding: 5px 12px 6px; border-radius: 16px; background: var(--c); color: #fff; font-size: 13px; line-height: 1.3; font-weight: 650; text-align: left; width: max-content; min-width: 84px; max-width: 60%; box-sizing: border-box; text-wrap: balance; -webkit-backdrop-filter: blur(8px) saturate(1.15); backdrop-filter: blur(8px) saturate(1.15); text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
-html.rv7 .soi .soi-say p::after { content: ""; position: absolute; top: 100%; width: 14px; height: 10px; background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+html.rv7 .soi .soi-say p { position: absolute; margin: 0; padding: 5px 12px 6px; border-radius: 16px; color: #fff; font-size: 13px; line-height: 1.3; font-weight: 650; text-align: left; width: max-content; min-width: 84px; max-width: 60%; box-sizing: border-box; text-wrap: balance; -webkit-backdrop-filter: blur(8px) saturate(1.15); backdrop-filter: blur(8px) saturate(1.15); text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+/* bubble + pointer are one solid shape, then see-through together: no line where they meet */
+.soi-say .bg { position: absolute; inset: 0; z-index: -1; opacity: .72; border-radius: 16px; background: var(--c); }
+.soi-say .bg::after { content: ""; position: absolute; top: calc(100% - 1px); width: 14px; height: 11px; background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 html.rv7 .soi .soi-say.kaew p { right: 11.5%; bottom: 81%; }
-html.rv7 .soi .soi-say.kaew p::after { right: 22px; }
+.soi-say.kaew .bg::after { right: 22px; }
 html.rv7 .soi .soi-say.mango p { max-width: 68%; right: 2%; bottom: 80.2%; }
-html.rv7 .soi .soi-say.mango p::after { right: 18px; height: 13px; }
+.soi-say.mango .bg::after { right: 18px; height: 14px; }
 html.rv7 .soi .soi-say b { display: block; font-size: 11px; line-height: 1.35; font-weight: 700; color: rgba(255, 255, 255, .85); }
 .soi-say.in p.go { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* the sign the bird is talking about breathes twice, softly */
