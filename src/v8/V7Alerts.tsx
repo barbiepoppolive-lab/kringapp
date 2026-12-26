@@ -97,10 +97,12 @@ async function turnOn(route: AlertRoute, where: string, toast: (m: string) => vo
   return false;
 }
 
-/** the first-vote / first-like question: Mango asks, in the member's language (other languages read the English) */
+/** the first-vote / first-like question, from the Kaew and Mango line bank (explore/content/parrot_bank, never rewritten here):
+ *  18-0891 "ask for alerts" (Kaew asks, Mango answers dry) and 18-0893 "alerts declined" (Mango, shown as the toast after "Not now").
+ *  Other languages read the English. */
 export const FIRST_TX = {
-  en: { alH: 'Want to know when someone says hi?', alP: 'We’ll tell you when a new friend writes or hearts you. Never too often.', alYes: 'Yes, tell me', alNo: 'Not now' },
-  th: { alH: 'อยากรู้ไหมเมื่อมีคนทักมา', alP: 'เราจะบอกเมื่อเพื่อนใหม่ทักหรือกดใจให้ ไม่บ่อยเกินไปแน่นอน', alYes: 'บอกหน่อยนะ', alNo: 'ไว้ก่อน' },
+  en: { alH: 'May we tell you when someone replies?', alP: 'I’ll stop Kaew from writing every hour.', alYes: 'Yes, tell me', alNo: 'Not now', who: 'Mango', no: 'No problem. I have nine group chats on mute.' },
+  th: { alH: 'ถ้ามีคนตอบ ให้แก้วบอกได้ไหม', alP: 'ผมจะห้ามแก้วไม่ให้ส่งทุกชั่วโมงเองครับ', alYes: 'บอกหน่อยนะ', alNo: 'ไว้ก่อน', who: 'มะม่วง', no: 'ไม่เป็นไรครับ ผมปิดเสียงกลุ่มแชตไว้เก้ากลุ่ม' },
 };
 const Bell = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15z" /><path d="M10 20a2 2 0 004 0" /></svg>
@@ -162,14 +164,14 @@ export function AlertsSheetHost(props: { lang: string; uid: string | null; toast
     <div className="al7-sh" id="alertsSheet" role="dialog" aria-modal="true" aria-labelledby="al7H" lang={props.lang}>
       <button type="button" className="al7-shade" aria-label={t('alLater')} onClick={() => { v5LogClient('alerts_btn', 'later', `sheet_${by} ${a.route}`); close(); }} />
       <div className="al7-box">
-        {reply ? <span className="al7-bird" aria-hidden="true"><img src={`${import.meta.env.BASE_URL || '/app/'}media/parrots/twins/${first ? 'mango' : 'kaew'}.webp`} alt="" width={84} height={84} /><i><Bell /></i></span> : <span className="al7-big"><Bell /></span>}
+        {reply ? <span className="al7-bird" aria-hidden="true"><img src={`${import.meta.env.BASE_URL || '/app/'}media/parrots/twins/kaew.webp`} alt="" width={84} height={84} /><i><Bell /></i></span> : <span className="al7-big"><Bell /></span>}
         <h3 id="al7H">{reply ? w('alH') : by === 'prize' ? t('alSheetPrize') : t('alSheetPost')}</h3>
-        <p>{reply ? w('alP') : t('alSheetP')}</p>
+        <p>{first ? <b className="al7-who">{(props.lang === 'th' ? FIRST_TX.th : FIRST_TX.en).who} </b> : null}{reply ? w('alP') : t('alSheetP')}</p>
         <button type="button" className={`al7-cta${line ? ' line' : ''}`} id="alertsOn" disabled={busy}
           onClick={async () => { setBusy(true); const ok = await turnOn(a.route as AlertRoute, `sheet_${by}`, props.toast, props.lang); setBusy(false); if (ok) { a.done(); close(); } }}>
           {line ? <LineMark /> : null}{line ? t('alLine') : reply ? w('alYes') : t('alH')}
         </button>
-        <button type="button" className="al7-later" onClick={() => { v5LogClient('alerts_btn', 'later', `sheet_${by} ${a.route}`); close(); }}>{reply ? w('alNo') : t('alLater')}</button>
+        <button type="button" className="al7-later" onClick={() => { v5LogClient('alerts_btn', 'later', `sheet_${by} ${a.route}`); if (first) props.toast((props.lang === 'th' ? FIRST_TX.th : FIRST_TX.en).no); close(); }}>{reply ? w('alNo') : t('alLater')}</button>
       </div>
     </div>
   );
